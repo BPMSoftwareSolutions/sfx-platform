@@ -11,7 +11,8 @@
   "cause",
   "change",
   "consumers",
-  "state"
+  "state",
+  "reason"
  ],
  "properties": {
   "contractId": {
@@ -120,6 +121,33 @@
   "workingRevision": {
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "reason": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600,
+   "pattern": "\\S",
+   "description": "Why the change repairs the failure, in the words the screen shows."
+  },
+  "approval": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "by",
+    "at"
+   ],
+   "description": "Who approved it and when, from the approval the page sent.",
+   "properties": {
+    "by": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "at": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
   }
  },
  "allOf": [
@@ -133,7 +161,8 @@
    },
    "then": {
     "required": [
-     "workingRevision"
+     "workingRevision",
+     "approval"
     ]
    }
   }

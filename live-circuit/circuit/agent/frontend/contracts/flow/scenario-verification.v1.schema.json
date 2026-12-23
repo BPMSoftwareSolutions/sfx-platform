@@ -13,7 +13,8 @@
   "working",
   "cases",
   "handoffs",
-  "rules"
+  "rules",
+  "handled"
  ],
  "properties": {
   "contractId": {
@@ -37,7 +38,7 @@
   "working": {
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$",
-   "description": "The working SEJ the cases ran on (working-project.v1), by its digest."
+   "description": "The working project it ran, by the working-project.v1 digest its request named. A changed buffer makes the verification stale."
   },
   "cases": {
    "type": "array",
@@ -51,7 +52,10 @@
      "kernel",
      "expected",
      "observed",
-     "holds"
+     "holds",
+     "input",
+     "answers",
+     "effects"
     ],
     "properties": {
      "scenario": {
@@ -90,6 +94,23 @@
       "minLength": 1,
       "maxLength": 300,
       "pattern": "\\S"
+     },
+     "input": {
+      "type": "object",
+      "description": "The case’s input, as it ran."
+     },
+     "answers": {
+      "type": "object",
+      "description": "Each mocked provider’s answer, by the provider it answers for."
+     },
+     "effects": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400
+      },
+      "description": "The effects observed, in the order they happened."
      }
     }
    }
@@ -184,7 +205,59 @@
      },
      "holds": {
       "type": "boolean"
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "\\S",
+      "description": "Why it doesn’t hold: a twin that answers otherwise, a fixture with no twin, or a run the kernel refused."
      }
+    }
+   }
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the verification handled, read from its own record: what the Saves tile counts for Verify.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every facet the resolver compared."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every step its scenarios placed."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every bound range checked by content."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every visit of a run held to its call."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every case run through its kernel and held."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every artifact stored by digest."
     }
    }
   }
@@ -233,6 +306,58 @@
          "properties": {
           "holds": {
            "const": true
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNVERIFIED"
+     }
+    }
+   },
+   "then": {
+    "anyOf": [
+     {
+      "properties": {
+       "cases": {
+        "contains": {
+         "properties": {
+          "holds": {
+           "const": false
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "handoffs": {
+        "contains": {
+         "properties": {
+          "holds": {
+           "const": false
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "rules": {
+        "contains": {
+         "properties": {
+          "holds": {
+           "const": false
           }
          }
         }

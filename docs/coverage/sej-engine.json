@@ -10730,6 +10730,11 @@
         "design": "circuit-maintenance",
         "name": "workspace",
         "digest": "sha256:1a31d785f43398b50ba5949ac16338631a442207bc512debd31d95986a23f6e1"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "windows",
+        "digest": "sha256:e191f85a252f49fbc763c93ae5e3f296d0966bfd0fcb1a2c0d75c068fd17628b"
       }
     ],
     "styles": [
@@ -10821,7 +10826,7 @@
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 16,
+    "contracts": 17,
     "styles": 1,
     "kernels": 398
   }

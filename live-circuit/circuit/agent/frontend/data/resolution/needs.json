@@ -15,9 +15,7 @@
     "docs/coding-agent/propose-project-scenarios/question.json (at most four proposed scenarios, each tied to an event port)"
    ],
    "beats": [
-    "transform#ask/decompose",
-    "transform#ask/infer",
-    "transform#see/distinguish-alternatives"
+    "transform#ask/decompose"
    ]
   },
   {
@@ -30,7 +28,10 @@
    "beats": [
     "verify#rule/rules",
     "transform#ask/exception",
-    "transform#see/distinguish-alternatives"
+    "transform#see/distinguish-alternatives",
+    "transform#ask/infer",
+    "transform#decide/compare-alternatives",
+    "transform#see/check-default"
    ]
   },
   {
@@ -41,8 +42,8 @@
     "declare-feature-obligation"
    ],
    "beats": [
-    "publish#publish/publish",
-    "publish#publish/inspect-spec"
+    "publish#publish/inspect-spec",
+    "publish#publish/persist-features"
    ]
   },
   {
@@ -59,14 +60,13 @@
   },
   {
    "id": "retain",
-   "title": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
+   "title": "The engineer’s one choice kept by project, action and revision, with the evidence it was accepted on, and read by the resolver as accepted, so a question settled once doesn’t come back and a contradiction is a conflict, never a silent replacement. Its answer names the scenarios document with the identity in it, by digest. A published identity is its declaration, never retained here. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
    "for": "API capability catalogue",
    "by": [
     "retain-scenario-identity"
    ],
    "beats": [
-    "transform#decide/retain-decision",
-    "publish#publish/publish"
+    "transform#decide/retain-decision"
    ]
   },
   {
@@ -92,7 +92,8 @@
    ],
    "beats": [
     "transform#ask/read-behavior",
-    "publish#moved/moved"
+    "verify#cases/inspect-fixtures",
+    "verify#cases/inspect-effect"
    ]
   },
   {
@@ -112,7 +113,8 @@
     "verify#cases/review-provider",
     "verify#cases/review-outcome",
     "verify#cases/review-operation",
-    "debug#diagnose/locate-divergence"
+    "debug#diagnose/locate-divergence",
+    "transform#see/account-for-steps"
    ]
   },
   {
@@ -158,9 +160,11 @@
    "beats": [
     "verify#verify/verify",
     "verify#verify/check-outcomes",
-    "verify#cases/inspect-effect",
     "verify#cases/verify-counterexample",
-    "debug#regression/verify-fix"
+    "debug#regression/verify-fix",
+    "verify#cases/inspect-fixtures",
+    "verify#rule/verify-savings",
+    "publish#moved/moved"
    ]
   },
   {
@@ -175,7 +179,8 @@
    ],
    "beats": [
     "transform#see/inspect-assembly",
-    "transform#ask/decompose"
+    "transform#see/word-scenarios",
+    "transform#see/transform-savings"
    ]
   },
   {
@@ -200,11 +205,14 @@
     "execute#trials/edit-fixture",
     "execute#trials/invalid-fixture",
     "execute#trials/reset-fixture",
-    "execute#trials/run-integrated",
     "execute#trials/compare-fixtures",
     "debug#diagnose/locate-divergence",
     "debug#fix/apply-fix",
-    "debug#stepping/review-debugging"
+    "debug#stepping/review-debugging",
+    "build#build/bind-providers",
+    "build#build/complete-requests",
+    "build#build/write-conditions",
+    "build#build/inspect-step"
    ]
   },
   {
@@ -218,8 +226,7 @@
     "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
    ],
    "beats": [
-    "execute#run/check-delivery",
-    "execute#drill/inspect-supplier"
+    "transform#see/inspect-assembly"
    ]
   },
   {
@@ -235,15 +242,25 @@
     "execute#run/execute-providers",
     "execute#run/inspect-output",
     "execute#drill/inspect-refusal",
-    "execute#trials/run-fixture",
     "execute#trials/edit-fixture",
     "execute#trials/invalid-fixture",
-    "execute#trials/reset-fixture",
     "execute#trials/run-integrated",
     "execute#trials/compare-fixtures",
     "debug#diagnose/reproduce-issue",
     "debug#fix/retry-failure",
-    "debug#watch/watch-application"
+    "debug#watch/watch-application",
+    "execute#run/check-delivery",
+    "execute#drill/inspect-visits",
+    "execute#drill/inspect-supplier",
+    "execute#drill/trace-handoff",
+    "execute#drill/inspect-kernel",
+    "execute#trials/review-execution",
+    "debug#stepping/step-into",
+    "debug#stepping/step-over",
+    "debug#stepping/step-out",
+    "build#test/run-fixtures",
+    "build#ship/run-software",
+    "build#ship/build-savings"
    ]
   },
   {
@@ -256,8 +273,6 @@
    "beats": [
     "transform#ask/transform",
     "transform#ask/exception",
-    "verify#verify/verify",
-    "publish#moved/moved",
     "debug#fix/propose-fix",
     "debug#fix/apply-fix"
    ]
@@ -272,7 +287,7 @@
    ],
    "beats": [
     "transform#ask/infer",
-    "transform#see/distinguish-alternatives"
+    "transform#see/word-scenarios"
    ]
   },
   {
@@ -285,7 +300,9 @@
    "beats": [
     "publish#publish/publish",
     "publish#publish/persist-features",
-    "publish#moved/publish-binding"
+    "publish#moved/publish-binding",
+    "publish#publish/inspect-publication",
+    "publish#moved/publish-savings"
    ]
   },
   {
@@ -297,20 +314,26 @@
    ],
    "beats": [
     "execute#run/execute",
-    "execute#run/inspect-output",
     "execute#drill/trace-handoff",
     "execute#drill/inspect-refusal",
     "execute#trials/run-fixture",
     "execute#trials/edit-fixture",
-    "execute#trials/invalid-fixture",
     "execute#trials/reset-fixture",
     "execute#trials/run-integrated",
-    "execute#trials/compare-fixtures",
     "debug#diagnose/reproduce-issue",
     "debug#fix/retry-failure",
     "debug#watch/debug-fixtures",
     "debug#watch/run-to-cursor",
-    "debug#watch/watch-application"
+    "debug#watch/watch-application",
+    "execute#run/run-file",
+    "execute#run/execute-providers",
+    "execute#run/check-delivery",
+    "debug#stepping/pause-file",
+    "build#test/run-fixtures",
+    "build#test/debug-caught-fixture",
+    "build#test/repair-circuit",
+    "build#test/pause-on-condition",
+    "build#ship/run-software"
    ]
   },
   {
@@ -340,7 +363,106 @@
     "debug#watch/set-breakpoint",
     "debug#watch/condition-breakpoint",
     "debug#watch/debug-fixtures",
-    "debug#watch/run-to-cursor"
+    "debug#watch/run-to-cursor",
+    "build#start/new-project",
+    "build#start/write-feature",
+    "build#start/scaffold-circuit",
+    "build#build/complete-requests",
+    "build#build/write-conditions",
+    "build#sync/refuse-feature",
+    "build#sync/keep-in-sync",
+    "build#test/write-fixtures",
+    "build#test/debug-caught-fixture",
+    "build#test/repair-circuit",
+    "build#test/pause-on-condition",
+    "build#ship/assemble-software"
+   ]
+  },
+  {
+   "id": "store",
+   "title": "Cloud storage keeps every document of the experience by its digest, at projects/{project}/{kind}/{digest}.json (data/surface.json publish.at): written only where absent, read back by digest, and held to its kind’s contract where it is written and where it is read. The page, the agent, the editor, the verifier, the runner and the publisher read each document there by the digest a request or an outcome names, never handed in memory or kept in a conversation. Kept is not published: Publish’s record names what is published.",
+   "for": "sfx-platform",
+   "by": [
+    "project-store"
+   ],
+   "beats": [
+    "transform#ask/transform",
+    "verify#verify/verify",
+    "publish#publish/persist-features",
+    "publish#publish/inspect-publication"
+   ]
+  },
+  {
+   "id": "compile",
+   "title": "Compile a canonical feature by rule as it is typed: validate its Gherkin (refused at the first line it can’t read, a table row unclosed or short of its table’s cells, or a scenario naming a provider no row declares), write its circuit in SEJ (its input as the given, a step for each provider row in order with the fields it takes, an outcome for each it declares, every expression it leaves open marked so), and on every change update that SEJ in place, every expression already written kept, so the feature and its SEJ never drift. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "compile-gherkin"
+   ],
+   "beats": [
+    "build#start/write-feature",
+    "build#start/scaffold-circuit",
+    "build#sync/refuse-feature",
+    "build#sync/update-feature",
+    "build#sync/keep-in-sync"
+   ]
+  },
+  {
+   "id": "bind-port",
+   "title": "Bind a provider by its port: the request and answer contracts of the capability that carries it out, named by reference, under the kernel its profile names, else the run’s kernel through the generic capability invocation. A provider the feature adds later is bound by the same rule as its step is compiled; a provider nothing carries out yet is built first, the same way.",
+   "for": "API capability catalogue",
+   "by": [
+    "bind-provider-port"
+   ],
+   "beats": [
+    "build#build/bind-providers",
+    "build#sync/update-feature"
+   ]
+  },
+  {
+   "id": "arrange-windows",
+   "title": "Lay out every window of the IDE from an arrangement under the windows contract, in each client, with the one shared layout engine: splits across or down resized by their sashes and flipped, groups of tabs, tool windows docked on the dock guides, folded to an edge and slid out, windows floating and sized freely, hidden and brought back from the Window menu, the one maximized with Shift Alt Enter, every circuit refit to its window, no window under its least size, and each mode’s arrangement kept with the engineer’s settings.",
+   "for": "sfx-platform",
+   "by": [
+    "workspace-layout-js"
+   ],
+   "beats": [
+    "arrange#dock/dock-window",
+    "arrange#dock/tab-windows",
+    "arrange#dock/hide-window",
+    "arrange#split/flip-split",
+    "arrange#split/resize-split",
+    "arrange#split/auto-hide",
+    "arrange#split/split-editor",
+    "arrange#focus/float-window",
+    "arrange#focus/maximize-window",
+    "arrange#layouts/save-layout",
+    "arrange#layouts/reset-layout",
+    "arrange#layouts/apply-layout",
+    "arrange#layouts/arrange-savings"
+   ]
+  },
+  {
+   "id": "keep-layout",
+   "title": "Keep a window layout the engineer names: the arrangement in cloud storage by its digest with the engineer’s settings, under its name, mode and key, and hand it back exactly as saved when it is applied from the Window menu or by its key. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "keep-workspace-layout"
+   ],
+   "beats": [
+    "arrange#layouts/save-layout",
+    "arrange#layouts/apply-layout"
+   ]
+  },
+  {
+   "id": "assemble",
+   "title": "Assemble built software: the entry its interface declares (a command, a page, an endpoint or an agent’s turn) taking the feature’s input contract and answering its outcome contract, and software-manifest.v1 naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage, and software-build-result.v1: BUILT only when every fixture reaches its outcome on those digests.",
+   "for": "API capability catalogue",
+   "by": [
+    "assemble-software"
+   ],
+   "beats": [
+    "build#ship/assemble-software"
    ]
   }
  ]

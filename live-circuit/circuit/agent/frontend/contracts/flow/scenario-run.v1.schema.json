@@ -14,7 +14,8 @@
   "circuit",
   "inputRevision",
   "visits",
-  "outcome"
+  "outcome",
+  "events"
  ],
  "properties": {
   "contractId": {
@@ -67,7 +68,8 @@
      "scenario",
      "kernel",
      "answer",
-     "steps"
+     "steps",
+     "calls"
     ],
     "properties": {
      "id": {
@@ -112,6 +114,53 @@
        "maxLength": 200,
        "pattern": "\\S"
       }
+     },
+     "calls": {
+      "type": "array",
+      "description": "Each call the visit made, in order: the provider, the kernel that ran it, what it was asked and what it returned, and whether the bound provider answered or a fixture’s declared answer did.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "provider",
+        "kernel",
+        "request",
+        "answer",
+        "provenance"
+       ],
+       "properties": {
+        "provider": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 200,
+         "pattern": "\\S"
+        },
+        "kernel": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 120
+        },
+        "request": {
+         "description": "What it was asked."
+        },
+        "answer": {
+         "description": "What it returned."
+        },
+        "provenance": {
+         "enum": [
+          "bound",
+          "controlled"
+         ],
+         "description": "bound: the bound provider’s own answer, the only one a project run takes. controlled: a fixture’s declared external answer."
+        }
+       }
+      }
+     },
+     "request": {
+      "description": "For a visit a caller started, the caller’s actual request."
+     },
+     "product": {
+      "description": "For a visit a caller started, what it returned to the caller."
      }
     }
    }
@@ -122,6 +171,114 @@
     "null"
    ],
    "maxLength": 80
+  },
+  "expected": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "In fixture mode, the outcome the fixture declares."
+  },
+  "prevented": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 400
+   },
+   "description": "The effects the outcome prevented, each one checked not to have happened."
+  },
+  "events": {
+   "type": "array",
+   "description": "What happened, in order: each visit, each application frame and each terminal chunk, keyed by fixture, input revision, invocation, visit and sequence, so a late event from a superseded invocation is told apart and dropped.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "seq",
+     "kind",
+     "invocation",
+     "inputRevision",
+     "visit"
+    ],
+    "properties": {
+     "seq": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "kind": {
+      "enum": [
+       "visit",
+       "frame",
+       "stdout",
+       "stderr",
+       "exit"
+      ]
+     },
+     "fixture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "inputRevision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "invocation": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+     },
+     "visit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+     },
+     "frame": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "For a frame, the captured screen, by its digest."
+     },
+     "bytes": {
+      "type": "string",
+      "description": "For a chunk, what was written."
+     },
+     "code": {
+      "type": "integer",
+      "description": "For exit, the exit status."
+     }
+    }
+   }
   }
- }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "mode": {
+      "const": "project"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "visits": {
+      "items": {
+       "properties": {
+        "calls": {
+         "items": {
+          "properties": {
+           "provenance": {
+            "const": "bound"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
 }

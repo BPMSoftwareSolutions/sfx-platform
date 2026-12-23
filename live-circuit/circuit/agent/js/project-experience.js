@@ -3,8 +3,8 @@
  * Project code's own address, for every project: the data resolution-view.js draws (the views the replay plays), put together from what the
  * page serves and what it read of the project, and nothing else.
  *
- *   - Served: the experience's documents (agent/registry.json, frontend/data/resolution/), the language profiles, the shared engine's
- *     kernels and drawing, and the one navigation.
+ *   - Served: the experience's documents (agent/registry.json, frontend/data/resolution/), the windows document every window of the
+ *     workspace is laid out from, Build's words, the language profiles, the shared engine's kernels and drawing, and the one navigation.
  *   - Read: the project's record and its code, as the conversation keeps it. The commit it was imported from names it only while every file
  *     the import pinned is still there with the same bytes; otherwise the revision is named by the digest of its code.
  *
@@ -30,6 +30,9 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 const PERMALINK = A.frontendIde.github.permalink;
 /** The contract a transformed revision's source review holds (agent/registry.json). */
 const SOURCE_REVIEW = 'frontend/contracts/resolution-source-review.schema.json';
+/** Transform's use, by the name the surface contract fixes for its verb (surface.verbs.transform, which the page reads by that name): a
+ * project opens on the scene of the use that reads it, never on Build's or Arrange's, which come first. */
+const transformScene = () => /** @type {any} */ (A.resolutionUses.uses.find((/** @type {any} */ u) => u.id === 'transform')).scene;
 
 /**
  * @param {{ id: string, name: string, glyph: string, entry: string | null, code: Record<string, string>,
@@ -50,7 +53,7 @@ export function projectExperience(p) {
   // The revision as it stands: no reading has answered it, so it holds no circuits yet.
   const rev = { id: digest, n: 1, label: commit ? commit.slice(0, 8) : digest.slice(7, 15), taken: { file: digest, bytes: null, reported: null } };
   const entry = p.entry && p.entry in code ? p.entry : null;
-  const scene = A.resolutionUses.uses[0].scene;
+  const scene = transformScene();
   // Only the files a standing import pinned have lines at its commit; a reading's circuits add theirs within them (transformationOf).
   const origins = Object.fromEntries((commit && p.from ? p.from.sources.map((f) => f.path) : []).map((f) => [f, { path: f, from: 1, to: code[f].split('\n').length }]));
   const served = new Set(p.served ?? []), needs = A.resolutionNeeds.needs;
@@ -76,6 +79,8 @@ export function projectExperience(p) {
     cm: { ...MW, kernels: { kernels: J.kernels.kernels, profiles: J.kernels.profiles }, models: { providers: [] }, sej: J.sej, strip: MW.surface.panels.strip, panels: MW.surface.panels },
     languages: L, code, review: { revision: rev.id, parts: {}, origins, words: A.resolutionSourceReview.words },
     surface, look: A.resolutionLook, glyphs: A.resolutionGlyphs, uses: A.resolutionUses.uses, needs,
+    // Every window of the workspace is laid out from the windows document; Build's words, stages and tiles are served, and its example isn't.
+    windows: A.resolutionWindows, build: A.resolutionBuild,
     agent: turn, waits: { transform: waiting(turn), [surface.views[1].id]: waiting(A.resolutionRuleset.capability) }, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)),
     takes: { transform: takes },
     // It opens on its entry file, from the repository, with nothing done: no file at all where the project names none it holds.
@@ -231,7 +236,7 @@ export function projectCommands(D, call, stream) {
  * @param {any} D
  */
 export function transformRequestOf(D) {
-  const contract = A.resolutionExperience.features.find((/** @type {any} */ f) => f.scene === A.resolutionUses.uses[0].scene).feature.input.contract;
+  const contract = A.resolutionExperience.features.find((/** @type {any} */ f) => f.scene === transformScene()).feature.input.contract;
   const request = { contractId: contract, repository: D.project.from.repo, revision: D.project.from.commit };
   const schema = contracts.get(`frontend/contracts/flow/${contract}.schema.json`);
   const wrong = schema ? problems(inlined(schema, contracts.values()), request) : [`${contract} has no contract`];

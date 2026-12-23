@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/workspace-layout.v1.json",
+ "title": "Arrange the windows of the workspace: a layout the layout keeper kept",
+ "description": "What the layout keeper answers, as it kept it: the arrangement by its digest in cloud storage, under its name, mode and key, handed back exactly as it was saved.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "mode",
+  "name",
+  "key",
+  "digest",
+  "at",
+  "arrangement"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "workspace-layout.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "build",
+    "code",
+    "assembly"
+   ],
+   "description": "Which mode of the workspace: building, editing code or the assembly. Each keeps an arrangement of its own."
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "description": "The name the engineer kept it under."
+  },
+  "key": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9+]+$",
+   "description": "The key that applies it, as the windows document writes keys (Ctrl+Alt+1)."
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The arrangement’s digest, of its canonical JSON."
+  },
+  "at": {
+   "type": "string",
+   "pattern": "^projects/[A-Za-z0-9-]{1,80}/workspace-layout\\.v1/[0-9a-f]{64}\\.json$",
+   "description": "Where it is kept in cloud storage, by its digest."
+  },
+  "arrangement": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/windows.json#/$defs/arrangement",
+   "description": "The arrangement itself, held to the windows contract the designs share: its splits, groups, floating and auto-hidden windows, what is hidden and where each window last stood."
+  }
+ }
+}

@@ -13,7 +13,8 @@
   "revision",
   "circuit",
   "inputRevision",
-  "confirmed"
+  "confirmed",
+  "handled"
  ],
  "properties": {
   "contractId": {
@@ -68,6 +69,114 @@
    "minLength": 1,
    "maxLength": 300,
    "pattern": "\\S"
+  },
+  "expected": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "In fixture mode, the outcome the fixture declares, kept beside what was observed."
+  },
+  "field": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "pattern": "\\S",
+   "description": "For input its request contract refuses, the field that failed."
+  },
+  "constraint": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "pattern": "\\S",
+   "description": "For input its request contract refuses, the constraint it broke."
+  },
+  "cases": {
+   "type": "array",
+   "description": "For the integrated set, every case with its expected and observed outcome, a difference kept as one.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fixture",
+     "invocation",
+     "expected",
+     "observed",
+     "holds"
+    ],
+    "properties": {
+     "fixture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "invocation": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+     },
+     "expected": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "observed": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "holds": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the run handled: what the Saves tile counts for Execute.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every facet the resolver compared."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every step its scenarios placed."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every bound range checked by content."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every visit of a run held to its call."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every case run through its kernel and held."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every artifact stored by digest."
+    }
+   }
   }
  },
  "allOf": [

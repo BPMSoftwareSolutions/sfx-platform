@@ -50,6 +50,7 @@ import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
+import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation } from './project-experience.js';
 import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
@@ -77,11 +78,18 @@ function keptScreen(id, p = null) {
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
 
 // The repair agent's dock is the shell's panel `agent`: the body it hands the page as it opens is drawn with js/repairs.js agentHtml, and the
-// state's dock (S.repair.open) follows it, as the API catalogue's and Maintenance's do.
+// state's dock (S.repair.open) follows it, as the API catalogue's and Maintenance's do. A project's agent is a window of its workspace
+// (Arrange the windows of the workspace), so on a project the shell's Agent shows and hides that window and its panel stays empty.
 let dockBody = /** @type {HTMLElement | null} */ (null);
 let docked = () => {};
+/** Whether the shell's open dock was answered by a project, which lays its agent out in its own workspace. */
+let dockInWorkspace = false;
 const shell = mountShell({ place: 'agent', subject: null, list: { current: at, said: W.surface.page.listReading }, reload: () => location.reload(),
-  dock: (/** @type {HTMLElement | null} */ body) => { dockBody = body; docked(); } });
+  dock: (/** @type {HTMLElement | null} */ body) => {
+    dockInWorkspace = !!body && !!fk?.D.resolution;
+    dockBody = body; docked();
+    return dockInWorkspace ? 'page' : undefined;
+  } });
 const surface = document.createElement('div');
 surface.className = 'ca-surface';
 surface.innerHTML = '<div class="ca-root" aria-busy="true"></div>';
@@ -803,6 +811,9 @@ async function frontendRead() {
       Object.assign(X, { repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
+      // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
+      const lay = keptLayout();
+      if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
       try {
         const saved = await savedTransformation(X, state, data.scenarioFiles, async run => {
           const result = await call(OUTPUT_PATH('transformation', run));
@@ -1324,6 +1335,8 @@ let camera;
 let hit = '';
 function drawFrontend(state = fk?.S) {
   if (fk?.D.resolution) return drawProject(fk.D, state);
+  // A dock a project answered with its workspace's window is asked again once the view isn't a project's, so this view draws it.
+  if (dockInWorkspace) return void shell.redock();
   if (fk?.D.opening) return;
   if (fk && state?.screen === 'inspect') state.reviewUrl = frontend.reviewAddress(fk.D, state);
   root.classList.remove('sr-surface');
@@ -2172,7 +2185,8 @@ function projectSteps(project, view) {
     { href: projectAddress(project.id, chosen.id), label: chosen.label, glyph: chosen.glyph }];
 }
 function frameProject() {
-  resizable(document.body, W.resolutionLook.panels.filter(p => ['assembly','rules','evidence'].includes(p.id)).map(p => p.id === 'evidence' ? { ...p, selector: '.sr-sidebar .sr-evidence' } : p),
+  // The dock's evidence stands in the agent's window of the workspace now, so every panel is the look's, at its own selector.
+  resizable(document.body, W.resolutionLook.panels.filter(p => ['assembly','rules','evidence'].includes(p.id)),
     { key: 'project-code-panels', words: W.surface.split });
   projectCam ??= projectCamera(root, W.resolutionLook.camera);
   projectCam.frame();
@@ -2185,7 +2199,8 @@ export function showProject(data, state, push = false) {
   ++frontendTurn;
   fk = { D: { resolution: data }, S };
   if (shell.docked() !== S.dock) shell.command('agent');
-  else if (S.dock && !dockBody) shell.redock();
+  // A dock another view left open is asked again, so the project answers it with its workspace's window.
+  else if (S.dock && (!dockBody || !dockInWorkspace)) shell.redock();
   const href = frontend.addressOf(S);
   if (href !== location.pathname + location.search) {
     if (push) history.pushState(null, '', href);
@@ -2205,20 +2220,24 @@ function drawProject(D, state) {
   root.classList.add('sr-surface');
   morph(root, `<div class="wb-surface sr-surface sr-main" data-theme="${theme}">${frontend.viewHtml(D, state)}</div>`);
   root.removeAttribute('aria-busy');
-  if (dockBody && current.dock) {
-    if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
-    morph(dockSurface, `<div class="wb-surface sr-surface sr-sidebar" data-theme="${theme}">${frontend.projectDock(D, state)}</div>`);
-  }
   frameProject();
   const tracked = root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
   requestAnimationFrame(() => projectCam?.frame());
 }
 
+/** The arrangement of the workspace's windows kept on this device: each mode's and the layouts kept, nothing else. */
+const LAYOUT = 'sfx.project.layout';
+function keptLayout() {
+  try { const v = JSON.parse(localStorage.getItem(LAYOUT) ?? 'null'); return v && typeof v === 'object' && v.modes && typeof v.modes === 'object' && Array.isArray(v.saved) ? v : null; } catch { return null; }
+}
+/** @param {any} lay */
+function keepLayout(lay) { try { localStorage.setItem(LAYOUT, JSON.stringify({ modes: lay.modes, saved: lay.saved })); } catch { /* the device keeps nothing more */ } }
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
   if (t === 'agent') return void shell.command('agent');
+  if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
   // A project's own address presses Transform for real: the catalogue is read, and what Transform waits on is named. A replay plays the scene.
   if (D.takes && t === 'transform') return void transformProject(D);
   const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
@@ -2291,6 +2310,92 @@ if (FRONTEND) {
       }
     });
   }
+  // The workspace's windows, arranged by hand (Arrange the windows of the workspace), as Visual Studio arranges them: a sash dragged or moved
+  // by the arrow keys, a tab dragged onto a dock guide or anywhere else to float it, a floating window moved by its title and sized by its
+  // corner, and the workspace's keys. Each is the windows engine's press (sej/js/windows.js); the page decides nothing about where a window
+  // stands.
+  const hand = (/** @type {string} */ t) => { if (fk?.D.resolution) projectPress(t); };
+  const r3 = (/** @type {number} */ x) => Math.round(x * 1000) / 1000;
+  root.addEventListener('pointerdown', (ev) => {
+    const target = /** @type {HTMLElement} */ (ev.target);
+    if (!fk?.D.resolution || ev.button !== 0) return;
+    const s = fk.S.resolution;
+    // A file worked on in a window of its own: pressing into its editor makes it the file being worked on first.
+    const body = /** @type {HTMLElement | null} */ (target.closest('.wl-body[data-window^="file:"]'));
+    if (body && target.closest('.ed-code, .sr-bfeature') && body.dataset.window !== `file:${s.ide.file}`) hand(`ide:open:${/** @type {string} */ (body.dataset.window).slice(5)}`);
+    const sash = /** @type {HTMLElement | null} */ (target.closest('.wl-sash'));
+    if (sash && !target.closest('.wl-flip')) {
+      ev.preventDefault();
+      const a = /** @type {HTMLElement} */ (sash.previousElementSibling), b = /** @type {HTMLElement} */ (sash.nextElementSibling), across = sash.getAttribute('aria-orientation') === 'vertical';
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), start = across ? ra.left : ra.top, room = across ? ra.width + rb.width : ra.height + rb.height;
+      const grow = (parseFloat(a.style.flexGrow) || 0) + (parseFloat(b.style.flexGrow) || 0);
+      let f = -1;
+      sash.classList.add('is-dragging'); document.body.classList.add('is-arranging');
+      const move = (/** @type {PointerEvent} */ e) => {
+        f = Math.min(0.95, Math.max(0.05, ((across ? e.clientX : e.clientY) - start) / room));
+        a.style.flexGrow = String(grow * f); b.style.flexGrow = String(grow * (1 - f));
+        projectCam?.frame();
+      };
+      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); sash.classList.remove('is-dragging'); document.body.classList.remove('is-arranging'); if (f >= 0) hand(`lay:share:${sash.dataset.sash}:${r3(f)}`); };
+      addEventListener('pointermove', move); addEventListener('pointerup', up);
+      return;
+    }
+    const tab = /** @type {HTMLElement | null} */ (target.closest('.wl-tab[data-window]'));
+    if (tab && !target.closest('.wl-float')) {
+      const x0 = ev.clientX, y0 = ev.clientY, id = /** @type {string} */ (tab.dataset.window);
+      let held = false;
+      const move = (/** @type {PointerEvent} */ e) => { if (!held && Math.hypot(e.clientX - x0, e.clientY - y0) > 6) { held = true; document.body.classList.add('is-arranging'); hand(`lay:grip:${id}`); } };
+      const up = (/** @type {PointerEvent} */ e) => {
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+        if (!held) return;
+        document.body.classList.remove('is-arranging');
+        const on = /** @type {HTMLElement | null} */ (document.elementFromPoint(e.clientX, e.clientY)?.closest('.wl-guide, .wl-cover') ?? null);
+        hand(on?.dataset.t ?? 'lay:cancel');
+      };
+      addEventListener('pointermove', move); addEventListener('pointerup', up);
+      return;
+    }
+    const grab = /** @type {HTMLElement | null} */ (target.closest('.wl-grab, .wl-corner'));
+    if (grab && !target.closest('button')) {
+      const win = /** @type {HTMLElement} */ (grab.closest('.wl-float')), wl = /** @type {HTMLElement} */ (grab.closest('.wl')).getBoundingClientRect(), r = win.getBoundingClientRect();
+      const sizing = grab.classList.contains('wl-corner'), x0 = ev.clientX, y0 = ev.clientY, id = /** @type {string} */ (win.dataset.float);
+      let box = { x: (r.left - wl.left) / wl.width, y: (r.top - wl.top) / wl.height, w: r.width / wl.width, h: r.height / wl.height }, moved = false;
+      ev.preventDefault(); document.body.classList.add('is-arranging');
+      const move = (/** @type {PointerEvent} */ e) => {
+        const dx = (e.clientX - x0) / wl.width, dy = (e.clientY - y0) / wl.height;
+        box = sizing ? { ...box, w: r.width / wl.width + dx, h: r.height / wl.height + dy } : { ...box, x: (r.left - wl.left) / wl.width + dx, y: (r.top - wl.top) / wl.height + dy };
+        moved = true;
+        Object.assign(win.style, { left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` });
+      };
+      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); document.body.classList.remove('is-arranging'); if (moved) hand(`lay:place:${id}:${r3(box.x)}:${r3(box.y)}:${r3(box.w)}:${r3(box.h)}`); };
+      addEventListener('pointermove', move); addEventListener('pointerup', up);
+    }
+  });
+  root.addEventListener('dblclick', (ev) => {
+    const grab = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('.wl-grab'));
+    if (grab && !(/** @type {HTMLElement} */ (ev.target).closest('button'))) hand(`lay:dock:${grab.dataset.place}`);
+  });
+  root.addEventListener('keydown', (ev) => {
+    if (!fk?.D.resolution) return;
+    const el = /** @type {HTMLElement} */ (ev.target), D = fk.D.resolution, s = fk.S.resolution;
+    // A sash with the keyboard's focus moves by the arrow keys along its split.
+    const sash = /** @type {HTMLElement | null} */ (el.closest?.('.wl-sash'));
+    if (sash && el === sash) {
+      const across = sash.getAttribute('aria-orientation') === 'vertical', step = /** @type {Record<string, number>} */ ({ ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 })[ev.key];
+      if (!step || (across ? ev.key === 'ArrowUp' || ev.key === 'ArrowDown' : ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) return;
+      ev.preventDefault(); ev.stopPropagation();
+      hand(`lay:share:${sash.dataset.sash}:${r3(Math.min(0.95, Math.max(0.05, Number(sash.getAttribute('aria-valuenow')) / 100 + step * 0.02)))}`);
+      requestAnimationFrame(() => /** @type {HTMLElement | null} */ (root.querySelector(`[data-sash="${CSS.escape(/** @type {string} */ (sash.dataset.sash))}"]`))?.focus());
+      return;
+    }
+    if (el.tagName === 'SELECT') return;
+    // The workspace's keys: maximize or restore the window worked in, a kept layout's key, Escape out of a move; a layout named with Enter.
+    const k = ev.code.startsWith('Digit') ? ev.code.slice(5) : ev.code.startsWith('Key') ? ev.code.slice(3) : ev.key;
+    const chord = [ev.ctrlKey && 'Ctrl', ev.altKey && 'Alt', ev.shiftKey && 'Shift', ev.metaKey && 'Meta', k].filter(Boolean).join('+');
+    const lay = keyPress(D.windows, s.lay, resolution.modeOf(D, s), chord, { active: resolution.activeWindowOf(D, s) });
+    if (lay && (el.tagName !== 'INPUT' || lay === 'lay:cancel')) { ev.preventDefault(); hand(lay); return; }
+    if (el.dataset?.form === 'lay-name' && ev.key === 'Enter') { ev.preventDefault(); hand('lay:save'); }
+  });
   // A condition's colours scroll with the field it is typed into.
   root.addEventListener('scroll', e => {
     const el = e.target;

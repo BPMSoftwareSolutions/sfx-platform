@@ -100,6 +100,14 @@
   {
    "file": "frontend/data/resolution/experience-contract.json",
    "as": "resolutionExperience"
+  },
+  {
+   "file": "frontend/data/resolution/windows.json",
+   "as": "resolutionWindows"
+  },
+  {
+   "file": "frontend/data/resolution/build-words.json",
+   "as": "resolutionBuild"
   }
  ],
  "contracts": [
@@ -198,9 +206,21 @@
   "frontend/contracts/flow/scenario-verification.v1.schema.json",
   "frontend/contracts/flow/scenario-wording.v1.schema.json",
   "frontend/contracts/flow/sej-source.schema.json",
-  "frontend/contracts/flow/working-project.v1.schema.json"
+  "frontend/contracts/flow/working-project.v1.schema.json",
+  "frontend/contracts/resolution-build-words.schema.json",
+  "frontend/contracts/resolution-build.schema.json",
+  "frontend/contracts/flow/software-build-request.v1.schema.json",
+  "frontend/contracts/flow/software-build-result.v1.schema.json",
+  "frontend/contracts/flow/software-manifest.v1.schema.json",
+  "frontend/contracts/flow/workspace-arrangement.v1.schema.json",
+  "frontend/contracts/flow/workspace-layout-request.v1.schema.json",
+  "frontend/contracts/flow/workspace-layout-result.v1.schema.json",
+  "frontend/contracts/flow/workspace-layout.v1.schema.json",
+  "../sej/contracts/windows.schema.json"
  ],
  "features": [
+  "frontend/data/resolution/features/arrange-workspace.v1.feature",
+  "frontend/data/resolution/features/build-software.v1.feature",
   "frontend/data/resolution/features/debug-scenario-circuit.v1.feature",
   "frontend/data/resolution/features/execute-scenario-circuit.v1.feature",
   "frontend/data/resolution/features/publish-repository.v1.feature",

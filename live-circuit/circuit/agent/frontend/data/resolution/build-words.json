@@ -1,0 +1,263 @@
+{
+ "$schema": "frontend/contracts/resolution-build-words.schema.json",
+ "about": "What Build draws for any project the engineer builds from a new SEJ project: how its user can reach it, the step the Gherkin compiler takes, where every file is kept, the contracts its documents are held to, its outcomes, its tiles, the evidence of each step, what it saves and every word. The software a scene builds is never served: the example the design builds is kept evidence (docs/frontend-kernel/design/resolution.json.gz, data/build.json).",
+ "interfaces": [
+  {
+   "id": "cli",
+   "word": "Command line",
+   "glyph": "keyboard",
+   "entry": "command"
+  },
+  {
+   "id": "ui",
+   "word": "User interface",
+   "glyph": "desktop",
+   "entry": "page"
+  },
+  {
+   "id": "api",
+   "word": "API",
+   "glyph": "protocol",
+   "entry": "endpoint"
+  },
+  {
+   "id": "agent",
+   "word": "Agent",
+   "glyph": "sparkle",
+   "entry": "turn"
+  }
+ ],
+ "compile": {
+  "word": "Compiled from its feature",
+  "glyph": "stages"
+ },
+ "stages": [
+  {
+   "id": "bind",
+   "how": "press",
+   "word": "Every provider bound by its port",
+   "glyph": "connect",
+   "act": "Bind providers",
+   "about": "Have the binder bind each provider by its port, under the kernel its profile names."
+  },
+  {
+   "id": "complete",
+   "how": "complete",
+   "word": "Completed from the contracts",
+   "glyph": "braces"
+  },
+  {
+   "id": "conditions",
+   "how": "type",
+   "word": "The outcome’s condition",
+   "glyph": "pencil"
+  },
+  {
+   "id": "fixtures",
+   "how": "type",
+   "word": "A fixture for the outcome",
+   "glyph": "fixture"
+  },
+  {
+   "id": "repair",
+   "how": "complete",
+   "word": "The repair",
+   "glyph": "wand"
+  }
+ ],
+ "store": "projects/{project}/{kind}/{hex}.json",
+ "contracts": {
+  "request": "software-build-request.v1",
+  "manifest": "software-manifest.v1",
+  "result": "software-build-result.v1",
+  "spec": "feature-spec",
+  "source": "sej-source"
+ },
+ "outcomes": {
+  "built": "BUILT",
+  "unbuilt": "UNBUILT",
+  "missed": "outcome"
+ },
+ "tiles": [
+  {
+   "id": "project",
+   "shows": "project",
+   "glyph": "folder",
+   "label": "Project",
+   "value": "{name} · {interface}",
+   "none": "Not created",
+   "about": "The new project: its name, how its user reaches it, and its manifest.",
+   "from": "project.json"
+  },
+  {
+   "id": "features",
+   "shows": "features",
+   "glyph": "contract",
+   "label": "Features",
+   "value": "{features} written · {parsed.scenarios} scenarios",
+   "none": "None yet",
+   "about": "Its canonical features, written first in Gherkin, each compiled as it is typed.",
+   "from": "features"
+  },
+  {
+   "id": "circuit",
+   "shows": "circuit",
+   "glyph": "route",
+   "label": "Circuit",
+   "value": "{steps} steps · {open} open",
+   "none": "Not built",
+   "about": "The circuit the Gherkin compiler wrote from the feature, in SEJ, kept in step with it: a step for each provider, and how many expressions are still open.",
+   "from": "circuits"
+  },
+  {
+   "id": "bindings",
+   "shows": "bindings",
+   "glyph": "connect",
+   "label": "Bindings",
+   "value": "{ports} ports · {kernelCount} kernels",
+   "none": "Unbound",
+   "about": "Each provider bound by its port, the request and answer contracts it is held to, under the kernel that runs it.",
+   "from": "bindings"
+  },
+  {
+   "id": "fixtures",
+   "shows": "fixtures",
+   "glyph": "fixture",
+   "label": "Fixtures",
+   "value": "{held} of {total} hold",
+   "none": "Not run",
+   "about": "A computational fixture for every outcome, only provider answers mocked, each run through its kernels.",
+   "from": "fixtures"
+  },
+  {
+   "id": "manifest",
+   "shows": "manifest",
+   "glyph": "receipt",
+   "label": "Manifest",
+   "value": "{manifest.count} files · {manifest.entry}",
+   "none": "Not assembled",
+   "about": "The built software: the entry its interface declares, every file by its digest, and where the build ends.",
+   "from": "project.json"
+  }
+ ],
+ "evidence": {
+  "sej": "Its SEJ",
+  "request": "The request",
+  "run": "The run",
+  "record": "The record",
+  "strip": "What the step changed",
+  "processes": {
+   "part": "js/build.js: the part's SEJ (revealOfDoc) beside the piece of the canonical feature it comes from (specOfPart), linked",
+   "request": "js/build.js buildRequest: the project, its interface and each feature by its digest",
+   "fixture": "fixtureRunOf, through its kernels, every provider answer mocked",
+   "run": "fixtureRunOf, through its kernels, on the project's own input and the answers recorded there",
+   "project": "js/build.js: the project's manifest",
+   "features": "js/build.js compileOf: each .feature file, by its digest, compiled as it is typed",
+   "circuit": "compileOf, then applySejEdits: the Gherkin compiler's scaffold from the feature as it last compiled, then each step's SEJ edits, every expression already written kept",
+   "bindings": "data/build: each port the binder bound, its contracts named by reference",
+   "fixtures": "fixtureRunOf, through its kernels",
+   "manifest": "js/build.js buildResult: where the build ends, every document by digest and what it handled",
+   "strip": "stripOfSources: the step's SEJ before and after (the compiler's update when the feature changed), what it drew on the circuit, the feature's lines it wrote and the telemetry it added"
+  }
+ },
+ "gain": {
+  "about": "What this build saved you: every expression the Gherkin compiler wrote and the editor completed from a contract, every provider bound, every payload held to its contract, every fixture run to its outcome and every file stored by digest, beside the presses it took. What you typed is yours. Pressed, the records behind it.",
+  "tile": "{n} by hand",
+  "compared": "{n} payloads you don’t hold to a contract by hand",
+  "placed": "{n} SEJ expressions you don’t write by hand",
+  "checked": "{n} providers you don’t bind by hand",
+  "traced": "{n} steps you don’t trace by hand",
+  "proved": "{n} fixture runs you don’t do by hand",
+  "stored": "{n} files you don’t store by digest by hand"
+ },
+ "words": {
+  "newTitle": "New SEJ project",
+  "newLine": "A name, and how its user reaches it. No code.",
+  "name": "Project",
+  "create": "Create project",
+  "createAbout": "Create the empty project: its manifest and its folders.",
+  "interface": "Reached as",
+  "invalid": "Name the project with letters, digits and hyphens, and choose how its user reaches it.",
+  "pending": "Create the project to start",
+  "run": "Run software",
+  "runAbout": "Run the built software on the project’s own input.",
+  "runFixtures": "Run fixtures",
+  "runFixturesAbout": "Run every fixture through its kernels.",
+  "debug": "Debug",
+  "debugAbout": "Pause where a contract caught it, its request beside the contract.",
+  "debugAll": "Debug every fixture",
+  "debugAllAbout": "Debug every fixture under the conditional breakpoint: the kernel evaluates its condition.",
+  "setCondition": "Set the conditional breakpoint",
+  "removeCondition": "Remove the conditional breakpoint",
+  "condition": "Condition",
+  "when": "The condition the kernel evaluates, in SEJ",
+  "empty": "No circuit yet. Write the canonical feature: the Gherkin compiler writes its SEJ once it compiles.",
+  "ready": "The Gherkin compiler writes the circuit's SEJ once the feature compiles.",
+  "emptyLine": "No circuit yet",
+  "circuitTitle": "Circuit view · {name}",
+  "circuitLine": "{steps} steps · {open} open · {ports} bound",
+  "fixtures": "Fixtures",
+  "fixturesAbout": "A fixture for every outcome, run through its kernels with only provider answers mocked.",
+  "held": "{held} of {total} hold",
+  "caught": "caught at {step}, {side}",
+  "paused": "Paused at {step}",
+  "pausedIn": "Paused in {paused} of {total} fixtures",
+  "passed": "Passed to its outcome",
+  "stop": "Stop debugging",
+  "request": "Its request",
+  "contract": "The contract it’s held to",
+  "refused": "Refused",
+  "user": "What its user receives",
+  "parsed": "Parsed",
+  "inputs": "Inputs",
+  "outcomes": "Outcomes",
+  "providers": "Providers",
+  "scenarios": "Scenarios",
+  "inputsAbout": "The fields of its input contract.",
+  "outcomesAbout": "The outcomes it ends at.",
+  "providersAbout": "The providers it calls, one step each.",
+  "scenariosAbout": "The scenarios that prove it, each with its fixtures.",
+  "strip": "{stage} · SEJ before and after",
+  "editor": "Project editor",
+  "none": "none",
+  "feature": "New feature",
+  "featureAbout": "Write the canonical feature first, in Gherkin, in the project editor. The Gherkin compiler checks it as you type.",
+  "featureHint": "Type the canonical feature in Gherkin",
+  "complete": "Complete {group} from its contracts",
+  "completions": "Completions · {group}",
+  "completionsLine": "From the bound ports’ contracts, by rule",
+  "accept": "Accept",
+  "acceptAbout": "Write each completion into the SEJ.",
+  "write": "Write {group} in SEJ",
+  "writing": "{stage} · {group}",
+  "sejHint": "SEJ, as JSON",
+  "notSej": "Not SEJ yet: {says}",
+  "sejReady": "SEJ, ready to keep",
+  "reads": "Reads {reads}",
+  "keep": "Keep",
+  "keepAbout": "Write it into the SEJ.",
+  "cancel": "Cancel",
+  "newFixture": "New fixture · {group}",
+  "newFixtureAbout": "Write a computational fixture that reaches {group}, mocking only provider answers.",
+  "fix": "Complete what its contract requires",
+  "fixAbout": "Open the completions for the field the port’s contract requires.",
+  "refusedAt": "Not a feature yet, line {line}",
+  "assemble": "Assemble",
+  "assembleAbout": "Have the assembler write the entry its interface declares and the manifest of every file.",
+  "rowOpen": "This table row isn’t closed with |",
+  "rowCells": "This table row has {cells} cells; its table has {width}",
+  "noInput": "It names no input yet",
+  "noOutcomes": "It names no outcome yet",
+  "noProviders": "It names no provider yet",
+  "compiled": "Compiled",
+  "lastCompiled": "SEJ as it last compiled",
+  "lastCompiledAbout": "The SEJ stays as the feature last compiled until line {refused.line} compiles.",
+  "inSync": "In sync with its SEJ · {open} open",
+  "inSyncAbout": "Every provider row is a step and every outcome is in the SEJ, nothing more. {drift} out of step.",
+  "undeclared": "This scenario names {provider}, which no provider row declares yet",
+  "dock": "Inspector",
+  "dockLine": "Each step and the record behind it",
+  "dockAbout": "Show or hide the inspector: each step’s Given, When and Then, and the record behind what you press.",
+  "noChanges": "What each step changes in the SEJ shows here, before and after"
+ }
+}

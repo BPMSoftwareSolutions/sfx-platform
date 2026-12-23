@@ -84,6 +84,37 @@
     }
    },
    "description": "The failing fixture or invocation, with its original input, answers, expected outcome and observed effects."
+  },
+  "working": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "Where the failure was found on edited SEJ, the working project it ran, by its working-project.v1 digest."
+  },
+  "approval": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "repair",
+    "by",
+    "at"
+   ],
+   "description": "The engineer’s approval of a proposed repair: the repair approved by its digest, who approved it as the run’s admission records them, and when. The agent applies only what is approved.",
+   "properties": {
+    "repair": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The scenario-repair.v1 approved, by its digest."
+    },
+    "by": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "at": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
   }
  }
 }

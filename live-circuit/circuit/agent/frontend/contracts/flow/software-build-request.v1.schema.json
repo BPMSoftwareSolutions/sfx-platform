@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/software-build-request.v1.json",
+ "title": "Build software from a new SEJ project: the request the engineer’s Build sends",
+ "description": "What the circuit view sends when the engineer presses Build: exactly build-software.v1’s input fields, held to this before it is sent. Its contractId is this contract’s, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "interface",
+  "features"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "software-build-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "interface": {
+   "type": "string",
+   "enum": [
+    "cli",
+    "ui",
+    "api",
+    "agent"
+   ],
+   "description": "How its user reaches the software: a command line, a user interface, an API or an agent’s turn."
+  },
+  "features": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^sha256:[0-9a-f]{64}$"
+   },
+   "description": "Its canonical features, each .feature file by its digest in cloud storage."
+  }
+ }
+}

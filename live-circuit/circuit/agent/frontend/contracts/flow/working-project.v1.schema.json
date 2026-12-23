@@ -8,6 +8,8 @@
  "required": [
   "contractId",
   "project",
+  "repository",
+  "commit",
   "base",
   "manifest",
   "buffers",
@@ -19,8 +21,19 @@
   },
   "project": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]*$",
-   "maxLength": 120
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "repository": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+   "description": "The imported repository, by reference: owner and name on its host."
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^([0-9a-f]{40}|sha256:[0-9a-f]{64})$",
+   "description": "The commit it was imported at, or the stored import’s digest where that commit no longer stands."
   },
   "base": {
    "type": "string",
@@ -87,6 +100,45 @@
   "digest": {
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "fixtures": {
+   "type": "array",
+   "description": "Each fixture working copy: the case copied from its published fixture set, its input and declared external answers as edited, by digest. Reset restores the original.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fixture",
+     "from",
+     "digest",
+     "input",
+     "answers"
+    ],
+    "properties": {
+     "fixture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "from": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The published fixture set it was copied from."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The working copy’s own digest."
+     },
+     "input": {
+      "type": "object"
+     },
+     "answers": {
+      "type": "object",
+      "description": "Each declared external answer, by the provider it answers for."
+     }
+    }
+   }
   }
  }
 }

@@ -13,7 +13,7 @@ import SCENARIOS_FLOW from '../../../live-circuit/circuit/agent/frontend/contrac
 import RESOLUTION_DOCUMENT from '../../../live-circuit/circuit/agent/frontend/contracts/resolution-document.schema.json' with { type: 'json' };
 import COMPONENT_SOURCE from '../../../live-circuit/circuit/agent/frontend/contracts/flow/component-source.v1.schema.json' with { type: 'json' };
 import { run } from '../../../docs/coding-agent/propose-project-scenarios/form.mjs';
-import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
+import { turn, workingOf } from '../../../docs/coding-agent/transformation-agent/form.mjs';
 import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
 import { runScenarioCircuit } from '../../../live-circuit/circuit/kernel/js/run-scenario-circuit.js';
 import { openDebug } from '../../../live-circuit/circuit/kernel/js/debug-session.js';
@@ -58,10 +58,11 @@ export const verified = initial(D, 'verify');
 
 // Each scene's request as the circuit view sends it: exactly its feature's input, under its input contract's id.
 const requestOf = (scene, fields) => ({ contractId: D.experience.features.find(f => f.scene === scene).feature.input.contract, ...fields });
-export const verifyRequest = doc => requestOf('verify', { revision: doc.revision, scenarios: digest(doc) });
+// Verify's names the working project its cases run, by its working-project.v1 digest, as the project editor holds it.
+export const verifyRequest = (doc, data = D, s = verified) => requestOf('verify', { revision: doc.revision, scenarios: digest(doc), working: workingOf(data, s) });
 // Transform's: the repository by its owner and name on its host, at the commit it was imported from.
 export const transformRequest = requestOf('transform', { repository: D.project.from.repo, revision: D.project.from.commit });
-export const check = (data, s) => turn('verify', verifyRequest(ctx(data).document(s)), { D: data, state: s });
+export const check = (data, s) => turn('verify', verifyRequest(ctx(data).document(s), data, s), { D: data, state: s });
 export function fixtureServices() {
   const kept = new Map(), declared = [], retained = [];
   return {
@@ -251,7 +252,7 @@ async function turnOf({ scene, subject, change }, questions) {
     return { answer };
   }
   if (scene === 'verify') {
-    const answer = await turn(scene, merge(verifyRequest(ctx(data).document(s0)), change.request), { D: data, state: s });
+    const answer = await turn(scene, merge(verifyRequest(ctx(data).document(s0), data, s0), change.request), { D: data, state: s });
     // A verification that doesn't hold says why on the first row that doesn't.
     return { answer, reason: [...answer.cases, ...answer.handoffs].find(r => !r.holds)?.reason };
   }

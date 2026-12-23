@@ -19,8 +19,9 @@
   },
   "project": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9.-]*$",
-   "maxLength": 120
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
   },
   "revision": {
    "type": "string",

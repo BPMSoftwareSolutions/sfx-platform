@@ -13,11 +13,56 @@
   "designs": [
     {
       "id": "sidefx-deterministic-scenario-resolution",
-      "scenes": 5,
-      "digest": "sha256:4ab912fcf4e1dfadf8a802482641294d10bf2043bff97fff340756d3f958164d",
+      "scenes": 7,
+      "digest": "sha256:56352b8c2e8b5df4dc01d9b0aa98cc2de21f82fc93400bafeeef16d41798ce8b",
       "experience": {
         "service": "repository-transformation",
         "features": [
+          {
+            "scene": "build",
+            "feature": "build-software.v1",
+            "source": "data/features/build-software.v1.feature",
+            "scenarios": [
+              "new-project",
+              "write-feature",
+              "scaffold-circuit",
+              "bind-providers",
+              "complete-requests",
+              "write-conditions",
+              "inspect-step",
+              "refuse-feature",
+              "update-feature",
+              "keep-in-sync",
+              "write-fixtures",
+              "run-fixtures",
+              "debug-caught-fixture",
+              "repair-circuit",
+              "pause-on-condition",
+              "assemble-software",
+              "run-software",
+              "build-savings"
+            ]
+          },
+          {
+            "scene": "arrange",
+            "feature": "arrange-workspace.v1",
+            "source": "data/features/arrange-workspace.v1.feature",
+            "scenarios": [
+              "dock-window",
+              "tab-windows",
+              "hide-window",
+              "flip-split",
+              "resize-split",
+              "auto-hide",
+              "split-editor",
+              "float-window",
+              "maximize-window",
+              "save-layout",
+              "reset-layout",
+              "apply-layout",
+              "arrange-savings"
+            ]
+          },
           {
             "scene": "transform",
             "feature": "transform-repository.v1",
@@ -132,7 +177,7 @@
             ]
           }
         ],
-        "digest": "sha256:795aa31ad7e94a6b46f897976c9c1540f64a25bdef7bcfa3f895f02d5219f3aa"
+        "digest": "sha256:9dc24cab4997e15c347127f092c6a3474d86397f9de123e58f7e1a7bbb2de120"
       }
     }
   ],
@@ -146,15 +191,6 @@
       "reach": "Open Project code from the coding agent. The collapsible Explorer tracks the selected circuit beside open files, Assembly and Rules. Each scene opens its declared file or view and revision.",
       "circuits": true,
       "panels": [
-        {
-          "id": "dock",
-          "selector": "#sr .sr-dock",
-          "edge": "left",
-          "variable": "--sr-dock",
-          "min": 300,
-          "max": 900,
-          "size": 400
-        },
         {
           "id": "evidence",
           "selector": "#sr .sr-evidence",
@@ -183,10 +219,1016 @@
           "size": 560
         }
       ],
-      "screens": 16
+      "screens": 25
     }
   ],
   "scenes": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Arrange the windows of the workspace",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:bf9361adb606024d187cf0d7f1a3baf6a9220ec2a201844464d20e45801b586e",
+      "chapters": [
+        {
+          "id": "dock",
+          "title": "Dock and tab",
+          "screen": "sidefx-deterministic-scenario-resolution/arrange/dock",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+              "hooks": [],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "dock-window",
+                "subjects": [],
+                "caption": "Given the Inspector is docked at the right\nWhen the engineer drags its tab onto the bottom dock guide\nThen the workspace docks the Inspector along the bottom",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.home.inspector"
+                  ],
+                  "when": [
+                    "layout.edge.inspector"
+                  ],
+                  "then": [
+                    "layout.size.inspector",
+                    "layout.windows"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+              "hooks": [],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "tab-windows",
+                "subjects": [],
+                "caption": "Given SEJ changes and the Inspector stand in groups of their own\nWhen the engineer drops the Inspector on the centre guide of SEJ changes\nThen the workspace tabs the two windows in one group",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.home.changes",
+                    "layout.title.changes"
+                  ],
+                  "when": [
+                    "layout.title.changes"
+                  ],
+                  "then": [
+                    "layout.tabs.inspector",
+                    "layout.with.inspector"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+              "hooks": [
+                "lay:hide:inspector",
+                "lay:menu",
+                "lay:show:inspector"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "hide-window",
+                "subjects": [],
+                "caption": "Given the Inspector is tabbed with SEJ changes\nWhen the engineer hides it and picks it again in the Window menu\nThen the workspace puts the Inspector back in the same group",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.with.inspector"
+                  ],
+                  "when": [
+                    "layout.did"
+                  ],
+                  "then": [
+                    "layout.title.inspector",
+                    "layout.with.inspector"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "split",
+          "title": "Split and focus",
+          "screen": "sidefx-deterministic-scenario-resolution/arrange/split",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+              "hooks": [
+                "lay:flip:docs"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "flip-split",
+                "subjects": [],
+                "caption": "Given their split lays the circuit view beside the project editor\nWhen the engineer flips the split\nThen the workspace puts the circuit view above the project editor, each keeping its share",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.homeSplit.docs"
+                  ],
+                  "when": [
+                    "layout.split.docs"
+                  ],
+                  "then": [
+                    "layout.size.circuit",
+                    "layout.size.active"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+              "hooks": [],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "resize-split",
+                "subjects": [],
+                "caption": "Given the circuit view and the project editor share a split\nWhen the engineer drags the splitter between them\nThen the workspace gives each window its new share and refits the circuit to its window",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.homeShare.docs"
+                  ],
+                  "when": [
+                    "layout.share.docs"
+                  ],
+                  "then": [
+                    "layout.size.circuit",
+                    "gain.checked"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+              "hooks": [
+                "lay:pin:explorer",
+                "lay:peek:explorer"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "auto-hide",
+                "subjects": [],
+                "caption": "Given the Explorer is pinned open beside the editors\nWhen the engineer unpins it\nThen the workspace folds it to a tab on its edge that slides out when pressed",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.home.explorer"
+                  ],
+                  "when": [
+                    "layout.edge.explorer",
+                    "layout.fold.explorer"
+                  ],
+                  "then": [
+                    "layout.peek"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+              "hooks": [
+                "ide:open:features/transformation-agent.feature",
+                "lay:pos:file:features/transformation-agent.feature",
+                "lay:group:file:features/transformation-agent.feature:across",
+                "ide:open:circuits/transformation-agent.sej.json"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "split-editor",
+                "subjects": [],
+                "caption": "Given both the feature and its SEJ are open as tabs in the project editor\nWhen the engineer moves the feature to a new vertical group\nThen the workspace puts the two sources side by side, each in colour",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.files"
+                  ],
+                  "when": [
+                    "layout.editors"
+                  ],
+                  "then": [
+                    "layout.beside"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "focus",
+          "title": "Float and maximize",
+          "screen": "sidefx-deterministic-scenario-resolution/arrange/focus",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+              "hooks": [],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "float-window",
+                "subjects": [],
+                "caption": "Given every dock guide shows while the tab of the Inspector is dragged\nWhen the engineer drops it away from the guides\nThen the workspace floats it over the windows, moved and sized freely",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.title.inspector"
+                  ],
+                  "when": [
+                    "layout.edge.inspector"
+                  ],
+                  "then": [
+                    "layout.size.inspector",
+                    "layout.box.inspector"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+              "hooks": [],
+              "keys": [
+                "Shift+Alt+Enter"
+              ],
+              "sej": 0,
+              "serves": {
+                "scenario": "maximize-window",
+                "subjects": [],
+                "caption": "Given the project editor shares the workspace with the other windows\nWhen the engineer maximizes it with Shift Alt Enter\nThen the workspace gives it the whole view, and restoring puts every window back",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.windows"
+                  ],
+                  "when": [
+                    "layout.active"
+                  ],
+                  "then": [
+                    "layout.did"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "layouts",
+          "title": "Keep layouts",
+          "screen": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+              "hooks": [
+                "lay:menu",
+                "lay:naming",
+                "input:lay-name",
+                "lay:save"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "save-layout",
+                "subjects": [],
+                "caption": "Given every window stands where the engineer put it\nWhen the engineer saves the arrangement of the workspace under a name\nThen the layout keeper keeps it by digest under the Window menu",
+                "providers": [
+                  "workspace-layout-js",
+                  "keep-workspace-layout"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.windows"
+                  ],
+                  "when": [
+                    "layout.name"
+                  ],
+                  "then": [
+                    "layout.digest",
+                    "layout.key"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+              "hooks": [
+                "lay:menu",
+                "lay:reset"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "reset-layout",
+                "subjects": [],
+                "caption": "Given the arrangement is kept under its name\nWhen the engineer resets the window layout\nThen the workspace puts every window back where the default has it",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.name",
+                    "layout.digest"
+                  ],
+                  "when": [
+                    "layout.mode"
+                  ],
+                  "then": [
+                    "layout.edge.inspector",
+                    "layout.edge.explorer"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+              "hooks": [],
+              "keys": [
+                "Ctrl+Alt+1"
+              ],
+              "sej": 0,
+              "serves": {
+                "scenario": "apply-layout",
+                "subjects": [],
+                "caption": "Given every window stands where the default has it\nWhen the engineer presses the key of the saved layout\nThen the layout keeper hands it back and the workspace places every window as saved",
+                "providers": [
+                  "keep-workspace-layout",
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.home.inspector"
+                  ],
+                  "when": [
+                    "layout.key"
+                  ],
+                  "then": [
+                    "layout.same",
+                    "layout.edge.inspector"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "arrange-savings",
+                "subjects": [],
+                "caption": "Given each arrangement was kept as it was made\nWhen the engineer opens the comparison\nThen the workspace counts the windows it placed and the circuits it refit by rule",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "gain.records.runs"
+                  ],
+                  "when": [
+                    "gain.here"
+                  ],
+                  "then": [
+                    "gain.before",
+                    "gain.placed",
+                    "gain.checked",
+                    "gain.stored"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:e133b2aea28b398c62521073de0ad1cbc5f95fd57ba940255c6b6f1e080efc93",
+      "chapters": [
+        {
+          "id": "start",
+          "title": "Start a project",
+          "screen": "sidefx-deterministic-scenario-resolution/build/start",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/start/new-project",
+              "hooks": [
+                "input:build-name",
+                "build:interface:agent",
+                "build:create"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "new-project",
+                "subjects": [],
+                "caption": "Given an engineer has named a new project and chosen how its user reaches it\nWhen the engineer creates it in the project editor\nThen an empty SEJ project opens with only its manifest",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.project",
+                    "build.interface"
+                  ],
+                  "when": [
+                    "build.file"
+                  ],
+                  "then": [
+                    "build.files"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+              "hooks": [
+                "build:feature",
+                "input:build-feature"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "write-feature",
+                "subjects": [],
+                "caption": "Given no feature is written yet\nWhen the engineer types a feature in the project editor\nThen the Gherkin compiler checks each line and writes the SEJ scaffold",
+                "providers": [
+                  "sej-editor",
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.project",
+                    "build.interface"
+                  ],
+                  "when": [
+                    "build.feature",
+                    "build.lines"
+                  ],
+                  "then": [
+                    "build.steps",
+                    "build.open"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+              "hooks": [
+                "ide:open:circuits/transformation-agent.sej.json"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "scaffold-circuit",
+                "subjects": [],
+                "caption": "Given the Gherkin compiler wrote the feature’s SEJ scaffold\nWhen the engineer opens its circuit\nThen the project editor shows the Gherkin compiler’s scaffold with every open expression marked",
+                "providers": [
+                  "sej-editor",
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.parsed.steps",
+                    "build.parsed.outcomes"
+                  ],
+                  "when": [
+                    "build.file"
+                  ],
+                  "then": [
+                    "build.open",
+                    "build.steps"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "build",
+          "title": "Bind and complete",
+          "screen": "sidefx-deterministic-scenario-resolution/build/build",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+              "hooks": [
+                "build:stage:bind"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "bind-providers",
+                "subjects": [],
+                "caption": "Given every provider of the circuit is unbound\nWhen the engineer has the binder bind each provider by its port\nThen the circuit view shows the kernel above each provider",
+                "providers": [
+                  "bind-provider-port",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.steps",
+                    "build.open"
+                  ],
+                  "when": [
+                    "build.ports"
+                  ],
+                  "then": [
+                    "build.kernelCount",
+                    "build.kernels"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+              "hooks": [
+                "build:edit:complete:bind",
+                "build:keep",
+                "build:edit:complete:plan",
+                "build:edit:complete:observe",
+                "build:edit:complete:infer",
+                "build:edit:complete:decide",
+                "build:edit:complete:decompose"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "complete-requests",
+                "subjects": [],
+                "caption": "Given each bound port names what its step takes and answers\nWhen the engineer accepts the project editor’s completions for each open field\nThen the circuit view draws each request from earlier answers, by digest",
+                "providers": [
+                  "sej-editor",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.ports"
+                  ],
+                  "when": [
+                    "build.completed"
+                  ],
+                  "then": [
+                    "build.open"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+              "hooks": [
+                "build:edit:conditions:TRANSFORMED",
+                "input:build-sej",
+                "build:keep",
+                "build:edit:conditions:EXCEPTION"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "write-conditions",
+                "subjects": [],
+                "caption": "Given each outcome’s condition is open\nWhen the engineer writes each condition in SEJ in the project editor\nThen the circuit view draws each outcome from the condition written",
+                "providers": [
+                  "sej-editor",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.outcomes"
+                  ],
+                  "when": [
+                    "build.typedSej"
+                  ],
+                  "then": [
+                    "build.open"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+              "hooks": [
+                "build:part:operation:observe"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "inspect-step",
+                "subjects": [],
+                "caption": "Given the circuit has bound steps\nWhen the engineer selects a step in the circuit view\nThen the circuit view shows its SEJ beside its piece of the feature",
+                "providers": [
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.steps",
+                    "build.ports"
+                  ],
+                  "when": [
+                    "build.part"
+                  ],
+                  "then": [
+                    "build.sel.asks"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "sync",
+          "title": "Change the feature",
+          "screen": "sidefx-deterministic-scenario-resolution/build/sync",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+              "hooks": [
+                "ide:open:features/transformation-agent.feature",
+                "input:build-feature"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "refuse-feature",
+                "subjects": [],
+                "caption": "Given the circuit compiles from the feature\nWhen the engineer names an undeclared provider in a scenario\nThen the project editor shows the Gherkin compiler’s refusal, the SEJ unchanged",
+                "providers": [
+                  "sej-editor",
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.steps",
+                    "build.open"
+                  ],
+                  "when": [
+                    "build.refused.line"
+                  ],
+                  "then": [
+                    "build.refused.says"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+              "hooks": [
+                "input:build-feature"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "update-feature",
+                "subjects": [],
+                "caption": "Given a scenario names a provider no row declares yet\nWhen the engineer writes its row\nThen the Gherkin compiler updates the SEJ in place and the binder binds the new step",
+                "providers": [
+                  "compile-gherkin",
+                  "bind-provider-port"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.lines"
+                  ],
+                  "when": [
+                    "build.parsed.steps"
+                  ],
+                  "then": [
+                    "build.steps",
+                    "build.open",
+                    "build.ports"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+              "hooks": [
+                "ide:open:circuits/transformation-agent.sej.json",
+                "build:edit:complete:word",
+                "build:keep",
+                "build:edit:complete:decompose"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "keep-in-sync",
+                "subjects": [],
+                "caption": "Given the new step leaves requests open\nWhen the engineer accepts the project editor’s completions for the new step\nThen the Gherkin compiler finds the feature and SEJ in sync",
+                "providers": [
+                  "sej-editor",
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.completed"
+                  ],
+                  "when": [
+                    "build.sync.drift"
+                  ],
+                  "then": [
+                    "build.open"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "title": "Test and debug",
+          "screen": "sidefx-deterministic-scenario-resolution/build/test",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+              "hooks": [
+                "build:edit:fixtures:TRANSFORMED",
+                "input:build-sej",
+                "build:keep",
+                "build:edit:fixtures:EXCEPTION"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "write-fixtures",
+                "subjects": [],
+                "caption": "Given each outcome of the circuit is declared\nWhen the engineer writes a fixture for each in the project editor\nThen every fixture mocks only provider answers",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.outcomes"
+                  ],
+                  "when": [
+                    "build.file"
+                  ],
+                  "then": [
+                    "build.total",
+                    "build.fixtures"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+              "hooks": [
+                "build:run-fixtures"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "run-fixtures",
+                "subjects": [],
+                "caption": "Given every outcome has a fixture\nWhen the scenario runner runs each fixture through its kernels\nThen the run overlay shows each outcome reached or the contract that caught it",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.total"
+                  ],
+                  "when": [
+                    "build.kernelCount"
+                  ],
+                  "then": [
+                    "build.held",
+                    "build.total",
+                    "build.results"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+              "hooks": [
+                "build:debug:Choice kept"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "debug-caught-fixture",
+                "subjects": [],
+                "caption": "Given a contract caught a fixture before its outcome\nWhen the engineer debugs it in the project editor\nThen the scenario runner pauses where it was caught, its request beside the contract",
+                "providers": [
+                  "sej-editor",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.debug.fixture",
+                    "build.debug.side"
+                  ],
+                  "when": [
+                    "build.debug.step"
+                  ],
+                  "then": [
+                    "build.debug.error"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+              "hooks": [
+                "build:edit:repair:read",
+                "build:keep"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "repair-circuit",
+                "subjects": [],
+                "caption": "Given a port’s contract refused a fixture’s request\nWhen the engineer accepts the project editor’s completion for the field that contract requires\nThen the scenario runner reruns every fixture to its outcome",
+                "providers": [
+                  "sej-editor",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.ports"
+                  ],
+                  "when": [
+                    "build.stage"
+                  ],
+                  "then": [
+                    "build.held",
+                    "build.total",
+                    "build.results"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+              "hooks": [
+                "build:condition",
+                "input:build-sej",
+                "build:keep",
+                "build:debug-all"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "pause-on-condition",
+                "subjects": [],
+                "caption": "Given every fixture reaches its outcome\nWhen the engineer debugs every fixture on a conditional breakpoint in the project editor\nThen the scenario runner pauses where the kernel finds it true",
+                "providers": [
+                  "sej-editor",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.held",
+                    "build.total"
+                  ],
+                  "when": [
+                    "build.condition.step",
+                    "build.condition.reads"
+                  ],
+                  "then": [
+                    "build.pauses.paused",
+                    "build.pauses.total",
+                    "build.pauses.rows"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ship",
+          "title": "Assemble and run",
+          "screen": "sidefx-deterministic-scenario-resolution/build/ship",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+              "hooks": [
+                "build:assemble"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "assemble-software",
+                "subjects": [],
+                "caption": "Given all fixtures hold on the same digests\nWhen the engineer has the assembler write the entry its interface declares\nThen the project editor shows the manifest, every file named by its digest",
+                "providers": [
+                  "assemble-software",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.held",
+                    "build.total"
+                  ],
+                  "when": [
+                    "build.manifest.entry",
+                    "build.interface"
+                  ],
+                  "then": [
+                    "build.manifest.count",
+                    "build.manifest.rows"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+              "hooks": [
+                "build:run"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "run-software",
+                "subjects": [],
+                "caption": "Given the software is built\nWhen the scenario runner runs it on the project’s own input\nThen the run overlay shows what its user receives and its outcome",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.name",
+                    "build.manifest.entry"
+                  ],
+                  "when": [
+                    "build.run.input"
+                  ],
+                  "then": [
+                    "build.run.outcome",
+                    "build.run.says"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "build-savings",
+                "subjects": [],
+                "caption": "Given the build kept a record of each step\nWhen the engineer opens the comparison\nThen the run overlay counts the compiled expressions, bindings and fixture runs nobody did by hand",
+                "providers": [
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "gain.records.runs"
+                  ],
+                  "when": [
+                    "gain.here"
+                  ],
+                  "then": [
+                    "gain.before",
+                    "gain.placed",
+                    "gain.checked",
+                    "gain.proved"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "sidefx-deterministic-scenario-resolution/debug",
       "design": "sidefx-deterministic-scenario-resolution",
@@ -896,7 +1938,7 @@
       "title": "Execute the integrated circuit and watch the application respond",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:63c447303bb815122561cf6a4fdb45b9ec04e654a0f41032c75bfc9b1223036f",
+      "digest": "sha256:adb1babcfd1d218cfb5e46c4f15355bdf5ed2dacea2d394992d57fabf04abe25",
       "chapters": [
         {
           "id": "run",
@@ -976,8 +2018,9 @@
             },
             {
               "id": "sidefx-deterministic-scenario-resolution/execute/run/execute-providers",
-              "by": "agent",
-              "hooks": [],
+              "hooks": [
+                "view:assembly"
+              ],
               "keys": [],
               "sej": 0,
               "serves": {
@@ -2942,6 +3985,136 @@
   ],
   "screens": [
     {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/dock",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Arrange the windows of the workspace: Dock and tab",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/arrange",
+      "beat": "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/dock@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/dock@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/dock@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/split",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Arrange the windows of the workspace: Split and focus",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/arrange",
+      "beat": "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/arrange/split@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/split@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/split@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/split@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/focus",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Arrange the windows of the workspace: Float and maximize",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/arrange",
+      "beat": "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/arrange/focus@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/focus@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/focus@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/focus@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Arrange the windows of the workspace: Keep layouts",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/arrange",
+      "beat": "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/arrange/layouts@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/start",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project: Start a project",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/build",
+      "beat": "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/build/start@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/start@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/start@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/start@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/build",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project: Bind and complete",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/build",
+      "beat": "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/build/build@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/build@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/build@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/build@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/sync",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project: Change the feature",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/build",
+      "beat": "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/build/sync@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/sync@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/sync@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/sync@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/test",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project: Test and debug",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/build",
+      "beat": "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/build/test@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/test@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/test@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/test@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/ship",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project: Assemble and run",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/build",
+      "beat": "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/build/ship@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/ship@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/ship@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/ship@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/ship@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/build/ship@web-light-390"
+      ]
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/debug/diagnose",
       "design": "sidefx-deterministic-scenario-resolution",
       "title": "Debug a failing scenario and verify a fix: Reproduce and locate",
@@ -3177,6 +4350,294 @@
     }
   ],
   "captures": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/dock@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/dock",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/dock@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/dock",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/dock@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/dock",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/dock@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/dock",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/split@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/split",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/split@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/split",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/split@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/split",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/split@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/split",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/focus@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/focus",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/focus@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/focus",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/focus@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/focus",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/focus@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/focus",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/layouts@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/layouts@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/layouts@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/layouts@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/start@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/start",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/start@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/start",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/start@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/start",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/start@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/start",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/build@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/build",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/build@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/build",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/build@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/build",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/build@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/build",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/sync@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/sync",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/sync@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/sync",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/sync@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/sync",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/sync@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/sync",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/test@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/test",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/test@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/test",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/test@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/test",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/test@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/test",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/ship@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/ship",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/ship@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/ship",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/ship@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/ship",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/ship@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/ship",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
     {
       "id": "sidefx-deterministic-scenario-resolution/debug/diagnose@web-dark-1600",
       "screen": "sidefx-deterministic-scenario-resolution/debug/diagnose",
@@ -3690,6 +5151,38 @@
       "height": 1000
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/layouts@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/layouts@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/layouts",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/ship@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/build/ship",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/ship@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/build/ship",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/debug/stepping@web-dark-390",
       "screen": "sidefx-deterministic-scenario-resolution/debug/stepping",
       "client": "web",
@@ -3780,7 +5273,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "obligations",
-        "digest": "sha256:6e6e6889813ecdfb88929ed4e1af99d8f8c1006af7cb93115e7945766cfa70df"
+        "digest": "sha256:9e25929e324088a4274a4f44fd66c9744bc9998e25e65985d3ef47034b678257"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3790,7 +5283,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "fixtures",
-        "digest": "sha256:acb06d85c198df818a3e5b84dcb83c8db46e610ac903ce4efc70b87949b46905"
+        "digest": "sha256:beaa7cb72aff2d9fbd2e2cd858d78061b7a19f38c6bb3e7246d18a4c1443453d"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3810,7 +5303,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "resolution",
-        "digest": "sha256:b69a2fff7c3c675a1c441d160a89b21be81a410c268adeefc3d28ed603217c6c"
+        "digest": "sha256:642fc54a96f672a68e3e0a6478ae0b8fdc69d40eef30ce69f40a9fd009c42288"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3845,7 +5338,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
-        "digest": "sha256:879ad35055c5a8b6ad7a568b62be1a7d35e7734779d51b0bf36dad11b68dc9ce"
+        "digest": "sha256:aeda08d8825cf87ad3dead708190386bb6c5de1bca05ceaaeb13684635987b7d"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3882,7 +5375,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:01c88e8a2b9ab79da40dc009b386a8e01e827d69763ea10ff2cd33ea40417572"
+        "digest": "sha256:912615f03922adf40afc5d0d9e0016a985b83a784b2247af60557b8c7c9957fe"
       }
     ]
   },
@@ -3947,6 +5440,37 @@
       "heading": "What the owner asked for",
       "anchor": "what-the-owner-asked-for",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -4029,6 +5553,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -4167,6 +5722,37 @@
       "heading": "What you must not do",
       "anchor": "what-you-must-not-do",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -4249,6 +5835,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -4333,6 +5950,37 @@
       "heading": "Decisions",
       "anchor": "decisions",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -4415,6 +6063,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -4760,6 +6439,37 @@
       "heading": "11. Where each need lands",
       "anchor": "11-where-each-need-lands",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -4844,6 +6554,37 @@
         "needs"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -4958,6 +6699,37 @@
       "heading": "13. The scenes are replayed against Project code",
       "anchor": "13-the-scenes-are-replayed-against-project-code",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -5044,6 +6816,37 @@
         "taken"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -5128,6 +6931,37 @@
       "heading": "14. No frozen panels",
       "anchor": "14-no-frozen-panels",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -5213,6 +7047,37 @@
         "fit"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -5363,6 +7228,37 @@
       "heading": "18. Every beat serves the experience contract",
       "anchor": "18-every-beat-serves-the-experience-contract",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -5447,6 +7343,37 @@
         "scene"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -5605,9 +7532,147 @@
       ]
     },
     {
+      "heading": "Build software from a new SEJ project",
+      "anchor": "build-software-from-a-new-sej-project",
+      "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings"
+      ],
+      "consumers": [
+        "compile-gherkin",
+        "bind-provider-port",
+        "assemble-software",
+        "sej-editor",
+        "ide-js",
+        "run-scenario-circuit",
+        "invocation-join"
+      ],
+      "contracts": [
+        "software-build-request.v1",
+        "software-manifest.v1",
+        "software-build-result.v1",
+        "working-project.v1",
+        "feature-spec",
+        "sej-source",
+        "debug-session.v1",
+        "debug-pause.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings"
+      ]
+    },
+    {
+      "heading": "Arrange the windows of the workspace",
+      "anchor": "arrange-the-windows-of-the-workspace",
+      "scenarios": [
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings"
+      ],
+      "consumers": [
+        "workspace-layout-js",
+        "keep-workspace-layout"
+      ],
+      "contracts": [
+        "workspace-layout-request.v1",
+        "workspace-arrangement.v1",
+        "workspace-layout.v1",
+        "workspace-layout-result.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings"
+      ]
+    },
+    {
       "heading": "21. Every consumer holds a consumer contract",
       "anchor": "21-every-consumer-holds-a-consumer-contract",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -5706,10 +7771,46 @@
         "console-layout-js",
         "ide-js",
         "invocation-join",
-        "sej-editor"
+        "sej-editor",
+        "compile-gherkin",
+        "bind-provider-port",
+        "assemble-software",
+        "workspace-layout-js",
+        "keep-workspace-layout"
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -5883,6 +7984,37 @@
       "heading": "Step 1: the governing documents, in sfx-platform",
       "anchor": "step-1-the-governing-documents-in-sfx-platform",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -5965,6 +8097,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -6049,6 +8212,37 @@
       "heading": "Files in sfx-platform",
       "anchor": "files-in-sfx-platform",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6131,6 +8325,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -6215,6 +8440,37 @@
       "heading": "Everything the design draws",
       "anchor": "everything-the-design-draws",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6300,6 +8556,37 @@
         "look"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -6384,6 +8671,37 @@
       "heading": "Coverage: every scene and screen, traced and proved",
       "anchor": "coverage-every-scene-and-screen-traced-and-proved",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6468,6 +8786,37 @@
         "scene"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -6552,6 +8901,37 @@
       "heading": "Tests",
       "anchor": "tests",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6634,6 +9014,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -6718,6 +9129,37 @@
       "heading": "Order of work",
       "anchor": "order-of-work",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6800,6 +9242,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -6884,6 +9357,37 @@
       "heading": "Live verification",
       "anchor": "live-verification",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6969,6 +9473,37 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -7053,6 +9588,37 @@
       "heading": "Done",
       "anchor": "done",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7135,6 +9701,37 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -7219,6 +9816,37 @@
       "heading": "What it costs",
       "anchor": "what-it-costs",
       "scenarios": [
+        "build/new-project",
+        "build/write-feature",
+        "build/scaffold-circuit",
+        "build/bind-providers",
+        "build/complete-requests",
+        "build/write-conditions",
+        "build/inspect-step",
+        "build/refuse-feature",
+        "build/update-feature",
+        "build/keep-in-sync",
+        "build/write-fixtures",
+        "build/run-fixtures",
+        "build/debug-caught-fixture",
+        "build/repair-circuit",
+        "build/pause-on-condition",
+        "build/assemble-software",
+        "build/run-software",
+        "build/build-savings",
+        "arrange/dock-window",
+        "arrange/tab-windows",
+        "arrange/hide-window",
+        "arrange/flip-split",
+        "arrange/resize-split",
+        "arrange/auto-hide",
+        "arrange/split-editor",
+        "arrange/float-window",
+        "arrange/maximize-window",
+        "arrange/save-layout",
+        "arrange/reset-layout",
+        "arrange/apply-layout",
+        "arrange/arrange-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7313,6 +9941,37 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
+        "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
+        "sidefx-deterministic-scenario-resolution/arrange/split/flip-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/resize-split",
+        "sidefx-deterministic-scenario-resolution/arrange/split/auto-hide",
+        "sidefx-deterministic-scenario-resolution/arrange/split/split-editor",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/float-window",
+        "sidefx-deterministic-scenario-resolution/arrange/focus/maximize-window",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/save-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/reset-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/apply-layout",
+        "sidefx-deterministic-scenario-resolution/arrange/layouts/arrange-savings",
+        "sidefx-deterministic-scenario-resolution/build/start/new-project",
+        "sidefx-deterministic-scenario-resolution/build/start/write-feature",
+        "sidefx-deterministic-scenario-resolution/build/start/scaffold-circuit",
+        "sidefx-deterministic-scenario-resolution/build/build/bind-providers",
+        "sidefx-deterministic-scenario-resolution/build/build/complete-requests",
+        "sidefx-deterministic-scenario-resolution/build/build/write-conditions",
+        "sidefx-deterministic-scenario-resolution/build/build/inspect-step",
+        "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
+        "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
+        "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
+        "sidefx-deterministic-scenario-resolution/build/test/repair-circuit",
+        "sidefx-deterministic-scenario-resolution/build/test/pause-on-condition",
+        "sidefx-deterministic-scenario-resolution/build/ship/assemble-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/run-software",
+        "sidefx-deterministic-scenario-resolution/build/ship/build-savings",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
         "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
@@ -7545,19 +10204,19 @@
     ]
   },
   "totals": {
-    "scenes": 5,
-    "chapters": 16,
-    "beats": 78,
+    "scenes": 7,
+    "chapters": 25,
+    "beats": 109,
     "sej": 0,
-    "served": 78,
+    "served": 109,
     "owed": 0,
-    "agent": 9,
-    "hooks": 69,
-    "screens": 16,
-    "captures": 74,
-    "panels": 4,
+    "agent": 8,
+    "hooks": 111,
+    "screens": 25,
+    "captures": 114,
+    "panels": 3,
     "contracts": 21,
     "styles": 1,
-    "kernels": 74
+    "kernels": 114
   }
 }

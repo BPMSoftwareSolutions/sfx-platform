@@ -356,3 +356,117 @@ svg g.sej-verify:is(:hover,:focus-visible) rect { stroke-width:3; }
   .step-phase:not(:last-child)::before { top: 32px; bottom: -6px; }
   .step-series.step-table > div { padding: 1px 0; }
 }
+
+/* A step's evidence in a wide window (a tool window docked along the bottom) lays its Given, When and Then across, so all three stand in view. */
+@container wl-body (min-width: 720px) {
+  .step-show { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 18px; }
+  .step-phase:not(:last-child)::before { display: none; }
+}
+/* ---------------------------------------------------------------- the workspace's windows (sej/js/windows.js, contract sej/contracts/windows.schema.json)
+ * Every window of an IDE laid out from its arrangement, as Visual Studio Professional lays out its windows: splits across or down
+ * with a sash between each two parts (dragged, or the arrow keys) and a flip on it, groups of tabs with their commands, tool windows folded
+ * to an edge and slid out over the workspace, windows floating over it, the dock guides while a window is moved, the one maximized and the
+ * Window menu. Nothing here fixes a window's size: each part is its share of its split, never less than its least size. */
+.wl { position: relative; display: grid; grid-template: "top top top" auto "left root right" minmax(0, 1fr) "bottom bottom bottom" auto / auto minmax(0, 1fr) auto; height: 100%; min-height: 0; min-width: 0; overflow: hidden; background: var(--bg); }
+.wl-root { grid-area: root; display: flex; min-width: 0; min-height: 0; }
+.wl-root > *, .wl-part > * { flex: 1 1 auto; min-width: 0; min-height: 0; }
+.wl-split { display: flex; min-width: 0; min-height: 0; }
+.wl-across { flex-direction: row; }
+.wl-down { flex-direction: column; }
+.wl-part { display: flex; min-width: 0; min-height: 0; overflow: hidden; }
+.wl-sash { position: relative; flex: 0 0 5px; background: var(--line); cursor: col-resize; touch-action: none; z-index: 3; outline: none; }
+.wl-down > .wl-sash { cursor: row-resize; }
+.wl-sash:hover, .wl-sash:focus-visible, .wl-sash.is-dragging { background: var(--blue); }
+.wl-sash .wl-flip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 1px solid var(--line2); background: var(--panel); opacity: 0; transition: opacity 0.12s; }
+.wl-sash:hover .wl-flip, .wl-sash:focus-within .wl-flip, .wl-sash .wl-flip.is-press, .wl-sash .wl-flip.is-hover { opacity: 1; }
+.wl-group { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.wl-group.is-moving { opacity: 0.55; }
+.wl-head { position: relative; display: flex; align-items: stretch; flex: none; min-height: 31px; background: var(--bg2); border-bottom: 1px solid var(--line); }
+.wl-tabs { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.wl-tabw { display: flex; align-items: center; flex: none; max-width: 260px; border-right: 1px solid var(--line); }
+.wl-tabw.on { background: var(--bg); box-shadow: inset 0 2px var(--blue); }
+.wl-tab { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow: hidden; align-self: stretch; padding: 0 10px; border: 0; background: none; color: var(--ink2); font-size: 12.5px; cursor: pointer; touch-action: none; }
+.wl-tab .ic { width: 14px; height: 14px; }
+.wl-tab.on { color: var(--ink); font-weight: 600; }
+.wl-tab-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wl-tabw:not(.on) .wl-tab small { display: none; }
+.wl-tab small { flex: none; color: var(--ink3); font: 10.5px "JetBrains Mono", "Cascadia Code", Consolas, monospace; white-space: nowrap; }
+.wl-acts { display: flex; align-items: center; gap: 1px; padding: 0 4px; flex: none; }
+.wl-b { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--ink3); cursor: pointer; flex: none; }
+.wl-b:hover, .wl-b.on, .wl-b.is-hover { background: var(--panel); color: var(--ink); }
+.wl-b .ic { width: 14px; height: 14px; }
+.wl-x { width: 20px; height: 20px; margin-right: 3px; }
+.wl-body { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: auto; container: wl-body / inline-size; }
+.wl-body > * { flex: 1 1 auto; min-height: 0; min-width: 0; }
+.wl-maxed { flex: 1 1 auto; }
+
+/* The Window menu and a window's position menu. */
+.wl-menu { position: absolute; z-index: 60; min-width: 240px; display: grid; gap: 1px; padding: 6px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); }
+.wl-pos { top: calc(100% + 2px); right: 4px; }
+.wl-window { top: 6px; left: 6px; max-height: calc(100% - 12px); overflow: auto; }
+.wl-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 9px; border: 0; border-radius: 6px; background: none; font-size: 13px; text-align: left; cursor: pointer; }
+.wl-item:hover, .wl-item.is-hover { background: var(--bg2); }
+.wl-item .ic { width: 15px; height: 15px; color: var(--ink3); }
+.wl-item[aria-checked="true"] .ic { color: var(--blue); }
+.wl-item kbd { margin-left: auto; padding-left: 12px; color: var(--ink3); font: 11px "JetBrains Mono", "Cascadia Code", Consolas, monospace; white-space: nowrap; }
+.wl-menu h4 { margin: 6px 9px 2px; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); }
+.wl-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+.wl-name { display: flex; align-items: center; gap: 6px; padding: 4px; }
+.wl-name input { flex: 1 1 auto; min-width: 0; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+.wl-none { margin: 2px 9px 4px; color: var(--ink3); font-size: 12.5px; }
+.wl-menub .ic { width: 16px; height: 16px; }
+
+/* Tool windows folded to an edge, and the one slid out over the workspace. */
+.wl-edge { display: flex; gap: 3px; background: var(--bg2); }
+.wl-edge-left { grid-area: left; flex-direction: column; padding: 6px 3px; border-right: 1px solid var(--line); }
+.wl-edge-right { grid-area: right; flex-direction: column; padding: 6px 3px; border-left: 1px solid var(--line); }
+.wl-edge-top { grid-area: top; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.wl-edge-bottom { grid-area: bottom; padding: 3px 6px; border-top: 1px solid var(--line); }
+.wl-edge .wl-edgetab { display: flex; align-items: center; gap: 6px; width: auto; height: auto; padding: 8px 4px; font-size: 12px; color: var(--ink2); white-space: nowrap; flex: none; }
+.wl-edge-top .wl-edgetab, .wl-edge-bottom .wl-edgetab { padding: 4px 8px; }
+.wl-edge-left .wl-edgetab, .wl-edge-right .wl-edgetab { writing-mode: vertical-rl; }
+.wl-edge .wl-edgetab.on { color: var(--ink); box-shadow: inset 2px 0 var(--blue); }
+.wl-peek { position: absolute; z-index: 30; border: 1px solid var(--line2); box-shadow: var(--shadow); }
+.wl-peek-left { left: 31px; top: 0; bottom: 0; width: min(40%, 440px); }
+.wl-peek-right { right: 31px; top: 0; bottom: 0; width: min(40%, 440px); }
+.wl-peek-top { top: 31px; left: 0; right: 0; height: 42%; overflow: hidden; }
+.wl-peek-bottom { bottom: 31px; left: 0; right: 0; height: 42%; overflow: hidden; }
+
+/* Windows floating over the workspace: moved by the title, sized by the corner. */
+.wl-float { position: absolute; z-index: 25; border: 1px solid var(--line2); border-radius: 9px; overflow: hidden; box-shadow: var(--shadow); }
+.wl-grab { cursor: move; }
+.wl-corner { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 55%, var(--line2) 55%); touch-action: none; }
+
+/* While a window is moved: the dock guides on every edge and every group, and the rest of the workspace to float it. */
+.wl-guides { position: absolute; inset: 0; z-index: 50; }
+.wl-cover { position: absolute; inset: 0; width: 100%; height: 100%; border: 2px dashed color-mix(in srgb, var(--blue) 45%, transparent); background: color-mix(in srgb, var(--blue) 7%, transparent); cursor: copy; }
+.wl-moving { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0; max-width: calc(100% - 24px); padding: 5px 6px 5px 12px; border: 1px solid var(--line2); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); font-size: 12.5px; }
+.wl-moving > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wl-moving .ic { width: 15px; height: 15px; color: var(--blue); }
+.wl-guide { position: relative; display: block; width: 38px; height: 38px; padding: 7px; border: 1px solid var(--blue); border-radius: 8px; background: color-mix(in srgb, var(--blue) 16%, var(--panel)); box-shadow: var(--shadow); cursor: pointer; z-index: 1; }
+.wl-guide:hover, .wl-guide.is-hover, .wl-guide.is-press { background: color-mix(in srgb, var(--blue) 45%, var(--panel)); }
+.wl-outer .wl-guide { position: absolute; }
+.wl-outer .wl-guide-left { left: 12px; top: 50%; transform: translateY(-50%); }
+.wl-outer .wl-guide-right { right: 12px; top: 50%; transform: translateY(-50%); }
+.wl-outer .wl-guide-top { top: 52px; left: 50%; transform: translateX(-50%); }
+.wl-outer .wl-guide-bottom { bottom: 12px; left: 50%; transform: translateX(-50%); }
+.wl-diamond { position: absolute; z-index: 1; display: grid; grid-template: ". top ." 38px "left centre right" 38px ". bottom ." 38px / 38px 38px 38px; gap: 3px; transform: translate(-50%, -50%); pointer-events: none; }
+.wl-diamond .wl-guide { pointer-events: auto; }
+.wl-diamond .wl-guide-top { grid-area: top; } .wl-diamond .wl-guide-left { grid-area: left; } .wl-diamond .wl-guide-centre { grid-area: centre; }
+.wl-diamond .wl-guide-right { grid-area: right; } .wl-diamond .wl-guide-bottom { grid-area: bottom; }
+.wl-gmark { position: relative; display: block; width: 100%; height: 100%; border: 1.5px solid var(--ink2); border-radius: 3px; }
+.wl-gmark::after { content: ""; position: absolute; background: var(--blue); }
+.wl-guide-left .wl-gmark::after { left: 0; top: 0; bottom: 0; width: 42%; }
+.wl-guide-right .wl-gmark::after { right: 0; top: 0; bottom: 0; width: 42%; }
+.wl-guide-top .wl-gmark::after { left: 0; right: 0; top: 0; height: 42%; }
+.wl-guide-bottom .wl-gmark::after { left: 0; right: 0; bottom: 0; height: 42%; }
+.wl-guide-centre .wl-gmark::after { inset: 3px; }
+body.is-arranging, body.is-arranging * { user-select: none; }
+
+/* A phone stacks every window, each its own height, the workspace scrolling. */
+@media (max-width: 760px) {
+  .wl-root { overflow: auto; }
+  .wl-split { flex-direction: column; }
+  .wl-part { flex: none !important; min-width: 0 !important; min-height: 60vh !important; }
+  .wl-sash { display: none; }
+}

@@ -52,15 +52,6 @@
  },
  "panels": [
   {
-   "id": "dock",
-   "selector": "#sr .sr-dock",
-   "edge": "left",
-   "variable": "--sr-dock",
-   "min": 300,
-   "max": 900,
-   "size": 400
-  },
-  {
    "id": "evidence",
    "selector": "#sr .sr-evidence",
    "edge": "bottom",

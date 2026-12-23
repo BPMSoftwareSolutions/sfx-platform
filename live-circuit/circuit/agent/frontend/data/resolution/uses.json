@@ -3,6 +3,18 @@
  "about": "Each engineering goal has its own scene in Project code. Debug starts when a check or execution reveals an issue.",
  "uses": [
   {
+   "id": "build",
+   "title": "Build software from a new SEJ project",
+   "intent": "The engineer names a new project and types its canonical feature first, and the Gherkin compiler writes its circuit in SEJ as it compiles. The binder binds each provider by its port; the engineer accepts completions from the ports’ contracts, writes each condition and fixture, and repairs what a contract catches. No model writes any of it, and software of every kind is built this way, an agent included.",
+   "scene": "build"
+  },
+  {
+   "id": "arrange",
+   "title": "Arrange the windows of the workspace",
+   "intent": "The engineer arranges every window of the workspace as in Visual Studio Professional: resizes and flips splits, docks and tabs windows on the guides, folds, floats, hides and maximizes them, and keeps a layout by name to apply again by its key. No view of the project is fixed.",
+   "scene": "arrange"
+  },
+  {
    "id": "transform",
    "title": "Transform the project into scenario circuits",
    "intent": "The engineer asks the agent once. It reads the code by rule, resolves every behavior against the declared features, binds what a declaration lacks, infers a feature for what none explains, the rule deciding among the candidates, and accounts for every step. The project opens on canonical features and their monotonic circuits, and only a choice no case can decide comes back.",

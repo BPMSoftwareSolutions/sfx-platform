@@ -9,7 +9,7 @@
 //     document to it; contracts: those it may name. A contract that names none is returned as it is.
 const ANNOTATIONS=new Set(['$schema','$id','$comment','title','description','default','examples','deprecated','readOnly','writeOnly']);
 const KEYWORDS=new Set(['type','enum','const','$ref','$defs','required','properties','patternProperties','additionalProperties',
-  'propertyNames','prefixItems','minProperties','maxProperties','dependentRequired','items','minItems','maxItems','uniqueItems','minLength','maxLength','pattern',
+  'propertyNames','prefixItems','minProperties','maxProperties','dependentRequired','items','contains','minContains','maxContains','minItems','maxItems','uniqueItems','minLength','maxLength','pattern',
   'minimum','maximum','exclusiveMinimum','exclusiveMaximum','oneOf','anyOf','allOf','not','if','then','else','format']);
 // The formats this check holds a string to, each asserted, never only annotated; a contract naming any other format is refused.
 // date-time is RFC 3339's: a full date, a time with seconds, and Z or an offset, each field in its range.
@@ -66,7 +66,7 @@ function check(s,v,at,root,out) {
 }
 export const holds=(schema,value)=>problems(schema,value).length===0;
 const MAPS=new Set(['properties','patternProperties','$defs']),LISTS=new Set(['allOf','anyOf','oneOf','prefixItems']),
-  ONE=new Set(['additionalProperties','propertyNames','items','not','if','then','else']);
+  ONE=new Set(['additionalProperties','propertyNames','items','contains','not','if','then','else']);
 export function unknown(schema,at='#') {
   if(typeof schema==='boolean') return [];
   return Object.entries(schema).flatMap(([k,v])=>
@@ -133,6 +133,12 @@ function hold(s,v,at,root,out) {
     // prefixItems holds each leading item to its own form; items holds the rest.
     (s.prefixItems ?? []).forEach((p,i)=>{ if(i<v.length) check(p,v[i],at+'['+i+']',root,out); });
     if(s.items!==undefined) v.forEach((x,i)=>{ if(i>=(s.prefixItems?.length ?? 0)) check(s.items,x,at+'['+i+']',root,out); });
+    // contains asks for at least minContains items (one, unless it says otherwise) that hold its form, and at most maxContains.
+    if(s.contains!==undefined) {
+      const n=v.filter((x,i)=>{ const o=[]; check(s.contains,x,at+'['+i+']',root,o); return !o.length; }).length,least=s.minContains ?? 1;
+      if(n<least) out.push(at+': '+(n ? 'only '+n+' of its items hold' : 'no item holds')+' the form it must contain'+(least>1 ? ', where '+least+' are required' : ''));
+      if(s.maxContains!=null && n>s.maxContains) out.push(at+': '+n+' items hold the form it contains, where at most '+s.maxContains+' may');
+    }
   }
   if(kindOf(v)==='object') {
     const keys=Object.keys(v);

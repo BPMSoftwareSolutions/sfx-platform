@@ -1,0 +1,549 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-build.json",
+ "title": "The software the Build scene builds, and the words its screens draw",
+ "description": "A new SEJ project as data: its name, how its user reaches it, its canonical features (each a .feature file the engineer types), the run's kernel and the providers whose profile names another, and each step's SEJ edits after the scaffold (circuit maintenance's sej-edit contract), with how the engineer writes them: in one press (the ports the binder binds), from the completions the bound ports' contracts give (each open request field, the repair) or typed (each outcome's condition, each fixture). The scaffold is circuit maintenance's own, from the feature; no model writes any of it, and nothing here is a circuit drawn by hand.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "project",
+  "name",
+  "glyph",
+  "interface",
+  "interfaces",
+  "features",
+  "kernel",
+  "profiles",
+  "compile",
+  "stages",
+  "condition",
+  "run",
+  "store",
+  "contracts",
+  "outcomes",
+  "tiles",
+  "evidence",
+  "gain",
+  "words"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "maxLength": 600
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 60
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "interface": {
+   "enum": [
+    "cli",
+    "ui",
+    "api",
+    "agent"
+   ]
+  },
+  "interfaces": {
+   "type": "array",
+   "minItems": 4,
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "glyph",
+     "entry"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "cli",
+       "ui",
+       "api",
+       "agent"
+      ]
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "entry": {
+      "enum": [
+       "command",
+       "page",
+       "endpoint",
+       "turn"
+      ]
+     }
+    }
+   }
+  },
+  "features": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "pattern": "^data/build/[a-z0-9.-]+\\.feature$"
+   }
+  },
+  "kernel": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The run's kernel: what runs the circuit, and every provider no profile names through the generic capability invocation."
+  },
+  "profiles": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "description": "The kernel each provider's profile names, where it isn't the run's."
+  },
+  "compile": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "word",
+    "glyph"
+   ],
+   "properties": {
+    "word": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "glyph": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    }
+   },
+   "description": "The step the Gherkin compiler takes first, and again at every change to the feature that compiles: the circuit's SEJ written from the feature, every expression already written kept."
+  },
+  "stages": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "how",
+     "word",
+     "glyph",
+     "edits"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "bind",
+       "complete",
+       "conditions",
+       "fixtures",
+       "repair"
+      ]
+     },
+     "how": {
+      "enum": [
+       "press",
+       "complete",
+       "type"
+      ],
+      "description": "How the engineer writes the step: press, the whole step in one press of a tool that works by rule (act names the press); complete, each step or caught field from the completions the bound ports' contracts give; type, each outcome or fixture typed in SEJ. A group is the step or outcome an edit's pointer names, the outcome a fixture reaches, the provider a port binds."
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "act": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "The press, for a step written in one."
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "What the press does."
+     },
+     "edits": {
+      "type": "string",
+      "pattern": "^data/build/[a-z0-9-]+\\.json$"
+     }
+    },
+    "if": {
+     "properties": {
+      "how": {
+       "const": "press"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "act",
+      "about"
+     ]
+    }
+   }
+  },
+  "condition": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "step",
+    "when"
+   ],
+   "properties": {
+    "step": {
+     "type": "string"
+    },
+    "when": {
+     "type": "object"
+    }
+   },
+   "description": "The breakpoint the engineer sets, on a step, with the SEJ condition the engineer types and the kernel evaluates on each fixture's scope."
+  },
+  "run": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "given",
+    "answers",
+    "provenance"
+   ],
+   "properties": {
+    "given": {
+     "type": "object",
+     "description": "The project's own input."
+    },
+    "answers": {
+     "type": "string",
+     "description": "The fixture whose answers were recorded from the providers on that input."
+    },
+    "provenance": {
+     "const": "bound"
+    }
+   }
+  },
+  "store": {
+   "type": "string",
+   "minLength": 1
+  },
+  "contracts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "request",
+    "manifest",
+    "result",
+    "spec",
+    "source"
+   ],
+   "description": "The contracts Build's documents are held to: the request, the manifest the assembler keeps, where the build ends, and the feature spec and SEJ source it stores.",
+   "properties": {
+    "request": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "manifest": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "result": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "spec": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "source": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    }
+   }
+  },
+  "outcomes": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "built",
+    "unbuilt",
+    "missed"
+   ],
+   "description": "The build's outcomes by what they mean, and the side a fixture fails on when it misses its outcome.",
+   "properties": {
+    "built": {
+     "type": "string",
+     "pattern": "^[A-Z_]+$"
+    },
+    "unbuilt": {
+     "type": "string",
+     "pattern": "^[A-Z_]+$"
+    },
+    "missed": {
+     "type": "string",
+     "pattern": "^[a-z]+$"
+    }
+   }
+  },
+  "tiles": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "shows",
+     "glyph",
+     "label",
+     "value",
+     "none",
+     "about",
+     "from"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "shows": {
+      "enum": [
+       "project",
+       "features",
+       "circuit",
+       "bindings",
+       "fixtures",
+       "manifest"
+      ]
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+     },
+     "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Filled from what the build has made (js/build.js buildData)."
+     },
+     "none": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     }
+    }
+   }
+  },
+  "evidence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sej",
+    "request",
+    "run",
+    "record",
+    "strip",
+    "processes"
+   ],
+   "properties": {
+    "sej": {
+     "type": "string"
+    },
+    "request": {
+     "type": "string"
+    },
+    "run": {
+     "type": "string"
+    },
+    "record": {
+     "type": "string"
+    },
+    "strip": {
+     "type": "string"
+    },
+    "processes": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "part",
+      "request",
+      "fixture",
+      "run",
+      "project",
+      "features",
+      "circuit",
+      "bindings",
+      "fixtures",
+      "manifest",
+      "strip"
+     ],
+     "properties": {
+      "part": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "request": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "fixture": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "run": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "project": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "features": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "circuit": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "bindings": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "fixtures": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "manifest": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "strip": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      }
+     }
+    }
+   }
+  },
+  "gain": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "tile",
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "description": "What Build saves, in its own words, over the Saves tile's.",
+   "properties": {
+    "about": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "tile": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "compared": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "placed": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "checked": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "traced": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "proved": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "stored": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    }
+   }
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 160
+   }
+  }
+ }
+}

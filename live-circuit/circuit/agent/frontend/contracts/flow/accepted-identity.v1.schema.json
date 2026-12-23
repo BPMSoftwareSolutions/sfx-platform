@@ -13,7 +13,8 @@
   "revision",
   "evidence",
   "from",
-  "at"
+  "at",
+  "scenarios"
  ],
  "properties": {
   "contractId": {
@@ -21,8 +22,9 @@
   },
   "project": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]*$",
-   "maxLength": 120
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
   },
   "action": {
    "type": "string",
@@ -45,13 +47,18 @@
   },
   "from": {
    "enum": [
-    "choice",
-    "publication"
-   ]
+    "choice"
+   ],
+   "description": "Where it came from: the engineer’s one choice. A published identity is its declaration (feature-obligation.v1), never retained here."
   },
   "at": {
    "type": "string",
    "format": "date-time"
+  },
+  "scenarios": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The scenarios document with this identity in it, by its digest: what Verify is asked for next."
   }
  }
 }

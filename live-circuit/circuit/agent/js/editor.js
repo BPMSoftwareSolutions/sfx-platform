@@ -11,11 +11,11 @@ const button = (command,label,cls='',title='') => `<button type="button" data-t=
 /** An imported file's language by its shortest fence, every other file by its glyph. @param {any} D @param {any} f */
 function badge(D, f) {
   if (f.kind === 'import') return '<b class="ed-lang">' + esc(([...(D.languages[f.language]?.fences ?? [])].sort((a, b) => a.length - b.length)[0] ?? f.language).toUpperCase()) + '</b>';
-  return icon(f.kind === 'feature' ? GL.serves : f.kind === 'cases' ? GL.fixture : f.kind === 'manifest' ? GL.files : GL.code);
+  return icon(f.kind === 'feature' ? GL.serves : f.kind === 'cases' || f.kind === 'fixtures' ? GL.fixture : f.kind === 'manifest' ? GL.files : GL.code);
 }
 
-/** @param {any} D @param {any} ide @param {any} files */
-export function explorerHtml(D, ide, files) {
+/** @param {any} D @param {any} ide @param {any} files @param {{ title?: string, pending?: string, framed?: boolean }} [o] a project of its own: its name, and what stands before it has files; framed: the workspace's window gives it its title and its commands */
+export function explorerHtml(D, ide, files, o = {}) {
   if (ide.hidden) return '';
   if (!ide.enabled) ide = {...ide, file:ide.tracked};
   const {words:W,paths:P}=D.surface.workspace;
@@ -36,10 +36,10 @@ export function explorerHtml(D, ide, files) {
       (expanded?entries.map((f,i)=>(f.origin?.origin && !entries[i-1]?.origin?.origin?'<div class="ed-sub">'+esc(W.runtime)+'</div>':'')+item(f)).join(''):'');
   };
   return `<aside id="project-explorer" class="ed-layout ed-explorer" aria-label="${esc(W.explorer)}">
-    <header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>
-    <div class="ed-tree">${group(P.repository,W.imported)}
-      <h3>${esc(W.project)}</h3>
-      ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join(''):'<p>'+esc(W.pending)+'</p>'}
+    ${o.framed ? '' : `<header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>`}
+    <div class="ed-tree">${Object.values(files).some(f=>f.path.startsWith(P.repository+'/')) ? group(P.repository,W.imported) : ''}
+      <h3>${esc(o.title ?? W.project)}</h3>
+      ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? W.pending)+'</p>'}
     </div>
     ${active?.feature?'<footer>'+button('open:'+active.feature,icon(GL.serves)+esc(basename(active.feature)),'',active.feature)+'</footer>':''}
   </aside>`;
@@ -147,9 +147,11 @@ function pointsHtml(D,ide,files) {
   return `<section class="ed-points" aria-label="${esc(W.breakpoints)}"><strong>${icon(GL.breakpoint)}${esc(W.breakpoints)} · ${all.length}</strong>${list}${editor}</section>`;
 }
 
-/** @param {any} D @param {any} s @param {any} api @param {string} diagnostic */
-export function editorHtml(D,s,api,diagnostic) {
-  const ide=s.ide, files=projectFiles(D,api), f=bufferOf(D,files,ide,ide.file);
+/** The project editor on one file: the open one, or o.path, a window of its own in the workspace, whose tabs are the workspace's (o.tabs
+ * false). A window on a file other than the open one is passive: its code, editable, and nothing that acts on the open file.
+ * @param {any} D @param {any} s @param {any} api @param {string} diagnostic @param {{ path?: string, tabs?: boolean }} [o] */
+export function editorHtml(D,s,api,diagnostic,o={}) {
+  const ide=s.ide, files=projectFiles(D,api), passive=!!o.path && o.path!==ide.file, f=bufferOf(D,files,ide,o.path ?? ide.file);
   const {words:W,paths:P}=D.surface.workspace;
   const dirty=ide.edits[f.path]!=null, frame=ide.frames.at(-1);
   const tabs=ide.tabs.filter((/** @type {string} */ p)=>files[p]).map((/** @type {string} */ p)=>
@@ -157,7 +159,8 @@ export function editorHtml(D,s,api,diagnostic) {
      ${ide.tabs.length>1?button('close:'+p,icon(GL.close),'ed-x',W.close):''}</span>`).join('');
   const handle=(/** @type {string} */ cmd,/** @type {string} */ text, key='', glyph='')=>button(cmd,(glyph?icon(glyph):'')+'<span>'+esc(text)+'</span>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'ed-action',text);
   let actions='';
-  if (frame) actions=handle('resume',W.resume,'F5',GL.run)+handle('over',W.over,'F10')+handle('into',W.into,'F11')+
+  if (passive) actions='';
+  else if (frame) actions=handle('resume',W.resume,'F5',GL.run)+handle('over',W.over,'F10')+handle('into',W.into,'F11')+
     (ide.frames.length>1?handle('out',W.out,'⇧F11'):'')+(ide.cursor?handle('to-cursor',W.toCursor,W.cursorKey,GL.cursor):'')+handle('stop',W.stop,'⇧F5',GL.stop);
   else if(f.editable){
     actions=handle('suggest',W.suggest,W.help,GL.agent);
@@ -174,22 +177,22 @@ export function editorHtml(D,s,api,diagnostic) {
   const history = diagnostic && compact ? '<details class="ed-history"><summary>'+esc(api.issue.status)+' · '+esc(api.issue.operation)+' · '+esc(api.issue.path)+' L'+esc(api.issue.line)+'</summary>'+diagnostic+'</details>' : diagnostic;
   const filePane = (/** @type {any} */ file, /** @type {any} */ range=null) => `<div class="ed-pane">
     <div class="ed-crumb">${range?'<a title="'+esc(range.link)+'" target="_blank" rel="noopener" href="'+esc(range.link)+'">'+esc(file.path.split('/').join('  /  '))+'</a>':esc(file.path.split('/').join('  /  '))}<small>${range?esc(range.lines.join('–')):esc(file.digest.slice(7,19))}</small></div>
-    ${code(D,file,ide,range)}</div>`;
+    ${code(D,file,passive?{...ide,suggestions:[],focus:'',highlight:null,cursor:null}:ide,range)}</div>`;
   const span=ide.compare && ide.span;
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
     ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(D,files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest.slice(7,19))+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
-  return `<div class="ed-layout${frame?' debugging':''}">
-    <div class="ed-main"><div class="ed-tabs">${tabs}</div>
+  return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
+    <div class="ed-main">${o.tabs===false?'':`<div class="ed-tabs">${tabs}</div>`}
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
-      ${history}
-      <div class="ed-path">${flow(D,ide,f,api)}</div>
-      <div class="ed-panes">${manifest||filePane(f)}${comparison}</div>
-      ${pointsHtml(D,ide,files)}
-      ${consoleHtml(D,ide,f)}
+      ${passive?'':history}
+      ${passive?'':`<div class="ed-path">${flow(D,ide,f,api)}</div>`}
+      <div class="ed-panes">${manifest||filePane(f)}${passive?'':comparison}</div>
+      ${passive?'':pointsHtml(D,ide,files)}
+      ${passive?'':consoleHtml(D,ide,f)}
       <footer><span>${esc(frame?W.paused:dirty?W.working:f.editable?W.editable:W.readOnly)}</span>
        ${ide.caller?'<span>'+esc(W.caller)+' '+esc(basename(ide.caller))+' · '+esc(ide.via)+'</span>':''}
        <span>${esc(api.world.label)} · ${esc(f.digest.slice(7,19))}</span>
-       ${manifest?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(f.language.toUpperCase())}</span></footer>
+       ${manifest||passive?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(f.language.toUpperCase())}</span></footer>
     </div></div>`;
 }

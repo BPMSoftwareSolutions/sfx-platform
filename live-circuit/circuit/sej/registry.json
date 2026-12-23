@@ -73,6 +73,7 @@
   "contracts/sej.schema.json",
   "contracts/sweep.schema.json",
   "contracts/verify.schema.json",
+  "contracts/windows.schema.json",
   "contracts/workspace.schema.json"
  ]
 }

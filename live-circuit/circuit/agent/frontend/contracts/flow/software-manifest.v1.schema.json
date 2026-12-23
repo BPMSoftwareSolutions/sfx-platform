@@ -1,0 +1,146 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/software-manifest.v1.json",
+ "title": "Built software: its entry and every file, by digest",
+ "description": "What the assembler writes once every fixture reaches its outcome: the entry the interface declares, taken from the feature’s input and outcome contracts, and every feature, circuit, binding and fixture by digest. Kept in cloud storage by its own digest; a run of the software starts from it, never from a copy.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "interface",
+  "entry",
+  "files",
+  "kernels"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "software-manifest.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "interface": {
+   "type": "string",
+   "enum": [
+    "cli",
+    "ui",
+    "api",
+    "agent"
+   ],
+   "description": "How its user reaches the software."
+  },
+  "entry": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "circuit",
+    "takes",
+    "answers"
+   ],
+   "description": "How its user reaches it: a command, a page, an endpoint or an agent’s turn, each taking the feature’s input contract and answering its outcome contract.",
+   "properties": {
+    "kind": {
+     "enum": [
+      "command",
+      "page",
+      "endpoint",
+      "turn"
+     ]
+    },
+    "circuit": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The circuit the entry runs, by its content digest."
+    },
+    "takes": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$",
+     "description": "The input contract it takes."
+    },
+    "answers": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$",
+     "description": "The outcome contract it answers."
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "The kernel the entry runs on."
+    }
+   }
+  },
+  "files": {
+   "type": "array",
+   "minItems": 4,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "kind",
+     "digest",
+     "at"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "pattern": "^(features|circuits|bindings|fixtures)/[A-Za-z0-9._-]+$",
+      "description": "Where the project keeps it."
+     },
+     "kind": {
+      "enum": [
+       "feature",
+       "circuit",
+       "binding",
+       "fixtures"
+      ],
+      "description": "What it is."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Its content digest."
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+      "description": "Where cloud storage keeps it."
+     }
+    }
+   },
+   "description": "Every feature, circuit, binding and fixture file."
+  },
+  "kernels": {
+   "type": "array",
+   "minItems": 1,
+   "description": "The kernel over each provider: its profile’s, else the run’s through the generic capability invocation.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "provider",
+     "kernel"
+    ],
+    "properties": {
+     "provider": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "kernel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "through": {
+      "const": "generic-capability-invocation",
+      "description": "Present when no profile names the provider’s kernel."
+     }
+    }
+   }
+  }
+ }
+}

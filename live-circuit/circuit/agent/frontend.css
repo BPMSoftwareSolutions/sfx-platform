@@ -1039,17 +1039,18 @@
   .sr-source-line.selected { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 11%, transparent); }
   .sr-source-line.selected i { color: var(--blue); }
 
-  /* Explorer occupies its own column. Navigation changes the middle column only. */
-  .sr-stage.has-explorer {
-    --tree-width: clamp(217px,18.5vw,296px);
-    grid-template-columns: var(--tree-width) minmax(0,1fr);
-  }
-  .sr-app .stage.sr-stage.has-explorer.has-dock {
-    grid-template-columns: var(--tree-width) minmax(0,1fr) var(--sr-dock,380px);
-  }
-  .sr-stage.has-explorer > .sr-page { grid-column: 2; }
-  .sr-stage.has-explorer > .sr-dock { grid-column: 3; }
-  .sr-stage > .ed-explorer { grid-area: 1 / 1; }
+  /* The workspace: every window laid out by the shared engine (circuit maintenance's js/windows.js and its .wl styles), resized by its sashes,
+     flipped, docked, tabbed, folded, floated, hidden and maximized as the engineer likes; each window's content fills the window it stands in. */
+  .stage.sr-stage.sr-arranged { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .sr-arranged > .wl { grid-area: 1 / 1; }
+  .wl-body > :is(.ed-explorer, .ag-dock, .sr-page, .sr-project, .ed-layout, .sej-strip) { flex: 1 1 auto; min-height: 0; height: auto; border: 0; border-radius: 0; }
+  .wl-body > .ag-dock { grid-column: auto; grid-row: auto; }
+  .wl-body > .sr-page.sr-win { gap: 8px; padding: 8px 10px; }
+  .sr-win > .lens.sr-bcircuit { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 12px 12px; }
+  .sr-win > .lens.sr-bcircuit > .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; }
+  .sr-win > .tiles { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+  .sr-win > .tiles > * { flex: 1 0 118px; }
+  .wl-body > .sr-win-note { flex: none; margin: 12px; }
   .sr-stage .ed-explorer header { display: flex; align-items: center; justify-content: space-between; padding-right: 6px; }
   .ed-explorer header .ed-button { padding: 0 6px; }
   .ed-explorer .ed-file.on { box-shadow: inset 2px 0 var(--blue); }
@@ -1058,11 +1059,9 @@
   .sr-app .viewbar .sr-explorer-toggle:hover { background: var(--panel); }
   .sr-explorer-toggle .ic { width: 19px; height: 19px; }
   @media (max-width: 1260px) {
-    .sr-app .stage.sr-stage.has-explorer.has-dock { grid-template-columns: var(--tree-width) minmax(0,1fr) min(30vw,var(--sr-dock,316px)); }
-    .sr-stage.has-explorer .sr-page { padding-inline: 7px; }
-    .sr-editing .sr-stage.has-explorer .sr-execution { grid-template-columns: minmax(0,1fr) minmax(225px,45%); }
+    .sr-arranged .sr-page { padding-inline: 7px; }
+    .sr-editing .sr-arranged .sr-execution { grid-template-columns: minmax(0,1fr) minmax(225px,45%); }
   }
-  @media (max-width: 1000px) { .sr-stage.has-explorer { --tree-width: 195px; } }
 
   .ed-manifest .ed-entry { padding: 0 16px; }
   .ed-entry code { text-align: right; width: auto; flex: none; }
@@ -1134,7 +1133,6 @@
   .viewbar span.seg-b { cursor: default; }
   @media (max-width: 1280px) { .sr-app .viewbar span.seg-b.on > span:not(.sr) { display: none; } }
   @media (max-width: 850px) { .sr-app .viewbar .seg-b[data-t^="view:"] > span { display: none; } }
-  .stage.sr-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--sr-dock, 380px); }
   .sr-page { grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; overflow: auto; padding: 12px 16px 16px; }
   #sr .lens { grid-template-columns: minmax(0, 1fr); }
   .sr-page > .lens, .sr-page > .tiles, .sr-page > .sej-strip { flex: none; }
@@ -1331,13 +1329,15 @@
 
   /* File workspace. The editor owns the remaining height, even inside the player. */
   .app.sr-editing { grid-template-rows: 44px 40px minmax(0,1fr); }
-  .sr-editing .stage.sr-stage.has-dock { grid-template-columns: minmax(0,1fr) var(--sr-dock, 316px); }
   .sr-editing .sr-execution, .ed-layout, .ed-layout * { min-width: 0; box-sizing: border-box; }
-  .ed-layout {
+  /* The editor's type and rows, in the file workspace and in Build's project editor alike. */
+  .ed-layout, .sr-building {
     --ed-font: Consolas, "Cascadia Mono", monospace;
     --ed-side: color-mix(in srgb, var(--panel) 65%, var(--bg));
     --ed-selected: color-mix(in srgb, var(--blue) 15%, var(--panel));
     --ed-row: 22px;
+  }
+  .ed-layout {
     display: grid; grid-template-columns: minmax(0,1fr);
     color: var(--ink2); background: var(--bg); min-height: 0; overflow: hidden;
     font: 13px/1.4 "Segoe UI", sans-serif;
@@ -1417,8 +1417,12 @@
   .ed-main > footer > span { flex: none; }
   .ed-main > footer > span:first-child { margin-right: auto; color: var(--blue); }
 
-  .ed-layout { --accent-light: #92d6fa; --gold: #e6ad91; --muted: #98a8c1; --danger: #b8d89f; --orchid: #daa4e8; --accent-3: #eadb9f; }
-  :scope[data-theme="light"] .ed-layout { --accent-light: #085dae; --gold: #983f25; --muted: #59728a; --danger: #24742d; --orchid: #812397; --accent-3: #745000; }
+  /* The editor's palette, wherever an editor paints code: Transform's editor and Build's project editor alike. */
+  .ed-layout, .sr-bcode { --accent-light: #92d6fa; --gold: #e6ad91; --muted: #98a8c1; --danger: #b8d89f; --orchid: #daa4e8; --accent-3: #eadb9f; }
+  :scope[data-theme="light"] :is(.ed-layout, .sr-bcode) { --accent-light: #085dae; --gold: #983f25; --muted: #59728a; --danger: #24742d; --orchid: #812397; --accent-3: #745000; }
+  /* The roles only code draws (a type, an annotation such as a Gherkin tag) take their colours on the painted lines alone, so a pass mark beside them keeps the shell's green. */
+  .ed-paint { --accent-2: #c3abf8; --green: #7fd8c4; }
+  :scope[data-theme="light"] .ed-paint { --accent-2: #5b3fb0; --green: #0b7363; }
   .ed-sub { font-size: 11px; color: var(--ink3); margin: 4px 33px; }
   .ed-explorer .ed-tree, .ed-tabs, .ed-actions, .ed-flow, .ed-manifest, .ed-text textarea { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
   .ed-complete {
@@ -1495,7 +1499,6 @@
 
   .ed-layout:has(.ed-pane + .ed-pane) .ed-text textarea, .ed-layout:has(.ed-pane + .ed-pane) .ed-paint { font-size: 13px; }
   @media (max-width: 1260px) {
-    .sr-editing .stage.sr-stage.has-dock { grid-template-columns: minmax(0,1fr) min(30vw,var(--sr-dock,316px)); }
     .ed-actions kbd { display:none; }
   }
   @media (max-width: 1000px) {
@@ -1518,36 +1521,85 @@
 
   .ed-explorer header .ed-button { flex: none; width: auto; }
   .ed-layout.ed-explorer .ed-file.on { box-shadow: inset 3px 0 var(--blue); }
-  .sr-app .sr-stage.has-explorer .sr-page { gap: 7px; padding: 8px 10px; }
-  .sr-stage.has-explorer .sr-page .lens.sr-asml { gap: 5px; padding: 6px 8px; }
-  .sr-stage.has-explorer .sr-asml .sr-acts { padding-top: 0; }
-  .sr-stage.has-explorer .sr-asml .sr-tierow { padding-bottom: 2px; }
-  .sr-stage.has-explorer .sr-asml :is(.sr-path,.sr-runh) { margin-bottom: 0; }
-  .sr-stage.has-explorer .sr-page:has(.sr-asml) > .tiles {
+  .sr-app .sr-arranged .sr-page { gap: 7px; padding: 8px 10px; }
+  .sr-arranged .sr-page .lens.sr-asml { gap: 5px; padding: 6px 8px; }
+  .sr-arranged .sr-asml .sr-acts { padding-top: 0; }
+  .sr-arranged .sr-asml .sr-tierow { padding-bottom: 2px; }
+  .sr-arranged .sr-asml :is(.sr-path,.sr-runh) { margin-bottom: 0; }
+  .sr-arranged .sr-page:has(.sr-asml) > .tiles {
     display: flex; overflow: auto; gap: 6px; scrollbar-width: thin;
   }
-  .sr-stage.has-explorer .sr-page:has(.sr-asml) > .tiles > * { flex: 1 0 112px; }
-  .sr-stage.has-explorer .sr-asml :is(.sr-acts,.sr-tierow > .sr-obs,.sr-path) {
+  .sr-arranged .sr-page:has(.sr-asml) > .tiles > * { flex: 1 0 112px; }
+  .sr-arranged .sr-asml :is(.sr-acts,.sr-tierow > .sr-obs,.sr-path) {
     flex-wrap: nowrap; overflow: auto; min-width: 0; scrollbar-width: thin;
   }
-  .sr-stage.has-explorer .sr-asml :is(.sr-acts,.sr-tierow > .sr-obs,.sr-path) > * { flex: none; }
-  .sr-stage.has-explorer .sr-asml .sr-execution { grid-template-columns: minmax(0,1fr) minmax(315px,47%); }
-  .sr-stage.has-explorer .sr-asml .sr-execution.enlarged { grid-template-columns: minmax(0,1fr) 68%; }
-  .sr-stage.has-explorer .sr-asml .sr-execution .sr-canvas { min-width: 0; }
+  .sr-arranged .sr-asml :is(.sr-acts,.sr-tierow > .sr-obs,.sr-path) > * { flex: none; }
+  .sr-arranged .sr-asml .sr-execution { grid-template-columns: minmax(0,1fr) minmax(315px,47%); }
+  .sr-arranged .sr-asml .sr-execution.enlarged { grid-template-columns: minmax(0,1fr) 68%; }
+  .sr-arranged .sr-asml .sr-execution .sr-canvas { min-width: 0; }
   @media (max-width: 1260px) {
-    .sr-stage.has-explorer .sr-asml .sr-execution { grid-template-columns: minmax(0,1fr) minmax(225px,48%); }
+    .sr-arranged .sr-asml .sr-execution { grid-template-columns: minmax(0,1fr) minmax(225px,48%); }
   }
   @media (max-width: 1000px) {
-    .sr-stage.has-explorer .sr-asml .sr-execution { grid-template-columns: minmax(0,1fr); }
+    .sr-arranged .sr-asml .sr-execution { grid-template-columns: minmax(0,1fr); }
   }
+
+  /* Build: a new SEJ project (js/build.js). Its name and interface; then the project editor beside the circuit, its code scrolling as one
+     block (no textarea under it), the breakpoint on its gutter, and under it the step a debug paused at with its request beside the contract. */
+  .sr-bnew { display: grid; gap: 14px; padding: 14px 4px; }
+  .sr-bfield { display: grid; gap: 6px; font-size: 13px; color: var(--ink2); }
+  .sr-bfield input { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 10px; }
+  .sr-bfield input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .sr-bfield input[aria-invalid="true"] { border-color: var(--red); }
+  .sr-bfield .seg { flex-wrap: wrap; }
+  .sr-project .sr-result-title > span { flex: 1 1 12ch; min-width: 0; color: var(--ink2); overflow-wrap: anywhere; }
+  .sr-output > .sr-bcode { position: relative; flex: 1 1 40%; min-height: 0; overflow: hidden auto; grid-template-rows: auto; background: var(--bg); border-top: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+  .sr-bcode .ed-text { overflow: visible; min-width: 0; }
+  .sr-bcode .ed-gutter { overflow: visible; padding-bottom: 8px; }
+  .sr-bcode .ed-paint { position: static; width: auto; padding-bottom: 8px; overflow: auto hidden; scrollbar-width: thin; }
+  /* An expression the compiler left open: its line underlined, and on its step's first open line a mark in the gutter that opens what writes it. */
+  .sr-bcode .ed-line.ed-open { text-decoration: underline wavy color-mix(in srgb, var(--amber) 80%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .ed-fix { position: absolute; left: 4px; top: calc(50% - 4px); width: 8px; height: 8px; padding: 0; border: 0; border-radius: 2px; background: var(--amber); transform: rotate(45deg); cursor: pointer; }
+  .ed-fix:hover, .ed-fix:focus-visible { outline: 2px solid color-mix(in srgb, var(--amber) 55%, transparent); outline-offset: 1px; }
+  /* The feature, typed into the project editor and painted as it is typed: the field fills the pane and scrolls in it. */
+  .sr-output > .sr-bfeature { flex: 1 1 40%; min-height: 0; overflow: auto; border-top: 1px solid var(--line); background: var(--bg); scrollbar-width: thin; }
+  .sr-bfeature > .ca-edit { min-height: 100%; max-height: none; border: 0; border-radius: 0; }
+  .sr-bfeature > .ca-edit > .ca-edit-paint, .sr-bfeature > .ca-edit > textarea.ca-edit-ta[data-form] { white-space: pre; overflow-wrap: normal; }
+  /* What is being written: the completions the bound ports' contracts give, or SEJ typed into a field, with Accept or Keep. */
+  .sr-bwrite { display: grid; gap: 8px; min-width: 0; }
+  .sr-bwrite > .ca-edit { max-height: 16em; }
+  .sr-bopts { display: grid; gap: 6px; min-width: 0; }
+  .sr-bopt { display: grid; grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); }
+  .sr-bopt > pre { margin: 0; min-width: 0; font: 12px/1.5 var(--mono, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sr-bopt > small { color: var(--ink2); overflow-wrap: anywhere; }
+  .sr-bacts { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* What a step changed, in the strip: a long value (a stored document's place, a digest) wraps inside its column. */
+  .sr-strip .ca-paint { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sr-strip :is(.spec-add, .spec-del) :is(code, .ca-paint) { white-space: break-spaces; overflow-wrap: anywhere; }
+  /* A part's piece of the feature over the SEJ it became, stacked to the dock's width; its table scrolls in its own box. */
+  .sr-dock .lk-reveal { grid-template-columns: minmax(0, 1fr); }
+  .sr-dock .lk-arrow { grid-auto-flow: column; justify-self: start; align-items: center; padding-top: 0; max-width: none; }
+  .sr-dock .lk-table { display: block; max-width: 100%; overflow-x: auto; }
+  .sr-dock .lk-sej { min-width: 0; }
+  .sr-output > .sr-bdebug { flex: 0 1 auto; min-height: 0; overflow: auto; }
+  .sr-bdebug { display: grid; gap: 8px; padding: 10px; border-top: 1px solid var(--line2); font-size: 13px; }
+  .sr-bdebug > header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .sr-bdebug > header small { color: var(--ink2); overflow-wrap: anywhere; }
+  .sr-bdebug > header .tb { margin-left: auto; }
+  .sr-bdebug .sr-q { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; overflow-wrap: anywhere; }
+  .sr-bpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sr-bpair > div, .sr-bdebug .sr-ev { min-width: 0; overflow: auto; }
+  .sr-brefused { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px; margin: 0; color: var(--red); overflow-wrap: anywhere; }
+  .sr-brefused code { color: var(--ink); }
+  @media (max-width: 760px) { .sr-bpair { grid-template-columns: minmax(0, 1fr); } }
 }
 @keyframes sr-flow { to { stroke-dashoffset: -34; } }
 /* End of deterministic scenario resolution */
 
-/* Project code inside the coding agent. Navigation, theme and dock width come
-   from the shell. The IDE owns the workspace and the dock's scroll areas. */
+/* Project code inside the coding agent. Navigation and theme come from the
+   shell. The IDE owns the workspace, its agent's window among the rest. */
 @scope (.sr-surface) {
-  :scope.sr-main, :scope.sr-sidebar { height: 100%; min-height: 0; min-width: 0; }
+  :scope.sr-main { height: 100%; min-height: 0; min-width: 0; }
   :scope.sr-main > .sr-app { grid-template-rows: auto minmax(0,1fr); }
   .fk-idbody .lens.sr-run { min-height: 100%; padding: 8px; }
   .fk-idbody .sr-run .sr-canvas { min-height: 230px; }

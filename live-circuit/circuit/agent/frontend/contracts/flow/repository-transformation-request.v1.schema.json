@@ -21,8 +21,8 @@
   },
   "revision": {
    "type": "string",
-   "pattern": "^[0-9a-f]{40}$",
-   "description": "The exact commit to transform, by its full hash."
+   "pattern": "^([0-9a-f]{40}|sha256:[0-9a-f]{64})$",
+   "description": "The exact commit to transform, by its full hash, or the stored import’s digest where that commit no longer stands on its host: the reader then reads that import, and no range links to a commit."
   }
  }
 }

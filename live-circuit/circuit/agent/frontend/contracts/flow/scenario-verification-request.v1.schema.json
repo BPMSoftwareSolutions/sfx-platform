@@ -8,7 +8,8 @@
  "required": [
   "contractId",
   "revision",
-  "scenarios"
+  "scenarios",
+  "working"
  ],
  "properties": {
   "contractId": {
@@ -23,6 +24,11 @@
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$",
    "description": "The scenarios document to verify, by its digest."
+  },
+  "working": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working project the verifier runs, by its working-project.v1 digest."
   }
  }
 }

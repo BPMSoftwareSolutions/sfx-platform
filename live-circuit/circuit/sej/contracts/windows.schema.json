@@ -1,0 +1,697 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/windows.json",
+ "title": "A workspace's windows and how they are arranged",
+ "description": "The UX and UI contract of the one layout engine the designs share (js/windows.js): every window a design's IDE draws, each mode's default arrangement, and the Window menu's words and keys. A view hands the engine the windows it draws and the engine lays them out from the arrangement the state holds, as Visual Studio Professional lays out its windows: splits laid across or down, each part a share of its split, tool windows docked to an edge, documents in groups of tabs, windows floating, folded to an edge, hidden or maximized. Nothing about where a window stands is decided in a view's code. The owner, 2026-12-23: “I want the ability to resize split views, change the orientation of windows and panels just like I'm used to in Visual Studio Profressional. As an engineer, I don't want to be limited to some fixed view of my project windows.”",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "words",
+  "glyphs",
+  "keys",
+  "frame",
+  "float",
+  "windows",
+  "modes"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1500
+  },
+  "words": {
+   "type": "object",
+   "description": "Every word the engine draws, its holes filled from the window or the layout it names.",
+   "additionalProperties": false,
+   "required": [
+    "menu",
+    "menuAbout",
+    "windows",
+    "position",
+    "float",
+    "dock",
+    "tabbed",
+    "autoHide",
+    "pin",
+    "hide",
+    "show",
+    "close",
+    "maximize",
+    "restore",
+    "maxed",
+    "flip",
+    "sash",
+    "across",
+    "down",
+    "newVertical",
+    "newHorizontal",
+    "save",
+    "name",
+    "defaultName",
+    "keep",
+    "cancel",
+    "apply",
+    "none",
+    "reset",
+    "moving",
+    "drop",
+    "guide",
+    "slide",
+    "fold",
+    "edges",
+    "kept"
+   ],
+   "properties": {
+    "menu": {
+     "$ref": "#/$defs/word"
+    },
+    "menuAbout": {
+     "$ref": "#/$defs/word"
+    },
+    "windows": {
+     "$ref": "#/$defs/word"
+    },
+    "position": {
+     "$ref": "#/$defs/word"
+    },
+    "float": {
+     "$ref": "#/$defs/word"
+    },
+    "dock": {
+     "$ref": "#/$defs/word"
+    },
+    "tabbed": {
+     "$ref": "#/$defs/word"
+    },
+    "autoHide": {
+     "$ref": "#/$defs/word"
+    },
+    "pin": {
+     "$ref": "#/$defs/word"
+    },
+    "hide": {
+     "$ref": "#/$defs/word"
+    },
+    "show": {
+     "$ref": "#/$defs/word"
+    },
+    "close": {
+     "$ref": "#/$defs/word"
+    },
+    "maximize": {
+     "$ref": "#/$defs/word"
+    },
+    "restore": {
+     "$ref": "#/$defs/word"
+    },
+    "maxed": {
+     "$ref": "#/$defs/word"
+    },
+    "flip": {
+     "$ref": "#/$defs/word"
+    },
+    "sash": {
+     "$ref": "#/$defs/word"
+    },
+    "across": {
+     "$ref": "#/$defs/word"
+    },
+    "down": {
+     "$ref": "#/$defs/word"
+    },
+    "newVertical": {
+     "$ref": "#/$defs/word"
+    },
+    "newHorizontal": {
+     "$ref": "#/$defs/word"
+    },
+    "save": {
+     "$ref": "#/$defs/word"
+    },
+    "name": {
+     "$ref": "#/$defs/word"
+    },
+    "defaultName": {
+     "$ref": "#/$defs/word"
+    },
+    "keep": {
+     "$ref": "#/$defs/word"
+    },
+    "cancel": {
+     "$ref": "#/$defs/word"
+    },
+    "apply": {
+     "$ref": "#/$defs/word"
+    },
+    "none": {
+     "$ref": "#/$defs/word"
+    },
+    "reset": {
+     "$ref": "#/$defs/word"
+    },
+    "moving": {
+     "$ref": "#/$defs/word"
+    },
+    "drop": {
+     "$ref": "#/$defs/word"
+    },
+    "guide": {
+     "$ref": "#/$defs/word"
+    },
+    "slide": {
+     "$ref": "#/$defs/word"
+    },
+    "fold": {
+     "$ref": "#/$defs/word"
+    },
+    "kept": {
+     "$ref": "#/$defs/word"
+    },
+    "edges": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "left",
+      "right",
+      "top",
+      "bottom",
+      "centre"
+     ],
+     "properties": {
+      "left": {
+       "$ref": "#/$defs/word"
+      },
+      "right": {
+       "$ref": "#/$defs/word"
+      },
+      "top": {
+       "$ref": "#/$defs/word"
+      },
+      "bottom": {
+       "$ref": "#/$defs/word"
+      },
+      "centre": {
+       "$ref": "#/$defs/word"
+      }
+     }
+    }
+   }
+  },
+  "glyphs": {
+   "type": "object",
+   "description": "The icon each command and window of the engine is drawn with, each a glyph of the app's sprite: the engine names none of its own.",
+   "additionalProperties": false,
+   "required": [
+    "menu",
+    "window",
+    "position",
+    "dock",
+    "float",
+    "tabbed",
+    "pin",
+    "autoHide",
+    "maximize",
+    "restore",
+    "hide",
+    "across",
+    "down",
+    "move",
+    "save",
+    "apply",
+    "reset"
+   ],
+   "properties": {
+    "menu": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "window": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "position": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "dock": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "float": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "tabbed": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "pin": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "autoHide": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "maximize": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "restore": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "hide": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "across": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "down": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "move": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "save": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "apply": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "reset": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    }
+   }
+  },
+  "keys": {
+   "type": "object",
+   "description": "The keys the Window menu shows and the workspace answers, as Visual Studio has them: maximize the active window, apply the n-th saved layout, and cancel a move.",
+   "additionalProperties": false,
+   "required": [
+    "maximize",
+    "apply",
+    "cancel"
+   ],
+   "properties": {
+    "maximize": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9+]+$"
+    },
+    "apply": {
+     "type": "string",
+     "pattern": "^[A-Za-z+]+\\{n\\}$"
+    },
+    "cancel": {
+     "type": "string",
+     "pattern": "^[A-Za-z]+$"
+    }
+   }
+  },
+  "frame": {
+   "type": "object",
+   "description": "The workspace's size the arrangement is held to with no browser: no window under its least size at this size.",
+   "additionalProperties": false,
+   "required": [
+    "w",
+    "h"
+   ],
+   "properties": {
+    "w": {
+     "type": "integer",
+     "minimum": 320
+    },
+    "h": {
+     "type": "integer",
+     "minimum": 240
+    }
+   }
+  },
+  "float": {
+   "$ref": "#/$defs/box",
+   "description": "Where a window floats when nothing says where: its box in fractions of the workspace, each further one offset."
+  },
+  "contracts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "request",
+    "arrangement",
+    "layout",
+    "result"
+   ],
+   "description": "The contracts a design hands its arrangements on in, by id: the request a mode opens on, the arrangement saved, the layout kept and where arranging ends. The design's examples of them are written from its arranging scene's end.",
+   "properties": {
+    "request": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$"
+    },
+    "arrangement": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$"
+    },
+    "layout": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$"
+    },
+    "result": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$"
+    }
+   }
+  },
+  "windows": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Every window the design draws. A window that is many (one per open file) is named <id>:<what it shows>.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "glyph",
+     "kind",
+     "least"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "word": {
+      "$ref": "#/$defs/word"
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+     },
+     "kind": {
+      "enum": [
+       "tool",
+       "document"
+      ],
+      "description": "A tool window docks to an edge, folds to it and is hidden; a document stands in a group of tabs and moves to a new group."
+     },
+     "least": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "w",
+       "h"
+      ],
+      "description": "The least box its words hold in, in pixels: no arrangement gives it less.",
+      "properties": {
+       "w": {
+        "type": "integer",
+        "minimum": 80
+       },
+       "h": {
+        "type": "integer",
+        "minimum": 60
+       }
+      }
+     },
+     "toggle": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9:-]*$",
+      "description": "The design's own press that shows and hides it, where it has one: the design answers the workspace's lay:hide and lay:show of the window with it."
+     },
+     "many": {
+      "type": "boolean",
+      "description": "One window for each thing it shows (an open file), each named <id>:<what it shows>."
+     },
+     "fits": {
+      "type": "boolean",
+      "description": "It holds a drawing its camera fits to it: each time the window is moved or resized the drawing is fitted again, never scrolled or zoomed by hand."
+     }
+    }
+   }
+  },
+  "modes": {
+   "type": "object",
+   "minProperties": 1,
+   "description": "Each mode keeps an arrangement of its own, as Visual Studio keeps one for editing and one for debugging.",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "word",
+     "home",
+     "arrangement"
+    ],
+    "properties": {
+     "word": {
+      "$ref": "#/$defs/word"
+     },
+     "home": {
+      "$ref": "#/$defs/id",
+      "description": "The group a document opens into when no group holds it yet. It stays when its last tab leaves."
+     },
+     "arrangement": {
+      "$ref": "#/$defs/arrangement"
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "word": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 160
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 40
+  },
+  "window": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*(:[^\\s]+)?$",
+   "maxLength": 240,
+   "description": "A window, by its id, or a window of many by <id>:<what it shows>."
+  },
+  "share": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 1
+  },
+  "box": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "x",
+    "y",
+    "w",
+    "h"
+   ],
+   "properties": {
+    "x": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "y": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "w": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1
+    },
+    "h": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1
+    }
+   }
+  },
+  "node": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/split"
+    },
+    {
+     "$ref": "#/$defs/group"
+    }
+   ]
+  },
+  "split": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "split",
+    "parts"
+   ],
+   "description": "Parts laid across (side by side) or down (one above the next), each a share of the split.",
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "split": {
+     "enum": [
+      "across",
+      "down"
+     ]
+    },
+    "parts": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "share",
+       "node"
+      ],
+      "properties": {
+       "share": {
+        "$ref": "#/$defs/share"
+       },
+       "node": {
+        "$ref": "#/$defs/node"
+       }
+      }
+     }
+    }
+   }
+  },
+  "group": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "group",
+    "on"
+   ],
+   "description": "Windows sharing one place as tabs, the one on in front.",
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "group": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/$defs/window"
+     }
+    },
+    "on": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/window"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "arrangement": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "root",
+    "floating",
+    "auto",
+    "hidden",
+    "was",
+    "maxed",
+    "next"
+   ],
+   "description": "Where every window stands: the docked tree, the windows floating over it, the tool windows folded to an edge, the windows hidden, where each window not in the tree last stood, and the one maximized.",
+   "properties": {
+    "root": {
+     "$ref": "#/$defs/node"
+    },
+    "floating": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "window",
+       "box"
+      ],
+      "properties": {
+       "window": {
+        "$ref": "#/$defs/window"
+       },
+       "box": {
+        "$ref": "#/$defs/box"
+       }
+      }
+     }
+    },
+    "auto": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "window",
+       "edge"
+      ],
+      "properties": {
+       "window": {
+        "$ref": "#/$defs/window"
+       },
+       "edge": {
+        "enum": [
+         "left",
+         "right",
+         "top",
+         "bottom"
+        ]
+       }
+      }
+     }
+    },
+    "hidden": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/$defs/window"
+     }
+    },
+    "was": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/id"
+     },
+     "description": "For each window out of the tree, the group it left, so it goes back there."
+    },
+    "maxed": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/window"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "next": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "The number the next split or group the engine makes is named by."
+    }
+   }
+  }
+ }
+}

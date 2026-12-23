@@ -1,0 +1,39 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/workspace-layout-request.v1.json",
+ "title": "Arrange the windows of the workspace: the request the workspace opens on",
+ "description": "What the workspace asks for when a mode of the project opens: exactly arrange-workspace.v1’s input fields, held to this before it is sent. Its contractId is this contract’s, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "mode",
+  "layout"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "workspace-layout-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "build",
+    "code",
+    "assembly"
+   ],
+   "description": "Which mode of the workspace it arranges: building, editing code or the assembly."
+  },
+  "layout": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The arrangement it opens on: the layout the engineer kept, by its digest in storage."
+  }
+ }
+}

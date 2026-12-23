@@ -2,7 +2,8 @@
 // (agent/js/resolution-view.js over agent/js/resolution.js), as the coverage map counts them, each step the scenario of its own scene's
 // feature it demonstrates. The resolver is the research's rule on the first revision and every fixture reaches the disposition it declares,
 // a twin answering as its twin does. Each target a beat names is drawn on the screen the state before it; every element the screen draws for
-// pressing changes the state when pressed; the agent's words name only facts the state gives and rest on evidence that holds something; a
+// pressing changes the state when pressed; a drag picks up a part the screen draws and lets go on one it draws, a key presses what the
+// workspace answers it with, and every window stands at its least size or more in an arrangement its contract holds; the agent's words name only facts the state gives and rest on evidence that holds something; a
 // tie pressed opens on its drawing over its ends. Each step's caption is exactly its scenario's clauses with the providers that drive them
 // marked, and each clause's fields read off the screen are the ones its `shows` names. Any part of every transformed circuit opens its
 // original lines at the imported commit with the case still in view. Each recorded run holds visit by visit and is shown with the output it
@@ -15,7 +16,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import test from 'node:test';
 import { hooksOf, recorder } from '../../../../tools/coverage/evidence.mjs';
-import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/resolution-view.js';
+import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf, pressesOf, presentOf, arrangedOf } from '../js/resolution-view.js';
+import { underOf } from '../../sej/js/windows.js';
 import { ideScreen, ideDock, projectAddress } from '../js/ide.js';
 import { checkedDefault } from '../js/resolution.js';
 import { visualFindings } from '../../sej/js/visual.js';
@@ -148,6 +150,19 @@ test('every scene plays beat by beat to its declared end, each step showing its 
         for (const e of t.evidence) ok(e.value != null, `${id} ${b.id}: the agent rests on ${e.label}, which holds nothing`);
       }
       for (const a of b.do) {
+        // A drag picks up a part the screen draws (a window's tab, a sash) and lets go on parts it draws when it lets go (a dock guide); a key
+        // presses what the workspace answers it with, where its part is.
+        if (a.drag || a.key) {
+          if (a.drag) { const [kind, ...rest] = a.drag.split(':'), w = rest.join(':'); ok(shellHtml(D, s).includes(kind === 'window' ? `data-window="${w}"` : kind === 'float' ? `data-place="${w}"` : `data-sash="${w}"`), `${id} beat ${k + 1} (${b.id}): ${a.drag} is not on the screen to pick up`); }
+          if (a.on) ok(targets(D, s).has(a.on), `${id} beat ${k + 1} (${b.id}): the key's part ${a.on} is not on the screen`);
+          const ps = pressesOf(D, s, a);
+          ok(ps.length > 0, `${id} beat ${k + 1} (${b.id}): ${a.key ?? a.drag} presses nothing here`);
+          for (const [i, p] of ps.entries()) {
+            if (a.drag?.startsWith('window:') && i > 0) ok(targets(D, s).has(p), `${id} beat ${k + 1} (${b.id}): ${p} is not on the screen to let go on`);
+            try { s = apply(D, s, p); } catch (e) { ok(false, `${id} beat ${k + 1} (${b.id}): ${p} fails: ${/** @type {any} */ (e).message}`); break; }
+          }
+          continue;
+        }
         const t = a.click ?? a.hover ?? a.type;
         if (!t) continue;
         if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
@@ -156,6 +171,12 @@ test('every scene plays beat by beat to its declared end, each step showing its 
         for (const hook of hooksOf(a)) hooks[hook] = targets(D, s).has(hook) ? 'found' : 'missing';
         if (!targets(D, s).has(t)) break;
         if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a), D);
+      }
+      // Every window stands at its least size or more at the frame the windows document gives, laid out by an arrangement its contract holds.
+      {
+        const L = D.windows, a = arrangedOf(D, s), under = underOf(L, a, new Set(presentOf(D, s)), L.frame.w, L.frame.h);
+        ok(under.length === 0, `${id} beat ${k + 1} (${b.id}): ${under.join(', ')} stand under their least size at ${L.frame.w} by ${L.frame.h}`);
+        try { hold('windows#/$defs/arrangement', a, `${id} beat ${k + 1} (${b.id}) arrangement`); } catch (e) { ok(false, /** @type {any} */ (e).message); }
       }
       const html = shellHtml(D, s), data = visualData(D, s);
       ok(visualFindings(b, data).length === 0, `${id} ${b.id}: ${visualFindings(b, data).join(', ')}`);
@@ -351,8 +372,10 @@ test('each recorded run holds visit by visit, and the assembly\'s chips and call
   for (const t of D.assembly.runs.traces) {
     const r = D.project.revisions.find((/** @type {any} */ x) => x.taken?.reported === t.revision) ?? D.project.revisions.find((/** @type {any} */ x) => x.id === t.revision);
     assert.ok(r, `${t.test} names no revision the project has`);
-    // The assembly as the engineer opens it: its view pressed, the editor set aside.
-    const s = apply(D, { ...initial(D, Object.keys(D.scenes)[0]), rev: r.id, observed: [r.id], resolved: [r.id], inScope: [D.obligations.obligations[0].id], members: D.assembly.members }, 'view:' + D.surface.views[0].id);
+    // The assembly as the engineer opens it: its view pressed, the editor set aside, in the first scene that opens on a repository (Build
+    // opens on a new project of its own, with no assembly).
+    const opens = /** @type {string} */ (Object.keys(D.scenes).find((id) => !initial(D, id).build));
+    const s = apply(D, { ...initial(D, opens), rev: r.id, observed: [r.id], resolved: [r.id], inScope: [D.obligations.obligations[0].id], members: D.assembly.members }, 'view:' + D.surface.views[0].id);
     const tr = R.trace(s, t.test);
     assert.ok(tr, `${t.test}: no run at ${r.id}`);
     if (tr.holds) held += 1;

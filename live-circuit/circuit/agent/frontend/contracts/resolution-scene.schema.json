@@ -36,6 +36,15 @@
    "minLength": 1,
    "maxLength": 900
   },
+  "gain": {
+   "type": "object",
+   "description": "What this scene saves, in its own words, over the Saves tile's.",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 900
+   }
+  },
   "start": {
    "type": "object",
    "additionalProperties": false,
@@ -173,6 +182,16 @@
     "file": {
      "type": "string",
      "minLength": 1
+    },
+    "build": {
+     "type": "boolean",
+     "description": "The scene starts a new project of its own (Build): nothing named, the editor open on nothing yet."
+    },
+    "from": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80,
+     "description": "The scene this one starts where it ends: that scene played to its end, its windows and its project as they stand."
     }
    }
   },
@@ -277,6 +296,44 @@
            },
            "append": {
             "type": "boolean"
+           },
+           "paste": {
+            "type": "boolean",
+            "description": "The text lands at once, as a paste does."
+           },
+           "after": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Typed in after this text, which the field holds exactly once, the rest of the field kept after what is typed."
+           },
+           "drag": {
+            "type": "string",
+            "pattern": "^(window|sash|float):\\S+$",
+            "description": "Dragged as a person drags it: a window by its tab (window:<id>), a sash (sash:<split>:<i>:<j>), or a floating window by its title (float:<id>)."
+           },
+           "to": {
+            "oneOf": [
+             {
+              "type": "string",
+              "minLength": 1
+             },
+             {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+             }
+            ],
+            "description": "Where a drag lets go: the part it is dropped on (a dock guide, or the workspace to float it), the share a sash gives the part before it, or the box a floating window is moved to (x:y:w:h, fractions of the workspace)."
+           },
+           "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+]+$",
+            "description": "A key pressed where the focus is, as the workspace answers it (the Window menu's keys)."
+           },
+           "on": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part a key is pressed on."
            }
           }
          }
@@ -462,6 +519,14 @@
     "executed": {
      "type": "boolean",
      "description": "Whether the revision ends executed through its kernels."
+    },
+    "built": {
+     "type": "boolean",
+     "description": "Whether the software ends built: every fixture reaching its outcome on the circuit its manifest names, the manifest holding its entry, and the software run on the project's own input."
+    },
+    "arranged": {
+     "type": "boolean",
+     "description": "Every window drawn stands where the arrangement puts it, none under its least size, and every layout the scene saved is kept by digest."
     }
    }
   }

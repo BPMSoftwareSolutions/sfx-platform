@@ -12,7 +12,8 @@
   "reproduced",
   "working",
   "checks",
-  "consumers"
+  "consumers",
+  "handled"
  ],
  "properties": {
   "contractId": {
@@ -118,7 +119,8 @@
   },
   "working": {
    "type": "string",
-   "pattern": "^sha256:[0-9a-f]{64}$"
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision the fix was checked on, by the digest of its circuits."
   },
   "checks": {
    "type": "array",
@@ -191,6 +193,61 @@
    "minLength": 1,
    "maxLength": 300,
    "pattern": "\\S"
+  },
+  "scenarios": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision’s scenarios document, by its digest: what Verify and Publish are asked for next."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What Debug handled: what the Saves tile counts for Debug.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every facet the resolver compared."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every step its scenarios placed."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every bound range checked by content."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every visit of a run held to its call."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every case run through its kernel and held."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every artifact stored by digest."
+    }
+   }
+  },
+  "manifest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working project the fix was checked on, by its working-project.v1 digest: with scenarios and working, everything Verify’s request on the working revision names."
   }
  },
  "allOf": [
@@ -205,7 +262,9 @@
    "then": {
     "required": [
      "divergence",
-     "repair"
+     "repair",
+     "scenarios",
+     "manifest"
     ],
     "allOf": [
      {

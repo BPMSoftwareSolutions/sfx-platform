@@ -11,7 +11,8 @@
      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
      "evidence": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
      "from": "choice",
-     "at": "2026-12-22T15:01:00Z"
+     "at": "2026-12-22T15:01:00Z",
+     "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828"
     }
    ]
   },
@@ -36,6 +37,8 @@
      "project": "tiny-svg-editor",
      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
      "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "sej": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
      "part": {
       "scenario": "drag-item",
       "kind": "input",
@@ -43,12 +46,16 @@
      },
      "spans": [
       {
-       "source": "src-main-start",
+       "operation": "pick",
+       "circuit": "src-main-start",
+       "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+       "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
        "path": "src/main.js",
        "lines": [
         93,
         95
        ],
+       "content": "sha256:d31b9a735cc3f32c1e5316f21c9394db95f2fc5d9e3f457dfae09993b50f923e",
        "link": "https://github.com/BPMSoftwareSolutions/tiny-svg-editor/blob/fe49bb40c12d551e304fd48560f25be55365f81c/src/main.js#L93-L95"
       }
      ]
@@ -995,30 +1002,36 @@
        "action": "+ Circle",
        "circuit": "src-main-on-line-225",
        "case": "room",
-       "kernel": "node"
+       "kernel": "node-page"
       },
       {
        "action": "+ Circle",
        "circuit": "src-main-on-line-225",
        "case": "full",
-       "kernel": "node"
+       "kernel": "node-page"
       },
       {
        "action": "+ Circle",
        "circuit": "src-main-on-line-225",
        "case": "drag",
-       "kernel": "node"
+       "kernel": "node-page"
       },
       {
        "action": "+ Circle",
        "circuit": "src-main-on-line-225",
        "case": "selected",
-       "kernel": "node"
+       "kernel": "node-page"
       },
       {
        "action": "+ Circle",
        "circuit": "src-main-on-line-225",
        "case": "edge",
+       "kernel": "node-page"
+      },
+      {
+       "action": "Save drawing",
+       "binding": "ide.save-drawing",
+       "case": "saved",
        "kernel": "node"
       }
      ]
@@ -1037,7 +1050,29 @@
       "files": 4,
       "read": 4,
       "holes": [],
-      "complete": true
+      "complete": true,
+      "entries": [
+       {
+        "path": "src/index.ts",
+        "digest": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+        "language": "typescript"
+       },
+       {
+        "path": "src/main.js",
+        "digest": "sha256:1ecd57380240e67aaddd5f2b671f7fe3c885547c5113eab2c5172f704b59ddcf",
+        "language": "javascript"
+       },
+       {
+        "path": "agent/js/drawings.js",
+        "digest": "sha256:5ec7d75949e1de3bca7adf87c3fa3275786c666acb31ce32fde3f42f23ef4ef1",
+        "language": "javascript"
+       },
+       {
+        "path": "agent/js/page.js",
+        "digest": "sha256:f85d48ac3dc0f0e9f6909189f91d10eee6d5bcd9e9b673b315cba406fed71068",
+        "language": "javascript"
+       }
+      ]
      },
      "actions": [
       {
@@ -1084,7 +1119,7 @@
      "contractId": "project-observations.v1",
      "project": "tiny-svg-editor",
      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-     "kernel": "node",
+     "kernel": "node-page",
      "cases": [
       {
        "action": "+ Circle",
@@ -1105,7 +1140,8 @@
         "rows": 64
        },
        "change": "insert-one-and-select",
-       "request": "Circle"
+       "request": "Circle",
+       "completions": []
       },
       {
        "action": "+ Circle",
@@ -1126,7 +1162,8 @@
         "rows": 64
        },
        "change": "preserve-and-report-capacity",
-       "request": null
+       "request": null,
+       "completions": []
       }
      ]
     }
@@ -1137,28 +1174,63 @@
     {
      "contractId": "published-scenarios.v1",
      "status": "PUBLISHED",
+     "project": "tiny-svg-editor",
      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
      "verification": "sha256:395e40732d30f3a2b8af941edafe82cd1c62ad941045de93ec0f00fff684029c",
-     "manifest": "sha256:9346f8fa89a1cb89df290af41e07cf4a5506bcce6b604d5ce979a3ca07730b7a",
+     "manifest": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30",
      "document": {
-      "at": "projects/tiny-svg-editor/fa4cba86e3e3/scenarios.json",
+      "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json",
       "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828"
      },
      "features": [
       {
        "scenario": "drag-item",
        "obligation": "drawing.drag-item",
-       "at": "projects/tiny-svg-editor/features/drawing.drag-item.feature",
+       "at": "projects/tiny-svg-editor/feature/891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac.json",
        "feature": "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac",
-       "circuit": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590"
+       "circuit": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+       "circuitAt": "projects/tiny-svg-editor/circuit/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json",
+       "fixtures": {
+        "at": "projects/tiny-svg-editor/fixtures/3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3.json",
+        "digest": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3"
+       }
       }
      ],
      "stored": [
-      "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
-      "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac",
-      "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590"
+      {
+       "kind": "scenarios",
+       "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json",
+       "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+       "read": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828"
+      },
+      {
+       "kind": "feature",
+       "at": "projects/tiny-svg-editor/feature/891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac.json",
+       "digest": "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac",
+       "read": "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac"
+      },
+      {
+       "kind": "circuit",
+       "at": "projects/tiny-svg-editor/circuit/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json",
+       "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+       "read": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590"
+      },
+      {
+       "kind": "fixtures",
+       "at": "projects/tiny-svg-editor/fixtures/3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3.json",
+       "digest": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "read": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3"
+      }
      ],
-     "reused": []
+     "reused": [],
+     "handled": {
+      "compared": 579,
+      "placed": 0,
+      "checked": 52,
+      "traced": 0,
+      "proved": 24,
+      "stored": 22
+     }
     }
    ]
   },
@@ -1176,6 +1248,7 @@
     {
      "contractId": "repository-transformation-result.v1",
      "status": "TRANSFORMED",
+     "project": "tiny-svg-editor",
      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
      "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
@@ -1185,11 +1258,55 @@
       "read": 4,
       "steps": 778,
       "claimed": 778,
-      "unassigned": 0
+      "unassigned": 0,
+      "unread": []
      },
      "kernels": [
-      "node"
-     ]
+      "node",
+      "node-page"
+     ],
+     "documents": [
+      {
+       "contract": "project-facts.v1",
+       "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+       "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+      },
+      {
+       "contract": "project-observations.v1",
+       "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+       "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+      },
+      {
+       "contract": "sej-source",
+       "circuit": "src-main-start",
+       "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+       "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+      },
+      {
+       "contract": "project-scenarios.v1",
+       "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+       "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json"
+      },
+      {
+       "contract": "project-resolution.v1",
+       "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+       "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+      },
+      {
+       "contract": "working-project.v1",
+       "digest": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30",
+       "at": "projects/tiny-svg-editor/working/c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30.json"
+      }
+     ],
+     "handled": {
+      "compared": 638,
+      "placed": 778,
+      "checked": 49,
+      "traced": 0,
+      "proved": 1,
+      "stored": 0
+     },
+     "agent": "sha256:73592b515c92b4be80b50f8e6f0f3b86db77a0ff1643bd523deaf27ec3f1399f"
     }
    ]
   },
@@ -1197,8 +1314,8 @@
    "": [
     {
      "contractId": "scenario-debug-request.v1",
-     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-     "circuit": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+     "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+     "circuit": "sha256:6d1c859e8d56d8e449c7c67f4b55bc67ae5bdece3d65bccc64401bc28c77a071",
      "evidence": {
       "kind": "fixture",
       "id": "full",
@@ -1206,11 +1323,12 @@
        "rows": 64
       },
       "answers": {},
-      "expected": "preserve-and-report-capacity",
+      "expected": "at_capacity",
       "observed": {
-       "outcome": null,
+       "outcome": "added",
        "effects": [
-        "the selection moved"
+        "the drawing has 65 items",
+        "the new item is selected"
        ]
       }
      }
@@ -1225,33 +1343,43 @@
      "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
      "reproduced": {
       "run": "full-reproduced",
-      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-      "outcome": null
+      "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+      "outcome": "added"
      },
      "divergence": {
-      "operation": "pick",
-      "circuit": "src-main-start",
-      "kernel": "node",
+      "operation": "check",
+      "circuit": "src-main-full",
+      "kernel": "node-page",
       "source": {
        "path": "src/main.js",
        "lines": [
-        93,
-        95
+        60,
+        60
        ]
       }
      },
      "repair": "sha256:0191a550e2e991cedd21a48f814f4dbd52283e2d32cad8e228bc96643cd2ea01",
-     "working": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+     "working": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
      "checks": [
       {
        "case": "full",
-       "expected": "preserve-and-report-capacity",
-       "before": null,
-       "after": "preserve-and-report-capacity",
+       "expected": "at_capacity",
+       "before": "added",
+       "after": "at_capacity",
        "holds": true
       }
      ],
-     "consumers": []
+     "consumers": [],
+     "scenarios": "sha256:dc1ef00d2d33eedf825c499c86162edb8d810fbf764e0ef688617fc17581f966",
+     "handled": {
+      "compared": 271,
+      "placed": 11,
+      "checked": 49,
+      "traced": 0,
+      "proved": 25,
+      "stored": 0
+     },
+     "manifest": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30"
     }
    ]
   },
@@ -1333,7 +1461,16 @@
       "inputDigest": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
       "trace": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf"
      },
-     "confirmed": true
+     "confirmed": true,
+     "expected": "saved",
+     "handled": {
+      "compared": 0,
+      "placed": 0,
+      "checked": 49,
+      "traced": 19,
+      "proved": 0,
+      "stored": 0
+     }
     }
    ]
   },
@@ -1357,24 +1494,92 @@
      "contractId": "scenario-repair.v1",
      "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
      "cause": {
-      "operation": "pick",
-      "circuit": "src-main-start",
-      "kernel": "node",
+      "operation": "check",
+      "circuit": "src-main-full",
+      "kernel": "node-page",
       "source": {
        "path": "src/main.js",
        "lines": [
-        93,
-        95
+        60,
+        60
        ]
       }
      },
      "change": {
-      "file": "circuits/save-drawing.sej.json",
-      "before": [],
-      "after": []
+      "file": "circuits/add-item.sej.json",
+      "before": [
+       {
+        "name": "operate-4",
+        "expression": {
+         "op": "object",
+         "fields": {
+          "action": "operate",
+          "name": "<",
+          "args": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "item": {
+               "op": "path",
+               "path": "operate-3.value.item"
+              }
+             }
+            },
+            {
+             "op": "object",
+             "fields": {
+              "item": 65
+             }
+            }
+           ]
+          }
+         }
+        },
+        "provider": "embody"
+       }
+      ],
+      "after": [
+       {
+        "name": "operate-4",
+        "expression": {
+         "op": "object",
+         "fields": {
+          "action": "operate",
+          "name": "<",
+          "args": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "item": {
+               "op": "path",
+               "path": "operate-3.value.item"
+              }
+             }
+            },
+            {
+             "op": "object",
+             "fields": {
+              "item": 64
+             }
+            }
+           ]
+          }
+         }
+        },
+        "provider": "embody"
+       }
+      ]
      },
-     "consumers": [],
-     "state": "PROPOSED"
+     "consumers": [
+      "drawing.drag-item",
+      "drawing.move-selected-item"
+     ],
+     "state": "PROPOSED",
+     "reason": "The capacity check compares the drawing’s count with 65 instead of 64, so a full drawing takes one more item."
     }
    ]
   },
@@ -1410,10 +1615,150 @@
        "scenario": "save-drawing",
        "kernel": "node",
        "answer": "saved",
-       "steps": []
+       "steps": [],
+       "calls": [
+        {
+         "provider": "drawing.capture-drawing",
+         "kernel": "node-page",
+         "request": {
+          "session": "Demo"
+         },
+         "answer": "captured",
+         "provenance": "bound"
+        },
+        {
+         "provider": "project.read-file",
+         "kernel": "node",
+         "request": {
+          "name": "Demo"
+         },
+         "answer": "absent",
+         "provenance": "controlled"
+        },
+        {
+         "provider": "project.write-file",
+         "kernel": "node",
+         "request": {
+          "name": "Demo"
+         },
+         "answer": "kept",
+         "provenance": "controlled"
+        },
+        {
+         "provider": "project.read-file",
+         "kernel": "node",
+         "request": {
+          "name": "Demo"
+         },
+         "answer": "read",
+         "provenance": "controlled"
+        }
+       ]
+      },
+      {
+       "id": "saved-2",
+       "parent": "saved-1",
+       "scenario": "capture-drawing",
+       "via": "capture",
+       "kernel": "node-page",
+       "answer": "captured",
+       "steps": [],
+       "calls": [],
+       "request": {
+        "session": "Demo"
+       },
+       "product": {
+        "rows": 4
+       }
+      },
+      {
+       "id": "saved-3",
+       "parent": "saved-1",
+       "scenario": "read-project-file",
+       "via": "check",
+       "kernel": "node",
+       "answer": "absent",
+       "steps": [],
+       "calls": [],
+       "request": {
+        "name": "Demo"
+       },
+       "product": "absent"
+      },
+      {
+       "id": "saved-4",
+       "parent": "saved-1",
+       "scenario": "write-project-file",
+       "via": "write",
+       "kernel": "node",
+       "answer": "kept",
+       "steps": [],
+       "calls": [],
+       "request": {
+        "name": "Demo"
+       },
+       "product": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+      },
+      {
+       "id": "saved-5",
+       "parent": "saved-1",
+       "scenario": "read-project-file",
+       "via": "readback",
+       "kernel": "node",
+       "answer": "read",
+       "steps": [],
+       "calls": [],
+       "request": {
+        "name": "Demo"
+       },
+       "product": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
       }
      ],
-     "outcome": "saved"
+     "outcome": "saved",
+     "expected": "saved",
+     "prevented": [],
+     "events": [
+      {
+       "seq": 0,
+       "kind": "visit",
+       "fixture": "saved",
+       "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "invocation": "saved-1",
+       "visit": "saved-1"
+      },
+      {
+       "seq": 1,
+       "kind": "visit",
+       "fixture": "saved",
+       "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "invocation": "saved-1",
+       "visit": "saved-2"
+      },
+      {
+       "seq": 2,
+       "kind": "visit",
+       "fixture": "saved",
+       "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "invocation": "saved-1",
+       "visit": "saved-3"
+      },
+      {
+       "seq": 3,
+       "kind": "visit",
+       "fixture": "saved",
+       "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "invocation": "saved-1",
+       "visit": "saved-4"
+      },
+      {
+       "seq": 4,
+       "kind": "visit",
+       "fixture": "saved",
+       "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "invocation": "saved-1",
+       "visit": "saved-5"
+      }
+     ]
     }
    ]
   },
@@ -1422,7 +1767,8 @@
     {
      "contractId": "scenario-verification-request.v1",
      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-     "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828"
+     "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+     "working": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30"
     }
    ]
   },
@@ -1433,7 +1779,7 @@
      "status": "VERIFIED",
      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
      "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
-     "working": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "working": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30",
      "cases": [
       {
        "scenario": "drag-item",
@@ -1441,7 +1787,14 @@
        "kernel": "node",
        "expected": "insert-one-and-select",
        "observed": "insert-one-and-select",
-       "holds": true
+       "holds": true,
+       "input": {
+        "rows": 63
+       },
+       "answers": {},
+       "effects": [
+        "insert-one-and-select"
+       ]
       },
       {
        "scenario": "drag-item",
@@ -1449,31 +1802,14 @@
        "kernel": "node",
        "expected": "preserve-and-report-capacity",
        "observed": "preserve-and-report-capacity",
-       "holds": true
-      },
-      {
-       "scenario": "drag-item",
-       "case": "drag",
-       "kernel": "node",
-       "expected": "preserve-during-gesture",
-       "observed": "preserve-during-gesture",
-       "holds": true
-      },
-      {
-       "scenario": "drag-item",
-       "case": "selected",
-       "kernel": "node",
-       "expected": "insert-one-and-select",
-       "observed": "insert-one-and-select",
-       "holds": true
-      },
-      {
-       "scenario": "drag-item",
-       "case": "edge",
-       "kernel": "node",
-       "expected": "insert-one-and-select",
-       "observed": "insert-one-and-select",
-       "holds": true
+       "holds": true,
+       "input": {
+        "rows": 64
+       },
+       "answers": {},
+       "effects": [
+        "preserve-and-report-capacity"
+       ]
       }
      ],
      "handoffs": [],
@@ -1499,7 +1835,15 @@
        "reversed": "RETAINED",
        "holds": true
       }
-     ]
+     ],
+     "handled": {
+      "compared": 117,
+      "placed": 0,
+      "checked": 49,
+      "traced": 5,
+      "proved": 24,
+      "stored": 0
+     }
     }
    ]
   },
@@ -1518,11 +1862,188 @@
     }
    ]
   },
+  "live-circuit/circuit/agent/frontend/contracts/flow/software-build-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "software-build-request.v1",
+     "project": "sidefx-agent",
+     "interface": "agent",
+     "features": [
+      "sha256:858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0"
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/software-build-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "software-build-result.v1",
+     "status": "BUILT",
+     "project": "sidefx-agent",
+     "interface": "agent",
+     "manifest": "sha256:73592b515c92b4be80b50f8e6f0f3b86db77a0ff1643bd523deaf27ec3f1399f",
+     "features": [
+      {
+       "feature": "transformation-agent",
+       "digest": "sha256:858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0",
+       "circuit": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
+       "fixtures": 2,
+       "held": 2
+      }
+     ],
+     "fixtures": {
+      "total": 2,
+      "held": 2
+     },
+     "documents": [
+      {
+       "contract": "feature-spec",
+       "digest": "sha256:c913656bfcb4e6ebc973c28ddae0f0ee372366e99cadb44fb5cfd8a273aa5c38",
+       "at": "projects/sidefx-agent/feature-spec/c913656bfcb4e6ebc973c28ddae0f0ee372366e99cadb44fb5cfd8a273aa5c38.json"
+      },
+      {
+       "contract": "sej-source",
+       "digest": "sha256:f5c968f54a4fa2e19b4da983b7976db32fd1b4677d2585c6ea78ebfa13ea0d66",
+       "at": "projects/sidefx-agent/sej-source/f5c968f54a4fa2e19b4da983b7976db32fd1b4677d2585c6ea78ebfa13ea0d66.json"
+      },
+      {
+       "contract": "software-manifest.v1",
+       "digest": "sha256:73592b515c92b4be80b50f8e6f0f3b86db77a0ff1643bd523deaf27ec3f1399f",
+       "at": "projects/sidefx-agent/software-manifest.v1/73592b515c92b4be80b50f8e6f0f3b86db77a0ff1643bd523deaf27ec3f1399f.json"
+      }
+     ],
+     "handled": {
+      "compared": 75,
+      "placed": 31,
+      "checked": 7,
+      "traced": 8,
+      "proved": 2,
+      "stored": 10
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/software-manifest.v1.schema.json": {
+   "": [
+    {
+     "contractId": "software-manifest.v1",
+     "project": "sidefx-agent",
+     "interface": "agent",
+     "entry": {
+      "kind": "turn",
+      "circuit": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
+      "takes": "repository-transformation-request.v1",
+      "answers": "repository-transformation-result.v1",
+      "kernel": "node"
+     },
+     "files": [
+      {
+       "path": "features/transformation-agent.feature",
+       "kind": "feature",
+       "digest": "sha256:858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0",
+       "at": "projects/sidefx-agent/features/858c479b04436515baa7c327474c00eaa202cc70e91964d31e9a9a26698663d0.json"
+      },
+      {
+       "path": "circuits/transformation-agent.sej.json",
+       "kind": "circuit",
+       "digest": "sha256:83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468",
+       "at": "projects/sidefx-agent/circuits/83bc71ca5d49ab965308702834829cc6677eb2c25bdb1cfc1aa75d8418f39468.json"
+      },
+      {
+       "path": "bindings/read-code-into-circuit.json",
+       "kind": "binding",
+       "digest": "sha256:0f1bdbcbd7500ad1e318ec921e8a269d1f3a9276c3e1d21eb448803e89e7cefc",
+       "at": "projects/sidefx-agent/bindings/0f1bdbcbd7500ad1e318ec921e8a269d1f3a9276c3e1d21eb448803e89e7cefc.json"
+      },
+      {
+       "path": "bindings/bind-feature-obligation.json",
+       "kind": "binding",
+       "digest": "sha256:27b2e3595e807d079bc59781dbb9974fa3e87aa15081916bdc4fb14da4310878",
+       "at": "projects/sidefx-agent/bindings/27b2e3595e807d079bc59781dbb9974fa3e87aa15081916bdc4fb14da4310878.json"
+      },
+      {
+       "path": "bindings/propose-project-scenarios.json",
+       "kind": "binding",
+       "digest": "sha256:65420bb95005399c0ebf00033fc44d8c3cf35d6791365a0ed9502787509835ca",
+       "at": "projects/sidefx-agent/bindings/65420bb95005399c0ebf00033fc44d8c3cf35d6791365a0ed9502787509835ca.json"
+      },
+      {
+       "path": "bindings/bound-kernel.json",
+       "kind": "binding",
+       "digest": "sha256:a944cd50d509c0148453ca29aca8b58f974fe95658127de18fd65c4e47a13ed8",
+       "at": "projects/sidefx-agent/bindings/a944cd50d509c0148453ca29aca8b58f974fe95658127de18fd65c4e47a13ed8.json"
+      },
+      {
+       "path": "bindings/inference-model.json",
+       "kind": "binding",
+       "digest": "sha256:dffa4b754e69f2a56a36adb7a70bf58ae3680b94143cf3e41ae1168964247dcb",
+       "at": "projects/sidefx-agent/bindings/dffa4b754e69f2a56a36adb7a70bf58ae3680b94143cf3e41ae1168964247dcb.json"
+      },
+      {
+       "path": "bindings/resolve-scenario-obligation.json",
+       "kind": "binding",
+       "digest": "sha256:6a1cd0977a29721457960767aef741bd269b15ae29b887a2639d15aa64b77933",
+       "at": "projects/sidefx-agent/bindings/6a1cd0977a29721457960767aef741bd269b15ae29b887a2639d15aa64b77933.json"
+      },
+      {
+       "path": "bindings/wording-model.json",
+       "kind": "binding",
+       "digest": "sha256:df19d87d96c8599a9867df1404928be2a72a2b361025e745491142c42d04acac",
+       "at": "projects/sidefx-agent/bindings/df19d87d96c8599a9867df1404928be2a72a2b361025e745491142c42d04acac.json"
+      },
+      {
+       "path": "fixtures/transformation-agent.json",
+       "kind": "fixtures",
+       "digest": "sha256:16364be94f1e2164f7ae838d59292a96e64aebd26b9f66d1cbb85397c1ec2349",
+       "at": "projects/sidefx-agent/fixtures/16364be94f1e2164f7ae838d59292a96e64aebd26b9f66d1cbb85397c1ec2349.json"
+      }
+     ],
+     "kernels": [
+      {
+       "provider": "read-code-into-circuit",
+       "kernel": "node",
+       "through": "generic-capability-invocation"
+      },
+      {
+       "provider": "bind-feature-obligation",
+       "kernel": "node",
+       "through": "generic-capability-invocation"
+      },
+      {
+       "provider": "propose-project-scenarios",
+       "kernel": "node",
+       "through": "generic-capability-invocation"
+      },
+      {
+       "provider": "bound-kernel",
+       "kernel": "node-page"
+      },
+      {
+       "provider": "inference-model",
+       "kernel": "node",
+       "through": "generic-capability-invocation"
+      },
+      {
+       "provider": "resolve-scenario-obligation",
+       "kernel": "node",
+       "through": "generic-capability-invocation"
+      },
+      {
+       "provider": "wording-model",
+       "kernel": "node",
+       "through": "generic-capability-invocation"
+      }
+     ]
+    }
+   ]
+  },
   "live-circuit/circuit/agent/frontend/contracts/flow/working-project.v1.schema.json": {
    "": [
     {
      "contractId": "working-project.v1",
      "project": "tiny-svg-editor",
+     "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+     "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
      "base": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
      "manifest": [
       {
@@ -1532,7 +2053,258 @@
       }
      ],
      "buffers": [],
+     "fixtures": [],
      "digest": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/workspace-arrangement.v1.schema.json": {
+   "": [
+    {
+     "contractId": "workspace-arrangement.v1",
+     "project": "sidefx-agent",
+     "mode": "build",
+     "name": "Focus",
+     "key": "Ctrl+Alt+1",
+     "arrangement": {
+      "root": {
+       "id": "work",
+       "split": "down",
+       "parts": [
+        {
+         "share": 0.7,
+         "node": {
+          "id": "docs",
+          "split": "down",
+          "parts": [
+           {
+            "share": 0.45,
+            "node": {
+             "id": "drawing",
+             "group": [
+              "circuit"
+             ],
+             "on": "circuit"
+            }
+           },
+           {
+            "share": 0.55,
+            "node": {
+             "id": "n4",
+             "split": "across",
+             "parts": [
+              {
+               "share": 0.5,
+               "node": {
+                "id": "documents",
+                "group": [
+                 "file:project.json",
+                 "file:circuits/transformation-agent.sej.json",
+                 "file:fixtures/transformation-agent.json"
+                ],
+                "on": "file:circuits/transformation-agent.sej.json"
+               }
+              },
+              {
+               "share": 0.5,
+               "node": {
+                "id": "n3",
+                "group": [
+                 "file:features/transformation-agent.feature"
+                ],
+                "on": "file:features/transformation-agent.feature"
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "share": 0.3,
+         "node": {
+          "id": "bottom",
+          "group": [
+           "changes"
+          ],
+          "on": "changes"
+         }
+        }
+       ]
+      },
+      "floating": [
+       {
+        "window": "inspector",
+        "box": {
+         "x": 0.6,
+         "y": 0.06,
+         "w": 0.38,
+         "h": 0.56
+        }
+       }
+      ],
+      "auto": [
+       {
+        "window": "explorer",
+        "edge": "left"
+       }
+      ],
+      "hidden": [],
+      "was": {
+       "explorer": "left",
+       "inspector": "bottom"
+      },
+      "maxed": null,
+      "next": 5
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/workspace-layout-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "workspace-layout-request.v1",
+     "project": "sidefx-agent",
+     "mode": "build",
+     "layout": "sha256:6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/workspace-layout-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "workspace-layout-result.v1",
+     "status": "ARRANGED",
+     "project": "sidefx-agent",
+     "mode": "build",
+     "windows": [
+      "explorer",
+      "circuit",
+      "file:project.json",
+      "file:features/transformation-agent.feature",
+      "file:circuits/transformation-agent.sej.json",
+      "file:fixtures/transformation-agent.json",
+      "changes",
+      "inspector"
+     ],
+     "under": [],
+     "layouts": [
+      "sha256:6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d"
+     ],
+     "handled": {
+      "compared": 0,
+      "placed": 68,
+      "checked": 9,
+      "traced": 0,
+      "proved": 0,
+      "stored": 1
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/workspace-layout.v1.schema.json": {
+   "": [
+    {
+     "contractId": "workspace-layout.v1",
+     "project": "sidefx-agent",
+     "mode": "build",
+     "name": "Focus",
+     "key": "Ctrl+Alt+1",
+     "digest": "sha256:6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d",
+     "at": "projects/sidefx-agent/workspace-layout.v1/6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d.json",
+     "arrangement": {
+      "root": {
+       "id": "work",
+       "split": "down",
+       "parts": [
+        {
+         "share": 0.7,
+         "node": {
+          "id": "docs",
+          "split": "down",
+          "parts": [
+           {
+            "share": 0.45,
+            "node": {
+             "id": "drawing",
+             "group": [
+              "circuit"
+             ],
+             "on": "circuit"
+            }
+           },
+           {
+            "share": 0.55,
+            "node": {
+             "id": "n4",
+             "split": "across",
+             "parts": [
+              {
+               "share": 0.5,
+               "node": {
+                "id": "documents",
+                "group": [
+                 "file:project.json",
+                 "file:circuits/transformation-agent.sej.json",
+                 "file:fixtures/transformation-agent.json"
+                ],
+                "on": "file:circuits/transformation-agent.sej.json"
+               }
+              },
+              {
+               "share": 0.5,
+               "node": {
+                "id": "n3",
+                "group": [
+                 "file:features/transformation-agent.feature"
+                ],
+                "on": "file:features/transformation-agent.feature"
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "share": 0.3,
+         "node": {
+          "id": "bottom",
+          "group": [
+           "changes"
+          ],
+          "on": "changes"
+         }
+        }
+       ]
+      },
+      "floating": [
+       {
+        "window": "inspector",
+        "box": {
+         "x": 0.6,
+         "y": 0.06,
+         "w": 0.38,
+         "h": 0.56
+        }
+       }
+      ],
+      "auto": [
+       {
+        "window": "explorer",
+        "edge": "left"
+       }
+      ],
+      "hidden": [],
+      "was": {
+       "explorer": "left",
+       "inspector": "bottom"
+      },
+      "maxed": null,
+      "next": 5
+     }
     }
    ]
   },

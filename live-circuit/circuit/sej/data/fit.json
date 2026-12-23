@@ -443,6 +443,65 @@
       "box": ".si-ask-leaders",
       "holds": "none",
       "about": "The lines between a question and its parts contain no text."
+    },
+    {
+      "box": ".wl",
+      "holds": "frame",
+      "about": "The workspace of an IDE: every window laid out inside it from its arrangement (sej/js/windows.js), nothing spilling past it.",
+      "as": "block"
+    },
+    {
+      "box": ".wl-b",
+      "holds": "none",
+      "about": "A window's command (its position menu, auto hide, maximize, hide) and a sash's flip: a glyph, its words on hover."
+    },
+    {
+      "box": ".wl-x",
+      "holds": "none",
+      "about": "The close of a document's tab: a glyph, its words on hover."
+    },
+    {
+      "box": ".wl-edgetab",
+      "holds": "line",
+      "about": "The tab of a tool window folded to an edge: its name on one line, written down the edge at the sides."
+    },
+    {
+      "box": ".wl-window",
+      "holds": "frame",
+      "about": "The Window menu: it scrolls inside the workspace's height.",
+      "as": "block"
+    },
+    {
+      "box": ".wl-peek-top",
+      "holds": "frame",
+      "about": "A tool window slid out from the top edge: its window laid out inside it.",
+      "as": "block"
+    },
+    {
+      "box": ".wl-peek-bottom",
+      "holds": "frame",
+      "about": "A tool window slid out from the bottom edge: its window laid out inside it.",
+      "as": "block"
+    },
+    {
+      "box": ".wl-guide",
+      "holds": "none",
+      "about": "A dock guide while a window is moved: a drawn mark, its words on hover."
+    },
+    {
+      "box": ".wl-gmark",
+      "holds": "none",
+      "about": "The mark of a dock guide: the edge the window lands on, drawn."
+    },
+    {
+      "box": ".wl-corner",
+      "holds": "none",
+      "about": "The corner a floating window is sized by: a handle."
+    },
+    {
+      "box": ".wl-cover",
+      "holds": "none",
+      "about": "The workspace under the dock guides while a window is moved: dropped there, the window floats. Its words are on hover."
     }
   ]
 }

@@ -3,7 +3,7 @@
 // state never becomes part of an SEJ file or its content digest.
 import { gherkinOf } from '../../sej/js/feature.js';
 import { specificationOf, valuesOf } from './syntax.js';
-import { sha256 } from '../../sej/js/declaration.js';
+import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fact } from '../../sej/js/visual.js';
 import { preview } from '../../sej/js/sej.js';
 import { J } from '../../sej/js/data.js';
@@ -42,6 +42,8 @@ const trees = new WeakMap();
 /** Build once per immutable revision and set of declarations.
  * @param {any} D @param {any} api */
 export function projectFiles(D, api) {
+  // A project the engineer is building holds its own files (js/build.js).
+  if (api.files) return api.files;
   const key = api.doc ?? D;
   if (trees.has(key)) return trees.get(key);
   const P = D.surface.workspace.paths;
@@ -142,7 +144,11 @@ export function workingProjectOf(D, api, ide) {
   const files = projectFiles(D, api), manifest = bufferOf(D, files, ide, D.surface.workspace.paths.manifest);
   if (!manifest) return null;
   const circuitOf = (/** @type {any} */ f) => f?.kind === 'scenario' ? f.sc.id : f?.kind === 'binding' ? f.value.id : null;
-  const value = { contractId: WORKING.properties.contractId.const, project: D.project.id, base: api.world.digest,
+  // The repository it was imported from, at the commit its import pinned, or the stored import's digest where that commit no longer stands.
+  // A project with no import names none, and the contract says so.
+  const from = D.project.from ?? {};
+  const value = { contractId: WORKING.properties.contractId.const, project: D.project.id, ...(from.repo ? { repository: from.repo } : {}),
+    commit: from.commit ?? sha256(canonical(D.code ?? {})), base: api.world.digest,
     manifest: manifest.value.files.map((/** @type {any} */ f) => { const c = circuitOf(files[f.path]); return { path: f.path, digest: f.digest, ...(c ? { circuit: c } : {}) }; }),
     buffers: Object.keys(ide.edits).sort().map((path) => ({ path, from: files[path].digest, digest: sha256(ide.edits[path]) })),
     digest: manifest.digest };
@@ -235,7 +241,7 @@ export function completions(D, s, api, file, pos) {
 }
 
 /** A step's answer, as the run's scope holds it for the steps after it. @param {any} step */
-const answerOf = (step) => step.skipped ? null : step.kind === 'value' ? step.value : step.kind === 'scenario' ? step.run?.result ?? null : step.calls?.[0]?.answer ?? null;
+const stepAnswer = (step) => step.skipped ? null : step.kind === 'value' ? step.value : step.kind === 'scenario' ? step.run?.result ?? null : step.calls?.[0]?.answer ?? null;
 
 /** A file run executes the parsed buffer, with the source and answers tied to
  * this visit. Index calls by parent plus operation, never by provider alone.
@@ -277,7 +283,7 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
       events.push({ name: step.name, provider: step.provider ?? run.kernel, input: call?.request, scope,
         value: child?.outcome ?? answer?.change ?? JSON.stringify(answer ?? null), child, screen: shown });
     }
-    scope = { ...scope, [step.name]: answerOf(step) };
+    scope = { ...scope, [step.name]: stepAnswer(step) };
   }
   const holds = (here ? run.outcome===here.variant.outcome : run.holds) && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
     && child.holds && child.outcome === child.expected);
@@ -360,11 +366,11 @@ function stopOf(ide, frames) {
 const reached = (frame) => [frame.path, ...frame.events.flatMap((/** @type {any} */ e) => e.child ? reached(e.child) : [])];
 
 /** A finished run, kept with its result. @param {any} done */
-const resultOf = (done) => ({ fixture: done.id, label: done.fixture, outcome: done.outcome, expected: done.expected, holds: done.holds });
+const keptResult = (done) => ({ fixture: done.id, label: done.fixture, outcome: done.outcome, expected: done.expected, holds: done.holds });
 
 /** The session ends: every fixture it ran kept with its result. @param {any} ide @param {any} last */
 function finish(ide, last) {
-  return { ...pausedAt(ide, [], last), results: [...ide.results, resultOf(ide.frames[0])], queue: [], hit: null };
+  return { ...pausedAt(ide, [], last), results: [...ide.results, keptResult(ide.frames[0])], queue: [], hit: null };
 }
 
 /** Run on until a breakpoint whose condition holds, the step under the cursor, or the end; in a session over every fixture, the next
@@ -383,7 +389,7 @@ function walk(D, api, ide, file, frames, entered) {
     last = next.last;
     if (next.frames.length) { fs = next.frames; continue; }
     const done = fs[0];
-    x = { ...x, results: [...x.results, resultOf(done)] };
+    x = { ...x, results: [...x.results, keptResult(done)] };
     if (!x.queue.length) return { ...pausedAt({ ...x, frames: [done] }, [], last), queue: [], hit: null, cursor: null };
     const [id, ...queue] = x.queue;
     x = { ...x, queue };

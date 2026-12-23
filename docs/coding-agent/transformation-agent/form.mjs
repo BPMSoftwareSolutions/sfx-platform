@@ -5,11 +5,11 @@
 // node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/page/consumer-fixtures.test.mjs
 import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
 import { componentSourceOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
-import { sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
+import { sourceText, workingProjectOf } from '../../../live-circuit/circuit/agent/js/project-files.js';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
 import { verificationOf, debugResultOf } from '../../../live-circuit/circuit/sej/js/verify-scenario.js';
-import { ctx, proofOf, fixtureRun, spansOf, scenarioSej } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { ctx, proofOf, fixtureRun, spansOf, scenarioSej, workspaceApi } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { executeBound } from '../../../live-circuit/circuit/kernel/js/run-scenario-circuit.js';
 import { run as propose } from '../propose-project-scenarios/form.mjs';
 import { digest, reviewed, publish } from '../publish-project-scenarios/form.mjs';
@@ -163,7 +163,9 @@ async function handoffsOf(D, state, doc, proof) {
  */
 export async function verify(D, state, request, feature = featureOf(D, 'verify')) {
   const R = ctx(D), revision = R.world(state.rev).digest, doc = R.document(state), scenarios = digest(doc);
-  const stale = request.revision !== revision || request.scenarios !== scenarios, proof = proofOf(D, state);
+  // The working project the cases run, by its working-project.v1 digest: the one the request names, stale where a buffer has changed since.
+  const current = workingOf(D, state), working = request.working ?? current;
+  const stale = request.revision !== revision || request.scenarios !== scenarios || working !== current, proof = proofOf(D, state);
   // Only a transformed revision is verified: one with a step unclaimed, an operation unbound, an identity undecided or a working edit
   // fails every case on what keeps it from review.
   let untransformed = null;
@@ -185,8 +187,10 @@ export async function verify(D, state, request, feature = featureOf(D, 'verify')
   }
   // Every rule fixture holds, twinned or not: one with no twin has no row of its own, and still keeps the revision unverified.
   const rulesHeld = !!proof?.rules.length && proof.rules.every(r => r.holds) && rules.length === twinned.length;
-  return verificationOf(feature, request, { revision, scenarios, working: revision, cases, handoffs, rules, rulesHeld });
+  return verificationOf(feature, request, { revision, scenarios, working, cases, handoffs, rules, rulesHeld });
 }
+/** The working project a state stands on, by its working-project.v1 digest (agent/js/project-files.js). @param {any} D @param {any} state */
+export const workingOf = (D, state) => workingProjectOf(D, workspaceApi(D, state), state.ide)?.digest ?? null;
 
 // Debug: the failure reproduced from its own evidence, its cause traced to the original lines, the agent's repair proposed as
 // scenario-repair.v1 and applied only to an isolated working revision, then the same case and every other scenario re-run there.

@@ -214,7 +214,9 @@ stable. Do not substitute the legacy conversation capabilities or request a host
 ## Project code: repository transformation
 
 Project code (`/circuit/agent?frontend=project&project=<id>`) is the coding agent's IDE for a project. An engineer
-presses five verbs (Transform, Verify, Publish, Execute and Debug), and the agent does the work behind each. What it
+presses six verbs (Build, Transform, Verify, Publish, Execute and Debug), and the agent does the work behind each, in a
+workspace whose every window the engineer arranges (Arrange). Every IDE in the application holds the same experience
+contracts, SideFX Foundry's included, drawn by the same shared modules and data. What it
 shows and why is [Project code transforms a repository](../../frontend-kernel/project-scenarios.md); the needs and
 what meets each are the [request](../../request-scenario-resolution-backends-2026-12-21.md).
 
@@ -227,6 +229,8 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
 
   | Scene | Request | Outcome | Decided by |
   | --- | --- | --- | --- |
+  | Build | `software-build-request.v1` | `software-build-result.v1` | `compile-gherkin`, `bind-provider-port`, `assemble-software` |
+  | Arrange | `workspace-layout-request.v1` | `workspace-layout-result.v1` | `workspace-layout-js`, `keep-workspace-layout` |
   | Transform | `repository-transformation-request.v1` | `repository-transformation-result.v1` | `transformation-agent` |
   | Verify | `scenario-verification-request.v1` | `scenario-verification.v1` | `verify-scenario` |
   | Publish | `scenario-publication-request.v1` | `published-scenarios.v1` | `publish-project-scenarios` |
@@ -237,6 +241,16 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   consumed. The agent's turn ends on its scene's outcome as its producer wrote it: never set another `contractId`,
   never end on a status the scene doesn't declare. Execute is no agent turn: the circuit view sends its request
   straight to `run-scenario-circuit`.
+- **Build and Arrange work by rule, in the page.** `agent/js/build.js` is Build: the Gherkin compiler, the binder's
+  stage, the editor's completions and assembly, its presses `build:<command>` and the need each waits on in a project
+  (`buildNeedOf`). Its words, stages and tiles are served (`frontend/data/resolution/build-words.json`); its example,
+  the transformation agent, is kept evidence only. Every window is laid out by the shared engine's
+  `sej/js/windows.js` from `frontend/data/resolution/windows.json` (contract `sej/contracts/windows.schema.json`):
+  the page hands it the windows it draws and names no window's size, place or orientation. On a project the agent
+  (or, in Build, the Inspector) is a window of the workspace: the shell's dock adapter answers `'page'`, so the
+  shell's Agent shows and hides that window and its panel stays empty. The arrangement is kept on the device
+  (`sfx.project.layout`) and stands again on the next visit; a layout named and kept by digest waits on
+  `keep-layout`.
 - **Classified values are redacted, never refused.** A value a declaration classifies reaches a model only through
   its `x-redact`: its digest, or masked where it stands. Nothing a model or the agent sees holds a secret's value.
 - **Ranges are found by content** (`{circuit, content, steps}`), never by a step's or a function's name or position,
@@ -248,10 +262,34 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   (`tools/frontend-kernel/page/consumer-bases.mjs`) and what it must reach. A clause no fixture proves yet is a todo,
   never a pass. Add a case as a fixture, not as test code.
 - **Checking it:** `agent/frontend/resolution-contracts.test.mjs` holds the contracts and the features,
-  `agent/frontend/resolution-flow.test.mjs` the flow contracts, `agent/frontend/resolution.test.mjs` replays the five
-  scenes from the kept evidence, and `node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs
+  `agent/frontend/resolution-flow.test.mjs` the flow contracts, `agent/frontend/resolution.test.mjs` replays the seven
+  scenes from the kept evidence, drags and keys included, holding every beat's arrangement to its contract with no
+  window under its least size, and `node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs
   scenario-resolution --verify` holds the map. A replay proves the views, never the address: walk a real project's
   address too (`tools/frontend-kernel/page/project-address.mjs`).
+
+### Build and Arrange adopted (December 23, 2026)
+
+A dated record. Project code took the design's Build (`build-software.v1`) and Arrange (`arrange-workspace.v1`) with
+the experience contract, contracts, data and coverage map at the design's commit `f77c2190`, which also closes the
+design's share of the [contract-traceability audit](../../frontend-kernel/contract-traceability-2026-12-22.md).
+
+- **Held locally:** the seven scenes replay beat by beat (109 beats), every arrangement holds its contract, the
+  contracts, flow, guard, agent, shared engine and deploy checks pass.
+- **Owed by the agent's commands (order of work step 3):** the adopted outcomes require more than today's stand-in
+  forms write, so `resolution-debug.test.mjs`, `tools/frontend-kernel/page/propose.test.mjs` and
+  `consumer-fixtures.test.mjs` stand red until they do: `handled` on every scene's outcome; each verified case's
+  `input`, `answers` and `effects`; the transformation result's `project`, `agent`, `documents`,
+  `coverage.unread` and `exception.observations`; the publication's `project`, each feature's `circuitAt` and
+  `fixtures`, and each stored artifact's `kind`, `at`, `digest` and `read`; a run's `events` and each visit's
+  `calls`; component-source's `revision`, `sej` and each span's `operation`, `repository` and `commit`. Verify's
+  request now names the working project by its `working-project.v1` digest, and the verifier goes stale when a
+  buffer changed since.
+- **Owed by Foundry:** Foundry's IDE holds the same contracts (the rule in
+  [scenario-driven architecture](../../scenario-driven-architecture.md)). Its page still lays its panes out itself;
+  it takes `sej/js/windows.js` with a windows document of its own windows, Build through `agent/js/build.js`, and
+  the editor's scenarios, replayed by its `scenes.test.mjs` as Project code's are.
+- **Not yet walked:** the live address in both apps, and the shell's parity recordings after its dock change.
 
 ## How to change it
 

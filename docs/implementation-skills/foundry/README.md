@@ -61,6 +61,13 @@ and inspect the transformation of a selection before deciding on replacement.
 
 ## Implementation
 
+Foundry is an IDE, so it holds the same experience contracts as Project code (owner, 2026-12-23: the engineer has the
+exact same experience in every IDE of the application). Build, Arrange and the editor's scenarios are drawn by the same
+shared modules and data: every window laid out by `sej/js/windows.js` from a windows document naming Foundry's windows,
+Build through `agent/js/build.js`, the editor's scenarios replayed by `scenes.test.mjs`. None of them is Foundry's own.
+Until its page takes them, its panes are laid out by its own page, which is the work the
+[coding agent skill](../coding-agent/README.md#build-and-arrange-adopted-december-23-2026) records as owed.
+
 The shell owns navigation. Use the shared explorer and workspace contracts, circuit layout, provider wires,
 SEJ reveals and splitter. Keep camera framing until the person moves it, then respect the camera until Fit.
 Every measure and evidence block must name its inputs. Keep credentials in the vault and redact classified

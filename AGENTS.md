@@ -113,7 +113,8 @@ through the declarations that provide it and their results. Never require a sepa
   become capabilities and its code is replaced only on the person's word, written into the repository where the code
   lives. The page never reads code itself. Every capability it reads begins from the feature spec the agent writes,
   and every circuit, spec, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`. The repair
-  agent's dock is the shell's panel `agent`, never the page's own. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
+  agent's dock is the shell's panel `agent`, never the page's own; on a project, whose every window the engineer arranges, the
+  agent is a window of the workspace and the shell's Agent shows and hides it. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
   [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
 - SideFX Foundry is a place of the shell (`estate-foundry/`). Its Java reading is `js/java.js` and its writer
   `js/writer.js`, pure. Keep the rules, the model’s share, the accounting, the boundary and the cases

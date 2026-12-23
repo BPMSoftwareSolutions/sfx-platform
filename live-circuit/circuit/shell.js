@@ -10,8 +10,9 @@
 //     → { page, root, update(state), list(state), status(id, said), command(id), signIn(), session(), docked(), redock() }
 //   dock(body): the page's dock adapter (sej/js/dock.js), told the dock's body each time the dock opens and null as it closes: the page
 //   draws its dock there, and redraws it as it likes. A page without one leaves the dock saying the navigation's dock.none, and so does
-//   an adapter that answers false: its view hands the dock nothing. redock(): the page's view changed while the dock is open, so the
-//   page is told null and asked again with a new body.
+//   an adapter that answers false: its view hands the dock nothing. One that answers 'page' lays the agent out among its own windows
+//   (an IDE's workspace, whose Agent and Inspector the engineer docks, tabs, floats and hides): the dock stays open and the panel
+//   empty. redock(): the page's view changed while the dock is open, so the page is told null and asked again with a new body.
 //   list: a place's own list (the coding agent's conversations), drawn in the sections column from what the page read.
 //   reload(): what Reload does on the page (else the page loads again); signIn: false keeps the sheet closed on mount;
 //   signedIn(): what follows a sign-in (else the page loads again); changed({ session, release }): told after each draw.
@@ -309,7 +310,10 @@ export function mountShell(initial) {
     const D = N.dock, dock = (/** @type {string} */ none) => draw(hosts.dock, 'pp-dock', { label: D.label, panel: D.panel, glyph: D.glyph, close: D.close, 'close-href': '#agent', none });
     // A page's adapter draws the body; one that answers false hands this view nothing, and the dock says so as on a page without one.
     dock(initial.dock ? '' : D.none);
-    if (initial.dock && initial.dock(hosts.dock.querySelector('.pp-dock-body')) === false) { hosts.dock.replaceChildren(); dock(D.none); }
+    const answer = initial.dock?.(hosts.dock.querySelector('.pp-dock-body'));
+    if (answer === false) { hosts.dock.replaceChildren(); dock(D.none); }
+    // The page draws the agent as a window of its own workspace: the panel stays empty, so it takes no room.
+    else if (answer === 'page') hosts.dock.replaceChildren();
   }
   function opened() {
     const o = hosts.overlay;

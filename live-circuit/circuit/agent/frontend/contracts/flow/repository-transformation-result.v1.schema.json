@@ -2,18 +2,22 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/repository-transformation-result.v1.json",
  "title": "What Transform hands back",
- "description": "The agent’s turn for Transform ends on this, held to it in the loop. TRANSFORMED claims a transformation, never a verification: every behavior of the commit is a scenario of a canonical feature, resolved by rule on what the bound kernel observed at that revision, every step claimed and every provider standing under a kernel. Verify is what proves the fixtures. EXCEPTION brings back only the choice no case can decide, with the evidence on both sides.",
+ "description": "The agent’s turn for Transform ends on this, held to it in the loop. TRANSFORMED claims a transformation, never a verification: every behavior of the commit is a scenario of a canonical feature, resolved by rule on what the bound kernel observed at that revision, every step claimed and every provider standing under a kernel. Verify is what proves the fixtures. EXCEPTION brings back only the choice no case can decide, with the evidence on both sides. Every document the turn made is kept in cloud storage by its digest and named here, and the page reads each where it is kept: nothing reaches the page any other way.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "contractId",
   "status",
   "repository",
+  "project",
   "commit",
   "revision",
   "scenarios",
   "coverage",
-  "kernels"
+  "kernels",
+  "agent",
+  "documents",
+  "handled"
  ],
  "properties": {
   "contractId": {
@@ -26,13 +30,20 @@
    ],
    "description": "One of transform-repository.v1's outcomes: TRANSFORMED (Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for.) EXCEPTION (Only what no case can decide comes back: a choice, once, with the evidence on both sides.)"
   },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under."
+  },
   "repository": {
    "type": "string",
    "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
   },
   "commit": {
    "type": "string",
-   "pattern": "^[0-9a-f]{40}$"
+   "pattern": "^([0-9a-f]{40}|sha256:[0-9a-f]{64})$",
+   "description": "The full commit hash read, or, where the pinned commit no longer stands on the host, the digest of the stored import read in its place."
   },
   "revision": {
    "type": "string",
@@ -52,7 +63,8 @@
     "read",
     "steps",
     "claimed",
-    "unassigned"
+    "unassigned",
+    "unread"
    ],
    "properties": {
     "files": {
@@ -74,6 +86,16 @@
     "unassigned": {
      "type": "integer",
      "minimum": 0
+    },
+    "unread": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "description": "Every file of the commit left unread, by path. TRANSFORMED leaves none."
     }
    }
   },
@@ -88,6 +110,11 @@
    },
    "description": "Every kernel a binding names, each provider standing under one."
   },
+  "agent": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The agent that transformed it: the software-manifest.v1 Build assembled it into, by digest."
+  },
   "exception": {
    "type": "object",
    "additionalProperties": false,
@@ -95,7 +122,8 @@
     "action",
     "candidates",
     "question",
-    "cases"
+    "cases",
+    "observations"
    ],
    "properties": {
     "action": {
@@ -154,6 +182,100 @@
        }
       }
      }
+    },
+    "observations": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The observations both sides were read from, by the digest of their project-observations.v1."
+    }
+   }
+  },
+  "documents": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Every document the turn made, by its contract and digest, kept in cloud storage at projects/{project}/{kind}/{digest}.json (data/surface.json publish.at). Kept is not published: Publish’s record names what is published.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "contract",
+     "digest",
+     "at"
+    ],
+    "properties": {
+     "contract": {
+      "enum": [
+       "project-facts.v1",
+       "project-observations.v1",
+       "sej-source",
+       "project-scenarios.v1",
+       "project-resolution.v1",
+       "scenario-inference.v1",
+       "working-project.v1"
+      ],
+      "description": "The contract it holds to."
+     },
+     "circuit": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120,
+      "description": "For an SEJ source, the circuit it is."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Its digest."
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+      "description": "Where it is kept."
+     }
+    }
+   }
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the turn handled, read from its own record: what the Saves tile counts for Transform.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every facet the resolver compared."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every step its scenarios placed."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every bound range checked by content."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every visit of a run held to its call."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every case run through its kernel and held."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every artifact stored by digest."
     }
    }
   }
@@ -178,8 +300,69 @@
       "properties": {
        "unassigned": {
         "const": 0
+       },
+       "unread": {
+        "maxItems": 0
        }
       }
+     },
+     "documents": {
+      "allOf": [
+       {
+        "contains": {
+         "properties": {
+          "contract": {
+           "const": "project-facts.v1"
+          }
+         }
+        }
+       },
+       {
+        "contains": {
+         "properties": {
+          "contract": {
+           "const": "project-observations.v1"
+          }
+         }
+        }
+       },
+       {
+        "contains": {
+         "properties": {
+          "contract": {
+           "const": "sej-source"
+          }
+         }
+        }
+       },
+       {
+        "contains": {
+         "properties": {
+          "contract": {
+           "const": "project-scenarios.v1"
+          }
+         }
+        }
+       },
+       {
+        "contains": {
+         "properties": {
+          "contract": {
+           "const": "project-resolution.v1"
+          }
+         }
+        }
+       },
+       {
+        "contains": {
+         "properties": {
+          "contract": {
+           "const": "working-project.v1"
+          }
+         }
+        }
+       }
+      ]
      }
     }
    }

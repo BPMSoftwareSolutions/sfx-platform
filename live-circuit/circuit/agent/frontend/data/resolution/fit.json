@@ -93,6 +93,11 @@
    "box": ".ed-bp",
    "holds": "none",
    "about": "A breakpoint's dot beside a step's line: it holds no words, named on hover."
+  },
+  {
+   "box": ".ed-fix",
+   "holds": "none",
+   "about": "An open expression’s mark beside its line: it holds no words, named on hover."
   }
  ]
 }

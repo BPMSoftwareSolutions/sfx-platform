@@ -2,19 +2,21 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/published-scenarios.v1.json",
  "title": "What Publish hands back",
- "description": "The publisher’s answer, the outcome of Publish: every verified feature declared through the catalogue, and the features, their circuits and the scenarios document stored by digest with the reviewed manifest. PUBLISHED only when every stored digest read back matches. A revision whose meaning is unchanged stores only its new binding (reused names what was already kept).",
+ "description": "The publisher’s answer, the outcome of Publish: every verified feature declared through the catalogue, and the features, their circuits and the scenarios document stored by digest with the reviewed manifest. PUBLISHED only when every stored digest read back matches. A revision whose meaning is unchanged stores only its new binding (reused names what was already kept). UNPUBLISHED is the declared refusal: the approval isn’t the signed-in engineer’s as the run’s admission records it, the verification is stale, or a stored digest read back differs. Nothing is published then.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "contractId",
   "status",
+  "project",
   "revision",
   "verification",
   "manifest",
   "document",
   "features",
   "stored",
-  "reused"
+  "reused",
+  "handled"
  ],
  "properties": {
   "contractId": {
@@ -22,9 +24,9 @@
   },
   "status": {
    "enum": [
-    "PUBLISHED"
-   ],
-   "description": "One of publish-repository.v1's outcomes: PUBLISHED (Every verified feature is declared, and the features and their circuits are stored in cloud storage by digest. A later revision stores only its new binding.)"
+    "PUBLISHED",
+    "UNPUBLISHED"
+   ]
   },
   "revision": {
    "type": "string",
@@ -37,7 +39,7 @@
   "manifest": {
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$",
-   "description": "The reviewed file manifest (working-project.v1), by its digest."
+   "description": "The working project published, by its working-project.v1 digest: the manifest of SEJ files the engineer reviewed."
   },
   "document": {
    "type": "object",
@@ -49,13 +51,13 @@
    "properties": {
     "at": {
      "type": "string",
-     "minLength": 1,
-     "maxLength": 300,
-     "pattern": "\\S"
+     "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+     "description": "Where the scenarios document is kept."
     },
     "digest": {
      "type": "string",
-     "pattern": "^sha256:[0-9a-f]{64}$"
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "Its digest."
     }
    }
   },
@@ -70,7 +72,9 @@
      "obligation",
      "at",
      "feature",
-     "circuit"
+     "circuit",
+     "circuitAt",
+     "fixtures"
     ],
     "properties": {
      "scenario": {
@@ -85,9 +89,8 @@
      },
      "at": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 300,
-      "pattern": "\\S"
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+      "description": "Where the feature’s canonical spec is kept."
      },
      "feature": {
       "type": "string",
@@ -95,26 +98,204 @@
      },
      "circuit": {
       "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The scenario circuit stored, by the digest of the SEJ that is kept."
+     },
+     "circuitAt": {
+      "type": "string",
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+      "description": "Where the scenario circuit is kept."
+     },
+     "fixtures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "at",
+       "digest"
+      ],
+      "description": "The feature’s fixture set: each fixture’s input and declared external answers, kept so Execute copies a case from it.",
+      "properties": {
+       "at": {
+        "type": "string",
+        "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+        "description": "Where the fixture set is kept."
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "description": "Its digest."
+       }
+      }
      }
     }
    }
   },
   "stored": {
    "type": "array",
-   "uniqueItems": true,
+   "description": "The receipt for each object written: what was written, where, and the digest read back from cloud storage.",
    "items": {
-    "type": "string",
-    "pattern": "^sha256:[0-9a-f]{64}$"
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "at",
+     "digest",
+     "read"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120,
+      "description": "What it is: feature, circuit, fixtures, scenarios or binding."
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+      "description": "Where it is kept."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The digest written."
+     },
+     "read": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The digest of what was read back."
+     }
+    }
    }
   },
   "reused": {
    "type": "array",
-   "uniqueItems": true,
+   "description": "What was already stored by its digest, and so written again nowhere.",
    "items": {
-    "type": "string",
-    "pattern": "^sha256:[0-9a-f]{64}$"
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "at",
+     "digest"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$",
+      "description": "Where it is kept."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Its digest."
+     }
+    }
+   }
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under."
+  },
+  "reason": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "pattern": "\\S",
+   "description": "Why nothing was published."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the publication handled, read from its own record: what the Saves tile counts for Publish.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every facet the resolver compared."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every step its scenarios placed."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every bound range checked by content."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every visit of a run held to its call."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every case run through its kernel and held."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every artifact stored by digest."
+    }
    }
   }
- }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "PUBLISHED"
+     }
+    }
+   },
+   "then": {
+    "not": {
+     "required": [
+      "reason"
+     ]
+    },
+    "properties": {
+     "features": {
+      "minItems": 1
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNPUBLISHED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "reason"
+    ],
+    "properties": {
+     "stored": {
+      "maxItems": 0
+     }
+    }
+   }
+  }
+ ]
 }

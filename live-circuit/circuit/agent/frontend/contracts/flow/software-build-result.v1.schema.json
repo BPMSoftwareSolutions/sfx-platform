@@ -1,0 +1,259 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/software-build-result.v1.json",
+ "title": "Build software from a new SEJ project: where the build ends",
+ "description": "What the assembler answers, as it wrote it: BUILT with the software’s manifest, or UNBUILT naming what failed. Every document it names is kept in cloud storage by digest.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "interface",
+  "features",
+  "fixtures",
+  "documents",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "software-build-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "BUILT",
+    "UNBUILT"
+   ]
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "interface": {
+   "type": "string",
+   "enum": [
+    "cli",
+    "ui",
+    "api",
+    "agent"
+   ],
+   "description": "How its user reaches the software."
+  },
+  "manifest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The software-manifest.v1 the assembler kept, by its digest. Present when BUILT."
+  },
+  "features": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Each feature and the circuit built from it.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "feature",
+     "digest",
+     "circuit",
+     "fixtures",
+     "held"
+    ],
+    "properties": {
+     "feature": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "description": "The feature, by its id."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Its .feature file, by digest."
+     },
+     "circuit": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Its circuit, by its SEJ digest."
+     },
+     "fixtures": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many fixtures it has, one at least for every outcome."
+     },
+     "held": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many reached their outcome through their kernels."
+     }
+    }
+   }
+  },
+  "fixtures": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "total",
+    "held"
+   ],
+   "properties": {
+    "total": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "held": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "failed": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "feature",
+    "fixture",
+    "step",
+    "side"
+   ],
+   "description": "Present when UNBUILT: the first fixture that failed, where and why.",
+   "properties": {
+    "feature": {
+     "type": "string"
+    },
+    "fixture": {
+     "type": "string"
+    },
+    "step": {
+     "type": "string"
+    },
+    "side": {
+     "enum": [
+      "request",
+      "answer",
+      "unmocked",
+      "refused",
+      "outcome"
+     ]
+    }
+   }
+  },
+  "documents": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Every document the build made, by its contract and digest, kept in cloud storage.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "contract",
+     "digest",
+     "at"
+    ],
+    "properties": {
+     "contract": {
+      "enum": [
+       "feature-spec",
+       "sej-source",
+       "software-manifest.v1"
+      ]
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"
+     }
+    }
+   }
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the build handled, read from its own record: what the Saves tile counts for Build.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every request and answer held to its contract on a fixture run."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every SEJ expression the Gherkin compiler wrote and the project editor completed from a contract."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every provider bound by its port and kernel."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every step a run of the built software visited."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every fixture run through its kernels to its outcome."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every file kept in cloud storage by digest."
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "BUILT"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "manifest"
+    ],
+    "not": {
+     "required": [
+      "failed"
+     ]
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNBUILT"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "failed"
+    ],
+    "not": {
+     "required": [
+      "manifest"
+     ]
+    }
+   }
+  }
+ ]
+}

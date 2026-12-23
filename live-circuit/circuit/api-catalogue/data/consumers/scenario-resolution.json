@@ -6,7 +6,7 @@
   "query": "frontend=project",
   "commandConsumer": "coding-agent",
   "glyph": "assembly",
-  "about": "Project code turns a repository into canonical features and scenario circuits through five verbs: Transform, Verify, Publish, Execute and Debug. The coding agent does the work behind each. Each scene starts from its own request contract and ends on its own outcome contract, and each public action is answered by the resolver's rules through the kernel. Each need names what meets it. Inspection admits no run.",
+  "about": "Project code builds software from a new SEJ project and turns a repository into canonical features and scenario circuits through six verbs: Build, Transform, Verify, Publish, Execute and Debug, in a workspace whose every window the engineer arranges. The coding agent does the work behind each. Each scene starts from its own request contract and ends on its own outcome contract, and each public action is answered by the resolver's rules through the kernel. Each need names what meets it. Inspection admits no run.",
   "every": {
     "about": "Every use case opens on the assembly, each scenario the canonical chip.",
     "needs": [

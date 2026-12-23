@@ -1,0 +1,375 @@
+{
+ "$schema": "../sej/contracts/windows.schema.json",
+ "about": "Every window of Project code and where each mode lays it out first, as circuit maintenance's one layout engine reads it (js/windows.js). Building, editing code and the assembly each keep an arrangement of their own; the engineer resizes, flips, docks, tabs, floats, folds, hides and maximizes any window, and saves the arrangement under a name the layout keeper keeps by digest.",
+ "words": {
+  "menu": "Window",
+  "menuAbout": "Show or hide a window, open a document in a new group, and save, apply or reset a window layout",
+  "windows": "Windows",
+  "position": "Window position",
+  "float": "Float",
+  "dock": "Dock",
+  "tabbed": "Dock as tabbed document",
+  "autoHide": "Auto hide",
+  "pin": "Pin",
+  "hide": "Hide",
+  "show": "Show",
+  "close": "Close",
+  "maximize": "Maximize",
+  "restore": "Restore",
+  "maxed": "Maximized",
+  "flip": "Flip the split",
+  "sash": "Drag to resize {a} and {b}, or use the arrow keys",
+  "across": "across",
+  "down": "down",
+  "newVertical": "New vertical document group",
+  "newHorizontal": "New horizontal document group",
+  "save": "Save window layout",
+  "name": "Layout name",
+  "defaultName": "Layout {n}",
+  "keep": "Save",
+  "cancel": "Cancel",
+  "apply": "Apply window layout",
+  "none": "No layout saved yet",
+  "reset": "Reset window layout",
+  "moving": "Moving {window}: drop it on a guide to dock it, anywhere else to float it, Esc to cancel",
+  "drop": "Float {window} here",
+  "guide": "Dock {window} {where}",
+  "slide": "Slide out",
+  "fold": "Fold",
+  "edges": {
+   "left": "on the left",
+   "right": "on the right",
+   "top": "along the top",
+   "bottom": "along the bottom",
+   "centre": "as a tab here"
+  },
+  "kept": "Kept by digest"
+ },
+ "glyphs": {
+  "menu": "layout",
+  "window": "card",
+  "position": "chev-down",
+  "dock": "arrange",
+  "float": "card",
+  "tabbed": "blocks",
+  "pin": "pin",
+  "autoHide": "sidebar",
+  "maximize": "expand",
+  "restore": "collapse",
+  "hide": "x",
+  "across": "parallel",
+  "down": "rows",
+  "move": "move",
+  "save": "archive",
+  "apply": "layout",
+  "reset": "restart"
+ },
+ "keys": {
+  "maximize": "Shift+Alt+Enter",
+  "apply": "Ctrl+Alt+{n}",
+  "cancel": "Escape"
+ },
+ "frame": {
+  "w": 1440,
+  "h": 720
+ },
+ "float": {
+  "x": 0.3,
+  "y": 0.14,
+  "w": 0.4,
+  "h": 0.6
+ },
+ "contracts": {
+  "request": "workspace-layout-request.v1",
+  "arrangement": "workspace-arrangement.v1",
+  "layout": "workspace-layout.v1",
+  "result": "workspace-layout-result.v1"
+ },
+ "windows": [
+  {
+   "id": "explorer",
+   "word": "Explorer",
+   "glyph": "sidebar",
+   "kind": "tool",
+   "least": {
+    "w": 180,
+    "h": 160
+   },
+   "toggle": "explorer"
+  },
+  {
+   "id": "circuit",
+   "word": "Circuit view",
+   "glyph": "route",
+   "kind": "document",
+   "least": {
+    "w": 300,
+    "h": 220
+   },
+   "fits": true
+  },
+  {
+   "id": "file",
+   "word": "Project editor",
+   "glyph": "braces",
+   "kind": "document",
+   "least": {
+    "w": 300,
+    "h": 200
+   },
+   "many": true
+  },
+  {
+   "id": "changes",
+   "word": "SEJ changes",
+   "glyph": "difference",
+   "kind": "tool",
+   "least": {
+    "w": 260,
+    "h": 120
+   }
+  },
+  {
+   "id": "inspector",
+   "word": "Inspector",
+   "glyph": "history",
+   "kind": "tool",
+   "least": {
+    "w": 260,
+    "h": 200
+   },
+   "toggle": "agent"
+  },
+  {
+   "id": "page",
+   "word": "Project view",
+   "glyph": "assembly",
+   "kind": "document",
+   "least": {
+    "w": 380,
+    "h": 260
+   },
+   "fits": true
+  },
+  {
+   "id": "application",
+   "word": "Application",
+   "glyph": "desktop",
+   "kind": "tool",
+   "least": {
+    "w": 260,
+    "h": 200
+   }
+  },
+  {
+   "id": "agent",
+   "word": "Project code agent",
+   "glyph": "sparkle",
+   "kind": "tool",
+   "least": {
+    "w": 260,
+    "h": 220
+   },
+   "toggle": "agent"
+  }
+ ],
+ "modes": {
+  "build": {
+   "word": "Building",
+   "home": "documents",
+   "arrangement": {
+    "root": {
+     "id": "main",
+     "split": "across",
+     "parts": [
+      {
+       "share": 0.15,
+       "node": {
+        "id": "left",
+        "group": [
+         "explorer"
+        ],
+        "on": "explorer"
+       }
+      },
+      {
+       "share": 0.6,
+       "node": {
+        "id": "work",
+        "split": "down",
+        "parts": [
+         {
+          "share": 0.7,
+          "node": {
+           "id": "docs",
+           "split": "across",
+           "parts": [
+            {
+             "share": 0.52,
+             "node": {
+              "id": "drawing",
+              "group": [
+               "circuit"
+              ],
+              "on": "circuit"
+             }
+            },
+            {
+             "share": 0.48,
+             "node": {
+              "id": "documents",
+              "group": [],
+              "on": null
+             }
+            }
+           ]
+          }
+         },
+         {
+          "share": 0.3,
+          "node": {
+           "id": "bottom",
+           "group": [
+            "changes"
+           ],
+           "on": "changes"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "share": 0.25,
+       "node": {
+        "id": "right",
+        "group": [
+         "inspector"
+        ],
+        "on": "inspector"
+       }
+      }
+     ]
+    },
+    "floating": [],
+    "auto": [],
+    "hidden": [],
+    "was": {},
+    "maxed": null,
+    "next": 1
+   }
+  },
+  "code": {
+   "word": "Editing code",
+   "home": "documents",
+   "arrangement": {
+    "root": {
+     "id": "main",
+     "split": "across",
+     "parts": [
+      {
+       "share": 0.16,
+       "node": {
+        "id": "left",
+        "group": [
+         "explorer"
+        ],
+        "on": "explorer"
+       }
+      },
+      {
+       "share": 0.6,
+       "node": {
+        "id": "docs",
+        "split": "across",
+        "parts": [
+         {
+          "share": 0.56,
+          "node": {
+           "id": "documents",
+           "group": [],
+           "on": null
+          }
+         },
+         {
+          "share": 0.44,
+          "node": {
+           "id": "side",
+           "group": [
+            "application"
+           ],
+           "on": "application"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "share": 0.24,
+       "node": {
+        "id": "right",
+        "group": [
+         "agent"
+        ],
+        "on": "agent"
+       }
+      }
+     ]
+    },
+    "floating": [],
+    "auto": [],
+    "hidden": [],
+    "was": {},
+    "maxed": null,
+    "next": 1
+   }
+  },
+  "assembly": {
+   "word": "Assembly",
+   "home": "documents",
+   "arrangement": {
+    "root": {
+     "id": "main",
+     "split": "across",
+     "parts": [
+      {
+       "share": 0.16,
+       "node": {
+        "id": "left",
+        "group": [
+         "explorer"
+        ],
+        "on": "explorer"
+       }
+      },
+      {
+       "share": 0.6,
+       "node": {
+        "id": "documents",
+        "group": [
+         "page"
+        ],
+        "on": "page"
+       }
+      },
+      {
+       "share": 0.24,
+       "node": {
+        "id": "right",
+        "group": [
+         "agent"
+        ],
+        "on": "agent"
+       }
+      }
+     ]
+    },
+    "floating": [],
+    "auto": [],
+    "hidden": [],
+    "was": {},
+    "maxed": null,
+    "next": 1
+   }
+  }
+ }
+}

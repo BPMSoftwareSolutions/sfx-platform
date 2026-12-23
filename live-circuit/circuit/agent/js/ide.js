@@ -35,7 +35,7 @@ import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
 import { SCENARIOS, readScenarios } from './scenarios.js';
 import { inlined } from '../../contract-check.js';
 import { contracts as held, W as agent } from './data.js';
-import { resolutionPage, resolutionDock, savedDrawing, projectTabs } from './resolution-view.js';
+import { resolutionPage, savedDrawing, projectTabs } from './resolution-view.js';
 
 /** The two project addresses are the surface's. Unknown views start at Assembly. @param {any} view */
 export const projectView = view => agent.resolutionSurface.views.find(v => v.id === view) ?? agent.resolutionSurface.views[0];
@@ -572,7 +572,7 @@ export const agentProposes = (D, S) => { const x = scenariosOf(D, S); return pro
 export const agentStarts = (D, S, made) => D.authorizedProject === S.ide.project && agentProposes(D, S) &&
   (made || here(D, S).RR?.digest !== readProject(D, D.projects[S.ide.project], S.ide.opened).digest);
 /** A saved reading supplies no resolver result. Only a resolved revision
- * can advance through the five verbs. The preview still runs by digest.
+ * can advance through Verify, Publish, Execute and Debug. The preview still runs by digest.
  * @param {any} D @param {any} S */
 export function scenarioBoardHtml(D, S) {
   const I = S.ide, c = here(D, S), x = scenariosOf(D, S), sc = scenarioShown(D, S);
@@ -990,7 +990,8 @@ function unreadScreen(D, S) {
 
 /** The agent beside the project: what was asked, what it wrote, and what it found on the same board the person reads, every piece of it one revision's. @param {any} D @param {any} S */
 export function ideDock(D, S) {
-  if (D.resolution) return resolutionDock(D.resolution, S.resolution);
+  // A project's agent is a window of its workspace, drawn by the page with the rest (Arrange the windows of the workspace): no dock of its own.
+  if (D.resolution) return '';
   const W = D.ide.dock, I = S.ide, c = here(D, S), found = worth(c).filter((/** @type {any} */ f) => f.kind !== 'import');
   const turns = I.turns.map((/** @type {any} */ t) => `<li class="fk-say is-${t.by}">${icon(t.by === 'agent' ? 'sparkle' : 'user')}<div><span>${esc(t.says)}</span>${(t.wrote ?? []).map((/** @type {any} */ w) => `<small class="fk-on">${icon('file')}${esc(fill(W.wrote, { file: last(w.file), added: w.added, removed: w.removed }))}</small>`).join('')}</div></li>`).join('');
   const M = found.length ? boardOf(D, S) : null, pins = M ? { board: sha256(canonical({ lay: M.lay.parts.map((/** @type {any} */ p) => [p.t, p.x, p.y]), marks: M.marks })), circuit: c.G.digest, properties: sha256(canonical(c.P.intent.properties)), fixtures: sha256(canonical(c.draft.runs.map((/** @type {any} */ r) => [r.f.id, r.outcome]))) } : {};

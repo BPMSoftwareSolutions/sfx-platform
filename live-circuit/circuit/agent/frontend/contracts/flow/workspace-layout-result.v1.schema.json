@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/workspace-layout-result.v1.json",
+ "title": "Arrange the windows of the workspace: where the arranging ends",
+ "description": "What the workspace answers, as it wrote it: ARRANGED with every window placed and each layout kept, or UNARRANGED naming the window an arrangement would give less than its least size or that the workspace doesn’t have.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "mode",
+  "windows",
+  "under",
+  "layouts",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "workspace-layout-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "ARRANGED",
+    "UNARRANGED"
+   ]
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "build",
+    "code",
+    "assembly"
+   ],
+   "description": "Which mode of the workspace: building, editing code or the assembly. Each keeps an arrangement of its own."
+  },
+  "windows": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*(:[^\\s]+)?$"
+   },
+   "description": "Every window the mode draws, each placed by the arrangement."
+  },
+  "under": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*(:[^\\s]+)?$"
+   },
+   "description": "The windows the arrangement would give less than their least size, or that the workspace doesn’t have. Empty when ARRANGED."
+  },
+  "layouts": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^sha256:[0-9a-f]{64}$"
+   },
+   "description": "Every layout kept, by its digest."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the arranging handled, read from its own record: what the Saves tile counts for Arrange.",
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Nothing is compared to a contract by hand in arranging: zero."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every window an arrangement moved, resized, folded, floated or brought back."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every circuit refit to the window it was moved into."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Nothing is traced in arranging: zero."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Nothing is proved in arranging: zero."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every layout kept in cloud storage by digest."
+    }
+   }
+  }
+ }
+}

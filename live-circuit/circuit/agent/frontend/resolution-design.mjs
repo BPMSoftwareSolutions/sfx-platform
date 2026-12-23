@@ -21,6 +21,7 @@ import { W } from '../../workbench/js/data.js';
 import { J } from '../../sej/js/data.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { experienceOf, stepCaptions } from '../../sej/js/experience.js';
+import { featureOfGherkin } from '../../sej/js/feature.js';
 
 const AGENT = new URL('../', import.meta.url);
 const text = (/** @type {string} */ f, base = AGENT) => fs.readFileSync(new URL(f, base), 'utf8');
@@ -96,6 +97,41 @@ export function experienceServed() {
   const contract = read('data/experience-contract.json');
   const texts = Object.fromEntries(registry.features.map((/** @type {string} */ f) => [f.replace(/^.*\//, '').replace(/\.feature$/, ''), text(f)]));
   return experienceOf(contract, texts);
+}
+
+/**
+ * The software the Build scene builds: the kept example (data/build.json, held to the build contract), its canonical features each a
+ * .feature file held to the shared feature spec, and each step's SEJ edits after the scaffold held to the SEJ edit contract, with what
+ * Project code serves for any project (data/build-words.json) held to be the example's own words. A port's contract named by reference
+ * ({"$ref": "flow/<id>"}) is Project code's flow contract itself (frontend/contracts/flow/<id>.schema.json): the kernel holds each request
+ * and answer to it.
+ */
+function buildOf() {
+  const kept = keptDoc('data/build.json');
+  hold('build', kept, 'data/build.json');
+  const { $schema: _s, about: _a, ...words } = read('data/build-words.json');
+  hold('build-words', { $schema: _s, about: _a, ...words }, 'data/build-words.json');
+  for (const [k, v] of Object.entries(words)) {
+    const mine = k === 'stages' ? kept.stages.map(({ edits: _e, ...st }) => st) : kept[k];
+    if (canonical(v) !== canonical(mine)) throw new Error(`the served build words' ${k} are not the ${k} the design took`);
+  }
+  const features = kept.features.map((/** @type {string} */ p) => {
+    if (!Object.hasOwn(inputs, p)) throw new Error(`no kept ${p}`);
+    const text = inputs[p], { spec } = featureOfGherkin(text);
+    hold('feature-spec', spec, p);
+    return { path: p, text, spec };
+  });
+  const flow = (/** @type {string} */ id) => own(`frontend/contracts/flow/${id}.schema.json`);
+  /** @type {(v: any) => any} */
+  const resolved = (v) => (Array.isArray(v) ? v.map(resolved) : v && typeof v === 'object'
+    ? (typeof v.$ref === 'string' && v.$ref.startsWith('flow/') ? flow(v.$ref.slice(5)) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolved(x)])))
+    : v);
+  const stages = kept.stages.map((/** @type {any} */ st) => {
+    const edits = keptDoc(st.edits);
+    hold('sej-edit', edits, st.edits);
+    return { ...st, file: st.edits, kept: edits, edits: resolved(edits) };
+  });
+  return { ...kept, features, stages };
 }
 
 export function bundle() {
@@ -213,6 +249,9 @@ export function bundle() {
   const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json');
   doc('fit', 'data/fit.json');
   const glyphs = doc('glyphs', 'data/glyphs.json');
+  // Every window of Project code and each mode's first arrangement, as the shared engine's one layout engine reads them (sej/js/windows.js).
+  const windows = doc('windows', 'data/windows.json');
+  const build = buildOf();
   /** @type {Record<string, any>} */ const found = {};
   for (const f of dir('data/scenes')) { const x = read(f); hold('scene', x, f); found[x.id] = x; }
   const scenes = Object.fromEntries([...uses.uses.map((/** @type {any} */ u) => u.scene), ...Object.keys(found)].filter((id, i, a) => found[id] && a.indexOf(id) === i).map((id) => [id, found[id]]));
@@ -224,7 +263,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources,
-    surface, look, glyphs, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build,
+    surface, look, glyphs, windows, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
   };
 }

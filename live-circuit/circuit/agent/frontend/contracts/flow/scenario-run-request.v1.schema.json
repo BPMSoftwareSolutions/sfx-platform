@@ -43,6 +43,27 @@
    "type": "string",
    "pattern": "^sha256:[0-9a-f]{64}$",
    "description": "The supplied input, by its digest. Each valid edit makes a new one, and only its run updates the display."
+  },
+  "working": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "When the circuit is an edited working file, the working project that holds it, by its working-project.v1 digest: the runner runs that content, never the published copy."
   }
- }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "mode": {
+      "const": "fixture"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "fixture"
+    ]
+   }
+  }
+ ]
 }

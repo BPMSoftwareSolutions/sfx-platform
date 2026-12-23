@@ -82,20 +82,81 @@
   },
   "open": {
    "type": "array",
+   "description": "Each action the resolver left open.",
    "items": {
-    "type": "object"
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "action",
+     "disposition",
+     "glyph"
+    ],
+    "properties": {
+     "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+     },
+     "disposition": {
+      "enum": [
+       "PROPOSED",
+       "RETAINED",
+       "AMBIGUOUS",
+       "INCOMPLETE",
+       "NO_MATCH",
+       "CONFLICT",
+       "STALE",
+       "INVALID_RULESET",
+       "NO_PROFILE"
+      ]
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     }
+    }
    }
   },
   "broken": {
    "type": "array",
+   "description": "Each operation whose range no longer stands.",
    "items": {
-    "type": "object"
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "obligation",
+     "op"
+    ],
+    "properties": {
+     "obligation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+     },
+     "op": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     }
+    }
    }
   },
   "calls": {
    "type": "array",
+   "description": "Each call to a capability the assembly doesn’t hold: an edge not held.",
    "items": {
-    "type": "object"
+    "allOf": [
+     {
+      "$ref": "#/properties/edges/items"
+     },
+     {
+      "properties": {
+       "held": {
+        "const": false
+       }
+      }
+     }
+    ]
    }
   }
  }
