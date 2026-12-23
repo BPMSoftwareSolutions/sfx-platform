@@ -80,6 +80,14 @@ Not current behavior until an owner implements and verifies them:
 
 Investigations, incidents, releases and requests. Each describes what was true on its date.
 
+- [Validating the Build round, 2026-12-23](coding-agent/build-round-validation-2026-12-23.md). A read-only check of
+  one session's report on platform commits `51dae2e1` and `d4cdcff7` against the repositories, sfx-website, the SDA
+  language kernels and sfx-api.
+  - Build holds at the level of its rules, not on the page. Its `build-project` document fails the design's schema.
+  - No written command is reachable from a live press yet, and two are not ready to publish.
+  - The `kept()` defect is in the platform's `expression.js` too.
+  - Java already runs on the staging image.
+  - It also reframes the five decisions the report asked for, and says what generalizes.
 - [Contract traceability: Project code's five scenes, 2026-12-22](frontend-kernel/contract-traceability-2026-12-22.md).
   A read-only audit at commit `abe67219`. It traces each of the 73 scenarios from its canonical feature, through each
   consumer contract and the 29 flow contracts, to the code, the proof and the live status. It also traces the 22
