@@ -4,13 +4,24 @@
 // refused, never passed unchecked. Lengths count characters as JSON Schema does
 // (code points), and patterns are Unicode expressions.
 //   problems(schema, value) → ['$.authority.operations[0].kind: not one of statement, invocation, …', …]
-//   unknown(schema) → ['#/properties/x/format', …], every keyword this check would refuse
+//   unknown(schema) → ['#/properties/x/format', …], every keyword this check would refuse, and every format it doesn't know
 //   inlined(schema, contracts) → the contract with each contract it names by $id drawn in under its own $defs, so problems() holds a
 //     document to it; contracts: those it may name. A contract that names none is returned as it is.
 const ANNOTATIONS=new Set(['$schema','$id','$comment','title','description','default','examples','deprecated','readOnly','writeOnly']);
 const KEYWORDS=new Set(['type','enum','const','$ref','$defs','required','properties','patternProperties','additionalProperties',
   'propertyNames','prefixItems','minProperties','maxProperties','dependentRequired','items','minItems','maxItems','uniqueItems','minLength','maxLength','pattern',
-  'minimum','maximum','exclusiveMinimum','exclusiveMaximum','oneOf','anyOf','allOf','not','if','then','else']);
+  'minimum','maximum','exclusiveMinimum','exclusiveMaximum','oneOf','anyOf','allOf','not','if','then','else','format']);
+// The formats this check holds a string to, each asserted, never only annotated; a contract naming any other format is refused.
+// date-time is RFC 3339's: a full date, a time with seconds, and Z or an offset, each field in its range.
+const DATE_TIME=/^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:[Zz]|[+-](\d{2}):(\d{2}))$/;
+const FORMATS={
+  'date-time':v=>{
+    const m=DATE_TIME.exec(v); if(!m) return false;
+    const [y,mo,d,h,mi,s,oh=0,om=0]=m.slice(1).map(x=>x===undefined?0:Number(x));
+    const days=[31,y%4===0&&(y%100!==0||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][mo-1];
+    return mo>=1 && mo<=12 && d>=1 && d<=days && h<=23 && mi<=59 && s<=60 && oh<=23 && om<=59;
+  },
+};
 const patterns=new Map();
 const regex=p=>{ if(!patterns.has(p)) patterns.set(p,new RegExp(p,'u')); return patterns.get(p); };
 const kindOf=v=>v===null?'null':Array.isArray(v)?'array':typeof v;
@@ -59,7 +70,7 @@ const MAPS=new Set(['properties','patternProperties','$defs']),LISTS=new Set(['a
 export function unknown(schema,at='#') {
   if(typeof schema==='boolean') return [];
   return Object.entries(schema).flatMap(([k,v])=>
-    !KEYWORDS.has(k) && !ANNOTATIONS.has(k) ? [at+'/'+k]
+    !KEYWORDS.has(k) && !ANNOTATIONS.has(k) || k==='format' && !Object.hasOwn(FORMATS,v) ? [at+'/'+k]
     : MAPS.has(k) ? Object.entries(v).flatMap(([n,s])=>unknown(s,at+'/'+k+'/'+n))
     : LISTS.has(k) ? v.flatMap((s,i)=>unknown(s,at+'/'+k+'/'+i))
     : ONE.has(k) ? unknown(v,at+'/'+k) : []);
@@ -104,6 +115,10 @@ function hold(s,v,at,root,out) {
     if(s.minLength!=null && n<s.minLength) out.push(at+': shorter than '+s.minLength);
     if(s.maxLength!=null && n>s.maxLength) out.push(at+': longer than '+s.maxLength);
     if(s.pattern!=null && !regex(s.pattern).test(v)) out.push(at+': '+said(v)+' does not match '+s.pattern);
+  }
+  if(s.format!==undefined) {
+    if(!Object.hasOwn(FORMATS,s.format)) throw new Error('The contract names the format '+s.format+', which this check does not know ('+at+')');
+    if(typeof v==='string' && !FORMATS[s.format](v)) out.push(at+': '+said(v)+' is not a '+s.format);
   }
   if(typeof v==='number') {
     if(s.minimum!=null && v<s.minimum) out.push(at+': below '+s.minimum);
