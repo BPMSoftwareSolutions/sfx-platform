@@ -125,6 +125,11 @@ to check the current selection.
 | `publish-project-scenarios`, `run-scenario-circuit`, `sej-editor`, `invocation-join` | Publication has an isolated [store test](../tools/frontend-kernel/page/propose.test.mjs) and no selected command. Local checks exercise the editor, execution and visits. No live publication or execution was tested. |
 | `resolve-scenario-obligation`, `declare-feature-obligation`, `bind-feature-obligation`, `retain-scenario-identity` | Absent from generation 102. The resolver fixtures run locally. |
 
+The [work plan of 2026-12-23](frontend-kernel/transform-commands-2026-12-23.md) covers what Transform still needs. It
+declares `transformation-agent` and the three commands it needs that the catalogue lacks, revises
+`propose-project-scenarios` to eight steps, and makes the page accept an outcome that holds
+`repository-transformation-result.v1`.
+
 Each catalogue capability needs a reviewed declaration and complete fixture answers. A fixture holds only when it ends in
 the outcome it declares, and a twin only when it answers what its twin answers. Each also needs a successful activation
 and a separate authorized live check. Opening a view, pressing a chip, a part, a call, an action, a tie or a cell admits no
