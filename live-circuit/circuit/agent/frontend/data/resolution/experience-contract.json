@@ -46,7 +46,9 @@
      "project-sej-expression",
      "read-expression-into-sej",
      "verify-expression-projection",
-     "apply-circuit-edit"
+     "apply-circuit-edit",
+     "admit-sej-program",
+     "compare-kernel-runs"
     ]
    }
   ],
@@ -1068,16 +1070,16 @@
       ]
      },
      {
-      "id": "replay-agent",
-      "title": "Debug a model’s answer without asking a model",
+      "id": "replay-recorded",
+      "title": "Debug a recorded answer without calling its provider",
       "given": [
-       "a fixture holds an answer recorded from a model"
+       "a fixture holds the answer each provider gave when it was recorded"
       ],
       "when": [
-       "the scenario runner replays it to a breakpoint in the projected source"
+       "the scenario runner replays it to a breakpoint"
       ],
       "then": [
-       "the project editor shows that answer beside the expression reading it"
+       "the project editor shows each recorded answer beside the expression reading it"
       ],
       "providers": [
        "run-scenario-circuit",
@@ -1275,6 +1277,471 @@
     "levels": [],
     "outcomeContract": "circuit-language-edit-result.v1",
     "purpose": "The feature owns the obligation and the circuit owns its executable meaning. A language profile, kept by digest, writes the circuit’s SEJ as source in a language the engineer reads and reads an edited expression back into SEJ, by rule and never by a model: an expression nobody edits reads back to the SEJ it came from, and a construct the profile doesn’t name is refused at its range. Every check is made on one revision and one profile, the revision pinning the feature, circuit, bindings and fixtures by digest. A draft runs nothing on its own: the scenario runner replays it on every fixture with the answers its providers recorded, and a request no recording matches is unanswered. The projection verifier works each expression out by the language’s own rules beside the kernel’s and names the first pointer where they differ. A provider the feature doesn’t declare is declared in the feature first. Only an accepted SEJ change advances the working revision, and only while that revision is the one it was verified on. Assembly stays a separate action."
+   }
+  },
+  {
+   "scene": "prove",
+   "feature": {
+    "id": "prove-capability-end-to-end.v1",
+    "title": "Prove a frontend and a backend capability end to end on every kernel",
+    "story": {
+     "as": "an engineer",
+     "want": "to build a backend capability and a frontend capability that calls it, and prove them end to end on every kernel",
+     "soThat": "I know my capability runs the same in every language before anything depends on it."
+    },
+    "input": {
+     "contract": "end-to-end-proof-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The working revision both capabilities are on, by digest.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      },
+      {
+       "name": "frontend",
+       "type": "string",
+       "says": "The frontend capability, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+       }
+      },
+      {
+       "name": "backend",
+       "type": "string",
+       "says": "The backend capability the frontend calls, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+       }
+      },
+      {
+       "name": "kernels",
+       "type": "array",
+       "says": "The kernels the backend must run on, each by its name.",
+       "schema": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+         "type": "string",
+         "enum": [
+          "node",
+          "java",
+          "csharp",
+          "python"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "capability-proven-end-to-end",
+     "responsibility": "Build a backend capability and a frontend capability that calls it, admit every expression by the SEJ program contract, run every fixture on every kernel named, compare the runs and run the two end to end."
+    },
+    "outcomes": [
+     {
+      "id": "PROVEN",
+      "classification": "success",
+      "says": "Every fixture of both capabilities reaches its outcome on every kernel named, the kernels agree on every outcome and row, and every end-to-end run reaches the frontend’s outcome."
+     },
+     {
+      "id": "UNPROVEN",
+      "classification": "failure",
+      "says": "The contract refused a program, a provider has no implementation on a kernel, a fixture missed its outcome, two kernels differ, or an end-to-end run missed its outcome. Name which, and where."
+     }
+    ],
+    "providers": [
+     {
+      "step": "create",
+      "id": "sej-editor",
+      "kind": "module",
+      "takes": [
+       "sej-source",
+       "feature-spec",
+       "circuit-selection.v1",
+       "scenario-run.v1",
+       "debug-pause.v1",
+       "expression-projection.v1",
+       "program-admission.v1",
+       "kernel-comparison.v1",
+       "end-to-end-proof-result.v1"
+      ],
+      "spec": "sej-editor",
+      "says": "Show each feature, its SEJ, every kernel’s implementation and every kernel’s run side by side, in colour."
+     },
+     {
+      "step": "compile",
+      "id": "compile-gherkin",
+      "kind": "capability",
+      "takes": [
+       "working-project.v1"
+      ],
+      "spec": "compile-gherkin",
+      "says": "Write each feature’s SEJ scaffold by rule, the frontend’s step for the backend capability included."
+     },
+     {
+      "step": "admit",
+      "id": "admit-sej-program",
+      "kind": "capability",
+      "takes": [
+       "end-to-end-proof-request.v1",
+       "sej-source"
+      ],
+      "spec": "admit-sej-program",
+      "says": "Admit every expression by the SEJ program contract and the profile its kernel pins, refusing at the first pointer it can’t."
+     },
+     {
+      "step": "bind",
+      "id": "bind-provider-port",
+      "kind": "capability",
+      "takes": [
+       "sej-source"
+      ],
+      "spec": "bind-provider-port",
+      "says": "Bind each provider’s implementation under each kernel, and the backend capability’s port to the frontend’s slot."
+     },
+     {
+      "step": "run",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "takes": [
+       "working-project.v1",
+       "sej-source",
+       "debug-session.v1",
+       "end-to-end-proof-request.v1"
+      ],
+      "spec": "run-scenario-circuit",
+      "says": "Run every fixture on each kernel named against a fresh copy of its database, and run the two capabilities end to end."
+     },
+     {
+      "step": "compare",
+      "id": "compare-kernel-runs",
+      "kind": "capability",
+      "takes": [
+       "end-to-end-proof-request.v1",
+       "scenario-run.v1",
+       "scenario-execution-result.v1"
+      ],
+      "spec": "compare-kernel-runs",
+      "says": "Compare each run’s outcome and rows across the kernels and name the first pointer where two differ."
+     },
+     {
+      "step": "project",
+      "id": "project-sej-expression",
+      "kind": "capability",
+      "takes": [
+       "sej-source"
+      ],
+      "spec": "project-sej-expression",
+      "says": "Write the backend’s circuit in each kernel’s language, each expression mapped to its pointer."
+     },
+     {
+      "step": "draw",
+      "id": "ide-js",
+      "kind": "module",
+      "takes": [
+       "sej-source",
+       "feature-spec",
+       "scenario-run.v1"
+      ],
+      "spec": "ide-js",
+      "says": "Draw each circuit from its SEJ with the kernel above each provider, the backend’s circuit inside the step that calls it."
+     },
+     {
+      "step": "display",
+      "id": "invocation-join",
+      "kind": "module",
+      "takes": [
+       "scenario-run.v1",
+       "run-output.v1",
+       "debug-pause.v1"
+      ],
+      "spec": "invocation-join",
+      "says": "Show what each kernel answered and what the frontend’s user receives."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "write-backend",
+      "title": "Write the backend capability’s feature",
+      "given": [
+       "the project holds no capability yet"
+      ],
+      "when": [
+       "the engineer types the backend’s feature in the project editor"
+      ],
+      "then": [
+       "the Gherkin compiler writes its SEJ, one step per database call"
+      ],
+      "providers": [
+       "sej-editor",
+       "compile-gherkin"
+      ]
+     },
+     {
+      "id": "admit-backend",
+      "title": "Admit the backend’s SEJ by its program contract",
+      "given": [
+       "the engineer has written each request and condition in SEJ"
+      ],
+      "when": [
+       "the program admitter checks every expression against the profile the backend’s kernels pin"
+      ],
+      "then": [
+       "the project editor marks every expression admitted"
+      ],
+      "providers": [
+       "admit-sej-program",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "refuse-operator",
+      "title": "Refuse an operator the backend’s profile leaves out",
+      "given": [
+       "an expression uses an operator only the frontend kernel offers"
+      ],
+      "when": [
+       "the program admitter reaches that operator"
+      ],
+      "then": [
+       "the project editor marks its pointer with the refusal and keeps the SEJ"
+      ],
+      "providers": [
+       "admit-sej-program",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "bind-database",
+      "title": "Bind the database under every kernel",
+      "given": [
+       "the backend’s database steps are unbound"
+      ],
+      "when": [
+       "the binder binds the database provider’s implementation under each kernel named"
+      ],
+      "then": [
+       "the circuit view shows every kernel above the database provider"
+      ],
+      "providers": [
+       "bind-provider-port",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "read-implementation",
+      "title": "Read the database call in each language",
+      "given": [
+       "the database provider is bound under every kernel"
+      ],
+      "when": [
+       "the engineer opens one kernel’s provider in the circuit view"
+      ],
+      "then": [
+       "the project editor shows that kernel’s implementation of the call"
+      ],
+      "providers": [
+       "ide-js",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "run-every-kernel",
+      "title": "Run every fixture on every kernel",
+      "given": [
+       "each backend outcome has a fixture and the database it starts from"
+      ],
+      "when": [
+       "the scenario runner runs every fixture on each kernel against a fresh database"
+      ],
+      "then": [
+       "the run overlay shows each kernel’s outcome and rows"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "find-divergence",
+      "title": "Find where two kernels differ",
+      "given": [
+       "one kernel reaches another outcome on a fixture"
+      ],
+      "when": [
+       "the kernel comparer compares the runs at every pointer"
+      ],
+      "then": [
+       "the project editor shows each kernel’s value at the first pointer where they differ"
+      ],
+      "providers": [
+       "compare-kernel-runs",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "repair-implementation",
+      "title": "Repair the implementation that differs",
+      "given": [
+       "the difference comes from one kernel’s implementation of a provider call"
+      ],
+      "when": [
+       "the engineer repairs it and the scenario runner reruns that fixture on every kernel"
+      ],
+      "then": [
+       "the project editor shows every kernel reaching one outcome"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "prove-backend",
+      "title": "Prove the backend on every kernel",
+      "given": [
+       "every kernel ran every backend fixture"
+      ],
+      "when": [
+       "the kernel comparer compares their outcomes and rows"
+      ],
+      "then": [
+       "the project editor shows every kernel agreeing on every fixture, by digest"
+      ],
+      "providers": [
+       "compare-kernel-runs",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "prove-projection",
+      "title": "Prove the circuit written in each language",
+      "given": [
+       "every kernel agrees on every backend fixture"
+      ],
+      "when": [
+       "the language projector writes the circuit per language and the scenario runner runs it natively"
+      ],
+      "then": [
+       "each file reads back and matches its kernel"
+      ],
+      "providers": [
+       "project-sej-expression",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "write-frontend",
+      "title": "Write the frontend capability on the backend",
+      "given": [
+       "the backend capability is proven on every kernel"
+      ],
+      "when": [
+       "the engineer types the frontend’s feature in the project editor"
+      ],
+      "then": [
+       "the Gherkin compiler writes its SEJ, one step calling the backend"
+      ],
+      "providers": [
+       "sej-editor",
+       "compile-gherkin"
+      ]
+     },
+     {
+      "id": "bind-backend",
+      "title": "Bind the backend capability into the frontend",
+      "given": [
+       "the frontend’s step for the backend is unbound"
+      ],
+      "when": [
+       "the binder binds the backend’s port to that step’s slot"
+      ],
+      "then": [
+       "the circuit view draws the backend’s circuit inside that step with its kernels"
+      ],
+      "providers": [
+       "bind-provider-port",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "run-frontend",
+      "title": "Run the frontend’s fixtures",
+      "given": [
+       "each frontend outcome has a fixture with the backend’s answer recorded"
+      ],
+      "when": [
+       "the scenario runner runs each fixture through the frontend kernel"
+      ],
+      "then": [
+       "the run overlay shows each frontend outcome reached"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "run-end-to-end",
+      "title": "Run the two capabilities end to end",
+      "given": [
+       "the frontend runs in the preview and the backend on one kernel"
+      ],
+      "when": [
+       "the engineer submits the form in the preview"
+      ],
+      "then": [
+       "the scenario runner runs both circuits and the run overlay shows what the user receives"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "prove-end-to-end",
+      "title": "Prove the end-to-end run on every kernel",
+      "given": [
+       "a run from the form to the database reached the frontend’s outcome"
+      ],
+      "when": [
+       "the scenario runner repeats it on the backend’s other kernels"
+      ],
+      "then": [
+       "the kernel comparer finds the same answer and rows on each"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "compare-kernel-runs"
+      ]
+     },
+     {
+      "id": "proof-savings",
+      "title": "See what proving on every kernel saved",
+      "given": [
+       "the proof kept a record of each step"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the project editor counts the work the rules did that nobody did by hand"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "end-to-end-proof-result.v1",
+    "purpose": "Both capabilities are built the way Build builds any software, and no model writes any of it. Each circuit’s SEJ is a program the kernels run as written: the program admitter holds every expression to the SEJ program contract and the profile its kernel pins, and refuses at its pointer an operator that profile leaves out. The backend’s database provider is bound under each kernel by its implementation in that kernel’s language, which the project editor shows in colour. The scenario runner runs every fixture on each kernel the request names, each against a fresh copy of the database the fixture starts from, and keeps the outcome and the rows it left. The kernel comparer compares those runs at every pointer and names the first where two kernels differ. Every kernel runs the same SEJ, so a difference lies in the implementation of the kernel that differs. The frontend’s feature names the backend capability as a provider, and the binder binds the backend’s port to the frontend’s slot, so the backend’s circuit is drawn inside the step that calls it. The frontend runs in the preview through the frontend kernel. An end-to-end run goes from the preview’s form through both circuits to the database and back, once with the backend on each kernel. The proof holds only on the revision it ran on."
    }
   },
   {
@@ -4020,7 +4487,8 @@
     "sej-source",
     "debug-session.v1",
     "software-manifest.v1",
-    "expression-change.v1"
+    "expression-change.v1",
+    "end-to-end-proof-request.v1"
    ],
    "produces": [
     "scenario-run.v1",
@@ -4049,9 +4517,15 @@
     "run-software",
     "debug-caught-fixture",
     "pause-on-condition",
-    "replay-agent",
+    "replay-recorded",
     "missing-answer",
-    "missed-outcome"
+    "missed-outcome",
+    "run-every-kernel",
+    "repair-implementation",
+    "prove-projection",
+    "run-frontend",
+    "run-end-to-end",
+    "prove-end-to-end"
    ],
    "given": [
     "a run request: a circuit by its content digest, its mode, the fixture and the input by its digest",
@@ -4262,7 +4736,10 @@
     "complete-requests",
     "write-conditions",
     "inspect-step",
-    "cover-outcomes"
+    "cover-outcomes",
+    "bind-database",
+    "read-implementation",
+    "bind-backend"
    ],
    "given": [
     "a scenario of the document, its published circuit and its computational fixtures with immutable expected outcomes"
@@ -4335,7 +4812,10 @@
     "step-out",
     "run-fixtures",
     "run-software",
-    "build-savings"
+    "build-savings",
+    "run-every-kernel",
+    "run-frontend",
+    "run-end-to-end"
    ],
    "given": [
     "a run, executed through its kernels, and the output the same invocation produced at the project’s interface"
@@ -4384,7 +4864,10 @@
     "expression-projection.v1",
     "expression-change.v1",
     "expression-verification.v1",
-    "circuit-language-edit-result.v1"
+    "circuit-language-edit-result.v1",
+    "program-admission.v1",
+    "kernel-comparison.v1",
+    "end-to-end-proof-result.v1"
    ],
    "produces": [
     "working-project.v1",
@@ -4430,7 +4913,7 @@
     "pause-on-condition",
     "read-projection",
     "preserve-identity",
-    "replay-agent",
+    "replay-recorded",
     "review-change",
     "missing-answer",
     "discard-change",
@@ -4441,7 +4924,16 @@
     "hold-failed-draft",
     "refuse-stale",
     "accept-change",
-    "edit-savings"
+    "edit-savings",
+    "write-backend",
+    "admit-backend",
+    "refuse-operator",
+    "read-implementation",
+    "find-divergence",
+    "repair-implementation",
+    "prove-backend",
+    "write-frontend",
+    "proof-savings"
    ],
    "given": [
     "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings",
@@ -4503,7 +4995,9 @@
     "refuse-feature",
     "update-feature",
     "keep-in-sync",
-    "settle-outcome"
+    "settle-outcome",
+    "write-backend",
+    "write-frontend"
    ],
    "given": [
     "a canonical feature as the engineer types it, its working buffer by digest, and the SEJ the feature last compiled into with every expression written in it"
@@ -4543,7 +5037,9 @@
    ],
    "serves": [
     "bind-providers",
-    "update-feature"
+    "update-feature",
+    "bind-database",
+    "bind-backend"
    ],
    "given": [
     "a circuit whose steps name their providers"
@@ -4749,7 +5245,8 @@
    ],
    "serves": [
     "read-projection",
-    "accept-change"
+    "accept-change",
+    "prove-projection"
    ],
    "given": [
     "a working revision, a circuit in it, the expression selected by its named pointer and a language profile, each by digest"
@@ -4890,6 +5387,87 @@
    "proven": {
     "by": "fixtures",
     "says": "Each result the scene reaches is held to circuit-language-edit-result.v1, its revision worked out again from the files the project keeps."
+   }
+  },
+  {
+   "id": "admit-sej-program",
+   "word": "program admitter",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "end-to-end-proof-request.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "program-admission.v1"
+   ],
+   "serves": [
+    "admit-backend",
+    "refuse-operator"
+   ],
+   "given": [
+    "a working revision, a circuit in it by its id, and the kernels it must run on, each kernel pinning the SEJ program contract and a profile by digest"
+   ],
+   "when": [
+    "the engineer has the circuit admitted, and each time its SEJ changes"
+   ],
+   "then": [
+    "every step's condition and expression and every outcome's condition is written as a transformation of one program, named by the step or outcome it comes from",
+    "each kernel's own contract admits the program as it loads it, and the answer names the program, the contract and the profile by digest",
+    "an operator the profile leaves out is refused at its pointer with its code, and the SEJ stays as it was",
+    "the same circuit always makes the same program, digest for digest"
+   ],
+   "never": [
+    "call a model: it admits by rule",
+    "run a fixture: admission decides what may run, never what a run answers",
+    "change the SEJ it checks"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The circuit as written is admitted by every kernel's contract and the draft with an operator its profile leaves out is refused at its pointer, each answer held to program-admission.v1."
+   }
+  },
+  {
+   "id": "compare-kernel-runs",
+   "word": "kernel comparer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "end-to-end-proof-request.v1",
+    "scenario-run.v1",
+    "scenario-execution-result.v1"
+   ],
+   "produces": [
+    "kernel-comparison.v1",
+    "end-to-end-proof-result.v1"
+   ],
+   "serves": [
+    "find-divergence",
+    "prove-backend",
+    "prove-end-to-end"
+   ],
+   "given": [
+    "every run of every fixture on every kernel named, each with its outcome, its answer, each step's values and the database rows it left, by digest",
+    "each end-to-end case as the run overlay joined it: the frontend’s steps and the backend call each kernel answered"
+   ],
+   "when": [
+    "the scenario runner has run every fixture on every kernel, and each time it runs one again"
+   ],
+   "then": [
+    "each fixture's outcome and rows are compared across the kernels, and the fixture agrees only when every kernel matches",
+    "the first pointer where a kernel parts from the others is named with its value beside theirs",
+    "the comparison names the kernels, the fixtures and the revision it was made on, by digest",
+    "agreement on every fixture and every end-to-end case proves the revision, and only that revision",
+    "the proof answers PROVEN or UNPROVEN in end-to-end-proof-result.v1, naming each projection, fixture and case it holds and counting what it handled"
+   ],
+   "never": [
+    "call a model: it compares by rule",
+    "pass a fixture a kernel didn't run",
+    "carry a proof to a revision it didn't run on"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Runs that agree compare as AGREE, the implementation before its repair parts at the pointer the comparer names, and the proof of the revision is held to end-to-end-proof-result.v1, each comparison to kernel-comparison.v1."
    }
   }
  ]

@@ -13,8 +13,8 @@
   "designs": [
     {
       "id": "sidefx-deterministic-scenario-resolution",
-      "scenes": 8,
-      "digest": "sha256:ff700063dab9c87ad6614ffd9e0b8183cc70cea59a93efc501112b80bc86e2a4",
+      "scenes": 9,
+      "digest": "sha256:6a1c38ab6a8af1db682797cf21418b7b7091b024865df6e15bfb96b7bc78471e",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -73,7 +73,7 @@
             "scenarios": [
               "read-projection",
               "preserve-identity",
-              "replay-agent",
+              "replay-recorded",
               "review-change",
               "missing-answer",
               "discard-change",
@@ -85,6 +85,29 @@
               "refuse-stale",
               "accept-change",
               "edit-savings"
+            ]
+          },
+          {
+            "scene": "prove",
+            "feature": "prove-capability-end-to-end.v1",
+            "source": "data/features/prove-capability-end-to-end.v1.feature",
+            "scenarios": [
+              "write-backend",
+              "admit-backend",
+              "refuse-operator",
+              "bind-database",
+              "read-implementation",
+              "run-every-kernel",
+              "find-divergence",
+              "repair-implementation",
+              "prove-backend",
+              "prove-projection",
+              "write-frontend",
+              "bind-backend",
+              "run-frontend",
+              "run-end-to-end",
+              "prove-end-to-end",
+              "proof-savings"
             ]
           },
           {
@@ -201,7 +224,7 @@
             ]
           }
         ],
-        "digest": "sha256:5cd640cfa7ae927c55ea77a013ba17629d86ec763bebaabb5f10e331bb72c651"
+        "digest": "sha256:a0b16d42c307dfcda80a04b2e17dd149a9b736783ba80af9b6e095bcae5e5905"
       }
     }
   ],
@@ -243,7 +266,7 @@
           "size": 560
         }
       ],
-      "screens": 30
+      "screens": 33
     }
   ],
   "scenes": [
@@ -2699,7 +2722,7 @@
       "title": "Edit a circuit in its language",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:464c76aa994e885a5d118fccb1093a8b81ee15c8a875014952a52a483959b0ae",
+      "digest": "sha256:ce0136072f8c82758fc7ccbcfda46e82435d7ebbbd7dc0dbbd80f30ccc616c14",
       "chapters": [
         {
           "id": "read",
@@ -2709,7 +2732,7 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/language/read/read-projection",
               "hooks": [
-                "build:part:variant:EXCEPTION",
+                "build:part:variant:OVER_LIMIT",
                 "lang:open:java"
               ],
               "keys": [],
@@ -2766,17 +2789,17 @@
               }
             },
             {
-              "id": "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+              "id": "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
               "hooks": [
-                "lang:break:decompose",
-                "lang:replay:Choice kept"
+                "lang:break:receipt",
+                "lang:replay:Three mugs"
               ],
               "keys": [],
               "sej": 0,
               "serves": {
-                "scenario": "replay-agent",
+                "scenario": "replay-recorded",
                 "subjects": [],
-                "caption": "Given a fixture holds an answer recorded from a model\nWhen the scenario runner replays it to a breakpoint in the projected source\nThen the project editor shows that answer beside the expression reading it",
+                "caption": "Given a fixture holds the answer each provider gave when it was recorded\nWhen the scenario runner replays it to a breakpoint\nThen the project editor shows each recorded answer beside the expression reading it",
                 "providers": [
                   "run-scenario-circuit",
                   "sej-editor"
@@ -2790,7 +2813,7 @@
                     "lang.replay.step"
                   ],
                   "then": [
-                    "lang.replay.models",
+                    "lang.replay.recorded",
                     "lang.replay.values"
                   ]
                 }
@@ -2806,7 +2829,7 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/language/request/review-change",
               "hooks": [
-                "lang:at:/steps/word/expression/fields/resolution",
+                "lang:at:/steps/order/expression/fields/totalCents",
                 "lang:edit",
                 "input:lang-draft"
               ],
@@ -2838,7 +2861,7 @@
               "id": "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
               "hooks": [
                 "lang:run",
-                "lang:fixture:Choice kept"
+                "lang:fixture:Three mugs"
               ],
               "keys": [],
               "sej": 0,
@@ -2905,7 +2928,7 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
               "hooks": [
-                "lang:at:/outcomes/EXCEPTION/when",
+                "lang:at:/outcomes/OVER_LIMIT/when",
                 "lang:edit",
                 "input:lang-draft"
               ],
@@ -2965,7 +2988,7 @@
               "hooks": [
                 "input:lang-draft",
                 "lang:run",
-                "lang:fixture:One choice open"
+                "lang:fixture:Pens past the limit"
               ],
               "keys": [],
               "sej": 0,
@@ -3069,7 +3092,7 @@
                 "input:lang-draft",
                 "lang:run",
                 "lang:compare",
-                "ide:open:features/transformation-agent.feature",
+                "ide:open:features/place-order.feature",
                 "input:build-feature",
                 "lang:front:java",
                 "lang:accept"
@@ -3161,6 +3184,515 @@
                     "gain.before",
                     "gain.compared",
                     "gain.proved"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Prove a capability end to end on every kernel",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:adfe0e982e182bfdebc471bcbe176231f14f2b1cc6b9474f8d429907d35cf08c",
+      "chapters": [
+        {
+          "id": "backend",
+          "title": "Build the backend",
+          "screen": "sidefx-deterministic-scenario-resolution/prove/backend",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+              "hooks": [
+                "input:build-name",
+                "build:interface:api",
+                "build:create",
+                "build:feature",
+                "input:build-feature"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "write-backend",
+                "subjects": [],
+                "caption": "Given the project holds no capability yet\nWhen the engineer types the backend’s feature in the project editor\nThen the Gherkin compiler writes its SEJ, one step per database call",
+                "providers": [
+                  "sej-editor",
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.project",
+                    "build.interface"
+                  ],
+                  "when": [
+                    "build.feature",
+                    "build.lines"
+                  ],
+                  "then": [
+                    "build.parsed.steps",
+                    "build.steps"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+              "hooks": [
+                "prove:write",
+                "prove:admit"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "admit-backend",
+                "subjects": [],
+                "caption": "Given the engineer has written each request and condition in SEJ\nWhen the program admitter checks every expression against the profile the backend’s kernels pin\nThen the project editor marks every expression admitted",
+                "providers": [
+                  "admit-sej-program",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.steps",
+                    "prove.transformations"
+                  ],
+                  "when": [
+                    "prove.profile"
+                  ],
+                  "then": [
+                    "prove.admitted",
+                    "prove.kernels"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+              "hooks": [
+                "prove:try"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "refuse-operator",
+                "subjects": [],
+                "caption": "Given an expression uses an operator only the frontend kernel offers\nWhen the program admitter reaches that operator\nThen the project editor marks its pointer with the refusal and keeps the SEJ",
+                "providers": [
+                  "admit-sej-program",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.refused.operator",
+                    "prove.refused.pointer"
+                  ],
+                  "when": [
+                    "prove.refused.kernels"
+                  ],
+                  "then": [
+                    "prove.refused.code"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+              "hooks": [
+                "build:stage:bind"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "bind-database",
+                "subjects": [],
+                "caption": "Given the backend’s database steps are unbound\nWhen the binder binds the database provider’s implementation under each kernel named\nThen the circuit view shows every kernel above the database provider",
+                "providers": [
+                  "bind-provider-port",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.calls"
+                  ],
+                  "when": [
+                    "build.ports"
+                  ],
+                  "then": [
+                    "prove.above",
+                    "prove.kernelRows"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+              "hooks": [
+                "build:part:kernel:java"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "read-implementation",
+                "subjects": [],
+                "caption": "Given the database provider is bound under every kernel\nWhen the engineer opens one kernel’s provider in the circuit view\nThen the project editor shows that kernel’s implementation of the call",
+                "providers": [
+                  "ide-js",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.implementations",
+                    "prove.above"
+                  ],
+                  "when": [
+                    "prove.opened.kernel"
+                  ],
+                  "then": [
+                    "prove.opened.file",
+                    "prove.opened.lines"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "kernels",
+          "title": "Prove it on every kernel",
+          "screen": "sidefx-deterministic-scenario-resolution/prove/kernels",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+              "hooks": [
+                "prove:run"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "run-every-kernel",
+                "subjects": [],
+                "caption": "Given each backend outcome has a fixture and the database it starts from\nWhen the scenario runner runs every fixture on each kernel against a fresh database\nThen the run overlay shows each kernel’s outcome and rows",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.fixtures"
+                  ],
+                  "when": [
+                    "prove.runs"
+                  ],
+                  "then": [
+                    "prove.agree",
+                    "prove.fixtures"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+              "hooks": [
+                "prove:compare"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "find-divergence",
+                "subjects": [],
+                "caption": "Given one kernel reaches another outcome on a fixture\nWhen the kernel comparer compares the runs at every pointer\nThen the project editor shows each kernel’s value at the first pointer where they differ",
+                "providers": [
+                  "compare-kernel-runs",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.divergence.kernel",
+                    "prove.divergence.fixture"
+                  ],
+                  "when": [
+                    "prove.divergence.pointer"
+                  ],
+                  "then": [
+                    "prove.divergence.expected",
+                    "prove.divergence.observed"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+              "hooks": [
+                "prove:repair"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "repair-implementation",
+                "subjects": [],
+                "caption": "Given the difference comes from one kernel’s implementation of a provider call\nWhen the engineer repairs it and the scenario runner reruns that fixture on every kernel\nThen the project editor shows every kernel reaching one outcome",
+                "providers": [
+                  "run-scenario-circuit",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.divergence.file"
+                  ],
+                  "when": [
+                    "prove.kernels"
+                  ],
+                  "then": [
+                    "prove.agree",
+                    "prove.fixtures"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+              "hooks": [
+                "prove:prove"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "prove-backend",
+                "subjects": [],
+                "caption": "Given every kernel ran every backend fixture\nWhen the kernel comparer compares their outcomes and rows\nThen the project editor shows every kernel agreeing on every fixture, by digest",
+                "providers": [
+                  "compare-kernel-runs",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.runs",
+                    "prove.kernels"
+                  ],
+                  "when": [
+                    "prove.proven.rows",
+                    "prove.fixtures"
+                  ],
+                  "then": [
+                    "prove.proven.verdict",
+                    "prove.proven.revision"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+              "hooks": [
+                "prove:project"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "prove-projection",
+                "subjects": [],
+                "caption": "Given every kernel agrees on every backend fixture\nWhen the language projector writes the circuit per language and the scenario runner runs it natively\nThen each file reads back and matches its kernel",
+                "providers": [
+                  "project-sej-expression",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.kernels"
+                  ],
+                  "when": [
+                    "prove.projections.files"
+                  ],
+                  "then": [
+                    "prove.projections.agree",
+                    "prove.fixtures",
+                    "prove.projections.held",
+                    "prove.projections.expressions"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontend",
+          "title": "Build the frontend on it",
+          "screen": "sidefx-deterministic-scenario-resolution/prove/frontend",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+              "hooks": [
+                "prove:web",
+                "input:prove-feature"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "write-frontend",
+                "subjects": [],
+                "caption": "Given the backend capability is proven on every kernel\nWhen the engineer types the frontend’s feature in the project editor\nThen the Gherkin compiler writes its SEJ, one step calling the backend",
+                "providers": [
+                  "sej-editor",
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.backend"
+                  ],
+                  "when": [
+                    "prove.web.steps"
+                  ],
+                  "then": [
+                    "prove.web.calls"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+              "hooks": [
+                "prove:web-bind"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "bind-backend",
+                "subjects": [],
+                "caption": "Given the frontend’s step for the backend is unbound\nWhen the binder binds the backend’s port to that step’s slot\nThen the circuit view draws the backend’s circuit inside that step with its kernels",
+                "providers": [
+                  "bind-provider-port",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.web.calls"
+                  ],
+                  "when": [
+                    "prove.backend"
+                  ],
+                  "then": [
+                    "prove.web.calls"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+              "hooks": [
+                "prove:web-write",
+                "prove:web-run"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "run-frontend",
+                "subjects": [],
+                "caption": "Given each frontend outcome has a fixture with the backend’s answer recorded\nWhen the scenario runner runs each fixture through the frontend kernel\nThen the run overlay shows each frontend outcome reached",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.web.fixtures"
+                  ],
+                  "when": [
+                    "prove.web.kernel"
+                  ],
+                  "then": [
+                    "prove.web.held",
+                    "prove.web.fixtures",
+                    "prove.web.outcomes"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+              "hooks": [
+                "prove:submit"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "run-end-to-end",
+                "subjects": [],
+                "caption": "Given the frontend runs in the preview and the backend on one kernel\nWhen the engineer submits the form in the preview\nThen the scenario runner runs both circuits and the run overlay shows what the user receives",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.e2e.case"
+                  ],
+                  "when": [
+                    "prove.e2e.kernel"
+                  ],
+                  "then": [
+                    "prove.e2e.shown"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+              "hooks": [
+                "prove:every"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "prove-end-to-end",
+                "subjects": [],
+                "caption": "Given a run from the form to the database reached the frontend’s outcome\nWhen the scenario runner repeats it on the backend’s other kernels\nThen the kernel comparer finds the same answer and rows on each",
+                "providers": [
+                  "run-scenario-circuit",
+                  "compare-kernel-runs"
+                ],
+                "visuals": {
+                  "given": [
+                    "prove.e2e.shown"
+                  ],
+                  "when": [
+                    "prove.every.kernels"
+                  ],
+                  "then": [
+                    "prove.every.agree",
+                    "prove.every.cases"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "proof-savings",
+                "subjects": [],
+                "caption": "Given the proof kept a record of each step\nWhen the engineer opens the comparison\nThen the project editor counts the work the rules did that nobody did by hand",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "gain.records.runs"
+                  ],
+                  "when": [
+                    "gain.here"
+                  ],
+                  "then": [
+                    "gain.before",
+                    "gain.proved",
+                    "gain.compared"
                   ]
                 }
               }
@@ -4851,7 +5383,7 @@
       "title": "Edit a circuit in its language: Read it in a language",
       "surface": "project-code",
       "scene": "sidefx-deterministic-scenario-resolution/language",
-      "beat": "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+      "beat": "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
       "captures": [
         "sidefx-deterministic-scenario-resolution/language/read@web-dark-1600",
         "sidefx-deterministic-scenario-resolution/language/read@web-light-1600",
@@ -4901,6 +5433,50 @@
         "sidefx-deterministic-scenario-resolution/language/accept@desktop-light-1600",
         "sidefx-deterministic-scenario-resolution/language/accept@web-dark-390",
         "sidefx-deterministic-scenario-resolution/language/accept@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/backend",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Prove a capability end to end on every kernel: Build the backend",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/prove",
+      "beat": "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/prove/backend@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/prove/backend@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/prove/backend@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/prove/backend@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/kernels",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Prove a capability end to end on every kernel: Prove it on every kernel",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/prove",
+      "beat": "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/prove/kernels@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/prove/kernels@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/prove/kernels@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/prove/kernels@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/frontend",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Prove a capability end to end on every kernel: Build the frontend on it",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/prove",
+      "beat": "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/prove/frontend@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/prove/frontend@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/prove/frontend@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/prove/frontend@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/prove/frontend@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/prove/frontend@web-light-390"
       ]
     },
     {
@@ -5728,6 +6304,102 @@
       "height": 1000
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/prove/backend@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/backend",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/backend@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/backend",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/backend@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/backend",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/backend@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/backend",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/kernels@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/kernels",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/kernels@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/kernels",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/kernels@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/kernels",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/kernels@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/kernels",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/frontend@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/frontend",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/frontend@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/frontend",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/frontend@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/frontend",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/frontend@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/frontend",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/publish/publish@web-dark-1600",
       "screen": "sidefx-deterministic-scenario-resolution/publish/publish",
       "client": "web",
@@ -6064,6 +6736,22 @@
       "height": 844
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/prove/frontend@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/frontend",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/prove/frontend@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/prove/frontend",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/publish/moved@web-dark-390",
       "screen": "sidefx-deterministic-scenario-resolution/publish/moved",
       "client": "web",
@@ -6187,12 +6875,12 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
-        "digest": "sha256:a31ab392429c476630b1a733e32e27cfcdfa70a1e09e1a1745a23c61517bb9f1"
+        "digest": "sha256:1e6a7f22b470254652ceef899095b43b89fbfaa637c26a099728357f663fdd18"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:608dc3863849ae03ef379e19ef2c74641f4898a76333640f403d74d601a15207"
+        "digest": "sha256:7c918484e9a9a5c41e5f0d93fdc8c7d05eb41b7a80053a3dddfdf5cf8d9c4bf4"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -6222,14 +6910,24 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "language",
-        "digest": "sha256:0a0a27fd08e19c3f2a727db94390a67a4e260b3952968d53eb778396ff29cb02"
+        "digest": "sha256:e0966ce0331dc42085d37cfb352b3dd8f58e936205058e6f804d588f9fcc23d6"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "build-project",
+        "digest": "sha256:ff6f44e245021b20f1625c042dcdd038ddd27068ecdb795cb6bc767b57b2b03a"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "prove",
+        "digest": "sha256:d3e2d3746676fc8e3c54f2fef7723b4bedda7c163b46fec8f78100f39eb6b891"
       }
     ],
     "styles": [
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:c671f34b245bf61f54592078443adf6f16669fd29b8b216b13778323f7696f98"
+        "digest": "sha256:fc7cd7ef8fabfd5ea52a0b864d0f37f5fba3c6ac79851ad473c4417a55f03128"
       }
     ]
   },
@@ -6330,7 +7028,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -6342,6 +7040,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6496,7 +7210,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -6508,6 +7222,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -6646,7 +7376,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -6658,6 +7388,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6812,7 +7558,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -6824,6 +7570,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -6908,7 +7670,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -6920,6 +7682,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7074,7 +7852,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -7086,6 +7864,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -7431,7 +8225,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -7443,6 +8237,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7599,7 +8409,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -7611,6 +8421,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -7725,7 +8551,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -7737,6 +8563,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7895,7 +8737,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -7907,6 +8749,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -7991,7 +8849,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -8003,6 +8861,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -8160,7 +9034,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -8172,6 +9046,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -8322,7 +9212,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -8334,6 +9224,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -8490,7 +9396,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -8502,6 +9408,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -8744,7 +9666,7 @@
       "scenarios": [
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -8778,7 +9700,7 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -8790,6 +9712,65 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings"
+      ]
+    },
+    {
+      "heading": "Prove a capability end to end on every kernel",
+      "anchor": "prove-a-capability-end-to-end-on-every-kernel",
+      "scenarios": [
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings"
+      ],
+      "consumers": [
+        "sej-editor",
+        "compile-gherkin",
+        "admit-sej-program",
+        "bind-provider-port",
+        "run-scenario-circuit",
+        "compare-kernel-runs",
+        "project-sej-expression",
+        "ide-js",
+        "invocation-join"
+      ],
+      "contracts": [
+        "end-to-end-proof-request.v1",
+        "program-admission.v1",
+        "kernel-comparison.v1",
+        "end-to-end-proof-result.v1",
+        "build-project",
+        "prove"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings"
       ]
     },
     {
@@ -8832,7 +9813,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -8844,6 +9825,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -8952,7 +9949,9 @@
         "project-sej-expression",
         "read-expression-into-sej",
         "verify-expression-projection",
-        "apply-circuit-edit"
+        "apply-circuit-edit",
+        "admit-sej-program",
+        "compare-kernel-runs"
       ],
       "contracts": [],
       "beats": [
@@ -9028,7 +10027,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -9040,6 +10039,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -9213,7 +10228,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -9225,6 +10240,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9379,7 +10410,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -9391,6 +10422,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -9475,7 +10522,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -9487,6 +10534,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9641,7 +10704,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -9653,6 +10716,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -9737,7 +10816,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -9749,6 +10828,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9906,7 +11001,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -9918,6 +11013,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -10002,7 +11113,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -10014,6 +11125,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -10170,7 +11297,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -10182,6 +11309,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -10266,7 +11409,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -10278,6 +11421,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -10432,7 +11591,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -10444,6 +11603,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -10528,7 +11703,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -10540,6 +11715,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -10694,7 +11885,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -10706,6 +11897,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -10790,7 +11997,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -10802,6 +12009,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -10959,7 +12182,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -10971,6 +12194,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -11055,7 +12294,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -11067,6 +12306,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -11221,7 +12476,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -11233,6 +12488,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -11317,7 +12588,7 @@
         "arrange/arrange-savings",
         "language/read-projection",
         "language/preserve-identity",
-        "language/replay-agent",
+        "language/replay-recorded",
         "language/review-change",
         "language/missing-answer",
         "language/discard-change",
@@ -11329,6 +12600,22 @@
         "language/refuse-stale",
         "language/accept-change",
         "language/edit-savings",
+        "prove/write-backend",
+        "prove/admit-backend",
+        "prove/refuse-operator",
+        "prove/bind-database",
+        "prove/read-implementation",
+        "prove/run-every-kernel",
+        "prove/find-divergence",
+        "prove/repair-implementation",
+        "prove/prove-backend",
+        "prove/prove-projection",
+        "prove/write-frontend",
+        "prove/bind-backend",
+        "prove/run-frontend",
+        "prove/run-end-to-end",
+        "prove/prove-end-to-end",
+        "prove/proof-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -11495,7 +12782,7 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
         "sidefx-deterministic-scenario-resolution/language/read/read-projection",
         "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
-        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-recorded",
         "sidefx-deterministic-scenario-resolution/language/request/review-change",
         "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
         "sidefx-deterministic-scenario-resolution/language/request/discard-change",
@@ -11507,6 +12794,22 @@
         "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
         "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
         "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+        "sidefx-deterministic-scenario-resolution/prove/backend/write-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/admit-backend",
+        "sidefx-deterministic-scenario-resolution/prove/backend/refuse-operator",
+        "sidefx-deterministic-scenario-resolution/prove/backend/bind-database",
+        "sidefx-deterministic-scenario-resolution/prove/backend/read-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/run-every-kernel",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/find-divergence",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/repair-implementation",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-backend",
+        "sidefx-deterministic-scenario-resolution/prove/kernels/prove-projection",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/write-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/bind-backend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-frontend",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/run-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/prove-end-to-end",
+        "sidefx-deterministic-scenario-resolution/prove/frontend/proof-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -11703,19 +13006,19 @@
     ]
   },
   "totals": {
-    "scenes": 8,
-    "chapters": 30,
-    "beats": 126,
+    "scenes": 9,
+    "chapters": 33,
+    "beats": 142,
     "sej": 0,
-    "served": 126,
+    "served": 142,
     "owed": 0,
     "agent": 8,
-    "hooks": 133,
-    "screens": 30,
-    "captures": 136,
+    "hooks": 151,
+    "screens": 33,
+    "captures": 150,
     "panels": 3,
-    "contracts": 22,
+    "contracts": 24,
     "styles": 1,
-    "kernels": 136
+    "kernels": 150
   }
 }

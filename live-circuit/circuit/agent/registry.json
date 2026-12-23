@@ -120,6 +120,18 @@
   {
    "file": "frontend/data/resolution/languages/python.json",
    "as": "resolutionLanguagePython"
+  },
+  {
+   "file": "frontend/data/resolution/prove.json",
+   "as": "resolutionProve"
+  },
+  {
+   "file": "frontend/data/resolution/languages/node.json",
+   "as": "resolutionLanguageNode"
+  },
+  {
+   "file": "frontend/data/resolution/languages/csharp.json",
+   "as": "resolutionLanguageCsharp"
   }
  ],
  "contracts": [
@@ -238,7 +250,14 @@
   "frontend/contracts/flow/expression-draft.v1.schema.json",
   "frontend/contracts/flow/expression-projection.v1.schema.json",
   "frontend/contracts/flow/expression-verification.v1.schema.json",
-  "../sej/contracts/language-profile.schema.json"
+  "../sej/contracts/language-profile.schema.json",
+  "frontend/contracts/resolution-build-project.schema.json",
+  "frontend/contracts/resolution-prove.schema.json",
+  "frontend/contracts/flow/end-to-end-proof-request.v1.schema.json",
+  "frontend/contracts/flow/end-to-end-proof-result.v1.schema.json",
+  "frontend/contracts/flow/kernel-comparison.v1.schema.json",
+  "frontend/contracts/flow/program-admission.v1.schema.json",
+  "../sej/contracts/sej-edit.schema.json"
  ],
  "features": [
   "frontend/data/resolution/features/arrange-workspace.v1.feature",
@@ -246,6 +265,7 @@
   "frontend/data/resolution/features/debug-scenario-circuit.v1.feature",
   "frontend/data/resolution/features/edit-circuit-in-language.v1.feature",
   "frontend/data/resolution/features/execute-scenario-circuit.v1.feature",
+  "frontend/data/resolution/features/prove-capability-end-to-end.v1.feature",
   "frontend/data/resolution/features/publish-repository.v1.feature",
   "frontend/data/resolution/features/transform-repository.v1.feature",
   "frontend/data/resolution/features/verify-repository.v1.feature"

@@ -1066,6 +1066,133 @@
     }
    ]
   },
+  "live-circuit/circuit/agent/frontend/contracts/flow/end-to-end-proof-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "end-to-end-proof-request.v1",
+     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "frontend": "order-form",
+     "backend": "place-order",
+     "kernels": [
+      "node",
+      "python",
+      "java",
+      "csharp"
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/end-to-end-proof-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "end-to-end-proof-result.v1",
+     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "frontend": "order-form",
+     "backend": "place-order",
+     "kernels": [
+      "node",
+      "python",
+      "java",
+      "csharp"
+     ],
+     "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
+     "projections": {
+      "node": {
+       "file": "place-order.mjs",
+       "digest": "sha256:2896b8219bed3b346dfd80d8cc5c6cf3b501a23731a9ddc01b27e910bfb3579a",
+       "readBack": {
+        "expressions": 59,
+        "held": 59
+       }
+      },
+      "python": {
+       "file": "place_order.py",
+       "digest": "sha256:78feb9d7a31f4119920fb094f43ce73dd355ccbf5001b88a8e458efba85680e3",
+       "readBack": {
+        "expressions": 55,
+        "held": 55
+       }
+      },
+      "java": {
+       "file": "PlaceOrder.java",
+       "digest": "sha256:4e8ffec846086dc9bc9fd97a9ea102d8632601c8a81fb0de10c83c2cd212869e",
+       "readBack": {
+        "expressions": 59,
+        "held": 59
+       }
+      },
+      "csharp": {
+       "file": "PlaceOrder.cs",
+       "digest": "sha256:f152762770a23978349a3e576f9cfaa9b7d51435d4115a62f6107f4762616f41",
+       "readBack": {
+        "expressions": 59,
+        "held": 59
+       }
+      }
+     },
+     "cases": [
+      {
+       "label": "Three mugs typed",
+       "shown": {
+        "node": "Order 1 placed · $37.50",
+        "python": "Order 1 placed · $37.50",
+        "java": "Order 1 placed · $37.50",
+        "csharp": "Order 1 placed · $37.50"
+       },
+       "outcome": {
+        "node": "CONFIRMED",
+        "python": "CONFIRMED",
+        "java": "CONFIRMED",
+        "csharp": "CONFIRMED"
+       },
+       "agree": true
+      },
+      {
+       "label": "Pens past the limit typed",
+       "shown": {
+        "node": "Not placed · OVER_LIMIT",
+        "python": "Not placed · OVER_LIMIT",
+        "java": "Not placed · OVER_LIMIT",
+        "csharp": "Not placed · OVER_LIMIT"
+       },
+       "outcome": {
+        "node": "DECLINED",
+        "python": "DECLINED",
+        "java": "DECLINED",
+        "csharp": "DECLINED"
+       },
+       "agree": true
+      },
+      {
+       "label": "Quantity in words",
+       "shown": {
+        "node": "Quantity must be a whole number",
+        "python": "Quantity must be a whole number",
+        "java": "Quantity must be a whole number",
+        "csharp": "Quantity must be a whole number"
+       },
+       "outcome": {
+        "node": "NOT_A_NUMBER",
+        "python": "NOT_A_NUMBER",
+        "java": "NOT_A_NUMBER",
+        "csharp": "NOT_A_NUMBER"
+       },
+       "agree": true
+      }
+     ],
+     "status": "PROVEN",
+     "backendFixtures": 6,
+     "handled": {
+      "compared": 51,
+      "placed": 244,
+      "checked": 48,
+      "traced": 0,
+      "proved": 67,
+      "stored": 1
+     }
+    }
+   ]
+  },
   "live-circuit/circuit/agent/frontend/contracts/flow/expression-change.v1.schema.json": {
    "": [
     {
@@ -3199,6 +3326,238 @@
     }
    ]
   },
+  "live-circuit/circuit/agent/frontend/contracts/flow/kernel-comparison.v1.schema.json": {
+   "": [
+    {
+     "contractId": "kernel-comparison.v1",
+     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "circuit": "place-order",
+     "kernels": [
+      "node",
+      "python",
+      "java",
+      "csharp"
+     ],
+     "fixtures": [
+      {
+       "label": "Three mugs",
+       "outcomes": {
+        "node": "PLACED",
+        "python": "PLACED",
+        "java": "PLACED",
+        "csharp": "PLACED"
+       },
+       "rows": {
+        "node": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
+        "python": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
+        "java": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
+        "csharp": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+       },
+       "agree": true
+      },
+      {
+       "label": "Ten pens, at the limit",
+       "outcomes": {
+        "node": "PLACED",
+        "python": "PLACED",
+        "java": "PLACED",
+        "csharp": "PLACED"
+       },
+       "rows": {
+        "node": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "python": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "java": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "csharp": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd"
+       },
+       "agree": true
+      },
+      {
+       "label": "Pens past the limit",
+       "outcomes": {
+        "node": "OVER_LIMIT",
+        "python": "OVER_LIMIT",
+        "java": "OVER_LIMIT",
+        "csharp": "OVER_LIMIT"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "More shirts than stocked",
+       "outcomes": {
+        "node": "OUT_OF_STOCK",
+        "python": "OUT_OF_STOCK",
+        "java": "OUT_OF_STOCK",
+        "csharp": "OUT_OF_STOCK"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "No such item",
+       "outcomes": {
+        "node": "UNKNOWN_ITEM",
+        "python": "UNKNOWN_ITEM",
+        "java": "UNKNOWN_ITEM",
+        "csharp": "UNKNOWN_ITEM"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "Nothing ordered",
+       "outcomes": {
+        "node": "INVALID_QUANTITY",
+        "python": "INVALID_QUANTITY",
+        "java": "INVALID_QUANTITY",
+        "csharp": "INVALID_QUANTITY"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      }
+     ],
+     "first": null,
+     "status": "AGREE"
+    },
+    {
+     "contractId": "kernel-comparison.v1",
+     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "circuit": "place-order",
+     "kernels": [
+      "node",
+      "python",
+      "java",
+      "csharp"
+     ],
+     "fixtures": [
+      {
+       "label": "Three mugs",
+       "outcomes": {
+        "node": "PLACED",
+        "python": "PLACED",
+        "java": "OVER_LIMIT",
+        "csharp": "PLACED"
+       },
+       "rows": {
+        "node": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
+        "python": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+       },
+       "agree": false
+      },
+      {
+       "label": "Ten pens, at the limit",
+       "outcomes": {
+        "node": "PLACED",
+        "python": "PLACED",
+        "java": "PLACED",
+        "csharp": "PLACED"
+       },
+       "rows": {
+        "node": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "python": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "java": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "csharp": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd"
+       },
+       "agree": true
+      },
+      {
+       "label": "Pens past the limit",
+       "outcomes": {
+        "node": "OVER_LIMIT",
+        "python": "OVER_LIMIT",
+        "java": "OVER_LIMIT",
+        "csharp": "OVER_LIMIT"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "More shirts than stocked",
+       "outcomes": {
+        "node": "OUT_OF_STOCK",
+        "python": "OUT_OF_STOCK",
+        "java": "OUT_OF_STOCK",
+        "csharp": "OUT_OF_STOCK"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "No such item",
+       "outcomes": {
+        "node": "UNKNOWN_ITEM",
+        "python": "UNKNOWN_ITEM",
+        "java": "UNKNOWN_ITEM",
+        "csharp": "UNKNOWN_ITEM"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "Nothing ordered",
+       "outcomes": {
+        "node": "INVALID_QUANTITY",
+        "python": "INVALID_QUANTITY",
+        "java": "INVALID_QUANTITY",
+        "csharp": "INVALID_QUANTITY"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      }
+     ],
+     "first": {
+      "kernel": "java",
+      "fixture": "Three mugs",
+      "pointer": "/steps/item/answer/limit",
+      "expected": null,
+      "observed": 0
+     },
+     "status": "DIFFER"
+    }
+   ]
+  },
   "live-circuit/circuit/agent/frontend/contracts/flow/observation-request.v1.schema.json": {
    "": [
     {
@@ -3243,6 +3602,80 @@
        "kernel": "node"
       }
      ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/program-admission.v1.schema.json": {
+   "": [
+    {
+     "contractId": "program-admission.v1",
+     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "circuit": "place-order",
+     "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
+     "transformations": 11,
+     "contract": "sha256:52786939bf3ca51cd3c5772db9e2aa5f32886e70039c24f77c2a736e6dc8e751",
+     "profile": {
+      "id": "sej-pure.v3",
+      "digest": "sha256:8d0d438e452389a0f3b16897cc87295cf7a09d861f82c8b3c6126a91f62d1c8d"
+     },
+     "kernels": [
+      {
+       "kernel": "node",
+       "admitted": true
+      },
+      {
+       "kernel": "python",
+       "admitted": true
+      },
+      {
+       "kernel": "java",
+       "admitted": true
+      },
+      {
+       "kernel": "csharp",
+       "admitted": true
+      }
+     ],
+     "status": "ADMITTED"
+    },
+    {
+     "contractId": "program-admission.v1",
+     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "circuit": "place-order",
+     "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
+     "transformations": 11,
+     "contract": "sha256:52786939bf3ca51cd3c5772db9e2aa5f32886e70039c24f77c2a736e6dc8e751",
+     "profile": {
+      "id": "sej-pure.v3",
+      "digest": "sha256:8d0d438e452389a0f3b16897cc87295cf7a09d861f82c8b3c6126a91f62d1c8d"
+     },
+     "kernels": [
+      {
+       "kernel": "node",
+       "admitted": false,
+       "refused": "SEJ_EXPRESSION_REJECTED",
+       "pointer": "/steps/item/expression/fields/sku"
+      },
+      {
+       "kernel": "python",
+       "admitted": false,
+       "refused": "SEJ_EXPRESSION_REJECTED",
+       "pointer": "/steps/item/expression/fields/sku"
+      },
+      {
+       "kernel": "java",
+       "admitted": false,
+       "refused": "SEJ_EXPRESSION_REJECTED",
+       "pointer": "/steps/item/expression/fields/sku"
+      },
+      {
+       "kernel": "csharp",
+       "admitted": false,
+       "refused": "SEJ_EXPRESSION_REJECTED",
+       "pointer": "/steps/item/expression/fields/sku"
+      }
+     ],
+     "status": "REFUSED"
     }
    ]
   },
@@ -4023,6 +4456,21 @@
      "handoffs": [],
      "rules": [
       {
+       "fixture": "unique",
+       "disposition": "PROPOSED",
+       "holds": true
+      },
+      {
+       "fixture": "no-profile",
+       "disposition": "NO_PROFILE",
+       "holds": true
+      },
+      {
+       "fixture": "missing-case",
+       "disposition": "INCOMPLETE",
+       "holds": true
+      },
+      {
        "fixture": "open-competitor",
        "twin": "open-competitor-reversed",
        "disposition": "INCOMPLETE",
@@ -4037,10 +4485,50 @@
        "holds": true
       },
       {
+       "fixture": "undeclared-effect",
+       "disposition": "NO_MATCH",
+       "holds": true
+      },
+      {
+       "fixture": "effects-unknown",
+       "disposition": "INCOMPLETE",
+       "holds": true
+      },
+      {
+       "fixture": "other-policy",
+       "disposition": "NO_MATCH",
+       "holds": true
+      },
+      {
+       "fixture": "other-revision",
+       "disposition": "STALE",
+       "holds": true
+      },
+      {
        "fixture": "kept",
        "twin": "kept-reversed",
        "disposition": "RETAINED",
        "reversed": "RETAINED",
+       "holds": true
+      },
+      {
+       "fixture": "contradicted",
+       "disposition": "CONFLICT",
+       "holds": true
+      },
+      {
+       "fixture": "repeated",
+       "disposition": "INVALID_RULESET",
+       "holds": true
+      },
+      {
+       "fixture": "names",
+       "disposition": "PROPOSED",
+       "holds": true
+      },
+      {
+       "fixture": "wrong-request",
+       "disposition": "NO_MATCH",
        "holds": true
       }
      ],

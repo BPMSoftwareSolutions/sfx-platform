@@ -248,15 +248,22 @@ export async function verify(D, state, request, feature = featureOf(D, 'verify')
       observed: stale ? null : r.outcome, holds, input: r.input, answers: r.answers, effects: stale ? [] : r.effects, ...(reason ? { reason } : {}) };
   });
   const traced = stale || !proof ? { traced: 0, rows: [] } : await handoffsOf(D, state, doc, proof), handoffs = traced.rows;
-  const twinned = D.fixtures.fixtures.filter(x => x.twin), rules = [];
-  for (const f of twinned) {
-    const other = D.fixtures.fixtures.find(t => t.id === f.twin), a = other && fixtureRun(D, other), b = fixtureRun(D, f);
-    if (typeof a?.outcome !== 'string' || typeof b.outcome !== 'string') continue;
-    rules.push({ fixture: other.id, twin: f.id, disposition: a.outcome, reversed: b.outcome,
-      holds: !!a.holds && !!b.holds && a.outcome === b.outcome && digest(a.result.ids) === digest(b.result.ids) });
+  // Every rule fixture keeps its row: a pair names both sides' dispositions, one with no twin its own, and a run the kernel refused keeps
+  // its row with the refusal's code. A twin that answers otherwise, a run that misses its expectation, or a refused run keeps the
+  // revision unverified, named by its row.
+  const rules = [];
+  for (const f of D.fixtures.fixtures.filter(x => !x.twin)) {
+    const other = D.fixtures.fixtures.find(t => t.twin === f.id), a = fixtureRun(D, f), b = other && fixtureRun(D, other);
+    const row = { fixture: f.id, ...(other ? { twin: other.id } : {}) };
+    const refused = (/** @type {any} */ r) => (r && typeof r.outcome !== 'string') ? r : null, ra = refused(a), rb = refused(b);
+    if (ra || rb) { rules.push({ ...row, holds: false, reason: (ra ?? rb).caught?.errors?.[0]?.message ?? 'REFUSED' }); continue; }
+    // A twin differs when its answer or its candidates' order does; a side that answers alike and still misses its expectation is the miss.
+    const differs = !!other && (a.outcome !== b.outcome || digest(a.result?.ids) !== digest(b.result?.ids)), missed = !a.holds || (!!other && !b.holds);
+    const holds = !differs && !missed;
+    rules.push({ ...row, disposition: a.outcome, ...(other ? { reversed: b.outcome } : {}), holds,
+      ...(holds ? {} : { reason: differs ? 'TWIN_DIFFERS' : 'EXPECTATION_MISSED' }) });
   }
-  // Every rule fixture holds, twinned or not: one with no twin has no row of its own, and still keeps the revision unverified.
-  const rulesHeld = !!proof?.rules.length && proof.rules.every(r => r.holds) && rules.length === twinned.length;
+  const rulesHeld = !!proof?.rules.length && proof.rules.every(r => r.holds);
   // What it handled, read from its own record: the resolver's comparisons on every rule fixture it ran, every range it checked by content,
   // every visit it held to its call and every case it ran through its kernel and held. Verify places and stores nothing.
   const handled = handledOf({ compared: D.fixtures.fixtures.reduce((n, f) => n + comparedOf(fixtureRun(D, f).result), 0),

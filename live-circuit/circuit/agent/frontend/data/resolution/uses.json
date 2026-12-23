@@ -15,6 +15,12 @@
    "scene": "arrange"
   },
   {
+   "id": "prove",
+   "title": "Prove a capability end to end on every kernel",
+   "intent": "The engineer builds a backend capability on a database and the frontend that calls it, then proves both on every kernel: the SEJ admitted as a program, every fixture run on Node, Python, Java and C#, the first difference found and repaired, the circuit written and run in every language, and the two run end to end.",
+   "scene": "prove"
+  },
+  {
    "id": "language",
    "title": "Edit a circuit in its language",
    "intent": "The engineer reads a circuit in Java or Python, every expression mapped to its SEJ pointer, edits one there and sees the SEJ before and after. The scenario runner replays the candidate on every fixture with its providers’ recorded answers, the projection verifier compares the language with the kernel, and only a change verified on the current revision is applied. No model reads or writes any of it.",

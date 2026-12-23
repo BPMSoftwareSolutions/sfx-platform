@@ -688,7 +688,9 @@
    "fixtures": "fixtures",
    "bindings": "bindings",
    "manifest": "project.json",
-   "sej": ".sej.json"
+   "sej": ".sej.json",
+   "providers": "providers",
+   "database": "database"
   },
   "words": {
    "explorer": "Explorer",

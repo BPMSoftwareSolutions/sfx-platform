@@ -213,7 +213,10 @@
     "build#build/complete-requests",
     "build#build/write-conditions",
     "build#build/inspect-step",
-    "build#cover/cover-outcomes"
+    "build#cover/cover-outcomes",
+    "prove#backend/bind-database",
+    "prove#backend/read-implementation",
+    "prove#frontend/bind-backend"
    ]
   },
   {
@@ -261,7 +264,10 @@
     "debug#stepping/step-out",
     "build#test/run-fixtures",
     "build#ship/run-software",
-    "build#ship/build-savings"
+    "build#ship/build-savings",
+    "prove#kernels/run-every-kernel",
+    "prove#frontend/run-frontend",
+    "prove#frontend/run-end-to-end"
    ]
   },
   {
@@ -335,9 +341,15 @@
     "build#test/repair-circuit",
     "build#test/pause-on-condition",
     "build#ship/run-software",
-    "language#read/replay-agent",
+    "language#read/replay-recorded",
     "language#request/missing-answer",
-    "language#condition/missed-outcome"
+    "language#condition/missed-outcome",
+    "prove#kernels/run-every-kernel",
+    "prove#kernels/repair-implementation",
+    "prove#kernels/prove-projection",
+    "prove#frontend/run-frontend",
+    "prove#frontend/run-end-to-end",
+    "prove#frontend/prove-end-to-end"
    ]
   },
   {
@@ -383,7 +395,7 @@
     "build#ship/assemble-software",
     "language#read/read-projection",
     "language#read/preserve-identity",
-    "language#read/replay-agent",
+    "language#read/replay-recorded",
     "language#request/review-change",
     "language#request/missing-answer",
     "language#request/discard-change",
@@ -394,7 +406,16 @@
     "language#condition/hold-failed-draft",
     "language#accept/refuse-stale",
     "language#accept/accept-change",
-    "language#accept/edit-savings"
+    "language#accept/edit-savings",
+    "prove#backend/write-backend",
+    "prove#backend/admit-backend",
+    "prove#backend/refuse-operator",
+    "prove#backend/read-implementation",
+    "prove#kernels/find-divergence",
+    "prove#kernels/repair-implementation",
+    "prove#kernels/prove-backend",
+    "prove#frontend/write-frontend",
+    "prove#frontend/proof-savings"
    ]
   },
   {
@@ -424,7 +445,9 @@
     "build#sync/refuse-feature",
     "build#sync/update-feature",
     "build#sync/keep-in-sync",
-    "build#cover/settle-outcome"
+    "build#cover/settle-outcome",
+    "prove#backend/write-backend",
+    "prove#frontend/write-frontend"
    ]
   },
   {
@@ -436,7 +459,9 @@
    ],
    "beats": [
     "build#build/bind-providers",
-    "build#sync/update-feature"
+    "build#sync/update-feature",
+    "prove#backend/bind-database",
+    "prove#frontend/bind-backend"
    ]
   },
   {
@@ -475,6 +500,31 @@
    ]
   },
   {
+   "id": "admit-program",
+   "title": "Admit a circuit as one SEJ program by each runtime kernel’s own program contract, as the kernel loads it: every step’s condition and expression and every outcome’s condition a transformation named by where it comes from, the answer naming the program, the contract and the profile by digest, and an operator the profile leaves out refused at its pointer with its code before anything runs. Proven by fixtures on every kernel.",
+   "for": "sfx-platform",
+   "by": [
+    "admit-sej-program"
+   ],
+   "beats": [
+    "prove#backend/admit-backend",
+    "prove#backend/refuse-operator"
+   ]
+  },
+  {
+   "id": "compare-kernels",
+   "title": "Compare every fixture’s run across every kernel named, and each language’s compiled projection beside its kernel: outcome, answer, each step’s values and the database rows, the first pointer where one parts named with its value beside the others’. Answer the proof of the revision, PROVEN only when every kernel, every projection and every end-to-end case agrees, counting what it handled. Proven by fixtures.",
+   "for": "sfx-platform",
+   "by": [
+    "compare-kernel-runs"
+   ],
+   "beats": [
+    "prove#kernels/find-divergence",
+    "prove#kernels/prove-backend",
+    "prove#frontend/prove-end-to-end"
+   ]
+  },
+  {
    "id": "project-expression",
    "title": "Project an SEJ circuit into a language by its profile: every step and outcome written by the profile’s forms, with a map from each written range to the SEJ pointer it stands for, so a selected expression highlights its range and a range pressed names its pointer. A language is a profile under the language-profile contract, read by its digest, never code of its own. Its answer is expression-projection.v1, the source kept by digest. Published by digest, proven by fixtures.",
    "for": "API capability catalogue",
@@ -483,7 +533,8 @@
    ],
    "beats": [
     "language#read/read-projection",
-    "language#accept/accept-change"
+    "language#accept/accept-change",
+    "prove#kernels/prove-projection"
    ]
   },
   {

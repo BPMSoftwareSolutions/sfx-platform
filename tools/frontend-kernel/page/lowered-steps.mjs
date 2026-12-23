@@ -5,7 +5,9 @@
 // the function's parameters, and lowered with each of them a member of the port's request (root). The reader answers an export as
 // { value }, so the port answers that value. A step is admitted only where the reader left no hole and every operator its expression uses
 // is one the kernels' evaluator evaluates itself (sej/js/sej.js, held to the kernels' vectors): never a frontend operator the page kernel
-// declares, and never a call, which a transformation port has no program for.
+// declares, and never a call, which a transformation port has no program for. A named transformation the reader writes beside a step (a
+// `+` whose operands' types it can't know, a template's parts joined) is inlined where it is called (expressionOf), so the port holds no
+// call; one that calls itself is recursion, which only a declared program step does (docs/coding-agent/sej-expression-language-v1/).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { attachmentOf } from '../writing/linked.mjs';
@@ -13,7 +15,7 @@ import { expressionOf } from './transformation-commands.mjs';
 
 /** The operators the kernels' evaluator evaluates, as its port in sej.js names them. */
 export const KERNEL_OPS = new Set([...readFileSync(new URL('../../../live-circuit/circuit/sej/js/sej.js', import.meta.url), 'utf8')
-  .matchAll(/case '([a-z-]+)'/g)].map((m) => m[1]).filter((op) => !['call', 'document-select'].includes(op)));
+  .matchAll(/case '([a-z][a-z0-9-]*)'/g)].map((m) => m[1]).filter((op) => !['call', 'document-select'].includes(op)));
 
 /** Every operator an expression uses. @param {any} x @param {Set<string>} [out] */
 export function opsOf(x, out = new Set()) {
@@ -31,7 +33,14 @@ export function opsOf(x, out = new Set()) {
  * the step before is the port's input. @param {any} src @param {Record<string, { from: string, path: string }>} [from]
  */
 export function portExpression(src, from = {}) {
-  assert.deepEqual(src.named ?? [], [], `${src.id} calls a named transformation: a transformation port has no program to call it in`);
+  const named = src.named ?? [], calls = (/** @type {any} */ x) => [...JSON.stringify(x).matchAll(/"op":"call","target":"([^"]+)"/g)].map((m) => m[1]);
+  // A named transformation reached again from itself, directly or through another, is recursion: no port inlines it.
+  const reach = (/** @type {string} */ id, /** @type {Set<string>} */ seen = new Set()) => {
+    for (const t of calls(named.find((/** @type {any} */ n) => n.id === id)?.expression)) if (!seen.has(t)) { seen.add(t); reach(t, seen); }
+    return seen;
+  };
+  const recursive = named.filter((/** @type {any} */ n) => reach(n.id).has(n.id)).map((/** @type {any} */ n) => n.id);
+  assert.deepEqual(recursive, [], `${src.id} recurses through a named transformation: only a declared program step recurses`);
   const lowered = expressionOf({ named: [], ...src });
   const given = Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, { op: 'path', ...(from[g.name] ?? { from: 'root', path: g.name }) }]));
   return { op: 'let', bindings: { root: { op: 'object', fields: given }, answered: lowered }, value: { op: 'path', from: 'answered', path: 'value' } };

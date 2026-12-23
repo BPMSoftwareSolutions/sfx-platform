@@ -161,9 +161,6 @@
     "additionalProperties": false,
     "required": [
      "fixture",
-     "twin",
-     "disposition",
-     "reversed",
      "holds"
     ],
     "properties": {
@@ -213,7 +210,69 @@
       "pattern": "\\S",
       "description": "Why it doesn’t hold: a twin that answers otherwise, a fixture with no twin, or a run the kernel refused."
      }
-    }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "holds": {
+         "const": false
+        }
+       },
+       "required": [
+        "holds"
+       ]
+      },
+      "then": {
+       "required": [
+        "reason"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "holds": {
+         "const": true
+        }
+       },
+       "required": [
+        "holds"
+       ]
+      },
+      "then": {
+       "required": [
+        "disposition"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "reversed"
+       ]
+      },
+      "then": {
+       "required": [
+        "disposition",
+        "twin"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "twin",
+        "disposition"
+       ]
+      },
+      "then": {
+       "required": [
+        "reversed"
+       ]
+      }
+     }
+    ]
    }
   },
   "handled": {

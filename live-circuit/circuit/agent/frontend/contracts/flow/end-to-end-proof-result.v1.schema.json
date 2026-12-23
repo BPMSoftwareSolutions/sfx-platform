@@ -1,0 +1,199 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/end-to-end-proof-result.v1.json",
+ "title": "A frontend and the backend it calls, proven on every kernel",
+ "description": "The proof's answer on one revision: the backend's program by digest, each kernel's projection of its circuit with every expression read back, the backend fixtures every kernel agreed on, and each end-to-end case with what the frontend's user was shown on each kernel. PROVEN only when every kernel agreed on every fixture and every case; UNPROVEN names which and where.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "frontend",
+  "backend",
+  "kernels",
+  "program",
+  "projections",
+  "backendFixtures",
+  "cases",
+  "status",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "end-to-end-proof-result.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "frontend": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$"
+  },
+  "backend": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$"
+  },
+  "kernels": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "enum": [
+     "node",
+     "java",
+     "csharp",
+     "python"
+    ]
+   }
+  },
+  "program": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "projections": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "digest",
+     "readBack"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "minLength": 1
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "readBack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "expressions",
+       "held"
+      ],
+      "properties": {
+       "expressions": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "held": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "backendFixtures": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "cases": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "shown",
+     "outcome",
+     "agree"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "shown": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "outcome": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "agree": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "status": {
+   "enum": [
+    "PROVEN",
+    "UNPROVEN"
+   ]
+  },
+  "failures": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "description": "What the proof handled, read from its own record: the Saves tile's counts.",
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each value the kernel comparer compared, kernel beside kernel and projection beside kernel."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each SEJ form the Gherkin compiler and the language projector wrote."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each expression a kernel's contract admitted or refused, and each port bound."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each step replayed to a breakpoint."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each fixture run that reached its outcome, on a kernel or natively."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each proof kept by digest."
+    }
+   }
+  }
+ }
+}

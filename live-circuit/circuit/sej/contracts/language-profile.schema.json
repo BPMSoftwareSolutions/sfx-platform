@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/language-profile.json",
  "title": "A language a circuit's SEJ is written in and read back from",
- "description": "The UX and UI contract of the one expression engine the designs share (js/expression.js): how a circuit's SEJ is written in one language and how an expression edited in that language is read back into SEJ, both by rule. The same forms write and read, so an expression nobody edits reads back to the SEJ it came from; a construct no form names is refused at its range, never approximated. The language's numbers are its own (how many bits an integer holds, how it divides), so the projection verifier can work out the language's value beside the kernel's and find where they first differ. The research, 2026-12-23: “Language providers project that meaning into the engineer's preferred language and translate supported edits back into SEJ.”",
+ "description": "The UX and UI contract of the one expression engine the designs share (js/expression.js): how a circuit's SEJ is written in one language as a file that compiles and runs, and how an expression edited in that language is read back into SEJ, both by rule. The file is laid out from the circuit's contracts: a type for its request (its given), for each provider's answer and for its own answer, each by its title; a field for each port it calls; the entry that takes the request and runs a line for each step (a call to its port's operation with each request field in its contract's order, under its condition where it has one) and a line for each outcome. The same forms write and read, so an expression nobody edits reads back to the SEJ it came from; a construct no form names is refused at its range, never approximated. The language's numbers are its own (how many bits an integer holds, how it divides), so the projection verifier can work out the language's value beside the kernel's and find where they first differ. The written file is proven by running it: compiled and run natively on every fixture beside its kernel (scripts/prove). The research, 2026-12-23: “Language providers project that meaning into the engineer's preferred language and translate supported edits back into SEJ.” The owner, 2026-12-23: “projectability needs to be proven. No BS”.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -11,10 +11,12 @@
   "kernel",
   "file",
   "names",
-  "head",
+  "entry",
+  "layout",
+  "field",
+  "port",
   "step",
   "outcome",
-  "tail",
   "path",
   "literals",
   "quotes",
@@ -22,6 +24,7 @@
   "atom",
   "opaque",
   "types",
+  "nullable",
   "numbers",
   "forms"
  ],
@@ -29,7 +32,7 @@
   "line": {
    "type": "string",
    "maxLength": 200,
-   "description": "A line of the file, its holes ({Type}, {step}, {provider}, {name}, {id}) filled from the circuit, and {value} or {when} the expression written there."
+   "description": "A line of the file, its holes filled from the circuit: {Type}, {id}, {file}, {intent}, {entry}, {Answer}, {result} and {ports} for the file; {Name} and {fields} for a type; {Port} and {port} for a port; {step} and {value} for a step; {id}, {when} and {result} for an outcome."
   },
   "lines": {
    "type": "array",
@@ -112,8 +115,112 @@
      "type": "string",
      "maxLength": 200,
      "description": "What the form does, said for the inspector."
+    },
+    "only": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "The form is written only where a part it writes is of one of these types, or may be null: Java's Objects.equals for strings.",
+     "properties": {
+      "types": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "integer",
+         "number",
+         "boolean",
+         "string",
+         "object"
+        ]
+       }
+      },
+      "nullable": {
+       "type": "boolean"
+      }
+     }
     }
    }
+  },
+  "layoutItem": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/line"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "each",
+      "lines"
+     ],
+     "properties": {
+      "each": {
+       "const": "record"
+      },
+      "lines": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 12,
+       "items": {
+        "oneOf": [
+         {
+          "$ref": "#/$defs/line"
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "each",
+           "lines"
+          ],
+          "properties": {
+           "each": {
+            "const": "field"
+           },
+           "lines": {
+            "$ref": "#/$defs/lines"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     "description": "A type for each record the contracts declare: the request, each provider's answer and the circuit's own answer, by title. A nested each: field writes a line for each of its fields."
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "each",
+      "lines"
+     ],
+     "properties": {
+      "each": {
+       "const": "port"
+      },
+      "lines": {
+       "$ref": "#/$defs/lines"
+      }
+     },
+     "description": "A line for each port the circuit calls: each provider object once, by the part of its id before the slash."
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "section"
+     ],
+     "properties": {
+      "section": {
+       "enum": [
+        "steps",
+        "outcomes"
+       ]
+      }
+     },
+     "description": "A line for each step, or each outcome, as step and outcome write them."
+    }
+   ]
   }
  },
  "properties": {
@@ -144,7 +251,7 @@
    "type": "string",
    "minLength": 1,
    "maxLength": 80,
-   "description": "The file the circuit is written as, {Type} its name in the type case."
+   "description": "The file the circuit is written as: {Type} its id in the type case, {file} in the file case, {id} as it is. The same rule names each provider's implementation in the language, by its port."
   },
   "names": {
    "type": "object",
@@ -153,41 +260,79 @@
     "type",
     "provider"
    ],
+   "description": "The case each kind of name is written in.",
    "properties": {
     "type": {
      "$ref": "#/$defs/case"
     },
+    "port": {
+     "$ref": "#/$defs/case"
+    },
     "provider": {
+     "$ref": "#/$defs/case"
+    },
+    "operation": {
+     "$ref": "#/$defs/case"
+    },
+    "member": {
+     "$ref": "#/$defs/case"
+    },
+    "step": {
+     "$ref": "#/$defs/case"
+    },
+    "file": {
      "$ref": "#/$defs/case"
     }
    }
-  },
-  "head": {
-   "$ref": "#/$defs/lines"
   },
   "step": {
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "open",
-    "field",
+    "line",
+    "call",
     "separator",
-    "close"
+    "guarded",
+    "construct",
+    "pair"
    ],
-   "description": "Each step's call: its opening line, a line for each field of its request, the separator between them and its closing line.",
+   "description": "How each step is written.",
    "properties": {
-    "open": {
+    "line": {
      "$ref": "#/$defs/line"
     },
-    "field": {
-     "$ref": "#/$defs/line"
+    "call": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "A call to the port's operation: {port}, {operation} and {args}, each request field in its contract's order."
     },
     "separator": {
      "type": "string",
      "maxLength": 4
     },
-    "close": {
-     "$ref": "#/$defs/line"
+    "guarded": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "A step under its condition: {when} and {call}, answering null where the condition doesn't hold."
+    },
+    "whenPrec": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 99
+    },
+    "construct": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "The circuit's own answer, built: {Name} its type, {args} its fields in order or {pairs} each named."
+    },
+    "pair": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "coerce": {
+     "type": "string",
+     "maxLength": 60,
+     "description": "A value that may be null handed to a parameter that takes none, converted as the language converts one: {type} and {value}."
     }
    }
   },
@@ -201,9 +346,6 @@
      "$ref": "#/$defs/lines"
     }
    ]
-  },
-  "tail": {
-   "$ref": "#/$defs/lines"
   },
   "path": {
    "type": "object",
@@ -226,6 +368,21 @@
     "member": {
      "type": "string",
      "maxLength": 40
+    },
+    "nullable": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "A read of a step that may answer nothing, where null is a value the place takes: {base} and {member}, answering null as SEJ's path does."
+    },
+    "nullablePrec": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 99
+    },
+    "asserted": {
+     "type": "string",
+     "maxLength": 40,
+     "description": "A read of a step that may answer nothing, where its condition holds or nothing could follow from null: {base} and {member}, so the language's compiler checks what the SEJ's conditions prove (C#'s !)."
     }
    }
   },
@@ -333,8 +490,10 @@
     "divide": {
      "enum": [
       "truncate",
-      "floor"
-     ]
+      "floor",
+      "exact"
+     ],
+     "description": "How an integer divided by another gives its answer: truncated toward zero, floored, or exact with its fraction kept."
     },
     "modulo": {
      "enum": [
@@ -351,6 +510,75 @@
    "items": {
     "$ref": "#/$defs/form"
    }
+  },
+  "entry": {
+   "type": "string",
+   "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,40}$",
+   "description": "The name of the entry that takes the request and runs the circuit."
+  },
+  "layout": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 60,
+   "items": {
+    "$ref": "#/$defs/layoutItem"
+   },
+   "description": "The file, line by line: lines of text, and the sections the circuit's contracts write."
+  },
+  "field": {
+   "type": "string",
+   "maxLength": 60,
+   "description": "A field of a type: {type} its type, {name} its name in the member case."
+  },
+  "fieldSeparator": {
+   "type": "string",
+   "maxLength": 4
+  },
+  "port": {
+   "type": "string",
+   "maxLength": 60,
+   "description": "A port the circuit takes: {Port} its type, {port} its name."
+  },
+  "nullable": {
+   "description": "A type that may be null: {type} in the language's form, or each contract type's own name.",
+   "oneOf": [
+    {
+     "type": "string",
+     "maxLength": 40
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "integer",
+      "number",
+      "boolean",
+      "string",
+      "object",
+      "null"
+     ],
+     "properties": {
+      "integer": {
+       "type": "string"
+      },
+      "number": {
+       "type": "string"
+      },
+      "boolean": {
+       "type": "string"
+      },
+      "string": {
+       "type": "string"
+      },
+      "object": {
+       "type": "string"
+      },
+      "null": {
+       "type": "string"
+      }
+     }
+    }
+   ]
   }
  }
 }

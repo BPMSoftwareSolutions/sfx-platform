@@ -59,7 +59,8 @@
          "resolutionExperience",
          "resolutionWindows",
          "resolutionBuild",
-         "resolutionLanguage"
+         "resolutionLanguage",
+         "resolutionProve"
         ]
        },
        {
@@ -68,7 +69,7 @@
         "description": "A language profile Edit writes a circuit in and reads an expression back from (frontend/data/resolution/languages/<id>.json, held to the shared engine's language-profile contract): adding a language adds a profile and changes no code."
        }
       ],
-      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary). frontend: every word the Frontend kernel view draws (agent/js/frontend.js); frontendLook: its unit of size and its panels; frontendIde: every word the Project screen draws (agent/js/ide.js) and its tie rules. resolution…: Project code's repository transformation (frontend/data/resolution/): its words, look, boxes, glyphs, use cases, needs, rule set, dispositions, acts, how a project is read, the words an original source review is drawn with, and the experience contract the eight scenes are views of (agent/js/resolution.js, agent/js/resolution-view.js, agent/js/build.js, agent/js/language.js), the windows document every window of the workspace is laid out from (resolutionWindows, sej/js/windows.js), Build's words, stages and tiles (resolutionBuild, agent/js/build.js), and Edit's words with the language profiles a circuit is written in (resolutionLanguage and resolutionLanguage<Id>, agent/js/language.js)."
+      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary). frontend: every word the Frontend kernel view draws (agent/js/frontend.js); frontendLook: its unit of size and its panels; frontendIde: every word the Project screen draws (agent/js/ide.js) and its tie rules. resolution…: Project code's repository transformation (frontend/data/resolution/): its words, look, boxes, glyphs, use cases, needs, rule set, dispositions, acts, how a project is read, the words an original source review is drawn with, and the experience contract the nine scenes are views of (agent/js/resolution.js, agent/js/resolution-view.js, agent/js/build.js, agent/js/language.js, agent/js/prove.js), the windows document every window of the workspace is laid out from (resolutionWindows, sej/js/windows.js), Build's words, stages and tiles (resolutionBuild, agent/js/build.js), Edit's words with the language profiles a circuit is written in (resolutionLanguage and resolutionLanguage<Id>, agent/js/language.js), and Prove's words and glyph roles (resolutionProve, agent/js/prove.js; the proof, its plan and its projects are kept evidence, never served)."
      }
     }
    }

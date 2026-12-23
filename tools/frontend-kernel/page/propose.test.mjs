@@ -189,9 +189,34 @@ test('Verify runs every scenario case and both declaration orders on the resolve
   assert.equal(result.status, 'VERIFIED');
   assert.equal(result.cases.length, R.document(verified).scenarios.reduce((n, sc) => n + sc.fixtures.length, 0));
   for (const r of result.cases) assert.ok(r.kernel && r.observed && r.observed === r.expected);
-  assert.equal(result.rules.length, D.fixtures.fixtures.filter(f => f.twin).length);
+  assert.equal(result.rules.length, D.fixtures.fixtures.filter(f => !f.twin).length);
+  assert.ok(result.rules.every(r => r.holds));
   assert.ok(result.handoffs.length && result.handoffs.every(h => h.holds));
   assert.equal((await check(off.D, off.state)).status, 'UNVERIFIED');
+});
+
+test('a rule pair that agrees but misses its expectation is named by the miss, and keeps the revision unverified', async () => {
+  const data = structuredClone(D), twin = data.fixtures.fixtures.find(f => f.twin), original = data.fixtures.fixtures.find(f => f.id === twin.twin);
+  const wrong = original.expect === 'PROPOSED' ? 'NO_MATCH' : 'PROPOSED';
+  original.expect = twin.expect = wrong;
+  const result = await check(data, verified), row = result.rules.find(r => r.fixture === original.id);
+  assert.equal(row.twin, twin.id);
+  assert.equal(row.disposition, row.reversed);
+  assert.equal(row.holds, false);
+  assert.equal(row.reason, 'EXPECTATION_MISSED');
+  assert.equal(result.status, 'UNVERIFIED');
+});
+
+test('scenario-verification.v1 admits each rule row the verifier writes and refuses a pair that ran without its reversed answer', () => {
+  const contract = inlined(contracts.get('frontend/contracts/flow/scenario-verification.v1.schema.json'), contracts.values());
+  const row = contract.properties.rules.items, admits = x => !problems({ ...row, $defs: contract.$defs }, x).length;
+  assert.ok(admits({ fixture: 'unique', disposition: 'PROPOSED', holds: true }));
+  assert.ok(admits({ fixture: 'unique', disposition: 'NO_MATCH', holds: false, reason: 'EXPECTATION_MISSED' }));
+  assert.ok(admits({ fixture: 'kept', twin: 'kept-reversed', disposition: 'RETAINED', reversed: 'RETAINED', holds: true }));
+  assert.ok(admits({ fixture: 'kept', twin: 'kept-reversed', holds: false, reason: 'SEJ_PROGRAM_REQUIRED' }));
+  assert.ok(!admits({ fixture: 'kept', twin: 'kept-reversed', disposition: 'RETAINED', holds: true }));
+  assert.ok(!admits({ fixture: 'unique', holds: false }));
+  assert.ok(!admits({ fixture: 'unique', holds: true }));
 });
 
 test('Publish requires the exact approval and verification, declares and retains, and rereads every digest', async () => {

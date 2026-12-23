@@ -184,8 +184,16 @@
      "minLength": 1
     },
     "build": {
-     "type": "boolean",
-     "description": "The scene starts a new project of its own (Build): nothing named, the editor open on nothing yet."
+     "oneOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{0,79}$"
+      }
+     ],
+     "description": "The scene starts a new project of its own (Build): nothing named, the editor open on nothing yet. true builds data/build.json's project; a name builds the project the bundle keeps under that name (data/projects, each under the build-project contract)."
     },
     "from": {
      "type": "string",
@@ -196,6 +204,10 @@
     "lang": {
      "type": "boolean",
      "description": "The scene edits the circuit in its languages: it opens with no language view open, nothing selected and no draft."
+    },
+    "prove": {
+     "type": "boolean",
+     "description": "The scene proves its project on every kernel and builds the frontend that calls it: the proof window opens once the backend's feature compiles (js/prove.js)."
     }
    }
   },
@@ -535,6 +547,10 @@
     "edited": {
      "type": "boolean",
      "description": "Whether the scene ends with a change applied: APPLIED on a new working revision, every language view open written again from it."
+    },
+    "proven": {
+     "type": "boolean",
+     "description": "Whether the proof ends proven: every kernel agreeing on every backend fixture, every projection agreeing with its kernel and every end-to-end case showing the same on every kernel."
     }
    }
   }

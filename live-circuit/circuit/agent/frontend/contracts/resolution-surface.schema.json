@@ -1409,6 +1409,16 @@
       "sej": {
        "type": "string",
        "minLength": 1
+      },
+      "providers": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Where a project keeps each port's implementation in each kernel's language."
+      },
+      "database": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Where a project keeps the schema of the database its ports reach."
       }
      }
     },

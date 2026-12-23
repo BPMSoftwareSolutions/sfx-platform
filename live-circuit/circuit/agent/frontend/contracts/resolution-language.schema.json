@@ -9,7 +9,6 @@
   "about",
   "profiles",
   "window",
-  "model",
   "contracts",
   "outcomes",
   "changes",
@@ -52,11 +51,6 @@
    "type": "string",
    "pattern": "^[a-z][a-z0-9-]*$",
    "description": "The window of the workspace a language view stands in (data/windows.json), one for each profile open."
-  },
-  "model": {
-   "type": "string",
-   "minLength": 1,
-   "description": "The provider kind whose recorded answers a replay shows beside the expression reading them."
   },
   "contracts": {
    "type": "object",

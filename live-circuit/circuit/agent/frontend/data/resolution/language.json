@@ -2,11 +2,12 @@
  "$schema": "frontend/contracts/resolution-language.schema.json",
  "about": "Edit a circuit in its language: the profiles a circuit is written in (each a language profile under circuit maintenance’s contract, kept by digest), the contracts each step answers, the words every screen of it draws and how a part of the circuit names the expression it is. Nothing a screen draws is typed in code.",
  "profiles": [
+  "node",
   "java",
+  "csharp",
   "python"
  ],
  "window": "language",
- "model": "model",
  "contracts": {
   "request": "circuit-language-edit-request.v1",
   "result": "circuit-language-edit-result.v1",
@@ -114,7 +115,12 @@
   "result": "{status} · {revision}",
   "close": "Close {language}",
   "strip": "Draft · {pointer}",
-  "appliedStrip": "Applied · {pointer}"
+  "appliedStrip": "Applied · {pointer}",
+  "nativeParts": "Run in {language}: parts from the kernel on {parted}",
+  "nativeSame": "Run in {language}: the same as the kernel on every fixture",
+  "nativeAbout": "The proof compiled this draft in every language and ran it natively on every fixture, beside every kernel. {parts}",
+  "nativeOthers": "Parted: {languages}.",
+  "nativeNone": "No language parted."
  },
  "evidence": {
   "projection": "The projection",
@@ -131,7 +137,9 @@
    "runs": "fixtureRunOf, through its kernels, on the answers recorded",
    "fixture": "preview, through the kernel, of each outcome’s condition",
    "verification": "firstDifference, by the language profile beside the kernel",
-   "result": "the edit applier, by rule"
-  }
+   "result": "the edit applier, by rule",
+   "native": "scripts/prove/prove.mjs, each language compiled and run beside its kernel"
+  },
+  "native": "The draft compiled and run natively"
  }
 }

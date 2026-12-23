@@ -30,7 +30,7 @@ or with what is asked for. It never grows with the size of the catalogue.
 
 | Term | Meaning |
 | --- | --- |
-| Store | The API host's cloud storage bucket. It holds only the catalogue's objects. |
+| Store | The API host's cloud storage bucket. It holds only the catalogue's objects. A project's documents are kept in the identity database ([product contract](product-contract.md#project-documents-in-identity)). |
 | Document | A capability's SEJ (`sfx-api-host-capability.v1`). It is written once under its SHA-256 digest and never changed. |
 | Fixture | One case a capability must pass: an input and its expected success. It is written once under its digest. |
 | Index | One generation's list of capabilities: each capability's document, fixtures, routes and the capabilities it calls, all by digest. It is written once under its digest. It is the manifest. |

@@ -1,6 +1,6 @@
 {
   "$schema": "contracts/kernels.schema.json",
-  "about": "The runtime kernels a fixture run is resolved through, and each provider's profile, the kernel that resolves it. A runtime kernel is one per conformant language (Node, C# on .NET and Python): its word, its runtime, its language's mark (an asset id of the page's own art catalogue) and the language whose entry fields its profile asks for. Beside them stands the frontend kernel, node-page (kernel/data/kernel.json): the Node law run in the page, part of the SFX platform and not the SDA kernel. Each of its host providers is profiled onto it by its entry in kernel/js/hosts.js and that module's digest. Any other provider's profile is the estate's, read from it; none is kept here yet, so every other call of a fixture run is invoked through the run's kernel's generic capability invocation.",
+  "about": "The runtime kernels a fixture run is resolved through, and each provider's profile, the kernel that resolves it. A runtime kernel is one per conformant language (Node, C# on .NET, Python and Java, the owner's decision of 2026-12-23): its word, its runtime, its language's mark (an asset id of the page's own art catalogue) and the language whose entry fields its profile asks for. Beside them stands the frontend kernel, node-page (kernel/data/kernel.json): the Node law run in the page, part of the SFX platform and not the SDA kernel. Each of its host providers is profiled onto it by its entry in kernel/js/hosts.js and that module's digest. Any other provider's profile is the estate's, read from it; none is kept here yet, so every other call of a fixture run is invoked through the run's kernel's generic capability invocation.",
   "kernels": [
     {
       "id": "node",
@@ -28,6 +28,15 @@
       "art": "mark-python",
       "glyph": "braces",
       "tone": "blue"
+    },
+    {
+      "id": "java",
+      "word": "Java",
+      "language": "java",
+      "runtime": "Java 17 (Eclipse Temurin)",
+      "art": "mark-openjdk",
+      "glyph": "braces",
+      "tone": "amber"
     },
     {
       "id": "node-page",

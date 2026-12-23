@@ -57,9 +57,9 @@ const holding = (/** @type {any[]} */ rows) => rows.every((r) => r.holds === tru
 
 /**
  * Verify's outcome (the feature's outcome contract, scenario-verification.v1), as the verifier writes it: every case run through the kernel
- * its binding names, every handoff to a downstream consumer and each rule fixture beside its twin. It is the success only when the request
- * names the revision and scenarios document the cases ran on and, where it names one, the working project they ran (a changed buffer makes
- * it stale), every row holds and every rule fixture with no twin held too (`rulesHeld`).
+ * its binding names, every handoff to a downstream consumer and every rule fixture, a twinned one beside its twin. It is the success only when
+ * the request names the revision and scenarios document the cases ran on and, where it names one, the working project they ran (a changed
+ * buffer makes it stale), every row holds and the revision's own proof held every rule fixture (`rulesHeld`).
  * @param {any} feature verify's @param {{ revision: string, scenarios: string, working?: string }} request
  * @param {{ revision: string, scenarios: string, working: string, cases: any[], handoffs: any[], rules: any[], rulesHeld: boolean, handled: any }} x
  */

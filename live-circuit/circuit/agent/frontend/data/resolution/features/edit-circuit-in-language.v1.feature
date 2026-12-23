@@ -40,11 +40,11 @@ Feature: Edit a circuit expression in its language
     When the expression reader reads it back into SEJ
     Then the project editor reports it unchanged on the circuit’s original digest
 
-  @scenario:replay-agent @providers:run-scenario-circuit,sej-editor
-  Scenario: Debug a model’s answer without asking a model
-    Given a fixture holds an answer recorded from a model
-    When the scenario runner replays it to a breakpoint in the projected source
-    Then the project editor shows that answer beside the expression reading it
+  @scenario:replay-recorded @providers:run-scenario-circuit,sej-editor
+  Scenario: Debug a recorded answer without calling its provider
+    Given a fixture holds the answer each provider gave when it was recorded
+    When the scenario runner replays it to a breakpoint
+    Then the project editor shows each recorded answer beside the expression reading it
 
   @scenario:review-change @providers:read-expression-into-sej,sej-editor
   Scenario: Review one change as SEJ

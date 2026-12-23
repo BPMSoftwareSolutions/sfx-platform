@@ -7,28 +7,72 @@
  "file": "{Type}.java",
  "names": {
   "type": "pascal",
-  "provider": "camel"
+  "port": "pascal",
+  "provider": "camel",
+  "operation": "camel",
+  "member": "camel",
+  "step": "camel"
  },
- "head": [
+ "entry": "run",
+ "layout": [
+  "import java.util.Objects;",
+  "",
+  "/** {intent} */",
   "final class {Type} {",
-  "  Outcome run(Request request) {"
- ],
- "step": {
-  "open": "    var {step} = {provider}.call(Map.of(",
-  "field": "      \"{name}\", {value}",
-  "separator": ",",
-  "close": "    ));"
- },
- "outcome": "    if ({when}) return Outcome.{id};",
- "tail": [
-  "    return null;",
-  "  }",
+  {
+   "each": "record",
+   "lines": [
+    "    record {Name}({fields}) {}"
+   ]
+  },
+  "    record Outcome(String id, {Answer} result) {}",
+  "",
+  {
+   "each": "port",
+   "lines": [
+    "    private final {Port} {port};"
+   ]
+  },
+  "",
+  "    {Type}({ports}) {",
+  {
+   "each": "port",
+   "lines": [
+    "        this.{port} = {port};"
+   ]
+  },
+  "    }",
+  "",
+  "    Outcome {entry}(Request request) throws Exception {",
+  {
+   "section": "steps"
+  },
+  {
+   "section": "outcomes"
+  },
+  "        return new Outcome(null, {result});",
+  "    }",
   "}"
  ],
+ "field": "{type} {name}",
+ "fieldSeparator": ", ",
+ "port": "{Port} {port}",
+ "step": {
+  "line": "        var {step} = {value};",
+  "call": "{port}.{operation}({args})",
+  "separator": ", ",
+  "guarded": "{when} ? {call} : null",
+  "whenPrec": 2,
+  "construct": "new {Name}({args})",
+  "pair": "{value}"
+ },
+ "outcome": "        if ({when}) return new Outcome(\"{id}\", {result});",
  "path": {
   "given": "request.{name}()",
   "step": "{name}",
-  "member": ".{name}()"
+  "member": ".{name}()",
+  "nullable": "{base} == null ? null : {base}{member}",
+  "nullablePrec": 1
  },
  "literals": {
   "true": "true",
@@ -44,19 +88,58 @@
  "atom": 20,
  "opaque": "sej(\"{pointer}\")",
  "types": {
-  "integer": "int",
+  "integer": "long",
   "number": "double",
   "boolean": "boolean",
   "string": "String",
-  "object": "Map",
-  "null": "null"
+  "object": "Object",
+  "null": "Object"
+ },
+ "nullable": {
+  "integer": "Long",
+  "number": "Double",
+  "boolean": "Boolean",
+  "string": "String",
+  "object": "Object",
+  "null": "Object"
  },
  "numbers": {
-  "bits": 32,
+  "bits": 64,
   "divide": "truncate",
   "modulo": "truncate"
  },
  "forms": [
+  {
+   "id": "not-equal-objects",
+   "match": {
+    "op": "if",
+    "when": {
+     "op": "equals"
+    },
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "form": "!Objects.equals({when.left}, {when.right})",
+   "prec": 14,
+   "args": {
+    "when.left": 0,
+    "when.right": 0
+   },
+   "assoc": "none",
+   "says": "Not equal, for text or a value that may be null: Objects.equals compares the values, never the references.",
+   "only": {
+    "types": [
+     "string"
+    ],
+    "nullable": true
+   }
+  },
   {
    "id": "not-equal",
    "match": {
@@ -151,6 +234,26 @@
    "says": "One of two values, by the condition."
   },
   {
+   "id": "equal-objects",
+   "match": {
+    "op": "equals"
+   },
+   "form": "Objects.equals({left}, {right})",
+   "prec": 20,
+   "args": {
+    "left": 0,
+    "right": 0
+   },
+   "assoc": "none",
+   "says": "Equal, for text or a value that may be null: Objects.equals compares the values, never the references.",
+   "only": {
+    "types": [
+     "string"
+    ],
+    "nullable": true
+   }
+  },
+  {
    "id": "equal",
    "match": {
     "op": "equals"
@@ -243,7 +346,7 @@
     "left": 10,
     "right": 11
    },
-   "says": "Divide: whole numbers drop what's left, as SEJ does."
+   "says": "Divide: a long drops what's left, as SEJ does."
   },
   {
    "id": "remainder",

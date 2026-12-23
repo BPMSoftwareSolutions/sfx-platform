@@ -26,8 +26,8 @@ test('every document the registry lists holds the contract it names, and every c
   assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendCoherence', 'frontendIde', 'frontendInspect', 'frontendLook', 'frontendReader', 'frontendTies', 'keys', 'languages', 'look',
     // Deterministic scenario resolution's documents (agent/frontend/data/resolution/), adopted from its design, with repository
     // transformation's experience contract, the words of its source review, Build's words, the windows every window of the workspace
-    // is laid out from, and Edit's words with each language profile a circuit is written in.
-    'resolutionActs', 'resolutionBuild', 'resolutionDispositions', 'resolutionExperience', 'resolutionFit', 'resolutionGlyphs', 'resolutionLanguage', 'resolutionLanguageJava', 'resolutionLanguagePython', 'resolutionLook', 'resolutionNeeds', 'resolutionReading', 'resolutionRuleset', 'resolutionSourceReview', 'resolutionSurface', 'resolutionUses', 'resolutionWindows',
+    // is laid out from, Edit's words with each language profile a circuit is written in, and Prove's words.
+    'resolutionActs', 'resolutionBuild', 'resolutionDispositions', 'resolutionExperience', 'resolutionFit', 'resolutionGlyphs', 'resolutionLanguage', 'resolutionLanguageCsharp', 'resolutionLanguageJava', 'resolutionLanguageNode', 'resolutionLanguagePython', 'resolutionLook', 'resolutionNeeds', 'resolutionProve', 'resolutionReading', 'resolutionRuleset', 'resolutionSourceReview', 'resolutionSurface', 'resolutionUses', 'resolutionWindows',
     'surface', 'transform']);
 });
 

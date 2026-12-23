@@ -4,31 +4,83 @@
  "language": "Python",
  "colour": "python",
  "kernel": "python",
- "file": "{Type}.py",
+ "file": "{file}.py",
  "names": {
-  "type": "snake",
-  "provider": "snake"
+  "type": "pascal",
+  "port": "snake",
+  "provider": "snake",
+  "operation": "snake",
+  "member": "snake",
+  "step": "snake",
+  "file": "snake"
  },
- "head": [
-  "def run(request):"
+ "entry": "run",
+ "layout": [
+  "\"\"\"{intent}\"\"\"",
+  "from dataclasses import dataclass",
+  {
+   "each": "record",
+   "lines": [
+    "",
+    "",
+    "@dataclass(frozen=True)",
+    "class {Name}:",
+    {
+     "each": "field",
+     "lines": [
+      "    {name}: {type}"
+     ]
+    }
+   ]
+  },
+  "",
+  "",
+  "@dataclass(frozen=True)",
+  "class Outcome:",
+  "    id: str | None",
+  "    result: {Answer}",
+  "",
+  "",
+  "class {Type}:",
+  "    def __init__(self, {ports}):",
+  {
+   "each": "port",
+   "lines": [
+    "        self.{port} = {port}"
+   ]
+  },
+  "",
+  "    def {entry}(self, request):",
+  {
+   "section": "steps"
+  },
+  {
+   "section": "outcomes"
+  },
+  "        return Outcome(None, {result})"
  ],
+ "field": "{name}: {type}",
+ "fieldSeparator": ", ",
+ "port": "{port}",
  "step": {
-  "open": "    {step} = {provider}.call(",
-  "field": "        {name}={value}",
-  "separator": ",",
-  "close": "    )"
+  "line": "        {step} = {value}",
+  "call": "self.{port}.{operation}({args})",
+  "separator": ", ",
+  "guarded": "{call} if {when} else None",
+  "whenPrec": 2,
+  "construct": "{Name}({args})",
+  "pair": "{value}"
  },
  "outcome": [
-  "    if {when}:",
-  "        return \"{id}\""
- ],
- "tail": [
-  "    return None"
+  "        if {when}:",
+  "            return Outcome(\"{id}\", {result})"
  ],
  "path": {
   "given": "request.{name}",
   "step": "{name}",
-  "member": ".{name}"
+  "member": ".{name}",
+  "nullable": "None if {base} is None else {base}{member}",
+  "nullablePrec": 1
  },
  "literals": {
   "true": "True",
@@ -48,15 +100,44 @@
   "number": "float",
   "boolean": "bool",
   "string": "str",
-  "object": "dict",
+  "object": "object",
   "null": "None"
  },
+ "nullable": "{type} | None",
  "numbers": {
   "bits": 0,
-  "divide": "floor",
+  "divide": "truncate",
   "modulo": "floor"
  },
  "forms": [
+  {
+   "id": "not-null",
+   "match": {
+    "op": "if",
+    "when": {
+     "op": "equals",
+     "right": {
+      "op": "literal",
+      "value": null
+     }
+    },
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "form": "{when.left} is not None",
+   "prec": 6,
+   "args": {
+    "when.left": 7
+   },
+   "assoc": "none",
+   "says": "Not null: Python asks with is not None."
+  },
   {
    "id": "not-equal",
    "match": {
@@ -151,6 +232,23 @@
    "says": "One of two values, by the condition."
   },
   {
+   "id": "null",
+   "match": {
+    "op": "equals",
+    "right": {
+     "op": "literal",
+     "value": null
+    }
+   },
+   "form": "{left} is None",
+   "prec": 6,
+   "args": {
+    "left": 7
+   },
+   "assoc": "none",
+   "says": "Null: Python asks with is None."
+  },
+  {
    "id": "equal",
    "match": {
     "op": "equals"
@@ -237,13 +335,13 @@
    "match": {
     "op": "divide"
    },
-   "form": "{left} // {right}",
-   "prec": 10,
+   "form": "int({left} / {right})",
+   "prec": 20,
    "args": {
     "left": 10,
     "right": 11
    },
-   "says": "Divide, whole numbers: Python floors where SEJ drops what's left."
+   "says": "Divide, whole numbers: int drops what’s left, as SEJ does."
   },
   {
    "id": "remainder",

@@ -1,0 +1,104 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/program-admission.v1.json",
+ "title": "A circuit's SEJ admitted as a program by each kernel's contract",
+ "description": "The program admitter's answer: the circuit's SEJ as the transformations each kernel loads, held to the SEJ program contract and the profile the kernels pin. ADMITTED when every kernel admits it; REFUSED names the code and the first pointer a kernel refuses, and the SEJ stays as it was.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "program",
+  "transformations",
+  "contract",
+  "profile",
+  "kernels",
+  "status"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "program-admission.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$"
+  },
+  "program": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The program, by digest: every step's condition and expression and every outcome's condition as a transformation."
+  },
+  "transformations": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "contract": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The SEJ program contract, by digest."
+  },
+  "profile": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "digest"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   }
+  },
+  "kernels": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kernel",
+     "admitted"
+    ],
+    "properties": {
+     "kernel": {
+      "type": "string",
+      "enum": [
+       "node",
+       "java",
+       "csharp",
+       "python"
+      ]
+     },
+     "admitted": {
+      "type": "boolean"
+     },
+     "refused": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+     },
+     "pointer": {
+      "type": "string",
+      "pattern": "^/"
+     }
+    }
+   }
+  },
+  "status": {
+   "enum": [
+    "ADMITTED",
+    "REFUSED"
+   ]
+  }
+ }
+}

@@ -33,11 +33,12 @@ The installed CLI and shared API client modules live under `clients/api/`.
 
 The product has five architecture components, and no others:
 - **Estate database:** owns the declarations.
-- **Identity database:** owns identity, runs and evidence.
+- **Identity database:** owns identity, runs and evidence. It keeps a project's documents by digest,
+  through the catalogue command `project-store`.
 - **SFX platform:** the consumer. This repository holds the browser, desktop, CLI and installers.
 - **API host:** sfx-api, remote on Azure staging.
 - **Runtime kernel:** the SDA (scenario-driven architecture) kernel, on an Azure image. Its conformant
-  languages are Node, Python and C#.
+  languages are Node, Python, C# and Java.
 
 Declaration selects language, up to the profile schema boundary. A library is a dependency the
 estate declares. The declaration admits it, and its language realizes it from the declaration, in
@@ -155,7 +156,10 @@ through the declarations that provide it and their results. Never require a sepa
   `compile-gherkin`, `bind-provider-port`, the editor's completions, `verify-circuit-coverage` (the shared engine's
   `sej/js/coverage.js`) and `assemble-software` work by rule (`agent/js/build.js`), and what was built stays built until
   it is assembled again. Every window of the workspace is the engineer's to arrange (Arrange), laid out by the shared
-  engine's `sej/js/windows.js` from `windows.json`; a page names no window's size, place or orientation. A built circuit's
+  engine's `sej/js/windows.js` from `windows.json`; a page names no window's size, place or orientation. The engineer
+  builds a backend capability and a frontend capability that calls it, and proves both on every kernel (Prove): each
+  fixture runs on each kernel against a fresh database, the kernels are compared, and each projection is compiled and
+  run natively. The proof answers one revision, and Edit starts on the circuit Prove proved. A built circuit's
   expressions are read and edited in a language the engineer uses (Edit, `agent/js/language.js`): a language is a profile
   (`frontend/data/resolution/languages/`) the shared engine's `sej/js/expression.js` writes and reads by rule, never code,
   and only a change whose every fixture holds and whose two evaluations agree on the current revision is applied.

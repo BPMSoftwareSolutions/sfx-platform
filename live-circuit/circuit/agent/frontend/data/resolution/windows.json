@@ -141,6 +141,16 @@
    }
   },
   {
+   "id": "proof",
+   "word": "Kernel proof",
+   "glyph": "layers",
+   "kind": "document",
+   "least": {
+    "w": 300,
+    "h": 200
+   }
+  },
+  {
    "id": "inspector",
    "word": "Inspector",
    "glyph": "history",
