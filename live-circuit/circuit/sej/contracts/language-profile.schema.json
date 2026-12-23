@@ -1,0 +1,356 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/language-profile.json",
+ "title": "A language a circuit's SEJ is written in and read back from",
+ "description": "The UX and UI contract of the one expression engine the designs share (js/expression.js): how a circuit's SEJ is written in one language and how an expression edited in that language is read back into SEJ, both by rule. The same forms write and read, so an expression nobody edits reads back to the SEJ it came from; a construct no form names is refused at its range, never approximated. The language's numbers are its own (how many bits an integer holds, how it divides), so the projection verifier can work out the language's value beside the kernel's and find where they first differ. The research, 2026-12-23: “Language providers project that meaning into the engineer's preferred language and translate supported edits back into SEJ.”",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "language",
+  "kernel",
+  "file",
+  "names",
+  "head",
+  "step",
+  "outcome",
+  "tail",
+  "path",
+  "literals",
+  "quotes",
+  "group",
+  "atom",
+  "opaque",
+  "types",
+  "numbers",
+  "forms"
+ ],
+ "$defs": {
+  "line": {
+   "type": "string",
+   "maxLength": 200,
+   "description": "A line of the file, its holes ({Type}, {step}, {provider}, {name}, {id}) filled from the circuit, and {value} or {when} the expression written there."
+  },
+  "lines": {
+   "type": "array",
+   "maxItems": 12,
+   "items": {
+    "$ref": "#/$defs/line"
+   }
+  },
+  "case": {
+   "enum": [
+    "pascal",
+    "camel",
+    "snake",
+    "as-is"
+   ]
+  },
+  "pattern": {
+   "description": "A deep partial SEJ node: every key it names equal in the node, or matching in turn.",
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "properties": {
+    "op": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "form": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "match",
+    "form",
+    "prec"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,40}$"
+    },
+    "match": {
+     "$ref": "#/$defs/pattern"
+    },
+    "form": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "The source the node is written as: text, and each part of the node as {path}, a dotted path into the node (when.left)."
+    },
+    "prec": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 99,
+     "description": "How tightly the form binds: a part written at a lower precedence than its place takes is wrapped in the group's marks."
+    },
+    "args": {
+     "type": "object",
+     "description": "The least precedence each part takes, by its path.",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 99
+     }
+    },
+    "assoc": {
+     "enum": [
+      "left",
+      "none"
+     ],
+     "description": "none: the form is refused chained to itself (a > b > c), never read as one of two meanings."
+    },
+    "project": {
+     "type": "boolean",
+     "description": "false: read only. The form is read back into its SEJ, never written: another form writes that SEJ."
+    },
+    "says": {
+     "type": "string",
+     "maxLength": 200,
+     "description": "What the form does, said for the inspector."
+    }
+   }
+  }
+ },
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,40}$"
+  },
+  "language": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 40,
+   "description": "The language's name, as the editor's tab and menu show it."
+  },
+  "colour": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,40}$",
+   "description": "The editor profile the source is drawn in colour by."
+  },
+  "kernel": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,40}$",
+   "description": "The runtime kernel whose language it is."
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "description": "The file the circuit is written as, {Type} its name in the type case."
+  },
+  "names": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "type",
+    "provider"
+   ],
+   "properties": {
+    "type": {
+     "$ref": "#/$defs/case"
+    },
+    "provider": {
+     "$ref": "#/$defs/case"
+    }
+   }
+  },
+  "head": {
+   "$ref": "#/$defs/lines"
+  },
+  "step": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "open",
+    "field",
+    "separator",
+    "close"
+   ],
+   "description": "Each step's call: its opening line, a line for each field of its request, the separator between them and its closing line.",
+   "properties": {
+    "open": {
+     "$ref": "#/$defs/line"
+    },
+    "field": {
+     "$ref": "#/$defs/line"
+    },
+    "separator": {
+     "type": "string",
+     "maxLength": 4
+    },
+    "close": {
+     "$ref": "#/$defs/line"
+    }
+   }
+  },
+  "outcome": {
+   "description": "The lines each outcome's condition is written in.",
+   "oneOf": [
+    {
+     "$ref": "#/$defs/line"
+    },
+    {
+     "$ref": "#/$defs/lines"
+    }
+   ]
+  },
+  "tail": {
+   "$ref": "#/$defs/lines"
+  },
+  "path": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "given",
+    "step",
+    "member"
+   ],
+   "description": "How a path is read: a field of the circuit's input, a step's answer, and each member after it.",
+   "properties": {
+    "given": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "step": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "member": {
+     "type": "string",
+     "maxLength": 40
+    }
+   }
+  },
+  "literals": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "true",
+    "false",
+    "null",
+    "string"
+   ],
+   "properties": {
+    "true": {
+     "type": "string"
+    },
+    "false": {
+     "type": "string"
+    },
+    "null": {
+     "type": "string"
+    },
+    "string": {
+     "type": "string",
+     "description": "A string, {value} its text escaped."
+    }
+   }
+  },
+  "quotes": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 2,
+   "description": "The marks a string may be quoted with."
+  },
+  "group": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 1
+   }
+  },
+  "atom": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 99,
+   "description": "The precedence of a literal, a path or a group: higher than every form's."
+  },
+  "opaque": {
+   "type": "string",
+   "maxLength": 80,
+   "description": "How a node no form writes is shown, {pointer} its place: drawn, never edited as source."
+  },
+  "types": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "integer",
+    "number",
+    "boolean",
+    "string",
+    "object",
+    "null"
+   ],
+   "description": "Each contract type's name in the language, as a refusal names it.",
+   "properties": {
+    "integer": {
+     "type": "string"
+    },
+    "number": {
+     "type": "string"
+    },
+    "boolean": {
+     "type": "string"
+    },
+    "string": {
+     "type": "string"
+    },
+    "object": {
+     "type": "string"
+    },
+    "null": {
+     "type": "string"
+    }
+   }
+  },
+  "numbers": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "bits",
+    "divide",
+    "modulo"
+   ],
+   "description": "How the language works its integers out, so its value can be compared with the kernel's.",
+   "properties": {
+    "bits": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 64,
+     "description": "0: unbounded."
+    },
+    "divide": {
+     "enum": [
+      "truncate",
+      "floor"
+     ]
+    },
+    "modulo": {
+     "enum": [
+      "truncate",
+      "floor"
+     ]
+    }
+   }
+  },
+  "forms": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 60,
+   "items": {
+    "$ref": "#/$defs/form"
+   }
+  }
+ }
+}

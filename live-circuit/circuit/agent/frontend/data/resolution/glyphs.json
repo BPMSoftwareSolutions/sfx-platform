@@ -56,5 +56,10 @@
  "fix": "remedy",
  "compile": "stages",
  "sync": "reconcile",
- "assemble": "receipt"
+ "assemble": "receipt",
+ "language": "globe",
+ "replay": "replay",
+ "refused": "refused",
+ "unchanged": "equal",
+ "stale": "stale"
 }

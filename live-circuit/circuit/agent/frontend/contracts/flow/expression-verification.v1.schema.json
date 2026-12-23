@@ -1,0 +1,149 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-verification.v1.json",
+ "title": "An edited expression checked on every fixture",
+ "description": "The projection verifier’s answer for one change on one revision: each fixture the scenario runner replayed the candidate on, with what it reached or where it was caught, and on each fixture’s input the language’s value beside the kernel’s, with the first pointer where they differ. It holds only when every fixture reached its outcome and every value agreed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "pointer",
+  "profile",
+  "change",
+  "fixtures",
+  "compared",
+  "holds"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "expression-verification.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision it was made on, by digest: every file the project keeps but the manifest."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The circuit within that revision, by its id."
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 200,
+   "description": "The expression, by its named SEJ pointer: a step or an outcome named by its name or id (/outcomes/EXCEPTION/when)."
+  },
+  "profile": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The language profile, by digest."
+  },
+  "change": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The change it checked, by digest."
+  },
+  "fixtures": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "expect",
+     "reached",
+     "holds"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1
+     },
+     "expect": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "reached": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "holds": {
+      "type": "boolean"
+     },
+     "caught": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "step",
+       "side"
+      ],
+      "properties": {
+       "step": {
+        "type": "string"
+       },
+       "side": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "compared": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fixture",
+     "native",
+     "sej",
+     "agree"
+    ],
+    "properties": {
+     "fixture": {
+      "type": "string",
+      "minLength": 1
+     },
+     "native": {
+      "description": "The language's value of the whole expression."
+     },
+     "sej": {
+      "description": "The kernel's value of the whole expression."
+     },
+     "agree": {
+      "type": "boolean"
+     },
+     "first": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "pointer",
+       "native",
+       "sej"
+      ],
+      "properties": {
+       "pointer": {
+        "type": "string",
+        "pattern": "^/"
+       },
+       "native": {},
+       "sej": {}
+      }
+     }
+    }
+   }
+  },
+  "holds": {
+   "type": "boolean"
+  }
+ }
+}

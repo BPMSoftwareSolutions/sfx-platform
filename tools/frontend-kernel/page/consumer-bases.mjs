@@ -265,9 +265,39 @@ export function dataOf(patch, at = rev) {
 
 // ------------------------------------------------------------------ the subjects
 
-/** A turn of the agent at a scene, its request and state the scene's own, its models' questions kept as they were handed. */
+/** Transform's failure: no choice open, yet steps left unplaced. */
+const transformFailure = D.experience.features.find(f => f.scene === 'transform').feature.outcomes.find(o => o.classification === 'failure')?.id;
+/**
+ * A Transform that leaves steps unplaced names each one: every file the reader left unread, by path, in its coverage, and nothing else;
+ * and the scenarios document it names by digest, kept where its documents say and read back as written, listing the steps no scenario
+ * claims as many as its coverage counts. Else it is refused.
+ * @param {any} answer @param {{ unread: { path: string }[] }} read
+ */
+async function unplacedNamed(answer, read) {
+  const { coverage } = answer, paths = read.unread.map(u => u.path).sort();
+  if (canonical([...coverage.unread].sort()) !== canonical(paths)) throw Error('UNNAMED_STEPS: ' + canonical({ named: coverage.unread, unread: paths }));
+  const kept = answer.documents.find(d => d.digest === answer.scenarios), text = kept && await services.store.get(kept.at);
+  const doc = typeof text === 'string' ? JSON.parse(text) : null;
+  if (!doc || digest(doc) !== answer.scenarios || doc.coverage.unassigned !== coverage.unassigned ||
+      doc.unassigned.reduce((n, u) => n + u.steps, 0) !== coverage.unassigned) throw Error('UNNAMED_STEPS: ' + answer.scenarios);
+  if (!coverage.unassigned && !coverage.unread.length) throw Error('NOTHING_UNPLACED');
+}
+
+/**
+ * A turn of the agent at a scene, its request and state the scene's own, its models' questions kept as they were handed. A Transform turn
+ * reads the project as its read service hands it: every file, patched as `files` says, read by the code reader and proposed from. Where
+ * it leaves steps unplaced, it names each one: every file the reader left unread in its coverage, and every step no scenario claims in the
+ * scenarios document it keeps and names by digest, else it is refused.
+ */
 async function turnOf({ scene, subject, change }, questions) {
-  const s0 = initial(D, scene), data = dataOf(change.data, s0.rev), s = merge(scene === 'transform' ? scopes : s0, change.state);
+  const s0 = initial(D, scene), s = merge(scene === 'transform' ? scopes : s0, change.state);
+  let data = dataOf(change.data, s0.rev), read0 = reading, asking = request;
+  if (change.files) {
+    const files = merge(D.code, change.files), answer = await readCode(files);
+    read0 = { inventory: answer.inventory, unread: answer.unread };
+    data = { ...data, code: files };
+    asking = proposalRequestOf({ requestId: randomUUID(), project: D.project.id, entry: D.project.from.entry, files, revision: { ...current, page: D.taken[first.taken.file] } });
+  }
   if (scene === 'transform') {
     const ask = (admission, consumer) => {
       const body = asked(admission);
@@ -280,9 +310,10 @@ async function turnOf({ scene, subject, change }, questions) {
       if (named) value.obligations = named.map(id => [data, D].map(x => x.obligations.obligations.find(o => o.id === id)).find(Boolean));
       return reply(admission, value);
     };
-    const read = () => ({ ...options, D: data, state: s, request, wording: subject === 'wording' });
+    const read = () => ({ ...options, ...read0, D: data, state: s, request: asking, wording: subject === 'wording' });
     const answer = await turn(scene, merge(transformRequest, change.request),
       { D: data, agent, services: { ...services, ask, read, current: () => true } });
+    if (answer.status === transformFailure) await unplacedNamed(answer, read0);
     return { answer };
   }
   if (scene === 'verify') {

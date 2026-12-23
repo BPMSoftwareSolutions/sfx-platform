@@ -26,9 +26,10 @@
   "status": {
    "enum": [
     "TRANSFORMED",
-    "EXCEPTION"
+    "EXCEPTION",
+    "UNTRANSFORMED"
    ],
-   "description": "One of transform-repository.v1's outcomes: TRANSFORMED (Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for.) EXCEPTION (Only what no case can decide comes back: a choice, once, with the evidence on both sides.)"
+   "description": "One of transform-repository.v1's outcomes: TRANSFORMED (Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for.) EXCEPTION (Only what no case can decide comes back: a choice, once, with the evidence on both sides.) UNTRANSFORMED (No choice is open, yet steps are left unplaced: the turn names each one, never reporting them as transformed.)"
   },
   "project": {
    "type": "string",

@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/circuit-language-edit-request.v1.json",
+ "title": "Edit a circuit expression in its language: the request the project editor opens with",
+ "description": "What the project editor asks for when the engineer opens a circuit in a language: exactly edit-circuit-in-language.v1’s input fields, held to this before it is sent. Its contractId is this contract’s, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "pointer",
+  "profile"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "circuit-language-edit-request.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision it starts from, by digest."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The circuit within that revision, by its id."
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 200,
+   "description": "The expression selected, by its named SEJ pointer."
+  },
+  "profile": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The language profile it is written and read back by, by digest."
+  }
+ }
+}

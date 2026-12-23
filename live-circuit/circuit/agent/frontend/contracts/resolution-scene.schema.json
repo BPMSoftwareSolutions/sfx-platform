@@ -192,6 +192,10 @@
      "pattern": "^[a-z][a-z0-9-]*$",
      "maxLength": 80,
      "description": "The scene this one starts where it ends: that scene played to its end, its windows and its project as they stand."
+    },
+    "lang": {
+     "type": "boolean",
+     "description": "The scene edits the circuit in its languages: it opens with no language view open, nothing selected and no draft."
     }
    }
   },
@@ -527,6 +531,10 @@
     "arranged": {
      "type": "boolean",
      "description": "Every window drawn stands where the arrangement puts it, none under its least size, and every layout the scene saved is kept by digest."
+    },
+    "edited": {
+     "type": "boolean",
+     "description": "Whether the scene ends with a change applied: APPLIED on a new working revision, every language view open written again from it."
     }
    }
   }

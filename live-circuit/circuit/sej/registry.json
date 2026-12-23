@@ -63,6 +63,7 @@
   "contracts/graph.schema.json",
   "contracts/inspect.schema.json",
   "contracts/kernels.schema.json",
+  "contracts/language-profile.schema.json",
   "contracts/operators.schema.json",
   "contracts/panels.schema.json",
   "contracts/registry.schema.json",

@@ -4,7 +4,9 @@
  * page serves and what it read of the project, and nothing else.
  *
  *   - Served: the experience's documents (agent/registry.json, frontend/data/resolution/), the windows document every window of the
- *     workspace is laid out from, Build's words, the language profiles, the shared engine's kernels and drawing, and the one navigation.
+ *     workspace is laid out from, Build's words, Edit's words with each language profile a circuit is written in (named by its digest, as
+ *     the design's check names it: language.js languageData), the editor's language profiles, the shared engine's kernels and drawing, and
+ *     the one navigation.
  *   - Read: the project's record and its code, as the conversation keeps it. The commit it was imported from names it only while every file
  *     the import pinned is still there with the same bytes; otherwise the revision is named by the digest of its code.
  *
@@ -14,7 +16,7 @@
  *
  *   projectExperience(project) → D   initial(D, D.start) · shellHtml(D, s) · apply(D, s, t), as resolution-view.js takes them
  */
-import { contracts, W as A } from './data.js';
+import { contracts, registry, W as A } from './data.js';
 import { fill } from '../../sej/js/model.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { W as MW } from '../../workbench/js/data.js';
@@ -24,6 +26,7 @@ import { languageOf, valuesOf } from './syntax.js';
 import { problems, inlined } from '../../contract-check.js';
 import { proposalEdits, SCENARIOS } from './scenarios.js';
 import { ctx, scenarioSej } from './resolution-view.js';
+import { languageData } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 
 /** An import is a public GitHub repository at a full commit (github-project.js), so a pinned file's lines are reviewed at its permanent link. */
@@ -33,6 +36,11 @@ const SOURCE_REVIEW = 'frontend/contracts/resolution-source-review.schema.json';
 /** Transform's use, by the name the surface contract fixes for its verb (surface.verbs.transform, which the page reads by that name): a
  * project opens on the scene of the use that reads it, never on Build's or Arrange's, which come first. */
 const transformScene = () => /** @type {any} */ (A.resolutionUses.uses.find((/** @type {any} */ u) => u.id === 'transform')).scene;
+/** Edit's words with each language profile they name: every document the registry serves under Edit's own name and more (resolutionLanguage<Id>). */
+const editLanguage = () => {
+  const as = /** @type {any} */ (registry.documents.find((/** @type {any} */ d) => A[d.as] === A.resolutionLanguage)).as;
+  return languageData(A.resolutionLanguage, registry.documents.filter((/** @type {any} */ d) => d.as !== as && d.as.startsWith(as)).map((/** @type {any} */ d) => A[d.as]));
+};
 
 /**
  * @param {{ id: string, name: string, glyph: string, entry: string | null, code: Record<string, string>,
@@ -80,7 +88,7 @@ export function projectExperience(p) {
     languages: L, code, review: { revision: rev.id, parts: {}, origins, words: A.resolutionSourceReview.words },
     surface, look: A.resolutionLook, glyphs: A.resolutionGlyphs, uses: A.resolutionUses.uses, needs,
     // Every window of the workspace is laid out from the windows document; Build's words, stages and tiles are served, and its example isn't.
-    windows: A.resolutionWindows, build: A.resolutionBuild,
+    windows: A.resolutionWindows, build: A.resolutionBuild, language: editLanguage(),
     agent: turn, waits: { transform: waiting(turn), [surface.views[1].id]: waiting(A.resolutionRuleset.capability) }, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)),
     takes: { transform: takes },
     // It opens on its entry file, from the repository, with nothing done: no file at all where the project names none it holds.

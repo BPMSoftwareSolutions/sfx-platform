@@ -23,7 +23,7 @@
    },
    {
     "side": "backend",
-    "says": "Build compiles each feature into its circuit’s SEJ and keeps the two in step, binds every provider by its port and proves every fixture before assembling, all by rule. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The kernels run the published circuit; repairs are verified in isolation first.",
+    "says": "Build compiles each feature into SEJ and keeps the two in step, binds every provider by its port, covers every input and proves every fixture before assembling, all by rule. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The kernels run the published circuit and verify repairs in isolation first.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -40,8 +40,13 @@
      "run-scenario-circuit",
      "compile-gherkin",
      "bind-provider-port",
+     "verify-circuit-coverage",
      "assemble-software",
-     "keep-workspace-layout"
+     "keep-workspace-layout",
+     "project-sej-expression",
+     "read-expression-into-sej",
+     "verify-expression-projection",
+     "apply-circuit-edit"
     ]
    }
   ],
@@ -103,18 +108,18 @@
     },
     "event": {
      "id": "software-build-requested",
-     "responsibility": "Build the software from its canonical features: scaffold each circuit in SEJ, bind every provider under its kernel, complete and write what the scaffold leaves open, keep the SEJ in step with every change to the feature, test and debug every outcome on its fixtures and assemble the entry its interface declares."
+     "responsibility": "Build the software from its canonical features: scaffold each circuit in SEJ, bind every provider under its kernel, complete and write what the scaffold leaves open, cover every input with an outcome, keep the SEJ in step with every change to the feature, test and debug every outcome on its fixtures and assemble the entry its interface declares."
     },
     "outcomes": [
      {
       "id": "BUILT",
       "classification": "success",
-      "says": "Every fixture of every feature reaches its outcome through its kernels, and the manifest names the entry and every file by digest."
+      "says": "Every fixture of every feature reaches its outcome through its kernels, every input reaches an outcome, and the manifest names the entry and every file by digest."
      },
      {
       "id": "UNBUILT",
       "classification": "failure",
-      "says": "A fixture missed its outcome or a contract caught it, or a provider has no kernel. Name which, and keep nothing as built."
+      "says": "A fixture missed its outcome, a contract caught it, an input reaches no outcome, a provider has no kernel, or the project changed since it was built. Name which, and keep the last build as it was."
      }
     ],
     "providers": [
@@ -179,6 +184,16 @@
       "says": "Run every fixture through its kernels, pause where the engineer debugs, and run the built software on the project’s own input."
      },
      {
+      "step": "cover",
+      "id": "verify-circuit-coverage",
+      "kind": "capability",
+      "takes": [
+       "sej-source"
+      ],
+      "spec": "verify-circuit-coverage",
+      "says": "Try every outcome’s condition at the boundary values its inputs’ contracts admit, and name each input no outcome reaches."
+     },
+     {
       "step": "assemble",
       "id": "assemble-software",
       "kind": "capability",
@@ -186,7 +201,8 @@
        "software-build-request.v1",
        "feature-spec",
        "sej-source",
-       "scenario-run.v1"
+       "scenario-run.v1",
+       "circuit-coverage.v1"
       ],
       "spec": "assemble-software",
       "says": "Write the entry the interface declares and the manifest of every file by digest, and answer the build’s outcome."
@@ -375,6 +391,56 @@
       ]
      },
      {
+      "id": "cover-outcomes",
+      "title": "Find the input no outcome reaches",
+      "given": [
+       "each outcome has its condition"
+      ],
+      "when": [
+       "the coverage verifier tries each condition on its inputs’ boundary values"
+      ],
+      "then": [
+       "the circuit view shows the input no outcome reaches"
+      ],
+      "providers": [
+       "verify-circuit-coverage",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "settle-outcome",
+      "title": "Declare the outcome the feature left out",
+      "given": [
+       "an input reaches no outcome"
+      ],
+      "when": [
+       "the engineer declares the missing outcome in the feature"
+      ],
+      "then": [
+       "the Gherkin compiler adds it to the SEJ with its condition open"
+      ],
+      "providers": [
+       "compile-gherkin"
+      ]
+     },
+     {
+      "id": "close-coverage",
+      "title": "Cover every input",
+      "given": [
+       "the new outcome’s condition is open"
+      ],
+      "when": [
+       "the engineer writes it in SEJ in the project editor"
+      ],
+      "then": [
+       "the coverage verifier finds every input reaching one outcome"
+      ],
+      "providers": [
+       "sej-editor",
+       "verify-circuit-coverage"
+      ]
+     },
+     {
       "id": "write-fixtures",
       "title": "Write a fixture for every outcome",
       "given": [
@@ -462,7 +528,7 @@
       "id": "assemble-software",
       "title": "Assemble the software",
       "given": [
-       "all fixtures hold on the same digests"
+       "all fixtures hold and every input is covered on the same digests"
       ],
       "when": [
        "the engineer has the assembler write the entry its interface declares"
@@ -511,7 +577,7 @@
     ],
     "levels": [],
     "outcomeContract": "software-build-result.v1",
-    "purpose": "Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read: a table row not closed or short of its table’s cells, or a scenario naming a provider no row declares. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names, and each provider added later by the same rule. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome on those digests."
+    "purpose": "Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The coverage verifier tries every condition at the boundary values its inputs’ contracts admit and names any input no outcome reaches, which the engineer settles in the feature. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome and every input an outcome on those digests. What was built stays built: a change after it leaves the project unbuilt until it is assembled again."
    }
   },
   {
@@ -818,6 +884,400 @@
    }
   },
   {
+   "scene": "language",
+   "feature": {
+    "id": "edit-circuit-in-language.v1",
+    "title": "Edit a circuit expression in its language",
+    "story": {
+     "as": "an engineer",
+     "want": "to edit an SEJ expression in a language I use and debug the change on the same circuit",
+     "soThat": "I see exactly which scenario changes before I accept an edit."
+    },
+    "input": {
+     "contract": "circuit-language-edit-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The working revision it starts from, by digest.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      },
+      {
+       "name": "circuit",
+       "type": "string",
+       "says": "The circuit within that revision, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+       }
+      },
+      {
+       "name": "pointer",
+       "type": "string",
+       "says": "The expression selected, by its named SEJ pointer.",
+       "schema": {
+        "type": "string",
+        "pattern": "^/",
+        "maxLength": 200
+       }
+      },
+      {
+       "name": "profile",
+       "type": "string",
+       "says": "The language profile it is written and read back by, by digest.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "circuit-expression-edited",
+     "responsibility": "Write one expression in a language the engineer reads, check the edit against its feature and fixtures, and apply only the change the engineer accepts."
+    },
+    "outcomes": [
+     {
+      "id": "APPLIED",
+      "classification": "success",
+      "says": "The accepted change made a new working revision of the same circuit."
+     },
+     {
+      "id": "UNCHANGED",
+      "classification": "success",
+      "says": "The draft was discarded, or it reads back to the SEJ it came from."
+     },
+     {
+      "id": "REFUSED",
+      "classification": "failure",
+      "says": "A check failed. The editor names which, and the working revision stays as it was."
+     }
+    ],
+    "providers": [
+     {
+      "step": "project",
+      "id": "project-sej-expression",
+      "kind": "capability",
+      "takes": [
+       "circuit-language-edit-request.v1",
+       "circuit-language-edit-result.v1"
+      ],
+      "spec": "project-sej-expression",
+      "says": "Write the circuit in the profile’s language, with a map from each range to its SEJ pointer."
+     },
+     {
+      "step": "edit",
+      "id": "sej-editor",
+      "kind": "module",
+      "takes": [
+       "scenario-run.v1",
+       "debug-pause.v1",
+       "expression-projection.v1",
+       "expression-change.v1",
+       "expression-verification.v1",
+       "circuit-language-edit-result.v1"
+      ],
+      "spec": "sej-editor",
+      "says": "Show the mapped expression and keep the draft apart from the working revision."
+     },
+     {
+      "step": "read",
+      "id": "read-expression-into-sej",
+      "kind": "capability",
+      "takes": [
+       "expression-draft.v1",
+       "expression-projection.v1"
+      ],
+      "spec": "read-expression-into-sej",
+      "says": "Parse and type check the draft by the profile and answer one SEJ edit, or the range it refuses."
+     },
+     {
+      "step": "run",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "takes": [
+       "working-project.v1",
+       "debug-session.v1",
+       "expression-change.v1"
+      ],
+      "spec": "run-scenario-circuit",
+      "says": "Replay the candidate on every fixture with the answers its providers recorded."
+     },
+     {
+      "step": "compare",
+      "id": "verify-expression-projection",
+      "kind": "capability",
+      "takes": [
+       "expression-projection.v1",
+       "expression-change.v1",
+       "scenario-run.v1"
+      ],
+      "spec": "verify-expression-projection",
+      "says": "Work the expression out by the language’s rules beside the kernel’s on every fixture’s input."
+     },
+     {
+      "step": "apply",
+      "id": "apply-circuit-edit",
+      "kind": "capability",
+      "takes": [
+       "circuit-language-edit-request.v1",
+       "expression-change.v1",
+       "expression-verification.v1",
+       "edit-decision.v1"
+      ],
+      "spec": "apply-circuit-edit",
+      "says": "Apply only the accepted change whose evidence and starting revision still hold."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "read-projection",
+      "title": "Read an expression in the engineer’s language",
+      "given": [
+       "the engineer selects an SEJ expression in a circuit"
+      ],
+      "when": [
+       "the language projector writes the circuit in the language the engineer picks"
+      ],
+      "then": [
+       "the project editor highlights the range that expression maps to"
+      ],
+      "providers": [
+       "project-sej-expression",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "preserve-identity",
+      "title": "Read the projection back with no edit",
+      "given": [
+       "nothing in the projected source has changed"
+      ],
+      "when": [
+       "the expression reader reads it back into SEJ"
+      ],
+      "then": [
+       "the project editor reports it unchanged on the circuit’s original digest"
+      ],
+      "providers": [
+       "read-expression-into-sej",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "replay-agent",
+      "title": "Debug a model’s answer without asking a model",
+      "given": [
+       "a fixture holds an answer recorded from a model"
+      ],
+      "when": [
+       "the scenario runner replays it to a breakpoint in the projected source"
+      ],
+      "then": [
+       "the project editor shows that answer beside the expression reading it"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "review-change",
+      "title": "Review one change as SEJ",
+      "given": [
+       "the engineer edits one expression in the projected source"
+      ],
+      "when": [
+       "the expression reader reads the edit into SEJ"
+      ],
+      "then": [
+       "the project editor shows the SEJ before and after"
+      ],
+      "providers": [
+       "read-expression-into-sej",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "missing-answer",
+      "title": "Stop at a call no recording answers",
+      "given": [
+       "a provider’s request matches no answer its fixture recorded"
+      ],
+      "when": [
+       "the scenario runner reaches that call"
+      ],
+      "then": [
+       "the project editor shows it unanswered, as a failed check"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "discard-change",
+      "title": "Discard a draft",
+      "given": [
+       "the engineer has reviewed the change"
+      ],
+      "when": [
+       "the engineer discards the draft in the project editor"
+      ],
+      "then": [
+       "the edit applier reports it unchanged on the circuit’s original digest"
+      ],
+      "providers": [
+       "sej-editor",
+       "apply-circuit-edit"
+      ]
+     },
+     {
+      "id": "reject-unsupported",
+      "title": "Refuse a construct the profile doesn’t name",
+      "given": [
+       "the draft calls something outside the language’s profile"
+      ],
+      "when": [
+       "the expression reader comes to that call"
+      ],
+      "then": [
+       "the project editor marks its range and refuses the draft"
+      ],
+      "providers": [
+       "read-expression-into-sej",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "protect-feature",
+      "title": "Keep a new provider out of an expression edit",
+      "given": [
+       "a draft reads a provider the feature doesn’t declare"
+      ],
+      "when": [
+       "the expression reader checks the step it names"
+      ],
+      "then": [
+       "the project editor asks the engineer to declare the provider in the feature first"
+      ],
+      "providers": [
+       "read-expression-into-sej",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "missed-outcome",
+      "title": "Find the outcome a fixture missed",
+      "given": [
+       "a fixture reaches the end of the circuit without an outcome"
+      ],
+      "when": [
+       "the scenario runner reports it failed and the engineer opens it"
+      ],
+      "then": [
+       "the project editor shows the values each outcome’s condition tested"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "compare-values",
+      "title": "Find where the language and SEJ disagree",
+      "given": [
+       "the source and its SEJ answer differently on one fixture’s input"
+      ],
+      "when": [
+       "the projection verifier compares the two at every pointer"
+      ],
+      "then": [
+       "the project editor shows both values at the first pointer where they differ"
+      ],
+      "providers": [
+       "verify-expression-projection",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "hold-failed-draft",
+      "title": "Keep a failing edit out of the working revision",
+      "given": [
+       "a fixture failed or the two evaluations disagree"
+      ],
+      "when": [
+       "the engineer accepts the draft and the edit applier checks it"
+      ],
+      "then": [
+       "the project editor refuses it, naming the failing fixture and expression"
+      ],
+      "providers": [
+       "apply-circuit-edit",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "refuse-stale",
+      "title": "Keep a newer revision",
+      "given": [
+       "the project’s revision moved on after the change was verified"
+      ],
+      "when": [
+       "the engineer accepts the earlier change and the edit applier compares revisions"
+      ],
+      "then": [
+       "the project editor refuses it and shows both revision digests"
+      ],
+      "providers": [
+       "apply-circuit-edit",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "accept-change",
+      "title": "Apply the verified change",
+      "given": [
+       "every fixture holds and both evaluations agree on the current revision"
+      ],
+      "when": [
+       "the edit applier applies the accepted change"
+      ],
+      "then": [
+       "the language projector rewrites every view the project editor has open"
+      ],
+      "providers": [
+       "apply-circuit-edit",
+       "project-sej-expression",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "edit-savings",
+      "title": "See what editing in a language saved",
+      "given": [
+       "the edit kept a record of each step"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the project editor counts the work the rules did that nobody did by hand"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "circuit-language-edit-result.v1",
+    "purpose": "The feature owns the obligation and the circuit owns its executable meaning. A language profile, kept by digest, writes the circuit’s SEJ as source in a language the engineer reads and reads an edited expression back into SEJ, by rule and never by a model: an expression nobody edits reads back to the SEJ it came from, and a construct the profile doesn’t name is refused at its range. Every check is made on one revision and one profile, the revision pinning the feature, circuit, bindings and fixtures by digest. A draft runs nothing on its own: the scenario runner replays it on every fixture with the answers its providers recorded, and a request no recording matches is unanswered. The projection verifier works each expression out by the language’s own rules beside the kernel’s and names the first pointer where they differ. A provider the feature doesn’t declare is declared in the feature first. Only an accepted SEJ change advances the working revision, and only while that revision is the one it was verified on. Assembly stays a separate action."
+   }
+  },
+  {
    "scene": "transform",
    "feature": {
     "id": "transform-repository.v1",
@@ -864,6 +1324,11 @@
       "id": "EXCEPTION",
       "classification": null,
       "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides."
+     },
+     {
+      "id": "UNTRANSFORMED",
+      "classification": "failure",
+      "says": "No choice is open, yet steps are left unplaced: the turn names each one, never reporting them as transformed."
      }
     ],
     "providers": [
@@ -3554,7 +4019,8 @@
     "working-project.v1",
     "sej-source",
     "debug-session.v1",
-    "software-manifest.v1"
+    "software-manifest.v1",
+    "expression-change.v1"
    ],
    "produces": [
     "scenario-run.v1",
@@ -3582,7 +4048,10 @@
     "repair-circuit",
     "run-software",
     "debug-caught-fixture",
-    "pause-on-condition"
+    "pause-on-condition",
+    "replay-agent",
+    "missing-answer",
+    "missed-outcome"
    ],
    "given": [
     "a run request: a circuit by its content digest, its mode, the fixture and the input by its digest",
@@ -3605,7 +4074,8 @@
     "each call is kept with its provider, kernel, request, answer and provenance, bound or controlled, and a project run takes only bound answers",
     "the project’s interface runs in the kernel its binding names, a page on node-page in a sandboxed frame of its own and a command on node, and what it shows the user is run-output.v1",
     "for an edited working file it runs the content the working project names by digest, never the published copy",
-    "built software runs from its manifest by digest, its entry on the kernel its binding names"
+    "built software runs from its manifest by digest, its entry on the kernel its binding names",
+    "a candidate edit is replayed on every fixture with the answers its providers recorded, and a request that differs from the one recorded is left unanswered"
    ],
    "never": [
     "substitute a controlled answer in project mode, mock an internal call or a kernel in fixture mode, or count a trial as verification",
@@ -3791,7 +4261,8 @@
     "bind-providers",
     "complete-requests",
     "write-conditions",
-    "inspect-step"
+    "inspect-step",
+    "cover-outcomes"
    ],
    "given": [
     "a scenario of the document, its published circuit and its computational fixtures with immutable expected outcomes"
@@ -3909,12 +4380,19 @@
     "scenario-run.v1",
     "scenario-repair.v1",
     "debug-pause.v1",
-    "software-manifest.v1"
+    "software-manifest.v1",
+    "expression-projection.v1",
+    "expression-change.v1",
+    "expression-verification.v1",
+    "circuit-language-edit-result.v1"
    ],
    "produces": [
     "working-project.v1",
     "debug-session.v1",
-    "feature-spec"
+    "feature-spec",
+    "circuit-language-edit-request.v1",
+    "expression-draft.v1",
+    "edit-decision.v1"
    ],
    "serves": [
     "browse-projects",
@@ -3944,19 +4422,36 @@
     "write-conditions",
     "refuse-feature",
     "keep-in-sync",
+    "close-coverage",
     "write-fixtures",
     "repair-circuit",
     "assemble-software",
     "debug-caught-fixture",
-    "pause-on-condition"
+    "pause-on-condition",
+    "read-projection",
+    "preserve-identity",
+    "replay-agent",
+    "review-change",
+    "missing-answer",
+    "discard-change",
+    "reject-unsupported",
+    "protect-feature",
+    "missed-outcome",
+    "compare-values",
+    "hold-failed-draft",
+    "refuse-stale",
+    "accept-change",
+    "edit-savings"
    ],
    "given": [
     "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings",
-    "a new project and the canonical features written in it"
+    "a new project and the canonical features written in it",
+    "a circuit of the working revision written in a language, and a draft of one of its expressions"
    ],
    "when": [
     "an engineer opens a file, follows a provider, requests IntelliSense, makes an edit, sets a breakpoint or a condition, or steps through a run",
-    "an engineer creates a project, types or changes a canonical feature, accepts a completion or writes SEJ"
+    "an engineer creates a project, types or changes a canonical feature, accepts a completion or writes SEJ",
+    "an engineer opens a circuit in a language, edits an expression there, replays a fixture to a breakpoint in it, or accepts or discards the draft"
    ],
    "then": [
     "keep the original tree read-only; the transformed project owns one SEJ file per circuit, with references to features, fixtures and called files",
@@ -3972,7 +4467,9 @@
     "paint a canonical feature in colour as it is typed and show the Gherkin compiler’s answer beside it at once: the line it refuses with why, the circuit’s SEJ as it last compiled kept, else that SEJ updated in place, what is in sync and what is open",
     "show each circuit, binding and fixture the build writes as its file, and the software’s manifest once it is assembled",
     "mark every open expression of a scaffolded circuit with what writes it, and paint each feature, condition and fixture in colour as it is typed",
-    "complete an open or required request field by rule from the bound ports’ contracts: a field its port’s request fixes takes that value, and any other the earlier answer of its name, by its digest"
+    "complete an open or required request field by rule from the bound ports’ contracts: a field its port’s request fixes takes that value, and any other the earlier answer of its name, by its digest",
+    "show the circuit in the language picked beside the SEJ, the selected expression highlighted, and keep the draft apart from the working revision: it runs nothing until the scenario runner replays it and changes nothing until the edit applier applies it",
+    "show every check the draft meets where it stands: the SEJ before and after, a refusal’s range, each fixture’s outcome or unanswered call, the values each condition tested, the first pointer where the two evaluations differ, and the edit applier’s outcome with its revision digests"
    ],
    "never": [
     "substitute an imported file or the last successful parse for invalid working SEJ",
@@ -3980,7 +4477,8 @@
     "put the file explorer in a competing view or open an editor just to highlight a file",
     "write a breakpoint, a condition or a cursor into an SEJ file or its digest",
     "evaluate a condition itself: the kernel evaluates it on the frame’s own values",
-    "fill an expression, a condition or a fixture by inference: the engineer writes it, and a completion comes from the contracts, never a model"
+    "fill an expression, a condition or a fixture by inference: the engineer writes it, and a completion comes from the contracts, never a model",
+    "change the working revision from a draft: only an accepted change the edit applier applies does"
    ],
    "proven": {
     "by": "render",
@@ -4004,7 +4502,8 @@
     "scaffold-circuit",
     "refuse-feature",
     "update-feature",
-    "keep-in-sync"
+    "keep-in-sync",
+    "settle-outcome"
    ],
    "given": [
     "a canonical feature as the engineer types it, its working buffer by digest, and the SEJ the feature last compiled into with every expression written in it"
@@ -4076,7 +4575,8 @@
     "software-build-request.v1",
     "feature-spec",
     "sej-source",
-    "scenario-run.v1"
+    "scenario-run.v1",
+    "circuit-coverage.v1"
    ],
    "produces": [
     "software-manifest.v1",
@@ -4094,12 +4594,13 @@
    "then": [
     "the entry is the one the interface declares, from the feature’s input and outcome contracts: a command for a command line, a page for a user interface, an endpoint for an API, or a turn for an agent",
     "the manifest names every feature, circuit, binding and fixture by digest, each kept in cloud storage put-if-absent and read back",
-    "it assembles only a project whose every fixture reached its outcome on those digests",
+    "it assembles only a project whose every fixture reached its outcome and whose every input the coverage verifier found reaching one, on those digests",
     "BUILT is answered only when every fixture reaches its outcome and the manifest holds the entry; otherwise UNBUILT names the feature, step and fixture that failed",
     "every document of the build is kept in cloud storage by its digest and named in software-build-result.v1, and what the build handled is counted in its handled, from the build’s own record"
    ],
    "never": [
     "assemble around a failing or unrun fixture",
+    "assemble a circuit an input of which reaches no outcome",
     "write code for an entry: the entry is data its kernel runs",
     "count a refusal, a caught request, an unanswered call or a missed outcome as a pass",
     "call a model: it assembles by rule"
@@ -4107,6 +4608,43 @@
    "proven": {
     "by": "fixtures",
     "says": "Each manifest it writes is held to software-manifest.v1 and each result to software-build-result.v1, every digest recomputed from what it names."
+   }
+  },
+  {
+   "id": "verify-circuit-coverage",
+   "word": "coverage verifier",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source"
+   ],
+   "produces": [
+    "circuit-coverage.v1"
+   ],
+   "serves": [
+    "cover-outcomes",
+    "close-coverage"
+   ],
+   "given": [
+    "a circuit’s SEJ, its outcomes’ conditions and the contracts of the answers and input each condition reads"
+   ],
+   "when": [
+    "the engineer has the coverage verifier cover the circuit, and each time its SEJ changes after"
+   ],
+   "then": [
+    "every condition is tried at each boundary value its inputs’ contracts admit: each constant and enumerated value, both values of a boolean, and either side of each compared number within its bounds",
+    "each input no outcome’s condition reaches is named with what each condition answered there, and an input no contract bounds is named as unbounded",
+    "COVERED is answered only when every input tried reaches an outcome and none is unbounded, the circuit named by its digest",
+    "the same circuit always gets the same answer, digest for digest"
+   ],
+   "never": [
+    "call a model: it covers by rule",
+    "sample inputs: every boundary its contracts admit is tried",
+    "guess a value no contract bounds"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each answer is held to circuit-coverage.v1, every input it names tried again against the circuit by its digest."
    }
   },
   {
@@ -4194,6 +4732,164 @@
    "proven": {
     "by": "fixtures",
     "says": "Each arrangement it is given is kept and handed back byte for byte by its digest, held to workspace-arrangement.v1 and workspace-layout.v1."
+   }
+  },
+  {
+   "id": "project-sej-expression",
+   "word": "language projector",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "circuit-language-edit-request.v1",
+    "sej-source",
+    "circuit-language-edit-result.v1"
+   ],
+   "produces": [
+    "expression-projection.v1"
+   ],
+   "serves": [
+    "read-projection",
+    "accept-change"
+   ],
+   "given": [
+    "a working revision, a circuit in it, the expression selected by its named pointer and a language profile, each by digest"
+   ],
+   "when": [
+    "the engineer opens the circuit in a language, and each time an accepted change makes a new working revision"
+   ],
+   "then": [
+    "the circuit is written as the profile lays a file out, every step a call with a line for each field it sends and every outcome a line for its condition, in colour",
+    "every expression’s range is mapped to its named SEJ pointer, each part of it to its own, and the selected one is highlighted",
+    "a node no form of the profile writes is drawn as opaque at its pointer, never edited as source",
+    "the same revision and profile always write the same source, digest for digest, kept in cloud storage by its digest"
+   ],
+   "never": [
+    "call a model: it writes by rule",
+    "write anything the SEJ doesn’t hold",
+    "write one view from another revision than the one it names"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Every expression of the circuit is written and read back by the same profile to the SEJ it came from, each projection held to expression-projection.v1."
+   }
+  },
+  {
+   "id": "read-expression-into-sej",
+   "word": "expression reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "expression-draft.v1",
+    "expression-projection.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "expression-change.v1"
+   ],
+   "serves": [
+    "preserve-identity",
+    "review-change",
+    "reject-unsupported",
+    "protect-feature"
+   ],
+   "given": [
+    "a draft of one expression at its pointer, the revision and circuit it was written from and the profile it is read by"
+   ],
+   "when": [
+    "the engineer opens a draft, and at every change to it"
+   ],
+   "then": [
+    "the draft is parsed by the profile’s forms and read into one SEJ edit at its pointer, or found unchanged where it reads back to the SEJ it came from",
+    "every path is a field of the circuit’s input or a step answered before the expression is evaluated, every member one its contract declares, and every part the type its form takes",
+    "a construct no form names, a provider the feature doesn’t declare, a step not yet answered or a type the place doesn’t take is refused at its range with why"
+   ],
+   "never": [
+    "call a model: it reads by rule",
+    "approximate a construct the profile doesn’t name",
+    "add a provider to a circuit: the feature declares it first"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Every expression of the circuit reads back unchanged, and each draft the scene types is held to expression-change.v1, read or refused at the range it names."
+   }
+  },
+  {
+   "id": "verify-expression-projection",
+   "word": "projection verifier",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "expression-projection.v1",
+    "expression-change.v1",
+    "scenario-run.v1"
+   ],
+   "produces": [
+    "expression-verification.v1"
+   ],
+   "serves": [
+    "compare-values"
+   ],
+   "given": [
+    "an expression read into SEJ, the projection it came from and the runs of the candidate on every fixture"
+   ],
+   "when": [
+    "the engineer compares the draft after its fixtures run"
+   ],
+   "then": [
+    "each node is worked out by the language’s own rules (its integers’ bits, how it divides) and by the kernel on every fixture’s input",
+    "the first node in the order a run evaluates them whose two values differ while its parts agree is named by its pointer, with both values",
+    "the verification names the revision, the change and every fixture by digest, and holds only when every fixture reached its outcome and every node agreed"
+   ],
+   "never": [
+    "evaluate SEJ itself: the kernel evaluates it",
+    "call a model: it compares by rule",
+    "verify on another revision than the change was read on"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each verification the scene asks for is held to expression-verification.v1, its first difference worked out again from both evaluations."
+   }
+  },
+  {
+   "id": "apply-circuit-edit",
+   "word": "edit applier",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "circuit-language-edit-request.v1",
+    "expression-change.v1",
+    "expression-verification.v1",
+    "edit-decision.v1"
+   ],
+   "produces": [
+    "circuit-language-edit-result.v1"
+   ],
+   "serves": [
+    "discard-change",
+    "hold-failed-draft",
+    "refuse-stale",
+    "accept-change"
+   ],
+   "given": [
+    "the engineer’s decision on a change, the change and its verification, each by digest, and the revision the edit started from"
+   ],
+   "when": [
+    "the engineer accepts or discards the draft"
+   ],
+   "then": [
+    "a discarded draft leaves the working revision as it was, UNCHANGED on its digest",
+    "an accepted change applies as one SEJ edit only when its verification holds on the current working revision, APPLIED with the new revision’s digest",
+    "a change whose fixture failed or whose evaluations disagree is REFUSED with the fixture and the pointer, and one verified on an earlier revision with both digests",
+    "the outcome counts what the edit handled, read from its own record"
+   ],
+   "never": [
+    "apply a change whose verification names another revision",
+    "run the draft: only the scenario runner does",
+    "assemble the project: assembly stays a separate action"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each result the scene reaches is held to circuit-language-edit-result.v1, its revision worked out again from the files the project keeps."
    }
   }
  ]

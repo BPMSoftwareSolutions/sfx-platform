@@ -15,6 +15,12 @@
    "scene": "arrange"
   },
   {
+   "id": "language",
+   "title": "Edit a circuit in its language",
+   "intent": "The engineer reads a circuit in Java or Python, every expression mapped to its SEJ pointer, edits one there and sees the SEJ before and after. The scenario runner replays the candidate on every fixture with its providers’ recorded answers, the projection verifier compares the language with the kernel, and only a change verified on the current revision is applied. No model reads or writes any of it.",
+   "scene": "language"
+  },
+  {
    "id": "transform",
    "title": "Transform the project into scenario circuits",
    "intent": "The engineer asks the agent once. It reads the code by rule, resolves every behavior against the declared features, binds what a declaration lacks, infers a feature for what none explains, the rule deciding among the candidates, and accounts for every step. The project opens on canonical features and their monotonic circuits, and only a choice no case can decide comes back.",

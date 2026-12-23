@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-draft.v1.json",
+ "title": "A draft of one expression, in its language",
+ "description": "What the engineer typed for one expression, kept apart from the working revision: the revision and circuit it was written from, its pointer, the profile it is read by and the projection it started from, by digest. A draft runs nothing and changes nothing.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "pointer",
+  "profile",
+  "text",
+  "projection"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "expression-draft.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision it was made on, by digest: every file the project keeps but the manifest."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The circuit within that revision, by its id."
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 200,
+   "description": "The expression, by its named SEJ pointer: a step or an outcome named by its name or id (/outcomes/EXCEPTION/when)."
+  },
+  "profile": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The language profile, by digest."
+  },
+  "text": {
+   "type": "string",
+   "maxLength": 2000,
+   "description": "The expression as the engineer typed it."
+  },
+  "projection": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The projection the draft was opened on, by digest."
+  }
+ }
+}

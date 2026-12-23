@@ -1,0 +1,137 @@
+{
+ "$schema": "frontend/contracts/resolution-language.schema.json",
+ "about": "Edit a circuit in its language: the profiles a circuit is written in (each a language profile under circuit maintenance’s contract, kept by digest), the contracts each step answers, the words every screen of it draws and how a part of the circuit names the expression it is. Nothing a screen draws is typed in code.",
+ "profiles": [
+  "java",
+  "python"
+ ],
+ "window": "language",
+ "model": "model",
+ "contracts": {
+  "request": "circuit-language-edit-request.v1",
+  "result": "circuit-language-edit-result.v1",
+  "projection": "expression-projection.v1",
+  "draft": "expression-draft.v1",
+  "change": "expression-change.v1",
+  "verification": "expression-verification.v1",
+  "decision": "edit-decision.v1"
+ },
+ "outcomes": {
+  "applied": "APPLIED",
+  "unchanged": "UNCHANGED",
+  "refused": "REFUSED"
+ },
+ "changes": {
+  "changed": "changed",
+  "unchanged": "unchanged",
+  "refused": "refused"
+ },
+ "decisions": {
+  "accept": "accept",
+  "discard": "discard"
+ },
+ "checks": {
+  "fixture": "fixture",
+  "disagree": "disagree",
+  "stale": "stale"
+ },
+ "pointers": [
+  {
+   "part": "^variant:(.+)$",
+   "pointer": "/outcomes/$1/when"
+  },
+  {
+   "part": "^operation:(.+)-request$",
+   "pointer": "/steps/$1"
+  },
+  {
+   "part": "^operation:(.+)$",
+   "pointer": "/steps/$1"
+  }
+ ],
+ "words": {
+  "open": "{language}",
+  "openAbout": "Write this circuit in {language}: the selected expression highlighted and every range mapped to its SEJ pointer.",
+  "sub": "{language} · {revision}",
+  "select": "{pointer}",
+  "selectAbout": "Select this expression: {pointer}.",
+  "edit": "Edit",
+  "editAbout": "Open a draft of the selected expression in {language}, kept apart from the working revision.",
+  "draft": "Draft · {pointer}",
+  "draftHint": "Type the expression in {language}.",
+  "unchanged": "Reads back unchanged",
+  "unchangedAbout": "The expression reader read it back to the SEJ it came from, on circuit {circuit}.",
+  "changed": "One SEJ edit",
+  "changedAbout": "The expression reader read the draft into one SEJ edit at {pointer}.",
+  "before": "SEJ before",
+  "after": "SEJ after",
+  "refusedAt": "Refused at {range}",
+  "codes": {
+   "unsupported": "{name} isn’t in the {language} profile: no form reads it.",
+   "undeclared": "No step {name}: the feature declares no provider for it.",
+   "unanswered": "{name} hasn’t answered yet where this expression runs.",
+   "member": "{name} isn’t a member its contract declares.",
+   "type": "A {name} doesn’t go here: its place takes another type.",
+   "chained": "A comparison chained to another reads two ways: write each one.",
+   "syntax": "The profile can’t read {name} here."
+  },
+  "declare": "Declare it in the feature",
+  "declareAbout": "Open the feature: a provider is declared there first, and its step is in the circuit after.",
+  "run": "Run fixtures",
+  "runAbout": "Replay the candidate on every fixture with the answers its providers recorded.",
+  "held": "{held} of {total} fixtures hold",
+  "reached": "{fixture} · {outcome}",
+  "unanswered": "{fixture} · unanswered at {step}",
+  "unansweredAbout": "The request {step} sends isn’t the one its fixture recorded, so no recording answers it.",
+  "missed": "{fixture} · no outcome",
+  "missedAbout": "The fixture reached the end of the circuit and no outcome’s condition held. Open it for what each one tested.",
+  "caught": "{fixture} · caught at {step}",
+  "compare": "Compare",
+  "compareAbout": "Work the expression out by {language}’s rules beside the kernel’s on every fixture’s input.",
+  "agree": "Agree on every fixture",
+  "agreeAbout": "Every node of the expression gives the same value in {language} and in the kernel.",
+  "differ": "Differs at {pointer}",
+  "differAbout": "{language} gives {native} and the kernel {sej} on {fixture}’s input.",
+  "accept": "Accept",
+  "acceptAbout": "Apply the change, only while its verification holds on the current working revision.",
+  "discard": "Discard",
+  "discardAbout": "Throw the draft away: the working revision stays as it is.",
+  "breakpoint": "Breakpoint · {step}",
+  "replay": "Replay {fixture}",
+  "replayAbout": "Replay the fixture to the breakpoint, every provider answering as it recorded.",
+  "paused": "Paused at {step} · {fixture}",
+  "recorded": "{step} · {provider} · recorded",
+  "stop": "Stop",
+  "tested": "What each condition tested on {fixture}",
+  "values": "Values read",
+  "outcome": "Outcome",
+  "condition": "Condition",
+  "value": "Value",
+  "stale": "Verified on {verified}, and the revision is now {current}.",
+  "failed": "{fixture} failed, and the two disagree at {pointer}.",
+  "failedFixture": "{fixture} failed.",
+  "disagree": "The two disagree at {pointer} on {fixture}.",
+  "result": "{status} · {revision}",
+  "close": "Close {language}",
+  "strip": "Draft · {pointer}",
+  "appliedStrip": "Applied · {pointer}"
+ },
+ "evidence": {
+  "projection": "The projection",
+  "change": "What the expression reader answered",
+  "replay": "Paused, with the answers recorded",
+  "runs": "The candidate on every fixture",
+  "fixture": "What each condition tested",
+  "verification": "What the projection verifier answered",
+  "result": "Where the edit ends",
+  "processes": {
+   "projection": "projectCircuit, by the language profile",
+   "change": "readExpression, by the language profile",
+   "replay": "fixtureRunOf to the breakpoint, through its kernels",
+   "runs": "fixtureRunOf, through its kernels, on the answers recorded",
+   "fixture": "preview, through the kernel, of each outcome’s condition",
+   "verification": "firstDifference, by the language profile beside the kernel",
+   "result": "the edit applier, by rule"
+  }
+ }
+}

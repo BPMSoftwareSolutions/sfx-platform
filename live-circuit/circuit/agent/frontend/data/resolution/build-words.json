@@ -71,12 +71,19 @@
   "manifest": "software-manifest.v1",
   "result": "software-build-result.v1",
   "spec": "feature-spec",
-  "source": "sej-source"
+  "source": "sej-source",
+  "coverage": "circuit-coverage.v1"
  },
  "outcomes": {
   "built": "BUILT",
   "unbuilt": "UNBUILT",
-  "missed": "outcome"
+  "missed": "outcome",
+  "changed": "changed",
+  "uncovered": "uncovered"
+ },
+ "coverage": {
+  "covered": "COVERED",
+  "uncovered": "UNCOVERED"
  },
  "tiles": [
   {
@@ -157,8 +164,10 @@
    "bindings": "data/build: each port the binder bound, its contracts named by reference",
    "fixtures": "fixtureRunOf, through its kernels",
    "manifest": "js/build.js buildResult: where the build ends, every document by digest and what it handled",
-   "strip": "stripOfSources: the step's SEJ before and after (the compiler's update when the feature changed), what it drew on the circuit, the feature's lines it wrote and the telemetry it added"
-  }
+   "strip": "stripOfSources: the step's SEJ before and after (the compiler's update when the feature changed), what it drew on the circuit, the feature's lines it wrote and the telemetry it added",
+   "coverage": "coverageOf (circuit maintenance's js/coverage.js): every outcome's condition tried at the boundary values its inputs' contracts admit, by rule"
+  },
+  "coverage": "The coverage"
  },
  "gain": {
   "about": "What this build saved you: every expression the Gherkin compiler wrote and the editor completed from a contract, every provider bound, every payload held to its contract, every fixture run to its outcome and every file stored by digest, beside the presses it took. What you typed is yours. Pressed, the records behind it.",
@@ -258,6 +267,15 @@
   "dock": "Inspector",
   "dockLine": "Each step and the record behind it",
   "dockAbout": "Show or hide the inspector: each step’s Given, When and Then, and the record behind what you press.",
-  "noChanges": "What each step changes in the SEJ shows here, before and after"
+  "noChanges": "What each step changes in the SEJ shows here, before and after",
+  "cover": "Check coverage",
+  "coverAbout": "Have the coverage verifier try every outcome’s condition on the boundary values its inputs’ contracts admit.",
+  "coverage": "Coverage",
+  "covered": "every input reaches an outcome · {tried} tried",
+  "coveredAbout": "Each of the {tried} inputs tried at the boundaries of {reads} reaches one outcome.",
+  "uncovered": "{gaps} of {tried} inputs reach no outcome",
+  "uncoveredAbout": "At {input}, no outcome’s condition holds: {conditions}.",
+  "format": "Format document",
+  "formatAbout": "Lay the feature out as its spec writes it, every table’s columns aligned. Its meaning and its SEJ stay as they are."
  }
 }

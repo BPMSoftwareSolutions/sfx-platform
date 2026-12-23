@@ -47,6 +47,11 @@
    "pattern": "^sha256:[0-9a-f]{64}$",
    "description": "The software-manifest.v1 the assembler kept, by its digest. Present when BUILT."
   },
+  "kept": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The software-manifest.v1 last kept, by its digest, present when the project has changed since it was assembled. What was built stays what was built: the working project is UNBUILT until it is assembled again."
+  },
   "features": {
    "type": "array",
    "minItems": 1,
@@ -117,7 +122,7 @@
     "step",
     "side"
    ],
-   "description": "Present when UNBUILT: the first fixture that failed, where and why.",
+   "description": "Present when UNBUILT: the first fixture that failed, where and why; or, where the project has changed since it was assembled (a refused feature among the changes), the feature and the side changed; or, where an input reaches no outcome, the feature and the side uncovered.",
    "properties": {
     "feature": {
      "type": "string"
@@ -134,7 +139,9 @@
       "answer",
       "unmocked",
       "refused",
-      "outcome"
+      "outcome",
+      "changed",
+      "uncovered"
      ]
     }
    }
@@ -196,7 +203,7 @@
     "checked": {
      "type": "integer",
      "minimum": 0,
-     "description": "Every provider bound by its port and kernel."
+     "description": "Every provider bound by its port and kernel, and every input the coverage verifier tried."
     },
     "traced": {
      "type": "integer",

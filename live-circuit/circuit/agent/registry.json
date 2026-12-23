@@ -108,6 +108,18 @@
   {
    "file": "frontend/data/resolution/build-words.json",
    "as": "resolutionBuild"
+  },
+  {
+   "file": "frontend/data/resolution/language.json",
+   "as": "resolutionLanguage"
+  },
+  {
+   "file": "frontend/data/resolution/languages/java.json",
+   "as": "resolutionLanguageJava"
+  },
+  {
+   "file": "frontend/data/resolution/languages/python.json",
+   "as": "resolutionLanguagePython"
   }
  ],
  "contracts": [
@@ -216,12 +228,23 @@
   "frontend/contracts/flow/workspace-layout-request.v1.schema.json",
   "frontend/contracts/flow/workspace-layout-result.v1.schema.json",
   "frontend/contracts/flow/workspace-layout.v1.schema.json",
-  "../sej/contracts/windows.schema.json"
+  "../sej/contracts/windows.schema.json",
+  "frontend/contracts/resolution-language.schema.json",
+  "frontend/contracts/flow/circuit-coverage.v1.schema.json",
+  "frontend/contracts/flow/circuit-language-edit-request.v1.schema.json",
+  "frontend/contracts/flow/circuit-language-edit-result.v1.schema.json",
+  "frontend/contracts/flow/edit-decision.v1.schema.json",
+  "frontend/contracts/flow/expression-change.v1.schema.json",
+  "frontend/contracts/flow/expression-draft.v1.schema.json",
+  "frontend/contracts/flow/expression-projection.v1.schema.json",
+  "frontend/contracts/flow/expression-verification.v1.schema.json",
+  "../sej/contracts/language-profile.schema.json"
  ],
  "features": [
   "frontend/data/resolution/features/arrange-workspace.v1.feature",
   "frontend/data/resolution/features/build-software.v1.feature",
   "frontend/data/resolution/features/debug-scenario-circuit.v1.feature",
+  "frontend/data/resolution/features/edit-circuit-in-language.v1.feature",
   "frontend/data/resolution/features/execute-scenario-circuit.v1.feature",
   "frontend/data/resolution/features/publish-repository.v1.feature",
   "frontend/data/resolution/features/transform-repository.v1.feature",

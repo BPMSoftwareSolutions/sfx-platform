@@ -1,0 +1,156 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-projection.v1.json",
+ "title": "A circuit written in a language",
+ "description": "The language projector’s answer: the circuit of a revision written as the profile lays a file out, the source kept by digest, and every expression’s range mapped to its named SEJ pointer, each part of it to its own. The same revision and profile always write the same source.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "profile",
+  "language",
+  "file",
+  "source",
+  "pointer",
+  "range",
+  "ranges"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "expression-projection.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision it was made on, by digest: every file the project keeps but the manifest."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The circuit within that revision, by its id."
+  },
+  "profile": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The language profile, by digest."
+  },
+  "language": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 40
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120
+  },
+  "source": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contract",
+    "digest",
+    "at"
+   ],
+   "properties": {
+    "contract": {
+     "type": "string",
+     "minLength": 1
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "at": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    }
+   }
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 200,
+   "description": "The expression, by its named SEJ pointer: a step or an outcome named by its name or id (/outcomes/EXCEPTION/when)."
+  },
+  "range": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pointer",
+    "from",
+    "to",
+    "line"
+   ],
+   "properties": {
+    "pointer": {
+     "type": "string",
+     "pattern": "^/"
+    },
+    "from": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "to": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "line": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "opaque": {
+     "type": "boolean",
+     "description": "A node no form of the profile writes: drawn, never edited as source."
+    },
+    "step": {
+     "type": "boolean",
+     "description": "A step's whole call, where a breakpoint stands."
+    }
+   }
+  },
+  "ranges": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pointer",
+     "from",
+     "to",
+     "line"
+    ],
+    "properties": {
+     "pointer": {
+      "type": "string",
+      "pattern": "^/"
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "opaque": {
+      "type": "boolean",
+      "description": "A node no form of the profile writes: drawn, never edited as source."
+     },
+     "step": {
+      "type": "boolean",
+      "description": "A step's whole call, where a breakpoint stands."
+     }
+    }
+   },
+   "minItems": 1
+  }
+ }
+}

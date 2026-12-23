@@ -1,0 +1,231 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-language.json",
+ "title": "Edit a circuit in its language",
+ "description": "The data the language scene draws from: the profiles a circuit is written in (each data/languages/<id>.json under circuit maintenance’s language profile), the flow contract each step answers, the words of every screen, and how a part of the circuit names the expression it is. js/language.js reads it and names nothing it holds.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "profiles",
+  "window",
+  "model",
+  "contracts",
+  "outcomes",
+  "changes",
+  "decisions",
+  "checks",
+  "pointers",
+  "words",
+  "evidence"
+ ],
+ "$defs": {
+  "words": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 300
+   }
+  }
+ },
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 800
+  },
+  "profiles": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]{0,40}$"
+   },
+   "description": "Each profile, by the file it is kept in (data/languages/<id>.json), in the order the circuit view offers them."
+  },
+  "window": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The window of the workspace a language view stands in (data/windows.json), one for each profile open."
+  },
+  "model": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The provider kind whose recorded answers a replay shows beside the expression reading them."
+  },
+  "contracts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "request",
+    "result",
+    "projection",
+    "draft",
+    "change",
+    "verification",
+    "decision"
+   ],
+   "properties": {
+    "request": {
+     "type": "string"
+    },
+    "result": {
+     "type": "string"
+    },
+    "projection": {
+     "type": "string"
+    },
+    "draft": {
+     "type": "string"
+    },
+    "change": {
+     "type": "string"
+    },
+    "verification": {
+     "type": "string"
+    },
+    "decision": {
+     "type": "string"
+    }
+   }
+  },
+  "outcomes": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "applied",
+    "unchanged",
+    "refused"
+   ],
+   "properties": {
+    "applied": {
+     "type": "string"
+    },
+    "unchanged": {
+     "type": "string"
+    },
+    "refused": {
+     "type": "string"
+    }
+   }
+  },
+  "changes": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "changed",
+    "unchanged",
+    "refused"
+   ],
+   "properties": {
+    "changed": {
+     "type": "string"
+    },
+    "unchanged": {
+     "type": "string"
+    },
+    "refused": {
+     "type": "string"
+    }
+   }
+  },
+  "decisions": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "accept",
+    "discard"
+   ],
+   "properties": {
+    "accept": {
+     "type": "string"
+    },
+    "discard": {
+     "type": "string"
+    }
+   }
+  },
+  "checks": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fixture",
+    "disagree",
+    "stale"
+   ],
+   "properties": {
+    "fixture": {
+     "type": "string"
+    },
+    "disagree": {
+     "type": "string"
+    },
+    "stale": {
+     "type": "string"
+    }
+   }
+  },
+  "pointers": {
+   "type": "array",
+   "minItems": 1,
+   "description": "How a part of the circuit names its expression: the first rule whose pattern the part's id matches, its groups filled into the pointer.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "part",
+     "pointer"
+    ],
+    "properties": {
+     "part": {
+      "type": "string",
+      "minLength": 1
+     },
+     "pointer": {
+      "type": "string",
+      "pattern": "^/"
+     }
+    }
+   }
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": {
+    "oneOf": [
+     {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     {
+      "$ref": "#/$defs/words"
+     }
+    ]
+   }
+  },
+  "evidence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "processes"
+   ],
+   "properties": {
+    "processes": {
+     "$ref": "#/$defs/words"
+    }
+   },
+   "patternProperties": {
+    "^(?!processes$)[a-z]+$": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    }
+   }
+  }
+ }
+}

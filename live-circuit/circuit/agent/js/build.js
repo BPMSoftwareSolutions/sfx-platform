@@ -19,11 +19,12 @@
  * frontend/data/resolution/build-words.json's, every glyph a role of its glyphs.json; nothing the data holds is written here.
  *
  *   buildStart() · buildPress(D, s, id) · buildType(D, s, t, text) · buildFiles(D, s) · buildData(D, s) · buildCounts(key) · buildRequest(D, s)
- *   buildManifest(D, s) · buildResult(D, s) · buildWindows(D, s, ui) · buildEvidence(D, s, ui) · worldOf(D, w) · completionsOf(src, step)
+ *   buildManifest(D, s) · buildResult(D, s) · buildWindows(D, s, ui) · buildEvidence(D, s, ui) · coverageDoc(D, src, project) · worldOf(D, w) · completionsOf(src, step)
  *   compileOf(D, text) · syncOf(D, b) · groupOf(edit) · runOf(D, src, f) · offersOf(D, w, src)
  */
 import { applySejEdits, fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
-import { specOfPart, featureOfGherkin } from '../../sej/js/feature.js';
+import { specOfPart, featureOfGherkin, formatGherkin } from '../../sej/js/feature.js';
+import { coverageOf, inputWords } from '../../sej/js/coverage.js';
 import { preview } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
@@ -51,7 +52,8 @@ const unwritten = (v) => !!v && v.op === 'literal' && v.value === null;
 export const buildStart = () => ({ name: '', iface: /** @type {string | null} */ (null), invalid: false, created: false, feature: /** @type {string | null} */ (null), spec: /** @type {any} */ (null), line: /** @type {number | null} */ (null),
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
-  assembled: false, executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null) });
+  covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: false, sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null),
+  extra: /** @type {any[]} */ ([]) });
 
 // ------------------------------------------------------------------ the project, worked out from what the engineer wrote
 
@@ -72,8 +74,8 @@ const editKey = (st, e) => `${st.id}:${e.change ?? groupOf(e)}`;
 const changedField = (e) => (e.change?.split('/')[4] === 'fields' ? e.change.split('/')[5] : null);
 /** Whether the engineer has written an edit (or the whole step, for one written in a press). @param {any} w @param {any} st @param {any} e */
 const wrote = (w, st, e) => w.done.includes(st.id) || w.done.includes(editKey(st, e));
-/** What the engineer's steps have written over the feature as it last compiled, the key a world is kept under. @param {any} b */
-const workOf = (b) => ({ spec: b.spec, done: b.done, typed: b.typed });
+/** What the engineer's steps have written over the feature as it last compiled, and each change accepted after (an expression edited in its language), the key a world is kept under. @param {any} b */
+export const workOf = (b) => ({ spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [] });
 /** Whether an edit has its place in a circuit: the step or outcome it writes, the provider a step calls, the outcome a fixture reaches. @param {any} src @param {any} e */
 function fits(src, e) {
   if (!src) return false;
@@ -88,18 +90,21 @@ const typedEdit = (e, v) => (v === undefined ? e : e.change ? { ...e, to: v } : 
 const worlds = new WeakMap();
 /**
  * The project's SEJ after what the engineer wrote: the scaffold the compiler writes from the feature as it last compiled, then each
- * step's edits written that still have their place in it, in the data's order, each typed one with its value. A change to the feature
- * changes the scaffold under them, so every expression already written is kept. @param {any} D @param {{ spec: any, done: string[], typed: Record<string, any> }} w
+ * step's edits written that still have their place in it, in the data's order, each typed one with its value, then each change the
+ * engineer accepted after, in order. A change to the feature changes the scaffold under them, so every expression already written is kept.
+ * @param {any} D @param {{ spec: any, done: string[], typed: Record<string, any>, extra?: any[] }} w
  */
 export function worldOf(D, w) {
   if (!worlds.has(D)) worlds.set(D, new Map());
-  const m = worlds.get(D), key = canonical([w.spec, [...w.done].sort(), w.typed]);
+  const m = worlds.get(D), key = canonical([w.spec, [...w.done].sort(), w.typed, w.extra ?? []]);
   if (!m.has(key)) {
     let x = w.spec ? applySejEdits({}, [{ source: w.spec.id, feature: w.spec }]) : {};
     for (const st of D.build.stages) {
       const edits = st.edits.filter((/** @type {any} */ e) => wrote(w, st, e) && fits(x[e.source], e)).map((/** @type {any} */ e) => typedEdit(e, w.typed[groupKey(st.id, groupOf(e))]));
       if (edits.length) x = applySejEdits(x, edits);
     }
+    const extra = (w.extra ?? []).filter((/** @type {any} */ e) => fits(x[e.source], e));
+    if (extra.length) x = applySejEdits(x, extra);
     m.set(key, x);
   }
   return m.get(key);
@@ -247,7 +252,7 @@ const fileSets = new WeakMap();
 /** Every file the project holds, by path: its features, each circuit, its ports and fixtures, and its manifest. @param {any} D @param {any} b */
 function filesOf(D, b) {
   if (!fileSets.has(D)) fileSets.set(D, new Map());
-  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.assembled]);
+  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled]);
   if (m.has(key)) return m.get(key);
   const P = D.surface.workspace.paths, files = /** @type {Record<string, any>} */ ({});
   const put = (/** @type {string} */ path, /** @type {string} */ kind, /** @type {string} */ language, /** @type {any} */ value, text = `${JSON.stringify(value, null, 2)}\n`) => { files[path] = { path, name: path.split('/').at(-1), kind, language, value, text, digest: sha256(text) }; };
@@ -258,16 +263,21 @@ function filesOf(D, b) {
     if (src.examples?.length) put(`${P.fixtures}/${src.id}${extOf(D, valuesOf(D.languages))}`, 'fixtures', 'json', src.examples);
   }
   const listed = Object.values(files);
-  put(P.manifest, 'manifest', 'json', b.assembled ? manifestOf(D, b, files) : { project: b.name, interface: b.iface, files: listed.map((f) => ({ path: f.path, kind: f.kind, digest: f.digest })) });
+  // Once assembled, the manifest is the one the assembler kept, never rewritten by a later change: what was built stays what was built.
+  put(P.manifest, 'manifest', 'json', b.assembled ? b.assembled : { project: b.name, interface: b.iface, files: listed.map((f) => ({ path: f.path, kind: f.kind, digest: f.digest })) });
   m.set(key, files);
   return files;
 }
 /** @param {any} D @param {any} s */
 export const buildFiles = (D, s) => (s.build?.created ? filesOf(D, s.build) : {});
+/** The working revision, by digest: every file the project keeps but its manifest, each by its path and digest. @param {any} D @param {any} b */
+export const workingRevision = (D, b) => sha256(canonical(Object.values(filesOf(D, b)).filter((f) => f.path !== D.surface.workspace.paths.manifest).map((f) => [f.path, f.digest])));
 /** The feature files' digests, as the engineer wrote them. @param {any} D @param {any} b */
 const featureDigests = (D, b) => { const P = D.surface.workspace.paths, files = filesOf(D, b); return D.build.features.map((/** @type {any} */ f) => files[`${P.features}/${f.spec.id}${extOf(D, specificationOf(D.languages))}`]?.digest ?? sha256(f.text)); };
 /** A run key for every fixture of a world, as it runs there. @param {any} D @param {any} w */
 const fixtureKeys = (D, w) => sourcesOf(D, w).flatMap((y) => (y.examples ?? []).map((/** @type {any} */ f) => { const r = runOf(D, y, f); return `build|run|${worldKey(D, w)}|${f.label}|${r.holds ? 1 : 0}|${payloadsOf(r)}`; }));
+/** The coverage verifier's run over a world, once it has been asked: the inputs it tried. @param {any} D @param {any} w */
+const coverKeys = (D, w) => sourcesOf(D, w).map((y) => `build|cover|${worldKey(D, w)}|${coverageOf(y).tried}`);
 /** Where cloud storage keeps a document of a project, by its digest. @param {any} D @param {any} b @param {string} kind @param {string} digest */
 const atOf = (D, b, kind, digest) => fill(D.build.store, { project: b.name, kind, hex: digest.replace(/^sha256:/, '') });
 /** The built software's manifest: the entry its interface declares, every file by digest, and the kernel over each provider. @param {any} D @param {any} b @param {Record<string, any>} files */
@@ -279,6 +289,20 @@ function manifestOf(D, b, files) {
     files: Object.values(files).map((f) => ({ path: f.path, kind: f.kind, digest: f.digest, at: atOf(D, b, f.path.split('/')[0], f.digest) })),
     kernels: sourcesOf(D, workOf(b)).flatMap(providersOf).filter((p, i, a) => a.indexOf(p) === i).map((p) => { const k = kernelOfProvider(K.kernels, p, K.kernel); return { provider: p, kernel: k?.kernel, ...(k?.through === 'profile' ? {} : { through: k?.through }) }; }) };
 }
+/** What the coverage verifier answers for a circuit: every input its outcomes' conditions read, tried at the boundaries its contracts admit. @param {any} D @param {any} src @param {string} project */
+export function coverageDoc(D, src, project) {
+  const c = coverageOf(src);
+  return { contractId: D.build.contracts.coverage, project, circuit: sha256(canonical(circuitOf(src))), reads: c.reads, tried: c.tried,
+    gaps: c.gaps.map((g) => ({ input: g.input, conditions: g.conditions })), unbounded: c.unbounded, status: c.gaps.length || c.unbounded.length ? D.build.coverage.uncovered : D.build.coverage.covered };
+}
+/** The manifest the assembler would write for the project as it stands now. @param {any} D @param {any} b */
+function manifestNow(D, b) {
+  const files = { ...filesOf(D, { ...b, assembled: false }) };
+  delete files[D.surface.workspace.paths.manifest];
+  return manifestOf(D, b, files);
+}
+/** Whether the project still is what was assembled: every file at the digest the kept manifest names. @param {any} D @param {any} b */
+const asBuilt = (D, b) => !!b.assembled && canonical(manifestNow(D, b)) === canonical(b.assembled);
 /** @param {any} D @param {any} s */
 export const buildManifest = (D, s) => filesOf(D, s.build)[D.surface.workspace.paths.manifest].value;
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
@@ -288,7 +312,7 @@ export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, 
  * What a run key counts toward what the scene saved: each expression the compiler wrote and each the editor completed from a contract, each
  * port bound, each payload held to its contract, each fixture that reached its outcome, each step the built software visited and each file
  * stored by digest. What the engineer typed is the engineer's, and counts nothing.
- * @param {string} key build|compile|spec|placed|ports · build|edits|stage:group:n|completed|ports · build|run|world|fixture|held|payloads · build|debug|world|fixture|payloads · build|software|world|visited|payloads · build|assemble|files
+ * @param {string} key build|compile|spec|placed|ports · build|edits|stage:group:n|completed|ports · build|run|world|fixture|held|payloads · build|debug|world|fixture|payloads · build|software|world|visited|payloads · build|assemble|files · build|cover|world|tried
  */
 export function buildCounts(key) {
   const [, kind, ...x] = key.split('|'), n = (/** @type {string} */ v) => Number(v) || 0, c = { compared: 0, placed: 0, checked: 0, traced: 0, proved: 0, stored: 0 };
@@ -298,6 +322,7 @@ export function buildCounts(key) {
   if (kind === 'debug') c.compared = n(x[2]);
   if (kind === 'software') { c.traced = n(x[1]); c.compared = n(x[2]); }
   if (kind === 'assemble') c.stored = n(x[0]);
+  if (kind === 'cover') c.checked = n(x[1]);
   return c;
 }
 /** What the build handled, from the runs it kept, each counted once. @param {any} s */
@@ -311,29 +336,37 @@ export function buildResult(D, s) {
     const src = worldOf(D, w)[f.id], rs = (src?.examples ?? []).map((/** @type {any} */ x) => runOf(D, src, x));
     return { feature: f.id, digest: digests[i], circuit: files[`${P.circuits}/${src.id}${P.sej}`].digest, fixtures: rs.length, held: rs.filter((/** @type {any} */ r) => r.holds).length, rs, src };
   });
-  const total = sum(feats.map((f) => f.fixtures)), held = sum(feats.map((f) => f.held)), built = b.assembled && held === total;
+  // BUILT only while the project is what was assembled. A change since, a refused feature included, leaves the working project unbuilt
+  // and the build that was kept as it was, named by its manifest's digest.
+  const gaps = feats.reduce((n, f) => n + coverageOf(f.src).gaps.length, 0);
+  const total = sum(feats.map((f) => f.fixtures)), held = sum(feats.map((f) => f.held)), same = asBuilt(D, b), built = same && held === total && !gaps;
   const miss = feats.flatMap((f) => f.rs.filter((/** @type {any} */ r) => !r.holds).map((/** @type {any} */ r) => ({ f, r })))[0];
+  const changed = !!b.assembled && !same;
   const doc = (/** @type {string} */ contract, /** @type {any} */ v) => { const d = sha256(canonical(v)); return { contract, digest: d, at: atOf(D, b, contract, d) }; };
   const manifest = files[P.manifest].value;
   return { contractId: C.result, status: built ? D.build.outcomes.built : D.build.outcomes.unbuilt, project: b.name, interface: b.iface, ...(built ? { manifest: sha256(canonical(manifest)) } : {}),
     features: feats.map(({ rs, src, ...f }) => f), fixtures: { total, held },
-    ...(built ? {} : { failed: miss ? { feature: miss.f.feature, fixture: miss.r.label, step: miss.r.caught?.step ?? miss.r.steps.at(-1)?.name, side: miss.r.caught?.side ?? D.build.outcomes.missed } : { feature: feats[0]?.feature ?? D.build.features[0].spec.id, fixture: '', step: '', side: D.build.outcomes.missed } }),
+    ...(changed ? { kept: sha256(canonical(b.assembled)) } : {}),
+    ...(built ? {} : { failed: changed ? { feature: feats[0]?.feature ?? D.build.features[0].spec.id, fixture: '', step: '', side: D.build.outcomes.changed } : gaps ? { feature: feats[0].feature, fixture: '', step: '', side: D.build.outcomes.uncovered } : miss ? { feature: miss.f.feature, fixture: miss.r.label, step: miss.r.caught?.step ?? miss.r.steps.at(-1)?.name, side: miss.r.caught?.side ?? D.build.outcomes.missed } : { feature: feats[0]?.feature ?? D.build.features[0].spec.id, fixture: '', step: '', side: D.build.outcomes.missed } }),
     documents: [...(b.spec ? [doc(C.spec, b.spec)] : []), ...feats.map((f) => doc(C.source, circuitOf(f.src))), ...(b.assembled ? [doc(C.manifest, manifest)] : [])],
     handled: handledOf(s) };
 }
 
 // ------------------------------------------------------------------ the presses
 
-/** Build's presses that do the work; the rest inspect. Each is Build's own press, read by the page through buildWorks. */
+/**
+ * Build's presses that do the work; the rest inspect. Each is Build's own press, read by the page through buildWorks. As in the design's
+ * view.js BUILD_WORK, asking the coverage verifier and laying out the feature count no press: neither writes the project's SEJ.
+ */
 const WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep', 'condition', 'run-fixtures', 'debug', 'debug-all', 'assemble', 'run']);
 /** Whether a press of Build's does the work, so the page counts it. @param {string} id the target after `build:` */
 export const buildWorks = (id) => WORK.has(id.split(':')[0]);
 /** The need each press of Build's that runs a provider waits on in a project, until the catalogue serves it (data/resolution/needs.json). */
-const NEEDS = /** @type {Record<string, string>} */ ({ create: 'store', 'run-fixtures': 'execute', debug: 'execute', 'debug-all': 'execute', run: 'execute', assemble: 'assemble' });
+const NEEDS = /** @type {Record<string, string>} */ ({ create: 'store', 'run-fixtures': 'execute', debug: 'execute', 'debug-all': 'execute', run: 'execute', assemble: 'assemble', cover: 'cover' });
 /**
  * The need a press of Build's waits on in a project until the catalogue serves its provider: the binder's stage (the one a press makes),
- * every run, assembly, and the new project's manifest kept by digest; none for the rest. Completions, conditions and fixtures are the
- * engineer's, written in the editor by rule. @param {any} D @param {string} id the target after `build:`
+ * every run, the coverage verifier, assembly, and the new project's manifest kept by digest; none for the rest. Completions, conditions,
+ * fixtures and the feature's layout are the engineer's, written in the editor by rule. @param {any} D @param {string} id the target after `build:`
  */
 export function buildNeedOf(D, id) {
   const [cmd, arg] = id.split(':');
@@ -352,8 +385,8 @@ export function buildPress(D, s, id) {
   const applied = (/** @type {any} */ next, /** @type {string} */ stage, /** @type {string} */ group, /** @type {string} */ key, /** @type {string} */ file) => {
     const to = { ...w, ...next }, after = sourcesOf(D, to)[0], fixtures = stageOf(D, stage)?.edits.some((/** @type {any} */ e) => e.example);
     const at = file || (after && fixtures ? `${P.fixtures}/${after.id}${extOf(D, valuesOf(D.languages))}` : after ? `${P.circuits}/${after.id}${P.sej}` : P.manifest);
-    return set({ ...next, writing: null, edit: { from: w, to, stage, group }, debug: null, pauses: null, ran: b.ran ? worldKey(D, to) : null, sel: null, focus: null },
-      { ...open(at), ...kept([key, ...(b.ran ? fixtureKeys(D, to) : [])]) });
+    return set({ ...next, writing: null, edit: { from: w, to, stage, group }, debug: null, pauses: null, ran: b.ran ? worldKey(D, to) : null, covered: b.covered ? worldKey(D, to) : null, sel: null, focus: null },
+      { ...open(at), ...kept([key, ...(b.ran ? fixtureKeys(D, to) : []), ...(b.covered ? coverKeys(D, to) : [])]) });
   };
   switch (cmd) {
     case 'interface': return set({ iface: arg, invalid: false });
@@ -416,9 +449,23 @@ export function buildPress(D, s, id) {
       return set({ pauses: worldKey(D, w), debug: null, sel: null, focus: null }, { ...open(circuit), ...kept((src.examples ?? []).map((/** @type {any} */ f) => `build|debug|${worldKey(D, w)}|${f.label}|${payloadsOf(pauseOf(D, src, f, b.condition).run)}`)) });
     }
     case 'stop': return set({ debug: null, pauses: null, writing: null });
+    // The coverage verifier asked, by rule: every outcome's condition tried at the boundaries its inputs' contracts admit. Once asked, it
+    // answers again on every change, as the fixtures run again.
+    case 'cover': {
+      if (!src || b.covered === worldKey(D, w)) return s;
+      return set({ covered: worldKey(D, w), focus: 'coverage', sel: null, writing: null }, { dock: true, quiet: false, focus: null, ...kept(coverKeys(D, w)) });
+    }
+    // The feature laid out as its spec writes it, every table's columns aligned: its meaning, and so its SEJ, unchanged.
+    case 'format': {
+      if (b.feature == null || compileOf(D, b.feature)?.refused) return s;
+      const text = formatGherkin(b.feature);
+      return text === b.feature ? s : { ...s, form: { ...s.form, 'build-feature': text }, build: { ...b, feature: text } };
+    }
     case 'assemble': {
-      const n = Object.values(filesOf(D, { ...b, assembled: true })).filter((f) => f.kind !== 'manifest').length;
-      return set({ assembled: true, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
+      // A refused feature never assembles: the build kept stays what was built.
+      if (b.feature != null && compileOf(D, b.feature)?.refused) return s;
+      const manifest = manifestNow(D, b), n = manifest.files.length;
+      return set({ assembled: manifest, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
     }
     case 'run': {
       if (!src) return s;
@@ -453,10 +500,10 @@ export function buildType(D, s, t, text) {
     if (!c?.spec || (b.spec && canonical(c.spec) === canonical(b.spec))) return { ...s, form, build: typed };
     const from = workOf(b), to = { ...from, spec: c.spec }, before = sourcesOf(D, from)[0], after = sourcesOf(D, to)[0];
     const size = (/** @type {any} */ x) => (x ? x.steps.length + x.outcomes.length : 0), ports = (after?.providers?.length ?? 0) - (before?.providers?.length ?? 0);
-    const keys = [`build|${COMPILE}|${short(sha256(canonical(c.spec)))}|${Math.max(0, size(after) - size(before))}|${Math.max(0, ports)}`, ...(b.ran ? fixtureKeys(D, to) : [])];
+    const keys = [`build|${COMPILE}|${short(sha256(canonical(c.spec)))}|${Math.max(0, size(after) - size(before))}|${Math.max(0, ports)}`, ...(b.ran ? fixtureKeys(D, to) : []), ...(b.covered ? coverKeys(D, to) : [])];
     const P = D.surface.workspace.paths;
     return { ...s, form, runs: [...s.runs, ...keys], ide: { ...s.ide, expanded: [...new Set([...s.ide.expanded, P.circuits])] },
-      build: { ...typed, spec: c.spec, edit: { from, to, stage: COMPILE, group: '' }, ran: b.ran ? worldKey(D, to) : null, debug: null, pauses: null, writing: null } };
+      build: { ...typed, spec: c.spec, edit: { from, to, stage: COMPILE, group: '' }, ran: b.ran ? worldKey(D, to) : null, covered: b.covered ? worldKey(D, to) : null, debug: null, pauses: null, writing: null } };
   }
   return b.writing ? { ...s, form, build: { ...b, writing: { ...b.writing, text, error: '' } } } : { ...s, form };
 }
@@ -473,6 +520,8 @@ export function buildData(D, s) {
   const held = rs.filter((/** @type {any} */ r) => r.holds).length, total = (src?.examples ?? []).length;
   const dbg = b.debug && src ? runOf(D, src, src.examples.find((/** @type {any} */ f) => f.label === b.debug)) : null, at = dbg?.caught ? dbg.steps.find((/** @type {any} */ x) => x.name === dbg.caught.step) : null;
   const pauses = b.pauses && src && b.condition ? src.examples.map((/** @type {any} */ f) => ({ f, p: pauseOf(D, src, f, b.condition) })) : null;
+  // Coverage, by rule, always known (assembly waits on it); shown once the engineer has asked the coverage verifier.
+  const cov = src ? coverageOf(src) : null, conditioned = !!src && src.outcomes.length > 0 && src.outcomes.every((/** @type {any} */ o) => o.when && !unwritten(o.when) && !openIn(o.when));
   const sw = b.executed && src ? softwareRunOf(D, src) : null, outcome = sw ? spec.outcomes.find((/** @type {any} */ o) => o.id === sw.outcome) : null;
   const step = b.sel?.startsWith('operation:') ? src?.steps.find((/** @type {any} */ x) => `operation:${x.name}` === b.sel || `operation:${x.name}${D.cm.sej.derives.requestSuffix}` === b.sel) : null;
   const row = step ? spec.providers.find((/** @type {any} */ p) => p.step === step.name) : null;
@@ -492,7 +541,7 @@ export function buildData(D, s) {
     sync: { compiled: sync.compiled, refused: sync.refused, drift: sync.drift.length, open: sync.open, inSync: sync.compiled && !sync.refused && sync.drift.length === 0 },
     parsed: spec ? { inputs: spec.input?.fields?.length ?? 0, outcomes: spec.outcomes?.length ?? 0, providers: new Set((spec.providers ?? []).map((/** @type {any} */ p) => p.id)).size, steps: spec.providers?.length ?? 0, scenarios: spec.scenarios?.length ?? 0 } : null,
     circuit: src?.id ?? null, steps: src?.steps.length ?? 0, open: openIn(src ? circuitOf(src) : null), outcomes: src?.outcomes.length ?? 0,
-    stage: last ? (b.edit.group ? `${last.word} · ${b.edit.group}` : last.word) : b.edit ? D.build.compile.word : null, group: b.edit?.group ?? null,
+    stage: b.edit?.word ?? (last ? (b.edit.group ? `${last.word} · ${b.edit.group}` : last.word) : b.edit ? D.build.compile.word : null), group: b.edit?.group ?? null,
     wrote: b.edit ? (last ? b.edit.to.done.length - b.edit.from.done.length : added(before, after)) : 0,
     completed: doneBy('complete'), typedSej: doneBy('type'),
     writing: wr ? { group: wr.condition ? D.build.condition.step : wr.group, fields: wr.how === 'complete' && src ? pendingOf(w, src, stageOf(D, wr.stage), wr.group, wr.fix).length : 0 } : null,
@@ -507,7 +556,11 @@ export function buildData(D, s) {
     manifest: manifest ? { count: manifest.files.length, digest: short(sha256(canonical(manifest))), rows: manifest.files.map((/** @type {any} */ f) => [f.path, short(f.digest)]), entry: manifest.entry.kind, kernels: manifest.kernels.length } : null,
     request: b.assembled ? { contract: D.build.contracts.request, features: 1, digest: short(featureDigests(D, b)[0]) } : null,
     run: sw ? { outcome: sw.outcome, says: outcome?.says ?? W.none, input: Object.values(D.build.run.given).map(hash).join(' @ '), steps: sw.steps.filter((/** @type {any} */ x) => !x.skipped).length, kernel: sw.kernel, holds: !sw.caught && !!sw.outcome } : null,
-    built: b.assembled && total > 0 && held === total,
+    coverage: cov && b.covered ? { tried: cov.tried, gaps: cov.gaps.length, covered: !cov.gaps.length && !cov.unbounded.length, reads: cov.reads.map((r) => r.path).join(' · '),
+      input: cov.gaps[0] ? inputWords(cov.gaps[0]) : W.none, conditions: cov.gaps[0] ? cov.gaps[0].conditions.map((c) => `${c.outcome} ${c.value}`).join(' · ') : W.none,
+      rows: (cov.gaps[0]?.conditions ?? []).map((c) => [c.outcome, String(c.value)]) } : null,
+    uncovered: cov ? cov.gaps.length : 0, conditioned,
+    built: asBuilt(D, b) && total > 0 && held === total && !!cov && !cov.gaps.length,
   };
 }
 
@@ -640,18 +693,25 @@ export function buildWindows(D, s, ui) {
   const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights: ui.lights(src, K, lit), prefix: 'build:part:' }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
     : `<p class="ed-note">${icon(GL.build)}<span>${esc(b.feature != null ? W.ready : W.empty)}</span></p>`;
   // The run overlay: each fixture and what it reached, the caught ones debuggable; the conditional breakpoint's run of every fixture.
-  const overlay = d.total ? `<div class="sr-obs sr-runs">${ui.guide(GL.fixture, `${W.fixtures} · ${d.ran ? fill(W.held, d) : d.total}`, W.fixturesAbout)}${(src?.examples ?? []).map((/** @type {any} */ f) => {
+  // The coverage verifier's answer: every input reaching an outcome, or the input none reaches, pressed for its record.
+  const cv = d.coverage, coverage = cv ? ui.guide(cv.gaps ? GL.counterexample : GL.ok, `${W.coverage} · ${fill(cv.gaps ? W.uncovered : W.covered, cv)}`, cv.gaps ? fill(W.uncoveredAbout, cv) : fill(W.coveredAbout, cv), `${cv.gaps ? 'tone-red' : 'tone-green'}${b.focus === 'coverage' ? ' on' : ''}`, 'build:show:coverage') : '';
+  const overlay = d.total || cv ? `<div class="sr-obs sr-runs">${coverage}${d.total ? ui.guide(GL.fixture, `${W.fixtures} · ${d.ran ? fill(W.held, d) : d.total}`, W.fixturesAbout) : ''}${(d.total ? src?.examples ?? [] : []).map((/** @type {any} */ f) => {
     const r = d.ran ? runOf(D, src, f) : null;
     return ui.guide(r ? (r.holds ? GL.ok : GL.counterexample) : GL.fixture, r ? `${f.label} · ${r.holds ? r.outcome : fill(W.caught, r.caught)}` : f.label, r?.caught ? r.caught.errors.map((/** @type {any} */ e) => e.message).join('; ') : f.expect?.outcome ?? '', `${r ? (r.holds ? 'tone-green' : 'tone-red') : ''}${b.fixture === f.label ? ' on' : ''}`, `build:fixture:${f.label}`)
       + (r && !r.holds ? ui.btn(`build:debug:${f.label}`, `${icon(GL.debug)}<span>${esc(W.debug)}</span>`, `act${b.debug === f.label ? ' on' : ''}`, W.debugAbout) : '');
-  }).join('')}${d.run ? ui.guide(GL.execute, `${W.user} · ${d.run.outcome}`, d.run.says, `${d.run.holds ? 'tone-green' : 'tone-red'}${b.focus === 'run' ? ' on' : ''}`, 'build:show:run') : ''}${b.condition && !b.assembled ? ui.btn('build:debug-all', `${icon(GL.condition)}<span>${esc(W.debugAll)}</span>`, `act${b.pauses ? ' on' : ''}`, W.debugAllAbout) : ''}</div>` : '';
+  }).join('')}${d.run ? ui.guide(GL.execute, `${W.user} · ${d.run.outcome}`, d.run.says, `${d.run.holds ? 'tone-green' : 'tone-red'}${b.focus === 'run' ? ' on' : ''}`, 'build:show:run') : ''}${b.condition && !d.built ? ui.btn('build:debug-all', `${icon(GL.condition)}<span>${esc(W.debugAll)}</span>`, `act${b.pauses ? ' on' : ''}`, W.debugAllAbout) : ''}</div>` : '';
   // The engineer's next steps, each a press of the engineer's: no request goes to a model.
   const acts = (b.feature == null ? ui.btn('build:feature', `${icon(GL.serves)}<span>${esc(W.feature)}</span>`, 'act primary', W.featureAbout) : '')
     + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && !b.done.includes(st.id)).map((/** @type {any} */ st) => ui.btn(`build:stage:${st.id}`, `${icon(st.glyph)}<span>${esc(st.act)}</span>`, 'act primary', st.about)).join('')
     + offers.filter((o) => o.kind === 'fixture').map((o) => ui.btn(`build:edit:${o.stage}:${o.group}`, `${icon(GL.fixture)}<span>${esc(fill(W.newFixture, o))}</span>`, `act${b.writing?.group === o.group && b.writing?.stage === o.stage ? ' on' : ''}`, fill(W.newFixtureAbout, o))).join('')
-    + (d.total && !b.assembled ? ui.btn('build:run-fixtures', `${icon(GL.run)}<span>${esc(W.runFixtures)}</span>`, 'act', W.runFixturesAbout) : '')
-    + (d.ran && d.total && d.held === d.total && !b.assembled ? ui.btn('build:assemble', `${icon(GL.assemble)}<span>${esc(W.assemble)}</span>`, 'act primary', W.assembleAbout) : '')
-    + (b.assembled ? ui.btn('build:run', `${icon(GL.execute)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '');
+    // Once built, the project is what was built until it changes: a change offers the fixtures and assembly again, and a refused feature never assembles.
+    + (d.total && !d.built ? ui.btn('build:run-fixtures', `${icon(GL.run)}<span>${esc(W.runFixtures)}</span>`, 'act', W.runFixturesAbout) : '')
+    + (d.conditioned && b.covered !== worldKey(D, w) ? ui.btn('build:cover', `${icon(GL.verify)}<span>${esc(W.cover)}</span>`, 'act', W.coverAbout) : '')
+    + (b.feature != null && s.ide.file === `${P.features}/${D.build.features[0].spec.id}${extOf(D, specificationOf(D.languages))}` && !d.refused && formatGherkin(b.feature) !== b.feature ? ui.btn('build:format', `${icon(GL.code)}<span>${esc(W.format)}</span>`, 'act', W.formatAbout) : '')
+    + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? ui.btn('build:assemble', `${icon(GL.assemble)}<span>${esc(W.assemble)}</span>`, 'act primary', W.assembleAbout) : '')
+    + (d.built ? ui.btn('build:run', `${icon(GL.execute)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '')
+    // What the scene drawing the circuit adds beside: each language the circuit can be written in, where the scene offers them.
+    + (ui.acts ?? '');
   // The project editor: the file open, in colour; the feature always typed into it, compiled as it is typed; and what stands under it.
   const file = (/** @type {string} */ path) => {
     const f = files[path];
@@ -677,6 +737,7 @@ export function buildEvidence(D, s, ui) {
     return ui.wrap(`${ui.head(GL.edit, part.split(':').slice(1).join(':') || part, `${src.id} · ${part}`)}${unlinked(reveal)}${ui.proc(E.processes.part)}`);
   }
   if (b.focus === 'request' && b.assembled) return ui.wrap(`${ui.head(GL.assemble, W.assemble, W.assembleAbout)}${ui.block(E.request, buildRequest(D, s), D.build.contracts.request)}${ui.proc(E.processes.request)}`);
+  if (b.focus === 'coverage' && b.covered && src) { const doc = coverageDoc(D, src, b.name), cv = { tried: doc.tried, gaps: doc.gaps.length }; return ui.wrap(`${ui.head(GL.verify, W.coverage, fill(cv.gaps ? W.uncovered : W.covered, cv))}${ui.block(E.coverage, doc, D.build.contracts.coverage)}${ui.proc(E.processes.coverage)}`); }
   if (b.focus === 'fixture' && b.fixture && src && b.ran) {
     const r = runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.fixture));
     const html = fixtureHtmlOf(r, { D: D.cm, W: D.cm.panels.fixture, paint: ui.paint, icon, kernels: D.cm.kernels.kernels });

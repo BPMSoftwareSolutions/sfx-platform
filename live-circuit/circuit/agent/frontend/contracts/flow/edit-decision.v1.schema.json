@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/edit-decision.v1.json",
+ "title": "The engineer’s decision on a change",
+ "description": "What the engineer decided on a change after reviewing it: accept or discard, with the change and the verification it was shown on, by digest, and the working revision the editor stood on.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "pointer",
+  "change",
+  "decision"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "edit-decision.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision the editor stood on when the engineer decided, by digest."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The circuit within that revision, by its id."
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 200,
+   "description": "The expression, by its named SEJ pointer: a step or an outcome named by its name or id (/outcomes/EXCEPTION/when)."
+  },
+  "change": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The change decided on, by digest."
+  },
+  "verification": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The verification it was shown on, by digest."
+  },
+  "decision": {
+   "enum": [
+    "accept",
+    "discard"
+   ]
+  }
+ }
+}

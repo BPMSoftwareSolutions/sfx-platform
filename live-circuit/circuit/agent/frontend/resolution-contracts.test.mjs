@@ -47,7 +47,8 @@ const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feat
 const filesOf = (dir) => readdirSync(new URL(dir, AGENT), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => dir + e.name).sort();
 
 test('Project code serves each resolution document, feature, contract and module once, and keeps the design evidence and its qualification out', () => {
-  assert.deepEqual(documents.map((/** @type {any} */ d) => d.file).sort(), filesOf(DATA));
+  // Every document of the folder, and every language profile Edit writes a circuit in (languages/), each once.
+  assert.deepEqual(documents.map((/** @type {any} */ d) => d.file).sort(), [...filesOf(DATA), ...filesOf(DATA + 'languages/')].sort());
   // Each scene's canonical feature, as the file it is: Gherkin, read as text and parsed by the one engine.
   assert.deepEqual([...registry.features].sort(), filesOf(FEATURES));
   for (const file of registry.features) assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8'], file);

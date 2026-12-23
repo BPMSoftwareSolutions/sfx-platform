@@ -1326,6 +1326,9 @@
   .sr-dock .rp-list { grid-template-columns: minmax(0, 1fr); }
   .sr-dock .rp-item, .sr-dock .rp-item > *, .sr-dock .sr-ev { min-width: 0; }
   .sr-dock .sr-q { overflow-wrap: anywhere; }
+  /* An evidence head keeps its title whole: the line under it takes what room is left and wraps, and the title shrinks only when it alone is wider. */
+  .sr-ev-h > b { flex: 0 1 auto; min-width: 0; }
+  .sr-ev-h > small { flex: 1 1 0; min-width: 0; }
 
   /* File workspace. The editor owns the remaining height, even inside the player. */
   .app.sr-editing { grid-template-rows: 44px 40px minmax(0,1fr); }
@@ -1592,6 +1595,22 @@
   .sr-brefused { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px; margin: 0; color: var(--red); overflow-wrap: anywhere; }
   .sr-brefused code { color: var(--ink); }
   @media (max-width: 760px) { .sr-bpair { grid-template-columns: minmax(0, 1fr); } }
+
+  /* The language view: the circuit written in a profile's language, each expression a range that names its SEJ pointer, painted in colour. */
+  .sr-lang > .sr-lbar { flex: 0 0 auto; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .sr-lbar > .act { height: 26px; padding: 0 9px; font-size: 12px; }
+  .sr-lang > .sr-ldraft { max-height: 58%; overflow: auto; grid-auto-rows: max-content; align-content: start; }
+  .sr-lx { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; background: transparent; cursor: pointer; border-radius: 3px; outline: 1px solid transparent; }
+  .sr-lx:hover, .sr-lx:focus-visible { background: color-mix(in srgb, var(--blue) 14%, transparent); outline-color: color-mix(in srgb, var(--blue) 45%, transparent); }
+  .sr-lx.on { background: color-mix(in srgb, var(--blue) 24%, transparent); outline-color: var(--blue); }
+  .sr-lval { margin-left: 6px; padding: 0 5px; border-radius: 3px; font-size: 11px; color: var(--ink); background: color-mix(in srgb, var(--amber) 24%, transparent); }
+  .sr-lmark { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .sr-lmark mark { color: inherit; background: color-mix(in srgb, var(--red) 26%, transparent); outline: 1px solid var(--red); border-radius: 2px; }
+  .sr-ltable { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  .sr-ltable th, .sr-ltable td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .sr-ltable th { color: var(--ink2); font-weight: 600; }
+  .sr-ltable code { font-family: var(--ed-font); }
+  .sr-lres { margin: 0; }
 }
 @keyframes sr-flow { to { stroke-dashoffset: -34; } }
 /* End of deterministic scenario resolution */

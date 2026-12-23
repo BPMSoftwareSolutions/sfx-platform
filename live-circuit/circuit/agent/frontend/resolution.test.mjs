@@ -8,12 +8,14 @@
 // marked, and each clause's fields read off the screen are the ones its `shows` names. Any part of every transformed circuit opens its
 // original lines at the imported commit with the case still in view. Each recorded run holds visit by visit and is shown with the output it
 // left; the assembly's chips and calls stand where they stood without it. The file workspace, fixture trials, the integrated set and the
-// debugger keep the published baseline. Each scene ends at its `ends`, every action it resolved standing for a feature and every step
-// accounted for, on what it saves the person, greater than nothing.
+// debugger keep the published baseline. Every document the language edit writes holds its flow contract at every beat. Each scene ends at
+// its `ends` (an edit APPLIED on a new revision among them), every action it resolved standing for a feature and every step accounted for,
+// on what it saves the person, greater than nothing.
 // With SFX_COVERAGE=scenario-resolution it writes each beat into the coverage evidence: held, each hook the map names found, the view's
 // digest, and the scenario reference, caption, providers and clause fields the screen shows.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { hooksOf, recorder } from '../../../../tools/coverage/evidence.mjs';
 import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf, pressesOf, presentOf, arrangedOf } from '../js/resolution-view.js';
@@ -25,9 +27,24 @@ import { bufferOf, projectFiles } from '../js/project-files.js';
 import { captionHtml } from '../../sej/js/experience.js';
 import { captionOf } from '../../sej/js/feature.js';
 import { sha256 } from '../../sej/js/declaration.js';
+import { inlined, problems } from '../../contract-check.js';
+import { contracts } from '../js/data.js';
+import { langDocs } from '../js/language.js';
 import { bundle, hold, inputs } from './resolution-design.mjs';
 
 const D = bundle(), R = ctx(D);
+/** Each flow contract by its id, as Project code serves it (frontend/contracts/flow/<id>.schema.json), its registered contracts drawn in. @type {Map<string, any>} */
+const flows = new Map();
+/** What a document breaks of the flow contract it names. @param {string} id @param {any} doc */
+function flowProblems(id, doc) {
+  if (!flows.has(id)) {
+    let schema = null;
+    try { schema = JSON.parse(readFileSync(new URL(`./contracts/flow/${id}.schema.json`, import.meta.url), 'utf8')); } catch { /* named, and no contract */ }
+    flows.set(id, schema && inlined(schema, contracts.values()));
+  }
+  const whole = flows.get(id);
+  return whole ? problems(whole, doc) : [`no flow contract ${id}`];
+}
 function shellHtml(data, state) {
   const inputs = { resolution: data }, view = { resolution: state };
   return ideScreen(inputs, view) + (state.dock ? ideDock(inputs, view) : '');
@@ -221,6 +238,11 @@ test('every scene plays beat by beat to its declared end, each step showing its 
       ok(Object.keys(shown.visuals).join(',') === 'given,when,then', `${id} ${b.id}: missing visual evidence for a clause`);
       for (const part of shown.visual.split('data-visual="').slice(1)) ok(part.includes('data-fact="') && !/\b(?:undefined|null)\b|\{[\w.-]+\}/.test(part), `${id} ${b.id}: empty visual value`);
       ok(JSON.stringify([...shown.visual.matchAll(/data-effect="([^"]+)"/g)].map((m) => m[1])) === JSON.stringify(b.providers.map((/** @type {any} */ x) => x.id)), `${id} ${b.id}: the visual omits a provider`);
+      // Every document the language edit writes holds its flow contract: request, projection, draft, change, verification, decision and result.
+      for (const [name, x] of Object.entries(langDocs(D, s) ?? {})) if (x?.contractId) {
+        const p = flowProblems(x.contractId, x);
+        ok(!p.length, `${id} beat ${k + 1} (${b.id}) ${name} breaks flow/${x.contractId}: ${p.slice(0, 3).join('; ')}`);
+      }
       // Every element the screen draws for pressing does something when pressed. (The tab already open is the one press allowed to change
       // nothing; the camera and the theme act on the page, not the state.)
       for (const m of html.matchAll(/<(button|g|div|span|li)\b[^>]*?data-t="([^"]+)"[^>]*>/g)) {
@@ -252,6 +274,7 @@ test('every scene plays beat by beat to its declared end, each step showing its 
     if (E.verified) { const p = proofOf(D, s); ok(s.verified.includes(s.rev) && p && p.held === p.cases, `${id} ends unverified: ${p ? `${p.held} of ${p.cases}` : 'never run'}`); }
     if (E.published) ok(s.published.includes(s.rev), `${id} ends unpublished at ${s.rev}`);
     if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
+    if (E.edited) { const r = s.lang?.result; ok(r?.status === D.language.outcomes.applied && r.revision !== r.was, `${id} ends unedited: ${r ? `${r.status} on ${r.revision.slice(0, 10)}` : 'nothing decided'}`); }
     const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
     if (doc) {
       try { hold('document', doc, `${id}'s scenarios document`); hold('resolution', R.record(s), `${id}'s resolution record`); } catch (e) { ok(false, /** @type {Error} */ (e).message); }

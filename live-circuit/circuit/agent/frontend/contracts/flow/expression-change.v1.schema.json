@@ -1,0 +1,155 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-change.v1.json",
+ "title": "An edited expression read into SEJ",
+ "description": "The expression reader’s answer for one draft: unchanged where it reads back to the SEJ it came from, one SEJ edit at its pointer with the SEJ before and after, or the range it refuses and why. Read by the profile’s forms, never by a model.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "pointer",
+  "profile",
+  "draft",
+  "status",
+  "before"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "expression-change.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision it was made on, by digest: every file the project keeps but the manifest."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The circuit within that revision, by its id."
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 200,
+   "description": "The expression, by its named SEJ pointer: a step or an outcome named by its name or id (/outcomes/EXCEPTION/when)."
+  },
+  "profile": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The language profile, by digest."
+  },
+  "draft": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The draft it read, by digest."
+  },
+  "status": {
+   "enum": [
+    "changed",
+    "unchanged",
+    "refused"
+   ]
+  },
+  "before": {
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "properties": {
+    "op": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "An SEJ expression, as circuit maintenance's SEJ writes it."
+  },
+  "after": {
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "properties": {
+    "op": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "An SEJ expression, as circuit maintenance's SEJ writes it."
+  },
+  "edit": {
+   "type": "object",
+   "required": [
+    "source",
+    "change",
+    "to"
+   ],
+   "description": "The change as circuit maintenance’s SEJ edit writes it.",
+   "properties": {
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "change": {
+     "type": "string",
+     "pattern": "^/"
+    },
+    "to": {
+     "type": "object",
+     "required": [
+      "op"
+     ],
+     "properties": {
+      "op": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "An SEJ expression, as circuit maintenance's SEJ writes it."
+    }
+   }
+  },
+  "refused": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "code",
+    "from",
+    "to",
+    "says"
+   ],
+   "description": "Where the reader refused the draft and why: a construct no form names (unsupported), a provider the feature doesn't declare (undeclared), a step not yet answered there (unanswered), a member no contract declares (member), a type the place doesn't take (type), a comparison chained to another (chained), or text the profile can't read (syntax).",
+   "properties": {
+    "code": {
+     "enum": [
+      "unsupported",
+      "undeclared",
+      "unanswered",
+      "member",
+      "type",
+      "chained",
+      "syntax"
+     ]
+    },
+    "from": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "to": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    }
+   }
+  }
+ }
+}

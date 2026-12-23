@@ -6,7 +6,7 @@
   "query": "frontend=project",
   "commandConsumer": "coding-agent",
   "glyph": "assembly",
-  "about": "Project code builds software from a new SEJ project and turns a repository into canonical features and scenario circuits through six verbs: Build, Transform, Verify, Publish, Execute and Debug, in a workspace whose every window the engineer arranges. The coding agent does the work behind each. Each scene starts from its own request contract and ends on its own outcome contract, and each public action is answered by the resolver's rules through the kernel. Each need names what meets it. Inspection admits no run.",
+  "about": "Project code builds software from a new SEJ project, edits its circuits in a language the engineer reads, and turns a repository into canonical features and scenario circuits through six verbs: Build, Transform, Verify, Publish, Execute and Debug, in a workspace whose every window the engineer arranges. The coding agent does the work behind each. Each scene starts from its own request contract and ends on its own outcome contract, and each public action is answered by the resolver's rules through the kernel. Each need names what meets it. Inspection admits no run.",
   "every": {
     "about": "Every use case opens on the assembly, each scenario the canonical chip.",
     "needs": [
@@ -232,9 +232,222 @@
         "project-files"
       ],
       "about": "The repository and the executable SEJ project stand as two file trees in one editor. The project as it is edited is working-project.v1: each SEJ file by path and digest, and each working buffer with the digest it was opened from and its own. Every run and every verification names the buffers it ran on by that digest."
+    },
+    {
+      "id": "project-store",
+      "kind": "own",
+      "meets": [
+        "store"
+      ],
+      "about": "Cloud storage keeps every document of the experience by its digest at projects/{project}/{kind}/{digest}.json, written only where absent and read back by digest, each held to its kind’s contract where it is written and where it is read."
+    },
+    {
+      "id": "compile",
+      "kind": "requirement",
+      "meets": [
+        "compile"
+      ],
+      "commands": [
+        "compile-gherkin"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for compile-gherkin. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "bind-port",
+      "kind": "requirement",
+      "meets": [
+        "bind-port"
+      ],
+      "commands": [
+        "bind-provider-port"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for bind-provider-port. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "workspace-layout-js",
+      "kind": "own",
+      "meets": [
+        "arrange-windows"
+      ],
+      "about": "Every window of Project code is laid out by the shared engine’s windows.js from the windows document: splits resized and flipped, windows docked, tabbed, floated, folded to an edge, hidden, maximized and brought back, each mode keeping its own arrangement and nothing under its least size. A page names no window’s size, place or orientation."
+    },
+    {
+      "id": "keep-layout",
+      "kind": "requirement",
+      "meets": [
+        "keep-layout"
+      ],
+      "commands": [
+        "keep-workspace-layout"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for keep-workspace-layout. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "project-expression",
+      "kind": "requirement",
+      "meets": [
+        "project-expression"
+      ],
+      "commands": [
+        "project-sej-expression"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for project-sej-expression. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "read-expression",
+      "kind": "requirement",
+      "meets": [
+        "read-expression"
+      ],
+      "commands": [
+        "read-expression-into-sej"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for read-expression-into-sej. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "verify-projection",
+      "kind": "requirement",
+      "meets": [
+        "verify-projection"
+      ],
+      "commands": [
+        "verify-expression-projection"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for verify-expression-projection. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "apply-edit",
+      "kind": "requirement",
+      "meets": [
+        "apply-edit"
+      ],
+      "commands": [
+        "apply-circuit-edit"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for apply-circuit-edit. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "cover",
+      "kind": "requirement",
+      "meets": [
+        "cover"
+      ],
+      "commands": [
+        "verify-circuit-coverage"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for verify-circuit-coverage. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "assemble",
+      "kind": "requirement",
+      "meets": [
+        "assemble"
+      ],
+      "commands": [
+        "assemble-software"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for assemble-software. A published name alone does not verify this behavior."
     }
   ],
   "cases": [
+    {
+      "id": "build",
+      "short": "Build",
+      "title": "Build software from a new SEJ project",
+      "chapters": [
+        "Start a project",
+        "Bind and complete",
+        "Change the feature",
+        "Cover every input",
+        "Test and debug",
+        "Assemble and run"
+      ],
+      "beats": [
+        "start-new-project",
+        "start-write-feature",
+        "start-scaffold-circuit",
+        "build-bind-providers",
+        "build-complete-requests",
+        "build-write-conditions",
+        "build-inspect-step",
+        "sync-refuse-feature",
+        "sync-update-feature",
+        "sync-keep-in-sync",
+        "cover-cover-outcomes",
+        "cover-settle-outcome",
+        "cover-close-coverage",
+        "test-write-fixtures",
+        "test-run-fixtures",
+        "test-debug-caught-fixture",
+        "test-repair-circuit",
+        "test-pause-on-condition",
+        "ship-assemble-software",
+        "ship-run-software",
+        "ship-build-savings"
+      ]
+    },
+    {
+      "id": "arrange",
+      "short": "Arrange",
+      "title": "Arrange the windows of the workspace",
+      "chapters": [
+        "Dock and tab",
+        "Split and focus",
+        "Float and maximize",
+        "Keep layouts"
+      ],
+      "beats": [
+        "dock-dock-window",
+        "dock-tab-windows",
+        "dock-hide-window",
+        "split-flip-split",
+        "split-resize-split",
+        "split-auto-hide",
+        "split-split-editor",
+        "focus-float-window",
+        "focus-maximize-window",
+        "layouts-save-layout",
+        "layouts-reset-layout",
+        "layouts-apply-layout",
+        "layouts-arrange-savings"
+      ]
+    },
+    {
+      "id": "language",
+      "short": "Edit",
+      "title": "Edit a circuit in its language",
+      "chapters": [
+        "Read it in a language",
+        "Change what a step sends",
+        "Change a condition",
+        "Accept a verified change"
+      ],
+      "beats": [
+        "read-read-projection",
+        "read-preserve-identity",
+        "read-replay-agent",
+        "request-review-change",
+        "request-missing-answer",
+        "request-discard-change",
+        "condition-reject-unsupported",
+        "condition-protect-feature",
+        "condition-missed-outcome",
+        "condition-compare-values",
+        "condition-hold-failed-draft",
+        "accept-refuse-stale",
+        "accept-accept-change",
+        "accept-edit-savings"
+      ]
+    },
     {
       "id": "transform",
       "short": "Transform",
@@ -270,7 +483,7 @@
     {
       "id": "verify",
       "short": "Verify",
-      "title": "Verify the circuits against fixtures and original code",
+      "title": "Verify circuits against fixtures and the original code",
       "chapters": [
         "Verify",
         "See each case",
@@ -347,6 +560,7 @@
       "title": "Debug a failing scenario and verify a fix",
       "chapters": [
         "Reproduce and locate",
+        "Step through the failure",
         "Review and apply",
         "Check for regressions",
         "Step through connected files"
@@ -354,6 +568,11 @@
       "beats": [
         "diagnose-reproduce-issue",
         "diagnose-locate-divergence",
+        "watch-set-breakpoint",
+        "watch-condition-breakpoint",
+        "watch-debug-fixtures",
+        "watch-run-to-cursor",
+        "watch-watch-application",
         "fix-propose-fix",
         "fix-inspect-sej",
         "fix-assist-edit",
@@ -381,9 +600,7 @@
         "propose-project-scenarios"
       ],
       "seen": [
-        "transform#ask-decompose",
-        "transform#ask-infer",
-        "transform#see-distinguish-alternatives"
+        "transform#ask-decompose"
       ],
       "shared": false
     },
@@ -400,7 +617,10 @@
       "seen": [
         "verify#rule-rules",
         "transform#ask-exception",
-        "transform#see-distinguish-alternatives"
+        "transform#see-distinguish-alternatives",
+        "transform#ask-infer",
+        "transform#decide-compare-alternatives",
+        "transform#see-check-default"
       ],
       "shared": false
     },
@@ -415,8 +635,8 @@
         "declare-feature-obligation"
       ],
       "seen": [
-        "publish#publish-publish",
-        "publish#publish-inspect-spec"
+        "publish#publish-inspect-spec",
+        "publish#publish-persist-features"
       ],
       "shared": false
     },
@@ -447,8 +667,7 @@
         "retain-scenario-identity"
       ],
       "seen": [
-        "transform#decide-retain-decision",
-        "publish#publish-publish"
+        "transform#decide-retain-decision"
       ],
       "shared": false
     },
@@ -479,7 +698,8 @@
       ],
       "seen": [
         "transform#ask-read-behavior",
-        "publish#moved-moved"
+        "verify#cases-inspect-fixtures",
+        "verify#cases-inspect-effect"
       ],
       "shared": false
     },
@@ -500,7 +720,8 @@
         "verify#cases-review-provider",
         "verify#cases-review-outcome",
         "verify#cases-review-operation",
-        "debug#diagnose-locate-divergence"
+        "debug#diagnose-locate-divergence",
+        "transform#see-account-for-steps"
       ],
       "shared": false
     },
@@ -552,9 +773,11 @@
       "seen": [
         "verify#verify-verify",
         "verify#verify-check-outcomes",
-        "verify#cases-inspect-effect",
         "verify#cases-verify-counterexample",
-        "debug#regression-verify-fix"
+        "debug#regression-verify-fix",
+        "verify#cases-inspect-fixtures",
+        "verify#rule-verify-savings",
+        "publish#moved-moved"
       ],
       "shared": false
     },
@@ -570,7 +793,8 @@
       ],
       "seen": [
         "transform#see-inspect-assembly",
-        "transform#ask-decompose"
+        "transform#see-word-scenarios",
+        "transform#see-transform-savings"
       ],
       "shared": false
     },
@@ -596,11 +820,15 @@
         "execute#trials-edit-fixture",
         "execute#trials-invalid-fixture",
         "execute#trials-reset-fixture",
-        "execute#trials-run-integrated",
         "execute#trials-compare-fixtures",
         "debug#diagnose-locate-divergence",
         "debug#fix-apply-fix",
-        "debug#stepping-review-debugging"
+        "debug#stepping-review-debugging",
+        "build#build-bind-providers",
+        "build#build-complete-requests",
+        "build#build-write-conditions",
+        "build#build-inspect-step",
+        "build#cover-cover-outcomes"
       ],
       "shared": false
     },
@@ -615,8 +843,7 @@
         "scenarios-sej-js"
       ],
       "seen": [
-        "execute#run-check-delivery",
-        "execute#drill-inspect-supplier"
+        "transform#see-inspect-assembly"
       ],
       "shared": false
     },
@@ -635,14 +862,25 @@
         "execute#run-execute-providers",
         "execute#run-inspect-output",
         "execute#drill-inspect-refusal",
-        "execute#trials-run-fixture",
         "execute#trials-edit-fixture",
         "execute#trials-invalid-fixture",
-        "execute#trials-reset-fixture",
         "execute#trials-run-integrated",
         "execute#trials-compare-fixtures",
         "debug#diagnose-reproduce-issue",
-        "debug#fix-retry-failure"
+        "debug#fix-retry-failure",
+        "debug#watch-watch-application",
+        "execute#run-check-delivery",
+        "execute#drill-inspect-visits",
+        "execute#drill-inspect-supplier",
+        "execute#drill-trace-handoff",
+        "execute#drill-inspect-kernel",
+        "execute#trials-review-execution",
+        "debug#stepping-step-into",
+        "debug#stepping-step-over",
+        "debug#stepping-step-out",
+        "build#test-run-fixtures",
+        "build#ship-run-software",
+        "build#ship-build-savings"
       ],
       "shared": false
     },
@@ -659,8 +897,6 @@
       "seen": [
         "transform#ask-transform",
         "transform#ask-exception",
-        "verify#verify-verify",
-        "publish#moved-moved",
         "debug#fix-propose-fix",
         "debug#fix-apply-fix"
       ],
@@ -679,7 +915,7 @@
       ],
       "seen": [
         "transform#ask-infer",
-        "transform#see-distinguish-alternatives"
+        "transform#see-word-scenarios"
       ],
       "shared": false
     },
@@ -696,7 +932,9 @@
       "seen": [
         "publish#publish-publish",
         "publish#publish-persist-features",
-        "publish#moved-publish-binding"
+        "publish#moved-publish-binding",
+        "publish#publish-inspect-publication",
+        "publish#moved-publish-savings"
       ],
       "shared": false
     },
@@ -712,17 +950,29 @@
       ],
       "seen": [
         "execute#run-execute",
-        "execute#run-inspect-output",
         "execute#drill-trace-handoff",
         "execute#drill-inspect-refusal",
         "execute#trials-run-fixture",
         "execute#trials-edit-fixture",
-        "execute#trials-invalid-fixture",
         "execute#trials-reset-fixture",
         "execute#trials-run-integrated",
-        "execute#trials-compare-fixtures",
         "debug#diagnose-reproduce-issue",
-        "debug#fix-retry-failure"
+        "debug#fix-retry-failure",
+        "debug#watch-debug-fixtures",
+        "debug#watch-run-to-cursor",
+        "debug#watch-watch-application",
+        "execute#run-run-file",
+        "execute#run-execute-providers",
+        "execute#run-check-delivery",
+        "debug#stepping-pause-file",
+        "build#test-run-fixtures",
+        "build#test-debug-caught-fixture",
+        "build#test-repair-circuit",
+        "build#test-pause-on-condition",
+        "build#ship-run-software",
+        "language#read-replay-agent",
+        "language#request-missing-answer",
+        "language#condition-missed-outcome"
       ],
       "shared": false
     },
@@ -752,7 +1002,233 @@
         "debug#stepping-pause-file",
         "debug#stepping-step-into",
         "debug#stepping-step-over",
-        "debug#stepping-step-out"
+        "debug#stepping-step-out",
+        "debug#watch-set-breakpoint",
+        "debug#watch-condition-breakpoint",
+        "debug#watch-debug-fixtures",
+        "debug#watch-run-to-cursor",
+        "build#start-new-project",
+        "build#start-write-feature",
+        "build#start-scaffold-circuit",
+        "build#build-complete-requests",
+        "build#build-write-conditions",
+        "build#sync-refuse-feature",
+        "build#sync-keep-in-sync",
+        "build#cover-close-coverage",
+        "build#test-write-fixtures",
+        "build#test-debug-caught-fixture",
+        "build#test-repair-circuit",
+        "build#test-pause-on-condition",
+        "build#ship-assemble-software",
+        "language#read-read-projection",
+        "language#read-preserve-identity",
+        "language#read-replay-agent",
+        "language#request-review-change",
+        "language#request-missing-answer",
+        "language#request-discard-change",
+        "language#condition-reject-unsupported",
+        "language#condition-protect-feature",
+        "language#condition-missed-outcome",
+        "language#condition-compare-values",
+        "language#condition-hold-failed-draft",
+        "language#accept-refuse-stale",
+        "language#accept-accept-change",
+        "language#accept-edit-savings"
+      ],
+      "shared": false
+    },
+    {
+      "id": "store",
+      "word": "Every document kept by digest",
+      "what": "Cloud storage keeps every document of the experience by its digest, at projects/{project}/{kind}/{digest}.json (data/surface.json publish.at): written only where absent, read back by digest, and held to its kind’s contract where it is written and where it is read. The page, the agent, the editor, the verifier, the runner and the publisher read each document there by the digest a request or an outcome names, never handed in memory or kept in a conversation. Kept is not published: Publish’s record names what is published.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "project-store"
+      ],
+      "seen": [
+        "transform#ask-transform",
+        "verify#verify-verify",
+        "publish#publish-persist-features",
+        "publish#publish-inspect-publication"
+      ],
+      "shared": false
+    },
+    {
+      "id": "compile",
+      "word": "Compile a feature into SEJ",
+      "what": "Compile a canonical feature by rule as it is typed: validate its Gherkin (refused at the first line it can’t read, a table row unclosed or short of its table’s cells, or a scenario naming a provider no row declares), write its circuit in SEJ (its input as the given, a step for each provider row in order with the fields it takes, an outcome for each it declares, every expression it leaves open marked so), and on every change update that SEJ in place, every expression already written kept, so the feature and its SEJ never drift. Published by digest, proven by fixtures.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "compile-gherkin"
+      ],
+      "seen": [
+        "build#start-write-feature",
+        "build#start-scaffold-circuit",
+        "build#sync-refuse-feature",
+        "build#sync-update-feature",
+        "build#sync-keep-in-sync",
+        "build#cover-settle-outcome"
+      ],
+      "shared": false
+    },
+    {
+      "id": "bind-port",
+      "word": "Bind a provider by its port",
+      "what": "Bind a provider by its port: the request and answer contracts of the capability that carries it out, named by reference, under the kernel its profile names, else the run’s kernel through the generic capability invocation. A provider the feature adds later is bound by the same rule as its step is compiled; a provider nothing carries out yet is built first, the same way.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "bind-provider-port"
+      ],
+      "seen": [
+        "build#build-bind-providers",
+        "build#sync-update-feature"
+      ],
+      "shared": false
+    },
+    {
+      "id": "arrange-windows",
+      "word": "Every window arranged",
+      "what": "Lay out every window of the IDE from an arrangement under the windows contract, in each client, with the one shared layout engine: splits across or down resized by their sashes and flipped, groups of tabs, tool windows docked on the dock guides, folded to an edge and slid out, windows floating and sized freely, hidden and brought back from the Window menu, the one maximized with Shift Alt Enter, every circuit refit to its window, no window under its least size, and each mode’s arrangement kept with the engineer’s settings.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "workspace-layout-js"
+      ],
+      "seen": [
+        "arrange#dock-dock-window",
+        "arrange#dock-tab-windows",
+        "arrange#dock-hide-window",
+        "arrange#split-flip-split",
+        "arrange#split-resize-split",
+        "arrange#split-auto-hide",
+        "arrange#split-split-editor",
+        "arrange#focus-float-window",
+        "arrange#focus-maximize-window",
+        "arrange#layouts-save-layout",
+        "arrange#layouts-reset-layout",
+        "arrange#layouts-apply-layout",
+        "arrange#layouts-arrange-savings"
+      ],
+      "shared": false
+    },
+    {
+      "id": "keep-layout",
+      "word": "Keep a window layout",
+      "what": "Keep a window layout the engineer names: the arrangement in cloud storage by its digest with the engineer’s settings, under its name, mode and key, and hand it back exactly as saved when it is applied from the Window menu or by its key. Published by digest, proven by fixtures.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "keep-workspace-layout"
+      ],
+      "seen": [
+        "arrange#layouts-save-layout",
+        "arrange#layouts-apply-layout"
+      ],
+      "shared": false
+    },
+    {
+      "id": "project-expression",
+      "word": "A circuit written in a language",
+      "what": "Project an SEJ circuit into a language by its profile: every step and outcome written by the profile’s forms, with a map from each written range to the SEJ pointer it stands for, so a selected expression highlights its range and a range pressed names its pointer. A language is a profile under the language-profile contract, read by its digest, never code of its own. Its answer is expression-projection.v1, the source kept by digest. Published by digest, proven by fixtures.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "project-sej-expression"
+      ],
+      "seen": [
+        "language#read-read-projection",
+        "language#accept-accept-change"
+      ],
+      "shared": false
+    },
+    {
+      "id": "read-expression",
+      "word": "An expression read back into SEJ",
+      "what": "Read one expression written in a profile’s language back into SEJ by the same forms that wrote it: the draft parsed and typed against the circuit’s steps and their answer contracts, answered as one SEJ edit, as unchanged when it reads back to the SEJ it came from, or refused at the range it can’t read with why (a call outside the profile, a step the feature doesn’t declare, an answer no earlier step gives, a member its contract lacks, a type, a chained comparison). Its answer is expression-change.v1. Published by digest, proven by fixtures.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "read-expression-into-sej"
+      ],
+      "seen": [
+        "language#read-preserve-identity",
+        "language#request-review-change",
+        "language#condition-reject-unsupported",
+        "language#condition-protect-feature"
+      ],
+      "shared": false
+    },
+    {
+      "id": "verify-projection",
+      "word": "The language checked beside the kernel",
+      "what": "Work a changed expression out by the language’s own rules (its integer width and its division) beside the kernel’s SEJ on every fixture’s input, and name the first pointer, deepest first, where the two answer differently with both values. Its answer is expression-verification.v1, with each fixture’s outcome from the scenario runner’s replay. Published by digest, proven by fixtures.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "verify-expression-projection"
+      ],
+      "seen": [
+        "language#condition-compare-values"
+      ],
+      "shared": false
+    },
+    {
+      "id": "apply-edit",
+      "word": "Apply a verified edit",
+      "what": "Apply an accepted expression change to the working revision only when its verification holds on the revision it started from: every fixture reaching its outcome and both evaluations agreeing. Otherwise refuse it, naming the failing fixture and pointer, or both revision digests when the revision moved on. A discarded draft leaves the circuit as it was. Its answer is circuit-language-edit-result.v1 naming every document by digest. Published by digest, proven by fixtures.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "apply-circuit-edit"
+      ],
+      "seen": [
+        "language#request-discard-change",
+        "language#condition-hold-failed-draft",
+        "language#accept-refuse-stale",
+        "language#accept-accept-change"
+      ],
+      "shared": false
+    },
+    {
+      "id": "cover",
+      "word": "Every input reaches an outcome",
+      "what": "Cover a circuit’s outcomes by rule: try every outcome’s condition at each boundary value its inputs’ contracts admit (each constant and enumerated value, both values of a boolean, either side of each compared number within its bounds), name each input no outcome reaches with what each condition answered there, and each input no contract bounds, in circuit-coverage.v1 naming the circuit by its digest. Published by digest, proven by fixtures.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "verify-circuit-coverage"
+      ],
+      "seen": [
+        "build#cover-cover-outcomes",
+        "build#cover-close-coverage"
+      ],
+      "shared": false
+    },
+    {
+      "id": "assemble",
+      "word": "Assemble the built software",
+      "what": "Assemble built software: the entry its interface declares (a command, a page, an endpoint or an agent’s turn) taking the feature’s input contract and answering its outcome contract, and software-manifest.v1 naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage, and software-build-result.v1: BUILT only when every fixture reaches its outcome and every input an outcome on those digests; a change after it leaves the last build as it was and the project unbuilt.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "assemble-software"
+      ],
+      "seen": [
+        "build#ship-assemble-software"
       ],
       "shared": false
     }

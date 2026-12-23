@@ -120,6 +120,17 @@
    "many": true
   },
   {
+   "id": "language",
+   "word": "Language view",
+   "glyph": "globe",
+   "kind": "document",
+   "least": {
+    "w": 300,
+    "h": 200
+   },
+   "many": true
+  },
+  {
    "id": "changes",
    "word": "SEJ changes",
    "glyph": "difference",

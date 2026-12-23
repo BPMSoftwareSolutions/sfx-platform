@@ -131,9 +131,12 @@ async function keep(D, store, made) {
 }
 
 // Transform: the commit read into SEJ by rule, decomposed, inferred and accounted for. It ends on its outcome contract:
-// TRANSFORMED only when every step is claimed, every operation is bound and every provider stands under a kernel, and it
-// claims no verification. The reading, its SEJ and the documents are handed back beside it, every document kept by its digest.
-// The agent the turn runs as is the software Build assembled it into, by its software-manifest.v1 digest (agent).
+// TRANSFORMED only when no choice is open, every step is placed, every operation is bound and every provider stands under a
+// kernel; EXCEPTION when a choice no case can decide is open, bringing it back; UNTRANSFORMED when no choice is open yet steps
+// are left unplaced, each one named: every file left unread by its path, and every step no scenario claims in the scenarios
+// document the outcome names by its digest. It claims no verification. An operation left unbound or a provider under no kernel
+// goes back to the loop until it holds. The reading, its SEJ and the documents are handed back beside it, every document kept by
+// its digest. The agent the turn runs as is the software Build assembled it into, by its software-manifest.v1 digest (agent).
 async function transform(request, { services, feature, agent }) {
   if (typeof agent !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(agent)) throw Error('AGENT_UNASSEMBLED');
   const read = await services.read(request), from = read?.D.project.from;
@@ -155,7 +158,10 @@ async function transform(request, { services, feature, agent }) {
   const bound = doc.scenarios.every(sc => sc.operations.every(op => !op.broken && (op.at?.length || op.invokes || op.adapter)));
   const standing = kernels.every(k => D.cm.kernels.kernels.some(x => x.id === k));
   const facts = factsOf(D, state.rev, read, from, modules), unread = read.unread.map(u => u.path);
-  if (!choice && !(bound && standing && !unassigned && claimed === steps && !unread.length)) throw Error('UNACCOUNTED_STEPS');
+  if (!choice && !(bound && standing)) throw Error('UNACCOUNTED_STEPS');
+  // Steps left unplaced: a step no scenario claims, or a file of the commit left unread. With no choice open, the turn names each
+  // one and never reports them as transformed.
+  const unplaced = !!unassigned || claimed !== steps || unread.length > 0;
   // Every document it made: the facts, what each kernel observed, every circuit in SEJ, the scenarios, the resolver's record, each recommendation
   // and the working project the editor opens on.
   const made = [{ contract: 'project-facts.v1', kind: 'facts', value: facts },
@@ -170,7 +176,7 @@ async function transform(request, { services, feature, agent }) {
   // What it handled, read from its own record: every facet the resolver compared, every step its scenarios placed, every range it checked by
   // content and every document it stored. Transform runs no case to hold it: Verify does.
   const handled = handledOf({ compared: ctx(D).resolution(state).reduce((n, r) => n + comparedOf(r), 0), placed: claimed, checked: checkedOf(D, state), stored });
-  return { contractId: feature.outcomeContract, status: outcome(feature, choice ? null : 'success'), repository: request.repository, project: D.project.id,
+  return { contractId: feature.outcomeContract, status: outcome(feature, choice ? null : unplaced ? 'failure' : 'success'), repository: request.repository, project: D.project.id,
     commit: request.revision, revision: output.revision, scenarios: digest(doc),
     coverage: { files: facts.inventory.files, read: facts.inventory.read, steps, claimed, unassigned, unread },
     kernels, agent, documents, handled, ...(choice ? { exception: { ...exceptionOf(D, output, choice), observations: observedIn?.digest } } : {}) };

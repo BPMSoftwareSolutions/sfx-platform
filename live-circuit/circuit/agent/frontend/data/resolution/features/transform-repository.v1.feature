@@ -13,9 +13,10 @@ Feature: Transform a repository into canonical features and monotonic scenario c
       | revision   | string | The exact commit to transform, by its full hash, or the stored import’s digest where that commit no longer stands on its host. | {"type":"string","pattern":"^([0-9a-f]{40}\|sha256:[0-9a-f]{64})$"} |
     When Transform every behavior of the repository into scenarios of canonical features, and account for every step of its code.
     Then it ends at one of its outcomes in repository-transformation-result.v1
-      | outcome     | classification | what it means                                                                                                                                              | decided by |
-      | TRANSFORMED | success        | Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for. |            |
-      | EXCEPTION   |                | Only what no case can decide comes back: a choice, once, with the evidence on both sides.                                                                  |            |
+      | outcome       | classification | what it means                                                                                                                                              | decided by |
+      | TRANSFORMED   | success        | Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for. |            |
+      | EXCEPTION     |                | Only what no case can decide comes back: a choice, once, with the evidence on both sides.                                                                  |            |
+      | UNTRANSFORMED | failure        | No choice is open, yet steps are left unplaced: the turn names each one, never reporting them as transformed.                                              |            |
     And it calls its providers
       | step      | provider                    | kind       | takes                                                                                                                                | spec                        | what it is asked for                                                                                                                |
       | turn      | transformation-agent        | agent      | repository-transformation-request.v1, project-scenarios.v1, component-source.v1, working-project.v1                                  | transformation-agent        | Take the engineer’s request, call the catalogue’s capabilities in order and bring back only a choice no case can decide.            |

@@ -44,7 +44,7 @@
       },
       "allOf": [
         { "if": { "properties": { "id": { "pattern": "-base$" } } }, "then": { "properties": { "change": { "maxProperties": 0 } } }, "else": { "properties": { "change": { "minProperties": 1 } } } },
-        { "if": { "properties": { "subject": { "const": "turn" } } }, "then": { "properties": { "change": { "propertyNames": { "enum": ["request", "state", "data", "services", "answer"] } } } } },
+        { "if": { "properties": { "subject": { "const": "turn" } } }, "then": { "properties": { "change": { "propertyNames": { "enum": ["request", "state", "data", "services", "answer", "files"] } } } } },
         { "if": { "properties": { "subject": { "const": "runner" } } }, "then": { "properties": { "scene": { "const": "execute" }, "change": { "propertyNames": { "enum": ["request", "data", "answer", "adapter", "effect", "output", "shown", "meddle", "circuit", "published", "kept"] } } } } },
         { "if": { "properties": { "subject": { "const": "debug" } } }, "then": { "properties": { "scene": { "const": "debug" }, "change": { "propertyNames": { "enum": ["condition", "commands", "capture", "pause"] } } } } },
         { "if": { "properties": { "subject": { "enum": ["inference", "wording"] } } }, "then": { "properties": { "scene": { "const": "transform" }, "change": { "propertyNames": { "enum": ["data", "reply"] } } } } },
@@ -104,7 +104,7 @@
         "component": { "description": "The scenario reader joins this part to its contributing ranges: scenario/part, the part as the circuit names it.", "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z]+:[^/]+$" },
         "code": { "description": "Text added to the end of a project file, by its path, after the review's spans were opened.", "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
         "from": { "description": "A merge patch on the project's import: its repository, commit and link.", "$ref": "#/$defs/patch" },
-        "files": { "description": "The project's files patched by path before the code reader reads them: text adds or replaces a file, null removes it.", "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "null"] } },
+        "files": { "description": "The project's files patched by path before the code reader reads them, for the code subject or a Transform turn that reads and proposes from them: text adds or replaces a file, null removes it.", "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "null"] } },
         "kernel": { "description": "A merge patch on each project-observations.v1 answer the bound kernel gives discovery.", "$ref": "#/$defs/patch" },
         "published": {
           "type": "object",

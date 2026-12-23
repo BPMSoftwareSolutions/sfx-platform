@@ -7,7 +7,9 @@
  * the evidence sets, the inferences, the recorded runs and the output each left, the screens each declared run's steps left, the source
  * review's ranges, the qualification's
  * measurements, the wording, and the resolver with its fixtures), and what this repository already keeps: the shared engine's kernels,
- * drawing and experience reader, the coding agent's language profiles and the one navigation. Every document is held to its contract, and
+ * drawing and experience reader, the coding agent's language profiles and the one navigation. Edit's words and the language profiles a
+ * circuit is written in are served (language.json, languages/<id>.json), each profile held to the shared engine's language-profile contract
+ * and named by its digest (agent/js/language.js languageData, as the page's own address puts it together). Every document is held to its contract, and
  * every file a document names with its bytes is held to them. Nothing is typed: agent/js/resolution.js works every disposition out of this
  * by running the resolver through the kernel, and every step's caption is its scenario's (sej/js/experience.js).
  *
@@ -22,6 +24,7 @@ import { J } from '../../sej/js/data.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { experienceOf, stepCaptions } from '../../sej/js/experience.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
+import { languageData } from '../js/language.js';
 
 const AGENT = new URL('../', import.meta.url);
 const text = (/** @type {string} */ f, base = AGENT) => fs.readFileSync(new URL(f, base), 'utf8');
@@ -134,6 +137,30 @@ function buildOf() {
   return { ...kept, features, stages };
 }
 
+/**
+ * The languages a circuit is written in: Edit's words (data/language.json, held to its contract) and each profile it names, served at
+ * data/languages/<id>.json, held to the shared engine's language-profile contract, naming itself by its file's id, painted in colour by an
+ * editor profile the bundle paints, and named by its digest. @param {Record<string, any>} languages the editor profiles the bundle paints
+ */
+function languageOf(languages) {
+  // What Project code serves is what the design took, each document less the contract it names.
+  const taken = (/** @type {string} */ name, /** @type {any} */ x) => {
+    const { $schema: _k, ...kept } = keptDoc(name), { $schema: _s, ...served } = x;
+    if (canonical(kept) !== canonical(served)) throw new Error(`the served ${name} is not the ${name} the design took`);
+    return x;
+  };
+  const X = taken('data/language.json', read('data/language.json'));
+  hold('language', X, 'data/language.json');
+  const docs = X.profiles.map((/** @type {string} */ id) => {
+    const file = `data/languages/${id}.json`, p = taken(file, read(file));
+    hold('language-profile', p, file);
+    if (p.id !== id) throw new Error(`${file} names itself ${p.id}`);
+    if (!(/** @type {any} */ (languages))[p.colour]) throw new Error(`${file} is painted as ${p.colour}, which no language profile is`);
+    return p;
+  });
+  return languageData(X, docs);
+}
+
 export function bundle() {
   checked.clear();
   const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = read(file); hold(name, x, file); return x; };
@@ -243,7 +270,7 @@ export function bundle() {
   const cm = { ...W, kernels: { kernels: K.kernels, profiles: K.profiles }, models: { providers: [] }, sej: J.sej, strip: W.surface.panels.strip, panels: W.surface.panels };
   // Code in colour: the app's language profiles.
   const L = own('data/languages.json').languages;
-  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: L.gherkin };
+  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: L.gherkin, java: L.java, python: L.python };
   for (const x of project.from.files) if (!(/** @type {any} */ (languages))[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
   const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json');
@@ -251,7 +278,7 @@ export function bundle() {
   const glyphs = doc('glyphs', 'data/glyphs.json');
   // Every window of Project code and each mode's first arrangement, as the shared engine's one layout engine reads them (sej/js/windows.js).
   const windows = doc('windows', 'data/windows.json');
-  const build = buildOf();
+  const build = buildOf(), language = languageOf(languages);
   /** @type {Record<string, any>} */ const found = {};
   for (const f of dir('data/scenes')) { const x = read(f); hold('scene', x, f); found[x.id] = x; }
   const scenes = Object.fromEntries([...uses.uses.map((/** @type {any} */ u) => u.scene), ...Object.keys(found)].filter((id, i, a) => found[id] && a.indexOf(id) === i).map((id) => [id, found[id]]));
@@ -263,7 +290,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, language,
     surface, look, glyphs, windows, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
   };
 }

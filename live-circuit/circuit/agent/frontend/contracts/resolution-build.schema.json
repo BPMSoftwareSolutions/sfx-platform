@@ -24,7 +24,8 @@
   "tiles",
   "evidence",
   "gain",
-  "words"
+  "words",
+  "coverage"
  ],
  "properties": {
   "$schema": {
@@ -263,9 +264,10 @@
     "manifest",
     "result",
     "spec",
-    "source"
+    "source",
+    "coverage"
    ],
-   "description": "The contracts Build's documents are held to: the request, the manifest the assembler keeps, where the build ends, and the feature spec and SEJ source it stores.",
+   "description": "The contracts Build's documents are held to: the request, the manifest the assembler keeps, where the build ends, the feature spec and SEJ source it stores, and what the coverage verifier answers.",
    "properties": {
     "request": {
      "type": "string",
@@ -286,6 +288,10 @@
     "source": {
      "type": "string",
      "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "coverage": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
     }
    }
   },
@@ -295,9 +301,11 @@
    "required": [
     "built",
     "unbuilt",
-    "missed"
+    "missed",
+    "changed",
+    "uncovered"
    ],
-   "description": "The build's outcomes by what they mean, and the side a fixture fails on when it misses its outcome.",
+   "description": "The build's outcomes by what they mean, the side a fixture fails on when it misses its outcome, the side the build fails on when the project has changed since it was assembled, and the side it fails on when an input reaches no outcome.",
    "properties": {
     "built": {
      "type": "string",
@@ -308,6 +316,14 @@
      "pattern": "^[A-Z_]+$"
     },
     "missed": {
+     "type": "string",
+     "pattern": "^[a-z]+$"
+    },
+    "changed": {
+     "type": "string",
+     "pattern": "^[a-z]+$"
+    },
+    "uncovered": {
      "type": "string",
      "pattern": "^[a-z]+$"
     }
@@ -386,7 +402,8 @@
     "run",
     "record",
     "strip",
-    "processes"
+    "processes",
+    "coverage"
    ],
    "properties": {
     "sej": {
@@ -418,7 +435,8 @@
       "bindings",
       "fixtures",
       "manifest",
-      "strip"
+      "strip",
+      "coverage"
      ],
      "properties": {
       "part": {
@@ -475,8 +493,16 @@
        "type": "string",
        "minLength": 1,
        "maxLength": 300
+      },
+      "coverage": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
       }
      }
+    },
+    "coverage": {
+     "type": "string"
     }
    }
   },
@@ -543,6 +569,25 @@
     "type": "string",
     "minLength": 1,
     "maxLength": 160
+   }
+  },
+  "coverage": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "covered",
+    "uncovered"
+   ],
+   "description": "What the coverage verifier answers: every input reaching an outcome, or an input none reaches.",
+   "properties": {
+    "covered": {
+     "type": "string",
+     "pattern": "^[A-Z_]+$"
+    },
+    "uncovered": {
+     "type": "string",
+     "pattern": "^[A-Z_]+$"
+    }
    }
   }
  }

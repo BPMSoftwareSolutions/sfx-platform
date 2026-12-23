@@ -151,12 +151,17 @@ through the declarations that provide it and their results. Never require a sepa
 - An engineer presses six verbs on a project, and the coding agent does the work behind each: Build, Transform, Verify,
   Publish, Execute and Debug. Build makes software of any kind from a new SEJ project, Transform's agent included:
   scaffolded from its canonical feature, completed and bound in SEJ, tested on fixtures through its kernels, debugged and
-  repaired, and assembled only when every fixture holds. No model writes any of it: `compile-gherkin`, `bind-provider-port`,
-  the editor's completions and `assemble-software` work by rule (`agent/js/build.js`). Every window of the workspace is the
-  engineer's to arrange (Arrange), laid out by the shared engine's `sej/js/windows.js` from `windows.json`; a page names no
-  window's size, place or orientation. Transform comes back as canonical features and scenario circuits with every step
-  accounted for; nothing is left for the engineer to claim, bind, admit or accept one by one, and only a choice no case
-  can decide comes back, once. Use the Explorer sidebar to compare the imported repository with the executable SEJ
+  repaired, and assembled only when every fixture holds and every input reaches an outcome. No model writes any of it:
+  `compile-gherkin`, `bind-provider-port`, the editor's completions, `verify-circuit-coverage` (the shared engine's
+  `sej/js/coverage.js`) and `assemble-software` work by rule (`agent/js/build.js`), and what was built stays built until
+  it is assembled again. Every window of the workspace is the engineer's to arrange (Arrange), laid out by the shared
+  engine's `sej/js/windows.js` from `windows.json`; a page names no window's size, place or orientation. A built circuit's
+  expressions are read and edited in a language the engineer uses (Edit, `agent/js/language.js`): a language is a profile
+  (`frontend/data/resolution/languages/`) the shared engine's `sej/js/expression.js` writes and reads by rule, never code,
+  and only a change whose every fixture holds and whose two evaluations agree on the current revision is applied.
+  Transform comes back as canonical features and scenario circuits with every step accounted for; nothing is left for the
+  engineer to claim, bind, admit or accept one by one, and only a choice no case can decide comes back, once. With no
+  choice open and steps left unplaced it answers `UNTRANSFORMED`, naming each step. Use the Explorer sidebar to compare the imported repository with the executable SEJ
   project, edit a file, run it and step across calls. In Assembly every scenario uses the ontology's chip
   (`console-layout.js` `wideView` on `estateGrid`) and every level beneath it a drill-down on the chip's parts, never a
   card, a side list or a function's own mechanic circuit. Any part of a circuit opens the original lines it came from at

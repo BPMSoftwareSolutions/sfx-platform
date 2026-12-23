@@ -1,7 +1,9 @@
 # Repository transformation needs, 2026-12-21
 
 Dated request, revised twice on 2026-12-22; the second revision adds `flow-contracts` and each scene's own request and
-outcome contract (decision 23 of the plan). The [product contract](sla/product-contract.md) governs (*Repository transformation*),
+outcome contract (decision 23 of the plan). Revised on 2026-12-23 for the design's thirty-one needs (decision 11 of the plan):
+`store`, and Build's, Arrange's and Edit's (`compile`, `bind-port`, `cover`, `assemble`, `arrange-windows`, `keep-layout`,
+`project-expression`, `read-expression`, `verify-projection` and `apply-edit`). The [product contract](sla/product-contract.md) governs (*Repository transformation*),
 under the [governing principle](scenario-driven-architecture.md). Every need below is met by a capability declared, published
 and activated from the API catalogue page, or by sfx-platform's own agent, models, commands, reader, page kernel, modules or
 contract. Nothing here asks for a change to the API host, the SDA runtime kernel or their images. The
@@ -9,8 +11,9 @@ contract. Nothing here asks for a change to the API host, the SDA runtime kernel
 [frontend kernel record](frontend-kernel/README.md#repository-transformation-adopted-december-22) tracks what is served and
 what has been verified.
 
-An engineer presses five verbs in Project code (`/circuit/agent?frontend=project&project=<id>`): Transform, Verify, Publish,
-Execute and Debug. The coding agent does the work behind each. The five scenes (`transform`, `verify`, `publish`, `execute`
+An engineer presses six verbs in Project code (`/circuit/agent?frontend=project&project=<id>`): Build, Transform, Verify,
+Publish, Execute and Debug, arranges every window of the workspace, and edits a built circuit in a language. The coding agent
+does the work behind each. The eight scenes (`build`, `arrange`, `language`, `transform`, `verify`, `publish`, `execute`
 and `debug`) are the acceptance, one canonical feature each, and every consumer of the service `repository-transformation`
 holds a consumer contract. The scenes replay against the page from the kept evidence until each need below is served.
 
@@ -31,20 +34,31 @@ to it. A name is no authority to run, publish, activate or change anything.
 | `resolver` | `resolve-scenario-obligation` | API capability catalogue | The resolver as a versioned capability, written as SEJ, published by digest, run by the kernel and proven by its fixtures |
 | `declare` | `declare-feature-obligation` | API capability catalogue | An obligation declared in its six facets, its feature spec linked by identity, stored by the estate as given; a feature the agent drafted is declared this way when the engineer publishes |
 | `bind` | `bind-feature-obligation` | API capability catalogue | A declared obligation bound to a project from a revision on: its request, and each operation's ranges by the digest of their content, the capability it invokes or its adapter, and its guard |
-| `retain` | `retain-scenario-identity` | API capability catalogue | A published or chosen identity kept by project, action and revision, read by the resolver as accepted |
+| `retain` | `retain-scenario-identity` | API capability catalogue | The engineer's one choice kept by project, action and revision, read by the resolver as accepted, its answer naming the scenarios document with the identity in it; a published identity is its declaration |
 | `facts` | `read-code-into-circuit` | sfx-platform | Every file of the commit read, with no cap on files, characters or languages, and each public action's facts beside the SEJ in `project-facts.v1`: its trigger, what it reaches, its effects and reads, whether its inventory is complete, and each circuit's original lines |
 | `observe` | `bound-kernel` | sfx-platform | Select the kernel by the project binding. Record the setup, the probe before, the event and the probe after apart in `project-observations.v1`, read only at their revision's own digest. The drawing example uses `node-page` |
 | `binding-content` | `scenarios-js` | sfx-platform | `live-circuit/circuit/agent/js/scenarios.js`: each range found by its content, never by a name or a position, a moved range followed, every step traced to a responsibility before Transform completes, and each selected component's original lines answered at the imported commit (`component-source.v1`) |
 | `flow-contracts` | `flow-contract-schemas` | sfx-platform | Every contract a consumer names, as a JSON Schema in `frontend/contracts/flow`, one per id, each held where its value is produced and consumed; each scene's request exactly its feature's input and its outcome exactly its feature's outcomes |
 | `digests` | `project-scenarios-schema` | sfx-platform | `project-scenarios.schema.json` with the semantic and binding digests, the declared members, coverage and each unassigned range's kind |
 | `verify` | `verify-scenario` | sfx-platform | `sej/js/verify-scenario.js`: each case on a scenario's circuit run through its kernel, reaching the outcome it declares, failures included; one that misses it fails |
-| `publish` | `publish-project-scenarios` | sfx-platform | The coding agent's command for Publish, on `scenario-publication-request.v1`: on the engineer's one approval, each drafted feature declared, each identity retained, and the features and their circuits stored in cloud storage by digest; a revision whose meaning is unchanged stores only its binding |
+| `publish` | `publish-project-scenarios` | sfx-platform | The coding agent's command for Publish, on `scenario-publication-request.v1`: on the engineer's one approval, given by the signed-in engineer, each drafted feature declared, and the features, circuits and fixture sets written to cloud storage only where absent, read back and receipted, or `UNPUBLISHED` with its reason; a revision whose meaning is unchanged stores only its binding |
 | `execute` | `run-scenario-circuit` | sfx-platform | Execute project input or isolated fixtures through the integrated circuit's bound kernels. Stream provider visits with the corresponding UI or terminal events. Keep every case and its comparison, including failures |
+| `store` | `project-store` | sfx-platform | Cloud storage: every document of the experience kept by digest at `projects/{project}/{kind}/{digest}.json`, written only where absent, read back by digest, each held to its kind's contract where written and read |
 | `project-files` | `sej-editor` | sfx-platform | Resolve project paths, source spans, completions, working digests and kernel frames through the same scenario and invocation identities |
 | `assembly` | `console-layout-js` | sfx-platform | `live-circuit/circuit/console-layout.js`: the assembly of a project's chips on the estate grid, its declared calls as typed connections and its band of what is left to decide, arranged apart from any run |
 | `canonical-chip` | `ide-js` | sfx-platform | `live-circuit/circuit/agent/js/ide.js`: every scenario drawn as the ontology's chip, drilled down by its parts (OA3 to OA6, then OA8) and never into a mechanic circuit, the facets lighting what they govern, any part pressed showing its responsibility, SEJ and original lines beside the case's result, the next verb on it |
 | `declared-calls` | `scenarios-sej-js` | sfx-platform | The scenario's SEJ written from each operation's declared ranges, call, adapter and guard, never from its position |
+| `compile` | `compile-gherkin` | API capability catalogue | The Gherkin compiler, by rule: a canonical feature validated as it is typed and refused at the first line it can't read (a table row not closed or short of its table's cells, a scenario naming a provider no row declares); its circuit written in SEJ (the input as the given, a step for each provider row in order with the fields it takes, an outcome for each it declares, every open expression marked); and on every change that SEJ updated in place, every expression already written kept, so the feature and its SEJ never drift. While the feature is refused the SEJ stays as it last compiled. Published by digest, proven by fixtures |
+| `bind-port` | `bind-provider-port` | API capability catalogue | A provider bound by its port: the request and answer contracts of the capability that carries it out, named by reference, under the kernel its profile names, else the run's kernel through the generic capability invocation |
+| `cover` | `verify-circuit-coverage` | API capability catalogue | The coverage verifier, by rule: every outcome's condition tried at each boundary value its inputs' contracts admit (each constant and enumerated value, both values of a boolean, either side of each compared number within its bounds), each input no outcome reaches named with what each condition answered there, and each input no contract bounds, in `circuit-coverage.v1` naming the circuit by its digest. Published by digest, proven by fixtures |
+| `assemble` | `assemble-software` | API capability catalogue | The built software's entry its interface declares (a command, a page, an endpoint or an agent's turn), taking the feature's input contract and answering its outcome contract, and `software-manifest.v1` naming every feature, circuit, binding and fixture by digest with the kernel over each provider, each kept in cloud storage; `software-build-result.v1` is BUILT only when every fixture reaches its outcome and every input an outcome on those digests, and a change after it leaves the last build as it was and the project unbuilt |
 | `trace-overlay` | `invocation-join` | sfx-platform | A fixture's or an executed run joined to the assembly by run, revision, parent visit and operation, each mismatch reported apart, drawn as an overlay, and an executed run's application or terminal output shown beside its circuit, tied to the same run |
+| `arrange-windows` | `workspace-layout-js` | sfx-platform | Every window of Project code arranged as Visual Studio Professional arranges its windows, by the shared engine's `sej/js/windows.js` from `windows.json`: splits resized and flipped, windows docked by the guides, tabbed, floated, folded to an edge, hidden, maximized and brought back, sources opened in new document groups, each mode keeping its own arrangement, nothing ever under its least size |
+| `keep-layout` | `keep-workspace-layout` | API capability catalogue | A named window layout kept by the digest of its arrangement, `workspace-layout.v1`, written only where absent, read back and applied by its name or its key; never a file, a buffer or a digest of the project |
+| `project-expression` | `project-sej-expression` | API capability catalogue | An SEJ circuit written in a language by its profile's forms, with a map from each written range to the SEJ pointer it stands for, so a selected expression highlights its range and a range pressed names its pointer, in `expression-projection.v1`, the source kept by digest; a language is a profile under the language-profile contract, read by its digest, never code of its own. Published by digest, proven by fixtures |
+| `read-expression` | `read-expression-into-sej` | API capability catalogue | One expression written in a profile's language read back into SEJ by the same forms that wrote it, parsed and typed against the circuit's steps and their answer contracts: one SEJ edit, unchanged where it reads back to the SEJ it came from, or refused at the range it can't read with why (a call outside the profile, a step the feature doesn't declare, an answer no earlier step gives, a member its contract lacks, a type, a chained comparison), in `expression-change.v1`. Published by digest, proven by fixtures |
+| `verify-projection` | `verify-expression-projection` | API capability catalogue | A changed expression worked out by the language's own rules (its integer width and its division) beside the kernel's SEJ on every fixture's input, the first pointer, deepest first, where the two answer differently named with both values, in `expression-verification.v1` with each fixture's outcome from the scenario runner's replay. Published by digest, proven by fixtures |
+| `apply-edit` | `apply-circuit-edit` | API capability catalogue | An accepted expression change applied to the working revision only when its verification holds on the revision it started from, every fixture reaching its outcome and both evaluations agreeing; else refused naming the failing fixture and pointer, or both revision digests when the revision moved on; a discarded draft leaves the circuit as it was. Its answer is `circuit-language-edit-result.v1`, naming every document by digest. Published by digest, proven by fixtures |
 
 The act `choose-obligation`, which settles an `AMBIGUOUS` action on its candidate's chip, is kept through
 `retain-scenario-identity`. It is not a capability of its own, and it is the one decision the engineer makes.
@@ -65,9 +79,9 @@ Each of these goes when its need is served, and nothing keeps the old way beside
 | `canonical-chip` | The scenario card `live-circuit/circuit/agent/js/ide.js` draws as HTML of its own |
 | `declared-calls` | The sequential dependency in `live-circuit/circuit/agent/js/scenarios.js`, each operation fed the one before it |
 
-The four the catalogue serves are new. Read the whole catalogue first, and bind an existing capability where one already does
-the same work, by its own id, declaring nothing twice. The other sixteen are sfx-platform's own: its agent and the models it
-binds, the commands it publishes, its reader, its page kernel, its modules and its contracts.
+The thirteen the catalogue serves are new. Read the whole catalogue first, and bind an existing capability where one already
+does the same work, by its own id, declaring nothing twice. The other eighteen are sfx-platform's own: its agent and the models
+it binds, the commands it publishes, its reader, its store, its page kernel, its modules and its contracts.
 
 The catalogue's forms are published whole from the API catalogue page, each on the owner's word: the resolver from its own
 SEJ source in this repository, taken by its digest; discovery (`propose-project-scenarios`) as the whole form its consumer
@@ -81,26 +95,37 @@ From the design's needs, beat by beat.
 
 | Need | Beats | Scenes |
 |---|---:|---|
-| `agent` | 6 | `transform`, `verify`, `publish`, `debug` |
+| `agent` | 4 | `transform`, `debug` |
 | `models` | 2 | `transform` |
-| `resolve-by-rule` | 3 | `transform` |
-| `resolver` | 3 | `verify`, `transform` |
+| `resolve-by-rule` | 1 | `transform` |
+| `resolver` | 6 | `verify`, `transform` |
 | `declare` | 2 | `publish` |
 | `bind` | 2 | `transform`, `publish` |
-| `retain` | 2 | `transform`, `publish` |
+| `retain` | 1 | `transform` |
 | `facts` | 1 | `transform` |
-| `observe` | 2 | `transform`, `publish` |
-| `binding-content` | 7 | `publish`, `verify`, `debug` |
+| `observe` | 3 | `transform`, `verify` |
+| `binding-content` | 8 | `publish`, `verify`, `debug`, `transform` |
 | `digests` | 2 | `publish` |
 | `flow-contracts` | 5 | `transform`, `verify`, `publish`, `execute`, `debug` |
-| `verify` | 5 | `verify`, `debug` |
-| `publish` | 3 | `publish` |
-| `execute` | 12 | `execute`, `debug` |
-| `project-files` | 16 | `transform`, `verify`, `publish`, `execute`, `debug` |
-| `assembly` | 2 | `transform` |
-| `canonical-chip` | 16 | `transform`, `execute`, `verify`, `debug` |
-| `declared-calls` | 2 | `execute` |
-| `trace-overlay` | 12 | `execute`, `debug` |
+| `verify` | 7 | `verify`, `debug`, `publish` |
+| `publish` | 5 | `publish` |
+| `execute` | 24 | `execute`, `debug`, `build`, `language` |
+| `store` | 4 | `transform`, `verify`, `publish` |
+| `project-files` | 47 | `transform`, `verify`, `publish`, `execute`, `debug`, `build`, `language` |
+| `assembly` | 3 | `transform` |
+| `canonical-chip` | 20 | `transform`, `execute`, `verify`, `debug`, `build` |
+| `declared-calls` | 1 | `transform` |
+| `compile` | 6 | `build` |
+| `bind-port` | 2 | `build` |
+| `cover` | 2 | `build` |
+| `assemble` | 1 | `build` |
+| `trace-overlay` | 23 | `execute`, `debug`, `build` |
+| `arrange-windows` | 13 | `arrange` |
+| `keep-layout` | 2 | `arrange` |
+| `project-expression` | 2 | `language` |
+| `read-expression` | 4 | `language` |
+| `verify-projection` | 1 | `language` |
+| `apply-edit` | 4 | `language` |
 
 The live verification is the owner's. Its first step starts as soon as `agent`, `resolver` and `facts` are served, and each
 later step starts when its need is served.
@@ -124,6 +149,10 @@ to check the current selection.
 | `console-layout-js`, `ide-js` | Both clients draw Project code with the shared assembly and chip. The address walk checks source, navigation and missing commands. The retained-answer test opens each chip and its file. |
 | `publish-project-scenarios`, `run-scenario-circuit`, `sej-editor`, `invocation-join` | Publication has an isolated [store test](../tools/frontend-kernel/page/propose.test.mjs) and no selected command. Local checks exercise the editor, execution and visits. No live publication or execution was tested. |
 | `resolve-scenario-obligation`, `declare-feature-obligation`, `bind-feature-obligation`, `retain-scenario-identity` | Absent from generation 102. The resolver fixtures run locally. |
+
+The names added on 2026-12-23 (`project-store`, `compile-gherkin`, `bind-provider-port`, `verify-circuit-coverage`,
+`assemble-software`, `workspace-layout-js`, `keep-workspace-layout`, `project-sej-expression`, `read-expression-into-sej`,
+`verify-expression-projection` and `apply-circuit-edit`) were not part of this reading.
 
 The [work plan of 2026-12-23](frontend-kernel/transform-commands-2026-12-23.md) covers what Transform still needs. It
 declares `transformation-agent` and the three commands it needs that the catalogue lacks, revises

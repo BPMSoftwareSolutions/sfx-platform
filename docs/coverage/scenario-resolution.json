@@ -13,8 +13,8 @@
   "designs": [
     {
       "id": "sidefx-deterministic-scenario-resolution",
-      "scenes": 7,
-      "digest": "sha256:56352b8c2e8b5df4dc01d9b0aa98cc2de21f82fc93400bafeeef16d41798ce8b",
+      "scenes": 8,
+      "digest": "sha256:ff700063dab9c87ad6614ffd9e0b8183cc70cea59a93efc501112b80bc86e2a4",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -33,6 +33,9 @@
               "refuse-feature",
               "update-feature",
               "keep-in-sync",
+              "cover-outcomes",
+              "settle-outcome",
+              "close-coverage",
               "write-fixtures",
               "run-fixtures",
               "debug-caught-fixture",
@@ -61,6 +64,27 @@
               "reset-layout",
               "apply-layout",
               "arrange-savings"
+            ]
+          },
+          {
+            "scene": "language",
+            "feature": "edit-circuit-in-language.v1",
+            "source": "data/features/edit-circuit-in-language.v1.feature",
+            "scenarios": [
+              "read-projection",
+              "preserve-identity",
+              "replay-agent",
+              "review-change",
+              "missing-answer",
+              "discard-change",
+              "reject-unsupported",
+              "protect-feature",
+              "missed-outcome",
+              "compare-values",
+              "hold-failed-draft",
+              "refuse-stale",
+              "accept-change",
+              "edit-savings"
             ]
           },
           {
@@ -177,7 +201,7 @@
             ]
           }
         ],
-        "digest": "sha256:9dc24cab4997e15c347127f092c6a3474d86397f9de123e58f7e1a7bbb2de120"
+        "digest": "sha256:5cd640cfa7ae927c55ea77a013ba17629d86ec763bebaabb5f10e331bb72c651"
       }
     }
   ],
@@ -219,7 +243,7 @@
           "size": 560
         }
       ],
-      "screens": 25
+      "screens": 30
     }
   ],
   "scenes": [
@@ -637,7 +661,7 @@
       "title": "Build software from a new SEJ project",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:e133b2aea28b398c62521073de0ad1cbc5f95fd57ba940255c6b6f1e080efc93",
+      "digest": "sha256:d15f41419ba4a8e043bc80dcf7902e48ae47ec5efedda4201625879938563180",
       "chapters": [
         {
           "id": "start",
@@ -967,6 +991,106 @@
           ]
         },
         {
+          "id": "cover",
+          "title": "Cover every input",
+          "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+              "hooks": [
+                "build:cover"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "cover-outcomes",
+                "subjects": [],
+                "caption": "Given each outcome has its condition\nWhen the coverage verifier tries each condition on its inputs’ boundary values\nThen the circuit view shows the input no outcome reaches",
+                "providers": [
+                  "verify-circuit-coverage",
+                  "ide-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.outcomes"
+                  ],
+                  "when": [
+                    "build.coverage.tried",
+                    "build.coverage.reads"
+                  ],
+                  "then": [
+                    "build.coverage.input",
+                    "build.coverage.rows"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+              "hooks": [
+                "ide:open:features/transformation-agent.feature",
+                "input:build-feature",
+                "build:format"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "settle-outcome",
+                "subjects": [],
+                "caption": "Given an input reaches no outcome\nWhen the engineer declares the missing outcome in the feature\nThen the Gherkin compiler adds it to the SEJ with its condition open",
+                "providers": [
+                  "compile-gherkin"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.coverage.input"
+                  ],
+                  "when": [
+                    "build.parsed.outcomes",
+                    "build.lines"
+                  ],
+                  "then": [
+                    "build.outcomes",
+                    "build.open"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
+              "hooks": [
+                "ide:open:circuits/transformation-agent.sej.json",
+                "build:edit:conditions:UNTRANSFORMED",
+                "input:build-sej",
+                "build:keep"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "close-coverage",
+                "subjects": [],
+                "caption": "Given the new outcome’s condition is open\nWhen the engineer writes it in SEJ in the project editor\nThen the coverage verifier finds every input reaching one outcome",
+                "providers": [
+                  "sej-editor",
+                  "verify-circuit-coverage"
+                ],
+                "visuals": {
+                  "given": [
+                    "build.group"
+                  ],
+                  "when": [
+                    "build.typedSej"
+                  ],
+                  "then": [
+                    "build.coverage.tried",
+                    "build.coverage.gaps"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "test",
           "title": "Test and debug",
           "screen": "sidefx-deterministic-scenario-resolution/build/test",
@@ -977,7 +1101,8 @@
                 "build:edit:fixtures:TRANSFORMED",
                 "input:build-sej",
                 "build:keep",
-                "build:edit:fixtures:EXCEPTION"
+                "build:edit:fixtures:EXCEPTION",
+                "build:edit:fixtures:UNTRANSFORMED"
               ],
               "keys": [],
               "sej": 0,
@@ -1144,7 +1269,7 @@
               "serves": {
                 "scenario": "assemble-software",
                 "subjects": [],
-                "caption": "Given all fixtures hold on the same digests\nWhen the engineer has the assembler write the entry its interface declares\nThen the project editor shows the manifest, every file named by its digest",
+                "caption": "Given all fixtures hold and every input is covered on the same digests\nWhen the engineer has the assembler write the entry its interface declares\nThen the project editor shows the manifest, every file named by its digest",
                 "providers": [
                   "assemble-software",
                   "sej-editor"
@@ -2560,6 +2685,482 @@
                   ],
                   "then": [
                     "gain.traced"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Edit a circuit in its language",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:464c76aa994e885a5d118fccb1093a8b81ee15c8a875014952a52a483959b0ae",
+      "chapters": [
+        {
+          "id": "read",
+          "title": "Read it in a language",
+          "screen": "sidefx-deterministic-scenario-resolution/language/read",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+              "hooks": [
+                "build:part:variant:EXCEPTION",
+                "lang:open:java"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "read-projection",
+                "subjects": [],
+                "caption": "Given the engineer selects an SEJ expression in a circuit\nWhen the language projector writes the circuit in the language the engineer picks\nThen the project editor highlights the range that expression maps to",
+                "providers": [
+                  "project-sej-expression",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.pointer"
+                  ],
+                  "when": [
+                    "lang.file",
+                    "lang.ranges"
+                  ],
+                  "then": [
+                    "lang.line",
+                    "lang.source"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+              "hooks": [
+                "lang:edit"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "preserve-identity",
+                "subjects": [],
+                "caption": "Given nothing in the projected source has changed\nWhen the expression reader reads it back into SEJ\nThen the project editor reports it unchanged on the circuit’s original digest",
+                "providers": [
+                  "read-expression-into-sej",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.draft.text"
+                  ],
+                  "when": [
+                    "lang.status"
+                  ],
+                  "then": [
+                    "lang.circuit"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+              "hooks": [
+                "lang:break:decompose",
+                "lang:replay:Choice kept"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "replay-agent",
+                "subjects": [],
+                "caption": "Given a fixture holds an answer recorded from a model\nWhen the scenario runner replays it to a breakpoint in the projected source\nThen the project editor shows that answer beside the expression reading it",
+                "providers": [
+                  "run-scenario-circuit",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.replay.providers"
+                  ],
+                  "when": [
+                    "lang.replay.fixture",
+                    "lang.replay.step"
+                  ],
+                  "then": [
+                    "lang.replay.models",
+                    "lang.replay.values"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "request",
+          "title": "Change what a step sends",
+          "screen": "sidefx-deterministic-scenario-resolution/language/request",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/request/review-change",
+              "hooks": [
+                "lang:at:/steps/word/expression/fields/resolution",
+                "lang:edit",
+                "input:lang-draft"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "review-change",
+                "subjects": [],
+                "caption": "Given the engineer edits one expression in the projected source\nWhen the expression reader reads the edit into SEJ\nThen the project editor shows the SEJ before and after",
+                "providers": [
+                  "read-expression-into-sej",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.draft.text"
+                  ],
+                  "when": [
+                    "lang.status"
+                  ],
+                  "then": [
+                    "lang.before",
+                    "lang.after"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+              "hooks": [
+                "lang:run",
+                "lang:fixture:Choice kept"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "missing-answer",
+                "subjects": [],
+                "caption": "Given a provider’s request matches no answer its fixture recorded\nWhen the scenario runner reaches that call\nThen the project editor shows it unanswered, as a failed check",
+                "providers": [
+                  "run-scenario-circuit",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.runs.step"
+                  ],
+                  "when": [
+                    "lang.runs.held",
+                    "lang.runs.total"
+                  ],
+                  "then": [
+                    "lang.runs.failed",
+                    "lang.runs.step",
+                    "lang.runs.side"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+              "hooks": [
+                "lang:discard"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "discard-change",
+                "subjects": [],
+                "caption": "Given the engineer has reviewed the change\nWhen the engineer discards the draft in the project editor\nThen the edit applier reports it unchanged on the circuit’s original digest",
+                "providers": [
+                  "sej-editor",
+                  "apply-circuit-edit"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.pointer"
+                  ],
+                  "when": [
+                    "lang.result.status"
+                  ],
+                  "then": [
+                    "lang.result.status",
+                    "lang.result.revision"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "condition",
+          "title": "Change a condition",
+          "screen": "sidefx-deterministic-scenario-resolution/language/condition",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+              "hooks": [
+                "lang:at:/outcomes/EXCEPTION/when",
+                "lang:edit",
+                "input:lang-draft"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "reject-unsupported",
+                "subjects": [],
+                "caption": "Given the draft calls something outside the language’s profile\nWhen the expression reader comes to that call\nThen the project editor marks its range and refuses the draft",
+                "providers": [
+                  "read-expression-into-sej",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.draft.text"
+                  ],
+                  "when": [
+                    "lang.refused.code"
+                  ],
+                  "then": [
+                    "lang.refused.range"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+              "hooks": [
+                "input:lang-draft"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "protect-feature",
+                "subjects": [],
+                "caption": "Given a draft reads a provider the feature doesn’t declare\nWhen the expression reader checks the step it names\nThen the project editor asks the engineer to declare the provider in the feature first",
+                "providers": [
+                  "read-expression-into-sej",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.draft.text"
+                  ],
+                  "when": [
+                    "lang.refused.name"
+                  ],
+                  "then": [
+                    "lang.refused.says"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+              "hooks": [
+                "input:lang-draft",
+                "lang:run",
+                "lang:fixture:One choice open"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "missed-outcome",
+                "subjects": [],
+                "caption": "Given a fixture reaches the end of the circuit without an outcome\nWhen the scenario runner reports it failed and the engineer opens it\nThen the project editor shows the values each outcome’s condition tested",
+                "providers": [
+                  "run-scenario-circuit",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.runs.failed"
+                  ],
+                  "when": [
+                    "lang.runs.held",
+                    "lang.runs.total"
+                  ],
+                  "then": [
+                    "lang.tested.reads",
+                    "lang.tested.held"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+              "hooks": [
+                "input:lang-draft",
+                "lang:run",
+                "lang:compare"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "compare-values",
+                "subjects": [],
+                "caption": "Given the source and its SEJ answer differently on one fixture’s input\nWhen the projection verifier compares the two at every pointer\nThen the project editor shows both values at the first pointer where they differ",
+                "providers": [
+                  "verify-expression-projection",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.draft.text"
+                  ],
+                  "when": [
+                    "lang.verification.agree",
+                    "lang.verification.total"
+                  ],
+                  "then": [
+                    "lang.first.pointer",
+                    "lang.language",
+                    "lang.first.native",
+                    "lang.first.sej"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+              "hooks": [
+                "lang:accept"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "hold-failed-draft",
+                "subjects": [],
+                "caption": "Given a fixture failed or the two evaluations disagree\nWhen the engineer accepts the draft and the edit applier checks it\nThen the project editor refuses it, naming the failing fixture and expression",
+                "providers": [
+                  "apply-circuit-edit",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.runs.failed",
+                    "lang.first.pointer"
+                  ],
+                  "when": [
+                    "lang.result.check"
+                  ],
+                  "then": [
+                    "lang.result.fixture",
+                    "lang.result.at"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "accept",
+          "title": "Accept a verified change",
+          "screen": "sidefx-deterministic-scenario-resolution/language/accept",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+              "hooks": [
+                "input:lang-draft",
+                "lang:run",
+                "lang:compare",
+                "ide:open:features/transformation-agent.feature",
+                "input:build-feature",
+                "lang:front:java",
+                "lang:accept"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "refuse-stale",
+                "subjects": [],
+                "caption": "Given the project’s revision moved on after the change was verified\nWhen the engineer accepts the earlier change and the edit applier compares revisions\nThen the project editor refuses it and shows both revision digests",
+                "providers": [
+                  "apply-circuit-edit",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.result.verified"
+                  ],
+                  "when": [
+                    "lang.result.check"
+                  ],
+                  "then": [
+                    "lang.result.verified",
+                    "lang.result.current"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+              "hooks": [
+                "lang:run",
+                "lang:compare",
+                "lang:open:python",
+                "lay:pos:language:python",
+                "lay:group:language:python:down",
+                "lang:front:java",
+                "lang:accept"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "accept-change",
+                "subjects": [],
+                "caption": "Given every fixture holds and both evaluations agree on the current revision\nWhen the edit applier applies the accepted change\nThen the language projector rewrites every view the project editor has open",
+                "providers": [
+                  "apply-circuit-edit",
+                  "project-sej-expression",
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "lang.result.held",
+                    "lang.result.total",
+                    "lang.result.agree"
+                  ],
+                  "when": [
+                    "lang.result.status",
+                    "lang.result.revision"
+                  ],
+                  "then": [
+                    "lang.rewritten"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "edit-savings",
+                "subjects": [],
+                "caption": "Given the edit kept a record of each step\nWhen the engineer opens the comparison\nThen the project editor counts the work the rules did that nobody did by hand",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "gain.records.runs"
+                  ],
+                  "when": [
+                    "gain.here"
+                  ],
+                  "then": [
+                    "gain.before",
+                    "gain.compared",
+                    "gain.proved"
                   ]
                 }
               }
@@ -4085,6 +4686,20 @@
       ]
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Build software from a new SEJ project: Cover every input",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/build",
+      "beat": "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/build/cover@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/cover@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/build/cover@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/build/cover@desktop-light-1600"
+      ]
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/build/test",
       "design": "sidefx-deterministic-scenario-resolution",
       "title": "Build software from a new SEJ project: Test and debug",
@@ -4228,6 +4843,64 @@
         "sidefx-deterministic-scenario-resolution/execute/trials@desktop-light-1600",
         "sidefx-deterministic-scenario-resolution/execute/trials@web-dark-390",
         "sidefx-deterministic-scenario-resolution/execute/trials@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/read",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Edit a circuit in its language: Read it in a language",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/language",
+      "beat": "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/language/read@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/read@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/language/read@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/request",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Edit a circuit in its language: Change what a step sends",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/language",
+      "beat": "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/language/request@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/request@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/language/request@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/request@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/condition",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Edit a circuit in its language: Change a condition",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/language",
+      "beat": "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/language/condition@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/condition@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/language/condition@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/condition@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/accept",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Edit a circuit in its language: Accept a verified change",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/language",
+      "beat": "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/language/accept@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/accept@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/language/accept@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/language/accept@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/language/accept@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/language/accept@web-light-390"
       ]
     },
     {
@@ -4575,6 +5248,38 @@
       "height": 1000
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/build/cover@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/build/cover",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/build/test@web-dark-1600",
       "screen": "sidefx-deterministic-scenario-resolution/build/test",
       "client": "web",
@@ -4889,6 +5594,134 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/execute/trials@desktop-light-1600",
       "screen": "sidefx-deterministic-scenario-resolution/execute/trials",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/read@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/read@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/read@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/read@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/request@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/request",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/request@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/request",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/request@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/request",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/request@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/request",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/condition@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/condition",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/condition@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/condition",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/condition@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/condition",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/condition@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/condition",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/accept@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/accept",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/accept@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/accept",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/accept@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/accept",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/accept@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/language/accept",
       "client": "desktop",
       "theme": "light",
       "width": 1600,
@@ -5215,6 +6048,22 @@
       "height": 844
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/language/accept@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/language/accept",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/language/accept@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/language/accept",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/publish/moved@web-dark-390",
       "screen": "sidefx-deterministic-scenario-resolution/publish/moved",
       "client": "web",
@@ -5338,7 +6187,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "scene",
-        "digest": "sha256:aeda08d8825cf87ad3dead708190386bb6c5de1bca05ceaaeb13684635987b7d"
+        "digest": "sha256:a31ab392429c476630b1a733e32e27cfcdfa70a1e09e1a1745a23c61517bb9f1"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -5369,13 +6218,18 @@
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "run-output",
         "digest": "sha256:1cd96d6f9e337234e6381fe63a8e4785401f5ce3e3f3d95f534ef3a90470caa5"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "language",
+        "digest": "sha256:0a0a27fd08e19c3f2a727db94390a67a4e260b3952968d53eb778396ff29cb02"
       }
     ],
     "styles": [
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:912615f03922adf40afc5d0d9e0016a985b83a784b2247af60557b8c7c9957fe"
+        "digest": "sha256:c671f34b245bf61f54592078443adf6f16669fd29b8b216b13778323f7696f98"
       }
     ]
   },
@@ -5450,6 +6304,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -5471,6 +6328,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -5576,6 +6447,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -5620,6 +6494,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -5732,6 +6620,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -5753,6 +6644,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -5858,6 +6763,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -5902,6 +6810,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -5960,6 +6882,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -5981,6 +6906,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6086,6 +7025,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -6130,6 +7072,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -6449,6 +7405,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -6470,6 +7429,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6577,6 +7550,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -6621,6 +7597,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -6709,6 +7699,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -6730,6 +7723,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -6839,6 +7846,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -6883,6 +7893,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -6941,6 +7965,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -6962,6 +7989,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7070,6 +8111,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7114,6 +8158,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -7238,6 +8296,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -7259,6 +8320,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7366,6 +8441,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7410,6 +8488,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -7545,6 +8637,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -7558,6 +8653,7 @@
         "compile-gherkin",
         "bind-provider-port",
         "assemble-software",
+        "verify-circuit-coverage",
         "sej-editor",
         "ide-js",
         "run-scenario-circuit",
@@ -7567,6 +8663,7 @@
         "software-build-request.v1",
         "software-manifest.v1",
         "software-build-result.v1",
+        "circuit-coverage.v1",
         "working-project.v1",
         "feature-spec",
         "sej-source",
@@ -7584,6 +8681,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7639,6 +8739,60 @@
       ]
     },
     {
+      "heading": "Edit a circuit in its language",
+      "anchor": "edit-a-circuit-in-its-language",
+      "scenarios": [
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings"
+      ],
+      "consumers": [
+        "sej-editor",
+        "project-sej-expression",
+        "read-expression-into-sej",
+        "run-scenario-circuit",
+        "verify-expression-projection",
+        "apply-circuit-edit"
+      ],
+      "contracts": [
+        "circuit-language-edit-request.v1",
+        "expression-projection.v1",
+        "expression-draft.v1",
+        "expression-change.v1",
+        "expression-verification.v1",
+        "edit-decision.v1",
+        "circuit-language-edit-result.v1",
+        "language"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings"
+      ]
+    },
+    {
       "heading": "21. Every consumer holds a consumer contract",
       "anchor": "21-every-consumer-holds-a-consumer-contract",
       "scenarios": [
@@ -7652,6 +8806,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -7673,6 +8830,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -7775,8 +8946,13 @@
         "compile-gherkin",
         "bind-provider-port",
         "assemble-software",
+        "verify-circuit-coverage",
         "workspace-layout-js",
-        "keep-workspace-layout"
+        "keep-workspace-layout",
+        "project-sej-expression",
+        "read-expression-into-sej",
+        "verify-expression-projection",
+        "apply-circuit-edit"
       ],
       "contracts": [],
       "beats": [
@@ -7803,6 +8979,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -7847,6 +9026,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -7994,6 +9187,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8015,6 +9211,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -8120,6 +9330,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8164,6 +9377,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -8222,6 +9449,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8243,6 +9473,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -8348,6 +9592,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8392,6 +9639,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -8450,6 +9711,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8471,6 +9735,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -8579,6 +9857,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8623,6 +9904,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -8681,6 +9976,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8702,6 +10000,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -8809,6 +10121,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -8853,6 +10168,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -8911,6 +10240,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -8932,6 +10264,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9037,6 +10383,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9081,6 +10430,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -9139,6 +10502,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9160,6 +10526,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9265,6 +10645,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9309,6 +10692,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -9367,6 +10764,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9388,6 +10788,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9496,6 +10910,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9540,6 +10957,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -9598,6 +11029,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9619,6 +11053,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9724,6 +11172,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -9768,6 +11219,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -9826,6 +11291,9 @@
         "build/refuse-feature",
         "build/update-feature",
         "build/keep-in-sync",
+        "build/cover-outcomes",
+        "build/settle-outcome",
+        "build/close-coverage",
         "build/write-fixtures",
         "build/run-fixtures",
         "build/debug-caught-fixture",
@@ -9847,6 +11315,20 @@
         "arrange/reset-layout",
         "arrange/apply-layout",
         "arrange/arrange-savings",
+        "language/read-projection",
+        "language/preserve-identity",
+        "language/replay-agent",
+        "language/review-change",
+        "language/missing-answer",
+        "language/discard-change",
+        "language/reject-unsupported",
+        "language/protect-feature",
+        "language/missed-outcome",
+        "language/compare-values",
+        "language/hold-failed-draft",
+        "language/refuse-stale",
+        "language/accept-change",
+        "language/edit-savings",
         "transform/transform",
         "transform/browse-projects",
         "transform/open-circuit-file",
@@ -9964,6 +11446,9 @@
         "sidefx-deterministic-scenario-resolution/build/sync/refuse-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/update-feature",
         "sidefx-deterministic-scenario-resolution/build/sync/keep-in-sync",
+        "sidefx-deterministic-scenario-resolution/build/cover/cover-outcomes",
+        "sidefx-deterministic-scenario-resolution/build/cover/settle-outcome",
+        "sidefx-deterministic-scenario-resolution/build/cover/close-coverage",
         "sidefx-deterministic-scenario-resolution/build/test/write-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/run-fixtures",
         "sidefx-deterministic-scenario-resolution/build/test/debug-caught-fixture",
@@ -10008,6 +11493,20 @@
         "sidefx-deterministic-scenario-resolution/execute/trials/run-integrated",
         "sidefx-deterministic-scenario-resolution/execute/trials/compare-fixtures",
         "sidefx-deterministic-scenario-resolution/execute/trials/review-execution",
+        "sidefx-deterministic-scenario-resolution/language/read/read-projection",
+        "sidefx-deterministic-scenario-resolution/language/read/preserve-identity",
+        "sidefx-deterministic-scenario-resolution/language/read/replay-agent",
+        "sidefx-deterministic-scenario-resolution/language/request/review-change",
+        "sidefx-deterministic-scenario-resolution/language/request/missing-answer",
+        "sidefx-deterministic-scenario-resolution/language/request/discard-change",
+        "sidefx-deterministic-scenario-resolution/language/condition/reject-unsupported",
+        "sidefx-deterministic-scenario-resolution/language/condition/protect-feature",
+        "sidefx-deterministic-scenario-resolution/language/condition/missed-outcome",
+        "sidefx-deterministic-scenario-resolution/language/condition/compare-values",
+        "sidefx-deterministic-scenario-resolution/language/condition/hold-failed-draft",
+        "sidefx-deterministic-scenario-resolution/language/accept/refuse-stale",
+        "sidefx-deterministic-scenario-resolution/language/accept/accept-change",
+        "sidefx-deterministic-scenario-resolution/language/accept/edit-savings",
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-project-files",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/publish/publish/persist-features",
@@ -10204,19 +11703,19 @@
     ]
   },
   "totals": {
-    "scenes": 7,
-    "chapters": 25,
-    "beats": 109,
+    "scenes": 8,
+    "chapters": 30,
+    "beats": 126,
     "sej": 0,
-    "served": 109,
+    "served": 126,
     "owed": 0,
     "agent": 8,
-    "hooks": 111,
-    "screens": 25,
-    "captures": 114,
+    "hooks": 133,
+    "screens": 30,
+    "captures": 136,
     "panels": 3,
-    "contracts": 21,
+    "contracts": 22,
     "styles": 1,
-    "kernels": 114
+    "kernels": 136
   }
 }

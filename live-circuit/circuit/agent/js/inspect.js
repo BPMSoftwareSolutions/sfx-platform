@@ -402,7 +402,7 @@ export function inspectApply(D, s, k, id, t) {
   else if (k === 'credit') { const [circuit, step] = id.split('/'); goStep(D, I, X, step, circuit); }
   else if (t === 'goto') { const L = Number(s.form['insp-goto']); if (L >= 1 && L <= linesOf(D, I).raw.length) X.focus = L; }
   else if (t === D.inspect.source.returnAction) X.focus = null;
-  else if (k === 'crumb') { const i = nodeAt(D, I, id), n = I.reading.nodes[i]; if (n) moveTo(D, I, X, { s: n.s, e: n.e, line: lineAtOf(linesOf(D, I).starts, n.s), node: i }); }
+  else if (k === 'crumb') { const i = nodeOfCrumb(D, I, id), n = I.reading.nodes[i]; if (n) moveTo(D, I, X, { s: n.s, e: n.e, line: lineAtOf(linesOf(D, I).starts, n.s), node: i }); }
   else if (k === 'part' && id.startsWith('operation:')) {
     const cid = drawnOf(D, I, X), name = id.slice(10), suffix = D.X.D.sej.derives.requestSuffix;
     const request = name.endsWith(suffix) && !namesOf(circuitIn(I, cid)).includes(name);
@@ -855,7 +855,7 @@ function measuresOf(D, I, X, u, decisions) {
 /** A construct named as the address names a selection: its first line, and its columns from that line's start (line:from-to). @param {any} D @param {any} I @param {any} n */
 const rangeOf = (D, I, n) => { const st = linesOf(D, I).starts, L = lineAtOf(st, n.s); return `${L}:${n.s - st[L - 1] + 1}-${n.e - st[L - 1]}`; };
 /** The construct a range names, by its index in the reading. @param {any} D @param {any} I @param {string} at */
-const nodeAt = (D, I, at) => { const [L, cols] = at.split(':'), [a, b] = cols.split('-').map(Number), base = linesOf(D, I).starts[Number(L) - 1]; return I.reading.nodes.findIndex((/** @type {any} */ n) => n.s === base + a - 1 && n.e === base + b); };
+const nodeOfCrumb = (D, I, at) => { const [L, cols] = at.split(':'), [a, b] = cols.split('-').map(Number), base = linesOf(D, I).starts[Number(L) - 1]; return I.reading.nodes.findIndex((/** @type {any} */ n) => n.s === base + a - 1 && n.e === base + b); };
 /** The breadcrumb of the selection: the file, then each function, branch, conditional and logical it is in, then what it is. @param {any} D @param {any} S */
 function crumbsOf(D, S) {
   const I = insOf(D, S), X = S.insp, R = I.reading, K = D.inspect.constructs.crumbs, Ws = D.inspect.source;

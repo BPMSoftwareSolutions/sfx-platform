@@ -1,0 +1,262 @@
+{
+ "$schema": "../sej/contracts/language-profile.schema.json",
+ "id": "java",
+ "language": "Java",
+ "colour": "java",
+ "kernel": "java",
+ "file": "{Type}.java",
+ "names": {
+  "type": "pascal",
+  "provider": "camel"
+ },
+ "head": [
+  "final class {Type} {",
+  "  Outcome run(Request request) {"
+ ],
+ "step": {
+  "open": "    var {step} = {provider}.call(Map.of(",
+  "field": "      \"{name}\", {value}",
+  "separator": ",",
+  "close": "    ));"
+ },
+ "outcome": "    if ({when}) return Outcome.{id};",
+ "tail": [
+  "    return null;",
+  "  }",
+  "}"
+ ],
+ "path": {
+  "given": "request.{name}()",
+  "step": "{name}",
+  "member": ".{name}()"
+ },
+ "literals": {
+  "true": "true",
+  "false": "false",
+  "null": "null",
+  "string": "\"{value}\""
+ },
+ "quotes": "\"",
+ "group": [
+  "(",
+  ")"
+ ],
+ "atom": 20,
+ "opaque": "sej(\"{pointer}\")",
+ "types": {
+  "integer": "int",
+  "number": "double",
+  "boolean": "boolean",
+  "string": "String",
+  "object": "Map",
+  "null": "null"
+ },
+ "numbers": {
+  "bits": 32,
+  "divide": "truncate",
+  "modulo": "truncate"
+ },
+ "forms": [
+  {
+   "id": "not-equal",
+   "match": {
+    "op": "if",
+    "when": {
+     "op": "equals"
+    },
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "form": "{when.left} != {when.right}",
+   "prec": 6,
+   "args": {
+    "when.left": 7,
+    "when.right": 7
+   },
+   "assoc": "none",
+   "says": "Not equal: the two sides differ."
+  },
+  {
+   "id": "not",
+   "match": {
+    "op": "if",
+    "then": {
+     "op": "literal",
+     "value": false
+    },
+    "else": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "form": "!{when}",
+   "prec": 14,
+   "args": {
+    "when": 14
+   },
+   "says": "Not: true where the condition is false."
+  },
+  {
+   "id": "and",
+   "match": {
+    "op": "if",
+    "else": {
+     "op": "literal",
+     "value": false
+    }
+   },
+   "form": "{when} && {then}",
+   "prec": 3,
+   "args": {
+    "when": 3,
+    "then": 4
+   },
+   "says": "And: the second is read only where the first holds."
+  },
+  {
+   "id": "or",
+   "match": {
+    "op": "if",
+    "then": {
+     "op": "literal",
+     "value": true
+    }
+   },
+   "form": "{when} || {else}",
+   "prec": 2,
+   "args": {
+    "when": 2,
+    "else": 3
+   },
+   "says": "Or: the second is read only where the first doesn't hold."
+  },
+  {
+   "id": "choose",
+   "match": {
+    "op": "if"
+   },
+   "form": "{when} ? {then} : {else}",
+   "prec": 1,
+   "args": {
+    "when": 2,
+    "then": 1,
+    "else": 1
+   },
+   "says": "One of two values, by the condition."
+  },
+  {
+   "id": "equal",
+   "match": {
+    "op": "equals"
+   },
+   "form": "{left} == {right}",
+   "prec": 6,
+   "args": {
+    "left": 7,
+    "right": 7
+   },
+   "assoc": "none",
+   "says": "Equal: the two sides are the same value."
+  },
+  {
+   "id": "greater",
+   "match": {
+    "op": "greater-than"
+   },
+   "form": "{left} > {right}",
+   "prec": 7,
+   "args": {
+    "left": 8,
+    "right": 8
+   },
+   "assoc": "none",
+   "says": "Greater than."
+  },
+  {
+   "id": "less",
+   "match": {
+    "op": "greater-than"
+   },
+   "form": "{right} < {left}",
+   "prec": 7,
+   "args": {
+    "left": 8,
+    "right": 8
+   },
+   "assoc": "none",
+   "project": false,
+   "says": "Less than: read as greater than, its sides swapped."
+  },
+  {
+   "id": "add",
+   "match": {
+    "op": "add"
+   },
+   "form": "{left} + {right}",
+   "prec": 9,
+   "args": {
+    "left": 9,
+    "right": 10
+   },
+   "says": "Add."
+  },
+  {
+   "id": "subtract",
+   "match": {
+    "op": "subtract"
+   },
+   "form": "{left} - {right}",
+   "prec": 9,
+   "args": {
+    "left": 9,
+    "right": 10
+   },
+   "says": "Subtract."
+  },
+  {
+   "id": "multiply",
+   "match": {
+    "op": "multiply"
+   },
+   "form": "{left} * {right}",
+   "prec": 10,
+   "args": {
+    "left": 10,
+    "right": 11
+   },
+   "says": "Multiply."
+  },
+  {
+   "id": "divide",
+   "match": {
+    "op": "divide"
+   },
+   "form": "{left} / {right}",
+   "prec": 10,
+   "args": {
+    "left": 10,
+    "right": 11
+   },
+   "says": "Divide: whole numbers drop what's left, as SEJ does."
+  },
+  {
+   "id": "remainder",
+   "match": {
+    "op": "modulo"
+   },
+   "form": "{left} % {right}",
+   "prec": 10,
+   "args": {
+    "left": 10,
+    "right": 11
+   },
+   "says": "What's left after dividing."
+  }
+ ]
+}

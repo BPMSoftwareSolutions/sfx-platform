@@ -383,7 +383,8 @@ svg g.sej-verify:is(:hover,:focus-visible) rect { stroke-width:3; }
 .wl-group.is-moving { opacity: 0.55; }
 .wl-head { position: relative; display: flex; align-items: stretch; flex: none; min-height: 31px; background: var(--bg2); border-bottom: 1px solid var(--line); }
 .wl-tabs { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.wl-tabw { display: flex; align-items: center; flex: none; max-width: 260px; border-right: 1px solid var(--line); }
+.wl-tabw { display: flex; align-items: center; flex: 0 1 auto; min-width: 72px; max-width: 260px; border-right: 1px solid var(--line); }
+.wl-tabw.on { flex-shrink: 0; }
 .wl-tabw.on { background: var(--bg); box-shadow: inset 0 2px var(--blue); }
 .wl-tab { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow: hidden; align-self: stretch; padding: 0 10px; border: 0; background: none; color: var(--ink2); font-size: 12.5px; cursor: pointer; touch-action: none; }
 .wl-tab .ic { width: 14px; height: 14px; }

@@ -13,6 +13,7 @@
  *   codeOf(L, v, language)         a block: a value as pretty JSON (the default), or a text in the language named
  *   inlineOf(L, v)                 a value as compact JSON, on its line
  *   lineOf(L, language, text)      one line in colour, inline
+ *   cutsOf(L, language, text)      each line in colour, cut from one offset to another where the caller draws a part of it apart
  *   listOf(L, language, rows)      a block of lines a list draws itself (the decision list), each with its own class
  *   proseOf(L, words)              words as the conversation says them: each paragraph, and each fenced block in its profile's colours
  *   paintOf(L, language, text)     a text in colour inside a frame the page draws itself (its own <pre>, its height, its wrapping)
@@ -31,6 +32,12 @@ const compiled = new WeakMap();
 /** Paint a file in one pass so multiline tokens keep their colour on each numbered line.
  * @param {any} L @param {string} language @param {string} text */
 export const linesOf = (L, language, text) => tokensOf(L, language, text).map(tokens => spans(tokens));
+/**
+ * Each line of a text in colour, cut where the caller marks a range on it: for each line, its colour from one offset to another, read as
+ * the whole text reads, so a part of a line drawn apart (a button over an expression) keeps the colours it has in place.
+ * @param {any} L @param {string} language @param {string} text @returns {((from?: number, to?: number) => string)[]}
+ */
+export const cutsOf = (L, language, text) => tokensOf(L, language, text).map((tokens) => (from = 0, to = Infinity) => spans(tokens, from, to, false));
 
 /** A set of profiles, compiled once. @param {any} L */
 function compiledOf(L) {

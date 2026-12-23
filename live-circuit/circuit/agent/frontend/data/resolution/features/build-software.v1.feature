@@ -4,7 +4,7 @@ Feature: Build software from a new SEJ project
   I want to build software myself from a new SEJ project and its canonical features: a command line, a user interface, an API or an agent
   So that every behavior of the software is a verified scenario circuit from its first line, and nothing is written outside its features and SEJ.
 
-  Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read: a table row not closed or short of its table’s cells, or a scenario naming a provider no row declares. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names, and each provider added later by the same rule. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome on those digests.
+  Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The coverage verifier tries every condition at the boundary values its inputs’ contracts admit and names any input no outcome reaches, which the engineer settles in the feature. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome and every input an outcome on those digests. What was built stays built: a change after it leaves the project unbuilt until it is assembled again.
 
   Background:
     Given the input software-build-request.v1
@@ -12,20 +12,21 @@ Feature: Build software from a new SEJ project
       | project   | string | The new project’s identity, as identity issues it.                                              | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80}                                            |
       | interface | string | How its user reaches the software: a command line, a user interface, an API or an agent’s turn. | {"type":"string","enum":["cli","ui","api","agent"]}                                                          |
       | features  | array  | Its canonical features, each .feature file by its digest in cloud storage.                      | {"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}} |
-    When Build the software from its canonical features: scaffold each circuit in SEJ, bind every provider under its kernel, complete and write what the scaffold leaves open, keep the SEJ in step with every change to the feature, test and debug every outcome on its fixtures and assemble the entry its interface declares.
+    When Build the software from its canonical features: scaffold each circuit in SEJ, bind every provider under its kernel, complete and write what the scaffold leaves open, cover every input with an outcome, keep the SEJ in step with every change to the feature, test and debug every outcome on its fixtures and assemble the entry its interface declares.
     Then it ends at one of its outcomes in software-build-result.v1
-      | outcome | classification | what it means                                                                                                                      | decided by |
-      | BUILT   | success        | Every fixture of every feature reaches its outcome through its kernels, and the manifest names the entry and every file by digest. |            |
-      | UNBUILT | failure        | A fixture missed its outcome or a contract caught it, or a provider has no kernel. Name which, and keep nothing as built.          |            |
+      | outcome | classification | what it means                                                                                                                                                                                        | decided by |
+      | BUILT   | success        | Every fixture of every feature reaches its outcome through its kernels, every input reaches an outcome, and the manifest names the entry and every file by digest.                                   |            |
+      | UNBUILT | failure        | A fixture missed its outcome, a contract caught it, an input reaches no outcome, a provider has no kernel, or the project changed since it was built. Name which, and keep the last build as it was. |            |
     And it calls its providers
-      | step     | provider             | kind       | takes                                                                                                 | spec                 | what it is asked for                                                                                                                                                                 |
-      | create   | sej-editor           | module     | sej-source, feature-spec, circuit-selection.v1, scenario-run.v1, debug-pause.v1, software-manifest.v1 | sej-editor           | Create the empty project, paint each feature as it is typed, complete each open field from the bound ports’ contracts and show every file the build writes, by digest.               |
-      | compile  | compile-gherkin      | capability | working-project.v1                                                                                    | compile-gherkin      | Validate each feature’s Gherkin as it is typed, refusing at the first line it can’t read, and write its SEJ scaffold by rule, every expression already written kept in step with it. |
-      | draw     | ide-js               | module     | sej-source, feature-spec, scenario-run.v1                                                             | ide-js               | Draw each circuit from its SEJ, the kernel above each provider, and send Assemble as its request.                                                                                    |
-      | bind     | bind-provider-port   | capability | sej-source                                                                                            | bind-provider-port   | Bind each provider by its port, under the kernel its profile names.                                                                                                                  |
-      | run      | run-scenario-circuit | platform   | working-project.v1, sej-source, debug-session.v1, software-manifest.v1                                | run-scenario-circuit | Run every fixture through its kernels, pause where the engineer debugs, and run the built software on the project’s own input.                                                       |
-      | assemble | assemble-software    | capability | software-build-request.v1, feature-spec, sej-source, scenario-run.v1                                  | assemble-software    | Write the entry the interface declares and the manifest of every file by digest, and answer the build’s outcome.                                                                     |
-      | display  | invocation-join      | module     | scenario-run.v1, run-output.v1, debug-pause.v1, software-build-result.v1                              | invocation-join      | Show each fixture’s outcome or the contract that caught it, and what the software’s user receives.                                                                                   |
+      | step     | provider                | kind       | takes                                                                                                 | spec                    | what it is asked for                                                                                                                                                                 |
+      | create   | sej-editor              | module     | sej-source, feature-spec, circuit-selection.v1, scenario-run.v1, debug-pause.v1, software-manifest.v1 | sej-editor              | Create the empty project, paint each feature as it is typed, complete each open field from the bound ports’ contracts and show every file the build writes, by digest.               |
+      | compile  | compile-gherkin         | capability | working-project.v1                                                                                    | compile-gherkin         | Validate each feature’s Gherkin as it is typed, refusing at the first line it can’t read, and write its SEJ scaffold by rule, every expression already written kept in step with it. |
+      | draw     | ide-js                  | module     | sej-source, feature-spec, scenario-run.v1                                                             | ide-js                  | Draw each circuit from its SEJ, the kernel above each provider, and send Assemble as its request.                                                                                    |
+      | bind     | bind-provider-port      | capability | sej-source                                                                                            | bind-provider-port      | Bind each provider by its port, under the kernel its profile names.                                                                                                                  |
+      | run      | run-scenario-circuit    | platform   | working-project.v1, sej-source, debug-session.v1, software-manifest.v1                                | run-scenario-circuit    | Run every fixture through its kernels, pause where the engineer debugs, and run the built software on the project’s own input.                                                       |
+      | cover    | verify-circuit-coverage | capability | sej-source                                                                                            | verify-circuit-coverage | Try every outcome’s condition at the boundary values its inputs’ contracts admit, and name each input no outcome reaches.                                                            |
+      | assemble | assemble-software       | capability | software-build-request.v1, feature-spec, sej-source, scenario-run.v1, circuit-coverage.v1             | assemble-software       | Write the entry the interface declares and the manifest of every file by digest, and answer the build’s outcome.                                                                     |
+      | display  | invocation-join         | module     | scenario-run.v1, run-output.v1, debug-pause.v1, software-build-result.v1                              | invocation-join         | Show each fixture’s outcome or the contract that caught it, and what the software’s user receives.                                                                                   |
 
   @scenario:new-project @providers:sej-editor
   Scenario: Start a new SEJ project
@@ -87,6 +88,24 @@ Feature: Build software from a new SEJ project
     When the engineer accepts the project editor’s completions for the new step
     Then the Gherkin compiler finds the feature and SEJ in sync
 
+  @scenario:cover-outcomes @providers:verify-circuit-coverage,ide-js
+  Scenario: Find the input no outcome reaches
+    Given each outcome has its condition
+    When the coverage verifier tries each condition on its inputs’ boundary values
+    Then the circuit view shows the input no outcome reaches
+
+  @scenario:settle-outcome @providers:compile-gherkin
+  Scenario: Declare the outcome the feature left out
+    Given an input reaches no outcome
+    When the engineer declares the missing outcome in the feature
+    Then the Gherkin compiler adds it to the SEJ with its condition open
+
+  @scenario:close-coverage @providers:sej-editor,verify-circuit-coverage
+  Scenario: Cover every input
+    Given the new outcome’s condition is open
+    When the engineer writes it in SEJ in the project editor
+    Then the coverage verifier finds every input reaching one outcome
+
   @scenario:write-fixtures @providers:sej-editor
   Scenario: Write a fixture for every outcome
     Given each outcome of the circuit is declared
@@ -119,7 +138,7 @@ Feature: Build software from a new SEJ project
 
   @scenario:assemble-software @providers:assemble-software,sej-editor
   Scenario: Assemble the software
-    Given all fixtures hold on the same digests
+    Given all fixtures hold and every input is covered on the same digests
     When the engineer has the assembler write the entry its interface declares
     Then the project editor shows the manifest, every file named by its digest
 

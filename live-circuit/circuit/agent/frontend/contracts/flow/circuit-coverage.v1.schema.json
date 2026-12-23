@@ -1,0 +1,112 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/circuit-coverage.v1.json",
+ "title": "What the coverage verifier answers for a circuit",
+ "description": "Every value an outcome's condition reads, tried at the boundaries its contract admits, and every input no outcome's condition holds for, with the value each condition had there. Worked out by rule (circuit maintenance's js/coverage.js), never by a model and never by sampling: the same circuit always gets the same answer. COVERED only when every input tried reaches an outcome and every value read has a boundary to try.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "circuit",
+  "reads",
+  "tried",
+  "gaps",
+  "unbounded",
+  "status"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "circuit-coverage.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The circuit tried, by its SEJ digest."
+  },
+  "reads": {
+   "type": "array",
+   "description": "Each value the outcomes' conditions read, by its path, and the values tried at its boundaries.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "values"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1
+     },
+     "values": {
+      "type": "array",
+      "minItems": 1
+     }
+    }
+   }
+  },
+  "tried": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many inputs were tried: every combination of the values tried."
+  },
+  "gaps": {
+   "type": "array",
+   "description": "Each input no outcome's condition holds for, with the value each condition had there.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "input",
+     "conditions"
+    ],
+    "properties": {
+     "input": {
+      "type": "object",
+      "description": "Each path read and its value."
+     },
+     "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "outcome",
+        "value"
+       ],
+       "properties": {
+        "outcome": {
+         "type": "string",
+         "pattern": "^[A-Z_]+$"
+        },
+        "value": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "unbounded": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "Each value read whose contract gives no boundary to try: named, never guessed."
+  },
+  "status": {
+   "enum": [
+    "COVERED",
+    "UNCOVERED"
+   ]
+  }
+ }
+}
