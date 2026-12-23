@@ -104,13 +104,17 @@ export const proposalSteps = ['derive', 'observe', 'bind', 'resolve', 'infer', '
 const inferenceFile = 'scenarios/inference.json';
 const runKey = /^[a-zA-Z0-9-]{1,120}$/;
 
-/** Rebuild the same projection as the agent from its retained answer.
- * No model or kernel is asked to repeat an observation on the client.
+/** Rebuild the same projection as the agent from its retained answer, on any of Transform's outcomes: TRANSFORMED, EXCEPTION with its choice,
+ * or UNTRANSFORMED with every step it left unplaced (a step no scenario claims, or a file left unread), drawn as it placed them and never as
+ * transformed. No model or kernel is asked to repeat an observation on the client.
  * @param {any} base @param {any} s @param {any} run */
 export function transformationOf(base, s, run) {
   const turn = run?.output, project = base.project.id, revision = base.project.revisions[0];
   if (typeof run?.runId !== 'string' || !runKey.test(run.runId) || turn?.contractId !== 'repository-transformation-result.v1' ||
-      !['TRANSFORMED', 'EXCEPTION'].includes(turn.status)) throw Error(turn?.code ?? run?.code ?? 'NOT_TRANSFORMED');
+      !['TRANSFORMED', 'EXCEPTION', 'UNTRANSFORMED'].includes(turn.status)) throw Error(turn?.code ?? run?.code ?? 'NOT_TRANSFORMED');
+  // Only a turn that left something unplaced ends UNTRANSFORMED.
+  const unplaced = turn.status === 'UNTRANSFORMED';
+  if (unplaced && !turn.coverage?.unassigned && !turn.coverage?.unread?.length) throw Error('WRONG_TRANSFORMATION');
   const { output, reading, sources, circuits } = turn;
   if (!sources || !reading || turn.inputRevision !== revision.id || turn.inputRevision !== sha256(canonical(base.code))) throw Error('STALE_REVISION');
   const digest = output?.revision;
@@ -156,11 +160,13 @@ export function transformationOf(base, s, run) {
   }
   if ([...triggers.keys()].some(key => !seen.has(key) && !served.has(key))) throw Error('MISSING_ACTION');
   if (canonical(unresolved) !== canonical(choices)) throw Error('CHOICE_MISMATCH');
+  // A transformation leaves no file unread (repository-transformation-result.v1).
+  if (turn.status === 'TRANSFORMED' && turn.coverage?.unread?.length) throw Error('WRONG_TRANSFORMATION');
   const projected = R.document(state);
   const withoutLabels = (/** @type {any} */ doc) => doc.scenarios.map((/** @type {any} */ { label, ...sc }) => sc);
   if (canonical(worded ? withoutLabels(projected) : projected.scenarios) !== canonical(worded ? withoutLabels(document) : document.scenarios) ||
       canonical(projected.digests) !== canonical(document.digests) || canonical(projected.coverage) !== canonical(document.coverage) ||
-      projected.unassigned.length) throw Error('PROJECTION_MISMATCH');
+      (projected.unassigned.length && !unplaced)) throw Error('PROJECTION_MISMATCH');
   for (const sc of projected.scenarios) {
     if (!circuits?.[sc.id] || canonical(scenarioSej(data, sc)) !== canonical(circuits[sc.id])) throw Error('CIRCUIT_MISMATCH');
   }

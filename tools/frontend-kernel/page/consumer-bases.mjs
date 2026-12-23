@@ -323,10 +323,12 @@ async function turnOf({ scene, subject, change }, questions) {
       return reply(admission, value);
     };
     const read = () => ({ ...options, ...read0, D: data, state: s, request: asking, wording: subject === 'wording' });
+    // What the agent hands back beside its outcome (the reading, its SEJ and the documents), as the page reads the turn.
+    const handed = /** @type {any[]} */ ([]);
     const answer = await turn(scene, merge(transformRequest, change.request),
-      { D: data, agent, services: { ...services, ask, read, current: () => true } });
+      { D: data, agent, services: { ...services, ask, read, current: () => true, hand: (/** @type {any} */ x) => handed.push(x) } });
     if (answer.status === transformFailure) await unplacedNamed(answer, read0);
-    return { answer };
+    return { answer, handed: handed[0], code: data.code };
   }
   if (scene === 'verify') {
     const answer = await turn(scene, merge(verifyRequest(ctx(data).document(s0), data, s0), change.request), { D: data, state: s });

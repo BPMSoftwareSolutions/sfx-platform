@@ -21,7 +21,8 @@ import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
 import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
 // The kept design project's starting states, shared with the consumer fixtures (consumer-fixtures.test.mjs).
 import { D, R, rev, current, request, scopes, replies, reply, alternatives, services, options, off, on, verified, check, fixtureServices,
-  publicationRequest, broken, repair, scenario, debugRequest, reproduce, reviewedFix, transformRequest, agent, approvedDebug } from './consumer-bases.mjs';
+  publicationRequest, broken, repair, scenario, debugRequest, reproduce, reviewedFix, transformRequest, agent, approvedDebug, subjects } from './consumer-bases.mjs';
+import agentFixtures from './fixtures/consumers/transformation-agent.json' with { type: 'json' };
 
 // What the agent hands back from a turn beside its outcome: the reading, its SEJ and the documents, the next state, the repair.
 const handing = () => { const handed = []; return { handed, hand: x => handed.push(x) }; };
@@ -429,3 +430,25 @@ for (const [label, from, opens] of [['a pinned import', pinned(0), true], ['a pi
     assert.equal(ranges > 0, opens);
   });
 }
+
+// Transform's third outcome as the page reads it. With no choice open, a turn that leaves steps unplaced ends UNTRANSFORMED and names each
+// one (transform-repository.v1). The page draws what the turn placed and the steps it left unassigned, never refusing the turn and never
+// drawing it as transformed. The turn is the transformation agent's own, on the change its consumer fixture makes.
+test('the page reads an UNTRANSFORMED turn: what it placed, and every step it left unplaced, never refused and never drawn as transformed', async () => {
+  const fixture = agentFixtures.fixtures.find((/** @type {any} */ f) => f.id === 'transform-steps-left-unplaced');
+  const { answer, handed, code } = await subjects.turn(fixture, []);
+  assert.equal(answer.status, 'UNTRANSFORMED');
+  assert.ok(answer.coverage.unread.length || answer.coverage.unassigned, 'the turn names what it left unplaced');
+  const base = projectExperience({ id: D.project.id, name: D.project.name, glyph: D.project.glyph, entry: D.project.from.entry, code });
+  const run = { runId: randomUUID(), output: JSON.parse(JSON.stringify({ ...handed, ...answer })) };
+  const { data, state } = transformationOf(base, initial(base, base.start), run);
+  const doc = ctx(data).document(state);
+  assert.equal(doc.coverage.unassigned, answer.coverage.unassigned, 'every step it left unassigned is the page\'s too');
+  assert.doesNotThrow(() => shellHtml(data, state));
+  // The same turn claiming TRANSFORMED with steps left unplaced is refused: a transformation leaves none.
+  assert.throws(() => transformationOf(base, initial(base, base.start), { ...run, output: { ...run.output, status: 'TRANSFORMED' } }), /PROJECTION_MISMATCH|WRONG_TRANSFORMATION/);
+  // An UNTRANSFORMED turn that leaves nothing unplaced is no such turn.
+  const none = structuredClone(run);
+  none.output.coverage = { ...none.output.coverage, unassigned: 0, unread: [] };
+  if (!answer.coverage.unassigned) assert.throws(() => transformationOf(base, initial(base, base.start), none), /WRONG_TRANSFORMATION/);
+});

@@ -78,7 +78,8 @@ function put(into, path, value) {
 /** Which inputs the circuit's outcomes leave unreached. @param {any} src a SEJ source with its bound ports */
 export function coverageOf(src) {
   const outcomes = (src.outcomes ?? []).filter((/** @type {any} */ o) => o.when);
-  const paths = [...new Set(outcomes.flatMap((/** @type {any} */ o) => readsOf(o.when)))];
+  // Read in one order, whatever order a condition's members are written in: the same circuit by its digest gets the same answer.
+  const paths = [...new Set(outcomes.flatMap((/** @type {any} */ o) => readsOf(o.when)))].sort();
   const reads = paths.map((path) => ({ path, values: boundaryOf(schemaOf(src, path), outcomes.flatMap((/** @type {any} */ o) => comparedWith(o.when, path))) }));
   const bounded = reads.filter((r) => r.values);
   /** @type {Record<string, any>[]} */

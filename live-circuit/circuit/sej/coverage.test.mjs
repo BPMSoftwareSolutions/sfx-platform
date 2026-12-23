@@ -126,7 +126,8 @@ test('each constant, each enumerated value and both values of a boolean are trie
   const src = circuit({ fixed: { const: 'x' }, kind: { enum: ['a', 'b', 'c'] }, ok: { type: 'boolean' } },
     [['DONE', iff(eq(path('check.fixed'), lit('x')), iff(path('check.ok'), eq(path('check.kind'), lit('a')), lit(false)), lit(false))], ['OTHER', iff(path('check.ok'), lit(false), lit(true))]]);
   const c = coverageOf(src);
-  assert.deepEqual(c.reads, [{ path: 'check.fixed', values: ['x'] }, { path: 'check.ok', values: [false, true] }, { path: 'check.kind', values: ['a', 'b', 'c'] }]);
+  // Each value read in one order, whatever order the conditions are written in.
+  assert.deepEqual(c.reads, [{ path: 'check.fixed', values: ['x'] }, { path: 'check.kind', values: ['a', 'b', 'c'] }, { path: 'check.ok', values: [false, true] }]);
   assert.equal(c.tried, 1 * 2 * 3, 'every combination is tried');
   assert.deepEqual(c.gaps.map((g) => g.input), [{ 'check.fixed': 'x', 'check.ok': true, 'check.kind': 'b' }, { 'check.fixed': 'x', 'check.ok': true, 'check.kind': 'c' }]);
   held(answerOf(src, project), 'the enumerated answer');
@@ -173,7 +174,7 @@ test('a value no contract bounds is named as unbounded, never guessed, and the c
   const c = coverageOf(src);
   // A string with no enum, two numbers compared only with each other, and a value neither a bound port nor the given declares: nothing to
   // try at any of them.
-  assert.deepEqual(c.unbounded, ['check.name', 'check.count', 'check.limit', 'elsewhere.value']);
+  assert.deepEqual(c.unbounded, ['check.count', 'check.limit', 'check.name', 'elsewhere.value']);
   assert.deepEqual(c.reads, [{ path: 'check.ok', values: [false, true] }], 'only bounded values are tried');
   assert.equal(c.tried, 2);
   for (const g of c.gaps) assert.deepEqual(Object.keys(g.input), ['check.ok'], 'no unbounded value is given a guessed one');
@@ -188,8 +189,10 @@ test('a value no contract bounds is named as unbounded, never guessed, and the c
 test('the same circuit always gets the same answer, digest for digest, and is left as it was', () => {
   for (const src of [before, closed, built]) {
     const was = canonical(src), copy = JSON.parse(JSON.stringify(src));
-    // The same circuit with its keys written in another order: the same SEJ by its digest.
-    const reordered = Object.fromEntries(Object.entries(copy).reverse());
+    // The same circuit with every object's members written in another order, its conditions' included: the same SEJ by its digest.
+    const reverse = (/** @type {any} */ v) => Array.isArray(v) ? v.map(reverse) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, reverse(x)])) : v;
+    const reordered = reverse(copy);
+    assert.equal(sha256(canonical(reordered)), sha256(canonical(src)), 'the same SEJ by its digest');
     const first = answerOf(src, project), again = answerOf(src, project), other = answerOf(reordered, project);
     assert.equal(canonical(again), canonical(first));
     assert.equal(sha256(canonical(other)), sha256(canonical(first)));

@@ -38,8 +38,7 @@
       "subject": "coverage",
       "change": { "reordered": true },
       "expect": "COVERED",
-      "same": "/digest",
-      "todo": "live-circuit/circuit/sej/js/coverage.js:81, with readsOf at line 26, lists the paths read in the order JSON.stringify walks each condition's members, so the same circuit by its digest with its members written in another order gets its reads in another order: decompose.unassigned before decide.open, and another answer digest."
+      "same": "/digest"
     },
     {
       "id": "coverage-by-rule",
