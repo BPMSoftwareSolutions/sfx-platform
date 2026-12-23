@@ -84,7 +84,9 @@ export function layoutCircuit(c, roles, L, o = {}) {
   // The kernels that run the providers, one for each, in the order the providers first name them: a provider's profile's, else the run's.
   const KS = o.kernels ?? KERNELS;
   const kernelOf = (/** @type {string} */ id) => kernelOfProvider(KS, id, o.kernel)?.kernel ?? null;
-  const kernelIds = [...new Set(provs.filter(live).map((/** @type {any} */ p) => kernelOf(p.id)).filter(Boolean))];
+  // A provider bound under several kernels (its profile's kernels, each by an implementation in its language) stands under each of them.
+  const kernelsOfProv = (/** @type {string} */ id) => { const own = (KS?.profiles?.[id]?.kernels ?? []).filter((/** @type {string} */ k) => (KS?.kernels ?? []).some((/** @type {any} */ x) => x.id === k)); return own.length ? own : [kernelOf(id)].filter(Boolean); };
+  const kernelIds = [...new Set(provs.filter(live).flatMap((/** @type {any} */ p) => kernelsOfProv(p.id)))];
   const kernelBand = kernelIds.length ? L.kernel.h + L.kernel.rise : 0;
   const midW = Math.max(laneW, span(provs.length, L.provider.w, L.provider.gap), span(slots.length, L.slot.w, L.slot.gap), span(kernelIds.length, L.kernel.w, L.kernel.gap), L.middle.least);
   const mx = P + L.given.w + L.gap, W = mx + midW + L.gap + L.then.w + P;
@@ -137,7 +139,7 @@ export function layoutCircuit(c, roles, L, o = {}) {
   const provAt = {};
   for (const it of provItems) {
     const runs = live(it.p) ? kernelOfProvider(KS, it.p.id, o.kernel) : null;
-    const part = { t: `provider:${it.p.id}`, kind: 'provider', key: it.p.id, x: /** @type {any} */ (it).x, y: provY, w: L.provider.w, h: L.provider.h, state: it.p._state ?? null, item: it.p, count: it.count, kernel: runs?.kernel ?? null, through: runs?.through ?? null };
+    const part = { t: `provider:${it.p.id}`, kind: 'provider', key: it.p.id, x: /** @type {any} */ (it).x, y: provY, w: L.provider.w, h: L.provider.h, state: it.p._state ?? null, item: it.p, count: it.count, kernel: runs?.kernel ?? null, through: runs?.through ?? null, kernels: live(it.p) ? kernelsOfProv(it.p.id) : [] };
     parts.push(part);
     provAt[it.p.id] = part;
   }
@@ -145,7 +147,7 @@ export function layoutCircuit(c, roles, L, o = {}) {
   /** @type {Record<string, Part>} */
   const kernelAt = {};
   const kernelItems = kernelIds.map((/** @type {string} */ id, i) => {
-    const users = provs.filter((/** @type {any} */ p) => live(p) && kernelOf(p.id) === id);
+    const users = provs.filter((/** @type {any} */ p) => live(p) && kernelsOfProv(p.id).includes(id));
     return { id, users, want: users.length ? users.reduce((a, /** @type {any} */ p) => a + centre(provAt[p.id]), 0) / users.length : mx + midW + i };
   });
   spread(kernelItems, L.kernel.w, L.kernel.gap, mx, mx + midW);
@@ -239,8 +241,8 @@ export function layoutCircuit(c, roles, L, o = {}) {
     for (const s of slots.filter((x) => x.platform === p.via).map((x) => slotAt[x.id]).slice(0, 1)) wires.push({ from: s.t, to: to.t, tone: 'call', kind: 'listed', d: route([[centre(s), s.y], [centre(s), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h]], R) });
   }
   // A wire from each provider up to the kernel that runs it.
-  for (const p of provs.filter(live)) {
-    const k = kernelAt[kernelOf(p.id) ?? ''], pa = provAt[p.id];
+  for (const p of provs.filter(live)) for (const id of kernelsOfProv(p.id)) {
+    const k = kernelAt[id], pa = provAt[p.id];
     if (k && pa) wires.push({ from: pa.t, to: k.t, tone: 'kernel', kind: 'kernel', d: route([[centre(pa), pa.y], [centre(pa), k.y + k.h + L.kernel.rise / 2], [centre(k), k.y + k.h + L.kernel.rise / 2], [centre(k), k.y + k.h]], R) });
   }
   for (const part of parts.filter((q) => q.kind === 'model')) {

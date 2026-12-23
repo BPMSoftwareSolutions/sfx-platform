@@ -309,7 +309,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]*$"
             },
             "description": "The providers responsible for this scenario’s effects, in the order named by its @providers tag. The same provider may be called several times."
           },

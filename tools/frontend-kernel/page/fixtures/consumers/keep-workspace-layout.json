@@ -1,0 +1,14 @@
+{
+ "$schema": "../../contracts/consumer-fixtures.schema.json",
+ "consumer": "keep-workspace-layout",
+ "about": "The layout keeper's form (docs/coding-agent/keep-workspace-layout/form.mjs) run as its command runs: a design arrangement saved as the workspace hands it on, kept through project-store's own steps over identity's procedures for the signed-in caller, then applied from the Window menu by its digest. It ends ARRANGED only where the layout applied is the arrangement saved, byte for byte by its canonical JSON, no window maximized, each document held to workspace-arrangement.v1 and workspace-layout.v1.",
+ "fixtures": [
+  { "id": "layout-base", "label": "A layout saved is kept by its digest under its name, mode and key, and applied back exactly as it was saved", "clause": "/then/1", "scene": "arrange", "subject": "layout", "change": {}, "expect": "ARRANGED" },
+  { "id": "layout-another-mode", "label": "Each mode's arrangement is kept under its own name, mode and key, by its own digest", "clause": "/then/0", "scene": "arrange", "subject": "layout", "change": { "mode": "code" }, "expect": "ARRANGED" },
+  { "id": "layout-reordered", "label": "The same arrangement written in another order keeps the same digest", "clause": "/then/2", "scene": "arrange", "subject": "layout", "change": { "reordered": true }, "expect": "ARRANGED", "same": "/digest" },
+  { "id": "layout-maximized", "label": "A window maximized when the layout was saved is not kept maximized, and the digest is the same", "clause": "/then/2", "scene": "arrange", "subject": "layout", "change": { "request": { "arrangement": { "maxed": "file" } } }, "expect": "ARRANGED", "same": "/digest" },
+  { "id": "layout-another-engineer", "label": "Another engineer applying the same digest gets nothing: no layout is kept under another engineer's settings", "clause": "/never/0", "scene": "arrange", "subject": "layout", "change": { "caller": "other" }, "expect": "WORKSPACE_LAYOUT_ABSENT" },
+  { "id": "layout-another-document", "label": "A document the store answers for another project is never handed back as the layout", "clause": "/then/1", "scene": "arrange", "subject": "layout", "change": { "store": { "project": "another" } }, "expect": "WORKSPACE_LAYOUT_UNAVAILABLE" },
+  { "id": "layout-no-model", "label": "It keeps and hands back by rule: the only call it makes is project-store's, and no model is asked", "clause": "/never/1", "scene": "arrange", "subject": "layout", "change": { "mode": "assembly" }, "expect": "ARRANGED", "asked": { "questions": 0 } }
+ ]
+}

@@ -1,0 +1,57 @@
+// A command's own steps, read by the linked reader from the code that states them and lowered into the expressions its transformation
+// ports hold (transformation-commands.mjs expressionOf). Qualification material only: it publishes nothing.
+//
+// A step's code is a module of plain functions, one per step, with no imports: each export is read into its own source, whose given are
+// the function's parameters, and lowered with each of them a member of the port's request (root). The reader answers an export as
+// { value }, so the port answers that value. A step is admitted only where the reader left no hole and every operator its expression uses
+// is one the kernels' evaluator evaluates itself (sej/js/sej.js, held to the kernels' vectors): never a frontend operator the page kernel
+// declares, and never a call, which a transformation port has no program for.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { attachmentOf } from '../writing/linked.mjs';
+import { expressionOf } from './transformation-commands.mjs';
+
+/** The operators the kernels' evaluator evaluates, as its port in sej.js names them. */
+export const KERNEL_OPS = new Set([...readFileSync(new URL('../../../live-circuit/circuit/sej/js/sej.js', import.meta.url), 'utf8')
+  .matchAll(/case '([a-z-]+)'/g)].map((m) => m[1]).filter((op) => !['call', 'document-select'].includes(op)));
+
+/** Every operator an expression uses. @param {any} x @param {Set<string>} [out] */
+export function opsOf(x, out = new Set()) {
+  if (Array.isArray(x)) for (const v of x) opsOf(v, out);
+  else if (x && typeof x === 'object') {
+    if (typeof x.op === 'string') out.add(x.op);
+    for (const v of Object.values(x)) opsOf(v, out);
+  }
+  return out;
+}
+
+/**
+ * An export's source lowered into the expression its port holds, its value answered. Each given is read where the step declares it: by
+ * default the request's member of its name (root), else the path `from` names it at, as { from: 'input' | 'root', path }: the answer of
+ * the step before is the port's input. @param {any} src @param {Record<string, { from: string, path: string }>} [from]
+ */
+export function portExpression(src, from = {}) {
+  assert.deepEqual(src.named ?? [], [], `${src.id} calls a named transformation: a transformation port has no program to call it in`);
+  const lowered = expressionOf({ named: [], ...src });
+  const given = Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, { op: 'path', ...(from[g.name] ?? { from: 'root', path: g.name }) }]));
+  return { op: 'let', bindings: { root: { op: 'object', fields: given }, answered: lowered }, value: { op: 'path', from: 'answered', path: 'value' } };
+}
+
+/**
+ * The steps a module states, read by the reader and lowered, by export name. @param {any} reader linkedReader() @param {string} path the
+ * module's place in the repository @param {Record<string, Record<string, { from: string, path: string }>>} [from] where each export's
+ * given are read, by export name @param {string} [source] the module's text, where it isn't yet the file's @returns {Record<string, { source: any, expression: any }>}
+ */
+export function loweredSteps(reader, path, from = {}, source = readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')) {
+  const out = reader.read({ file: attachmentOf({ name: path, path, source }), links: [], frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } });
+  assert.equal(out.status, 'WRITTEN', `${path}: ${out.code}`);
+  assert.deepEqual(out.written.holes, [], `${path} leaves holes`);
+  const steps = /** @type {Record<string, any>} */ ({});
+  for (const [name, port] of Object.entries(out.written.app.ports)) {
+    const src = out.written.sources[/** @type {any} */ (port).source], expression = portExpression(src, from[name]);
+    const foreign = [...opsOf(expression)].filter((op) => !KERNEL_OPS.has(op));
+    assert.deepEqual(foreign, [], `${path} ${name} uses operators the kernels don't evaluate`);
+    steps[name] = { source: src, expression };
+  }
+  return steps;
+}

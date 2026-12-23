@@ -41,6 +41,12 @@ import CHANGE from '../../../live-circuit/circuit/agent/frontend/contracts/flow/
 import VERIFICATION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/expression-verification.v1.schema.json' with { type: 'json' };
 import DECISION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/edit-decision.v1.schema.json' with { type: 'json' };
 import EDIT_RESULT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/circuit-language-edit-result.v1.schema.json' with { type: 'json' };
+import LAYOUT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/workspace-layout.v1.schema.json' with { type: 'json' };
+import ARRANGEMENT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/workspace-arrangement.v1.schema.json' with { type: 'json' };
+import WINDOWS from '../../../live-circuit/circuit/sej/contracts/windows.schema.json' with { type: 'json' };
+import { hold as layoutHold, answer as layoutAnswer } from '../../../docs/coding-agent/keep-workspace-layout/form.mjs';
+import { storeEnvelope, arrangementOf } from '../../../docs/coding-agent/keep-workspace-layout/command.mjs';
+import { CALLER } from '../../../docs/coding-agent/project-store/command.mjs';
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -672,8 +678,50 @@ async function langOf({ change }) {
   return { answer: { ...docs, status: ended, reason: reason && reason.toUpperCase(), runs: undefined } };
 }
 
+// ------------------------------------------------------------------ the Arrange scene's layout keeper
+
+const layoutContract = inlined(LAYOUT, [WINDOWS]), arrangementContract = inlined(ARRANGEMENT, [WINDOWS]);
+/** Another signed-in engineer than the one who saved the layout. */
+const ANOTHER_ENGINEER = '0b9e8d7c-6a5f-4e3d-9c2b-1a0f9e8d7c6b';
+/**
+ * The layout keeper as the Arrange scene asks it (keep-workspace-layout): its form run as its command runs, project-store's own steps
+ * and identity's procedures answering over what identity keeps, empty at the start. The design's Building arrangement (another mode's
+ * as `mode` says, the request patched as `request` says, every member in reverse order as `reordered` says) is saved as the workspace
+ * hands it on, held to workspace-arrangement.v1, then applied from the Window menu by its digest, by the same engineer or `caller`'s;
+ * each project-store answer is patched as `store` says. Every call the keeper makes that isn't project-store's is a question asked.
+ * Each layout answered is held to workspace-layout.v1; one that isn't is refused with the keeper's code. It ends on the scene's success
+ * only where the layout applied is the arrangement saved, byte for byte by its canonical JSON, with no window maximized.
+ */
+async function layoutOf({ scene, change }, questions) {
+  const kept = new Map();
+  let saved = merge(arrangementOf(change.mode ?? 'build', 'Kept layout', 'Ctrl+Alt+1'), change.request);
+  if (change.reordered) saved = { ...saved, arrangement: reversed(saved.arrangement) };
+  const broken = problems(arrangementContract, saved);
+  if (broken.length) throw Error('WORKSPACE_ARRANGEMENT_INVALID: ' + broken.join(', '));
+  /** @param {string} principalId @param {any} request */
+  const run = (principalId, request) => {
+    const dispatch = layoutHold({ principalId, request });
+    if (dispatch.executionTarget !== 'project-store') questions.push(canonical(dispatch));
+    const envelope = merge(storeEnvelope(dispatch, kept), change.store ? { result: change.store } : undefined);
+    const asked = dispatch.dispatchRequest.request, doc = envelope.result;
+    if (asked?.operation === 'keep' && doc?.status === 'KEPT') kept.set(`${dispatch.dispatchRequest.principalId}/${asked.project}/${asked.kind}/${asked.digest.slice(7)}`, { contract: asked.contract, text: asked.text });
+    const answer = layoutAnswer({ principalId, request }, envelope);
+    if (!answer.contractId) throw Error(answer.code);
+    const wrong = problems(layoutContract, answer);
+    if (wrong.length) throw Error('WORKSPACE_LAYOUT_INVALID: ' + wrong.join(', '));
+    return answer;
+  };
+  const first = run(CALLER, saved);
+  const listed = { contractId: first.contractId, project: first.project, mode: first.mode, name: first.name, key: first.key, digest: first.digest, at: first.at };
+  const applied = run(change.caller === 'other' ? ANOTHER_ENGINEER : CALLER, listed);
+  if (canonical(applied.arrangement) !== canonical({ ...saved.arrangement, maxed: null }) || sha256(canonical(applied.arrangement)) !== applied.digest) throw Error('LAYOUT_CHANGED');
+  if (applied.arrangement.maxed !== null) throw Error('MAXIMIZED_KEPT');
+  const ends = D.experience.features.find(f => f.scene === scene).feature.outcomes.find(o => o.classification === 'success').id;
+  return { answer: { ...applied, status: ends, reason: null } };
+}
+
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
-export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf };
+export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

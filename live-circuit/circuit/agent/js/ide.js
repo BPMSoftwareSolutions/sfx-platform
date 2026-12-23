@@ -30,6 +30,7 @@ import { icon } from '../../workbench/js/lens.js';
 import { editOf as editIn, inlineOf as inlineIn, paintOf, valuesOf, languageOf } from './syntax.js';
 import { tieout, fixtureStrip as stripOf, tieStyle as styleOf } from './board.js';
 import { ruled, tiesOfRun, stillOf } from './ties.js';
+import { W as A } from './data.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
 import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
 import { SCENARIOS, readScenarios } from './scenarios.js';
@@ -372,6 +373,13 @@ const hopsNow = (D, S) => { const c = here(D, S); return c.app ? hopsOf(D, c.P, 
 /** Every part the IDE draws a press on. @param {any} D @param {any} S @param {Set<string>} out */
 export function ideTargets(D, S, out) {
   const I = S.ide;
+  // With no project chosen, a new SEJ project is offered beside New project, where Build draws one: named, reached as one of Build's
+  // interfaces, then created.
+  if (!I && S.screen === 'ide' && D.places && D.sejOffered) {
+    out.add('input:sej-name');
+    for (const i of A.resolutionBuild.interfaces) out.add(`sej:reach:${i.id}`);
+    if (sejReady(D, S)) out.add('sej:new');
+  }
   if (!I) return;
   out.add('view:ide');
   if (S.dock) { out.add('input:ask'); out.add('ask:go'); }
@@ -956,7 +964,20 @@ export function ideChoose(D, S) {
   const making = D.making === true ? `<p class="ed-note">${icon('stopwatch')}<span>${esc(W.creating)}</span></p>` : D.making ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
   const make = `<div class="fk-newproj"><label><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(S.form.projectName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${D.making === true ? ' disabled' : ''}></label>${btn('project:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.made, D.github?.busy || D.making === true)}</div>${making}`;
   const waits = D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
-  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${githubHtml(D, S)}${make}${body}</section></div>`;
+  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${githubHtml(D, S)}${make}${D.sejOffered ? newSejHtml(D, S) : ''}${body}</section></div>`;
+}
+
+/** Whether a new SEJ project can be created: reached as one of Build's interfaces, and nothing being made. Its name is read as it is
+ * pressed, as New project's is: a press with none makes nothing. @param {any} D @param {any} S */
+const sejReady = (D, S) => A.resolutionBuild.interfaces.some((/** @type {any} */ i) => i.id === S.form?.sejReach) && D.making !== true && !D.github?.busy;
+/**
+ * A new SEJ project, in Build's own words (build-words.json): its name and how its user reaches it, then Create. Identity issues its id
+ * (arrange-agent-conversation, as New project does), and it opens at its address in Build. @param {any} D @param {any} S
+ */
+function newSejHtml(D, S) {
+  const B = A.resolutionBuild, W = B.words, busy = D.making === true || !!D.github?.busy, reach = S.form?.sejReach ?? null;
+  const kinds = B.interfaces.map((/** @type {any} */ i) => `<button type="button" class="seg-b${reach === i.id ? ' on' : ''}" data-t="sej:reach:${esc(i.id)}" aria-pressed="${reach === i.id}" title="${esc(`${W.interface} · ${i.word}`)}"${busy ? ' disabled' : ''}>${icon(i.glyph)}<span>${esc(i.word)}</span></button>`).join('');
+  return `<div class="fk-newproj fk-newsej"><label><span>${esc(W.newTitle)}</span><input data-t="input:sej-name" data-form="sejName" value="${esc(S.form?.sejName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${busy ? ' disabled' : ''}></label><span class="seg" role="group" aria-label="${esc(W.interface)}"><span>${esc(W.interface)}</span>${kinds}</span>${btn('sej:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout, !sejReady(D, S))}<small>${esc(W.newLine)}</small></div>`;
 }
 
 /** A file of the project's code. @param {string} f */

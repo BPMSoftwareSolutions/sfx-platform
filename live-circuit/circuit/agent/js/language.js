@@ -32,8 +32,8 @@ import { preview } from '../../sej/js/sej.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
-import { cutsOf, editOf, lineOf, specificationOf } from './syntax.js';
-import { worldOf, workOf, runOf, workingRevision, buildPress } from './build.js';
+import { cutsOf, editOf, lineOf } from './syntax.js';
+import { worldOf, workOf, runOf, workingRevision, buildPress, buildFeaturePath } from './build.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -269,7 +269,7 @@ export function langPress(D, s, id) {
     case 'discard': return decide(D, s, L.decisions.discard);
     // A provider is declared in the feature first: the feature opens in the project editor.
     case 'declare': {
-      const y = buildPress(D, s, `open:${D.surface.workspace.paths.features}/${b.spec.id}${D.languages[specificationOf(D.languages)].extensions[0]}`);
+      const y = buildPress(D, s, `open:${buildFeaturePath(D, b)}`);
       return { ...y, lang: { ...y.lang, active: false } };
     }
     case 'show': return set({ focus: l.focus === arg ? null : arg }, { dock: true, quiet: false, focus: null });

@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/sej-evaluation.v1.json",
+ "title": "SEJ expressions evaluated by the kernel",
+ "description": "What the capability cpython-written-steps-v1 answers: each case it was handed, by its id and in the order handed, with the value the kernel's own evaluator gave its expression on its input, or refused where the expression refused there. The kernel's value-graph provider passes a refusal on without its code, so a refusal carries none. What the caller carried comes back as it went.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contractId", "values", "carry"],
+ "properties": {
+  "contractId": { "const": "sej-evaluation.v1" },
+  "values": {
+   "type": "array",
+   "items": {
+    "oneOf": [
+     { "type": "object", "additionalProperties": false, "required": ["id", "value"], "properties": { "id": { "type": "string", "minLength": 1 }, "value": {} } },
+     { "type": "object", "additionalProperties": false, "required": ["id", "refused"], "properties": { "id": { "type": "string", "minLength": 1 }, "refused": { "const": true } } }
+    ]
+   }
+  },
+  "carry": { "description": "What the request carried, as it came." }
+ },
+ "$defs": {
+  "request": {
+   "title": "SEJ expressions handed to the kernel",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["cases"],
+   "properties": {
+    "cases": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expression", "input"],
+      "properties": {
+       "id": { "type": "string", "minLength": 1, "maxLength": 240 },
+       "expression": { "type": "object", "required": ["op"], "properties": { "op": { "type": "string", "minLength": 1 } }, "description": "An SEJ expression, read from the case's input as the page's preview reads it." },
+       "input": { "description": "The value the expression reads as its input." }
+      }
+     }
+    },
+    "carry": { "description": "Anything the caller needs after the evaluation, handed back as it came." }
+   }
+  }
+ }
+}

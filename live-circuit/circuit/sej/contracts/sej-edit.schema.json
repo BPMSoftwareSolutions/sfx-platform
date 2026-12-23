@@ -87,6 +87,12 @@
                 ]
               }
             ]
+          },
+          "before": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The step a new step stands before, by its name, so it runs before the step that reads it. Without it, a new step is added last."
           }
         }
       },

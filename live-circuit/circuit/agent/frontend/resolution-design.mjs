@@ -103,21 +103,15 @@ export function experienceServed() {
 }
 
 /**
- * The software the Build scene builds: the kept example (data/build.json, held to the build contract), its canonical features each a
- * .feature file held to the shared feature spec, and each step's SEJ edits after the scaffold held to the SEJ edit contract, with what
- * Project code serves for any project (data/build-words.json) held to be the example's own words. A port's contract named by reference
- * ({"$ref": "flow/<id>"}) is Project code's flow contract itself (frontend/contracts/flow/<id>.schema.json): the kernel holds each request
- * and answer to it.
+ * The software the design's Build scene builds, as kept evidence only (data/build.json, held to the build contract): its canonical features
+ * each a .feature file held to the shared feature spec, and each step's SEJ edits after the scaffold held to the SEJ edit contract. Build
+ * reads none of it: build-live.test.mjs holds what Build's rules derive from what the engineer typed to what these edits produced. A port's
+ * contract named by reference ({"$ref": "flow/<id>"}) is Project code's flow contract itself (frontend/contracts/flow/<id>.schema.json): the
+ * kernel holds each request and answer to it.
  */
-function buildOf() {
+export function keptBuild() {
   const kept = keptDoc('data/build.json');
   hold('build', kept, 'data/build.json');
-  const { $schema: _s, about: _a, ...words } = read('data/build-words.json');
-  hold('build-words', { $schema: _s, about: _a, ...words }, 'data/build-words.json');
-  for (const [k, v] of Object.entries(words)) {
-    const mine = k === 'stages' ? kept.stages.map(({ edits: _e, ...st }) => st) : kept[k];
-    if (canonical(v) !== canonical(mine)) throw new Error(`the served build words' ${k} are not the ${k} the design took`);
-  }
   const features = kept.features.map((/** @type {string} */ p) => {
     if (!Object.hasOwn(inputs, p)) throw new Error(`no kept ${p}`);
     const text = inputs[p], { spec } = featureOfGherkin(text);
@@ -135,6 +129,25 @@ function buildOf() {
     return { ...st, file: st.edits, kept: edits, edits: resolved(edits) };
   });
   return { ...kept, features, stages };
+}
+
+/**
+ * What Build draws for any project, as Project code serves it (data/build-words.json), held to be the words the design took; and the port
+ * each capability the example's feature calls declares, as the catalogue would serve it to the binder: its request and answer contracts
+ * resolved, and as declared (`declared`, a contract named by reference where it names one so), from the declarations the design kept. The
+ * binder reads only the port; every edit after it is Build's own rule.
+ */
+function buildOf() {
+  const kept = keptBuild(), served = read('data/build-words.json');
+  hold('build-words', served, 'data/build-words.json');
+  const { $schema: _s, about: _a, ...words } = served;
+  for (const [k, v] of Object.entries(words)) {
+    const mine = k === 'stages' ? kept.stages.map(({ edits: _e, file: _f, kept: _k, ...st }) => st) : kept[k];
+    if (canonical(v) !== canonical(mine)) throw new Error(`the served build words' ${k} are not the ${k} the design took`);
+  }
+  const binder = kept.stages.find((/** @type {any} */ st) => st.how === 'press');
+  const ports = (binder?.edits ?? []).flatMap((/** @type {any} */ e, /** @type {number} */ i) => (e.provider ? [{ ...e.provider, declared: binder.kept[i].provider }] : []));
+  return { build: served, ports };
 }
 
 /**
@@ -278,7 +291,7 @@ export function bundle() {
   const glyphs = doc('glyphs', 'data/glyphs.json');
   // Every window of Project code and each mode's first arrangement, as the shared engine's one layout engine reads them (sej/js/windows.js).
   const windows = doc('windows', 'data/windows.json');
-  const build = buildOf(), language = languageOf(languages);
+  const { build, ports } = buildOf(), language = languageOf(languages);
   /** @type {Record<string, any>} */ const found = {};
   for (const f of dir('data/scenes')) { const x = read(f); hold('scene', x, f); found[x.id] = x; }
   const scenes = Object.fromEntries([...uses.uses.map((/** @type {any} */ u) => u.scene), ...Object.keys(found)].filter((id, i, a) => found[id] && a.indexOf(id) === i).map((id) => [id, found[id]]));
@@ -290,7 +303,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, language,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, ports, language,
     surface, look, glyphs, windows, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
   };
 }

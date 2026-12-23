@@ -42,8 +42,8 @@ import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, specificationOf } from './syntax.js';
-import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf } from './build.js';
-import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive, langWorks, langNeedOf } from './language.js';
+import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest } from './build.js';
+import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive, langWorks, langNeedOf, langDocs } from './language.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, windowOf } from '../../sej/js/windows.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
@@ -210,12 +210,13 @@ function press(D, s, t) {
     const words = D.surface.verbs[verb];
     return waitedOn(D, s, need, words?.asks ?? words?.label ?? '');
   }
-  // Build, the language views and the layout keeper run their providers in a project only once the catalogue serves them: until then the
-  // need is named.
-  if (D.takes && ((kind === 'build' && buildNeedOf(D, id)) || (kind === 'lang' && langNeedOf(D, id)) || (kind === 'lay' && LAY_NEEDS[rest[0]]))) {
-    const key = kind === 'build' ? buildNeedOf(D, id) : kind === 'lang' ? langNeedOf(D, id) : LAY_NEEDS[rest[0]];
+  // Build, the language views and the layout keeper run their providers in a project only once what meets their need is served
+  // (served.js): until then the need is named, with the ids still missing. Once served, the press runs as the replay does; a catalogue
+  // capability's answer is folded in by the page (served.js foldAnswer), the page's rule its prediction.
+  const key = D.takes ? needOfPress(D, s, t) : null;
+  if (key && !D.served?.includes(key)) {
     const need = D.needs.find((/** @type {any} */ n) => n.id === key) ?? D.turn;
-    return waitedOn(D, s, need, need.title);
+    return waitedOn(D, s, need, need.title, D.missing?.[need.id] ?? []);
   }
   if (WORK.has(kind) || (kind === 'build' && buildWorks(id)) || (kind === 'lang' && langWorks(id))) s = { ...s, presses: s.presses + 1 };
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
@@ -225,7 +226,9 @@ function press(D, s, t) {
     case 'build': {
       // A part, a tile or a record of Build's pressed: the inspector shows it, in place of a language view's record.
       const y = buildPress(D, s, id);
-      return y.lang && /^(part|tile|show|strip):/.test(id) ? { ...y, lang: { ...y.lang, focus: null } } : y;
+      // In a project, Edit opens on the circuit once one exists: a part pressed, then a language, as the design's Edit starts from Build's end.
+      const z = D.takes && y.build && !y.lang && circuitIn(D, y) ? { ...y, lang: langStart() } : y;
+      return z.lang && /^(part|tile|show|strip):/.test(id) ? { ...z, lang: { ...z.lang, focus: null } } : z;
     }
     case 'lang': return langPress(D, s, id);
     case 'ide': {
@@ -365,6 +368,39 @@ function press(D, s, t) {
     default: throw new Error(`no target ${t}`);
   }
 }
+/**
+ * The need a press of Build's, a language view's or the layout keeper's waits on in a project until what meets it is served: none for a
+ * press that runs nothing outside the page. @param {any} D @param {any} s @param {string} t
+ */
+export function needOfPress(D, s, t) {
+  const [kind, ...rest] = t.split(':'), id = rest.join(':');
+  const key = kind === 'build' ? buildNeedOf(D, id) : kind === 'lang' ? langNeedOf(D, id) : kind === 'lay' ? LAY_NEEDS[rest[0]] ?? null : null;
+  return key && D.needs.some((/** @type {any} */ n) => n.id === key) ? key : null;
+}
+/** Whether Build's project holds a circuit yet. @param {any} D @param {any} s */
+const circuitIn = (D, s) => Object.keys(buildFiles(D, s)).some((f) => f.startsWith(`${D.surface.workspace.paths.circuits}/`));
+/**
+ * Every document the page holds at the state, for a served press to send and to predict by (served.js requestOf, producedOf): Build's
+ * request and each file it keeps, and each document the edit answers. @param {any} D @param {any} s @returns {any[]}
+ */
+export function heldDocs(D, s) {
+  if (!s.build?.created) return [];
+  const l = s.lang ? langDocs(D, s) : null;
+  return [buildRequest(D, s), ...Object.values(buildFiles(D, s)).map((/** @type {any} */ f) => f.value),
+    ...(l ? [l.request, l.projection, l.draft, l.change, l.verification, l.decision, l.result].filter((v) => v != null) : [])];
+}
+/**
+ * A live Build project, opened named and reached as the engineer chose in the Project chooser: the presses the scene's first beat makes,
+ * with the engineer's own name and interface, each Build's own (build.js). Creating it, which keeps its manifest by digest, is the next press.
+ * @param {any} D @param {any} s @param {string} name @param {string} reach one of Build's interfaces
+ */
+export function namedBuild(D, s, name, reach) {
+  if (!s.build) return s;
+  const typed = typeIn(s, `input:${BUILD_NAME}`, name, D);
+  return D.build.interfaces.some((/** @type {any} */ i) => i.id === reach) ? press(D, typed, `build:interface:${reach}`) : typed;
+}
+/** The field Build's new project is named in (build.js buildType). */
+const BUILD_NAME = 'build-name';
 /** The resolver's runs a change brings, once the revision is resolved. @param {any} D @param {any} s */
 const rerun = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s).map((/** @type {any} */ r) => `${s.rev}|${r.trigger.action}|${r.disposition}|${s.inScope.length}|${s.supplied.length}|${Object.keys(s.accepted).length}`) : []);
 

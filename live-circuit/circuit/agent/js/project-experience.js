@@ -28,6 +28,7 @@ import { proposalEdits, SCENARIOS } from './scenarios.js';
 import { ctx, scenarioSej } from './resolution-view.js';
 import { languageData } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
+import { servedOf } from './served.js';
 
 /** An import is a public GitHub repository at a full commit (github-project.js), so a pinned file's lines are reviewed at its permanent link. */
 const PERMALINK = A.frontendIde.github.permalink;
@@ -36,6 +37,36 @@ const SOURCE_REVIEW = 'frontend/contracts/resolution-source-review.schema.json';
 /** Transform's use, by the name the surface contract fixes for its verb (surface.verbs.transform, which the page reads by that name): a
  * project opens on the scene of the use that reads it, never on Build's or Arrange's, which come first. */
 const transformScene = () => /** @type {any} */ (A.resolutionUses.uses.find((/** @type {any} */ u) => u.id === 'transform')).scene;
+/** Build's scene: the one whose feature takes Build's request (the experience contract's, by the contract build-words.json names). */
+const buildScene = () => /** @type {any} */ (A.resolutionExperience.features.find((/** @type {any} */ f) => f.feature.input.contract === A.resolutionBuild.contracts.request)).scene;
+
+/**
+ * Whether a project's manifest is Build's: the project and how its user reaches it, by one of Build's interfaces (build-words.json), and,
+ * once assembled, the software manifest's contract. It is never the Frontend kernel's declaration (project.schema.json admits neither
+ * member), and a declaration is never Build's. @param {string | undefined} text the file at Build's manifest path (surface.json paths.manifest)
+ * @returns {{ interface: string } | null}
+ */
+export function buildProjectOf(text) {
+  let m;
+  try { m = typeof text === 'string' ? JSON.parse(text) : null; } catch { return null; }
+  if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.project !== 'string' || !Array.isArray(m.files)) return null;
+  if (m.contractId !== undefined && m.contractId !== A.resolutionBuild.contracts.manifest) return null;
+  return A.resolutionBuild.interfaces.some((/** @type {any} */ i) => i.id === m.interface) ? { interface: m.interface } : null;
+}
+
+/**
+ * What the page is served, worked out again from the active catalogue's ids (null while unread): each need served or missing what
+ * (served.js). The platform's runtime serves nothing here: Build's runs call the shared engine's fixture run (build.js runOf), never the
+ * scenario runner (kernel/js/run-scenario-circuit.js), so D.runs is empty. What Transform's ask and the Rules view wait on (D.waits) is not
+ * this: the agent's ask has no send of the page's yet, and the Rules view draws the resolver's own source, which the page doesn't read, so
+ * an id listed lifts neither. Transform's press reads the catalogue itself (transformTurn).
+ * @param {any} D @param {Set<string> | null} active @returns {any} D, changed in place
+ */
+export function servedTo(D, active) {
+  const { served, missing } = servedOf({ needs: D.needs, experience: D.experience, active, runs: new Set(D.runs) });
+  return Object.assign(D, { served, missing, active: active ? [...active] : null });
+}
+
 /** Edit's words with each language profile they name: every document the registry serves under Edit's own name and more (resolutionLanguage<Id>). */
 const editLanguage = () => {
   const as = /** @type {any} */ (registry.documents.find((/** @type {any} */ d) => A[d.as] === A.resolutionLanguage)).as;
@@ -44,9 +75,10 @@ const editLanguage = () => {
 
 /**
  * @param {{ id: string, name: string, glyph: string, entry: string | null, code: Record<string, string>,
- *   from: { repo: string | null, commit: string, sources: { path: string, digest: string }[] } | null, served?: string[] }} p the project as
- *   the page read it: its code, and the import that pinned its files, if any; and the needs the page is served: none, until a need's
- *   capability is wired to this page
+ *   from: { repo: string | null, commit: string, sources: { path: string, digest: string }[] } | null, build?: { interface: string } | null,
+ *   active?: Set<string> | null }} p the project as the page read it: its code, the import that pinned its files, if any, and, for a
+ *   project made in Build, how its user reaches it (its manifest, buildProjectOf); and the ids the active catalogue lists, where it was
+ *   read (null until it is: then nothing listed is served)
  */
 export function projectExperience(p) {
   const surface = A.resolutionSurface, paths = surface.workspace.paths, L = A.languages.languages;
@@ -64,15 +96,14 @@ export function projectExperience(p) {
   const scene = transformScene();
   // Only the files a standing import pinned have lines at its commit; a reading's circuits add theirs within them (transformationOf).
   const origins = Object.fromEntries((commit && p.from ? p.from.sources.map((f) => f.path) : []).map((f) => [f, { path: f, from: 1, to: code[f].split('\n').length }]));
-  const served = new Set(p.served ?? []), needs = A.resolutionNeeds.needs;
-  // What each verb and view waits on, while the page isn't served it: Transform on the agent's turn (the experience contract's consumer of
-  // kind agent), the Rules view on the resolver the ruleset names.
-  const waiting = (/** @type {string | undefined} */ by) => needs.find((/** @type {any} */ n) => by && n.by.includes(by) && !served.has(n.id)) ?? null;
+  const needs = A.resolutionNeeds.needs;
   const turn = A.resolutionExperience.consumers.find((/** @type {any} */ c) => c.kind === 'agent')?.id;
+  // A project made in Build opens in Build, a new project exactly as the design starts it; any other on Transform.
+  const build = p.build ? buildScene() : null;
   // The catalogue's commands Transform takes: every capability or agent of the experience contract that a need of its scene names.
   const catalogued = new Set(A.resolutionExperience.consumers.filter((/** @type {any} */ c) => ['capability', 'agent'].includes(c.kind)).map((/** @type {any} */ c) => c.id));
   const takes = [...new Set(needs.filter((/** @type {any} */ n) => n.beats.some((/** @type {string} */ b) => b.startsWith(`${scene}#`))).flatMap((/** @type {any} */ n) => n.by).filter((/** @type {string} */ id) => catalogued.has(id)))];
-  return {
+  return servedTo({
     project: {
       id: p.id, name: p.name, glyph: p.glyph, reading, environment: null, repairs: [],
       from: { repo: commit ? p.from?.repo ?? null : null, commit, entry, files: names.map((f) => ({ path: f, bytes: sha256(code[f]), language: languageOf(L, f) ?? valuesOf(L) })),
@@ -87,15 +118,22 @@ export function projectExperience(p) {
     cm: { ...MW, kernels: { kernels: J.kernels.kernels, profiles: J.kernels.profiles }, models: { providers: [] }, sej: J.sej, strip: MW.surface.panels.strip, panels: MW.surface.panels },
     languages: L, code, review: { revision: rev.id, parts: {}, origins, words: A.resolutionSourceReview.words },
     surface, look: A.resolutionLook, glyphs: A.resolutionGlyphs, uses: A.resolutionUses.uses, needs,
+    // The served experience contract: every scene's canonical feature, its providers and their consumer contracts.
+    experience: A.resolutionExperience,
     // Every window of the workspace is laid out from the windows document; Build's words, stages and tiles are served, and its example isn't.
     windows: A.resolutionWindows, build: A.resolutionBuild, language: editLanguage(),
-    agent: turn, waits: { transform: waiting(turn), [surface.views[1].id]: waiting(A.resolutionRuleset.capability) }, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)),
+    // What Transform's ask and the Rules view wait on, until the page itself sends the ask and reads the resolver (servedTo): Transform on
+    // the agent's turn (the experience contract's consumer of kind agent), the Rules view on the resolver the ruleset names.
+    agent: turn, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)), runs: [],
+    waits: { transform: needs.find((/** @type {any} */ n) => turn && n.by.includes(turn)) ?? null,
+      [surface.views[1].id]: needs.find((/** @type {any} */ n) => n.by.includes(A.resolutionRuleset.capability)) ?? null },
     takes: { transform: takes },
     // It opens on its entry file, from the repository, with nothing done: no file at all where the project names none it holds.
-    scenes: { [scene]: { id: scene, start: { view: surface.views[0].id, rev: rev.id, file: entry ? `${paths.repository}/${entry}` : '' }, chapters: [] } },
-    start: scene,
+    scenes: { [scene]: { id: scene, start: { view: surface.views[0].id, rev: rev.id, file: entry ? `${paths.repository}/${entry}` : '' }, chapters: [] },
+      ...(build ? { [build]: { id: build, start: { build: true, dock: true }, chapters: [] } } : {}) },
+    start: build ?? scene,
     shell: { places: N.places, bar: N.bar, status: N.status, session: N.session, trail: N.trail, dock: N.dock, rail: N.rail },
-  };
+  }, p.active ?? null);
 }
 
 /** All these steps must be present, in order, before asking the agent.

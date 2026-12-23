@@ -51,11 +51,15 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
 import { keyPress } from '../../sej/js/windows.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, buildProjectOf } from './project-experience.js';
+import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
 import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
+/** Where a project made in Build keeps its manifest (surface.json paths.manifest): the same path the Frontend kernel's declaration takes, so
+ * a project whose file there is Build's manifest (buildProjectOf) never has it read as a declaration, nor stripped from its code. */
+const MANIFEST = W.resolutionSurface.workspace.paths.manifest;
 const KEY = 'conversation', PROJECT = 'project';
 // Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc|inspect): drawn with js/frontend.js in place of the
 // conversation; Project (?frontend=project&project=<id>) opens a coding agent project in the IDE (js/ide.js).
@@ -775,6 +779,8 @@ async function frontendRead() {
     if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels, code);
     const D = frontend.dataOf(data);
     D.whole = whole;
+    // A new SEJ project is offered only where Build draws a project of the engineer's own (served data, no example).
+    D.sejOffered = sejOpens();
     if (turn !== frontendTurn) return;
     const inspecting = selection.screen === 'inspect';
     fk = { D, S: { ...frontend.initial(D, inspecting ? { ...selection, screen:'file' } : selection), dock: !!dockBody } };
@@ -804,13 +810,17 @@ async function frontendRead() {
     // plays, from what was read here and nothing else. Opening it admits nothing.
     if (id && fk.S.ide && D.projects[id]) {
       const P = D.projects[id], code = { ...data.projectCode, ...fk.S.ide.files };
-      delete code[DECLARED];
+      // A project made in Build keeps Build's manifest, which is never the Frontend kernel's declaration: it opens in Build, the manifest kept.
+      const build = buildProjectOf(code[MANIFEST]);
+      if (!build) delete code[DECLARED];
       // The import pins its files by digest: its commit names the revision only while every one of them stands.
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
-      const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin });
+      const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
       Object.assign(X, { repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
+      // Named and reached as the engineer chose when it was made: the presses Build's first beat makes, with their own name and interface.
+      if (build) state = resolution.namedBuild(X, state, P.name, build.interface);
       // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
       const lay = keptLayout();
       if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
@@ -821,12 +831,14 @@ async function frontendRead() {
           return programOf(result.body);
         });
         if (turn !== frontendTurn) return;
-        if (saved) return showProject(saved.data, saved.state);
+        // What the page is served is read once its panes stand, and again just before a press would wait.
+        if (saved) { showProject(saved.data, saved.state); return void readServed(saved.data); }
       } catch (error) {
         if (turn !== frontendTurn) return;
         state = resolution.waitedOn(X, state, X.turn, '', [String(error instanceof Error ? error.message : error)]);
       }
       showProject(X, state);
+      void readServed(X);
       return;
     }
     // Said once the client knows it: the commit this app, and every document in it, was built at.
@@ -904,10 +916,13 @@ async function projectRead(data, id, kernels, code) {
   data.adds = true;
   data.plays = true;
   data.editsIn = c?.body.conversationId ?? null;
-  const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
+  // A project made in Build keeps Build's manifest where the Frontend kernel keeps its declaration: never read as one, never stripped.
+  const built = !!buildProjectOf(draft[MANIFEST]);
+  const declared = built ? Object.fromEntries(Object.entries(draft).filter(([path]) => path !== MANIFEST)) : draft;
+  const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
   data.projectCode = Object.fromEntries(Object.entries(draft).filter(([path]) =>
-    path !== DECLARED && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
+    (built || path !== DECLARED) && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
   data.projects = { [id]: P };
   data.reads = true;
   data.readDraft = (/** @type {any} */ Q, /** @type {Record<string, string>} */ fs) => projectReads.get(draftKey(Q, fs)) ?? { unserved: true, code: why };
@@ -937,7 +952,8 @@ function edits() {
     wrote = true;
   }
   if (wrote) void keepWritten(id);
-  if (was && was['project.json'] !== files['project.json']) {
+  // Build's manifest, where a project made in Build keeps it, is never read as the declaration.
+  if (was && was[DECLARED] !== files[DECLARED] && !buildProjectOf(files[MANIFEST])) {
     const record = fk.D.places?.projects.find((/** @type {any} */ p) => p.projectId === id), P = fk.D.projects[id];
     if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
     // The fixtures it runs on are the ones it declares now; one no longer declared is not the run's.
@@ -945,16 +961,19 @@ function edits() {
     fk.S = { ...fk.S, ide: { ...fk.S.ide, fixtures: ids, run: run && !run.page && !run.live && !ids.includes(run.fixture) ? null : run } };
   }
 }
-/** The projects made on this page: each one's record, the projects beside it, whether it is made, why not, and the answer it waits for. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null, answered: Promise<any> }>} */
+/** The projects made on this page: each one's record, the projects beside it, whether it is made, why not, how a new SEJ project's user reaches it, and the answer it waits for. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null, reach: string | null, answered: Promise<any> }>} */
 const born = new Map();
 /**
  * New project, on the person's word: arrange-agent-conversation makes it with the name typed (and the next of the list's colours), as the
  * coding agent's list makes one. Its id is its run's, so it opens at its address on admission; what is written to it meanwhile stays on this
  * device and is sent once it is made. One that couldn't be made says why, and is made again on a press with everything written to it.
- * @param {string | null} [again] the project that couldn't be made
+ * A new SEJ project is made the same way, named and reached as the engineer chose: its manifest is Build's (the project, as identity issued
+ * it, and how its user reaches it), written to it as any file is, so it opens, and reopens, in Build.
+ * @param {string | null} [again] the project that couldn't be made @param {string | null} [sej] how a new SEJ project's user reaches it
  */
-async function makeProject(again = null) {
-  const page = fk, before = again ? born.get(again)?.record : null, name = before?.name ?? String(page?.S.form.projectName ?? '').trim();
+async function makeProject(again = null, sej = null) {
+  const was = again ? born.get(again) : null, before = was?.record ?? null, reach = was ? was.reach ?? null : sej;
+  const page = fk, name = before?.name ?? String((reach ? page?.S.form.sejName : page?.S.form.projectName) ?? '').trim();
   if (!page || !name || page.D.making === true) return;
   const colors = W.look.projects.colors, color = before?.color ?? colors[(page.D.places?.projects.length ?? 0) % colors.length];
   page.D.making = true;
@@ -964,13 +983,15 @@ async function makeProject(again = null) {
   const opens = (/** @type {string} */ runId) => {
     id = runId;
     const record = { projectId: id, name, color }, others = S.list.projects.filter((/** @type {any} */ p) => p.projectId !== again);
-    born.set(id, { record, beside: others, made: false, code: null, answered: new Promise((ok) => { answers = ok; }) });
+    born.set(id, { record, beside: others, made: false, code: null, reach, answered: new Promise((ok) => { answers = ok; }) });
     S = { ...S, list: { ...S.list, projects: [...others, record] } };
     if (again) for (const k of ['draft', 'unkept']) {
       const v = localStorage.getItem(`sfx.project.${again}.${k}`);
       if (v !== null) localStorage.setItem(`sfx.project.${id}.${k}`, v);
       localStorage.removeItem(`sfx.project.${again}.${k}`);
     }
+    // Build's manifest names the project by the id identity just issued, so one made again names its new one.
+    if (reach) setUnkept(id, { ...unkeptOf(id), [MANIFEST]: `${JSON.stringify({ project: id, interface: reach, files: [] }, null, 2)}\n` });
     if (fk !== page) return;
     const at = frontend.addressOf({ screen: 'ide', ide: { project: id }, conversation: page.S.conversation });
     if (again) history.replaceState(null, '', at); else history.pushState(null, '', at);
@@ -1552,6 +1573,73 @@ async function transformProject(D) {
     needs([String(err instanceof Error ? err.message : err)]);
   }
 }
+/** @param {unknown} err */
+const codeOf = (err) => String(err instanceof Error ? err.message : err);
+/** @type {boolean | null} */
+let sejOpened = null;
+/**
+ * Whether Build draws a new project of the engineer's own, from the served data alone: worked out once, so the chooser never offers a way
+ * in to a screen the page can't draw. @returns {boolean}
+ */
+function sejOpens() {
+  if (sejOpened !== null) return sejOpened;
+  try {
+    const reach = W.resolutionBuild.interfaces[0]?.id, X = projectExperience({ id: PROJECT, name: PROJECT, glyph: W.resolutionGlyphs.code, entry: null, code: {}, from: null, build: { interface: reach } });
+    resolution.shellHtml(X, resolution.namedBuild(X, resolution.initial(X, X.start), PROJECT, reach));
+    sejOpened = true;
+  } catch { sejOpened = false; }
+  return sejOpened;
+}
+/**
+ * What a project's page is served, from the active catalogue's index (a published read: it admits nothing, and is never polled). Read once
+ * the panes stand, and again just before a press would wait; redrawn only where what is served changed. An index that can't be read lists
+ * nothing, and each need names why beside what it misses. @param {any} D @param {boolean} [redraw]
+ */
+async function readServed(D, redraw = true) {
+  /** @type {Set<string> | null} */ let active = null, code = '';
+  try {
+    const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
+    const r = await call(INDEX);
+    if (r.status !== 200) throw Error(failureOf(r).code);
+    active = new Set(catalogueIndex(r.body).commands.map((/** @type {any} */ c) => c.id));
+  } catch (err) { code = codeOf(err); }
+  const was = JSON.stringify([D.served, D.missing]);
+  servedTo(D, active);
+  if (code) for (const k of Object.keys(D.missing)) D.missing[k] = [...D.missing[k], code];
+  if (redraw && fk?.D.resolution === D && JSON.stringify([D.served, D.missing]) !== was) showProject(D, fk.S.resolution);
+}
+/**
+ * A press that runs a provider outside the page (resolution-view needOfPress), on the engineer's word. Not served, the index is read again
+ * first: it waits, naming the ids still missing, until an activation serves them, and the next press runs. Served by the page itself, it runs
+ * as the replay does. Served by the catalogue, its request, held to its flow contract, is admitted, and its answer, held to a contract its
+ * consumer produces, is the outcome: the page's rule is its prediction, a difference is shown apart, and a refusal names its code. An answer
+ * that comes after the engineer pressed on is dropped. @param {any} D @param {string} t @param {string} need
+ */
+async function needPress(D, t, need) {
+  const current = () => fk?.D.resolution === D;
+  if (!D.served.includes(need)) { await readServed(D, false); if (!current()) return; }
+  const s = fk.S.resolution, N = D.needs.find((/** @type {any} */ n) => n.id === need);
+  const settle = (/** @type {any} */ x) => { if (t.startsWith('lay:')) keepLayout(x.lay); showProject(D, x, x.view !== s.view); };
+  const said = (/** @type {string[]} */ lacks) => settle(resolution.waitedOn(D, s, N, N.title, lacks));
+  let x;
+  try { x = resolution.apply(D, s, t); } catch (err) { return said([codeOf(err)]); }
+  const by = D.served.includes(need) ? catalogued(D.experience, N, new Set(D.active ?? [])) : [];
+  if (!by.length) return settle(x);
+  try {
+    let y = x;
+    for (const id of by) {
+      const r = requestOf(D.experience, s.scene, id, resolution.heldDocs(D, s));
+      if (!('request' in r)) return said([id, r.code, ...r.lacks]);
+      const run = await projectCommands(D, call, keptStream).start(id, r.request);
+      if (!current() || fk.S.resolution !== s) return;
+      const answer = answerHeld(D.experience, id, run);
+      y = foldAnswer(s, y, { need, by: id, answer, predicted: producedOf(D.experience, id, resolution.heldDocs(D, x)) },
+        (m) => mismatchOf(D.surface.assembly, D.glyphs, m));
+      if (!y.answers.at(-1).agrees) break;
+    }
+    settle(y);
+  } catch (err) { if (current() && fk.S.resolution === s) said([codeOf(err)]); }
+}
 /** @param {any} page */
 function runProjectPreview(page) {
   page.S = frontend.apply(page.D, page.S, 'run:go');
@@ -2019,6 +2107,9 @@ function frontendAction(t, onBoard) {
     return;
   }
   if (t === 'project:new') { if (!fk.D.github?.busy) void makeProject(); return; }
+  // A new SEJ project: how its user reaches it chosen, then made as New project is, and opened in Build.
+  if (t.startsWith('sej:reach:')) { fk.S = { ...fk.S, form: { ...fk.S.form, sejReach: t.slice(10) } }; return drawFrontend(); }
+  if (t === 'sej:new') { if (!fk.D.github?.busy) void makeProject(null, fk.S.form.sejReach ?? null); return; }
   if (t === 'add:files' || t === 'add:folder') return pickFiles(t === 'add:folder');
   if (t === 'keep:again') return keepAgain();
   if (fk.D.added) fk.D.added = null;
@@ -2104,7 +2195,7 @@ if (FRONTEND) {
       return;
     }
     if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
-    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
+    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','sejName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
     }
   });
@@ -2146,6 +2237,7 @@ if (FRONTEND) {
     if (el instanceof HTMLInputElement && el.dataset.form === 'file' && e.key === 'Enter') { e.preventDefault(); frontendAction('new:go', false); }
     if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('github:run', false); }
     if (el instanceof HTMLInputElement && el.dataset.form === 'projectName' && e.key === 'Enter') { e.preventDefault(); frontendAction('project:new', false); }
+    if (el instanceof HTMLInputElement && el.dataset.form === 'sejName' && e.key === 'Enter') { e.preventDefault(); frontendAction('sej:new', false); }
   });
   root.addEventListener('change', e => {
     const el = e.target;
@@ -2237,9 +2329,12 @@ function keepLayout(lay) { try { localStorage.setItem(LAYOUT, JSON.stringify({ m
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
   if (t === 'agent') return void shell.command('agent');
-  if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
   // A project's own address presses Transform for real: the catalogue is read, and what Transform waits on is named. A replay plays the scene.
   if (D.takes && t === 'transform') return void transformProject(D);
+  // A press of Build's, a language view's or the layout keeper's that runs a provider outside the page waits on what serves it, or runs.
+  const need = D.takes ? resolution.needOfPress(D, s, t) : null;
+  if (need) return void needPress(D, t, need);
+  if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
   const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
   showProject(D, x, x.view !== s.view);
   if (x.playback && !x.playback.paused) {
