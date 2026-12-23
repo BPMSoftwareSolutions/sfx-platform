@@ -100,3 +100,21 @@ test('checks run on pull requests; a push to main starts only the frontend deplo
   assert.match(packages, /^    if: github\.event_name != 'pull_request'$/m, 'Mac packaging is skipped on pull requests');
   assert.match(packages, /github\.event_name == 'pull_request' && '\["ubuntu-24\.04"\]'/, 'Pull requests run the Linux package only');
 });
+
+// Ship nothing synthetic: a contract's examples are design sample data, kept in docs/coverage/design and never served.
+test('no served contract carries examples', async () => {
+  const MAPS = ['properties', 'patternProperties', '$defs', 'definitions', 'dependentSchemas'];
+  const NODES = ['allOf', 'anyOf', 'oneOf', 'prefixItems', 'items', 'not', 'if', 'then', 'else', 'additionalProperties', 'propertyNames', 'contains', 'unevaluatedProperties', 'unevaluatedItems'];
+  const holding = (node, at) => !node || typeof node !== 'object' ? []
+    : Array.isArray(node) ? node.flatMap((s, i) => holding(s, `${at}/${i}`))
+    : [...('examples' in node ? [at || '/'] : []),
+       ...MAPS.flatMap(k => Object.entries(node[k] ?? {}).flatMap(([n, s]) => holding(s, `${at}/${k}/${n}`))),
+       ...NODES.flatMap(k => holding(node[k], `${at}/${k}`))];
+  const shipped = [];
+  for (const [route, [file]] of CIRCUIT_FILES) {
+    if (!file.endsWith('.json')) continue;
+    const doc = JSON.parse(await readFile(new URL('../../live-circuit/circuit/' + file, import.meta.url), 'utf8'));
+    if (String(doc.$schema ?? '').includes('json-schema.org')) shipped.push(...holding(doc, '').map(at => route + '#' + at));
+  }
+  assert.deepEqual(shipped, []);
+});

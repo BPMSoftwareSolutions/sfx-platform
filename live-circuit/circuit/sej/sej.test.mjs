@@ -37,6 +37,9 @@ import { W } from '../workbench/js/data.js';
 
 const kernels = JSON.parse(await readFile(new URL('../../../docs/maintenance/evidence/2026-12-11/sej-vectors/kernel-answers.json', import.meta.url), 'utf8'));
 const contract = async (/** @type {string} */ f) => JSON.parse(await readFile(new URL(`./contracts/${f}`, import.meta.url), 'utf8'));
+// Each contract's examples are design sample data, kept apart from the client and never served (docs/coverage/design/contract-examples.json).
+const KEPT = JSON.parse(await readFile(new URL('../../../docs/coverage/design/contract-examples.json', import.meta.url), 'utf8')).contracts;
+const examplesOf = (/** @type {string} */ f) => KEPT[`live-circuit/circuit/sej/contracts/${f}`]?.[''] ?? [];
 
 /** @param {any} x */
 const run = (x) => { try { return { value: evaluate(x, { input: J.vectors.input }) }; } catch (e) { return { refused: /** @type {any} */ (e).code ?? String(/** @type {Error} */ (e).message) }; } };
@@ -62,14 +65,16 @@ test("the engine's own derivation is the one its data declares", () => {
 
 test("each contract's example holds it, and an example's edits applied resolve into a circuit", async () => {
   const source = await contract('sej-source.schema.json'), edit = await contract('sej-edit.schema.json');
-  for (const ex of source.examples ?? []) {
+  assert.equal(source.examples, undefined, 'sej-source carries examples into the client');
+  assert.equal(edit.examples, undefined, 'sej-edit carries examples into the client');
+  for (const ex of examplesOf('sej-source.schema.json')) {
     assert.deepEqual(problems(source, ex), []);
     const doc = circuitDocOfSej(ex, { derives: J.sej.derives });
     assert(doc.operations.length >= ex.steps.length && doc.then.variants.length === ex.outcomes.length, `${ex.id} does not resolve into its steps and outcomes`);
   }
-  for (const ex of edit.examples ?? []) assert.deepEqual(problems(edit, ex), []);
+  for (const ex of examplesOf('sej-edit.schema.json')) assert.deepEqual(problems(edit, ex), []);
   // An edit list is a world's next world: a scaffold, then a change at a pointer by names.
-  const [scaffold, change] = edit.examples[0];
+  const [scaffold, change] = examplesOf('sej-edit.schema.json')[0];
   const w = applySejEdits({}, [scaffold]);
   assert(w[scaffold.source]?.steps.length, 'a scaffold writes no step');
   assert.throws(() => applySejEdits(w, [change]), /Nothing at/, 'a change at a pointer the source does not hold is not refused');
