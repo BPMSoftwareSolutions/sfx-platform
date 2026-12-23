@@ -104,7 +104,7 @@ export function initial(D, id) {
     form: /** @type {Record<string, string>} */ ({}), quiet: false, presses: 0, runs: /** @type {string[]} */ ([]), lay: layStart(),
     inferred: /** @type {Record<string, string[]>} */ ({ ...(st0.inferred ?? {}) }),
     // Build starts a new project: nothing named, the editor open on nothing yet (js/build.js).
-    ...(st0.build ? { build: buildStart(), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
+    ...(st0.build ? { build: buildStart(typeof st0.build === 'string' ? st0.build : null), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
   };
 }
 
@@ -1045,7 +1045,7 @@ function viewbar(D, s) {
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
   // Build is a new project of its own: none of the transformed project's views stand over it.
   const windows = menuButton(D.windows, s.lay, { icon });
-  if (s.build) return `<div class="viewbar">${sidebar}${windows}<span class="hint">${esc(s.build.created ? `${D.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
+  if (s.build) return `<div class="viewbar">${sidebar}${windows}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
   return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + ctx(D).world(s.rev).label : now)}</span>${gain}${command}</div>`;
 }
 
@@ -1758,7 +1758,7 @@ function page(D, s) {
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
   const R = ctx(D);
-  if (s.build) return { files: buildFiles(D, s), doc: null, world: { label: D.build.name, digest: '' }, issue: null, span: () => null };
+  if (s.build) return { files: buildFiles(D, s), doc: null, world: { label: s.build.name, digest: '' }, issue: null, span: () => null };
   return {
     doc: docOf(D, s), world: R.world(s.rev), issue: issueOf(D, s), spec:s.issue?.spec,
     declaration: (/** @type {any} */ sc) => declOf(D, sc.obligation),

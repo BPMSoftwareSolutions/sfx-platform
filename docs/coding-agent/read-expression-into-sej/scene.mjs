@@ -35,15 +35,22 @@ export function stateOf(f) {
 export const statesOf = (consumer) => fixtures(consumer).map(stateOf);
 
 /**
+ * What a fixture's run read, as the scenario runner reported it: the given, and each step's value on the run (a call's answer, else what
+ * the step worked out). @param {any} f the fixture @param {any} run its run on the candidate
+ */
+const scopeOf = (f, run) => ({ ...(f.given ?? {}), ...Object.fromEntries((run?.steps ?? []).map((/** @type {any} */ st) => [st.name, st.calls?.[0]?.answer ?? st.value ?? null])) });
+
+/**
  * The commands' fixture states, as states.json keeps them: each consumer fixture's request to its command and what the page answered there.
- * A reader's request is the draft with its projection, circuit and profile; a verifier's is the draft, the change, the circuit, the profile
- * and what each fixture reached, kept only where the page compared the change.
+ * A reader's request is the draft with its projection, circuit and profile; a verifier's is the draft, the change, the circuit, the profile,
+ * what each fixture reached and what each run read, kept only where the page compared the change.
  */
 export function keptStates() {
   const read = statesOf('read-expression-into-sej').filter((s) => s.docs?.change).map((s) => ({ consumer: 'read-expression-into-sej', id: s.id, expect: s.expect, reason: s.reason,
     request: { draft: s.docs.draft, projection: s.docs.projection, circuit: s.circuit, profile: s.profile }, page: s.docs.change }));
   const verify = statesOf('verify-expression-projection').filter((s) => s.docs?.verification).map((s) => ({ consumer: 'verify-expression-projection', id: s.id, expect: s.expect, reason: s.reason,
-    request: { draft: s.docs.draft, change: s.docs.change, circuit: s.circuit, profile: s.profile, runs: s.docs.verification.fixtures }, page: s.docs.verification }));
+    request: { draft: s.docs.draft, change: s.docs.change, circuit: s.circuit, profile: s.profile, runs: s.docs.verification.fixtures,
+      scopes: s.docs.runs.map((/** @type {any} */ x) => scopeOf(x.f, x.r)) }, page: s.docs.verification }));
   return JSON.parse(JSON.stringify([...read, ...verify]));
 }
 

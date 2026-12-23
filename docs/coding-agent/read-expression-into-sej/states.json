@@ -15965,6 +15965,209 @@
       "reached": "UNTRANSFORMED",
       "holds": true
      }
+    ],
+    "scopes": [
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+        "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json"
+       },
+       "unassigned": 0
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025",
+        "at": "projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json"
+       },
+       "open": 1
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     }
     ]
    },
    "page": {
@@ -17553,6 +17756,209 @@
       "reached": "UNTRANSFORMED",
       "holds": true
      }
+    ],
+    "scopes": [
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+        "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json"
+       },
+       "unassigned": 0
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025",
+        "at": "projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json"
+       },
+       "open": 1
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     }
     ]
    },
    "page": {
@@ -19131,6 +19537,209 @@
       "expect": "UNTRANSFORMED",
       "reached": "UNTRANSFORMED",
       "holds": true
+     }
+    ],
+    "scopes": [
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+        "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json"
+       },
+       "unassigned": 0
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025",
+        "at": "projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json"
+       },
+       "open": 1
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
      }
     ]
    },
@@ -20728,6 +21337,209 @@
       "reached": "UNTRANSFORMED",
       "holds": true
      }
+    ],
+    "scopes": [
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+        "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json"
+       },
+       "unassigned": 0
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025",
+        "at": "projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json"
+       },
+       "open": 1
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     }
     ]
    },
    "page": {
@@ -22315,6 +23127,209 @@
       "expect": "UNTRANSFORMED",
       "reached": "UNTRANSFORMED",
       "holds": true
+     }
+    ],
+    "scopes": [
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+        "at": "projects/tiny-svg-editor/scenarios/60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828.json"
+       },
+       "unassigned": 0
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025",
+        "at": "projects/tiny-svg-editor/resolution/1acc67d6c4d69ead98f3fd34e0227c4aea19516107dca1c0cd69cd6c87180025.json"
+       },
+       "open": 1
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
+     },
+     {
+      "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+      "revision": "fe49bb40c12d551e304fd48560f25be55365f81c",
+      "read": {
+       "facts": {
+        "contract": "project-facts.v1",
+        "digest": "sha256:3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff",
+        "at": "projects/tiny-svg-editor/facts/3fd3bc6ea8caf54bf8b7e62ec25eaeaa72283aa3559ceba291a3a43327c05aff.json"
+       },
+       "sej": {
+        "contract": "sej-source",
+        "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+        "at": "projects/tiny-svg-editor/sej/0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590.json"
+       }
+      },
+      "bind": {
+       "obligations": {
+        "contract": "feature-obligation.v1",
+        "digest": "sha256:04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834",
+        "at": "projects/tiny-svg-editor/obligations/04b68ba6416f996dcc3eef7ccf0f1331d70131ce7e2f536a912d9965895ef834.json"
+       }
+      },
+      "plan": {
+       "requests": {
+        "contract": "observation-request.v1",
+        "digest": "sha256:cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb",
+        "at": "projects/tiny-svg-editor/requests/cad464189be306a872b81e5376943fe2c71ca3bce9da380f899b08137f8d2cfb.json"
+       }
+      },
+      "observe": {
+       "observations": {
+        "contract": "project-observations.v1",
+        "digest": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+        "at": "projects/tiny-svg-editor/observations/c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5.json"
+       }
+      },
+      "infer": {
+       "inference": {
+        "contract": "scenario-inference.v1",
+        "digest": "sha256:a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a",
+        "at": "projects/tiny-svg-editor/inference/a816a3c2f5913fc45a04c96a32a99768b2cbb2bca4804ce1bfa0df4a6ffaf43a.json"
+       }
+      },
+      "decide": {
+       "resolution": {
+        "contract": "project-resolution.v1",
+        "digest": "sha256:7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf",
+        "at": "projects/tiny-svg-editor/resolution/7eaef8b408f4d3c72479fa4c4093f9149dfc61b07fda250636bc826aa5bdefaf.json"
+       },
+       "open": 0
+      },
+      "word": {
+       "wording": {
+        "contract": "scenario-wording.v1",
+        "digest": "sha256:82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338",
+        "at": "projects/tiny-svg-editor/wording/82e0ee73ab0bea59d331088eb98ef73354f6e2ae0361582ebc6cdee08814a338.json"
+       }
+      },
+      "decompose": {
+       "scenarios": {
+        "contract": "project-scenarios.v1",
+        "digest": "sha256:5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45",
+        "at": "projects/tiny-svg-editor/scenarios/5b7d63089b187c5d6a7ee1f5c486d3847fb4a3b09e9cdcfbe3d7b7e2ec0a6f45.json"
+       },
+       "unassigned": 3
+      }
      }
     ]
    },

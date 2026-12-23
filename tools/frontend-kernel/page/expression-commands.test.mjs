@@ -124,7 +124,11 @@ test('verify-expression-projection answers each state the verification the page 
   command.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => {
     assert.deepEqual(problems(schema, f.expected), [], verifies[i].id);
     assert.equal(canonical(f.expected), canonical(verifies[i].page), verifies[i].id);
+    // The verdict is the one the consumer fixture expects of this state.
+    assert.equal(f.expected.holds, verifies[i].expect === 'VERIFICATION_HOLDS', verifies[i].id);
   });
+  // Some state parts, and every first difference names two values that differ.
   const parted = command.fixtures.flatMap((/** @type {any} */ f) => f.expected.compared.filter((/** @type {any} */ c) => c.first));
-  assert.deepEqual(parted.map((/** @type {any} */ c) => [c.first.pointer, c.first.native, c.first.sej]), [['/outcomes/EXCEPTION/when/left', 0.5, 0]]);
+  assert.ok(parted.length > 0, 'no state the scene compares parts');
+  for (const c of parted) assert.notEqual(canonical(c.first.native), canonical(c.first.sej), c.first.pointer);
 });

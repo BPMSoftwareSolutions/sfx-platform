@@ -6,6 +6,10 @@
 //   - A live project's own data (project-experience.js, with the served experience contract and a Build scene start) builds from an empty
 //     project to BUILT and runs, drawing at every step without throwing; and Edit opens on the circuit it built and applies a change.
 //   - A Build project's state rebuilds from its kept files (manifest, feature, SEJ, bindings, fixtures): reopened, it stands where it was.
+//   - A Build project is a build-project document (build-project.draft.schema.json): its stages' edits are what the engineer wrote, in the
+//     order written, and they make its SEJ; read back, it stands where it was; kept beside Build's words (projectData), it builds the same
+//     project; a provider named under several kernels is resolved by the first; each port's implementation and the database it reaches are
+//     kept once the binder has bound them, the repaired one as written until the engineer repairs it.
 // node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/build-live.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -14,7 +18,7 @@ import { applySejEdits } from '../../sej/js/from-sej.js';
 import { projectAt } from '../../sej/js/expression.js';
 import { initial, beatsOf, begin, act } from '../js/resolution-view.js';
 import { ideScreen, ideDock } from '../js/ide.js';
-import { worldOf, workOf, buildFiles, buildData, buildPress, buildType, buildResult, completionsOf, runOf, reopenBuild } from '../js/build.js';
+import { worldOf, workOf, buildFiles, buildData, buildPress, buildType, buildResult, completionsOf, runOf, reopenBuild, buildProject, reopenProject, projectData, buildKernels, buildManifest } from '../js/build.js';
 import { langStart, langPress, langType, langDocs } from '../js/language.js';
 import { projectExperience } from '../js/project-experience.js';
 import { W as A } from '../js/data.js';
@@ -44,15 +48,15 @@ const wrote = (R, st, e) => R.done.includes(st.id) || R.done.includes(editKey(st
 /** The world the stored edits written so far make over the scaffold, in the data's order, each typed one with what was typed, and the edits themselves. @param {any} R @param {any} spec */
 function stored(R, spec) {
   let x = spec ? applySejEdits({}, [{ source: spec.id, feature: spec }]) : {};
-  const edits = /** @type {any[]} */ ([]);
+  const edits = /** @type {any[]} */ ([]), stages = /** @type {Record<string, any[]>} */ ({});
   for (const st of K.stages) {
     const es = st.edits.filter((/** @type {any} */ e) => wrote(R, st, e) && fits(x[e.source], e)).map((/** @type {any} */ e) => {
       const v = R.typed[`${st.id}:${groupOf(e)}`];
       return v === undefined ? e : e.change ? { ...e, to: v } : e.example ? { ...e, example: v } : e;
     });
-    if (es.length) { x = applySejEdits(x, es); edits.push(...es); }
+    if (es.length) { x = applySejEdits(x, es); edits.push(...es); stages[st.id] = es; }
   }
-  return { world: x, edits };
+  return { world: x, edits, stages };
 }
 /** The stored edits a completion would write for a group: open fields, or required fields a contract caught. @param {any} R @param {any} src @param {any} st @param {string} group @param {boolean} required */
 function pendingStored(R, src, st, group, required) {
@@ -80,6 +84,14 @@ function track(R, s, a) {
     return { ...R, writing: null, done: [...R.done, ...keys], typed: { ...R.typed, [`${st.id}:${group}`]: JSON.parse(s.build.writing.text) } };
   }
   return R;
+}
+/** The SEJ a build-project document's edits make: its feature's scaffold, each stage's edits in order, then each change accepted after. @param {any} doc */
+function madeBy(doc) {
+  const f = doc.features[0];
+  if (!f) return {};
+  let x = applySejEdits({}, [{ source: f.spec.id, feature: f.spec }]);
+  for (const st of doc.stages) if (st.edits.length) x = applySejEdits(x, st.edits);
+  return doc.extra.length ? applySejEdits(x, doc.extra) : x;
 }
 /** Every file by its path and digest. @param {Record<string, any>} files */
 const digests = (files) => Object.fromEntries(Object.values(files).map((f) => [f.path, f.digest]));
@@ -110,6 +122,13 @@ test('on the replay, every beat\'s rules derive what the design\'s stored edits 
       const f = src.examples.find((/** @type {any} */ x) => x.label === K.run.answers), want = runOf(D, src, { label: D.build.words.run, given: K.run.given, answers: f.answers });
       if (d.run.outcome !== want.outcome || canonical(s.build.executed?.given) !== canonical(K.run.given)) failed.push(`${b.id}: the software ran to ${d.run.outcome} on ${JSON.stringify(s.build.executed)}, not ${want.outcome} on the design's input`);
     }
+    // The project as a document: each stage's edits are the stored edits of that stage (the design's notes on them aside, which apply
+    // nothing), and read back it stands where it was.
+    const doc = buildProject(D, s), bag = (/** @type {any[]} */ es) => es.map(({ note, ...e }) => canonical(e)).sort();
+    for (const st of doc.stages) if (canonical(bag(st.edits)) !== canonical(bag(ref.stages[st.id] ?? []))) failed.push(`${b.id}: the document's ${st.id} edits are not the stored edits of that stage`);
+    if (canonical(madeBy(doc)) !== canonical(mine)) failed.push(`${b.id}: the document's edits don't make its SEJ`);
+    const back = { ...s, build: reopenProject(D, doc, s.build.assembled) };
+    if (canonical(digests(buildFiles(D, back))) !== canonical(digests(buildFiles(D, s))) || canonical(buildProject(D, back)) !== canonical(doc) || buildResult(D, back).status !== buildResult(D, s).status) failed.push(`${b.id}: read back from its document, the project is not where it was`);
     compared++;
   }
   assert.deepEqual(failed, []);
@@ -279,6 +298,10 @@ function reopens(X, s, at) {
   assert.equal(canonical(worldOf(X, workOf(b))), canonical(worldOf(X, workOf(s.build))), `${at}: the reopened SEJ differs`);
   assert.equal(buildResult(X, y).status, buildResult(X, s).status, `${at}: the reopened project ends elsewhere`);
   assert.ok(b.created && b.name === s.build.name && b.iface === s.build.iface, `${at}: the reopened project lost its name or interface`);
+  // Its build-project document reads back the same way.
+  const doc = buildProject(X, s), z = { ...s, build: reopenProject(X, doc, s.build.assembled) };
+  assert.deepEqual(digests(buildFiles(X, z)), digests(buildFiles(X, s)), `${at}: read back from its document, other files`);
+  assert.equal(canonical(buildProject(X, z)), canonical(doc), `${at}: read back from its document, another document`);
 }
 
 test('a Build project reopens from its kept files where it was: on the way, built, edited, and the replay\'s', () => {
@@ -300,4 +323,56 @@ test('a Build project reopens from its kept files where it was: on the way, buil
   for (const [k, x] of beatsOf(D.scenes[/** @type {string} */ (edited)]).entries()) { e = begin(D, e, k); for (const a of x.do) e = act(D, e, a); }
   assert.ok((e.build.extra ?? []).length > 0, 'the replay applied an edit');
   reopens(D, e, 'the replay edited');
+});
+
+// ------------------------------------------------------------------ a build-project document
+
+test('a live Build project is a build-project document: its edits make its SEJ, it reads back where it was, and kept beside Build it builds the same', () => {
+  const { X, s } = built(), doc = buildProject(X, s);
+  assert.equal(doc.name, s.build.name);
+  assert.equal(doc.interface, s.build.iface);
+  assert.equal(doc.about, s.build.spec.title, 'what it is about is its feature\'s own line');
+  assert.equal(doc.features.length, 1);
+  assert.equal(doc.features[0].text, s.build.feature, 'its canonical feature as the engineer wrote it');
+  assert.deepEqual(doc.stages.map((/** @type {any} */ st) => st.id), X.build.stages.map((/** @type {any} */ st) => st.id), 'every stage of Build\'s, in order');
+  assert.ok(doc.stages.every((/** @type {any} */ st) => Array.isArray(st.edits)), 'each stage holds its edits');
+  assert.ok(doc.stages.find((/** @type {any} */ st) => st.how === 'press').edits.length === PORTS.length, 'the binder\'s edits bind each port');
+  assert.equal(canonical(madeBy(doc)), canonical(worldOf(X, workOf(s.build))), 'its edits make its SEJ');
+  assert.ok(!/transformation|tiny-svg/.test(JSON.stringify(doc)), 'nothing of the design\'s example is in it');
+  // Read back from the document, with the manifest the assembler kept: where it was.
+  const back = { ...s, build: reopenProject(X, doc, buildManifest(X, s)) };
+  assert.deepEqual(digests(buildFiles(X, back)), digests(buildFiles(X, s)), 'read back, it keeps the same files');
+  assert.equal(buildResult(X, back).status, X.build.outcomes.built, 'read back, it is still BUILT');
+  assert.equal(canonical(buildProject(X, back)), canonical(doc), 'read back, it is the same document');
+  // Kept beside Build's words (D.projects) and named by the project, it builds the same project.
+  const id = 'p-live', Y = { ...X, projects: { [id]: { ...doc, project: id } } }, named = { ...s, build: { ...s.build, project: id } };
+  assert.equal(projectData(Y, id).build.name, doc.name, 'the project\'s own members over Build\'s');
+  assert.equal(projectData(Y, id), projectData(Y, id), 'read once per project, so every cache keyed by it holds');
+  assert.equal(projectData(Y, null), Y, 'no project named, and the data is as it was');
+  assert.deepEqual(digests(buildFiles(Y, named)), digests(buildFiles(X, s)), 'kept beside Build, the same files');
+  assert.equal(canonical(worldOf(Y, workOf(named.build))), canonical(worldOf(X, workOf(s.build))), 'kept beside Build, the same SEJ');
+  assert.equal(buildResult(Y, named).status, X.build.outcomes.built);
+});
+
+test('a provider named under several kernels is resolved by the first and drawn under each; implementations and the database are kept once bound', () => {
+  const { X, s } = built(), ks = X.cm.kernels.kernels.map((/** @type {any} */ k) => k.id);
+  assert.ok(ks.length >= 2, 'the engine serves more than one kernel');
+  const P = X.surface.workspace.paths, paths = { ...P, providers: P.providers ?? 'providers', database: P.database ?? 'database' };
+  const id = 'p-kernels', impl = (/** @type {string} */ k) => ({ port: 'find-person', kernel: k, path: `data/projects/${id}/providers/find-${k}.txt`, language: Object.keys(X.languages)[0], text: `find ${k} fixed\n` });
+  const Y = { ...X, surface: { ...X.surface, workspace: { ...X.surface.workspace, paths } },
+    projects: { [id]: { project: id, kernel: ks[0], profiles: { 'find-person': [ks[1], ks[0]] }, implementations: ks.slice(0, 2).map(impl),
+      database: { path: `data/projects/${id}/people.sql`, language: Object.keys(X.languages)[0], text: 'create table people (name text);\n', engine: 'sqlite' },
+      repair: { file: `data/projects/${id}/providers/find-${ks[0]}.txt`, edits: [{ before: 'broken', after: 'fixed' }] } } } };
+  const D2 = projectData(Y, id), K = buildKernels(D2);
+  assert.equal(K.kernel, ks[0], 'the run takes the project\'s kernel');
+  assert.deepEqual(K.kernels.profiles['find-person'], { kernel: ks[1], kernels: [ks[1], ks[0]] }, 'the first named resolves it, drawn under each');
+  const named = { ...s, build: { ...s.build, project: id, assembled: false } }, m = buildManifest(Y, named);
+  assert.equal(m.project, s.build.name);
+  const f = buildFiles(Y, named), kept = Object.values(f).filter((x) => x.kind === 'provider').map((x) => x.text).sort();
+  assert.deepEqual(kept, [`find ${ks[0]} broken\n`, `find ${ks[1]} fixed\n`].sort(), 'each implementation, the repaired one as written until it is repaired');
+  assert.ok(Object.values(f).some((x) => x.kind === 'database'), 'the database it reaches');
+  assert.ok(Object.values(buildFiles(Y, { ...named, build: { ...named.build, repaired: true } })).filter((x) => x.kind === 'provider').every((x) => /fixed/.test(x.text)), 'repaired, as the engineer repaired it');
+  const unbound = { ...named, build: { ...named.build, done: named.build.done.filter((/** @type {string} */ k) => !X.build.stages.some((/** @type {any} */ st) => st.how === 'press' && st.id === k)) } };
+  assert.ok(!Object.values(buildFiles(Y, unbound)).some((x) => x.kind === 'provider' || x.kind === 'database'), 'nothing of the ports is kept before the binder binds them');
+  assert.deepEqual(buildProject(Y, named).profiles['find-person'], [ks[1], ks[0]], 'the document names the kernels each provider stands under');
 });

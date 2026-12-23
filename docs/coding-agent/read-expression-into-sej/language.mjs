@@ -59,9 +59,12 @@ const readDraft = `${prelude}
 // native-values: the change held to its draft and the draft read again by the same profile, then on every fixture of the circuit each
 // node of the parse tree worked out by the language's own rules (its integers' bits, how it divides), in the order a run evaluates them:
 // every part before what holds it. Beside them, each node's SEJ as a case for the kernel to evaluate on the same input, and the facts
-// the comparison needs, carried through the kernel's evaluation.
+// the comparison needs, carried through the kernel's evaluation. A fixture's input is what its run read: the given and each step's value
+// on the candidate's run, as the scenario runner reported it (the request's scopes, one for each fixture in the circuit's order); a
+// request without them reads the given and every answer the fixture records.
 const nativeValues = `${prelude}
 (() => {
+  const ran = typeof scopes === 'undefined' ? null : scopes;
   const { $schema: _s, digest: _d, ...plain } = profile;
   if (change.draft !== sha256(canonical(draft)) || change.revision !== draft.revision || change.pointer !== draft.pointer || sha256(canonical(plain)) !== change.profile
     || circuit.id !== change.circuit || !change.after) throw Error('CHANGE_STALE');
@@ -69,9 +72,9 @@ const nativeValues = `${prelude}
   if (read.refused || canonical(read.sej) !== canonical(change.after)) throw Error('CHANGE_MISREAD');
   const fixtures = [], cases = [];
   circuit.examples.forEach((f, i) => {
-    const input = { ...(f.given ?? {}), ...(f.answers ?? {}) }, worked = reader.nativeValues(read.tree, plain, input);
+    const input = ran?.[i] ?? { ...(f.given ?? {}), ...(f.answers ?? {}) }, worked = reader.nativeValues(read.tree, plain, input);
     // Only the nodes the run evaluates are compared: a branch neither runtime takes is never asked of the kernel.
-    const values = worked.values ?? worked, live = worked.live ?? new Set(values.keys());
+    const values = worked.live ? worked.values : worked, live = worked.live ?? new Set(values.keys());
     const order = [...live].sort((a, b) => b.split('/').length - a.split('/').length);
     fixtures.push({ label: f.label, native: values.get('') ?? null, whole: i + ':', nodes: order.map((p) => ({ id: i + ':' + p, pointer: draft.pointer + p, native: values.get(p) ?? null })) });
     for (const p of order) cases.push({ id: i + ':' + p, expression: reader.nodeAt(read.sej, p), input });
