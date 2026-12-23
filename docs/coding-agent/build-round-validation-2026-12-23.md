@@ -20,6 +20,28 @@ published, run on staging or walked in either app. Another session edited four f
 (`transformation-agent/form.mjs`, `contract-examples.json`, `scenario-verification.v1.schema.json` and
 `propose.test.mjs`). The tests were read against the clean tree.
 
+## Since then: `260a9c18`, the same evening
+
+The owner's commit `260a9c18` settled three of the findings below. The rest of this record describes `d4cdcff7` as
+written.
+
+- **Java is a kernel language (decision 5).** AGENTS.md and the
+  [product contract](../sla/product-contract.md#architecture-components-and-vocabulary) now say Node, Python, C# and
+  Java, "the four languages the deployed image delivers". `sej/data/kernels.json` follows.
+- **Project documents live in identity (decision 2).** The product contract records it as the owner's decision of
+  2026-12-23, under [the invariant](../sla/product-contract.md#project-documents-in-identity). The script findings,
+  the non-idempotent apply and the CI_AS prefix comparison, were made at `d4cdcff7`.
+- **The platform's `kept()` is fixed (decision 4).**
+  - `sej/js/expression.js` now wraps with `BigInt.asIntN`.
+  - The adopted profiles are Node, Java, C# and Python, with Java and C# at 64 bits.
+  - `sej/expression.test.mjs` holds `kept(3)` at 3 and the 4250 case.
+  - `read-expression-into-sej` reads the file from disk, so it takes the fix once its pinned digest and kept states
+    are worked out again.
+  - The design at `c1530750` still carries the defect.
+- **Prove has begun to be adopted.** The commit adds the Prove feature, `prove.json`, `resolution-prove.schema.json`
+  and the `end-to-end-proof`, `kernel-comparison` and `program-admission` flow contracts. Item 8 below and the adoption
+  gaps under [Found beyond the report](#found-beyond-the-report) describe `d4cdcff7`.
+
 ## What changes for the next round
 
 1. **Build works at the level of its rules, not on the page yet.**
@@ -152,19 +174,80 @@ leaves out three things:
 
 ## Tests
 
-*To be completed from the test reviewer's run.*
+**Every suite needs the frontend kernel's loader:** `node --import ./tools/frontend-kernel/register.mjs --test <files>`.
+Migrated modules such as `agent/js/links.js`, `agent/js/parts.js` and `sej/js/draw.js` are now `.sej.json`. Without
+the loader, 11 of the 17 files in the guide's command stop with `ERR_MODULE_NOT_FOUND`. The guide's command left the
+loader out and has been corrected. The report named no suite and no command.
 
-The agent frontend tests and the command tests need the frontend kernel's loader:
-`node --import ./tools/frontend-kernel/register.mjs --test <files>`. Without it they fail with `ERR_MODULE_NOT_FOUND`
-for migrated modules such as `sej/js/draw.js` and `api-catalogue/js/sha256.js`. The report named no suite and no
-command.
+The runs below were made in the live tree and in a clean `git archive d4cdcff7` copy, with the same results. No run
+wrote into the tree.
 
-| Run | Result |
+| Run | Tests | Pass | Skip / todo | Fail |
+|---|---|---|---|---|
+| The guide's set: `agent/*.test.mjs`, `shell.test.mjs`, `shell-parity.test.mjs` | 234 | 234 | 0 | 0 |
+| `agent/frontend/*.test.mjs` | 193 | 192 | 1 skip | 0 |
+| `sej/*.test.mjs` | 85 | 85 | 0 | 0 |
+| `tools/frontend-kernel/page/consumer-fixtures.test.mjs` | 230 | 225 | 1 todo | 4 |
+| `tools/frontend-kernel/page/*.test.mjs`, the rest | 47 | 47 | 0 | 0 |
+| `live-circuit/circuit/workbench/*.test.mjs` | 158 | 158 | 0 | 0 |
+| `docs/coding-agent/*/*.test.mjs` | 13 | 11 | 2 todo | 0 |
+| `deploy/frontend/prepare.test.mjs` | 4 | 4 | 0 | 0 |
+
+- **"342 of 343, 1 skipped": no natural set gives 343.**
+  - What it stands for holds: nothing fails outside the consumer fixtures.
+  - The skip is `reading.test.mjs`'s comparison with the kept evidence, which runs only with `SFX_FRONTEND_READING`
+    set.
+- **"Only the 4 known failures" holds at HEAD.** They are exactly the ones the guide lists:
+  - `transform-without-competitor` ends UNTRANSFORMED.
+  - `verify-rule-refused`, `verify-twin-refused` and `publish-rule-refused` throw `SCENARIO_VERIFICATION_INVALID`.
+  - The todo lists 29 never-clauses with no proving fixture. These include all of `compile-gherkin`,
+    `bind-provider-port` and `assemble-software`.
+- **"30 workbench tests pass alone": the 30 can't be identified.** No file has 30 tests. The whole workbench suite
+  passes, so whichever were meant pass too. The mid-save explanation can't be checked after the fact.
+- **Two of the 13 command tests are todo,** and both are `keep-workspace-layout`'s SEJ.
+
+### What testing costs
+
+**The suites cost minutes.** A change to Build or the shared engine is checked by suites that take minutes each.
+That is reason enough to fix them.
+
+| Suite | Wall time |
 |---|---|
-| `build-live.test.mjs`, `live-build.test.mjs` | 18 of 18 pass |
-| `live-build.test.mjs` alone | 12 of 12 pass |
-| `project-store`, `keep-workspace-layout` and `expression-commands` tests | 19 tests: 17 pass, 2 todo (`keep-workspace-layout`'s SEJ) |
-| `deploy/frontend/prepare.test.mjs` | 4 of 4 pass; `served` is packaged with its first import |
+| Workbench | 261 s |
+| The guide's set | 198 s (490 s while other runs shared the machine) |
+| `agent/frontend` | 153 s |
+| Consumer fixtures | 50–65 s |
+| `tools/frontend-kernel/page`, the rest | 29–44 s |
+| `sej` | 8 s |
+| `docs/coding-agent` | 6 s |
+
+The slowest tests, and what their code shows:
+
+| Test | Time | Why |
+|---|---|---|
+| `workbench/code-in-colour`, every screen of every scene | 218 s | It replays every workbench design scene and renders the whole screen, view and dock, before every act. |
+| `workbench/live-shape`, every scene on the live page's data | 181 s | It does the same full replay with a full render per act. With `scenes.test.mjs` the same scenes are replayed in three files, and each file unzips and rebuilds `workbench.json.gz` itself. |
+| `agent/repository`, a reading read from its run once | 143 s | Each open triggers up to 8 full `render()` calls. `offered(r.html(), k)` renders the unchanged page again for each key, at each of three levels. |
+| `agent/frontend/resolution`, every scene beat by beat | 138 s | 8 scenes, 126 beats and 224 acts in one test. `targets()` renders the whole shell and scans it with a regex 3–5 times per act. `visualFindings` runs twice per beat because its message is built eagerly (`resolution.test.mjs:199`). |
+| `agent/repository`, each repository line opens | 46 s | It builds a fresh reader for every line. |
+| `workbench/morph` | 30 s | It launches a real Chromium through Playwright. |
+| `page/expression-commands`, kept states | 25 s | `keptStates()` replays the language scene from its start for every consumer fixture, with nothing shared. |
+| `agent/reuse` | 23 s | The same three-level open as `repository`. |
+
+Loading the agent modules adds about 6 s to every test process. The loader turns each `.sej.json` module back into a
+library.
+
+**The costs come from four kinds of waste:**
+- **The same work repeated.** One scene is replayed in several files, one bundle unzipped once per file, and one
+  replay started over from the beginning for every fixture.
+- **Full renders where a state would do.** A whole screen is rendered to find a target, or to check one key, at every
+  act.
+- **Checks run twice.** An eager message evaluates the same check a second time.
+- **Real browsers in unit suites.**
+
+None of these costs buys any evidence. A replay that kept each beat's state once and shared it would answer the same
+assertions. A model that answered targets and keys without rendering HTML would too. The same goes for one bundle read
+per process and a lazily built message.
 
 ## The decisions the report asked for
 

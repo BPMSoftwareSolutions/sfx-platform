@@ -364,7 +364,11 @@ design's share of the [contract-traceability audit](../../frontend-kernel/contra
 
 ## Checking it
 
-- `node --test live-circuit/circuit/agent/*.test.mjs live-circuit/circuit/shell.test.mjs live-circuit/circuit/shell-parity.test.mjs`
+- `node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/*.test.mjs live-circuit/circuit/shell.test.mjs live-circuit/circuit/shell-parity.test.mjs`.
+  Every suite here needs the frontend kernel's loader, `agent/frontend/*.test.mjs` and the consumer fixtures included.
+  Migrated modules such as `agent/js/links.js` and `sej/js/draw.js` are now `.sej.json`, so without the loader the
+  run stops with `ERR_MODULE_NOT_FOUND`. What each suite costs, and why, is in the
+  [Build round validation](../../coding-agent/build-round-validation-2026-12-23.md#what-testing-costs).
 - The scenes: `docs/coding-agent/design/scenes.json.gz` holds the design's scenes at `5bc7d284`, mapped to the
   page's contracts:
   - every program, repository reading, code run and proposal, each by the run whose output it is;

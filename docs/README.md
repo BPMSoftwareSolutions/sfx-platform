@@ -88,6 +88,10 @@ Investigations, incidents, releases and requests. Each describes what was true o
   - The `kept()` defect is in the platform's `expression.js` too.
   - Java already runs on the staging image.
   - It also reframes the five decisions the report asked for, and says what generalizes.
+  - It measures what each test suite costs and why. The workbench suite takes 261 s, and none of that cost buys
+    evidence.
+  - An amendment records what the owner's `260a9c18` settled: Java, project documents in identity and the platform's
+    `kept()` fix.
 - [Contract traceability: Project code's five scenes, 2026-12-22](frontend-kernel/contract-traceability-2026-12-22.md).
   A read-only audit at commit `abe67219`. It traces each of the 73 scenarios from its canonical feature, through each
   consumer contract and the 29 flow contracts, to the code, the proof and the live status. It also traces the 22
