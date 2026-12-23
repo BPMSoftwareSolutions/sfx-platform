@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/fulfillment/evidence.json",
+  "title": "A plan's fulfillment ledger",
+  "description": "docs/fulfillment/<plan>.ledger.json, written by `node tools/fulfillment/fulfillment.mjs <plan>` from the suites it ran: each case's result as its suite reported it, under the identity its fixture file gives it, and the scenarios the design replay held. The experience, the replay's ledger and every fixture file it read are held to their digests; a later change to any of them makes the evidence stale until it's collected again.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "plan", "collected", "experience", "replay", "suites", "cases"],
+  "properties": {
+    "$schema": { "const": "../../tools/fulfillment/contracts/evidence.schema.json" },
+    "plan": { "$ref": "#/$defs/id" },
+    "collected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "changed"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "changed": { "description": "Files the working tree had changed from the commit when the suites ran.", "type": "array", "items": { "$ref": "#/$defs/path" } }
+      }
+    },
+    "experience": { "$ref": "#/$defs/file" },
+    "replay": {
+      "description": "The design replay's ledger, local to the machine that ran it, and each scene/scenario it held.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "held"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "held": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" } }
+      }
+    },
+    "suites": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "files", "ok", "failed", "todo"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "files": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/file" } },
+          "ok": { "type": "integer", "minimum": 0 },
+          "failed": { "type": "integer", "minimum": 0 },
+          "todo": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["suite", "consumer", "clause", "id", "result"],
+        "properties": {
+          "suite": { "$ref": "#/$defs/id" },
+          "consumer": { "$ref": "#/$defs/id" },
+          "clause": { "type": "string", "pattern": "^/((given|when|then|never)/(0|[1-9][0-9]*)|proven)$" },
+          "id": { "$ref": "#/$defs/id" },
+          "result": { "enum": ["ok", "failed", "todo"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "path": { "type": "string", "pattern": "^[A-Za-z0-9._][A-Za-z0-9._/ -]*$", "maxLength": 300 },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": { "path": { "$ref": "#/$defs/path" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+    }
+  }
+}

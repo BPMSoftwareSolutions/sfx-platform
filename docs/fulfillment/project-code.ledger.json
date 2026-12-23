@@ -1,0 +1,1292 @@
+{
+ "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
+ "plan": "project-code",
+ "collected": {
+  "commit": "b62eaeca5911e34f41cf69c27b1f5a34d2a4210e",
+  "changed": [
+   "docs/README.md",
+   "docs/frontend-kernel/contract-traceability-2026-12-22.md",
+   "tools/fulfillment/"
+  ]
+ },
+ "experience": {
+  "path": "live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json",
+  "sha256": "b7b5b364505b66385b79e075274be2c75a8aa783aaab7bbbb143858a115bb83b"
+ },
+ "replay": {
+  "path": "docs/coverage/scenario-resolution.evidence.json",
+  "sha256": "fc54ebfe36440ddbc89df630ad02ba4de36dd36bf295b27aff68db6490548e05",
+  "held": [
+   "transform/transform",
+   "transform/browse-projects",
+   "transform/open-circuit-file",
+   "transform/follow-file-call",
+   "transform/read-behavior",
+   "transform/track-circuit",
+   "transform/hide-explorer",
+   "transform/restore-explorer",
+   "transform/decompose",
+   "transform/infer",
+   "transform/exception",
+   "transform/compare-alternatives",
+   "transform/retain-decision",
+   "transform/account-for-steps",
+   "transform/inspect-assembly",
+   "transform/inspect-responsibility",
+   "transform/check-default",
+   "transform/distinguish-alternatives",
+   "transform/word-scenarios",
+   "transform/transform-savings",
+   "verify/verify",
+   "verify/compare-source-files",
+   "verify/check-outcomes",
+   "verify/inspect-fixtures",
+   "verify/inspect-effect",
+   "verify/review-input",
+   "verify/review-provider",
+   "verify/review-outcome",
+   "verify/review-operation",
+   "verify/verify-counterexample",
+   "verify/rules",
+   "verify/verify-savings",
+   "publish/inspect-project-files",
+   "publish/publish",
+   "publish/persist-features",
+   "publish/inspect-publication",
+   "publish/inspect-spec",
+   "publish/moved",
+   "publish/compare-bindings",
+   "publish/follow-binding",
+   "publish/publish-binding",
+   "publish/publish-savings",
+   "execute/execute",
+   "execute/run-file",
+   "execute/execute-providers",
+   "execute/check-delivery",
+   "execute/inspect-output",
+   "execute/inspect-visits",
+   "execute/inspect-supplier",
+   "execute/trace-handoff",
+   "execute/inspect-kernel",
+   "execute/inspect-refusal",
+   "execute/run-fixture",
+   "execute/edit-fixture",
+   "execute/invalid-fixture",
+   "execute/reset-fixture",
+   "execute/run-integrated",
+   "execute/compare-fixtures",
+   "execute/review-execution",
+   "debug/reproduce-issue",
+   "debug/locate-divergence",
+   "debug/propose-fix",
+   "debug/inspect-sej",
+   "debug/assist-edit",
+   "debug/edit-sej",
+   "debug/apply-fix",
+   "debug/retry-failure",
+   "debug/verify-fix",
+   "debug/pause-file",
+   "debug/step-into",
+   "debug/step-over",
+   "debug/step-out",
+   "debug/review-debugging"
+  ]
+ },
+ "suites": [
+  {
+   "id": "consumer-fixtures",
+   "files": [
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/bound-kernel.json",
+     "sha256": "cb08075e3aba4300bcfd9b4bd0e15a41dfeb509bf1a97bf171dc23e7348425ba"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/inference-model.json",
+     "sha256": "6a6a3d97b86f65dce4963562a78e37a97f20661d3506eaa958c1986d1878331c"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/invocation-join.json",
+     "sha256": "39574f1300ba368fb55174ad6038a14f7dd60d3471f42c42c82474a80b8f9646"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/propose-project-scenarios.json",
+     "sha256": "6de10759e001078382643b40e40bf1cd20912183af8113b0766e26cc54f12f16"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/publish-project-scenarios.json",
+     "sha256": "ca8f81052a839ecd7a732740be39ebad9f7df2e933a896a4f37d8910376be410"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/resolve-scenario-obligation.json",
+     "sha256": "681d5265592fce9f49c1564e0f4e799185fcd8d1ab80c1107378ae3858626b25"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/run-scenario-circuit.json",
+     "sha256": "f3948a9946966fd230dcd29ae655025469386f56c346f33f1830e93051620828"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/scenarios-js.json",
+     "sha256": "fe8b558606a38b3527c458f90b591c1b265566b1695be4371b7fbcb044e92f6d"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/transformation-agent.json",
+     "sha256": "04b706a640e417f320b145666404d8d8eb807306df278dfdbf0e6358ba21298d"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/verify-scenario.json",
+     "sha256": "5ebc36bc48ad9c701795ab493c458c563f70f4d20d3f0582ebf817546f02497e"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/wording-model.json",
+     "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
+    }
+   ],
+   "ok": 162,
+   "failed": 0,
+   "todo": 1
+  }
+ ],
+ "cases": [
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bound-kernel",
+   "clause": "/then/1",
+   "id": "kernel-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bound-kernel",
+   "clause": "/never/0",
+   "id": "kernel-relabelled",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bound-kernel",
+   "clause": "/never/0",
+   "id": "kernel-case-missing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bound-kernel",
+   "clause": "/when/0",
+   "id": "kernel-other-kernel",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bound-kernel",
+   "clause": "/then/0",
+   "id": "kernel-probes-together",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bound-kernel",
+   "clause": "/proven",
+   "id": "kernel-other-contract",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/0",
+   "id": "inference-confidence",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/0",
+   "id": "inference-candidate-order",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/1",
+   "id": "inference-publishes",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/2",
+   "id": "classified-public-asked",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/2",
+   "id": "classified-internal-redacted",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/2",
+   "id": "classified-pii-redacted",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/2",
+   "id": "classified-phi-redacted",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/2",
+   "id": "classified-pii-masked",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/2",
+   "id": "classified-mark-echoed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "inference-model",
+   "clause": "/never/3",
+   "id": "inference-third-candidate",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/1",
+   "id": "join-own-ui-state",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-other-circuit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-other-input",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-stopped-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/never/1",
+   "id": "join-missing-output",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/never/1",
+   "id": "join-earlier-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/never/2",
+   "id": "join-superseded-invocation",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/never/2",
+   "id": "join-expected-for-observed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-case-other-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-case-other-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-case-other-circuit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-case-other-input",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-case-other-fixture",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-root-has-parent",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/3",
+   "id": "join-invocation-not-root",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/never/2",
+   "id": "join-outcome-not-root-answer",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "propose-project-scenarios",
+   "clause": "/never/0",
+   "id": "propose-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "propose-project-scenarios",
+   "clause": "/never/1",
+   "id": "propose-unconfirmed-default",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "propose-project-scenarios",
+   "clause": "/never/1",
+   "id": "propose-wording-disposition",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/then/0",
+   "id": "publish-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/never/0",
+   "id": "publish-case-missed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/never/0",
+   "id": "publish-visit-missing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/never/0",
+   "id": "publish-observation-missing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/never/0",
+   "id": "publish-rule-refused",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/never/0",
+   "id": "publish-stale-verification",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/never/0",
+   "id": "publish-other-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/given/0",
+   "id": "publish-pattern-not-approved",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "publish-project-scenarios",
+   "clause": "/given/0",
+   "id": "publish-approver-unconfirmed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "resolve-scenario-obligation",
+   "clause": "/never/0",
+   "id": "resolve-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "resolve-scenario-obligation",
+   "clause": "/never/1",
+   "id": "resolve-declaration-order",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/then/0",
+   "id": "runner-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/then/2",
+   "id": "suite-every-case",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "suite-case-unanswered",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "suite-case-missing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/0",
+   "id": "project-mode-controlled-answer",
+   "result": "todo"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-without-circuit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-circuit-by-name",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-other-field",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-other-contract",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-undeclared-mode",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-input-text",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-input-null",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "request-input-list",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/4",
+   "id": "request-input-other-digest",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-unpublished-circuit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-file-not-entry",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-no-adapter",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-adapter-other-mode",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-input-missing-field",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-input-wrong-type",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/4",
+   "id": "runner-adapter-meddles",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-callee-unpublished",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-kernel-undeclared",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-call-crossed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-no-reply",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-reply-without-answer",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-reply-no-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-reply-no-visit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-reply-no-operation",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-reply-other-provider",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/1",
+   "id": "runner-reply-other-kernel",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-answer-reaches-no-outcome",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/3",
+   "id": "runner-nothing-observed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/then/1",
+   "id": "runner-ui-output",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/then/1",
+   "id": "runner-output-no-stdout",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/5",
+   "id": "runner-no-output",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/5",
+   "id": "runner-output-no-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/5",
+   "id": "runner-output-other-trace",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/2",
+   "id": "runner-output-other-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/4",
+   "id": "runner-output-prior-input",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/5",
+   "id": "runner-file-other-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/5",
+   "id": "runner-file-other-bytes",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/then/1",
+   "id": "reader-transform-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/then/0",
+   "id": "reader-publish-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/then/0",
+   "id": "reader-same-sej",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/then/0",
+   "id": "reader-callbacks-moved",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/never/0",
+   "id": "reader-circuit-renamed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/never/0",
+   "id": "reader-names-kept",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/then/0",
+   "id": "reader-verify-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/then/2",
+   "id": "reader-operation-lines",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/never/1",
+   "id": "reader-moving-branch",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "scenarios-js",
+   "clause": "/never/2",
+   "id": "reader-bytes-changed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/1",
+   "id": "transform-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/1",
+   "id": "transform-without-competitor",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/1",
+   "id": "transform-provider-without-kernel",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/3",
+   "id": "transform-outcome-undeclared",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/10",
+   "id": "turn-outside-its-outcomes",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/2",
+   "id": "verify-ends-on-the-verifiers-answer",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/2",
+   "id": "publish-ends-on-the-publishers-refusal",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/0",
+   "id": "agent-publish-without-approval",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/11",
+   "id": "execute-is-no-turn",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/proven",
+   "id": "transform-sej-without-steps",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/2",
+   "id": "verify-case-missed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/8",
+   "id": "inference-one-candidate",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/8",
+   "id": "inference-no-tells",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/8",
+   "id": "inference-tells-undistinguishing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/9",
+   "id": "debug-retry-same-outcome",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/9",
+   "id": "debug-retry-still-failing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/4",
+   "id": "transform-phi-redacted",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/4",
+   "id": "classified-undeclared-class",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/never/4",
+   "id": "credential-withheld",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-without-repository",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-other-field",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-empty-repository",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-numeric-repository",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "verify-request-without-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "verify-request-other-field",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "verify-request-blank-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "verify-request-numeric-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "publish-request-without-authorization",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "publish-request-other-field",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "publish-request-empty-authorization",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "publish-request-numeric-verification",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "debug-request-without-evidence",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "debug-request-other-field",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "debug-request-empty-circuit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "debug-request-numeric-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "debug-request-evidence-by-digest",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-project-id",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-code-digest",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-other-commit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "transform-request-other-contract",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/given/0",
+   "id": "publish-request-authorization-without-pattern",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/then/0",
+   "id": "verify-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/then/2",
+   "id": "verify-twin-refused",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/1",
+   "id": "verify-kernel-unnamed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/0",
+   "id": "verify-visit-missing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/0",
+   "id": "verify-observation-missing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/0",
+   "id": "verify-rule-refused",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/then/3",
+   "id": "verify-stale-state",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/then/3",
+   "id": "verify-stale-scenarios",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/then/4",
+   "id": "debug-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-not-reproduced",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-changed-expectation",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-reproduced-as-expected",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-reproduced-at-another-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-reproduced-other-evidence",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-reproduced-undeclared-case",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-reproduced-without-kernel",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-stale-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-scenario",
+   "clause": "/never/2",
+   "id": "debug-downstream-unchecked",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "wording-model",
+   "clause": "/never/1",
+   "id": "wording-unsettled-scenario",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "wording-model",
+   "clause": "/never/0",
+   "id": "wording-identity-changed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "wording-model",
+   "clause": "/then/0",
+   "id": "wording-foreign-word",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "wording-model",
+   "clause": "/proven",
+   "id": "wording-empty-label",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "wording-model",
+   "clause": "/proven",
+   "id": "wording-label-missing",
+   "result": "ok"
+  }
+ ]
+}

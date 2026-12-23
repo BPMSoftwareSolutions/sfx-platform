@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/fulfillment/rules.json",
+  "title": "The fulfillment gate's rules",
+  "description": "tools/fulfillment/rules.json: the levels evidence can reach, weakest first; what each fixture subject injects and which handoffs it crosses with the producer's real product; and each plan's sources, by path from the repository's root.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "levels", "fulfilled", "injections", "subjects", "plans"],
+  "properties": {
+    "$schema": { "const": "contracts/rules.schema.json" },
+    "about": { "$ref": "#/$defs/text" },
+    "levels": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "says"], "properties": { "id": { "$ref": "#/$defs/code" }, "says": { "$ref": "#/$defs/text" } } }
+    },
+    "fulfilled": { "$ref": "#/$defs/code" },
+    "injections": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["internal", "says"], "properties": { "internal": { "type": "boolean" }, "says": { "$ref": "#/$defs/text" } } }
+    },
+    "subjects": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["injects", "says", "crosses"],
+        "properties": {
+          "injects": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+          "says": { "$ref": "#/$defs/text" },
+          "crosses": {
+            "description": "Each handoff the subject's cases cross with the producer's real product: producer, contract, consumer.",
+            "type": "array",
+            "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/contract" }, { "$ref": "#/$defs/id" }], "minItems": 3, "maxItems": 3 }
+          }
+        }
+      }
+    },
+    "plans": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "experience", "features", "contracts", "schemas", "replay", "suites"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "experience": { "$ref": "#/$defs/path" },
+          "features": { "$ref": "#/$defs/path" },
+          "contracts": { "$ref": "#/$defs/path" },
+          "schemas": { "$ref": "#/$defs/path" },
+          "replay": { "$ref": "#/$defs/path" },
+          "suites": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "fixtures", "args"],
+              "properties": { "id": { "$ref": "#/$defs/id" }, "fixtures": { "$ref": "#/$defs/path" }, "args": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "code": { "type": "string", "pattern": "^[A-Z][A-Z_]*$", "maxLength": 40 },
+    "contract": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]+)?$", "maxLength": 80 },
+    "path": { "type": "string", "pattern": "^[a-z][A-Za-z0-9._/-]*$", "maxLength": 200 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 900 }
+  }
+}

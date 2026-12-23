@@ -2,6 +2,9 @@
 
 **Audit record · December 22, 2026.** A read-only audit at commit `abe67219`.
 
+The statuses below were set by the audit's agents. The [fulfillment gate](../fulfillment/README.md) now computes each
+level from evidence and carries it through every dependency. For the current state, read [its matrix](../fulfillment/project-code.md).
+
 It traces each of the 73 scenarios of Project code's five scenes, Transform, Verify, Publish, Execute and Debug, through
 six layers:
 - its canonical feature;

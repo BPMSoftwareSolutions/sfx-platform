@@ -1,0 +1,162 @@
+{
+  "$schema": "contracts/cases.schema.json",
+  "about": "The fulfillment gate's rules held to small models (tools/fulfillment/fulfillment.test.mjs). Each case is a merge patch on the base model, and optionally on the rules, and the levels compute() must reach for the nodes it names. The base: one scene whose one scenario the page provides, the page taking what the maker makes. Its scenario is drawn by the design replay, and each clause is reached by a case of a subject that injects design state.",
+  "base": {
+    "experience": {
+      "features": [
+        {
+          "scene": "s",
+          "feature": {
+            "id": "do-it.v1",
+            "input": { "contract": "ask.v1" },
+            "outcomeContract": "done.v1",
+            "outcomes": [{ "id": "DONE", "classification": "success" }, { "id": "REFUSED", "classification": "failure" }],
+            "scenarios": [{ "id": "one", "providers": ["page"] }]
+          }
+        }
+      ],
+      "consumers": [
+        { "id": "page", "consumes": ["made.v1"], "produces": ["done.v1"], "then": ["shows what was made"], "never": ["shows what another made"] },
+        { "id": "maker", "consumes": [], "produces": ["made.v1"], "then": ["makes it"], "never": [] }
+      ]
+    },
+    "contracts": { "ask.v1": { "examples": 1, "holds": true }, "done.v1": { "examples": 1, "holds": true }, "made.v1": { "examples": 1, "holds": true } },
+    "writeups": { "s": true },
+    "replay": ["s/one"],
+    "cases": [
+      { "consumer": "page", "clause": "/then/0", "id": "page-base", "scene": "s", "subject": "reader", "change": {}, "expect": "DONE", "result": "ok" },
+      { "consumer": "page", "clause": "/never/0", "id": "page-other", "scene": "s", "subject": "reader", "change": { "made": "other" }, "expect": "REFUSED", "reason": "OTHER_MAKER", "result": "ok" },
+      { "consumer": "maker", "clause": "/then/0", "id": "maker-base", "scene": "s", "subject": "reader", "change": {}, "expect": "DONE", "result": "ok" }
+    ]
+  },
+  "cases": [
+    {
+      "id": "replay-is-its-ceiling",
+      "says": "A scenario drawn by the replay stays at the replay, whatever its providers reach",
+      "change": {},
+      "expect": { "clause:page/then/0": "COMPUTATIONAL", "clause:page/never/0": "COMPUTATIONAL", "handoff:maker>made.v1>page": "STRUCTURAL", "consumer:page": "STRUCTURAL", "scenario:s/one": "DESIGN_REPLAY", "write-up:s": "HOLDS", "scene:s": "DESIGN_REPLAY", "experience": "DESIGN_REPLAY" }
+    },
+    {
+      "id": "transitive",
+      "says": "A producer no case reaches holds down every handoff, consumer, scenario and scene after it",
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/then/0", "id": "page-base", "scene": "s", "subject": "reader", "change": {}, "expect": "DONE", "result": "ok" },
+        { "consumer": "page", "clause": "/never/0", "id": "page-other", "scene": "s", "subject": "reader", "change": { "made": "other" }, "expect": "REFUSED", "reason": "OTHER_MAKER", "result": "ok" }
+      ] },
+      "expect": { "clause:maker/then/0": "UNPROVEN", "consumer:maker": "UNPROVEN", "handoff:maker>made.v1>page": "UNPROVEN", "consumer:page": "UNPROVEN", "scenario:s/one": "UNPROVEN", "experience": "UNPROVEN" }
+    },
+    {
+      "id": "refusal-proves-only-the-refusal",
+      "says": "A then clause only a refusal reaches is unproven, while the never clause it protects is reached",
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/then/0", "id": "page-refused", "scene": "s", "subject": "reader", "change": { "made": "other" }, "expect": "REFUSED", "reason": "OTHER_MAKER", "result": "ok" },
+        { "consumer": "page", "clause": "/never/0", "id": "page-other", "scene": "s", "subject": "reader", "change": { "made": "other" }, "expect": "REFUSED", "reason": "OTHER_MAKER", "result": "ok" },
+        { "consumer": "maker", "clause": "/then/0", "id": "maker-base", "scene": "s", "subject": "reader", "change": {}, "expect": "DONE", "result": "ok" }
+      ] },
+      "expect": { "clause:page/then/0": "UNPROVEN", "clause:page/never/0": "COMPUTATIONAL" }
+    },
+    {
+      "id": "refusal-needs-its-reason",
+      "says": "A declared refusal without its reason doesn't reach a never clause",
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/never/0", "id": "page-other", "scene": "s", "subject": "reader", "change": { "made": "other" }, "expect": "REFUSED", "result": "ok" }
+      ] },
+      "expect": { "clause:page/never/0": "UNPROVEN" }
+    },
+    {
+      "id": "thrown-code-is-its-reason",
+      "says": "A refusal code the subject throws is its own reason, and reaches a never clause",
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/never/0", "id": "page-other", "scene": "s", "subject": "reader", "change": { "made": "other" }, "expect": "OTHER_MAKER", "result": "ok" }
+      ] },
+      "expect": { "clause:page/never/0": "COMPUTATIONAL" }
+    },
+    {
+      "id": "missing-contract-stays-missing",
+      "says": "A contract nothing declares is missing, and so is every scenario after it, though the screens draw it",
+      "change": { "contracts": { "made.v1": null } },
+      "expect": { "handoff:maker>made.v1>page": "MISSING", "consumer:page": "MISSING", "scenario:s/one": "MISSING", "experience": "MISSING" }
+    },
+    {
+      "id": "nothing-produces-it",
+      "says": "A contract a consumer takes and nothing produces is a missing handoff",
+      "change": { "experience": { "consumers": [{ "id": "page", "consumes": ["made.v1"], "produces": ["done.v1"], "then": ["shows what was made"], "never": ["shows what another made"] }] } },
+      "expect": { "handoff:made.v1>page": "MISSING", "scenario:s/one": "MISSING" }
+    },
+    {
+      "id": "missing-provider",
+      "says": "A provider the scenario names and the experience doesn't declare is missing",
+      "change": { "experience": { "features": [{ "scene": "s", "feature": { "id": "do-it.v1", "input": { "contract": "ask.v1" }, "outcomeContract": "done.v1",
+        "outcomes": [{ "id": "DONE", "classification": "success" }], "scenarios": [{ "id": "one", "providers": ["page", "ghost"] }] } }] } },
+      "expect": { "consumer:ghost": "MISSING", "scenario:s/one": "MISSING" }
+    },
+    {
+      "id": "open-case-leaves-it-unproven",
+      "says": "A todo case leaves its clause unproven beside a case that reaches it",
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/then/0", "id": "page-base", "scene": "s", "subject": "reader", "change": {}, "expect": "DONE", "result": "ok" },
+        { "consumer": "page", "clause": "/then/0", "id": "page-guard", "scene": "s", "subject": "reader", "change": { "made": "late" }, "expect": "REFUSED", "reason": "LATE", "todo": "page.js:1 has no guard", "result": "todo" }
+      ] },
+      "expect": { "clause:page/then/0": "UNPROVEN" }
+    },
+    {
+      "id": "failed-case-leaves-it-unproven",
+      "says": "A failed case leaves its clause unproven",
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/then/0", "id": "page-base", "scene": "s", "subject": "reader", "change": {}, "expect": "DONE", "result": "failed" }
+      ] },
+      "expect": { "clause:page/then/0": "UNPROVEN" }
+    },
+    {
+      "id": "write-up-missing",
+      "says": "A scene whose write-up doesn't hold its scenarios is missing; its scenarios keep their own levels",
+      "change": { "writeups": { "s": false } },
+      "expect": { "write-up:s": "MISSING", "scene:s": "MISSING", "scenario:s/one": "DESIGN_REPLAY" }
+    },
+    {
+      "id": "not-drawn",
+      "says": "A scenario no replay beat holds has no evidence of its own",
+      "change": { "replay": [] },
+      "expect": { "scenario:s/one": "UNPROVEN" }
+    },
+    {
+      "id": "only-external-data-integrates",
+      "says": "A case whose subject mocks only external data reaches integration, and crosses the handoffs it names with the producer's own product",
+      "rules": { "subjects": { "bench": { "injects": ["external-data"], "says": "A bench that mocks only external data.", "crosses": [["maker", "made.v1", "page"]] } } },
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/then/0", "id": "page-base", "scene": "s", "subject": "bench", "change": {}, "expect": "DONE", "result": "ok" },
+        { "consumer": "page", "clause": "/never/0", "id": "page-other", "scene": "s", "subject": "bench", "change": { "made": "other" }, "expect": "REFUSED", "reason": "OTHER_MAKER", "result": "ok" },
+        { "consumer": "maker", "clause": "/then/0", "id": "maker-base", "scene": "s", "subject": "bench", "change": {}, "expect": "DONE", "result": "ok" }
+      ] },
+      "expect": { "clause:page/then/0": "INTEGRATION", "handoff:maker>made.v1>page": "INTEGRATION", "consumer:page": "INTEGRATION", "scenario:s/one": "DESIGN_REPLAY" }
+    },
+    {
+      "id": "changed-case-crosses-nothing",
+      "says": "A case that changes what it hands doesn't cross the handoff with the producer's own product",
+      "rules": { "subjects": { "bench": { "injects": ["external-data"], "says": "A bench that mocks only external data.", "crosses": [["maker", "made.v1", "page"]] } } },
+      "change": { "cases": [
+        { "consumer": "page", "clause": "/never/0", "id": "page-other", "scene": "s", "subject": "bench", "change": { "made": "other" }, "expect": "REFUSED", "reason": "OTHER_MAKER", "result": "ok" },
+        { "consumer": "maker", "clause": "/then/0", "id": "maker-base", "scene": "s", "subject": "reader", "change": {}, "expect": "DONE", "result": "ok" }
+      ] },
+      "expect": { "handoff:maker>made.v1>page": "STRUCTURAL" }
+    },
+    {
+      "id": "no-example-no-structure",
+      "says": "A contract with no example gives its handoff no structural evidence",
+      "change": { "contracts": { "made.v1": { "examples": 0, "holds": true } } },
+      "expect": { "handoff:maker>made.v1>page": "UNPROVEN" }
+    },
+    {
+      "id": "cycle-settles",
+      "says": "Two consumers that take each other's products settle at the lowest level around the cycle",
+      "change": {
+        "experience": { "consumers": [
+          { "id": "page", "consumes": ["made.v1"], "produces": ["done.v1", "back.v1"], "then": ["shows what was made"], "never": ["shows what another made"] },
+          { "id": "maker", "consumes": ["back.v1"], "produces": ["made.v1"], "then": ["makes it"], "never": [] }
+        ] },
+        "contracts": { "back.v1": { "examples": 0, "holds": true } }
+      },
+      "expect": { "handoff:page>back.v1>maker": "UNPROVEN", "consumer:maker": "UNPROVEN", "consumer:page": "UNPROVEN", "experience": "UNPROVEN" }
+    }
+  ]
+}

@@ -53,7 +53,7 @@ product acceptance or change the governing boundary and lifecycle contracts.
 | Formal verification | [Illustrated user manual and engineering handbook (PDF)](../output/pdf/sidefx-formal-verification.pdf), [narrated walkthrough (MP4)](../output/video/sidefx-formal-verification.mp4), [captions (SRT)](../output/video/sidefx-formal-verification.srt), [implementation guide](implementation-skills/verification/README.md), [adoption record](verification/README.md) and [needs](request-verification-backends-2026-12-19.md) |
 | Project code | [Governing principle](scenario-driven-architecture.md), [what Project code shows and how the agent transforms a repository](frontend-kernel/project-scenarios.md), [adoption record](frontend-kernel/README.md#repository-transformation-adopted-december-22) and [needs](request-scenario-resolution-backends-2026-12-21.md) |
 | Explorer | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
-| Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md), [scene and screen coverage](coverage/README.md) |
+| Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md), [scene and screen coverage](coverage/README.md), [fulfillment](fulfillment/README.md) |
 | API catalogue | [Incremental publication protocol and local verification](run-circuit-performance/incremental-publication.md), [design request for publishing in any number](request-catalogue-publishing-design-2026-12-17.md), [what Readiness waits on](request-readiness-backends-2026-12-19.md) |
 
 ## Proposals and designs
@@ -85,7 +85,8 @@ Investigations, incidents, releases and requests. Each describes what was true o
   handoffs between the scenes. No scenario was fulfilled: 22 partial, 25 drawn only from the design's kept evidence,
   and 26 not fulfilled. Nothing produces any scene's outcome on a project. It lists 21 shapes with no contract, nine
   actors with no consumer contract, and the two gaps the design leaves open. Its evidence pages are in
-  [`contract-traceability-2026-12-22/`](frontend-kernel/contract-traceability-2026-12-22/).
+  [`contract-traceability-2026-12-22/`](frontend-kernel/contract-traceability-2026-12-22/). The
+  [fulfillment gate](fulfillment/README.md) now computes these levels from evidence.
 - [Does every obligation of Project code's experience contract have a downstream contract? 2026-12-22](frontend-kernel/experience-contract-audit-2026-12-22.md). A read-only audit of the 24 contracts the 19 consumers hand each other and every clause of each consumer contract, at commit `2586ead0`: 3 contracts held by a schema, 18 partly and 3 not at all; two tests that assert what a consumer contract forbids; no catalogue capability published in a form that meets its contract; and the 26 decisions that must come first, each with its owner.
 - [Request: run a repository through the frontend kernel, live, without a build step, 2026-12-20](frontend-kernel/repository-to-sej-2026-12-20.md). What `tiny-svg-editor` showed about reading TypeScript and operating a page project, what stopped the work, and the three decisions it waits on.
 - [Console conversion failures and how to prove a reusable repair, 2026-12-15](frontend-kernel/conversion-learning-2026-12-15.md). Reader comparison, evidence from the Node implementation and a proposed qualification process.

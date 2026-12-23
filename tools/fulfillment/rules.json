@@ -1,0 +1,73 @@
+{
+  "$schema": "contracts/rules.schema.json",
+  "about": "The fulfillment gate's rules (tools/fulfillment/fulfillment.mjs). The levels evidence can reach, weakest first; what each fixture subject injects, which caps the level its cases reach; the handoffs a subject crosses with the producer's real product; and each plan's sources. A level is computed from these facts, never typed: a node reaches the lowest level of its own evidence and of everything it depends on.",
+  "levels": [
+    { "id": "MISSING", "says": "A contract, write-up or provider the experience names doesn't exist, or nothing produces what a consumer takes." },
+    { "id": "UNPROVEN", "says": "It exists, and no kept evidence reaches it." },
+    { "id": "DESIGN_REPLAY", "says": "The screens draw the design's kept evidence for it. Nothing in the product produced that evidence." },
+    { "id": "STRUCTURAL", "says": "What it hands is declared, and the declaration's own examples hold to it." },
+    { "id": "COMPUTATIONAL", "says": "The product's code computes it from controlled inputs: the design's kept state, or simulated providers or models." },
+    { "id": "INTEGRATION", "says": "The product's code computes it across its real boundaries, with only external data mocked." },
+    { "id": "OBSERVED", "says": "A run on staging or production reached it, read back by its id." }
+  ],
+  "fulfilled": "OBSERVED",
+  "injections": {
+    "design-state": { "internal": true, "says": "The design's kept data stands in for the product's own state." },
+    "simulated-provider": { "internal": true, "says": "A provider's effect, binding, observation or store is answered by the test." },
+    "simulated-model": { "internal": true, "says": "A model's reply is written by the test." },
+    "external-data": { "internal": false, "says": "Only data outside the product is mocked, by a declared read of the answer it gives." }
+  },
+  "subjects": {
+    "turn": {
+      "injects": ["design-state", "simulated-provider", "simulated-model"],
+      "says": "An agent turn at a scene on the design's kept state, its bindings, observations, store and model replies answered by the test (consumer-bases.mjs, turnOf).",
+      "crosses": []
+    },
+    "runner": {
+      "injects": ["design-state", "simulated-provider"],
+      "says": "Verify's real outcome is approved and published, the publication read back from the store, and its entry circuit run by the scenario runner, a fixture adapter answering every provider and every output (consumer-bases.mjs, executeBase and runnerOf).",
+      "crosses": [
+        ["verify-scenario", "scenario-verification.v1", "publish-project-scenarios"],
+        ["publish-project-scenarios", "published-scenarios.v1", "run-scenario-circuit"],
+        ["run-scenario-circuit", "scenario-run.v1", "invocation-join"]
+      ]
+    },
+    "inference": {
+      "injects": ["design-state", "simulated-provider", "simulated-model"],
+      "says": "A Transform turn with the inference model's reply changed (consumer-bases.mjs, turnOf).",
+      "crosses": []
+    },
+    "wording": {
+      "injects": ["design-state", "simulated-provider", "simulated-model"],
+      "says": "A Transform turn with the wording model's reply changed (consumer-bases.mjs, turnOf).",
+      "crosses": []
+    },
+    "reader": {
+      "injects": ["design-state"],
+      "says": "The scenario reader on the design's verified document (consumer-bases.mjs, readerOf).",
+      "crosses": []
+    },
+    "kernel": {
+      "injects": ["design-state", "simulated-provider"],
+      "says": "Discovery through the bound kernel, its project-observations.v1 answers patched by the test (consumer-bases.mjs, kernelOf).",
+      "crosses": []
+    }
+  },
+  "plans": {
+    "project-code": {
+      "title": "Project code",
+      "experience": "live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json",
+      "features": "live-circuit/circuit/agent/frontend/data/resolution/features",
+      "contracts": "live-circuit/circuit/agent/frontend/contracts/flow",
+      "schemas": "live-circuit/circuit",
+      "replay": "docs/coverage/scenario-resolution.evidence.json",
+      "suites": [
+        {
+          "id": "consumer-fixtures",
+          "fixtures": "tools/frontend-kernel/page/fixtures/consumers",
+          "args": ["--import", "./tools/frontend-kernel/register.mjs", "--test", "--test-reporter=tap", "tools/frontend-kernel/page/consumer-fixtures.test.mjs"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/fulfillment/cases.json",
+  "title": "The fulfillment gate's rule cases",
+  "description": "tools/fulfillment/cases.json, run by tools/fulfillment/fulfillment.test.mjs: a base model of compute()'s input, and cases that each patch it (and optionally the rules) by JSON merge patch (RFC 7386: null removes a member, an array or a value replaces) and name the level each node must reach. HOLDS names a node nothing of its own caps, ABSENT a node compute() doesn't make.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "base", "cases"],
+  "properties": {
+    "$schema": { "const": "contracts/cases.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 900 },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["experience", "contracts", "writeups", "replay", "cases"],
+      "properties": {
+        "experience": { "type": "object", "required": ["features", "consumers"] },
+        "contracts": { "type": "object", "additionalProperties": { "type": "object", "required": ["examples", "holds"] } },
+        "writeups": { "type": "object", "additionalProperties": { "type": "boolean" } },
+        "replay": { "type": "array", "items": { "type": "string" } },
+        "cases": { "type": "array", "items": { "type": "object", "required": ["consumer", "clause", "id", "scene", "subject", "change", "expect", "result"] } }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "says", "change", "expect"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "says": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "change": { "description": "A merge patch on the base model.", "type": "object" },
+          "rules": { "description": "A merge patch on tools/fulfillment/rules.json.", "type": "object", "minProperties": 1 },
+          "expect": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" } }
+        }
+      }
+    }
+  }
+}
