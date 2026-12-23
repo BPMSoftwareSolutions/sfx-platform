@@ -44,13 +44,14 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["title", "experience", "features", "contracts", "schemas", "replay", "suites"],
+        "required": ["title", "experience", "features", "contracts", "schemas", "examples", "replay", "suites"],
         "properties": {
           "title": { "type": "string", "minLength": 1, "maxLength": 80 },
           "experience": { "$ref": "#/$defs/path" },
           "features": { "$ref": "#/$defs/path" },
           "contracts": { "$ref": "#/$defs/path" },
           "schemas": { "$ref": "#/$defs/path" },
+          "examples": { "description": "Each contract's examples, kept apart from the client by the contract's path and the schema node's JSON pointer.", "$ref": "#/$defs/path" },
           "replay": { "$ref": "#/$defs/path" },
           "suites": {
             "type": "array",

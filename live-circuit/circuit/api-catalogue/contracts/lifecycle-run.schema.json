@@ -983,69 +983,7 @@
             }
           }
         }
-      },
-      "examples": [
-        {
-          "$schema": "../contracts/uses.draft.schema.json",
-          "about": "The lease case, the first page built.",
-          "groups": [
-            {
-              "id": "recover",
-              "word": "Recover",
-              "glyph": "recovery"
-            }
-          ],
-          "uses": [
-            {
-              "id": "lease",
-              "word": "Finish an unanswered question",
-              "glyph": "question",
-              "group": "recover",
-              "consumer": "coding-agent",
-              "request": {
-                "promise": "Answer the engineer's question about an application lease and a database lock.",
-                "audience": "The engineer who asked",
-                "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
-              },
-              "subject": {
-                "kind": "generation",
-                "id": "coding-agent",
-                "revision": 49,
-                "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
-              },
-              "plays": {
-                "scene": "lease",
-                "opens": [
-                  "coding-agent/question#answered",
-                  "coding-agent/question#source"
-                ]
-              },
-              "runs": [
-                "lease-held",
-                "lease-resumed"
-              ],
-              "decision": {
-                "stage": "fulfill",
-                "question": "Every fixture holds and the question is still unanswered. What carries it on?",
-                "right": "Resume from the first unfinished obligation",
-                "wrong": "Publish generation 50 and run every fixture again",
-                "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
-              },
-              "closes": "The engineer reads a cited answer in the conversation where they asked.",
-              "shows": [
-                "active",
-                "verified",
-                "fulfilled"
-              ],
-              "distinction": {
-                "proved": "verified",
-                "unproved": "fulfilled",
-                "why": "Activation fixtures prove the catalogue. Only the answer reaching the engineer, cited, fulfills the request."
-              }
-            }
-          ]
-        }
-      ]
+      }
     },
     "x-circuit-maintenance-run": {
       "title": "The kept run the estate view stands",

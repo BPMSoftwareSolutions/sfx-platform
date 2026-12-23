@@ -1,0 +1,2945 @@
+{
+ "about": "Each contract's examples, moved out of the client: every examples annotation the contracts under live-circuit/circuit carried, by the contract's path and the JSON pointer of the schema node that held it. Design sample data, kept for offline checks only and never served (AGENTS.md: ship nothing synthetic).",
+ "contracts": {
+  "live-circuit/circuit/agent/frontend/contracts/flow/accepted-identity.v1.schema.json": {
+   "": [
+    {
+     "contractId": "accepted-identity.v1",
+     "project": "tiny-svg-editor",
+     "action": "+ Container",
+     "obligation": "drawing.add-one-container",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "evidence": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+     "from": "choice",
+     "at": "2026-12-22T15:01:00Z"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/circuit-selection.v1.schema.json": {
+   "": [
+    {
+     "contractId": "circuit-selection.v1",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "scenario": "drag-item",
+     "part": {
+      "kind": "operation",
+      "id": "pick"
+     },
+     "file": "circuits/save-drawing.sej.json"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/component-source.v1.schema.json": {
+   "": [
+    {
+     "contractId": "component-source.v1",
+     "project": "tiny-svg-editor",
+     "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+     "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+     "part": {
+      "scenario": "drag-item",
+      "kind": "input",
+      "id": "item"
+     },
+     "spans": [
+      {
+       "source": "src-main-start",
+       "path": "src/main.js",
+       "lines": [
+        93,
+        95
+       ],
+       "link": "https://github.com/BPMSoftwareSolutions/tiny-svg-editor/blob/fe49bb40c12d551e304fd48560f25be55365f81c/src/main.js#L93-L95"
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/debug-pause.v1.schema.json": {
+   "": [
+    {
+     "contractId": "debug-pause.v1",
+     "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+     "circuit": "sha256:6d1c859e8d56d8e449c7c67f4b55bc67ae5bdece3d65bccc64401bc28c77a071",
+     "fixture": "full",
+     "stopped": "breakpoint",
+     "stack": [
+      {
+       "file": "circuits/add-item.sej.json",
+       "step": "check"
+      }
+     ],
+     "breakpoint": {
+      "file": "circuits/add-item.sej.json",
+      "step": "check",
+      "condition": {
+       "op": "greater-than",
+       "left": {
+        "op": "length",
+        "value": {
+         "op": "path",
+         "path": "drawing"
+        }
+       },
+       "right": 63
+      },
+      "value": true
+     },
+     "passed": [
+      {
+       "fixture": "room",
+       "file": "circuits/add-item.sej.json",
+       "step": "check",
+       "value": false
+      }
+     ],
+     "scope": {
+      "drawing": [
+       [
+        "Container",
+        "Container 1",
+        "",
+        568,
+        152,
+        "#deebfb",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 1",
+        "",
+        84,
+        85,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 2",
+        "",
+        197,
+        85,
+        "#ee9556",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 3",
+        "",
+        310,
+        85,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 4",
+        "",
+        84,
+        179,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 5",
+        "",
+        197,
+        179,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 6",
+        "",
+        310,
+        179,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 7",
+        "",
+        84,
+        273,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 8",
+        "",
+        197,
+        273,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 9",
+        "",
+        310,
+        273,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 10",
+        "",
+        84,
+        85,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 11",
+        "",
+        197,
+        85,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 12",
+        "",
+        310,
+        85,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 13",
+        "",
+        84,
+        179,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 14",
+        "",
+        197,
+        179,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 15",
+        "",
+        310,
+        179,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 16",
+        "",
+        84,
+        273,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 17",
+        "",
+        197,
+        273,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 18",
+        "",
+        310,
+        273,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 19",
+        "",
+        84,
+        85,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 20",
+        "",
+        197,
+        85,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 21",
+        "",
+        310,
+        85,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 22",
+        "",
+        84,
+        179,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 23",
+        "",
+        197,
+        179,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 24",
+        "",
+        310,
+        179,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 25",
+        "",
+        84,
+        273,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 26",
+        "",
+        197,
+        273,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 27",
+        "",
+        310,
+        273,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 28",
+        "",
+        84,
+        85,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 29",
+        "",
+        197,
+        85,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 30",
+        "",
+        310,
+        85,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 31",
+        "",
+        84,
+        179,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 32",
+        "",
+        197,
+        179,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 33",
+        "",
+        310,
+        179,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 34",
+        "",
+        84,
+        273,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 35",
+        "",
+        197,
+        273,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 36",
+        "",
+        310,
+        273,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 37",
+        "",
+        84,
+        85,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 38",
+        "",
+        197,
+        85,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 39",
+        "",
+        310,
+        85,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 40",
+        "",
+        84,
+        179,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 41",
+        "",
+        197,
+        179,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 42",
+        "",
+        310,
+        179,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 43",
+        "",
+        84,
+        273,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 44",
+        "",
+        197,
+        273,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 45",
+        "",
+        310,
+        273,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 46",
+        "",
+        84,
+        85,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 47",
+        "",
+        197,
+        85,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 48",
+        "",
+        310,
+        85,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 49",
+        "",
+        84,
+        179,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 50",
+        "",
+        197,
+        179,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 51",
+        "",
+        310,
+        179,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 52",
+        "",
+        84,
+        273,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 53",
+        "",
+        197,
+        273,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 54",
+        "",
+        310,
+        273,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 55",
+        "",
+        84,
+        85,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 56",
+        "",
+        197,
+        85,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 57",
+        "",
+        310,
+        85,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 58",
+        "",
+        84,
+        179,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 59",
+        "",
+        197,
+        179,
+        "#14ad98",
+        false
+       ],
+       [
+        "Rectangle",
+        "Rectangle 60",
+        "",
+        310,
+        179,
+        "steelblue",
+        false
+       ],
+       [
+        "Circle",
+        "Circle 61",
+        "",
+        84,
+        273,
+        "#ee9556",
+        false
+       ],
+       [
+        "Triangle",
+        "Triangle 62",
+        "",
+        197,
+        273,
+        "#9875da",
+        false
+       ],
+       [
+        "Diamond",
+        "Diamond 63",
+        "",
+        310,
+        273,
+        "#14ad98",
+        true
+       ]
+      ],
+      "kind": "Circle",
+      "dragActive": false,
+      "receive": {
+       "change": "insert-one-and-select"
+      }
+     },
+     "screen": {
+      "kind": "ui",
+      "frame": "sha256:7d146f75bef3892ac5970f0b86214aaee4129936c641436174e88bdc9f09c6df",
+      "after": "receive"
+     },
+     "results": [
+      {
+       "fixture": "room",
+       "outcome": "added",
+       "expected": "added",
+       "holds": true
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/debug-session.v1.schema.json": {
+   "": [
+    {
+     "contractId": "debug-session.v1",
+     "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+     "circuit": "sha256:6d1c859e8d56d8e449c7c67f4b55bc67ae5bdece3d65bccc64401bc28c77a071",
+     "fixtures": [
+      "room",
+      "full",
+      "drag"
+     ],
+     "command": "start",
+     "breakpoints": [
+      {
+       "file": "circuits/add-item.sej.json",
+       "step": "check",
+       "condition": {
+        "op": "greater-than",
+        "left": {
+         "op": "length",
+         "value": {
+          "op": "path",
+          "path": "drawing"
+         }
+        },
+        "right": 63
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/feature-obligation.v1.schema.json": {
+   "": [
+    {
+     "contractId": "feature-obligation.v1",
+     "obligation": {
+      "id": "drawing.drag-item",
+      "title": "Drag an item",
+      "glyph": "move",
+      "kept": "inferred",
+      "spec": {
+       "id": "drawing.drag-item.v1",
+       "title": "Drag an item to a new place or into a group",
+       "status": "proposed-for-review",
+       "story": {
+        "as": "the person drawing",
+        "want": "to drag an item where I want it",
+        "soThat": "the drawing is laid out the way I mean it"
+       },
+       "purpose": "Move the item the pointer holds to where it is dropped, or into the group it is dropped on, lighting the group that accepts it while the pointer is over it.",
+       "input": {
+        "contract": "drag-request.v1",
+        "fields": [
+         {
+          "name": "item",
+          "type": "string",
+          "says": "The item the pointer holds.",
+          "schema": {
+           "type": "string"
+          }
+         },
+         {
+          "name": "pointer",
+          "type": "object",
+          "says": "Where the pointer went down, moved and came up.",
+          "schema": {
+           "type": "object"
+          }
+         },
+         {
+          "name": "target",
+          "type": "string",
+          "says": "What it is dropped on, if anything.",
+          "schema": {
+           "type": "string"
+          }
+         }
+        ]
+       },
+       "event": {
+        "id": "drag-requested",
+        "responsibility": "Follow the pointer from down to up, and place the item where it ends."
+       },
+       "outcomeContract": "drag-result.v1",
+       "outcomes": [
+        {
+         "id": "dragged",
+         "classification": "success",
+         "says": "The item stands where it was dropped."
+        },
+        {
+         "id": "grouped",
+         "classification": "success",
+         "says": "The item is inside the group it was dropped on."
+        }
+       ],
+       "providers": [
+        {
+         "id": "embody",
+         "step": "drag",
+         "kind": "platform",
+         "says": "Realize the page operations in the page kernel."
+        }
+       ],
+       "scenarios": [
+        {
+         "id": "drag-item",
+         "title": "Drag an item",
+         "given": [
+          "An item in the drawing, held by the pointer."
+         ],
+         "when": [
+          "The pointer moves and comes up."
+         ],
+         "then": [
+          "The item stands where it was dropped, or inside the group it was dropped on."
+         ]
+        }
+       ],
+       "levels": []
+      },
+      "identity": {
+       "namespace": "drawing",
+       "feature": "drawing.drag-item.v1",
+       "owner": "drawing editor",
+       "version": 1,
+       "lifecycle": "draft",
+       "revision": 1
+      },
+      "intent": {
+       "scenario": "drag-item",
+       "event": "drag-requested",
+       "consumer": "the person drawing",
+       "product": "drag-result.v1"
+      },
+      "contracts": {
+       "input": "drag-request.v1",
+       "request": "item",
+       "variants": [
+        {
+         "outcome": "dragged",
+         "id": "dragged",
+         "label": "Dragged",
+         "classification": "success",
+         "change": "moved-by-pointer",
+         "says": "The item stands where it was dropped."
+        },
+        {
+         "outcome": "grouped",
+         "id": "grouped",
+         "label": "Grouped",
+         "classification": "success",
+         "change": "dropped-into-group",
+         "says": "The item is inside the group it was dropped on."
+        }
+       ],
+       "invariants": [
+        "Only the held item moves.",
+        "A group is lit only while it accepts the item."
+       ]
+      },
+      "policies": {
+       "scope": "local",
+       "invocation": "gesture",
+       "policy": "drawing.update-local.v1",
+       "allowed": [
+        "drawing.update",
+        "page.listen",
+        "pointer.capture"
+       ],
+       "required": [],
+       "permissions": "Moves the held item within the open drawing only."
+      },
+      "evidence": {
+       "cases": [
+        {
+         "case": "drop-free",
+         "variant": "dragged"
+        },
+        {
+         "case": "drop-group",
+         "variant": "grouped"
+        }
+       ],
+       "request": "drop-free",
+       "probe": "embody"
+      },
+      "bindings": [
+       {
+        "project": "tiny-svg-editor",
+        "since": "r1",
+        "by": "the agent’s inference within conversion, drafted for publishing",
+        "status": "proposed",
+        "kernel": "node-page",
+        "trigger": {
+         "kind": "gesture",
+         "action": "Drag an item"
+        },
+        "requests": {
+         "Drag an item": "item"
+        },
+        "operations": [
+         {
+          "id": "pick",
+          "label": "Pick up",
+          "glyph": "pointer",
+          "does": "Take the item under the pointer and capture the pointer.",
+          "at": [
+           {
+            "circuit": "src-main-start",
+            "content": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+            "steps": 46
+           }
+          ]
+         },
+         {
+          "id": "light",
+          "label": "Light the group",
+          "glyph": "eye",
+          "does": "Light the group under the pointer while it accepts the item.",
+          "at": [
+           {
+            "circuit": "src-main-highlight",
+            "content": "sha256:93f7b1cf558c36ae3d1c68c43dede945a4e907a2e6fcd26624af8103f3729b64",
+            "steps": 23
+           }
+          ]
+         },
+         {
+          "id": "accepts",
+          "label": "Accepts",
+          "glyph": "layers",
+          "does": "Decide whether the group under the pointer can hold the item.",
+          "at": [
+           {
+            "circuit": "src-main-accepts-group",
+            "content": "sha256:bc120411b2fbfad4dbc7829f965e499ed0299300a14ac539fa9d2810b9c53b44",
+            "steps": 42
+           }
+          ]
+         },
+         {
+          "id": "follow",
+          "label": "Follow",
+          "glyph": "move",
+          "does": "Move the item with the pointer.",
+          "at": [
+           {
+            "circuit": "src-main-drag",
+            "content": "sha256:4e9d910ecf2b0bd2a20cde23743d14d24a164ffb73659c8adb57c7d8a67181eb",
+            "steps": 76
+           }
+          ]
+         },
+         {
+          "id": "drop",
+          "label": "Drop",
+          "glyph": "check",
+          "does": "Place the item where the pointer comes up, inside the group that accepts it.",
+          "at": [
+           {
+            "circuit": "src-main-finish",
+            "content": "sha256:4a097e7486191450e411b6cfa148462e4c64deafa4fefd540c6eb28471134b84",
+            "steps": 94
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "digest": "sha256:319774aa12a099541f93adb29f2bb5cddb6ccde9305d87319109fe53cb14cd8b"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/identity-choice.v1.schema.json": {
+   "": [
+    {
+     "contractId": "identity-choice.v1",
+     "project": "tiny-svg-editor",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "action": "+ Container",
+     "obligation": "drawing.add-one-container",
+     "evidence": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+     "by": "engineer",
+     "at": "2026-12-22T15:01:00Z"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/observation-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "observation-request.v1",
+     "project": "tiny-svg-editor",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "requests": [
+      {
+       "action": "+ Circle",
+       "circuit": "src-main-on-line-225",
+       "case": "room",
+       "kernel": "node"
+      },
+      {
+       "action": "+ Circle",
+       "circuit": "src-main-on-line-225",
+       "case": "full",
+       "kernel": "node"
+      },
+      {
+       "action": "+ Circle",
+       "circuit": "src-main-on-line-225",
+       "case": "drag",
+       "kernel": "node"
+      },
+      {
+       "action": "+ Circle",
+       "circuit": "src-main-on-line-225",
+       "case": "selected",
+       "kernel": "node"
+      },
+      {
+       "action": "+ Circle",
+       "circuit": "src-main-on-line-225",
+       "case": "edge",
+       "kernel": "node"
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/project-facts.v1.schema.json": {
+   "": [
+    {
+     "contractId": "project-facts.v1",
+     "project": "tiny-svg-editor",
+     "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+     "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "inventory": {
+      "files": 4,
+      "read": 4,
+      "holes": [],
+      "complete": true
+     },
+     "actions": [
+      {
+       "trigger": {
+        "kind": "control",
+        "action": "+ Circle",
+        "at": [
+         "src-main-initialize/raise-42"
+        ]
+       },
+       "sources": [
+        "src-index-each-line-20",
+        "src-index-sel",
+        "src-index-set-attrs",
+        "src-main-full",
+        "src-main-make",
+        "src-main-make-shape",
+        "src-main-on-line-225",
+        "src-main-place",
+        "src-main-select",
+        "src-main-shape"
+       ],
+       "effects": [
+        "drawing.update"
+       ],
+       "reads": []
+      }
+     ],
+     "origins": {
+      "src-main-start": {
+       "path": "src/main.js",
+       "lines": [
+        93,
+        95
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/project-observations.v1.schema.json": {
+   "": [
+    {
+     "contractId": "project-observations.v1",
+     "project": "tiny-svg-editor",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "kernel": "node",
+     "cases": [
+      {
+       "action": "+ Circle",
+       "case": "room",
+       "setup": [
+        {
+         "call": "openDrawing",
+         "rows": 63
+        }
+       ],
+       "before": {
+        "rows": 63
+       },
+       "event": {
+        "action": "+ Circle"
+       },
+       "after": {
+        "rows": 64
+       },
+       "change": "insert-one-and-select",
+       "request": "Circle"
+      },
+      {
+       "action": "+ Circle",
+       "case": "full",
+       "setup": [
+        {
+         "call": "openDrawing",
+         "rows": 64
+        }
+       ],
+       "before": {
+        "rows": 64
+       },
+       "event": {
+        "action": "+ Circle"
+       },
+       "after": {
+        "rows": 64
+       },
+       "change": "preserve-and-report-capacity",
+       "request": null
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/published-scenarios.v1.schema.json": {
+   "": [
+    {
+     "contractId": "published-scenarios.v1",
+     "status": "PUBLISHED",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "verification": "sha256:395e40732d30f3a2b8af941edafe82cd1c62ad941045de93ec0f00fff684029c",
+     "manifest": "sha256:9346f8fa89a1cb89df290af41e07cf4a5506bcce6b604d5ce979a3ca07730b7a",
+     "document": {
+      "at": "projects/tiny-svg-editor/fa4cba86e3e3/scenarios.json",
+      "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828"
+     },
+     "features": [
+      {
+       "scenario": "drag-item",
+       "obligation": "drawing.drag-item",
+       "at": "projects/tiny-svg-editor/features/drawing.drag-item.feature",
+       "feature": "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac",
+       "circuit": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590"
+      }
+     ],
+     "stored": [
+      "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+      "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac",
+      "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590"
+     ],
+     "reused": []
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/repository-transformation-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "repository-transformation-request.v1",
+     "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+     "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/repository-transformation-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "repository-transformation-result.v1",
+     "status": "TRANSFORMED",
+     "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+     "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+     "coverage": {
+      "files": 4,
+      "read": 4,
+      "steps": 778,
+      "claimed": 778,
+      "unassigned": 0
+     },
+     "kernels": [
+      "node"
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-debug-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-debug-request.v1",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "circuit": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+     "evidence": {
+      "kind": "fixture",
+      "id": "full",
+      "input": {
+       "rows": 64
+      },
+      "answers": {},
+      "expected": "preserve-and-report-capacity",
+      "observed": {
+       "outcome": null,
+       "effects": [
+        "the selection moved"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-debug-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-debug-result.v1",
+     "status": "FIX_VERIFIED",
+     "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
+     "reproduced": {
+      "run": "full-reproduced",
+      "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+      "outcome": null
+     },
+     "divergence": {
+      "operation": "pick",
+      "circuit": "src-main-start",
+      "kernel": "node",
+      "source": {
+       "path": "src/main.js",
+       "lines": [
+        93,
+        95
+       ]
+      }
+     },
+     "repair": "sha256:0191a550e2e991cedd21a48f814f4dbd52283e2d32cad8e228bc96643cd2ea01",
+     "working": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+     "checks": [
+      {
+       "case": "full",
+       "expected": "preserve-and-report-capacity",
+       "before": null,
+       "after": "preserve-and-report-capacity",
+       "holds": true
+      }
+     ],
+     "consumers": []
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-execution-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-execution-result.v1",
+     "status": "EXECUTED",
+     "run": "saved",
+     "invocation": "saved-1",
+     "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+     "circuit": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf",
+     "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+     "outcome": "saved",
+     "output": {
+      "kind": "ui",
+      "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+      "run": "saved",
+      "root": "saved-1",
+      "circuit": "save-drawing",
+      "outcome": "saved",
+      "input": {
+       "name": "Demo",
+       "drawing": "sha256:6601044752a4b21040aa562ce8d65459b5fb5bf69eeb73fab1168358af32fc17"
+      },
+      "ui": {
+       "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22940%22%20viewBox%3D%220%200%20760%20412%22%20aria-label%3D%22Drawing%20canvas%22%3E%3Crect%20width%3D%22760%22%20height%3D%22412%22%20rx%3D%2214%22%20fill%3D%22%23f2f6fb%22%2F%3E%3Cline%20x1%3D%2218%22%20y1%3D%22362%22%20x2%3D%22742%22%20y2%3D%22362%22%20stroke%3D%22%23d3ddea%22%2F%3E%3Cg%20id%3D%22containers%22%3E%3Cg%20data-kind%3D%22Container%22%20data-name%3D%22Container%201%22%20data-container%3D%22Container%201%22%20cursor%3D%22grab%22%20stroke-width%3D%222%22%20transform%3D%22translate(568%2C%20152)%22%20stroke%3D%22none%22%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22%23deebfb%22%2F%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%236b94c4%22%20stroke-dasharray%3D%227%205%22%2F%3E%3Ctext%20x%3D%22-127%22%20y%3D%22-83%22%20fill%3D%22%23315f91%22%20stroke%3D%22none%22%20font-weight%3D%22600%22%20font-size%3D%2215%22%3EContainer%201%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20id%3D%22shapes%22%3E%3Cg%20data-kind%3D%22Rectangle%22%20data-name%3D%22Rectangle%201%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(84%2C%2085)%22%20stroke%3D%22%23173c68%22%3E%3Crect%20x%3D%22-38%22%20y%3D%22-29%22%20rx%3D%228%22%20width%3D%2276%22%20height%3D%2258%22%20fill%3D%22steelblue%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Circle%22%20data-name%3D%22Circle%202%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(197%2C%2085)%22%20stroke%3D%22none%22%3E%3Ccircle%20r%3D%2233%22%20fill%3D%22%23ee9556%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Diamond%22%20data-name%3D%22Diamond%203%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(310%2C%2085)%22%20stroke%3D%22none%22%3E%3Cpolygon%20points%3D%220%2C-35%2037%2C0%200%2C35%20-37%2C0%22%20fill%3D%22%2314ad98%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ctext%20x%3D%2220%22%20y%3D%22389%22%20fill%3D%22%23344863%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%3ERectangle%201%20%20%2F%20%20Canvas%3C%2Ftext%3E%3Ctext%20x%3D%22740%22%20y%3D%22389%22%20fill%3D%22%23526780%22%20font-size%3D%2214%22%20text-anchor%3D%22end%22%3EDrag%20shapes%20or%20containers%20inside%20or%20back%20out%3C%2Ftext%3E%3C%2Fsvg%3E",
+       "description": "Container 1, Rectangle 1, Circle 2, Diamond 3",
+       "facts": {
+        "selection": "Rectangle 1",
+        "items": [
+         "Container 1",
+         "Rectangle 1",
+         "Circle 2",
+         "Diamond 3"
+        ],
+        "dragging": false,
+        "controls": [
+         "+ Rectangle",
+         "+ Circle",
+         "+ Triangle",
+         "+ Diamond",
+         "+ Container",
+         "Paint it red",
+         "Move right"
+        ]
+       }
+      },
+      "payload": "{\"version\":1,\"rows\":[[\"Container\",\"Container 1\",\"\",568,152,\"#deebfb\",false],[\"Rectangle\",\"Rectangle 1\",\"\",84,85,\"steelblue\",true],[\"Circle\",\"Circle 2\",\"\",197,85,\"#ee9556\",false],[\"Diamond\",\"Diamond 3\",\"\",310,85,\"#14ad98\",false]]}\n",
+      "file": {
+       "path": "drawings/Demo.drawing.json",
+       "visit": "saved-5",
+       "text": "{\"version\":1,\"rows\":[[\"Container\",\"Container 1\",\"\",568,152,\"#deebfb\",false],[\"Rectangle\",\"Rectangle 1\",\"\",84,85,\"steelblue\",true],[\"Circle\",\"Circle 2\",\"\",197,85,\"#ee9556\",false],[\"Diamond\",\"Diamond 3\",\"\",310,85,\"#14ad98\",false]]}\n",
+       "digest": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+      },
+      "reopened": {
+       "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22940%22%20viewBox%3D%220%200%20760%20412%22%20aria-label%3D%22Drawing%20canvas%22%3E%3Crect%20width%3D%22760%22%20height%3D%22412%22%20rx%3D%2214%22%20fill%3D%22%23f2f6fb%22%2F%3E%3Cline%20x1%3D%2218%22%20y1%3D%22362%22%20x2%3D%22742%22%20y2%3D%22362%22%20stroke%3D%22%23d3ddea%22%2F%3E%3Cg%20id%3D%22containers%22%3E%3Cg%20data-kind%3D%22Container%22%20data-name%3D%22Container%201%22%20data-container%3D%22Container%201%22%20cursor%3D%22grab%22%20stroke-width%3D%222%22%20transform%3D%22translate(568%2C%20152)%22%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22%23deebfb%22%2F%3E%3Crect%20x%3D%22-144%22%20y%3D%22-110%22%20width%3D%22288%22%20height%3D%22220%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%236b94c4%22%20stroke-dasharray%3D%227%205%22%2F%3E%3Ctext%20x%3D%22-127%22%20y%3D%22-83%22%20fill%3D%22%23315f91%22%20stroke%3D%22none%22%20font-weight%3D%22600%22%20font-size%3D%2215%22%3EContainer%201%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20id%3D%22shapes%22%3E%3Cg%20data-kind%3D%22Rectangle%22%20data-name%3D%22Rectangle%201%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(84%2C%2085)%22%20stroke%3D%22%23173c68%22%3E%3Crect%20x%3D%22-38%22%20y%3D%22-29%22%20rx%3D%228%22%20width%3D%2276%22%20height%3D%2258%22%20fill%3D%22steelblue%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Circle%22%20data-name%3D%22Circle%202%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(197%2C%2085)%22%3E%3Ccircle%20r%3D%2233%22%20fill%3D%22%23ee9556%22%2F%3E%3C%2Fg%3E%3Cg%20data-kind%3D%22Diamond%22%20data-name%3D%22Diamond%203%22%20cursor%3D%22grab%22%20stroke-width%3D%223%22%20transform%3D%22translate(310%2C%2085)%22%3E%3Cpolygon%20points%3D%220%2C-35%2037%2C0%200%2C35%20-37%2C0%22%20fill%3D%22%2314ad98%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Ctext%20x%3D%2220%22%20y%3D%22389%22%20fill%3D%22%23344863%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%3ERectangle%201%20%20%2F%20%20Canvas%3C%2Ftext%3E%3Ctext%20x%3D%22740%22%20y%3D%22389%22%20fill%3D%22%23526780%22%20font-size%3D%2214%22%20text-anchor%3D%22end%22%3EDrag%20shapes%20or%20containers%20inside%20or%20back%20out%3C%2Ftext%3E%3C%2Fsvg%3E",
+       "description": "Container 1, Rectangle 1, Circle 2, Diamond 3",
+       "facts": {
+        "selection": "Rectangle 1",
+        "items": [
+         "Container 1",
+         "Rectangle 1",
+         "Circle 2",
+         "Diamond 3"
+        ],
+        "dragging": false,
+        "controls": [
+         "+ Rectangle",
+         "+ Circle",
+         "+ Triangle",
+         "+ Diamond",
+         "+ Container",
+         "Paint it red",
+         "Move right"
+        ]
+       }
+      },
+      "inputDigest": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+      "trace": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf"
+     },
+     "confirmed": true
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-publication-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-publication-request.v1",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "verification": "sha256:395e40732d30f3a2b8af941edafe82cd1c62ad941045de93ec0f00fff684029c",
+     "authorization": {
+      "pattern": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+      "by": "engineer",
+      "at": "2026-12-22T15:04:00Z"
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-repair.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-repair.v1",
+     "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
+     "cause": {
+      "operation": "pick",
+      "circuit": "src-main-start",
+      "kernel": "node",
+      "source": {
+       "path": "src/main.js",
+       "lines": [
+        93,
+        95
+       ]
+      }
+     },
+     "change": {
+      "file": "circuits/save-drawing.sej.json",
+      "before": [],
+      "after": []
+     },
+     "consumers": [],
+     "state": "PROPOSED"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-run-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-run-request.v1",
+     "circuit": "sha256:5f8c3fe5ffd2b188687ff034a70c0f6312da071988154ddec2e98b2dfcf1c14b",
+     "mode": "fixture",
+     "fixture": "saved",
+     "input": {
+      "drawing": "sha256:6601044752a4b21040aa562ce8d65459b5fb5bf69eeb73fab1168358af32fc17",
+      "name": "Demo"
+     },
+     "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-run.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-run.v1",
+     "run": "saved",
+     "invocation": "saved-1",
+     "mode": "fixture",
+     "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+     "circuit": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf",
+     "fixture": "saved",
+     "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+     "visits": [
+      {
+       "id": "saved-1",
+       "scenario": "save-drawing",
+       "kernel": "node",
+       "answer": "saved",
+       "steps": []
+      }
+     ],
+     "outcome": "saved"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-verification-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-verification-request.v1",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-verification.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-verification.v1",
+     "status": "VERIFIED",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+     "working": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "cases": [
+      {
+       "scenario": "drag-item",
+       "case": "room",
+       "kernel": "node",
+       "expected": "insert-one-and-select",
+       "observed": "insert-one-and-select",
+       "holds": true
+      },
+      {
+       "scenario": "drag-item",
+       "case": "full",
+       "kernel": "node",
+       "expected": "preserve-and-report-capacity",
+       "observed": "preserve-and-report-capacity",
+       "holds": true
+      },
+      {
+       "scenario": "drag-item",
+       "case": "drag",
+       "kernel": "node",
+       "expected": "preserve-during-gesture",
+       "observed": "preserve-during-gesture",
+       "holds": true
+      },
+      {
+       "scenario": "drag-item",
+       "case": "selected",
+       "kernel": "node",
+       "expected": "insert-one-and-select",
+       "observed": "insert-one-and-select",
+       "holds": true
+      },
+      {
+       "scenario": "drag-item",
+       "case": "edge",
+       "kernel": "node",
+       "expected": "insert-one-and-select",
+       "observed": "insert-one-and-select",
+       "holds": true
+      }
+     ],
+     "handoffs": [],
+     "rules": [
+      {
+       "fixture": "open-competitor",
+       "twin": "open-competitor-reversed",
+       "disposition": "INCOMPLETE",
+       "reversed": "INCOMPLETE",
+       "holds": true
+      },
+      {
+       "fixture": "competitor",
+       "twin": "competitor-reversed",
+       "disposition": "AMBIGUOUS",
+       "reversed": "AMBIGUOUS",
+       "holds": true
+      },
+      {
+       "fixture": "kept",
+       "twin": "kept-reversed",
+       "disposition": "RETAINED",
+       "reversed": "RETAINED",
+       "holds": true
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/scenario-wording.v1.schema.json": {
+   "": [
+    {
+     "contractId": "scenario-wording.v1",
+     "project": "tiny-svg-editor",
+     "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "meaning": "sha256:eaa69dc31ae21492247ecf8457b62066c85ef780fa622b66f4df86e64e82c896",
+     "labels": {
+      "drawing.drag-item": {
+       "label": "Drag an item"
+      }
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/working-project.v1.schema.json": {
+   "": [
+    {
+     "contractId": "working-project.v1",
+     "project": "tiny-svg-editor",
+     "base": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+     "manifest": [
+      {
+       "path": "circuits/save-drawing.sej.json",
+       "digest": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+       "circuit": "src-main-start"
+      }
+     ],
+     "buffers": [],
+     "digest": "sha256:c2ce55ae940a28f8182fa34515041541f795a61f77f62443ce8c65ffd42d7d30"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/resolution-screens.schema.json": {
+   "": [
+    {
+     "about": "A command-line project's run, its terminal after each step.",
+     "grow": [
+      "+ Item"
+     ],
+     "runs": [
+      {
+       "revision": "r1",
+       "circuit": "count-lines",
+       "case": "two-lines",
+       "given": {
+        "path": {
+         "value": "notes.txt"
+        }
+       },
+       "press": "count"
+      }
+     ],
+     "captures": [
+      {
+       "revision": "r1",
+       "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+       "circuit": "count-lines",
+       "case": "two-lines",
+       "kind": "cli",
+       "given": {
+        "path": "notes.txt"
+       },
+       "before": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "after": {
+        "read": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "print": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "answer": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+       },
+       "press": "count"
+      }
+     ],
+     "frames": {
+      "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+       "command": "count-lines notes.txt",
+       "stdout": "",
+       "stderr": ""
+      },
+      "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+       "command": "count-lines notes.txt",
+       "stdout": "notes.txt: 2 lines\n",
+       "stderr": ""
+      },
+      "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+       "command": "count-lines notes.txt",
+       "stdout": "notes.txt: 2 lines\n",
+       "stderr": "",
+       "exitCode": 0
+      }
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/scene.schema.json": {
+   "/$defs/sej-edit": [
+    [
+     {
+      "source": "assess-capital-intensity",
+      "scaffold": {
+       "id": "assess-capital-intensity",
+       "given": [
+        {
+         "name": "ticker"
+        }
+       ],
+       "calls": [
+        {
+         "name": "read-statements",
+         "provider": "read-yahoo-financial-statements",
+         "takes": [
+          "ticker"
+         ]
+        }
+       ],
+       "outcomes": []
+      },
+      "note": "Creating it scaffolds the statements read from the ticker."
+     },
+     {
+      "source": "assess-capital-intensity",
+      "change": "/outcomes/CAPITAL_HEAVY/when/right/value",
+      "to": 3999,
+      "note": "More than forty percent becomes at least forty percent."
+     },
+     {
+      "source": "screen-capital-light-company",
+      "bind": {
+       "step": "intensity",
+       "provider": "assess-capital-intensity"
+      }
+     }
+    ]
+   ],
+   "/$defs/sej-edit/$defs/source": [
+    {
+     "id": "assess-capital-intensity",
+     "revision": 2,
+     "given": [
+      {
+       "name": "ticker",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z.]{0,9}$"
+       }
+      }
+     ],
+     "steps": [
+      {
+       "name": "read-statements",
+       "provider": "read-yahoo-financial-statements",
+       "expression": {
+        "op": "object",
+        "fields": {
+         "ticker": {
+          "op": "path",
+          "path": "ticker"
+         }
+        }
+       }
+      },
+      {
+       "name": "work-share",
+       "expression": {
+        "op": "let",
+        "bindings": {
+         "cfo": {
+          "op": "path",
+          "path": "read-statements.cashFlow.operatingCashFlow.0"
+         },
+         "capex": {
+          "op": "subtract",
+          "left": {
+           "op": "literal",
+           "value": 0
+          },
+          "right": {
+           "op": "path",
+           "path": "read-statements.cashFlow.capitalExpenditure.0"
+          }
+         }
+        },
+        "value": {
+         "op": "divide",
+         "left": {
+          "op": "multiply",
+          "left": {
+           "op": "path",
+           "from": "capex",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 10000
+          }
+         },
+         "right": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         }
+        }
+       }
+      }
+     ],
+     "outcomes": [
+      {
+       "id": "CAPITAL_LIGHT",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "literal",
+         "value": 4000
+        },
+        "right": {
+         "op": "path",
+         "path": "work-share"
+        }
+       }
+      },
+      {
+       "id": "CAPITAL_HEAVY",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "work-share"
+        },
+        "right": {
+         "op": "literal",
+         "value": 3999
+        }
+       }
+      }
+     ],
+     "examples": [
+      {
+       "label": "McDonald's, FY2025",
+       "given": {
+        "ticker": "MCD"
+       },
+       "answers": {
+        "read-statements": {
+         "cashFlow": {
+          "operatingCashFlow": [
+           10050000000
+          ],
+          "capitalExpenditure": [
+           -3050000000
+          ]
+         }
+        }
+       },
+       "expect": {
+        "outcome": "CAPITAL_LIGHT"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/api-catalogue/contracts/lifecycle-needs.schema.json": {
+   "": [
+    {
+     "$schema": "../contracts/needs.draft.schema.json",
+     "about": "The lease case's needs.",
+     "kinds": {
+      "catalogue": {
+       "word": "API catalogue",
+       "glyph": "catalog"
+      },
+      "kernel": {
+       "word": "Kernels",
+       "glyph": "cube"
+      },
+      "host": {
+       "word": "API host",
+       "glyph": "cloud"
+      },
+      "estate": {
+       "word": "Estate database",
+       "glyph": "database"
+      },
+      "identity": {
+       "word": "Identity database",
+       "glyph": "user"
+      }
+     },
+     "shared": [
+      {
+       "need": "coding-agent#resume-turn",
+       "foundations": [
+        "reconcile"
+       ],
+       "seen": [
+        "capability-foundation/lease#resume"
+       ]
+      }
+     ],
+     "needs": [
+      {
+       "id": "establish-fulfillment",
+       "kind": "catalogue",
+       "capability": "establish-fulfillment",
+       "word": "Establish fulfillment",
+       "what": "Takes a retained request and its runs, and checks every obligation against its own receipt for the intended audience. Answers FULFILLED with the receipt that closes it, or HELD with the first obligation left unmet. Keeps its verdict with the request.",
+       "answers": [
+        "FULFILLED",
+        "HELD"
+       ],
+       "foundations": [
+        "fulfill"
+       ],
+       "seen": [
+        "capability-foundation/lease#unfulfilled"
+       ]
+      }
+     ]
+    }
+   ],
+   "/$defs/x-capability-foundation-uses": [
+    {
+     "$schema": "../contracts/uses.draft.schema.json",
+     "about": "The lease case, the first page built.",
+     "groups": [
+      {
+       "id": "recover",
+       "word": "Recover",
+       "glyph": "recovery"
+      }
+     ],
+     "uses": [
+      {
+       "id": "lease",
+       "word": "Finish an unanswered question",
+       "glyph": "question",
+       "group": "recover",
+       "consumer": "coding-agent",
+       "request": {
+        "promise": "Answer the engineer's question about an application lease and a database lock.",
+        "audience": "The engineer who asked",
+        "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+       },
+       "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 49,
+        "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
+       },
+       "plays": {
+        "scene": "lease",
+        "opens": [
+         "coding-agent/question#answered",
+         "coding-agent/question#source"
+        ]
+       },
+       "runs": [
+        "lease-held",
+        "lease-resumed"
+       ],
+       "decision": {
+        "stage": "fulfill",
+        "question": "Every fixture holds and the question is still unanswered. What carries it on?",
+        "right": "Resume from the first unfinished obligation",
+        "wrong": "Publish generation 50 and run every fixture again",
+        "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
+       },
+       "closes": "The engineer reads a cited answer in the conversation where they asked.",
+       "shows": [
+        "active",
+        "verified",
+        "fulfilled"
+       ],
+       "distinction": {
+        "proved": "verified",
+        "unproved": "fulfilled",
+        "why": "Activation fixtures prove the catalogue. Only the answer reaching the engineer, cited, fulfills the request."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/api-catalogue/contracts/lifecycle-run.schema.json": {
+   "/$defs/x-capability-foundation-uses": [
+    {
+     "$schema": "../contracts/uses.draft.schema.json",
+     "about": "The lease case, the first page built.",
+     "groups": [
+      {
+       "id": "recover",
+       "word": "Recover",
+       "glyph": "recovery"
+      }
+     ],
+     "uses": [
+      {
+       "id": "lease",
+       "word": "Finish an unanswered question",
+       "glyph": "question",
+       "group": "recover",
+       "consumer": "coding-agent",
+       "request": {
+        "promise": "Answer the engineer's question about an application lease and a database lock.",
+        "audience": "The engineer who asked",
+        "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+       },
+       "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 49,
+        "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
+       },
+       "plays": {
+        "scene": "lease",
+        "opens": [
+         "coding-agent/question#answered",
+         "coding-agent/question#source"
+        ]
+       },
+       "runs": [
+        "lease-held",
+        "lease-resumed"
+       ],
+       "decision": {
+        "stage": "fulfill",
+        "question": "Every fixture holds and the question is still unanswered. What carries it on?",
+        "right": "Resume from the first unfinished obligation",
+        "wrong": "Publish generation 50 and run every fixture again",
+        "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
+       },
+       "closes": "The engineer reads a cited answer in the conversation where they asked.",
+       "shows": [
+        "active",
+        "verified",
+        "fulfilled"
+       ],
+       "distinction": {
+        "proved": "verified",
+        "unproved": "fulfilled",
+        "why": "Activation fixtures prove the catalogue. Only the answer reaching the engineer, cited, fulfills the request."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/api-catalogue/contracts/lifecycle-scene.schema.json": {
+   "/$defs/x-circuit-maintenance-sej-edit": [
+    [
+     {
+      "source": "assess-capital-intensity",
+      "scaffold": {
+       "id": "assess-capital-intensity",
+       "given": [
+        {
+         "name": "ticker"
+        }
+       ],
+       "calls": [
+        {
+         "name": "read-statements",
+         "provider": "read-yahoo-financial-statements",
+         "takes": [
+          "ticker"
+         ]
+        }
+       ],
+       "outcomes": []
+      },
+      "note": "Creating it scaffolds the statements read from the ticker."
+     },
+     {
+      "source": "assess-capital-intensity",
+      "change": "/outcomes/CAPITAL_HEAVY/when/right/value",
+      "to": 3999,
+      "note": "More than forty percent becomes at least forty percent."
+     },
+     {
+      "source": "screen-capital-light-company",
+      "bind": {
+       "step": "intensity",
+       "provider": "assess-capital-intensity"
+      }
+     }
+    ]
+   ],
+   "/$defs/x-circuit-maintenance-sej-source": [
+    {
+     "id": "assess-capital-intensity",
+     "revision": 2,
+     "given": [
+      {
+       "name": "ticker",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z.]{0,9}$"
+       }
+      }
+     ],
+     "steps": [
+      {
+       "name": "read-statements",
+       "provider": "read-yahoo-financial-statements",
+       "expression": {
+        "op": "object",
+        "fields": {
+         "ticker": {
+          "op": "path",
+          "path": "ticker"
+         }
+        }
+       }
+      },
+      {
+       "name": "work-share",
+       "expression": {
+        "op": "let",
+        "bindings": {
+         "cfo": {
+          "op": "path",
+          "path": "read-statements.cashFlow.operatingCashFlow.0"
+         },
+         "capex": {
+          "op": "subtract",
+          "left": {
+           "op": "literal",
+           "value": 0
+          },
+          "right": {
+           "op": "path",
+           "path": "read-statements.cashFlow.capitalExpenditure.0"
+          }
+         }
+        },
+        "value": {
+         "op": "divide",
+         "left": {
+          "op": "multiply",
+          "left": {
+           "op": "path",
+           "from": "capex",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 10000
+          }
+         },
+         "right": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         }
+        }
+       }
+      }
+     ],
+     "outcomes": [
+      {
+       "id": "CAPITAL_LIGHT",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "literal",
+         "value": 4000
+        },
+        "right": {
+         "op": "path",
+         "path": "work-share"
+        }
+       }
+      },
+      {
+       "id": "CAPITAL_HEAVY",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "work-share"
+        },
+        "right": {
+         "op": "literal",
+         "value": 3999
+        }
+       }
+      }
+     ],
+     "examples": [
+      {
+       "label": "McDonald's, FY2025",
+       "given": {
+        "ticker": "MCD"
+       },
+       "answers": {
+        "read-statements": {
+         "cashFlow": {
+          "operatingCashFlow": [
+           10050000000
+          ],
+          "capitalExpenditure": [
+           -3050000000
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/api-catalogue/contracts/lifecycle-uses.schema.json": {
+   "": [
+    {
+     "$schema": "../contracts/uses.draft.schema.json",
+     "about": "The lease case, the first page built.",
+     "groups": [
+      {
+       "id": "recover",
+       "word": "Recover",
+       "glyph": "recovery"
+      }
+     ],
+     "uses": [
+      {
+       "id": "lease",
+       "word": "Finish an unanswered question",
+       "glyph": "question",
+       "group": "recover",
+       "consumer": "coding-agent",
+       "request": {
+        "promise": "Answer the engineer's question about an application lease and a database lock.",
+        "audience": "The engineer who asked",
+        "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+       },
+       "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 49,
+        "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
+       },
+       "plays": {
+        "scene": "lease",
+        "opens": [
+         "coding-agent/question#answered",
+         "coding-agent/question#source"
+        ]
+       },
+       "runs": [
+        "lease-held",
+        "lease-resumed"
+       ],
+       "decision": {
+        "stage": "fulfill",
+        "question": "Every fixture holds and the question is still unanswered. What carries it on?",
+        "right": "Resume from the first unfinished obligation",
+        "wrong": "Publish generation 50 and run every fixture again",
+        "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
+       },
+       "closes": "The engineer reads a cited answer in the conversation where they asked.",
+       "shows": [
+        "active",
+        "verified",
+        "fulfilled"
+       ],
+       "distinction": {
+        "proved": "verified",
+        "unproved": "fulfilled",
+        "why": "Activation fixtures prove the catalogue. Only the answer reaching the engineer, cited, fulfills the request."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/api-catalogue/contracts/lifecycle-view.schema.json": {
+   "": [
+    {
+     "open": {
+      "kind": "state",
+      "id": "fulfilled"
+     },
+     "canvas": {
+      "rows": [
+       {
+        "id": "states",
+        "word": "Readiness",
+        "glyph": "checklist",
+        "chips": [
+         {
+          "id": "active",
+          "kind": "state",
+          "word": "Active",
+          "glyph": "release",
+          "light": "done",
+          "target": "state:active",
+          "popup": {
+           "title": "Active",
+           "facts": [
+            {
+             "glyph": "receipt",
+             "word": "Receipt",
+             "value": "activation-receipt.v1, run lease-held"
+            }
+           ]
+          }
+         },
+         {
+          "id": "verified",
+          "kind": "state",
+          "word": "Verified",
+          "glyph": "verified",
+          "light": "done",
+          "target": "state:verified",
+          "popup": {
+           "title": "Verified",
+           "facts": [
+            {
+             "glyph": "fixture",
+             "word": "Fixtures",
+             "value": "66 of 66 end as expected"
+            }
+           ]
+          }
+         },
+         {
+          "id": "fulfilled",
+          "kind": "state",
+          "word": "Fulfilled",
+          "glyph": "receipt",
+          "light": "held",
+          "target": "state:fulfilled",
+          "popup": {
+           "title": "Fulfilled",
+           "facts": [
+            {
+             "glyph": "alert",
+             "word": "First unmet obligation",
+             "value": "A cited answer reaches the engineer in the same conversation"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "circuit": {
+      "id": "capability-lifecycle",
+      "blueprint": "data/lifecycle/circuits/capability-lifecycle.json",
+      "at": "fulfill",
+      "lit": [
+       {
+        "part": "activate",
+        "light": "done"
+       },
+       {
+        "part": "verify",
+        "light": "done"
+       },
+       {
+        "part": "fulfill",
+        "light": "held"
+       }
+      ],
+      "route": [
+       {
+        "from": "verify",
+        "to": "fulfill"
+       }
+      ]
+     },
+     "estate": null,
+     "lens": {
+      "kind": "state",
+      "id": "fulfilled",
+      "word": "Fulfilled",
+      "glyph": "receipt",
+      "about": "The original objective has been satisfied.",
+      "tiles": [
+       {
+        "id": "obligation",
+        "word": "First unmet obligation",
+        "glyph": "alert",
+        "value": "The answer",
+        "tone": "amber",
+        "popup": {
+         "title": "The answer",
+         "facts": [
+          {
+           "glyph": "chat",
+           "word": "Conversation",
+           "value": "The question, and no answer"
+          }
+         ]
+        },
+        "target": "obligation:answer"
+       }
+      ],
+      "actions": [
+       {
+        "id": "resume",
+        "word": "Resume the request",
+        "glyph": "resume",
+        "target": "act:resume",
+        "primary": true
+       }
+      ]
+     },
+     "dialog": null,
+     "strip": null
+    }
+   ],
+   "/$defs/x-capability-foundation-uses": [
+    {
+     "$schema": "../contracts/uses.draft.schema.json",
+     "about": "The lease case, the first page built.",
+     "groups": [
+      {
+       "id": "recover",
+       "word": "Recover",
+       "glyph": "recovery"
+      }
+     ],
+     "uses": [
+      {
+       "id": "lease",
+       "word": "Finish an unanswered question",
+       "glyph": "question",
+       "group": "recover",
+       "consumer": "coding-agent",
+       "request": {
+        "promise": "Answer the engineer's question about an application lease and a database lock.",
+        "audience": "The engineer who asked",
+        "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+       },
+       "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 49,
+        "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
+       },
+       "plays": {
+        "scene": "lease",
+        "opens": [
+         "coding-agent/question#answered",
+         "coding-agent/question#source"
+        ]
+       },
+       "runs": [
+        "lease-held",
+        "lease-resumed"
+       ],
+       "decision": {
+        "stage": "fulfill",
+        "question": "Every fixture holds and the question is still unanswered. What carries it on?",
+        "right": "Resume from the first unfinished obligation",
+        "wrong": "Publish generation 50 and run every fixture again",
+        "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
+       },
+       "closes": "The engineer reads a cited answer in the conversation where they asked.",
+       "shows": [
+        "active",
+        "verified",
+        "fulfilled"
+       ],
+       "distinction": {
+        "proved": "verified",
+        "unproved": "fulfilled",
+        "why": "Activation fixtures prove the catalogue. Only the answer reaching the engineer, cited, fulfills the request."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/sej/contracts/graph.schema.json": {
+   "/$defs/source": [
+    {
+     "id": "assess-capital-intensity",
+     "revision": 2,
+     "given": [
+      {
+       "name": "ticker",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z.]{0,9}$"
+       }
+      }
+     ],
+     "steps": [
+      {
+       "name": "read-statements",
+       "provider": "read-yahoo-financial-statements",
+       "expression": {
+        "op": "object",
+        "fields": {
+         "ticker": {
+          "op": "path",
+          "path": "ticker"
+         }
+        }
+       }
+      },
+      {
+       "name": "work-share",
+       "expression": {
+        "op": "let",
+        "bindings": {
+         "cfo": {
+          "op": "path",
+          "path": "read-statements.cashFlow.operatingCashFlow.0"
+         },
+         "capex": {
+          "op": "subtract",
+          "left": {
+           "op": "literal",
+           "value": 0
+          },
+          "right": {
+           "op": "path",
+           "path": "read-statements.cashFlow.capitalExpenditure.0"
+          }
+         }
+        },
+        "value": {
+         "op": "divide",
+         "left": {
+          "op": "multiply",
+          "left": {
+           "op": "path",
+           "from": "capex",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 10000
+          }
+         },
+         "right": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         }
+        }
+       }
+      }
+     ],
+     "outcomes": [
+      {
+       "id": "CAPITAL_LIGHT",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "literal",
+         "value": 4000
+        },
+        "right": {
+         "op": "path",
+         "path": "work-share"
+        }
+       }
+      },
+      {
+       "id": "CAPITAL_HEAVY",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "work-share"
+        },
+        "right": {
+         "op": "literal",
+         "value": 3999
+        }
+       }
+      }
+     ],
+     "examples": [
+      {
+       "label": "McDonald's, FY2025",
+       "given": {
+        "ticker": "MCD"
+       },
+       "answers": {
+        "read-statements": {
+         "cashFlow": {
+          "operatingCashFlow": [
+           10050000000
+          ],
+          "capitalExpenditure": [
+           -3050000000
+          ]
+         }
+        }
+       },
+       "expect": {
+        "outcome": "CAPITAL_LIGHT"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/sej/contracts/sej-edit.schema.json": {
+   "": [
+    [
+     {
+      "source": "assess-capital-intensity",
+      "scaffold": {
+       "id": "assess-capital-intensity",
+       "given": [
+        {
+         "name": "ticker"
+        }
+       ],
+       "calls": [
+        {
+         "name": "read-statements",
+         "provider": "read-yahoo-financial-statements",
+         "takes": [
+          "ticker"
+         ]
+        }
+       ],
+       "outcomes": []
+      },
+      "note": "Creating it scaffolds the statements read from the ticker."
+     },
+     {
+      "source": "assess-capital-intensity",
+      "change": "/outcomes/CAPITAL_HEAVY/when/right/value",
+      "to": 3999,
+      "note": "More than forty percent becomes at least forty percent."
+     },
+     {
+      "source": "screen-capital-light-company",
+      "bind": {
+       "step": "intensity",
+       "provider": "assess-capital-intensity"
+      }
+     }
+    ]
+   ],
+   "/$defs/source": [
+    {
+     "id": "assess-capital-intensity",
+     "revision": 2,
+     "given": [
+      {
+       "name": "ticker",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z.]{0,9}$"
+       }
+      }
+     ],
+     "steps": [
+      {
+       "name": "read-statements",
+       "provider": "read-yahoo-financial-statements",
+       "expression": {
+        "op": "object",
+        "fields": {
+         "ticker": {
+          "op": "path",
+          "path": "ticker"
+         }
+        }
+       }
+      },
+      {
+       "name": "work-share",
+       "expression": {
+        "op": "let",
+        "bindings": {
+         "cfo": {
+          "op": "path",
+          "path": "read-statements.cashFlow.operatingCashFlow.0"
+         },
+         "capex": {
+          "op": "subtract",
+          "left": {
+           "op": "literal",
+           "value": 0
+          },
+          "right": {
+           "op": "path",
+           "path": "read-statements.cashFlow.capitalExpenditure.0"
+          }
+         }
+        },
+        "value": {
+         "op": "divide",
+         "left": {
+          "op": "multiply",
+          "left": {
+           "op": "path",
+           "from": "capex",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 10000
+          }
+         },
+         "right": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         }
+        }
+       }
+      }
+     ],
+     "outcomes": [
+      {
+       "id": "CAPITAL_LIGHT",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "literal",
+         "value": 4000
+        },
+        "right": {
+         "op": "path",
+         "path": "work-share"
+        }
+       }
+      },
+      {
+       "id": "CAPITAL_HEAVY",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "work-share"
+        },
+        "right": {
+         "op": "literal",
+         "value": 3999
+        }
+       }
+      }
+     ],
+     "examples": [
+      {
+       "label": "McDonald's, FY2025",
+       "given": {
+        "ticker": "MCD"
+       },
+       "answers": {
+        "read-statements": {
+         "cashFlow": {
+          "operatingCashFlow": [
+           10050000000
+          ],
+          "capitalExpenditure": [
+           -3050000000
+          ]
+         }
+        }
+       },
+       "expect": {
+        "outcome": "CAPITAL_LIGHT"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/sej/contracts/sej-source.schema.json": {
+   "": [
+    {
+     "id": "assess-capital-intensity",
+     "revision": 2,
+     "given": [
+      {
+       "name": "ticker",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z.]{0,9}$"
+       }
+      }
+     ],
+     "steps": [
+      {
+       "name": "read-statements",
+       "provider": "read-yahoo-financial-statements",
+       "expression": {
+        "op": "object",
+        "fields": {
+         "ticker": {
+          "op": "path",
+          "path": "ticker"
+         }
+        }
+       }
+      },
+      {
+       "name": "work-share",
+       "expression": {
+        "op": "let",
+        "bindings": {
+         "cfo": {
+          "op": "path",
+          "path": "read-statements.cashFlow.operatingCashFlow.0"
+         },
+         "capex": {
+          "op": "subtract",
+          "left": {
+           "op": "literal",
+           "value": 0
+          },
+          "right": {
+           "op": "path",
+           "path": "read-statements.cashFlow.capitalExpenditure.0"
+          }
+         }
+        },
+        "value": {
+         "op": "divide",
+         "left": {
+          "op": "multiply",
+          "left": {
+           "op": "path",
+           "from": "capex",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 10000
+          }
+         },
+         "right": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         }
+        }
+       }
+      }
+     ],
+     "outcomes": [
+      {
+       "id": "CAPITAL_LIGHT",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "literal",
+         "value": 4000
+        },
+        "right": {
+         "op": "path",
+         "path": "work-share"
+        }
+       }
+      },
+      {
+       "id": "CAPITAL_HEAVY",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "work-share"
+        },
+        "right": {
+         "op": "literal",
+         "value": 3999
+        }
+       }
+      }
+     ],
+     "examples": [
+      {
+       "label": "McDonald's, FY2025",
+       "given": {
+        "ticker": "MCD"
+       },
+       "answers": {
+        "read-statements": {
+         "cashFlow": {
+          "operatingCashFlow": [
+           10050000000
+          ],
+          "capitalExpenditure": [
+           -3050000000
+          ]
+         }
+        }
+       },
+       "expect": {
+        "outcome": "CAPITAL_LIGHT"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/sej/contracts/sweep.schema.json": {
+   "/$defs/source": [
+    {
+     "id": "assess-capital-intensity",
+     "revision": 2,
+     "given": [
+      {
+       "name": "ticker",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z.]{0,9}$"
+       }
+      }
+     ],
+     "steps": [
+      {
+       "name": "read-statements",
+       "provider": "read-yahoo-financial-statements",
+       "expression": {
+        "op": "object",
+        "fields": {
+         "ticker": {
+          "op": "path",
+          "path": "ticker"
+         }
+        }
+       }
+      },
+      {
+       "name": "work-share",
+       "expression": {
+        "op": "let",
+        "bindings": {
+         "cfo": {
+          "op": "path",
+          "path": "read-statements.cashFlow.operatingCashFlow.0"
+         },
+         "capex": {
+          "op": "subtract",
+          "left": {
+           "op": "literal",
+           "value": 0
+          },
+          "right": {
+           "op": "path",
+           "path": "read-statements.cashFlow.capitalExpenditure.0"
+          }
+         }
+        },
+        "value": {
+         "op": "divide",
+         "left": {
+          "op": "multiply",
+          "left": {
+           "op": "path",
+           "from": "capex",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 10000
+          }
+         },
+         "right": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         }
+        }
+       }
+      }
+     ],
+     "outcomes": [
+      {
+       "id": "CAPITAL_LIGHT",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "literal",
+         "value": 4000
+        },
+        "right": {
+         "op": "path",
+         "path": "work-share"
+        }
+       }
+      },
+      {
+       "id": "CAPITAL_HEAVY",
+       "classification": "success",
+       "when": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "work-share"
+        },
+        "right": {
+         "op": "literal",
+         "value": 3999
+        }
+       }
+      }
+     ],
+     "examples": [
+      {
+       "label": "McDonald's, FY2025",
+       "given": {
+        "ticker": "MCD"
+       },
+       "answers": {
+        "read-statements": {
+         "cashFlow": {
+          "operatingCashFlow": [
+           10050000000
+          ],
+          "capitalExpenditure": [
+           -3050000000
+          ]
+         }
+        }
+       },
+       "expect": {
+        "outcome": "CAPITAL_LIGHT"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

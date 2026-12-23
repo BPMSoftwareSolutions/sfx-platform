@@ -5,6 +5,8 @@ import { gherkinOf } from '../../sej/js/feature.js';
 import { specificationOf, valuesOf } from './syntax.js';
 import { sha256 } from '../../sej/js/declaration.js';
 import { fact } from '../../sej/js/visual.js';
+import { preview } from '../../sej/js/sej.js';
+import { J } from '../../sej/js/data.js';
 import { problems } from '../../contract-check.js';
 import WORKING from '../frontend/contracts/flow/working-project.v1.schema.json' with { type: 'json' };
 
@@ -31,8 +33,10 @@ const numberAt = (text, index) => text.slice(0,index).split('\n').length - 1;
 /** @param {any} D @param {string} file */
 export function openWorkspace(D, file) {
   return { file, hidden:false, tracked:file, enabled: !!file, tabs: file ? [file] : [], expanded: [...D.surface.workspace.expanded],
-    edits: {}, saved: {}, compare: false, suggestions: [], frames: [], points: {}, focus: '', fixture: null };
+    edits: {}, saved: {}, compare: false, suggestions: [], frames: [], points: {}, focus: '', fixture: null, ...SESSION, editing: null };
 }
+/** A debugging session's own state, cleared whenever the session ends; breakpoints are the editor's and outlive it. */
+const SESSION = { cursor: null, queue: [], results: [], skipped: [], hit: null, from: null };
 
 const trees = new WeakMap();
 /** Build once per immutable revision and set of declarations.
@@ -104,6 +108,29 @@ export function bufferOf(D, files, ide, path) {
   return { ...f, value, text, digest: sha256(text), error };
 }
 
+/** Each step of a circuit file by the line its name stands on. @param {any} file @returns {Record<string, number>} */
+export function stepLines(file) {
+  if (!file?.value?.steps || !Array.isArray(file.value.steps) || file.error) return {};
+  const lines = file.text.split('\n'), start = lines.findIndex((/** @type {string} */ l) => /^\s*"steps"\s*:/.test(l));
+  if (start < 0) return {};
+  return Object.fromEntries(file.value.steps.map((/** @type {any} */ st) => [st.name, lines.findIndex((/** @type {string} */ l, /** @type {number} */ i) => i > start && l.includes('"name": "' + st.name + '"'))]).filter(([, at]) => at >= 0));
+}
+/** The step a line of a circuit file belongs to: the last step whose name stands at or above it. @param {any} file @param {number} line */
+export function stepAtLine(file, line) {
+  let found = null;
+  for (const [name, at] of Object.entries(stepLines(file))) if (at <= line) found = name;
+  return found;
+}
+
+/** What the application shows where execution stands: the screen after the last step run, or before the run. @param {any} ide */
+export function screenAt(ide, back = 0) {
+  const top = ide.frames.at(-1), at = top && top.index - back;
+  return top && at >= 0 ? (at > 0 ? top.events[at - 1].screen : top.before) ?? null : null;
+}
+
+/** Each fact a screen holds, by the name the debugger gives it: a list by its length. @param {string} prefix @param {any} facts */
+const screenFacts = (prefix, facts) => Object.fromEntries(Object.entries(facts ?? {}).map(([k, v]) => [prefix + k[0].toUpperCase() + k.slice(1), Array.isArray(v) ? v.length : v]));
+
 /**
  * The working project (working-project.v1), held to its contract where it is made: the revision it was opened from, its manifest of
  * files by path and digest (each SEJ file with the circuit it holds), every working buffer with the digest it was opened from and its
@@ -143,7 +170,25 @@ export function editorData(D, s, api) {
     problems: file.error ? 1 : 0, suggestion: ide.suggestions[0]?.value, suggestionSource: ide.suggestions[0]?.from,
     runDigest: current?.digest, outcome: current?.outcome, fixture: current?.fixture, holds: current?.holds,
     depth: ide.frames.length, provider: frame?.events[frame.index]?.provider, input: frame?.input,
-    returned: ide.last?.value, last: ide.last?.name };
+    returned: ide.last?.value, last: ide.last?.name, ...debugData(D, ide, files) };
+}
+
+/** Every breakpoint the editor holds, by file and step. @param {any} ide @returns {any[]} */
+export const pointsOf = (ide) => Object.entries(ide.points).flatMap(([path, steps]) => Object.entries(/** @type {any} */ (steps)).map(([step, p]) => ({ path, step, ...p })));
+
+/** What the debugger shows: its breakpoints and their conditions, where it stopped and why, what it passed, and the application's screen.
+ * @param {any} D @param {any} ide @param {any} files */
+function debugData(D, ide, files) {
+  const all = pointsOf(ide), kept = all.find((p) => p.condition), file = kept && bufferOf(D, files, ide, kept.path);
+  const reads = kept && conditionOf(D, file, kept.step, kept.condition).reads;
+  const editing = ide.editing && conditionOf(D, bufferOf(D, files, ide, ide.editing.path), ide.editing.step, ide.editing.text);
+  const screen = screenAt(ide), runs = ide.frames.length ? ide.results.length + 1 : ide.results.length;
+  return { points: all.length, pointSteps: all.map((p) => p.step).join(' · '), conditional: all.filter((p) => p.condition).length,
+    condition: kept?.condition, conditionOp: kept && JSON.parse(kept.condition).op, conditionReads: reads?.join(' · '), editing: !!ide.editing, conditionError: editing && ide.editing.text.trim() ? editing.error : undefined,
+    hit: ide.hit?.step, debugCase: ide.frames[0]?.fixture, from: ide.from, conditionValue: ide.hit?.value, refused: ide.hit?.refused,
+    skipped: ide.skipped.length, skippedCases: ide.skipped.map((/** @type {any} */ k) => k.label).join(' · '), skippedValue: ide.skipped[0]?.value,
+    cursor: ide.cursor, fixtures: runs + ide.queue.length, fixtureAt: runs, screenDigest: screen?.ref?.slice(7, 19),
+    ...screenFacts('screen', screen?.facts), ...screenFacts('prior', screenAt(ide, 1)?.facts) };
 }
 
 /** Keep tab history and files independent of which circuit is on the canvas.
@@ -152,14 +197,14 @@ export function selectFile(ide, f, focus = '') {
   const dir = f.path.split('/')[0];
   return { ...ide, enabled: true, file: f.path, tabs: [...new Set([...ide.tabs, f.path])],
     expanded: [...new Set([...ide.expanded, dir])], focus, compare: false, span: null, caller: null, via: null,
-    highlight:null, suggestions: [], message: '', fixture: null, result: null, frames: [], last: null };
+    highlight:null, suggestions: [], message: '', fixture: null, result: null, frames: [], last: null, ...SESSION, editing: null };
 }
 
 /** @param {any} s @param {string} text */
 export function editBuffer(s, text) {
   const ide = s.ide;
   return { ...s, showing: false, ide: { ...ide, edits: { ...ide.edits, [ide.file]: text },
-    result: null, last: null, frames: [], highlight:null, suggestions: [], message: '' } };
+    result: null, last: null, frames: [], highlight:null, suggestions: [], message: '', ...SESSION } };
 }
 
 /** IntelliSense uses the selected binding, the actual provider and the schema

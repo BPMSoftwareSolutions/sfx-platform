@@ -142,12 +142,14 @@ function schemasUnder(dir) {
 /** The model compute() reads: the experience, its contracts and write-ups, the replay, and the kept cases joined to their fixtures. @param {any} P @param {any} evidence @param {string[]} findings */
 function modelOf(P, evidence, findings) {
   const E = json(P.experience), all = schemasUnder(P.schemas), contracts = /** @type {Record<string, any>} */ ({});
+  // A contract's examples are design sample data, kept apart from the client.
+  const kept = json(P.examples).contracts;
   const named = new Set([...E.consumers.flatMap((/** @type {any} */ c) => [...c.consumes, ...c.produces]),
     ...E.features.flatMap((/** @type {any} */ f) => [f.feature.input.contract, f.feature.outcomeContract])]);
   for (const id of [...named].sort()) {
     const file = `${P.contracts}/${id}.schema.json`;
     if (!fs.existsSync(path.join(ROOT, file))) continue;
-    const s = json(file), examples = s.examples ?? [];
+    const s = json(file), examples = kept[file]?.[''] ?? [];
     contracts[id] = { file, examples: examples.length, holds: examples.every((/** @type {any} */ x) => !problems(inlined(s, all), x).length) };
   }
   const writeups = Object.fromEntries(E.features.map((/** @type {any} */ f) => {

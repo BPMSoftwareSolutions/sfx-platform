@@ -106,29 +106,5 @@
     }
    }
   }
- },
- "examples": [
-  {
-   "contractId": "component-source.v1",
-   "project": "tiny-svg-editor",
-   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
-   "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-   "part": {
-    "scenario": "drag-item",
-    "kind": "input",
-    "id": "item"
-   },
-   "spans": [
-    {
-     "source": "src-main-start",
-     "path": "src/main.js",
-     "lines": [
-      93,
-      95
-     ],
-     "link": "https://github.com/BPMSoftwareSolutions/tiny-svg-editor/blob/fe49bb40c12d551e304fd48560f25be55365f81c/src/main.js#L93-L95"
-    }
-   ]
-  }
- ]
+ }
 }

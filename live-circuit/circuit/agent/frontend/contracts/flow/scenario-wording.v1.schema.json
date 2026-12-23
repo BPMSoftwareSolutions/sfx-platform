@@ -53,18 +53,5 @@
     }
    }
   }
- },
- "examples": [
-  {
-   "contractId": "scenario-wording.v1",
-   "project": "tiny-svg-editor",
-   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-   "meaning": "sha256:eaa69dc31ae21492247ecf8457b62066c85ef780fa622b66f4df86e64e82c896",
-   "labels": {
-    "drawing.drag-item": {
-     "label": "Drag an item"
-    }
-   }
-  }
- ]
+ }
 }

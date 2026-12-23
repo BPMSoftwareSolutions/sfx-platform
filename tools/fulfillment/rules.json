@@ -60,6 +60,7 @@
       "features": "live-circuit/circuit/agent/frontend/data/resolution/features",
       "contracts": "live-circuit/circuit/agent/frontend/contracts/flow",
       "schemas": "live-circuit/circuit",
+      "examples": "docs/coverage/design/contract-examples.json",
       "replay": "docs/coverage/scenario-resolution.evidence.json",
       "suites": [
         {

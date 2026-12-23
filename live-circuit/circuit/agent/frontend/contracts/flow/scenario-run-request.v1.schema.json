@@ -44,18 +44,5 @@
    "pattern": "^sha256:[0-9a-f]{64}$",
    "description": "The supplied input, by its digest. Each valid edit makes a new one, and only its run updates the display."
   }
- },
- "examples": [
-  {
-   "contractId": "scenario-run-request.v1",
-   "circuit": "sha256:5f8c3fe5ffd2b188687ff034a70c0f6312da071988154ddec2e98b2dfcf1c14b",
-   "mode": "fixture",
-   "fixture": "saved",
-   "input": {
-    "drawing": "sha256:6601044752a4b21040aa562ce8d65459b5fb5bf69eeb73fab1168358af32fc17",
-    "name": "Demo"
-   },
-   "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3"
-  }
- ]
+ }
 }

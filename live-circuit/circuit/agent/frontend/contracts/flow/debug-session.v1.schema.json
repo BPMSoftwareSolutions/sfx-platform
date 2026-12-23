@@ -107,35 +107,5 @@
     }
    }
   }
- },
- "examples": [
-  {
-   "contractId": "debug-session.v1",
-   "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
-   "circuit": "sha256:6d1c859e8d56d8e449c7c67f4b55bc67ae5bdece3d65bccc64401bc28c77a071",
-   "fixtures": [
-    "room",
-    "full",
-    "drag"
-   ],
-   "command": "start",
-   "breakpoints": [
-    {
-     "file": "circuits/add-item.sej.json",
-     "step": "check",
-     "condition": {
-      "op": "greater-than",
-      "left": {
-       "op": "length",
-       "value": {
-        "op": "path",
-        "path": "drawing"
-       }
-      },
-      "right": 63
-     }
-    }
-   ]
-  }
- ]
+ }
 }

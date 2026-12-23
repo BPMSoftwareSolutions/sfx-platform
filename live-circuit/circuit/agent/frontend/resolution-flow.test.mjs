@@ -23,6 +23,9 @@ const flow = new Map(readdirSync(DIR).map((f) => [f.replace(/\.schema\.json$/, '
 /** A document held to the flow contract of an id. @param {string} id @param {any} doc */
 const held = (id, doc) => problems(inlined(flow.get(id), contracts.values()), doc);
 const bare = (/** @type {any} */ x) => JSON.stringify(x, (k, v) => (k === 'description' ? undefined : v));
+// Each contract's examples are design sample data, kept apart from the client and never served.
+const KEPT = JSON.parse(readFileSync(new URL('../../../../docs/coverage/design/contract-examples.json', import.meta.url), 'utf8')).contracts;
+const examplesOf = (/** @type {string} */ id) => KEPT[`live-circuit/circuit/agent/${FLOW}${id}.schema.json`]?.[''] ?? [];
 
 test('every contract a consumer names is a schema of its own, registered, served and held to its own contractId', () => {
   for (const id of named) assert.ok(flow.has(id), `${id} is named by the experience and has no ${FLOW}${id}.schema.json`);
@@ -34,7 +37,8 @@ test('every contract a consumer names is a schema of its own, registered, served
     assert.equal(s.$id, `${ID}${id}.json`, `${file} names another contract`);
     assert.deepEqual(unknown(s), [], file);
     if (/\.v\d+$/.test(id)) assert.ok(parts.some((x) => x.properties?.contractId?.const === id) && parts.some((x) => x.required?.includes('contractId')), `${id} must require its own contractId`);
-    for (const e of s.examples ?? []) assert.deepEqual(held(id, e), [], `${id}'s example`);
+    assert.equal(s.examples, undefined, `${file} carries examples into the client`);
+    for (const e of examplesOf(id)) assert.deepEqual(held(id, e), [], `${id}'s example`);
   }
 });
 
@@ -46,7 +50,7 @@ test('each scene\'s request is exactly its feature\'s input, and its outcome sta
     for (const f of fields) assert.equal(bare(r.properties[f.name]), bare(f.schema), `${F.input.contract}'s ${f.name} differs from ${F.id}'s input`);
     assert.deepEqual([...r.required].sort(), ['contractId', ...fields.filter((f) => f.required !== false).map((f) => f.name)].sort(), F.input.contract);
     assert.deepEqual(o.properties?.status?.enum, F.outcomes.map((/** @type {any} */ x) => x.id), `${F.outcomeContract}'s statuses and ${F.id}'s outcomes`);
-    for (const [id, s] of [[F.input.contract, r], [F.outcomeContract, o]]) assert.ok(s.examples?.length, `${id} has no example`);
+    for (const id of [F.input.contract, F.outcomeContract]) assert.ok(examplesOf(id).length, `${id} has no example`);
   }
 });
 
@@ -64,7 +68,7 @@ test('what the design computes holds the contract its consumers name, and every 
   }
   for (const rec of D.inference.inferences) hold('scenario-inference.v1', { ...rec, contractId: 'scenario-inference.v1' }, `the inference for ${rec.action}`);
   for (const rec of D.output.records) hold('run-output.v1', { ...rec, contractId: 'run-output.v1' }, `the output of ${rec.run}`);
-  for (const [id, s] of flow) assert.ok(s.examples?.length || computed.has(id), `${id} has neither an example nor a computed record held to it`);
+  for (const id of flow.keys()) assert.ok(examplesOf(id).length || computed.has(id), `${id} has neither an example nor a computed record held to it`);
 });
 
 test('one section of the coverage map binds every consumer of the experience', () => {

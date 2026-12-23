@@ -116,33 +116,5 @@
     "pattern": "^sha256:[0-9a-f]{64}$"
    }
   }
- },
- "examples": [
-  {
-   "contractId": "published-scenarios.v1",
-   "status": "PUBLISHED",
-   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-   "verification": "sha256:395e40732d30f3a2b8af941edafe82cd1c62ad941045de93ec0f00fff684029c",
-   "manifest": "sha256:9346f8fa89a1cb89df290af41e07cf4a5506bcce6b604d5ce979a3ca07730b7a",
-   "document": {
-    "at": "projects/tiny-svg-editor/fa4cba86e3e3/scenarios.json",
-    "digest": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828"
-   },
-   "features": [
-    {
-     "scenario": "drag-item",
-     "obligation": "drawing.drag-item",
-     "at": "projects/tiny-svg-editor/features/drawing.drag-item.feature",
-     "feature": "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac",
-     "circuit": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590"
-    }
-   ],
-   "stored": [
-    "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
-    "sha256:891bcdee455d329cc6a05abf73ca1a8069b3b94fc983bdbdb48169d478bc1dac",
-    "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590"
-   ],
-   "reused": []
-  }
- ]
+ }
 }

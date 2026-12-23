@@ -102,57 +102,5 @@
     }
    }
   }
- },
- "examples": [
-  {
-   "contractId": "project-observations.v1",
-   "project": "tiny-svg-editor",
-   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-   "kernel": "node",
-   "cases": [
-    {
-     "action": "+ Circle",
-     "case": "room",
-     "setup": [
-      {
-       "call": "openDrawing",
-       "rows": 63
-      }
-     ],
-     "before": {
-      "rows": 63
-     },
-     "event": {
-      "action": "+ Circle"
-     },
-     "after": {
-      "rows": 64
-     },
-     "change": "insert-one-and-select",
-     "request": "Circle"
-    },
-    {
-     "action": "+ Circle",
-     "case": "full",
-     "setup": [
-      {
-       "call": "openDrawing",
-       "rows": 64
-      }
-     ],
-     "before": {
-      "rows": 64
-     },
-     "event": {
-      "action": "+ Circle"
-     },
-     "after": {
-      "rows": 64
-     },
-     "change": "preserve-and-report-capacity",
-     "request": null
-    }
-   ]
-  }
- ]
+ }
 }

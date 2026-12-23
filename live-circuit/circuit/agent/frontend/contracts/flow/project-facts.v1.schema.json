@@ -234,56 +234,5 @@
     }
    }
   }
- ],
- "examples": [
-  {
-   "contractId": "project-facts.v1",
-   "project": "tiny-svg-editor",
-   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
-   "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
-   "inventory": {
-    "files": 4,
-    "read": 4,
-    "holes": [],
-    "complete": true
-   },
-   "actions": [
-    {
-     "trigger": {
-      "kind": "control",
-      "action": "+ Circle",
-      "at": [
-       "src-main-initialize/raise-42"
-      ]
-     },
-     "sources": [
-      "src-index-each-line-20",
-      "src-index-sel",
-      "src-index-set-attrs",
-      "src-main-full",
-      "src-main-make",
-      "src-main-make-shape",
-      "src-main-on-line-225",
-      "src-main-place",
-      "src-main-select",
-      "src-main-shape"
-     ],
-     "effects": [
-      "drawing.update"
-     ],
-     "reads": []
-    }
-   ],
-   "origins": {
-    "src-main-start": {
-     "path": "src/main.js",
-     "lines": [
-      93,
-      95
-     ]
-    }
-   }
-  }
  ]
 }

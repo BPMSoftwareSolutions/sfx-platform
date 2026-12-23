@@ -24,12 +24,5 @@
    "pattern": "^[0-9a-f]{40}$",
    "description": "The exact commit to transform, by its full hash."
   }
- },
- "examples": [
-  {
-   "contractId": "repository-transformation-request.v1",
-   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
-   "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
-  }
- ]
+ }
 }

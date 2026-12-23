@@ -123,27 +123,5 @@
    ],
    "maxLength": 80
   }
- },
- "examples": [
-  {
-   "contractId": "scenario-run.v1",
-   "run": "saved",
-   "invocation": "saved-1",
-   "mode": "fixture",
-   "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
-   "circuit": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf",
-   "fixture": "saved",
-   "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
-   "visits": [
-    {
-     "id": "saved-1",
-     "scenario": "save-drawing",
-     "kernel": "node",
-     "answer": "saved",
-     "steps": []
-    }
-   ],
-   "outcome": "saved"
-  }
- ]
+ }
 }

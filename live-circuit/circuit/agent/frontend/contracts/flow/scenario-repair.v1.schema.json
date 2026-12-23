@@ -137,30 +137,5 @@
     ]
    }
   }
- ],
- "examples": [
-  {
-   "contractId": "scenario-repair.v1",
-   "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
-   "cause": {
-    "operation": "pick",
-    "circuit": "src-main-start",
-    "kernel": "node",
-    "source": {
-     "path": "src/main.js",
-     "lines": [
-      93,
-      95
-     ]
-    }
-   },
-   "change": {
-    "file": "circuits/save-drawing.sej.json",
-    "before": [],
-    "after": []
-   },
-   "consumers": [],
-   "state": "PROPOSED"
-  }
  ]
 }
