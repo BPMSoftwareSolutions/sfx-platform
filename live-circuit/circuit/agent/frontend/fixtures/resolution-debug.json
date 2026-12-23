@@ -1,0 +1,20 @@
+{
+  "$schema": "./resolution-debug.schema.json",
+  "about": "Test 7 of the scenario-resolution plan: the debugger, breakpoints, conditions and the application beside the step, on the drawing project's own fixtures. The editor's cases replay the Debug scene through the project editor; the runner's go to the scenario runner's debugger (kernel/js/debug-session.js) on the agent's own publication read back by digest, each fixture given and drawn as the project's own code drew it, and the run overlay (invocation-join besidePause) stands each pause's frame beside the step.",
+  "bullets": [
+    "setting and clearing a breakpoint leaves every SEJ file and the manifest's digests as they were",
+    "a condition with an operator the kernel lacks, or reading a step at or after its breakpoint, can't be kept",
+    "debugging every fixture pauses exactly in the fixtures where the kernel evaluates the condition true on that fixture's scope, and lists every other one as passed with its value",
+    "run to cursor pauses at the cursor's operation, or sooner at a breakpoint that holds",
+    "every debug-pause.v1 holds its contract, and its screen is the frame the project's own code drew on that fixture's input after the last step that ran, for a UI project and a CLI project alike"
+  ],
+  "cases": [
+    { "id": "breakpoint-leaves-digests", "label": "Setting the scene's breakpoint, keeping its condition and clearing it changes no file's digest and no digest of the manifest", "proves": [0], "kind": "toggle" },
+    { "id": "condition-unknown-operator", "label": "A condition with an operator the kernel lacks can't be kept", "proves": [1], "kind": "keep", "condition": { "expression": { "op": "is-nearly", "value": { "op": "literal", "value": [] } } } },
+    { "id": "condition-reads-own-step", "label": "A condition reading the breakpoint's own step can't be kept", "proves": [1], "kind": "keep", "condition": { "reads": "own" } },
+    { "id": "condition-reads-later-step", "label": "A condition reading the step after the breakpoint's can't be kept", "proves": [1], "kind": "keep", "condition": { "reads": "next" } },
+    { "id": "debug-every-fixture", "label": "Debugging every fixture pauses exactly where the kernel finds the scene's condition true, and passes every other fixture with its value", "proves": [2, 4], "kind": "every", "screens": ["ui", "cli"] },
+    { "id": "run-to-cursor", "label": "From the pause where the condition holds, run to cursor pauses at each later operation of the circuit", "proves": [3, 4], "kind": "cursor", "screens": ["ui", "cli"] },
+    { "id": "run-to-cursor-sooner", "label": "Run to cursor stops sooner at a breakpoint whose condition holds, and runs on past one whose condition doesn't", "proves": [3, 4], "kind": "sooner", "screens": ["ui", "cli"] }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/fixtures/resolution-debug.json",
+  "title": "The debugger's proofs: Repository transformation's Test 7, each case on the drawing project's own fixtures",
+  "description": "fixtures/resolution-debug.json, run by agent/frontend/resolution-debug.test.mjs. Offline qualification only: never served. Each case names what it proves by reference to the kept Debug scene and the agent's own publication, never by the design's values: the breakpoint and condition are the ones the scene's beats keep in the editor, the fixtures every fixture of that breakpoint's circuit, and what the kernel finds is worked out by running it. A value a case writes is one it invents to change that starting state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "bullets", "cases"],
+  "properties": {
+    "$schema": { "const": "./resolution-debug.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 900 },
+    "bullets": {
+      "description": "What the plan's Test 7 holds the debugger to, one statement each; every one is proven by a case.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+    },
+    "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/case" } }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "proves", "kind"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "proves": { "description": "The bullets it proves, by their place in bullets.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 0 } },
+        "kind": {
+          "description": "toggle: the scene's breakpoint set, its condition kept and the breakpoint cleared in the editor, each file's digest and the working project's manifest compared with the file merely open. keep: the condition typed where the scene types its own, which the editor must not let be kept. every: the scene's breakpoint on every fixture, started and continued to the end. cursor: from the session's first pause where the condition holds, run to the cursor on each later operation of the circuit. sooner: run to a cursor after the breakpoint from entry, on a fixture where the condition holds and on one where it doesn't.",
+          "enum": ["toggle", "keep", "every", "cursor", "sooner"]
+        },
+        "condition": {
+          "description": "For keep: an SEJ expression the case writes, or a read by path of the breakpoint's own step or the step after it.",
+          "oneOf": [
+            { "type": "object", "additionalProperties": false, "required": ["expression"], "properties": { "expression": { "type": "object", "required": ["op"], "properties": { "op": { "type": "string", "minLength": 1 } } } } },
+            { "type": "object", "additionalProperties": false, "required": ["reads"], "properties": { "reads": { "enum": ["own", "next"] } } }
+          ]
+        },
+        "screens": {
+          "description": "The adapters each session runs with: the frames the project's own code drew (ui), and a command-line adapter's terminal (cli). Every pause is held to debug-pause.v1 and its screen to the frame captured after the last step that ran.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["ui", "cli"] }
+        },
+        "todo": { "description": "What the case waits on, with its file. The case expects what the plan requires.", "type": "string", "minLength": 1, "maxLength": 600 }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "keep" } } }, "then": { "required": ["condition"] }, "else": { "not": { "required": ["condition"] } } },
+        { "if": { "properties": { "kind": { "enum": ["every", "cursor", "sooner"] } } }, "then": { "required": ["screens"] }, "else": { "not": { "required": ["screens"] } } }
+      ]
+    }
+  }
+}

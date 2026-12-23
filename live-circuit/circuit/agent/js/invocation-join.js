@@ -73,19 +73,19 @@ export function joinInvocation(kept) {
 
 /**
  * What stands beside the step a session is paused before: the screen debug-pause.v1 names, found among the frames the runs captured.
- * It is shown only where exactly one capture is of the pause's revision, circuit and fixture, of its kind, and holds that frame for the
- * last step that ran (before any step, the screen the run began on), and the frame kept under that digest is a page for a UI project or
- * a terminal for a command-line one. Otherwise nothing is shown, with the reason.
+ * It is shown only where the runs captured that fixture of that circuit at the pause's revision, of its kind, each capture of it holding that
+ * frame for the last step that ran (before any step, the screen the run began on), and the frame kept under that digest is a page for a UI
+ * project or a terminal for a command-line one. Otherwise nothing is shown, with the reason.
  * @param {any} pause debug-pause.v1 @param {{ captures: any[], frames: Record<string, any> }} screens @param {string} circuit
  */
 export function besidePause(pause, screens, circuit) {
   if (!pause || problems(PAUSE, pause).length) return { reason: 'PAUSE_INVALID' };
   const screen = pause.screen;
   if (!screen) return { reason: 'NO_SCREEN' };
-  const [capture, ...more] = screens.captures.filter(c => c.digest === pause.revision && c.circuit === circuit && c.case === pause.fixture);
-  const ref = !capture ? null : !screen.after ? capture.before : Object.hasOwn(capture.after, screen.after) ? capture.after[screen.after] : null;
-  const shown = ref === screen.frame && Object.hasOwn(screens.frames, ref) ? screens.frames[ref] : null;
+  const captured = screens.captures.filter(c => c.digest === pause.revision && c.circuit === circuit && c.case === pause.fixture);
+  const frameOf = (/** @type {any} */ c) => c.kind !== screen.kind ? null : !screen.after ? c.before : Object.hasOwn(c.after, screen.after) ? c.after[screen.after] : null;
+  const shown = captured.length && captured.every(c => frameOf(c) === screen.frame) && Object.hasOwn(screens.frames, screen.frame) ? screens.frames[screen.frame] : null;
   const drawn = shown && (screen.kind === CLI ? !problems(TERMINAL, shown).length : !problems(PAGE, shown).length && problems(TERMINAL, shown).length > 0);
-  if (more.length || capture?.kind !== screen.kind || !drawn) return { reason: 'SCREEN_MISMATCH' };
+  if (!drawn) return { reason: 'SCREEN_MISMATCH' };
   return { kind: screen.kind, frame: screen.frame, after: screen.after ?? null, step: pause.stack.at(-1)?.step ?? null, shown: structuredClone(shown) };
 }

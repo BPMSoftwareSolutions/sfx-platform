@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { bundle } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
-import { sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
-import { ctx, initial, repeatIssue, scenarioSej, spansOf } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { pointsOf, sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
+import { apply, beatsOf, begin, ctx, initial, repeatIssue, scenarioSej, spansOf, typedOf, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { proposalRequestOf, readScenarios, componentSourceOf, SCENARIOS } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
 import SCENARIOS_FLOW from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-scenarios.v1.schema.json' with { type: 'json' };
@@ -16,8 +16,10 @@ import { run } from '../../../docs/coding-agent/propose-project-scenarios/form.m
 import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
 import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
 import { runScenarioCircuit } from '../../../live-circuit/circuit/kernel/js/run-scenario-circuit.js';
-import { joinInvocation } from '../../../live-circuit/circuit/agent/js/invocation-join.js';
+import { openDebug } from '../../../live-circuit/circuit/kernel/js/debug-session.js';
+import { besidePause, joinInvocation } from '../../../live-circuit/circuit/agent/js/invocation-join.js';
 import RUN_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/scenario-run-request.v1.schema.json' with { type: 'json' };
+import DEBUG_SESSION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/debug-session.v1.schema.json' with { type: 'json' };
 import OBSERVATIONS from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-observations.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
@@ -139,6 +141,63 @@ export async function executeBase() {
   return published;
 }
 
+// Debug: a session as the project editor sends it (debug-session.v1) on the same publication. Its breakpoint and condition are the ones a
+// scene's beats keep in the editor, replayed until one with a condition stands; its circuit is that breakpoint's file, every fixture of it in
+// turn. What each fixture's run is given, and the screen after each of its steps, are what the project's own code drew on that fixture at
+// the publication's revision (data/screens.json); every external call is answered as Execute's are.
+const debugging = new Map();
+/** @param {string} scene */
+export function debugBase(scene) {
+  if (!debugging.has(scene)) debugging.set(scene, (async () => {
+    const B = await executeBase(), record = B.project.record, beats = beatsOf(D.scenes[scene]);
+    let s = initial(D, scene), point;
+    for (let k = 0; k < beats.length && !point; k++) {
+      s = begin(D, s, k);
+      for (const a of beats[k].do) s = a.click ? apply(D, s, a.click) : a.type ? typeIn(s, a.type, typedOf(D, s, a), D) : s;
+      point = pointsOf(s.ide).find(p => p.condition);
+    }
+    assert.ok(point, `the ${scene} scene keeps no breakpoint with a condition`);
+    const breakpoint = { file: point.path, step: point.step, condition: JSON.parse(point.condition) };
+    const entry = record.manifest.files.find(f => f.path === breakpoint.file && f.calls);
+    const circuit = record.artifacts.find(a => a.path === entry?.path)?.scenario, sc = record.document.scenarios.find(x => x.id === circuit);
+    assert.ok(sc, `${breakpoint.file} is no circuit the publication holds`);
+    const session = { contractId: DEBUG_SESSION.properties.contractId.const, revision: record.revision, circuit: entry.digest,
+      fixtures: sc.fixtures.map(f => f.case), command: 'start', breakpoints: [breakpoint] };
+    return { B, record, sources: B.project.sources, breakpoint, entry, circuit, sc, session, screens: D.screens };
+  })());
+  return debugging.get(scene);
+}
+/**
+ * The adapter a debugging session runs each fixture with: the given the project's own code handed the circuit on that fixture, every
+ * external answer as Execute's adapter gives it, and what the user sees after each step. A UI project's screen is the frame the project's
+ * own code drew there at this revision; a command-line project's (kind 'cli') is the terminal this adapter writes, a line for each answer it
+ * gave, each kept in `kept` by its digest as it is captured. `patch` changes each capture it answers.
+ */
+export function debugAdapter(X, kind = 'ui', kept = { captures: [], frames: {} }, patch = undefined) {
+  const drawn = at => X.screens.captures.find(c => c.digest === at.revision && c.circuit === at.circuit && c.case === at.fixture);
+  return ({ fixture }) => {
+    const given = drawn({ revision: X.record.revision, circuit: X.circuit, fixture })?.given;
+    const inner = adapterOf(X.B.project, given, fixture, 'fixture'), answered = [];
+    const page = at => {
+      const c = drawn(at), frame = !c ? null : !at.after ? c.before : Object.hasOwn(c.after, at.after) ? c.after[at.after] : null;
+      return frame ? { ...at, kind: c.kind, frame } : null;
+    };
+    const terminal = at => {
+      const shown = { command: at.circuit, stdout: answered.map(a => canonical(a) + '\n').join(''), stderr: '' }, frame = sha256(canonical(shown));
+      let c = kept.captures.find(x => x.digest === at.revision && x.circuit === at.circuit && x.case === at.fixture);
+      if (!c) kept.captures.push(c = { digest: at.revision, circuit: at.circuit, case: at.fixture, kind, given: structuredClone(given), after: {} });
+      if (at.after) c.after[at.after] = frame; else c.before = frame;
+      kept.frames[frame] = shown;
+      return { ...at, kind, frame };
+    };
+    return {
+      mode: 'fixture', given: () => structuredClone(given), output: inner.output,
+      effect: call => { const reply = inner.effect(call); answered.push(reply.answer); return reply; },
+      capture: at => { const reply = kind === 'cli' ? terminal(at) : page(at); return reply && merge(reply, patch); },
+    };
+  };
+}
+
 // ------------------------------------------------------------------ the change vocabulary
 
 /** A JSON merge patch (RFC 7386): null removes a member, an array or a value replaces. */
@@ -255,6 +314,23 @@ async function runnerOf({ change }) {
   const joined = ran.cases.map(kase => joinInvocation(keptOf(kase, change.kept)));
   return { answer: joined.find(x => !x.confirmed) ?? joined.at(-1), ran };
 }
+/**
+ * Debug's session as the project editor sends it (debugBase), straight to the scenario runner's debugger: start, then each of `commands`,
+ * the scene's condition and each capture changed as the fixture says. It ends on why the last pause stopped, as a code, with the refusal the
+ * breakpoint's condition met, else the reason the run overlay (invocation-join) stands nothing beside the step, the pause changed as `pause`
+ * says. The publication is never changed.
+ */
+async function debugOf({ scene, change }) {
+  const X = await debugBase(scene), before = canonical(X.record);
+  const breakpoints = X.session.breakpoints.map(b => change.condition ? { ...b, condition: change.condition } : b);
+  const session = openDebug({ D, record: X.record, sources: X.sources, adapter: debugAdapter(X, 'ui', undefined, change.capture) });
+  let pause;
+  for (const command of ['start', ...(change.commands ?? [])]) pause = await session.send({ ...X.session, command, breakpoints });
+  if (canonical(X.record) !== before) throw Error('PUBLICATION_CHANGED');
+  const refused = pause.breakpoint?.refused, shown = besidePause(merge(pause, change.pause), X.screens, X.circuit);
+  return { answer: { status: pause.stopped.toUpperCase().replaceAll('-', '_'), reason: refused?.match(CODE)?.[0] ?? refused ?? shown.reason ?? null, pause } };
+}
+
 /** A case as the run overlay is handed it, with a fixture's `kept` change: its run record's visits patched by position. */
 function keptOf(kase, patch) {
   if (!patch) return kase;
@@ -315,7 +391,7 @@ async function kernelOf({ change }, questions) {
 }
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
-export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, reader: readerOf, kernel: kernelOf };
+export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

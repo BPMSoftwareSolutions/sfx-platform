@@ -160,8 +160,11 @@ export function openDebug({ D, record, sources, adapter }) {
     const sc = record.document.scenarios.find((/** @type {any} */ s) => s.id === id);
     const cases = new Map((sc?.fixtures ?? []).map((/** @type {any} */ f) => [f.case, f.expect]));
     if (!sc || !sources.get(id) || session.fixtures.some((/** @type {string} */ f) => !cases.has(f))) throw Error('INPUT_INVALID');
+    // A fixture expects one of the document's outcomes; the circuit writes one outcome for each of them, in the same order.
+    const declared = sc.outcomes ?? [], written = sources.get(id).outcomes ?? [];
+    const expectedOf = (/** @type {string} */ expect) => { const i = declared.findIndex((/** @type {any} */ o) => o.id === expect); return i >= 0 && declared.length === written.length ? written[i].id : expect; };
     const runs = [];
-    for (const fixture of session.fixtures) runs.push(await runOf(id, fixture, cases.get(fixture)));
+    for (const fixture of session.fixtures) runs.push(await runOf(id, fixture, expectedOf(cases.get(fixture))));
     open = { revision: session.revision, circuit: session.circuit, fixtures: session.fixtures, runs, k: 0, i: 0, passed: [], results: [], left: null, ended: false };
     const reached = new Set(runs.flatMap(r => r.events.map((/** @type {any} */ e) => e.file)));
     if (runs[0].events.length && !session.breakpoints.some((/** @type {any} */ b) => reached.has(b.file))) return pauseOf(ENTRY);
