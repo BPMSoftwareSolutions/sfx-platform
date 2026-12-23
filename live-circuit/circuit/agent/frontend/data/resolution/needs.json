@@ -242,7 +242,8 @@
     "execute#trials/run-integrated",
     "execute#trials/compare-fixtures",
     "debug#diagnose/reproduce-issue",
-    "debug#fix/retry-failure"
+    "debug#fix/retry-failure",
+    "debug#watch/watch-application"
    ]
   },
   {
@@ -289,7 +290,7 @@
   },
   {
    "id": "execute",
-   "title": "Execute the entire circuit through its bound kernels on current input or isolated fixtures. Run every case in the set, rerun valid edits immediately and clear stale output on invalid edits. Stream application frames or terminal events with the active visit. Keep expected and actual outcomes by revision, circuit, fixture, input and invocation.",
+   "title": "Execute the entire circuit through its bound kernels on current input or isolated fixtures. Run every case in the set, rerun valid edits immediately and clear stale output on invalid edits. Stream application frames or terminal events with the active visit. Keep expected and actual outcomes by revision, circuit, fixture, input and invocation. Debug on debug-session.v1 and answer debug-pause.v1: evaluate each breakpoint’s condition with the kernel’s own evaluator, pause only where it holds, and capture the screen or terminal the project’s own code shows after each step.",
    "for": "sfx-platform",
    "by": [
     "run-scenario-circuit"
@@ -306,12 +307,15 @@
     "execute#trials/run-integrated",
     "execute#trials/compare-fixtures",
     "debug#diagnose/reproduce-issue",
-    "debug#fix/retry-failure"
+    "debug#fix/retry-failure",
+    "debug#watch/debug-fixtures",
+    "debug#watch/run-to-cursor",
+    "debug#watch/watch-application"
    ]
   },
   {
    "id": "project-files",
-   "title": "Expose the repository and executable SEJ project as distinct file trees. Resolve canonical features, fixtures, provider links and original source. Supply contextual IntelliSense, working edits, diagnostics, execution by content digest and a debugger with synchronized call frames. Show the manifest before publication. Keep the collapsible Explorer available beside all views and reveal the selected circuit file.",
+   "title": "Expose the repository and executable SEJ project as distinct file trees. Resolve canonical features, fixtures, provider links and original source. Supply contextual IntelliSense, working edits, diagnostics, execution by content digest and a debugger with synchronized call frames, breakpoints with SEJ conditions checked for scope, run to cursor and every fixture in turn, never writing a breakpoint into an SEJ file or its digest. Show the manifest before publication. Keep the collapsible Explorer available beside all views and reveal the selected circuit file.",
    "for": "sfx-platform",
    "by": [
     "sej-editor"
@@ -332,7 +336,11 @@
     "debug#stepping/pause-file",
     "debug#stepping/step-into",
     "debug#stepping/step-over",
-    "debug#stepping/step-out"
+    "debug#stepping/step-out",
+    "debug#watch/set-breakpoint",
+    "debug#watch/condition-breakpoint",
+    "debug#watch/debug-fixtures",
+    "debug#watch/run-to-cursor"
    ]
   }
  ]

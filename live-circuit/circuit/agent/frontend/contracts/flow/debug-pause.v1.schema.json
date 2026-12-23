@@ -1,0 +1,846 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/debug-pause.v1.json",
+ "title": "Where a debugging session stands, as the scenario runner answers it",
+ "description": "The scenario runner’s answer to each command: why it stopped (a breakpoint whose condition the kernel found true or refused, the cursor, entry, a step, or the end), the call stack, the scope the kernel evaluates at the paused step (the given and every earlier step’s answer), the fixtures and breakpoints it ran on through with the value each condition had, each finished fixture’s result, and the screen the user sees, captured from the project’s own code after the last step that ran.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "fixture",
+  "stopped",
+  "stack",
+  "scope",
+  "passed",
+  "results",
+  "screen"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "debug-pause.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "fixture": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "stopped": {
+   "enum": [
+    "breakpoint",
+    "cursor",
+    "entry",
+    "step",
+    "end"
+   ]
+  },
+  "stack": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "step"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+     },
+     "step": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     }
+    }
+   }
+  },
+  "breakpoint": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "step"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "pattern": "\\S"
+    },
+    "step": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "condition": {
+     "type": "object",
+     "required": [
+      "op"
+     ],
+     "properties": {
+      "op": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "An SEJ expression of the kernel’s operators, reading only the circuit’s given and the steps before the breakpoint’s."
+    },
+    "value": {},
+    "refused": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "passed": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fixture",
+     "file",
+     "step",
+     "value"
+    ],
+    "properties": {
+     "fixture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+     },
+     "step": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "value": {}
+    }
+   }
+  },
+  "scope": {
+   "type": "object"
+  },
+  "results": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fixture",
+     "outcome",
+     "expected",
+     "holds"
+    ],
+    "properties": {
+     "fixture": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "outcome": {
+      "type": "string",
+      "minLength": 1
+     },
+     "expected": {
+      "type": "string",
+      "minLength": 1
+     },
+     "holds": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "screen": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "frame"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "ui",
+        "cli"
+       ]
+      },
+      "frame": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "after": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 120
+      }
+     }
+    }
+   ],
+   "description": "The screen as the steps before the paused one left it; after is the last step that ran, left out before the first."
+  }
+ },
+ "examples": [
+  {
+   "contractId": "debug-pause.v1",
+   "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+   "circuit": "sha256:6d1c859e8d56d8e449c7c67f4b55bc67ae5bdece3d65bccc64401bc28c77a071",
+   "fixture": "full",
+   "stopped": "breakpoint",
+   "stack": [
+    {
+     "file": "circuits/add-item.sej.json",
+     "step": "check"
+    }
+   ],
+   "breakpoint": {
+    "file": "circuits/add-item.sej.json",
+    "step": "check",
+    "condition": {
+     "op": "greater-than",
+     "left": {
+      "op": "length",
+      "value": {
+       "op": "path",
+       "path": "drawing"
+      }
+     },
+     "right": 63
+    },
+    "value": true
+   },
+   "passed": [
+    {
+     "fixture": "room",
+     "file": "circuits/add-item.sej.json",
+     "step": "check",
+     "value": false
+    }
+   ],
+   "scope": {
+    "drawing": [
+     [
+      "Container",
+      "Container 1",
+      "",
+      568,
+      152,
+      "#deebfb",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 1",
+      "",
+      84,
+      85,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 2",
+      "",
+      197,
+      85,
+      "#ee9556",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 3",
+      "",
+      310,
+      85,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 4",
+      "",
+      84,
+      179,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 5",
+      "",
+      197,
+      179,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 6",
+      "",
+      310,
+      179,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 7",
+      "",
+      84,
+      273,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 8",
+      "",
+      197,
+      273,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 9",
+      "",
+      310,
+      273,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 10",
+      "",
+      84,
+      85,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 11",
+      "",
+      197,
+      85,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 12",
+      "",
+      310,
+      85,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 13",
+      "",
+      84,
+      179,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 14",
+      "",
+      197,
+      179,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 15",
+      "",
+      310,
+      179,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 16",
+      "",
+      84,
+      273,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 17",
+      "",
+      197,
+      273,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 18",
+      "",
+      310,
+      273,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 19",
+      "",
+      84,
+      85,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 20",
+      "",
+      197,
+      85,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 21",
+      "",
+      310,
+      85,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 22",
+      "",
+      84,
+      179,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 23",
+      "",
+      197,
+      179,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 24",
+      "",
+      310,
+      179,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 25",
+      "",
+      84,
+      273,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 26",
+      "",
+      197,
+      273,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 27",
+      "",
+      310,
+      273,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 28",
+      "",
+      84,
+      85,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 29",
+      "",
+      197,
+      85,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 30",
+      "",
+      310,
+      85,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 31",
+      "",
+      84,
+      179,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 32",
+      "",
+      197,
+      179,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 33",
+      "",
+      310,
+      179,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 34",
+      "",
+      84,
+      273,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 35",
+      "",
+      197,
+      273,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 36",
+      "",
+      310,
+      273,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 37",
+      "",
+      84,
+      85,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 38",
+      "",
+      197,
+      85,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 39",
+      "",
+      310,
+      85,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 40",
+      "",
+      84,
+      179,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 41",
+      "",
+      197,
+      179,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 42",
+      "",
+      310,
+      179,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 43",
+      "",
+      84,
+      273,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 44",
+      "",
+      197,
+      273,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 45",
+      "",
+      310,
+      273,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 46",
+      "",
+      84,
+      85,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 47",
+      "",
+      197,
+      85,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 48",
+      "",
+      310,
+      85,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 49",
+      "",
+      84,
+      179,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 50",
+      "",
+      197,
+      179,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 51",
+      "",
+      310,
+      179,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 52",
+      "",
+      84,
+      273,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 53",
+      "",
+      197,
+      273,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 54",
+      "",
+      310,
+      273,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 55",
+      "",
+      84,
+      85,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 56",
+      "",
+      197,
+      85,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 57",
+      "",
+      310,
+      85,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 58",
+      "",
+      84,
+      179,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 59",
+      "",
+      197,
+      179,
+      "#14ad98",
+      false
+     ],
+     [
+      "Rectangle",
+      "Rectangle 60",
+      "",
+      310,
+      179,
+      "steelblue",
+      false
+     ],
+     [
+      "Circle",
+      "Circle 61",
+      "",
+      84,
+      273,
+      "#ee9556",
+      false
+     ],
+     [
+      "Triangle",
+      "Triangle 62",
+      "",
+      197,
+      273,
+      "#9875da",
+      false
+     ],
+     [
+      "Diamond",
+      "Diamond 63",
+      "",
+      310,
+      273,
+      "#14ad98",
+      true
+     ]
+    ],
+    "kind": "Circle",
+    "dragActive": false,
+    "receive": {
+     "change": "insert-one-and-select"
+    }
+   },
+   "screen": {
+    "kind": "ui",
+    "frame": "sha256:7d146f75bef3892ac5970f0b86214aaee4129936c641436174e88bdc9f09c6df",
+    "after": "receive"
+   },
+   "results": [
+    {
+     "fixture": "room",
+     "outcome": "added",
+     "expected": "added",
+     "holds": true
+    }
+   ]
+  }
+ ]
+}

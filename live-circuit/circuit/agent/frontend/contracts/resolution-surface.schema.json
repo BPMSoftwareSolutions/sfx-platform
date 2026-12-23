@@ -936,7 +936,31 @@
       "expandExplorer",
       "sidebarKey",
       "visible",
-      "hidden"
+      "hidden",
+      "removeBreakpoint",
+      "breakpoints",
+      "condition",
+      "conditionHint",
+      "conditionInvalid",
+      "conditionOperator",
+      "conditionUnread",
+      "reads",
+      "keep",
+      "cancel",
+      "editCondition",
+      "hit",
+      "passed",
+      "fixtures",
+      "of",
+      "variables",
+      "noVariables",
+      "toCursor",
+      "cursorKey",
+      "every",
+      "application",
+      "after",
+      "beforeRun",
+      "noScreen"
      ],
      "properties": {
       "explorer": {
@@ -1244,6 +1268,102 @@
        "minLength": 1
       },
       "hidden": {
+       "type": "string",
+       "minLength": 1
+      },
+      "removeBreakpoint": {
+       "type": "string",
+       "minLength": 1
+      },
+      "breakpoints": {
+       "type": "string",
+       "minLength": 1
+      },
+      "condition": {
+       "type": "string",
+       "minLength": 1
+      },
+      "conditionHint": {
+       "type": "string",
+       "minLength": 1
+      },
+      "conditionInvalid": {
+       "type": "string",
+       "minLength": 1
+      },
+      "conditionOperator": {
+       "type": "string",
+       "minLength": 1
+      },
+      "conditionUnread": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reads": {
+       "type": "string",
+       "minLength": 1
+      },
+      "keep": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cancel": {
+       "type": "string",
+       "minLength": 1
+      },
+      "editCondition": {
+       "type": "string",
+       "minLength": 1
+      },
+      "hit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "passed": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fixtures": {
+       "type": "string",
+       "minLength": 1
+      },
+      "of": {
+       "type": "string",
+       "minLength": 1
+      },
+      "variables": {
+       "type": "string",
+       "minLength": 1
+      },
+      "noVariables": {
+       "type": "string",
+       "minLength": 1
+      },
+      "toCursor": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cursorKey": {
+       "type": "string",
+       "minLength": 1
+      },
+      "every": {
+       "type": "string",
+       "minLength": 1
+      },
+      "application": {
+       "type": "string",
+       "minLength": 1
+      },
+      "after": {
+       "type": "string",
+       "minLength": 1
+      },
+      "beforeRun": {
+       "type": "string",
+       "minLength": 1
+      },
+      "noScreen": {
        "type": "string",
        "minLength": 1
       }

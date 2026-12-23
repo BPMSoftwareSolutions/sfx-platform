@@ -1,0 +1,141 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/debug-session.v1.json",
+ "title": "A debugging session, as the project editor sends it",
+ "description": "What the project editor sends the scenario runner when the engineer debugs, continues, runs to the cursor, steps or stops: the working revision and circuit by digest, the fixture or every fixture in turn, every breakpoint with its condition, and the cursor. Breakpoints and the cursor are the editor’s: none of them is part of an SEJ file or its digest.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "circuit",
+  "fixtures",
+  "command",
+  "breakpoints"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "debug-session.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The working revision, by the digest of its circuits."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The circuit file debugged, by its content digest."
+  },
+  "fixtures": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$",
+    "maxLength": 120
+   },
+   "description": "One fixture, or every fixture of the circuit, run in turn."
+  },
+  "command": {
+   "enum": [
+    "start",
+    "continue",
+    "over",
+    "into",
+    "out",
+    "to-cursor",
+    "stop"
+   ]
+  },
+  "breakpoints": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "step"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+     },
+     "step": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "condition": {
+      "type": "object",
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "description": "An SEJ expression of the kernel’s operators, reading only the circuit’s given and the steps before the breakpoint’s."
+     }
+    }
+   }
+  },
+  "cursor": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "step"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "pattern": "\\S"
+    },
+    "step": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "contractId": "debug-session.v1",
+   "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+   "circuit": "sha256:6d1c859e8d56d8e449c7c67f4b55bc67ae5bdece3d65bccc64401bc28c77a071",
+   "fixtures": [
+    "room",
+    "full",
+    "drag"
+   ],
+   "command": "start",
+   "breakpoints": [
+    {
+     "file": "circuits/add-item.sej.json",
+     "step": "check",
+     "condition": {
+      "op": "greater-than",
+      "left": {
+       "op": "length",
+       "value": {
+        "op": "path",
+        "path": "drawing"
+       }
+      },
+      "right": 63
+     }
+    }
+   ]
+  }
+ ]
+}

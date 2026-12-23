@@ -46,5 +46,9 @@
  "back": "arrow-up",
  "saveFile": "file",
  "pause": "pause",
- "explorer": "sidebar"
+ "explorer": "sidebar",
+ "breakpoint": "target",
+ "condition": "funnel",
+ "cursor": "step-fwd",
+ "stop": "stop"
 }

@@ -1631,21 +1631,21 @@
       "id": "sej-editor",
       "kind": "module",
       "spec": null,
-      "says": "Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review."
+      "says": "Open original files, edit and validate the working SEJ, set breakpoints and their conditions, follow declared calls and show the exact revision under review."
      },
      {
       "step": "reproduce",
       "id": "run-scenario-circuit",
       "kind": "platform",
       "spec": null,
-      "says": "Replay the original inputs in isolation through the bound kernels."
+      "says": "Replay the original inputs in isolation through the bound kernels, pause where a breakpoint’s condition holds and capture what the user sees after each step."
      },
      {
       "step": "compare",
       "id": "invocation-join",
       "kind": "module",
       "spec": null,
-      "says": "Show the first difference between the promised and observed effects on the circuit."
+      "says": "Show the first difference between the promised and observed effects on the circuit, and the application beside each paused step."
      },
      {
       "step": "inspect",
@@ -1709,6 +1709,90 @@
       "providers": [
        "ide-js",
        "scenarios-js"
+      ]
+     },
+     {
+      "id": "set-breakpoint",
+      "title": "Set a breakpoint on an operation",
+      "given": [
+       "the circuit file of the failing operation is open"
+      ],
+      "when": [
+       "the engineer sets a breakpoint beside the operation in the project editor"
+      ],
+      "then": [
+       "the project editor marks the operation and lists the breakpoint"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "condition-breakpoint",
+      "title": "Give the breakpoint a condition",
+      "given": [
+       "a breakpoint is set on an operation"
+      ],
+      "when": [
+       "the engineer writes its SEJ condition in the project editor"
+      ],
+      "then": [
+       "the project editor checks it reads only inputs and earlier steps"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "debug-fixtures",
+      "title": "Pause only where the condition holds",
+      "given": [
+       "a conditional breakpoint is set"
+      ],
+      "when": [
+       "the engineer debugs every fixture in the project editor"
+      ],
+      "then": [
+       "the scenario runner pauses only in the fixtures where the condition holds"
+      ],
+      "providers": [
+       "sej-editor",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "run-to-cursor",
+      "title": "Run to the cursor",
+      "given": [
+       "execution is paused before an earlier operation"
+      ],
+      "when": [
+       "the engineer runs to the cursor in the project editor"
+      ],
+      "then": [
+       "the scenario runner pauses at the operation under the cursor"
+      ],
+      "providers": [
+       "sej-editor",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "watch-application",
+      "title": "Watch the application change at each step",
+      "given": [
+       "the application stands beside the paused step"
+      ],
+      "when": [
+       "the engineer steps over the operation"
+      ],
+      "then": [
+       "the scenario runner completes it",
+       "the run overlay shows the application as the user sees it"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
       ]
      },
      {
@@ -1912,7 +1996,7 @@
     ],
     "levels": [],
     "outcomeContract": "scenario-debug-result.v1",
-    "purpose": "Start from a failed check or an unexpected execution. Keep its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything. Trace the first divergence through the responsible operation, provider, binding and original source. If the issue cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers. Apply a reviewed fix to a separate working revision. Preserve the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels. Show the before and after results. Any missed check keeps the issue open and blocks publication. A verified fix returns to the ordinary publication process. Work directly in the transformed SEJ project. Keep the canonical feature and imported code available for comparison. Offer context-aware IntelliSense, diagnostics and editable SEJ. Save the reviewed change in a working revision and run those exact contents. During debugging, step into a declared call, step over a local operation and step out to the caller. Keep the active file, line, input, provider, returned values, call stack and circuit position synchronized. A later visit to the same provider remains distinct. Keep the file explorer alongside the debugger. Each step highlights the active circuit file, including calls and returns across files. Hiding or restoring the sidebar must preserve the paused frame and working edits."
+    "purpose": "Start from a failed check or an unexpected execution, keeping its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything, then trace the first divergence through its operation, provider, binding and original source. If it cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers, and apply a reviewed fix to a separate working revision, preserving the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels and show both results. Any missed check keeps the issue open and blocks publication; a verified fix returns to the ordinary publication process. Work in the transformed SEJ project beside the canonical feature and imported code, with IntelliSense, diagnostics and editable SEJ, and run a saved working revision’s exact contents. Step into a declared call, over a local operation and out to the caller. Set a breakpoint on any operation, with or without a condition: an SEJ expression over the circuit’s inputs and earlier steps, evaluated by the kernel on the frame’s own values. Continue runs to the next breakpoint whose condition holds, run to cursor to the operation under the cursor, and debugging every fixture runs each in turn; with no breakpoint in the files a run reaches, debugging pauses on entry. A breakpoint is never part of the SEJ or its digest. Keep the application beside the paused step: its screen, or a command-line project’s terminal, as the steps before it left it. Keep the file, line, input, provider, returned values, call stack and circuit position synchronized, a later visit to the same provider distinct, and the explorer beside the debugger, each step highlighting its circuit file across calls and returns; hiding or restoring the sidebar keeps the paused frame and working edits."
    }
   }
  ],
@@ -2419,11 +2503,13 @@
     "scenario-repair.v1",
     "published-scenarios.v1",
     "working-project.v1",
-    "sej-source"
+    "sej-source",
+    "debug-session.v1"
    ],
    "produces": [
     "scenario-run.v1",
-    "run-output.v1"
+    "run-output.v1",
+    "debug-pause.v1"
    ],
    "serves": [
     "execute",
@@ -2437,12 +2523,16 @@
     "reset-fixture",
     "run-integrated",
     "reproduce-issue",
+    "debug-fixtures",
+    "run-to-cursor",
+    "watch-application",
     "retry-failure",
     "pause-file"
    ],
    "given": [
     "a run request: a circuit by its content digest, its mode, the fixture and the input by its digest",
-    "a debug request or a repair, whose failing case it reproduces and repeats"
+    "a debug request or a repair, whose failing case it reproduces and repeats",
+    "a debug session: the working revision, the fixture or every fixture, the breakpoints and their conditions, the cursor and the command"
    ],
    "when": [
     "the engineer executes it, a valid edit supersedes the previous run, or a failure is reproduced"
@@ -2454,7 +2544,9 @@
     "emit ordered application frames or terminal events and provider visits as they occur, keyed by fixture, input revision and invocation",
     "compare the actual outcome, returned values and prevented effects with the original expectation, keep every result and continue the set",
     "reproduce a failure in isolation and repeat the unchanged input on the working revision, keeping both results with their revision digests",
-    "run the exact edited SEJ in isolation, or pause on a reached operation and expose its frame, inputs, provider and return to the debugger"
+    "run the exact edited SEJ in isolation, or pause on a reached operation and expose its frame, inputs, provider and return to the debugger",
+    "pause where a breakpoint stands and the kernel finds its condition true or refused on that frame’s scope (the given and every earlier answer), recording the value at each it runs on through; pause at the operation under the cursor, or on entry when no breakpoint is reached; run every fixture in turn",
+    "capture what the user sees after each step, from the project’s own code: a UI project’s rendered page, a command-line project’s terminal with what it has written so far, and answer each pause with the screen as the steps before it left it, in debug-pause.v1"
    ],
    "never": [
     "substitute a controlled answer in project mode, mock an internal call or a kernel in fixture mode, or count a trial as verification",
@@ -2463,7 +2555,9 @@
     "report a missing binding, an unanswered call or a stopped run as success, or accept input its request contract refuses",
     "run stale source after an edit, mutate the project during a fixture or let a prior run supply the current result",
     "substitute a successful trace for evidence of what the user received",
-    "show a sibling invocation as the active stack frame"
+    "show a sibling invocation as the active stack frame",
+    "skip a breakpoint whose condition the kernel refused, or pause where it evaluated false",
+    "show a screen captured at another revision, case or step, or one the run’s own code did not draw"
    ],
    "proven": {
     "by": "fixtures",
@@ -2671,7 +2765,8 @@
    "consumes": [
     "scenario-run.v1",
     "run-output.v1",
-    "project-assembly.v1"
+    "project-assembly.v1",
+    "debug-pause.v1"
    ],
    "produces": [
     "scenario-execution-result.v1"
@@ -2692,6 +2787,7 @@
     "compare-fixtures",
     "review-execution",
     "reproduce-issue",
+    "watch-application",
     "retry-failure",
     "step-into",
     "step-over",
@@ -2708,7 +2804,8 @@
     "the application state or terminal response stays beside its circuit as the engineer follows calls, a refusal or error showing the user-visible state and what it prevented",
     "show each active provider with the corresponding change in the application or terminal in real time, keep expected and observed results for each case, and show input errors in place of stale output",
     "EXECUTED is answered only when the declared outcome reached the consumer and the output belongs to this run, revision, input and circuit; otherwise UNEXECUTED with its reason",
-    "compare the same fixture before and after a repair and show the first divergence on the original path"
+    "compare the same fixture before and after a repair and show the first divergence on the original path",
+    "beside a paused step, show the application or the terminal as debug-pause.v1 gives it, after the last step that ran, and the step it is paused before"
    ],
    "never": [
     "move the topology for a run",
@@ -2735,10 +2832,12 @@
     "scenario-verification.v1",
     "published-scenarios.v1",
     "scenario-run.v1",
-    "scenario-repair.v1"
+    "scenario-repair.v1",
+    "debug-pause.v1"
    ],
    "produces": [
-    "working-project.v1"
+    "working-project.v1",
+    "debug-session.v1"
    ],
    "serves": [
     "browse-projects",
@@ -2750,6 +2849,10 @@
     "compare-source-files",
     "inspect-project-files",
     "run-file",
+    "set-breakpoint",
+    "condition-breakpoint",
+    "debug-fixtures",
+    "run-to-cursor",
     "inspect-sej",
     "assist-edit",
     "edit-sej",
@@ -2762,23 +2865,28 @@
     "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings"
    ],
    "when": [
-    "an engineer opens a file, follows a provider, requests IntelliSense, makes an edit or steps through a run"
+    "an engineer opens a file, follows a provider, requests IntelliSense, makes an edit, sets a breakpoint or a condition, or steps through a run"
    ],
    "then": [
     "keep the original tree read-only; the transformed project owns one SEJ file per circuit, with references to features, fixtures and called files",
     "validate edits, offer contextual completions and give every working buffer its digest in working-project.v1, so every run is of the actual working content",
     "synchronize the line, request, response, stack and circuit position on step into, over, out and return",
     "show the exact verified file manifest before publication, and the stored one after",
-    "keep the Explorer as a collapsible sidebar beside every view, reveal the selected circuit file without replacing the assembly, and restore the current selection with edits and paused frames kept"
+    "keep the Explorer as a collapsible sidebar beside every view, reveal the selected circuit file without replacing the assembly, and restore the current selection with edits and paused frames kept",
+    "set a breakpoint on any step of a circuit file from its gutter or F9, list every breakpoint, and check each condition by rule as it is typed: an SEJ expression of the kernel’s operators that reads only the circuit’s given and the steps before its own, shown in colour",
+    "send debug, continue, run to cursor, step and stop as debug-session.v1, with the working revision, the fixture or every fixture, each breakpoint and its condition, and the cursor",
+    "draw each debug-pause.v1 where it stands: the paused file and step, the cursor, the breakpoint that stopped it with its condition’s value, the fixtures it ran on through, the call stack and the variables in scope"
    ],
    "never": [
     "substitute an imported file or the last successful parse for invalid working SEJ",
     "publish an unverified buffer, duplicate a shared circuit at each call site or persist an editor decoration as source",
-    "put the file explorer in a competing view or open an editor just to highlight a file"
+    "put the file explorer in a competing view or open an editor just to highlight a file",
+    "write a breakpoint, a condition or a cursor into an SEJ file or its digest",
+    "evaluate a condition itself: the kernel evaluates it on the frame’s own values"
    ],
    "proven": {
     "by": "render",
-    "says": "Follow a repeated call through two SEJ files, edit a value, run the same fixture and compare both project trees with the manifest; hide the sidebar, navigate to another circuit, then restore it and check the selection."
+    "says": "Follow a repeated call through two SEJ files, edit a value and run the same fixture against the manifest; hide and restore the sidebar and check the selection. Set a conditional breakpoint, debug every fixture and run to the cursor: each session held to debug-session.v1, each pause drawn from debug-pause.v1, the file’s digest unchanged."
    }
   }
  ]

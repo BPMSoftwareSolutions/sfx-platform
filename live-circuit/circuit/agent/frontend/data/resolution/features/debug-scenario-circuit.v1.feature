@@ -4,7 +4,7 @@ Feature: Debug a failing scenario and verify a fix
   I want to reproduce an issue, trace the first incorrect effect to its source and review a fix with my agent
   So that I can restore the promised behavior without breaking a downstream consumer.
 
-  Start from a failed check or an unexpected execution. Keep its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything. Trace the first divergence through the responsible operation, provider, binding and original source. If the issue cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers. Apply a reviewed fix to a separate working revision. Preserve the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels. Show the before and after results. Any missed check keeps the issue open and blocks publication. A verified fix returns to the ordinary publication process. Work directly in the transformed SEJ project. Keep the canonical feature and imported code available for comparison. Offer context-aware IntelliSense, diagnostics and editable SEJ. Save the reviewed change in a working revision and run those exact contents. During debugging, step into a declared call, step over a local operation and step out to the caller. Keep the active file, line, input, provider, returned values, call stack and circuit position synchronized. A later visit to the same provider remains distinct. Keep the file explorer alongside the debugger. Each step highlights the active circuit file, including calls and returns across files. Hiding or restoring the sidebar must preserve the paused frame and working edits.
+  Start from a failed check or an unexpected execution, keeping its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything, then trace the first divergence through its operation, provider, binding and original source. If it cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers, and apply a reviewed fix to a separate working revision, preserving the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels and show both results. Any missed check keeps the issue open and blocks publication; a verified fix returns to the ordinary publication process. Work in the transformed SEJ project beside the canonical feature and imported code, with IntelliSense, diagnostics and editable SEJ, and run a saved working revision’s exact contents. Step into a declared call, over a local operation and out to the caller. Set a breakpoint on any operation, with or without a condition: an SEJ expression over the circuit’s inputs and earlier steps, evaluated by the kernel on the frame’s own values. Continue runs to the next breakpoint whose condition holds, run to cursor to the operation under the cursor, and debugging every fixture runs each in turn; with no breakpoint in the files a run reaches, debugging pauses on entry. A breakpoint is never part of the SEJ or its digest. Keep the application beside the paused step: its screen, or a command-line project’s terminal, as the steps before it left it. Keep the file, line, input, provider, returned values, call stack and circuit position synchronized, a later visit to the same provider distinct, and the explorer beside the debugger, each step highlighting its circuit file across calls and returns; hiding or restoring the sidebar keeps the paused frame and working edits.
 
   Background:
     Given the input scenario-debug-request.v1
@@ -18,14 +18,14 @@ Feature: Debug a failing scenario and verify a fix
       | FIX_VERIFIED | success        | The original failure is resolved on the working revision and every affected check holds. Publication is separate.   |            |
       | ISSUE_OPEN   | failure        | Reproduction, diagnosis, repair or regression evidence is missing or a check still fails. Keep publication blocked. |            |
     And it calls its providers
-      | step      | provider             | kind     | takes | spec | what it is asked for                                                                                                    |
-      | files     | sej-editor           | module   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review. |
-      | reproduce | run-scenario-circuit | platform |       |      | Replay the original inputs in isolation through the bound kernels.                                                      |
-      | compare   | invocation-join      | module   |       |      | Show the first difference between the promised and observed effects on the circuit.                                     |
-      | inspect   | ide-js               | module   |       |      | Keep the failing case, selected operation, proposed edit and working revision in view.                                  |
-      | locate    | scenarios-js         | module   |       |      | Trace the failing operation to the responsible provider and original source.                                            |
-      | repair    | transformation-agent | agent    |       |      | Explain the cause, propose a bounded change and apply the reviewed fix to a working revision.                           |
-      | verify    | verify-scenario      | platform |       |      | Rerun the original case and all affected consumers before reporting a verified fix.                                     |
+      | step      | provider             | kind     | takes | spec | what it is asked for                                                                                                                                          |
+      | files     | sej-editor           | module   |       |      | Open original files, edit and validate the working SEJ, set breakpoints and their conditions, follow declared calls and show the exact revision under review. |
+      | reproduce | run-scenario-circuit | platform |       |      | Replay the original inputs in isolation through the bound kernels, pause where a breakpoint’s condition holds and capture what the user sees after each step. |
+      | compare   | invocation-join      | module   |       |      | Show the first difference between the promised and observed effects on the circuit, and the application beside each paused step.                              |
+      | inspect   | ide-js               | module   |       |      | Keep the failing case, selected operation, proposed edit and working revision in view.                                                                        |
+      | locate    | scenarios-js         | module   |       |      | Trace the failing operation to the responsible provider and original source.                                                                                  |
+      | repair    | transformation-agent | agent    |       |      | Explain the cause, propose a bounded change and apply the reviewed fix to a working revision.                                                                 |
+      | verify    | verify-scenario      | platform |       |      | Rerun the original case and all affected consumers before reporting a verified fix.                                                                           |
 
   @scenario:reproduce-issue @providers:run-scenario-circuit,invocation-join
   Scenario: Reproduce an unexpected result
@@ -38,6 +38,37 @@ Feature: Debug a failing scenario and verify a fix
     Given the same failure occurred again
     When the engineer selects the first divergent operation in the circuit view
     Then the scenario reader identifies its provider and original source
+
+  @scenario:set-breakpoint @providers:sej-editor
+  Scenario: Set a breakpoint on an operation
+    Given the circuit file of the failing operation is open
+    When the engineer sets a breakpoint beside the operation in the project editor
+    Then the project editor marks the operation and lists the breakpoint
+
+  @scenario:condition-breakpoint @providers:sej-editor
+  Scenario: Give the breakpoint a condition
+    Given a breakpoint is set on an operation
+    When the engineer writes its SEJ condition in the project editor
+    Then the project editor checks it reads only inputs and earlier steps
+
+  @scenario:debug-fixtures @providers:sej-editor,run-scenario-circuit
+  Scenario: Pause only where the condition holds
+    Given a conditional breakpoint is set
+    When the engineer debugs every fixture in the project editor
+    Then the scenario runner pauses only in the fixtures where the condition holds
+
+  @scenario:run-to-cursor @providers:sej-editor,run-scenario-circuit
+  Scenario: Run to the cursor
+    Given execution is paused before an earlier operation
+    When the engineer runs to the cursor in the project editor
+    Then the scenario runner pauses at the operation under the cursor
+
+  @scenario:watch-application @providers:run-scenario-circuit,invocation-join
+  Scenario: Watch the application change at each step
+    Given the application stands beside the paused step
+    When the engineer steps over the operation
+    Then the scenario runner completes it
+    And the run overlay shows the application as the user sees it
 
   @scenario:propose-fix @providers:transformation-agent
   Scenario: Review a proposed fix

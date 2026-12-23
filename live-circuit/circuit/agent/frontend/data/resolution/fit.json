@@ -82,6 +82,17 @@
    "holds": "frame",
    "as": "block",
    "about": "Expandable repair evidence stays within the available space above the file."
+  },
+  {
+   "box": ".ed-points",
+   "holds": "frame",
+   "as": "block",
+   "about": "The breakpoints and the condition being written wrap below the editor and scroll when necessary."
+  },
+  {
+   "box": ".ed-bp",
+   "holds": "none",
+   "about": "A breakpoint's dot beside a step's line: it holds no words, named on hover."
   }
  ]
 }

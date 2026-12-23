@@ -1,0 +1,313 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-screens.json",
+ "title": "What the user sees after each step of a run",
+ "description": "The application beside the debugger. Each declared run (a revision, a circuit, a case and the control pressed) is captured by running the project's own code (scripts/screens.mjs): the given the kernel hands the circuit, the screen before the run and the screen after each of its steps, each frame held once by its digest. A UI project's frame is its rendered page, as the recordings hold one; a command-line project's is its terminal as it stands after the step: the command, the standard output and error written so far, and the exit status once the run has ended. A capture answers only the revision whose SEJ digest it names.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "grow",
+  "runs",
+  "captures",
+  "frames"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1200
+  },
+  "grow": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 60
+   },
+   "description": "The controls pressed in turn to grow the app's own drawing to a case's row count."
+  },
+  "runs": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "revision",
+     "circuit",
+     "case",
+     "given"
+    ],
+    "properties": {
+     "revision": {
+      "type": "string",
+      "pattern": "^r[0-9]+$"
+     },
+     "circuit": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "case": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "given": {
+      "type": "object",
+      "description": "Each field of the circuit's given: read from the page after the case's setup (its rows, or whether an item is being dragged), or a value.",
+      "additionalProperties": {
+       "oneOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "from"
+         ],
+         "properties": {
+          "from": {
+           "enum": [
+            "rows",
+            "dragging"
+           ]
+          }
+         }
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "value"
+         ],
+         "properties": {
+          "value": {}
+         }
+        }
+       ]
+      }
+     },
+     "press": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "The control the user presses."
+     },
+     "call": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+      "description": "The function of the page its host calls, where nothing on the page is pressed."
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "press"
+      ]
+     },
+     {
+      "required": [
+       "call"
+      ]
+     }
+    ]
+   }
+  },
+  "captures": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/capture"
+   }
+  },
+  "frames": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^sha256:[0-9a-f]{64}$"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/frame"
+   }
+  }
+ },
+ "$defs": {
+  "ref": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "capture": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "revision",
+    "digest",
+    "circuit",
+    "case",
+    "kind",
+    "given",
+    "before",
+    "after"
+   ],
+   "properties": {
+    "revision": {
+     "type": "string",
+     "pattern": "^r[0-9]+$"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The revision's SEJ digest: the capture answers that revision only."
+    },
+    "circuit": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "case": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "kind": {
+     "enum": [
+      "ui",
+      "cli"
+     ]
+    },
+    "given": {
+     "type": "object"
+    },
+    "before": {
+     "$ref": "#/$defs/ref"
+    },
+    "after": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/ref"
+     },
+     "description": "The screen after each step of the circuit, by the step's name."
+    },
+    "press": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60,
+     "description": "The control the user presses."
+    },
+    "call": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+     "description": "The function of the page its host calls, where nothing on the page is pressed."
+    }
+   },
+   "oneOf": [
+    {
+     "required": [
+      "press"
+     ]
+    },
+    {
+     "required": [
+      "call"
+     ]
+    }
+   ]
+  },
+  "frame": {
+   "oneOf": [
+    {
+     "$ref": "resolution-run-output.json#/$defs/frame"
+    },
+    {
+     "$ref": "#/$defs/terminal"
+    }
+   ]
+  },
+  "terminal": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "command",
+    "stdout",
+    "stderr"
+   ],
+   "properties": {
+    "command": {
+     "type": "string",
+     "minLength": 1
+    },
+    "stdout": {
+     "type": "string"
+    },
+    "stderr": {
+     "type": "string"
+    },
+    "exitCode": {
+     "type": "integer",
+     "description": "Only once the run has ended."
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "about": "A command-line project's run, its terminal after each step.",
+   "grow": [
+    "+ Item"
+   ],
+   "runs": [
+    {
+     "revision": "r1",
+     "circuit": "count-lines",
+     "case": "two-lines",
+     "given": {
+      "path": {
+       "value": "notes.txt"
+      }
+     },
+     "press": "count"
+    }
+   ],
+   "captures": [
+    {
+     "revision": "r1",
+     "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+     "circuit": "count-lines",
+     "case": "two-lines",
+     "kind": "cli",
+     "given": {
+      "path": "notes.txt"
+     },
+     "before": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "after": {
+      "read": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "print": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "answer": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "press": "count"
+    }
+   ],
+   "frames": {
+    "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+     "command": "count-lines notes.txt",
+     "stdout": "",
+     "stderr": ""
+    },
+    "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+     "command": "count-lines notes.txt",
+     "stdout": "notes.txt: 2 lines\n",
+     "stderr": ""
+    },
+    "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+     "command": "count-lines notes.txt",
+     "stdout": "notes.txt: 2 lines\n",
+     "stderr": "",
+     "exitCode": 0
+    }
+   }
+  }
+ ]
+}

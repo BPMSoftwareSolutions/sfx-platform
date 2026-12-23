@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 5,
-      "digest": "sha256:49f16d5b46b556b598cbf7a019c81171d0cedc61dfedcd6702b3e3746358b65d",
+      "digest": "sha256:4ab912fcf4e1dfadf8a802482641294d10bf2043bff97fff340756d3f958164d",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -112,6 +112,11 @@
             "scenarios": [
               "reproduce-issue",
               "locate-divergence",
+              "set-breakpoint",
+              "condition-breakpoint",
+              "debug-fixtures",
+              "run-to-cursor",
+              "watch-application",
               "propose-fix",
               "inspect-sej",
               "assist-edit",
@@ -127,7 +132,7 @@
             ]
           }
         ],
-        "digest": "sha256:dda029e368cbd8b57bddd0440ccf53dae989648124d8dff41a4cd918ed95f023"
+        "digest": "sha256:795aa31ad7e94a6b46f897976c9c1540f64a25bdef7bcfa3f895f02d5219f3aa"
       }
     }
   ],
@@ -178,7 +183,7 @@
           "size": 560
         }
       ],
-      "screens": 15
+      "screens": 16
     }
   ],
   "scenes": [
@@ -188,7 +193,7 @@
       "title": "Debug a failing scenario and verify a fix",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:5f7f3cd98c6fedeebae09895a0c3bc890f2ffac3ade011298fc278ed987a3307",
+      "digest": "sha256:edbb76e01dd01d159e4dad982db0b618aa4d620699f6bef81dd7577adde6d0fd",
       "chapters": [
         {
           "id": "diagnose",
@@ -273,6 +278,176 @@
           ]
         },
         {
+          "id": "watch",
+          "title": "Step through the failure",
+          "screen": "sidefx-deterministic-scenario-resolution/debug/watch",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+              "hooks": [
+                "ide:open:circuits/add-item.sej.json",
+                "ide:point:check"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "set-breakpoint",
+                "subjects": [
+                  "drawing.add-one-selected-item"
+                ],
+                "caption": "Given the circuit file of the failing operation is open\nWhen the engineer sets a breakpoint beside the operation in the project editor\nThen the project editor marks the operation and lists the breakpoint",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.file",
+                    "issue.operation"
+                  ],
+                  "when": [
+                    "workspace.pointSteps"
+                  ],
+                  "then": [
+                    "workspace.points",
+                    "workspace.pointSteps"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+              "hooks": [
+                "ide:condition:circuits/add-item.sej.json#check",
+                "input:condition",
+                "ide:keep"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "condition-breakpoint",
+                "subjects": [
+                  "drawing.add-one-selected-item"
+                ],
+                "caption": "Given a breakpoint is set on an operation\nWhen the engineer writes its SEJ condition in the project editor\nThen the project editor checks it reads only inputs and earlier steps",
+                "providers": [
+                  "sej-editor"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.pointSteps"
+                  ],
+                  "when": [
+                    "workspace.pointSteps",
+                    "workspace.conditionOp"
+                  ],
+                  "then": [
+                    "workspace.conditionReads"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+              "hooks": [
+                "ide:every"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "debug-fixtures",
+                "subjects": [
+                  "drawing.add-one-selected-item"
+                ],
+                "caption": "Given a conditional breakpoint is set\nWhen the engineer debugs every fixture in the project editor\nThen the scenario runner pauses only in the fixtures where the condition holds",
+                "providers": [
+                  "sej-editor",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.pointSteps",
+                    "workspace.conditionOp",
+                    "workspace.conditionReads"
+                  ],
+                  "when": [
+                    "workspace.fixtureAt",
+                    "workspace.fixtures"
+                  ],
+                  "then": [
+                    "workspace.debugCase",
+                    "workspace.skippedCases"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+              "hooks": [
+                "ide:cursor:position",
+                "ide:to-cursor"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "run-to-cursor",
+                "subjects": [
+                  "drawing.add-one-selected-item"
+                ],
+                "caption": "Given execution is paused before an earlier operation\nWhen the engineer runs to the cursor in the project editor\nThen the scenario runner pauses at the operation under the cursor",
+                "providers": [
+                  "sej-editor",
+                  "run-scenario-circuit"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.from",
+                    "workspace.debugCase"
+                  ],
+                  "when": [
+                    "workspace.focus"
+                  ],
+                  "then": [
+                    "workspace.focus",
+                    "workspace.last"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
+              "hooks": [
+                "ide:over"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "watch-application",
+                "subjects": [
+                  "drawing.add-one-selected-item"
+                ],
+                "caption": "Given the application stands beside the paused step\nWhen the engineer steps over the operation\nThen the scenario runner completes it\nAnd the run overlay shows the application as the user sees it",
+                "providers": [
+                  "run-scenario-circuit",
+                  "invocation-join"
+                ],
+                "visuals": {
+                  "given": [
+                    "workspace.priorItems",
+                    "workspace.priorSelection"
+                  ],
+                  "when": [
+                    "workspace.last"
+                  ],
+                  "then": [
+                    "workspace.screenItems",
+                    "workspace.screenSelection"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "fix",
           "title": "Review and apply",
           "screen": "sidefx-deterministic-scenario-resolution/debug/fix",
@@ -280,6 +455,7 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
               "hooks": [
+                "ide:stop",
                 "proposal"
               ],
               "keys": [],
@@ -2780,6 +2956,20 @@
       ]
     },
     {
+      "id": "sidefx-deterministic-scenario-resolution/debug/watch",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Debug a failing scenario and verify a fix: Step through the failure",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/debug",
+      "beat": "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/debug/watch@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/watch@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/debug/watch@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/debug/watch@desktop-light-1600"
+      ]
+    },
+    {
       "id": "sidefx-deterministic-scenario-resolution/debug/fix",
       "design": "sidefx-deterministic-scenario-resolution",
       "title": "Debug a failing scenario and verify a fix: Review and apply",
@@ -3014,6 +3204,38 @@
     {
       "id": "sidefx-deterministic-scenario-resolution/debug/diagnose@desktop-light-1600",
       "screen": "sidefx-deterministic-scenario-resolution/debug/diagnose",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/watch@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/watch",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/watch@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/watch",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/watch@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/watch",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/debug/watch@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/debug/watch",
       "client": "desktop",
       "theme": "light",
       "width": 1600,
@@ -3628,7 +3850,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:8d5f6d4b83f2d3a8a2b255bb391ad23b93164537577c2499dccaae6ab6214847"
+        "digest": "sha256:608dc3863849ae03ef379e19ef2c74641f4898a76333640f403d74d601a15207"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3660,7 +3882,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:e7b968da4512272cb12aaaf4a853d56edc50b5c1dfc69cf547bc18b0551a116e"
+        "digest": "sha256:01c88e8a2b9ab79da40dc009b386a8e01e827d69763ea10ff2cd33ea40417572"
       }
     ]
   },
@@ -3786,6 +4008,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -3804,6 +4031,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -3996,6 +4228,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -4014,6 +4251,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -4152,6 +4394,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -4170,6 +4417,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -4569,6 +4821,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -4589,6 +4846,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -4757,6 +5019,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -4779,6 +5046,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -4917,6 +5189,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -4938,6 +5215,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -5142,6 +5424,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -5162,6 +5449,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -5377,6 +5669,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -5415,6 +5712,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -5563,7 +5865,9 @@
         "feature-spec",
         "run-output.v1",
         "circuit-selection.v1",
-        "project-assembly.v1"
+        "project-assembly.v1",
+        "debug-session.v1",
+        "debug-pause.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
@@ -5640,6 +5944,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -5658,6 +5967,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -5796,6 +6110,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -5814,6 +6133,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -5952,6 +6276,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -5973,6 +6302,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -6111,6 +6445,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -6131,6 +6470,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -6269,6 +6613,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -6287,6 +6636,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -6425,6 +6779,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -6443,6 +6802,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -6581,6 +6945,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -6602,6 +6971,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -6740,6 +7114,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -6758,6 +7137,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -6896,6 +7280,11 @@
         "execute/review-execution",
         "debug/reproduce-issue",
         "debug/locate-divergence",
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application",
         "debug/propose-fix",
         "debug/inspect-sej",
         "debug/assist-edit",
@@ -6926,6 +7315,11 @@
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
         "sidefx-deterministic-scenario-resolution/debug/diagnose/locate-divergence",
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application",
         "sidefx-deterministic-scenario-resolution/debug/fix/propose-fix",
         "sidefx-deterministic-scenario-resolution/debug/fix/inspect-sej",
         "sidefx-deterministic-scenario-resolution/debug/fix/assist-edit",
@@ -7035,6 +7429,34 @@
       ]
     },
     {
+      "heading": "Breakpoints, conditions and the application beside the step",
+      "anchor": "breakpoints-conditions-and-the-application-beside-the-step",
+      "scenarios": [
+        "debug/set-breakpoint",
+        "debug/condition-breakpoint",
+        "debug/debug-fixtures",
+        "debug/run-to-cursor",
+        "debug/watch-application"
+      ],
+      "consumers": [
+        "sej-editor",
+        "run-scenario-circuit",
+        "invocation-join"
+      ],
+      "contracts": [
+        "debug-session.v1",
+        "debug-pause.v1",
+        "run-output.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/watch/set-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/condition-breakpoint",
+        "sidefx-deterministic-scenario-resolution/debug/watch/debug-fixtures",
+        "sidefx-deterministic-scenario-resolution/debug/watch/run-to-cursor",
+        "sidefx-deterministic-scenario-resolution/debug/watch/watch-application"
+      ]
+    },
+    {
       "heading": "The SEJ project in the editor",
       "anchor": "the-sej-project-in-the-editor",
       "scenarios": [
@@ -7124,18 +7546,18 @@
   },
   "totals": {
     "scenes": 5,
-    "chapters": 15,
-    "beats": 73,
+    "chapters": 16,
+    "beats": 78,
     "sej": 0,
-    "served": 73,
+    "served": 78,
     "owed": 0,
     "agent": 9,
-    "hooks": 60,
-    "screens": 15,
-    "captures": 70,
+    "hooks": 69,
+    "screens": 16,
+    "captures": 74,
     "panels": 4,
     "contracts": 21,
     "styles": 1,
-    "kernels": 70
+    "kernels": 74
   }
 }
