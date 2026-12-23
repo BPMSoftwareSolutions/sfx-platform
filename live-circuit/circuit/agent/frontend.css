@@ -1439,6 +1439,7 @@
   .ed-inspect code, .ed-result code, .ed-entry code { font: 12px/18px var(--ed-font); white-space: pre; }
   .ed-inspect strong, .ed-result strong { font-weight: 600; color: var(--ink); }
   .ed-inspect span { color: var(--blue); margin-right: 5px; }
+  .ed-inspect > div code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ed-message { color: var(--amber); overflow-wrap: anywhere; }
   .ed-result { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .ed-result code { color: var(--ink3); margin-left: auto; }
@@ -1447,6 +1448,36 @@
   .ed-main .sr-diagnostic { border-radius: 0; border: 0; border-bottom: 1px solid var(--line); font-size: 12px; padding: 8px 14px; gap: 4px; margin: 0; max-height: 32%; overflow: auto; flex: none; }
   .ed-main .sr-diff > div { padding: 5px 8px; }
   .ed-main .sr-diff code { font-size: 12px; }
+  /* The debugger: a breakpoint beside each step's line, the paused line, the cursor, the Breakpoints list and the condition being written. */
+  .ed-gutter span { position: relative; }
+  .ed-bp { position: absolute; left: 4px; top: calc(50% - 5px); width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .ed-bp:hover, .ed-bp:focus-visible { background: color-mix(in srgb, var(--red) 45%, transparent); outline: 0; }
+  .ed-bp.on { background: var(--red); }
+  .ed-bp.cond::after { content: ""; position: absolute; inset: 3px 2px; border-block: 1.5px solid var(--panel); }
+  .ed-gutter .ed-pc { color: var(--amber); box-shadow: inset 3px 0 var(--amber); }
+  .ed-line.ed-pc { background: color-mix(in srgb, var(--amber) 20%, transparent); }
+  .ed-gutter .ed-cursor { color: var(--ink); box-shadow: inset -2px 0 var(--blue); }
+  .ed-flow .has-bp .ic { color: var(--red); }
+  .ed-flow .at-cursor { box-shadow: inset 0 -2px var(--blue); }
+  .ed-points { flex: none; max-height: 30%; overflow: auto; display: grid; gap: 3px; padding: 6px 14px; border-top: 1px solid var(--line2); background: var(--ed-side); font-size: 12px; line-height: 20px; }
+  .ed-points > strong { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .ed-points .ic { width: 12px; }
+  .ed-point { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center; gap: 0 6px; }
+  .ed-point > .ic, .ed-hit .ic { color: var(--red); }
+  .ed-point .ed-x .ic { color: var(--ink2); }
+  .ed-point code { grid-column: 2 / -1; min-width: 0; font: 12px/18px var(--ed-font); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ed-point small, .ed-condition small { color: var(--ink3); overflow-wrap: anywhere; }
+  .ed-condition { display: grid; gap: 4px; padding: 6px 0 2px; border-top: 1px solid var(--line); }
+  .ed-condition b { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .ed-condition .ed-action { justify-self: start; }
+  .ed-cond-field { position: relative; border: 1px solid var(--line2); border-radius: 4px; background: var(--panel); }
+  .ed-cond-field:focus-within { border-color: var(--blue); }
+  .ed-cond-field pre, .ed-cond-field input { margin: 0; padding: 4px 8px; font: 12px/20px var(--ed-font); white-space: pre; overflow: hidden; }
+  .ed-cond-field input { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--ink); outline: 0; }
+  .ed-cond-field:has([aria-invalid="true"]) { border-color: var(--red); }
+  .ed-cond-field:has([aria-invalid="true"]) + small { color: var(--red); }
+  .ed-hit { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; }
+  .ed-hit code { color: var(--ink2); }
   .ed-history { flex: none; max-height: 33%; overflow: auto; background: var(--ed-side); border-bottom: 1px solid var(--line); }
   .ed-history summary { padding: 6px 14px; font-size: 12px; cursor: pointer; }
   .ed-history .sr-diagnostic { max-height: none; }

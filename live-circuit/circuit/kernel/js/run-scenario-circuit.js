@@ -6,6 +6,7 @@
 //   runScenarioCircuit({ D, record, sources, restored, request, adapter, onEvent }) → { cases }: each case its invocation's id,
 //   revision, circuit, fixture and input digest, its scenario-run.v1 (null where no visit ran), its run-output.v1 (null where none
 //   holds) and the reason it stopped (null where its root reached an outcome). adapter: one, or one for each case's { mode, fixture, input }.
+// Its debug command, debug-session.v1 answered with debug-pause.v1, is kernel/js/debug-session.js, on the same executeBound.
 import { fixtureSteps, takesOf } from '../../sej/js/from-sej.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inlined, problems } from '../../contract-check.js';
@@ -21,9 +22,10 @@ const RUN_ID = RUN.properties.contractId.const, OUTPUT_ID = SHOWN.allOf.find(x =
 const own = value => { try { return structuredClone(value); } catch { throw Error('PROVIDER_UNANSWERED'); } };
 /**
  * Each visit keeps every call with its answer, and the steps its kernel ran. Nothing the adapter
- * gets or keeps is shared with the publication, another visit or another case.
+ * gets or keeps is shared with the publication, another visit or another case. `onStep`, where given, is told of each step of each visit
+ * before it runs, by its name and its place among the steps the kernel keeps, and of each visit's end (step and index null).
  */
-export async function executeBound({ D, record, sources, circuit, input, adapter, run, visits, onEvent }) {
+export async function executeBound({ D, record, sources, circuit, input, adapter, run, visits, onEvent, onStep }) {
   const byId = id => record.document.scenarios.find(s => s.id === id);
   const X = D.ruleset.scenario, revision = record.revision;
   async function visit(id, parent, via, stack) {
@@ -40,6 +42,7 @@ export async function executeBound({ D, record, sources, circuit, input, adapter
     while (!step.done) {
       const { provider, index } = step.value;
       const operation = source.steps[index].name;
+      await onStep?.({ visit: node.id, circuit: id, step: operation, index });
       const op = sc.operations.find(x => x.id === operation);
       if (provider) {
         const dest = op?.invokes && record.document.scenarios.find(x => x.obligation === op.invokes);
@@ -62,6 +65,7 @@ export async function executeBound({ D, record, sources, circuit, input, adapter
       }
       step = process.next();
     }
+    await onStep?.({ visit: node.id, circuit: id, step: null, index: null });
     node.steps = step.value.steps;
     if (!step.value.holds || step.value.caught || !step.value.outcome) throw Error('OUTCOME_MISSING');
     node.outcome = step.value.outcome;

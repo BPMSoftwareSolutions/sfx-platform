@@ -234,60 +234,170 @@ export function completions(D, s, api, file, pos) {
   return suggestions.slice(0, 8);
 }
 
+/** A step's answer, as the run's scope holds it for the steps after it. @param {any} step */
+const answerOf = (step) => step.skipped ? null : step.kind === 'value' ? step.value : step.kind === 'scenario' ? step.run?.result ?? null : step.calls?.[0]?.answer ?? null;
+
 /** A file run executes the parsed buffer, with the source and answers tied to
  * this visit. Index calls by parent plus operation, never by provider alone.
- * @param {any} D @param {any} api @param {any} ide @param {any} file @param {string} id @param {any} [visit] */
-function frameFor(D, api, ide, file, id, visit = null) {
+ * Each event keeps the scope the kernel evaluates at it (the given, then every
+ * earlier step's answer) and the screen the run's capture holds after it; a
+ * called circuit shows the screen as its call began.
+ * @param {any} D @param {any} api @param {any} ide @param {any} file @param {string} id @param {any} [visit] @param {any} [before] */
+function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   const W = D.surface.workspace.words, files = projectFiles(D, api);
   if (file.error) throw Error(file.error);
   const trace = api.trace(id), key = file.sc.id;
+  const capture = visit ? null : api.capture(key, id);
+  const start = visit ? before : capture && api.screen(capture.before);
   const here = visit ?? trace?.visits.find((/** @type {any} */ v) => v.sc.id === key);
   const children = trace?.visits.filter((/** @type {any} */ v) => here && v.parent === here.id) ?? [];
   const nested = new Map();
-  for (const child of children) {
+  const at = (/** @type {string} */ name) => capture ? api.screen(capture.after[name]) : start;
+  let shown = start;
+  const order = file.value.steps.map((/** @type {any} */ x) => x.name);
+  for (const child of [...children].sort((p, q) => order.indexOf(p.via) - order.indexOf(q.via))) {
     const path = file.calls.find((/** @type {any} */ c) => c.operation === child.via)?.target;
     const target = bufferOf(D, files, ide, path);
     if (!target || target.sc.id !== child.sc.id) throw Error(W.unbound);
-    nested.set(child.via, frameFor(D, api, ide, target, id, child));
+    const began = capture ? api.screen(order.slice(0, order.indexOf(child.via)).reduce((/** @type {any} */ x, /** @type {string} */ n) => capture.after[n] ?? x, capture.before)) : shown;
+    nested.set(child.via, frameFor(D, api, ide, target, id, child, began));
   }
   const returned = Object.fromEntries([...nested].map(([op, x]) => [op, x.outcome]));
-  const run = api.run(file.sc, id, file.value, here, returned);
+  const given = capture?.given ?? {};
+  const run = api.run(file.sc, id, file.value, here, returned, given);
   if (run.caught || !run.outcome) throw Error([W.invalid,run.caught?.step,run.caught?.errors?.[0]?.message].filter(Boolean).join(' · '));
   const fixture = api.fixture(id);
-  const events = run.steps.filter((/** @type {any} */ x) => !x.skipped).map((/** @type {any} */ step) => {
-    const call = step.calls?.[0], answer = call?.answer ?? step.value;
-    const child = nested.get(step.name);
-    return { name: step.name, provider: step.provider ?? run.kernel, input: call?.request,
-      value: child?.outcome ?? answer?.change ?? JSON.stringify(answer ?? null), child };
-  });
+  let scope = { ...given };
+  const events = [];
+  for (const step of run.steps) {
+    if (!step.skipped) {
+      const call = step.calls?.[0], answer = call?.answer ?? step.value;
+      const child = nested.get(step.name);
+      shown = at(step.name);
+      events.push({ name: step.name, provider: step.provider ?? run.kernel, input: call?.request, scope,
+        value: child?.outcome ?? answer?.change ?? JSON.stringify(answer ?? null), child, screen: shown });
+    }
+    scope = { ...scope, [step.name]: answerOf(step) };
+  }
   const holds = (here ? run.outcome===here.variant.outcome : run.holds) && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
     && child.holds && child.outcome === child.expected);
-  return { path:file.path, id, fixture:fixture.label, input:fixture.given, kernel:run.kernel, index:0, events,
+  return { path:file.path, id, fixture:fixture.label, input:fixture.given, given, kernel:run.kernel, index:0, events, before:start,
     digest:file.digest.slice(7,19), expected:here?.variant.outcome ?? run.expect?.outcome, outcome:run.outcome, holds };
 }
+
+/** A run of a fixture from the root, named by the working project it ran on. @param {any} D @param {any} api @param {any} ide @param {any} file @param {string} id */
+const rootFrame = (D, api, ide, file, id) => ({ ...frameFor(D, api, ide, file, id), working: workingProjectOf(D, api, ide)?.digest });
 
 /** @param {any} ide @param {any[]} frames @param {any} last */
 function pausedAt(ide, frames, last) {
   const top = frames.at(-1);
-  if (!top) return { ...ide, frames, last, result:ide.frames[0], focus: ide.frames[0].events.at(-1)?.name ?? '', file:ide.frames[0].path };
-  return { ...ide, frames, last, focus:top.events[top.index].name, file:top.path,
+  if (!top) return { ...ide, frames, last, result:ide.frames[0], focus: ide.frames[0].events.at(-1)?.name ?? '', file:ide.frames[0].path, cursor:null };
+  return { ...ide, frames, last, focus:top.events[top.index].name, file:top.path, cursor: ide.cursor === top.events[top.index].name ? null : ide.cursor,
     tabs:[...new Set([...ide.tabs,top.path])], result:null, compare:false, suggestions:[], message:'' };
+}
+
+/** One move of execution, in the order the kernel runs it: into a call, else on to the next step, returning from every finished frame.
+ * Over runs a call whole. Out runs the rest of the frame. @param {any[]} frames @param {string} command */
+function tick(frames, command) {
+  const fs = frames.map((/** @type {any} */ f) => ({...f}));
+  const top = fs.at(-1), event = top.events[top.index];
+  if (command === 'into' && event.child) return { frames: [...fs, event.child], last: null };
+  let last = {name:event.name, value:event.value};
+  if (command === 'out') top.index = top.events.length;
+  else top.index++;
+  while (fs.length && fs.at(-1).index >= fs.at(-1).events.length) {
+    const done = fs.pop();
+    last = {name:basename(done.path),value:done.outcome};
+    if (fs.length) fs.at(-1).index++;
+  }
+  return { frames: fs, last };
 }
 
 /** @param {any} ide @param {string} command */
 function advance(ide, command) {
-  const frames = ide.frames.map((/** @type {any} */ f) => ({...f}));
-  const top = frames.at(-1), event = top.events[top.index];
-  if (command === 'into' && event.child) return pausedAt(ide, [...frames,event.child], null);
-  let last = {name:event.name, value:event.value};
-  if (command === 'out') top.index = top.events.length;
-  else top.index++;
-  while (frames.length && frames.at(-1).index >= frames.at(-1).events.length) {
-    const done = frames.pop();
-    last = {name:basename(done.path),value:done.outcome};
-    if (frames.length) frames.at(-1).index++;
+  const { frames, last } = tick(ide.frames, command);
+  return frames.length ? pausedAt(ide, frames, last) : finish(ide, last);
+}
+
+/** A breakpoint's condition, read by rule: an SEJ expression of the kernel's operators, reading only the circuit's given and the steps
+ * before the breakpoint's. @param {any} D @param {any} file @param {string} step @param {string} text */
+export function conditionOf(D, file, step, text) {
+  const W = D.surface.workspace.words;
+  /** @type {any} */ let x;
+  try { x = JSON.parse(text); } catch { return { error: W.conditionInvalid, reads: [] }; }
+  if (!x || typeof x !== 'object' || Array.isArray(x) || typeof x.op !== 'string' || !Array.isArray(file?.value?.steps)) return { error: W.conditionInvalid, reads: [] };
+  const known = new Set(J.operators.sej.operators.map((/** @type {any} */ o) => o.op)), reads = new Set(), bound = new Set(), unknown = new Set();
+  const walk = (/** @type {any} */ n) => {
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (!n || typeof n !== 'object') return;
+    if (typeof n.op === 'string' && !known.has(n.op)) unknown.add(n.op);
+    if (n.as) bound.add(n.as);
+    if (n.op === 'path' && !n.from) reads.add(String(n.path).split('.')[0]);
+    Object.values(n).forEach(walk);
+  };
+  walk(x);
+  const steps = file.value.steps, names = [...(file.value.given ?? []).map((/** @type {any} */ g) => g.name), ...steps.slice(0, steps.findIndex((/** @type {any} */ t) => t.name === step)).map((/** @type {any} */ t) => t.name)];
+  const unread = [...reads].filter((r) => !bound.has(r) && !names.includes(r));
+  const error = unknown.size ? `${W.conditionOperator} ${[...unknown].join(', ')}` : unread.length ? `${W.conditionUnread} ${unread.join(', ')}` : '';
+  return { expression: x, reads: [...reads].filter((r) => !bound.has(r)), error };
+}
+
+/** A condition on a frame's scope, as the kernel's own evaluator answers it: its value, or the code it refused it with. The runner's
+ * debug-pause.v1 answers in its place once the editor asks it. @param {string} condition @param {any} scope */
+const evaluated = (condition, scope) => preview(JSON.parse(condition), { input: scope });
+
+/** Where execution stands: the file and step it is paused before, and whether a breakpoint there stops it. A condition the kernel refuses
+ * stops it, with the refusal shown. @param {any} ide @param {any[]} frames */
+function stopOf(ide, frames) {
+  const top = frames.at(-1), event = top.events[top.index], point = ide.points[top.path]?.[event.name];
+  if (!point) return null;
+  if (!point.condition) return { path: top.path, step: event.name, fixture: frames[0].id, stops: true };
+  const r = evaluated(point.condition, event.scope);
+  return { path: top.path, step: event.name, fixture: frames[0].id, condition: point.condition, ...(r.refused !== undefined ? { refused: r.refused, stops: true } : { value: r.value, stops: r.value === true }) };
+}
+
+/** Every file a run reaches. @param {any} frame @returns {string[]} */
+const reached = (frame) => [frame.path, ...frame.events.flatMap((/** @type {any} */ e) => e.child ? reached(e.child) : [])];
+
+/** A finished run, kept with its result. @param {any} done */
+const resultOf = (done) => ({ fixture: done.id, label: done.fixture, outcome: done.outcome, expected: done.expected, holds: done.holds });
+
+/** The session ends: every fixture it ran kept with its result. @param {any} ide @param {any} last */
+function finish(ide, last) {
+  return { ...pausedAt(ide, [], last), results: [...ide.results, resultOf(ide.frames[0])], queue: [], hit: null };
+}
+
+/** Run on until a breakpoint whose condition holds, the step under the cursor, or the end; in a session over every fixture, the next
+ * fixture's run starts where the last ends. @param {any} D @param {any} api @param {any} ide @param {any} file @param {any[]} frames @param {boolean} entered */
+function walk(D, api, ide, file, frames, entered) {
+  let x = ide, fs = frames, last = null, check = entered;
+  for (;;) {
+    if (check) {
+      const top = fs.at(-1), stop = stopOf(x, fs);
+      if (stop?.stops) return { ...pausedAt({ ...x, frames: fs }, fs, last), hit: stop };
+      if (stop) x = { ...x, skipped: [...x.skipped, { ...stop, label: fs[0].fixture }] };
+      if (x.cursor && top.path === x.file && top.events[top.index].name === x.cursor) return { ...pausedAt({ ...x, frames: fs }, fs, last), hit: null };
+    }
+    check = true;
+    const next = tick(fs, 'into');
+    last = next.last;
+    if (next.frames.length) { fs = next.frames; continue; }
+    const done = fs[0];
+    x = { ...x, results: [...x.results, resultOf(done)] };
+    if (!x.queue.length) return { ...pausedAt({ ...x, frames: [done] }, [], last), queue: [], hit: null, cursor: null };
+    const [id, ...queue] = x.queue;
+    x = { ...x, queue };
+    fs = [rootFrame(D, api, x, file, id)];
   }
-  return pausedAt(ide, frames, last);
+}
+
+/** A session starts on one fixture, or on each in turn: at the first breakpoint whose condition holds, or, where no file the runs reach
+ * holds a breakpoint, on entry. @param {any} D @param {any} api @param {any} ide @param {any} file @param {string[]} ids */
+function start(D, api, ide, file, ids) {
+  const runs = ids.map((id) => rootFrame(D, api, ide, file, id));
+  const x = { ...ide, ...SESSION, editing: null, queue: ids.slice(1) };
+  if (!runs.some((r) => reached(r).some((p) => Object.keys(x.points[p] ?? {}).length))) return { ...pausedAt(x, [runs[0]], null), queue: x.queue };
+  return walk(D, api, x, file, [runs[0]], true);
 }
 
 /** @param {any} D @param {any} s @param {any} api @param {string} target */
@@ -343,23 +453,63 @@ export function workspaceAction(D, s, api, target) {
     case 'fixture': return change({fixture:arg,compare:false,suggestions:[],highlight:null,result:null,frames:[],focus:'',last:null});
     case 'line': return change({focus:arg,highlight:null,compare:false,span:null,suggestions:[],frames:[],last:null});
     case 'run':
-    case 'debug': {
-      const id=ide.fixture ?? file.cases[0].id;
+    case 'debug':
+    case 'every': {
+      const ids = command === 'every' ? file.cases.map((/** @type {any} */ c) => c.id) : [ide.fixture ?? file.cases[0].id];
       try {
         for (const path of Object.keys(ide.edits)) {
           const edited = bufferOf(D,files,ide,path);
           if (edited.error) throw Error(edited.error);
           if (edited.kind === 'binding' && edited.text !== files[path].text) throw Error(W.unsupported);
         }
+        if (command !== 'run') return change(start(D, api, { ...ide, root: file.path }, file, ids));
         // The run is of the working content: the working project it ran on, by its digest.
-        const frame={...frameFor(D,api,ide,file,id),working:workingProjectOf(D,api,ide)?.digest};
-        return change(command === 'debug' ? pausedAt(ide,[frame],null) :
-          {result:frame,runNumber:(ide.runNumber??0)+1,frames:[],last:null,message:'',suggestions:[],compare:false,focus:frame.events.at(-1)?.name});
+        const frame=rootFrame(D,api,ide,file,ids[0]);
+        return change({result:frame,runNumber:(ide.runNumber??0)+1,frames:[],last:null,message:'',suggestions:[],compare:false,focus:frame.events.at(-1)?.name, ...SESSION});
       } catch (err) { return change({result:null,frames:[],message:String(err)}); }
     }
-    case 'into': case 'over': case 'out': return change(advance(ide,command));
-    case 'resume': return change(pausedAt(ide,[],null));
-    case 'stop': return change({frames:[],focus:'',result:null,last:null});
+    case 'into': case 'over': case 'out': {
+      const x = { ...advance(ide,command), from: ide.focus };
+      if (x.frames.length || !ide.queue.length) return change(x);
+      // The run ended with fixtures still to run: the next one starts and runs to its first breakpoint.
+      const root = bufferOf(D,files,ide,ide.root), [id, ...queue] = ide.queue;
+      return change(walk(D, api, { ...x, queue }, root, [rootFrame(D, api, x, root, id)], true));
+    }
+    case 'resume': case 'to-cursor': return !ide.frames.length ? s : change(walk(D, api, { ...ide, from: ide.focus, cursor: command === 'resume' ? null : ide.cursor }, bufferOf(D,files,ide,ide.root), ide.frames, false));
+    case 'stop': return change({frames:[],focus:'',result:null,last:null,...SESSION});
+    case 'cursor': return change({cursor: arg});
+    case 'caret': return change({cursor: stepAtLine(file, Number(arg)) ?? ide.cursor});
+    case 'point': {
+      // A breakpoint is the editor's: set or cleared on a step of the open file, never written into the SEJ or its digest.
+      const step = arg.startsWith('@') ? stepAtLine(file, Number(arg.slice(1))) : arg;
+      if (!step) return s;
+      const mine = { ...(ide.points[file.path] ?? {}) };
+      if (mine[step]) delete mine[step]; else mine[step] = {};
+      const points = { ...ide.points, [file.path]: mine };
+      if (!Object.keys(mine).length) delete points[file.path];
+      // Not paused, the line the breakpoint stands on comes into view.
+      return change({ points, editing: ide.editing && !points[ide.editing.path]?.[ide.editing.step] ? null : ide.editing, ...(ide.frames.length ? {} : { focus: step, highlight: null }) });
+    }
+    case 'unpoint': {
+      const [path, step] = arg.split('#'), mine = { ...(ide.points[path] ?? {}) };
+      delete mine[step];
+      const points = { ...ide.points, [path]: mine };
+      if (!Object.keys(mine).length) delete points[path];
+      return change({ points, editing: ide.editing?.path === path && ide.editing.step === step ? null : ide.editing });
+    }
+    case 'condition': {
+      const [path, step] = arg.includes('#') ? arg.split('#') : [file.path, arg];
+      const point = ide.points[path]?.[step] ?? {};
+      return change({ points: { ...ide.points, [path]: { ...(ide.points[path] ?? {}), [step]: point } }, editing: { path, step, text: point.condition ?? '' } });
+    }
+    case 'keep': {
+      const e = ide.editing;
+      if (!e) return s;
+      const c = conditionOf(D, bufferOf(D,files,ide,e.path), e.step, e.text);
+      if (e.text.trim() && c.error) return s;
+      return change({ points: { ...ide.points, [e.path]: { ...ide.points[e.path], [e.step]: e.text.trim() ? { condition: JSON.stringify(c.expression) } : {} } }, editing: null });
+    }
+    case 'cancel': return change({ editing: null });
     default: throw Error('Unknown editor action '+command);
   }
 }

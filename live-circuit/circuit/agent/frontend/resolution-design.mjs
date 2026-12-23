@@ -4,7 +4,8 @@
  * served data (agent/registry.json: frontend/data/resolution/, the experience contract and each scene's canonical feature among them), the
  * design's simulation kept as design evidence (docs/frontend-kernel/design/resolution.json.gz: the scenes, the drawing project with its first
  * revision as taken and the later ones as SEJ edits, the original files it was imported from, the declarations and the assembly's members,
- * the evidence sets, the inferences, the recorded runs and the output each left, the source review's ranges, the qualification's
+ * the evidence sets, the inferences, the recorded runs and the output each left, the screens each declared run's steps left, the source
+ * review's ranges, the qualification's
  * measurements, the wording, and the resolver with its fixtures), and what this repository already keeps: the shared engine's kernels,
  * drawing and experience reader, the coding agent's language profiles and the one navigation. Every document is held to its contract, and
  * every file a document names with its bytes is held to them. Nothing is typed: agent/js/resolution.js works every disposition out of this
@@ -53,10 +54,16 @@ const dir = (dir) => Object.keys(inputs).filter((k) => k.startsWith(dir + '/') &
 
 /** The contracts the design's documents are held to: Project code's resolution-<name>, by the design's name, and the shared engine's. */
 const contracts = new Map();
+/** A contract with every reference to another resolved against its own $id, as JSON Schema resolves a relative one. @param {any} schema */
+const based = (schema) => {
+  const walk = (/** @type {any} */ n) => Array.isArray(n) ? n.map(walk) : !n || typeof n !== 'object' ? n
+    : Object.fromEntries(Object.entries(n).map(([k, v]) => [k, k === '$ref' && typeof v === 'string' && !v.startsWith('#') ? new URL(v, schema.$id).href : walk(v)]));
+  return typeof schema.$id === 'string' ? walk(schema) : schema;
+};
 const take = (/** @type {string} */ name, /** @type {any} */ schema, /** @type {string} */ file) => {
   const refused = unknown(schema);
   if (refused.length) throw new Error(`${file}: ${refused.join(', ')}`);
-  if (!contracts.has(name)) contracts.set(name, schema);
+  if (!contracts.has(name)) contracts.set(name, based(schema));
 };
 for (const file of registry.contracts) {
   const m = /^frontend\/contracts\/resolution-([a-z-]+)\.schema\.json$/.exec(file);
@@ -135,6 +142,12 @@ export function bundle() {
       throw Error(`The restored application does not match the verified file for ${t.test}`);
   }
   if (output.records.length !== traces.length) throw Error('Unmatched invocation output');
+  // What the user sees after each step of a run, captured from the project's own code: every declared run captured, every screen a capture
+  // names held once, and a page held to the digest it is named by, its rendered image's.
+  const screens = doc('screens', 'data/screens.json');
+  for (const r of screens.runs) if (!screens.captures.some((/** @type {any} */ c) => c.revision === r.revision && c.circuit === r.circuit && c.case === r.case)) throw Error(`data/screens.json declares ${r.circuit} ${r.case} at ${r.revision}, never captured`);
+  for (const c of screens.captures) for (const ref of [c.before, ...Object.values(c.after)]) if (!Object.hasOwn(screens.frames, ref)) throw Error(`data/screens.json: ${c.circuit} ${c.case} at ${c.revision} names ${ref}, which it doesn't hold`);
+  for (const [ref, f] of Object.entries(screens.frames)) if (/** @type {any} */ (f).image != null && digest(/** @type {any} */ (f).image) !== ref) throw Error(`data/screens.json: the screen named ${ref} is ${digest(/** @type {any} */ (f).image)}`);
   const suite = asm.runs.suite, cases = new Set(suite.cases.map((/** @type {any} */ c) => c.id));
   const entry = obligations.obligations.find((/** @type {any} */ d) => d.intent.scenario === output.records[0].circuit);
   if (!entry || cases.size !== suite.cases.length || cases.size !== entry.evidence.cases.length || !entry.evidence.cases.every((/** @type {any} */ c) => cases.has(c.case)))
@@ -217,7 +230,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, review: { ...review, origins }, featureFiles: sources,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources,
     surface, look, glyphs, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
   };
 }

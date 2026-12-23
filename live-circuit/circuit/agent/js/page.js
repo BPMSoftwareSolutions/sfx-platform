@@ -2244,11 +2244,34 @@ function pressProject(e) {
       () => { copy.textContent = words.manual + ' ' + href; });
     return;
   }
+  // Paused, a press in the code sets the cursor on the step its line belongs to.
+  const code = e.target.closest('.ed-code textarea');
+  if (code && fk.S.resolution.ide.frames.length) return projectPress('ide:caret:' + caretLine(code));
   const el = e.target.closest('[data-t]');
   if (!el || el.matches('input,textarea,:disabled')) return;
   const t = el.dataset.t;
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);
   if (t && resolution.targets(fk.D.resolution, fk.S.resolution).has(t)) projectPress(t);
+}
+/** The line the caret stands on in the code. @param {HTMLTextAreaElement} code */
+const caretLine = (code) => code.value.slice(0, code.selectionStart).split('\n').length - 1;
+/**
+ * The debugger's keys in the project editor, as an IDE has them: F5 debugs, or continues while paused (with Shift, stops); F9 sets or clears
+ * the breakpoint on the caret's step; F10 steps over (with Ctrl, runs to the caret's step); F11 steps into (with Shift, out). A key acts only
+ * where the screen draws its control. @param {KeyboardEvent} e
+ */
+function debugKey(e) {
+  const s = fk.S.resolution, el = /** @type {HTMLElement} */ (e.target);
+  if (!s?.ide.enabled || el.tagName === 'INPUT' || el.tagName === 'SELECT' || (el.tagName === 'TEXTAREA' && !el.closest('.ed-code'))) return false;
+  const input = /** @type {HTMLTextAreaElement | null} */ (root.querySelector('.ed-code textarea')), ctrl = e.ctrlKey || e.metaKey, paused = s.ide.frames.length;
+  const key = e.key === 'F5' ? (e.shiftKey ? 'stop' : paused ? 'resume' : 'debug') : e.key === 'F9' && input ? 'point:@' + caretLine(input) :
+    e.key === 'F10' ? (ctrl ? 'to-cursor' : 'over') : e.key === 'F11' ? (e.shiftKey ? 'out' : 'into') : '';
+  if (!key) return false;
+  // Run to cursor takes the caret's step as the cursor first.
+  if (key === 'to-cursor' && input && paused) { projectPress('ide:caret:' + caretLine(input)); projectPress('ide:to-cursor'); return true; }
+  if (!key.startsWith('point:@') && !resolution.targets(fk.D.resolution, s).has('ide:' + key)) return false;
+  projectPress('ide:' + key);
+  return true;
 }
 if (FRONTEND) {
   for (const node of [root, dockSurface]) {
@@ -2261,11 +2284,18 @@ if (FRONTEND) {
       const el = /** @type {HTMLElement} */ (e.target);
       if (!fk?.D.resolution) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); projectPress('explorer'); }
+      else if (el.dataset.form === 'condition' && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); projectPress(e.key === 'Enter' ? 'ide:keep' : 'ide:cancel'); }
+      else if (debugKey(e)) e.preventDefault();
       else if (['Enter', ' '].includes(e.key) && el.matches('[data-t]:not(button,input,textarea,select)')) {
         e.preventDefault(); pressProject(e);
       }
     });
   }
+  // A condition's colours scroll with the field it is typed into.
+  root.addEventListener('scroll', e => {
+    const el = e.target;
+    if (el instanceof HTMLInputElement && el.dataset.form === 'condition' && el.previousElementSibling) el.previousElementSibling.scrollLeft = el.scrollLeft;
+  }, true);
   root.addEventListener('change', e => {
     const el = /** @type {HTMLSelectElement} */ (e.target);
     if (fk?.D.resolution && el.hasAttribute('data-editor-fixture')) projectPress('ide:fixture:' + el.value);

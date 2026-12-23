@@ -3,17 +3,27 @@
 // (scenario-run.v1, kernel/js/run-scenario-circuit.js) joined to the output the same invocation produced at the project's interface
 // (run-output.v1). EXECUTED only when the declared outcome reached the consumer and the output belongs to this run, revision, input
 // and circuit; otherwise UNEXECUTED with its reason, and no output is shown as confirmed. A trace, a status, a digest, an earlier run
-// or an expected result alone never confirms what the user received. Pure: it reads nothing and admits no run.
+// or an expected result alone never confirms what the user received. Beside a paused step it stands the application as debug-pause.v1
+// names it: the frame kept by digest for exactly that revision, fixture and last step that ran, a UI project's page or a command-line
+// project's terminal, and nothing where the frame was captured at another revision, case or step, or isn't one the run's capture kept.
+// Pure: it reads nothing and admits no run.
 //   joinInvocation(kept) → scenario-execution-result.v1   kept: one case the runner answered
+//   besidePause(pause, screens, circuit) → { kind, frame, after, step, shown } | { reason }   screens: the frames the runs captured, kept by
+//   digest, and each run's capture (resolution-screens.schema.json's captures and frames); circuit: the scenario the pause's circuit is
 import { inlined, problems } from '../../contract-check.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { OUTPUT } from '../../kernel/js/run-scenario-circuit.js';
 import RUN from '../frontend/contracts/flow/scenario-run.v1.schema.json' with { type: 'json' };
 import RESULT from '../frontend/contracts/flow/scenario-execution-result.v1.schema.json' with { type: 'json' };
+import PAUSE from '../frontend/contracts/flow/debug-pause.v1.schema.json' with { type: 'json' };
+import SCREENS from '../frontend/contracts/resolution-screens.schema.json' with { type: 'json' };
 import outputs from '../frontend/contracts/resolution-run-output.schema.json' with { type: 'json' };
 
 const ANSWER = inlined(RESULT, [outputs]), ID = RESULT.properties.contractId.const;
 const [EXECUTED, UNEXECUTED] = RESULT.properties.status.enum;
+const [, CLI] = PAUSE.properties.screen.oneOf.find((/** @type {any} */ x) => x.type === 'object').properties.kind.enum;
+/** A UI project's frame is a page as the recordings hold one; a command-line project's is its terminal. */
+const PAGE = { $defs: outputs.$defs, $ref: '#/$defs/frame' }, TERMINAL = { $defs: SCREENS.$defs, $ref: '#/$defs/terminal' };
 
 /** Whether the output is this invocation's own: its run, root visit, revision, circuit, outcome, input and trace. @param {any} run @param {any} output */
 const owns = (run, output) => output.run === run.run && output.root === run.invocation && output.revision === run.revision &&
@@ -59,4 +69,23 @@ export function joinInvocation(kept) {
   const found = problems(ANSWER, answer);
   if (found.length) throw Error(`${ID} breaks its contract: ${found.slice(0, 3).join('; ')}`);
   return answer;
+}
+
+/**
+ * What stands beside the step a session is paused before: the screen debug-pause.v1 names, found among the frames the runs captured.
+ * It is shown only where exactly one capture is of the pause's revision, circuit and fixture, of its kind, and holds that frame for the
+ * last step that ran (before any step, the screen the run began on), and the frame kept under that digest is a page for a UI project or
+ * a terminal for a command-line one. Otherwise nothing is shown, with the reason.
+ * @param {any} pause debug-pause.v1 @param {{ captures: any[], frames: Record<string, any> }} screens @param {string} circuit
+ */
+export function besidePause(pause, screens, circuit) {
+  if (!pause || problems(PAUSE, pause).length) return { reason: 'PAUSE_INVALID' };
+  const screen = pause.screen;
+  if (!screen) return { reason: 'NO_SCREEN' };
+  const [capture, ...more] = screens.captures.filter(c => c.digest === pause.revision && c.circuit === circuit && c.case === pause.fixture);
+  const ref = !capture ? null : !screen.after ? capture.before : Object.hasOwn(capture.after, screen.after) ? capture.after[screen.after] : null;
+  const shown = ref === screen.frame && Object.hasOwn(screens.frames, ref) ? screens.frames[ref] : null;
+  const drawn = shown && (screen.kind === CLI ? !problems(TERMINAL, shown).length : !problems(PAGE, shown).length && problems(TERMINAL, shown).length > 0);
+  if (more.length || capture?.kind !== screen.kind || !drawn) return { reason: 'SCREEN_MISMATCH' };
+  return { kind: screen.kind, frame: screen.frame, after: screen.after ?? null, step: pause.stack.at(-1)?.step ?? null, shown: structuredClone(shown) };
 }

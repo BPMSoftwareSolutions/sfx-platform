@@ -1,8 +1,8 @@
 // @ts-check
 import { icon } from '../../workbench/js/lens.js';
-import { linesOf } from './syntax.js';
+import { linesOf, valuesOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
-import { basename, bufferOf, projectFiles } from './project-files.js';
+import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf } from './project-files.js';
 
 /** @param {any} x */
 const esc = x => String(x ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -58,13 +58,22 @@ function code(D,f,ide,span=null) {
   const selected=ide.suggestions[0], point=selected? text.slice(0,selected.start).split('\n').length-1 : -1;
   const pos=point>=0 ? point : ide.highlight ?? line;
   const active=(/** @type {number} */ i)=>span ? i+first>=span.lines[0] && i+first<=span.lines[1] : pos===i;
-  const numbers=lines.map((_,i)=>`<span class="${active(i)?'ed-here':''}">${first+i}</span>`).join('');
-  const body=lines.map((l,i)=>`<div class="ed-line${active(i)?' ed-here':''}">${l||' '}</div>`).join('');
+  // A breakpoint can stand on each step's line of a circuit file; the paused step and the cursor are marked beside it.
+  const at=span?{}:stepLines(f), onLine=Object.fromEntries(Object.entries(at).map(([k,v])=>[v,k])), points=ide.points[f.path]??{};
+  const top=ide.frames.at(-1), paused=top?.path===f.path ? top.events[top.index]?.name : null;
+  const mark=(/** @type {number} */ i)=>{
+    const t=onLine[i];
+    if (!t) return '';
+    const p=points[t], label=`${p?W.removeBreakpoint:W.breakpoint} · ${t}${p?.condition?' · '+W.condition+' '+p.condition:''}`;
+    return `<button type="button" class="ed-bp${p?' on':''}${p?.condition?' cond':''}" data-t="ide:point:${esc(t)}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${!!p}"></button>`;
+  };
+  const numbers=lines.map((_,i)=>`<span class="${[active(i)?'ed-here':'',onLine[i]&&onLine[i]===paused?'ed-pc':'',onLine[i]&&onLine[i]===ide.cursor?'ed-cursor':''].filter(Boolean).join(' ')}">${mark(i)}${first+i}</span>`).join('');
+  const body=lines.map((l,i)=>`<div class="ed-line${active(i)?' ed-here':''}${onLine[i]&&onLine[i]===paused?' ed-pc':''}">${l||' '}</div>`).join('');
   const readonly=!f.editable || ide.frames.length;
   const options=selected? `<div class="ed-complete" role="listbox" aria-label="${esc(W.suggest)}">
       ${ide.suggestions.map((/** @type {any} */ o,/** @type {number} */ i)=>button('accept:'+i, icon(GL.code)+'<b>'+esc(o.value)+'</b><small>'+esc(o.from)+'</small>',i===ide.pick?'picked':'')).join('')}</div>`:'';
   return `<div class="ed-code" data-path="${esc(f.path)}" data-line="${pos}" data-position="${esc(ide.focus)}">
-    <div class="ed-gutter" aria-hidden="true">${numbers}</div>
+    <div class="ed-gutter">${numbers}</div>
     <div class="ed-text"><pre class="ed-paint" aria-hidden="true">${body}</pre>
     <textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${esc(f.path)}" data-t="input:sej" ${readonly?'readonly':''}>${esc(text)}</textarea>${options}</div>
   </div>`;
@@ -79,12 +88,18 @@ function flow(D,ide,f,api) {
     const t=step.name, op=f.sc?.operations.find((/** @type {any} */ x)=>x.id===t);
     const part=!ide.frames.length && op && api.issue && api.spec.obligation===f.sc.obligation;
     const reached=frame?.events.slice(0,frame.index).some((/** @type {any} */ e)=>e.name===t);
-    const label=op?.label??t;
-    const cls=t===(ide.focus || (f.sc && f.value.steps[0]?.name))?' on seg-b':reached?' done':'';
-    return `<button class="ed-button${cls}" data-t="${part?'part:operation:':'ide:line:'}${esc(t)}" title="${esc(t)} · ${esc(step.provider??'')}">${esc(label)}</button>`;
+    const label=op?.label??t, point=ide.points[f.path]?.[t];
+    const cls=(t===(ide.focus || (f.sc && f.value.steps[0]?.name))?' on seg-b':reached?' done':'')+(point?' has-bp':'')+(t===ide.cursor?' at-cursor':'');
+    const press=frame && frame.path===f.path ? 'ide:cursor:' : part ? 'part:operation:' : 'ide:line:';
+    return `<button class="ed-button${cls}" data-t="${press}${esc(t)}" title="${esc(t)} · ${esc(step.provider??'')}${point?' · '+esc(W.breakpoint):''}">${point?icon(point.condition?GL.condition:GL.breakpoint):''}${esc(label)}</button>`;
   });
   return `<nav class="ed-flow" aria-label="${esc(W.position)}">${parts.join(icon(GL.trail))}</nav>`;
 }
+
+/** A value as the Variables pane shows it: a list by its length, anything else as JSON. @param {any} v */
+const shown=(v)=>Array.isArray(v)?`[${v.length}]`:JSON.stringify(v??null);
+/** A request or an answer in one line: each field as the Variables pane shows it. @param {any} v */
+const brief=(v)=>v && typeof v==='object' && !Array.isArray(v)?`{${Object.entries(v).map(([k,x])=>`${k}: ${shown(x)}`).join(', ')}}`:typeof v==='string'?v:shown(v);
 
 /** @param {any} D @param {any} ide @param {any} file */
 function consoleHtml(D,ide,file) {
@@ -93,16 +108,43 @@ function consoleHtml(D,ide,file) {
   if (file.error || ide.message) return `<div class="ed-message" role="status">${esc(file.error || ide.message)}</div>`;
   if (!frame && !result) return '';
   const ev=frame?.events[frame.index], last=ide.last;
-  const row=(/** @type {string} */ key,/** @type {string} */ value)=>`<div><span>${esc(key)}</span> <code>${esc(value)}</code></div>`;
-  if (frame) return `<section class="ed-inspect"><div><strong>${esc(W.stack)}</strong>
-    ${[...ide.frames].reverse().map((/** @type {any} */ x)=>row(basename(x.path),x.events[x.index].name)).join('')}</div>
-    <div><strong>${esc(frame.fixture)} · ${esc(frame.kernel)}</strong>
-    ${last?row(W.returned,last.name+' → '+last.value):''}
+  const row=(/** @type {string} */ key,/** @type {string} */ value,cls='')=>`<div${cls?` class="${cls}"`:''}><span>${esc(key)}</span> <code>${esc(value)}</code></div>`;
+  const results=ide.results.length?`<strong>${icon(GL.fixture)}${esc(W.fixtures)}</strong>${ide.results.map((/** @type {any} */ r)=>row(r.label,`${r.outcome}${r.holds?'':' ≠ '+r.expected}`,r.holds?'ed-pass':'ed-fail')).join('')}`:'';
+  const skipped=ide.skipped.length?`<strong>${icon(GL.condition)}${esc(W.passed)}</strong>${ide.skipped.map((/** @type {any} */ k)=>row(k.label,`${k.step} · ${W.condition} ${JSON.stringify(k.value)}`)).join('')}`:'';
+  if (frame) {
+    const hit=ide.hit?`<div class="ed-hit">${icon(ide.hit.condition?GL.condition:GL.breakpoint)}<b>${esc(W.hit)} · ${esc(ide.hit.step)}</b>${ide.hit.condition?`<code>${esc(W.condition)} ${esc(ide.hit.refused??JSON.stringify(ide.hit.value))}</code>`:''}</div>`:'';
+    const vars=Object.entries(ev.scope??{}).map(([k,v])=>row(k,shown(v))).join('');
+    // Two columns: where it is (the stack and the scope), and what it runs (the fixture, the call, what it passed and what ended).
+    return `<section class="ed-inspect">${hit}<div><strong>${esc(W.stack)}</strong>
+    ${[...ide.frames].reverse().map((/** @type {any} */ x)=>row(basename(x.path),x.events[x.index].name)).join('')}
+    <strong>${esc(W.variables)}</strong>${vars||`<em>${esc(W.noVariables)}</em>`}</div>
+    <div><strong>${esc(frame.fixture)} · ${esc(frame.kernel)}${ide.queue.length||ide.results.length?` · ${ide.results.length+1} ${esc(W.of)} ${ide.results.length+1+ide.queue.length}`:''}</strong>
+    ${last?row(W.returned,last.name+' → '+brief(last.value)):''}
     ${row(W.provider,ev.provider)}
-    ${row(W.request,ev.input ? JSON.stringify(ev.input) : frame.input)}</div></section>`;
+    ${row(W.request,brief(ev.input ?? frame.input))}${skipped}${results}</div></section>`;
+  }
   return `<section class="ed-result" role="status"><strong>${esc(W.scope)} ${ide.runNumber??1} · ${esc(result.fixture)}</strong>
     <b class="${result.holds?'ed-pass':'ed-fail'}">${esc(result.holds ? W.match : W.different)} · ${esc(result.outcome)}</b>
-    <code>${esc(result.kernel)} · ${esc(result.digest)}</code></section>`;
+    <code>${esc(result.kernel)} · ${esc(result.digest)}</code></section>${skipped||results?`<section class="ed-inspect"><div>${skipped}</div><div>${results}</div></section>`:''}`;
+}
+
+/** Every breakpoint the editor holds, by file and step, each condition shown in colour, each editable and removable; and the condition being
+ * written, checked by rule as it is typed. @param {any} D @param {any} ide @param {any} files */
+function pointsHtml(D,ide,files) {
+  const W=D.surface.workspace.words;
+  const all=pointsOf(ide);
+  if (!all.length && !ide.editing) return '';
+  const paint=(/** @type {string} */ text)=>linesOf(D.languages,valuesOf(D.languages),text).join('');
+  const e=ide.editing, check=e && conditionOf(D,bufferOf(D,files,ide,e.path),e.step,e.text);
+  const editor=e?`<div class="ed-condition" data-point="${esc(e.path)}#${esc(e.step)}">
+      <b>${icon(GL.condition)}${esc(W.condition)} · ${esc(basename(e.path))} · ${esc(e.step)}</b>
+      <div class="ed-cond-field"><pre aria-hidden="true">${paint(e.text)||' '}</pre><input data-form="condition" data-t="input:condition" value="${esc(e.text)}" spellcheck="false" autocomplete="off" placeholder="${esc(W.conditionHint)}" aria-label="${esc(W.condition)}" aria-invalid="${!!(e.text.trim()&&check.error)}"></div>
+      <small>${e.text.trim()?esc(check.error||`${W.reads} ${check.reads.join(' · ')}`):esc(W.conditionHint)}</small>
+      ${!e.text.trim()||!check.error?button('keep',icon(GL.accept)+'<span>'+esc(W.keep)+'</span>','ed-action',W.keep):''}${button('cancel','<span>'+esc(W.cancel)+'</span>','ed-action',W.cancel)}</div>`:'';
+  const list=all.map(p=>`<div class="ed-point">${icon(p.condition?GL.condition:GL.breakpoint)}<span>${esc(basename(p.path))} · ${esc(p.step)}${p.condition?` <small>${esc(W.reads)} ${esc(conditionOf(D,bufferOf(D,files,ide,p.path),p.step,p.condition).reads.join(' · '))}</small>`:''}</span>
+      ${button('condition:'+p.path+'#'+p.step,icon(GL.edit),'ed-x',W.editCondition)}${button('unpoint:'+p.path+'#'+p.step,icon(GL.close),'ed-x',W.removeBreakpoint)}
+      ${p.condition?`<code>${paint(p.condition)}</code>`:''}</div>`).join('');
+  return `<section class="ed-points" aria-label="${esc(W.breakpoints)}"><strong>${icon(GL.breakpoint)}${esc(W.breakpoints)} · ${all.length}</strong>${list}${editor}</section>`;
 }
 
 /** @param {any} D @param {any} s @param {any} api @param {string} diagnostic */
@@ -116,14 +158,14 @@ export function editorHtml(D,s,api,diagnostic) {
   const handle=(/** @type {string} */ cmd,/** @type {string} */ text, key='', glyph='')=>button(cmd,(glyph?icon(glyph):'')+'<span>'+esc(text)+'</span>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'ed-action',text);
   let actions='';
   if (frame) actions=handle('resume',W.resume,'F5',GL.run)+handle('over',W.over,'F10')+handle('into',W.into,'F11')+
-    (ide.frames.length>1?handle('out',W.out,'⇧F11'):'')+handle('stop',W.stop,'',GL.close);
+    (ide.frames.length>1?handle('out',W.out,'⇧F11'):'')+(ide.cursor?handle('to-cursor',W.toCursor,W.cursorKey,GL.cursor):'')+handle('stop',W.stop,'⇧F5',GL.stop);
   else if(f.editable){
     actions=handle('suggest',W.suggest,W.help,GL.agent);
     if(dirty)actions+=(!f.error && ide.saved[f.path]!==f.digest?handle('save',W.save,'',GL.saveFile):'')+handle('revert',W.revert);
     if(f.sc && !f.error){
       const id=ide.fixture??f.cases[0]?.id;
       actions+=`<select aria-label="${esc(W.fixture)}" data-editor-fixture>${f.cases.map((/** @type {any} */ c)=>`<option value="${esc(c.id)}"${c.id===id?' selected':''}>${esc(c.label)}</option>`).join('')}</select>`;
-      actions+=handle('run',W.run,'',GL.run)+handle('debug',W.debug,'',GL.debug);
+      actions+=handle('run',W.run,'',GL.run)+handle('debug',W.debug,'F5',GL.debug)+(f.cases.length>1?handle('every',W.every,'',GL.fixture):'');
       if(api.span(f.sc,ide.focus))actions+=handle('compare',W.compare,'',GL.compare);
     }
     if(api.issue?.proposed && !api.issue.applied && f.sc)actions+=handle('binding',W.binding,'',GL.call);
@@ -143,6 +185,7 @@ export function editorHtml(D,s,api,diagnostic) {
       ${history}
       <div class="ed-path">${flow(D,ide,f,api)}</div>
       <div class="ed-panes">${manifest||filePane(f)}${comparison}</div>
+      ${pointsHtml(D,ide,files)}
       ${consoleHtml(D,ide,f)}
       <footer><span>${esc(frame?W.paused:dirty?W.working:f.editable?W.editable:W.readOnly)}</span>
        ${ide.caller?'<span>'+esc(W.caller)+' '+esc(basename(ide.caller))+' · '+esc(ide.via)+'</span>':''}
