@@ -16,7 +16,7 @@ import { liveD, retainedActive } from './retained.mjs';
 import { storeOf } from './js/publishing-of.js';
 import { activationOf, activationUnread, liveReadiness, liveReadinessState, readinessData } from './js/readiness-of.js';
 import * as M from './js/readiness.js';
-import { filesOf, ranOf } from '../../../tools/readiness/design-scenes.mjs';
+import { digestOf, filesOf, ranOf } from '../../../tools/readiness/design-scenes.mjs';
 import { problems } from '../contract-check.js';
 import { iconNames } from '../console-data.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
@@ -246,6 +246,10 @@ test('readiness in the page: Publish is offered once the publisher takes a set, 
   assert.equal(step(S, { ready: 'publish' }, D).toast, L.held.replace('{need}', L.needs.stage));
   // Staged, it is offered. Pressing it is the page's to admit (js/page.js): the view changes nothing by itself.
   D = running(SOURCE, [taking()], [row('activate', '2026-12-19T11:01:00.000Z')], proposed); S = passed(D); html = view(S, D);
+  // What the person staged is held by the set, so the run executes it: each sent as their own document, by the digest the composition names it by, and none named among what answers.
+  const asked = M.runRequestOf(readyD(D), S.Y), mine = new Set(proposed.map((/** @type {any} */ d) => d.id));
+  for (const d of proposed) assert.deepEqual(asked.declarations.filter((/** @type {any} */ x) => x.id === d.id), [{ id: d.id, digest: d.digest, source: d.document }], d.id);
+  assert.deepEqual([asked.served.filter((id) => mine.has(id)), asked.changes.filter(([id]) => mine.has(id)).length], [[], proposed.length]);
   assert.deepEqual([M.reportOf(readyD(D), S.Y).passes, M.unstagedOf(readyD(D), S.Y), M.publishesHere(readyD(D), S.Y)], [11, [], true]);
   assert(targetIn(html, 'ready:publish') && !targetIn(html, 'ready:publish').disabled && !html.includes('tile:unstaged') && !html.includes('tile:waits-publish') && !bad.test(html));
   const T = act(S, { click: 'ready:publish' }, D);
@@ -253,6 +257,28 @@ test('readiness in the page: Publish is offered once the publisher takes a set, 
   // The same change set, with a publisher that takes one change at a time, waits on it.
   D = running(SOURCE, [activation([{ capabilityId: active.manifest.capabilities[0].capabilityId, passed: true, outcome: null }])], [row('activate', '2026-12-19T11:01:00.000Z')], proposed); S = passed(D); html = view(S, D);
   assert(targetIn(html, 'ready:publish')?.disabled && html.includes('tile:waits-publish') && !bad.test(html));
+});
+
+test('readiness in the page: a draft the person staged runs as theirs, never as the SEJ kept for it, and one of the catalogue’s form is never sent as SEJ', () => {
+  const D0 = running(SOURCE), kept = M.draftsOf(readyD(D0), composed(D0).Y);
+  // Theirs breaks make-working-copy as the design's defect drafted it: a name nothing binds, in the request its clone sends.
+  const broken = structuredClone(docs.sources['make-working-copy']);
+  broken.steps.find((/** @type {any} */ s) => s.name === 'clone').expression = design.readiness.defects.find((/** @type {any} */ d) => d.id === 'unbound-entry').drafted;
+  const theirs = { id: broken.id, of: null, document: broken, digest: digestOf(broken), bytes: 1, route: null, fixtures: [], outline: null };
+  // lock-dependencies staged as the catalogue's form: a host document, which the run cannot execute as SEJ.
+  const form = { id: 'lock-dependencies', of: null, document: { contractId: 'sfx-api-host-capability.v1', capabilityId: 'lock-dependencies' }, digest: `sha256:${'7'.repeat(64)}`, bytes: 1, route: null, fixtures: [], outline: null };
+  const D = running(SOURCE, [], [], kept.map((/** @type {any} */ d) => (d.id === theirs.id ? theirs : d.id === form.id ? form : d))), R = readyD(D), S = ['ready:translate', 'ready:resolve', 'ready:add', 'ready:compose'].reduce((S, t) => (targetIn(view(S, D), t) ? act(S, { click: t }, D) : S), opened(D)), request = M.runRequestOf(R, S.Y);
+  const of = (/** @type {string} */ id) => request.declarations.filter((/** @type {any} */ x) => x.id === id);
+  assert.deepEqual(of(theirs.id), [{ id: theirs.id, digest: theirs.digest, source: broken }]);
+  assert.deepEqual([of(form.id), request.changes.find(([id]) => id === form.id)], [[], [form.id, form.digest]]);
+  // The run executes theirs: every scene that reaches it stops at the call into it, at the step theirs breaks, and every other passes.
+  const output = answered(request), at = (/** @type {any} */ r) => r.caught && [r.caught.step, r.caught.side, r.caught.errors[0]?.step, r.caught.errors[0]?.side];
+  assert.deepEqual([problems(answerContract, output), M.strayOf(request, output)], [[], null]);
+  const reaching = output.results.filter((/** @type {any} */ r) => r.steps.some((/** @type {any} */ s) => s.provider === theirs.id));
+  assert(reaching.length > 0, 'no scene reaches make-working-copy');
+  for (const r of reaching) assert.deepEqual([r.state, at(r)], ['fails', ['copy', 'declaration', 'clone', 'request']], r.scene);
+  const report = M.reportOf(R, step(S, { ready: { ran: { run: 'e'.repeat(36), ms: 1000, output } } }, D).Y);
+  assert.deepEqual([report.fails, report.passes], [reaching.length, 11 - reaching.length]);
 });
 
 test('readiness in the page: what publishing once saves is read from the newest set’s own two runs, beside what one change at a time takes', () => {

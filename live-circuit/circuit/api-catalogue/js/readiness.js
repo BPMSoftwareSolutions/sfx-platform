@@ -299,21 +299,28 @@ export const unstagedOf = (D, Y) => { const staged = new Set(D.readiness.changeS
 /** Whether Publish is offered: in the page, for a change set that is the person's own, whole. @param {any} D @param {any} Y */
 export const publishesHere = (D, Y) => !D.liveCatalogue || (takesHere(D) && D.readiness.changeSet.drafts.length > 0 && !unstagedOf(D, Y).length);
 
+/** Whether a staged draft's document is a declaration's SEJ, which the run can execute, rather than a document of the catalogue's form. @param {any} d */
+const sejOfDraft = (d) => d.document?.id === d.id && Array.isArray(d.document.steps) && Array.isArray(d.document.outcomes);
+
 /**
  * What run-objective-scenarios takes to run every scene on this composition: the design's files at its commit, each acceptance and each
  * declaration the change set holds as SEJ with its digest, the composition they come to, and what the catalogue, the person's own drafts and
- * the proposed kernel profiles answer. A draft the person staged is theirs, not the SEJ kept for it: it is named, never sent as that SEJ.
+ * the proposed kernel profiles answer. A draft the person staged is theirs, not the SEJ kept for it: that SEJ is never sent for it. A draft
+ * whose document is SEJ is held by the set, so it is sent as its own document, by the digest the composition names it by, and executed; any
+ * other is named among what answers.
  * @param {any} D @param {any} Y
  */
 export function runRequestOf(D, Y) {
   const C = compositionOf(D, Y), { scenes, ...design } = D.readiness.design, staged = new Set(D.readiness.changeSet.drafts);
   const on = objectivesOf(D).filter((/** @type {any} */ o) => Y.world[o.acceptance]), acc = acceptanceIds(D);
   const sources = [...on.map((/** @type {any} */ o) => Y.world[o.acceptance]), ...Object.values(Y.world).filter((/** @type {any} */ s) => !acc.has(s.id) && !staged.has(s.id))];
+  const theirs = D.staged.drafts.filter((/** @type {any} */ d) => staged.has(d.id) && sejOfDraft(d)), sent = new Set(theirs.map((/** @type {any} */ d) => d.id));
   return {
     design: { ...design, files: [...new Set([...on.map((/** @type {any} */ o) => `${scenes}/${o.scene}.json`), ...on.flatMap((/** @type {any} */ o) => Object.values(o.records).map((/** @type {any} */ r) => r.file))])] },
     composition: C.digest, acceptance: on.map((/** @type {any} */ o) => o.acceptance), basis: { generation: C.basis, catalog: C.catalog }, kernels: D.readiness.kernels,
-    changes: C.drafts.map((d) => [d.id, d.digest]).sort(), declarations: sources.map((/** @type {any} */ source) => ({ id: source.id, digest: dig(source), source })),
-    served: [...new Set([...basisIds(D), ...staged, ...Object.keys(D.readiness.kernels)])],
+    changes: C.drafts.map((d) => [d.id, d.digest]).sort(),
+    declarations: [...sources.map((/** @type {any} */ source) => ({ id: source.id, digest: dig(source), source })), ...theirs.map((/** @type {any} */ d) => ({ id: d.id, digest: d.digest, source: d.document }))],
+    served: [...new Set([...basisIds(D), ...[...staged].filter((id) => !sent.has(id)), ...Object.keys(D.readiness.kernels)])],
   };
 }
 
