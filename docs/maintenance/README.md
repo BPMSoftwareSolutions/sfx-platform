@@ -1433,7 +1433,8 @@ SEJ beside its spec, the fixtures, and approvals kept across a reload). What is 
 
 ### Where the platform departs from the design
 
-- **`kernels.json`** keeps Node, Python and C# only (AGENTS.md), so it has no Java kernel. It also has no `art` member:
+- **`kernels.json`** keeps Node, Python and C# only (AGENTS.md), so it has no Java kernel. Since 2026-12-23 it keeps Java
+  too: the owner amended AGENTS.md to the four languages the deployed image delivers. It also has no `art` member:
   each kernel's art is an asset id of the page's own art catalogue. Its `profiles` are `{}`, because the design's
   profiles are example code and stay in the tests.
 - **`sej-edit` and `sej-source` are bundled**, with what they refer to inlined as `$defs`. The reason is that
@@ -2436,7 +2437,7 @@ estate in a replay, and the live page admits it through the API or draws it as n
 - **`agent` stops at `view:agent`.** Held by drawing the design's agent view, with its session on the design's estate and the
   person's own conversations, through the coding agent's commands, on the live page. Its dock stays the shell's panel `agent`.
 - **`kernels` stops at `kernel:java`.** Held by drawing the kernels the estate keeps (`D.kernels`). The design's estate keeps a
-  Java kernel; the live page's are the runtime kernel's Node, Python and C#.
+  Java kernel; the live page's are the runtime kernel's Node, Python and C#. Since 2026-12-23 the live page keeps Java too.
 - **`repair-estate` stops at `changes:submit`.** Held by Submit sending the change set, approved repairs included, to
   `author-capability`, and drawing its receipt (`rc-stage`). *Author them* (`rp-author`) stays as the one-capability way in.
 - **`sej` stops at `run-worked`.** Held by Run it working the capability's own steps on the design's estate; on the live page it

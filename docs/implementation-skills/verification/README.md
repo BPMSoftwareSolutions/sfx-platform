@@ -94,8 +94,8 @@ and what remains unknown, without collapsing any of it into one score.
   own circuit, every obligation by altitude (`expression`, `scenario`, `circuit`, `provider`, `kernel`, `runtime` and `business`),
   each a chip at its disposition, with a tally per disposition. Pressing a capability opens its verification.
 * Every circuit stands its runtime kernels over its providers, wired once, from circuit maintenance's kernels. The design's kernels
-  board shows one example per kernel, each at the revision it has pinned. Its Java column is simulated design data: the conformant
-  SDA kernel languages are Node, Python and C#. Every design kernel runs the same page evaluator, so the board can show revision
+  board shows one example per kernel, each at the revision it has pinned. Its four columns are the runtime kernel’s four languages,
+  Node, Python, C# and Java (the owner’s decision of 2026-12-23). Every design kernel runs the same page evaluator, so the board can show revision
   skew, not conformance between kernels.
 * Pressing any part, cell, tie, tile, chip, act or loop step shows in the sidebar the record it is drawn from, at its exact pointer,
   with the process that produced it and where it is read from. Pressed again, it lets go. The agent's turns are a headline filled

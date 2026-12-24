@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { commandsOf, fixtureCases, identityAnswer, envelopeOf, CALLER, ID, TWIN } from './command.mjs';
 import { runPorts, catalogueDocumentOf } from './compile.mjs';
 import { prepare, answer } from './form.mjs';
@@ -85,4 +86,56 @@ test('both declarations compile as the API catalogue\'s page composes them', () 
     assert.match(digest, /^sha256:[0-9a-f]{64}$/);
   }
   assert.deepEqual([command.id, twin.id], [ID, TWIN]);
+});
+
+// identity.sql, the identity database's objects the store runs, held as text to what the review of 2026-12-23 asked of it
+// (docs/coding-agent/build-round-validation-2026-12-23.md, identity.sql). Nothing here applies it to any database.
+const SQL = readFileSync(new URL('./identity.sql', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+/** Each batch between GO lines, as execute-estate-sql runs it, its comment lines left out. */
+const batches = SQL.split(/^GO[ \t]*$/m).map((b) => b.split('\n').filter((l) => !/^\s*--/.test(l)).join('\n').trim()).filter(Boolean);
+const esc = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The procedures the form's statements run, keep's and read's. */
+const procedures = ['keep', 'read'].map((operation) => /^EXEC (\S+) @input = @input;$/.exec(prepare({ principalId: CALLER, request: { operation } }).dispatchRequest.statement)?.[1] ?? null);
+/** The database role the identity reader holds: sfx-api grants it EXECUTE on the identity procedures its reader runs. */
+const RUNNER = 'sfx_evidence_runtime';
+
+test('identity.sql applies again cleanly: its table is created only where absent, each procedure created or altered, and nothing dropped', () => {
+  assert.deepEqual(procedures, ['evidence.keep_project_document', 'evidence.read_project_document']);
+  const creates = batches.flatMap((b) => [...b.matchAll(/\bCREATE\s+(OR\s+ALTER\s+)?(\w+)\s+([\w.]+)/gi)].map((m) => ({ b, alter: !!m[1], kind: m[2].toUpperCase(), name: m[3] })));
+  assert.deepEqual(creates.map((c) => [c.kind, c.name]), [['TABLE', 'evidence.project_document'], ...procedures.map((p) => ['PROCEDURE', p])]);
+  for (const c of creates) {
+    if (c.kind === 'TABLE') assert.match(c.b, new RegExp(`^IF OBJECT_ID\\(N'${esc(c.name)}', N'U'\\) IS NULL\\s+BEGIN\\s+CREATE TABLE ${esc(c.name)} \\(`), `${c.name} is created only where it is absent`);
+    // A procedure is created or altered, and opens its own batch, as SQL Server asks of it.
+    else assert.ok(c.alter && c.b.startsWith(`CREATE OR ALTER PROCEDURE ${c.name} `), `${c.name} would fail on a second apply`);
+  }
+  assert.doesNotMatch(batches.join('\n'), /\bDROP\b|\bTRUNCATE\b/i, 'applying it again keeps every document already kept');
+});
+
+test('identity.sql refuses SHA256: before anything is written: every test of a request\'s words is case-exact', () => {
+  const body = batches.join('\n');
+  const prefix = [...body.matchAll(/LEFT\(digest, 7\)(.{0,48})/g)].map((m) => m[1]);
+  assert.equal(prefix.length, 2, 'keep and read each test the prefix');
+  for (const p of prefix) assert.match(p, /^ COLLATE Latin1_General_100_BIN2 = N'sha256:'/, 'the database default, CI_AS, takes SHA256: for sha256:');
+  const operations = [...body.matchAll(/WHERE operation(.{0,48})/g)].map((m) => m[1]);
+  assert.deepEqual(operations.map((o) => /^ COLLATE Latin1_General_100_BIN2 = N'(keep|read)'/.exec(o)?.[1] ?? o), ['keep', 'read']);
+  // In keep the prefix is tested in the read of the request, so a request that fails it answers INVALID before the INSERT; the digest
+  // asked for is then compared with the text's own, case-exact too.
+  const keep = batches.find((b) => b.startsWith(`CREATE OR ALTER PROCEDURE ${procedures[0]} `)) ?? '';
+  assert.ok(keep.indexOf('LEFT(digest, 7) COLLATE') > 0 && keep.indexOf('LEFT(digest, 7) COLLATE') < keep.indexOf('INSERT evidence.project_document'));
+  assert.match(keep, /IF N'sha256:' \+ @hex <> @asked COLLATE Latin1_General_100_BIN2\n/);
+});
+
+test('identity.sql grants both procedures to the role the identity reader holds, and its read-back tests that role, never who applied it', () => {
+  const body = batches.join('\n');
+  assert.doesNotMatch(body, /HAS_PERMS_BY_NAME|fn_my_permissions/i, 'a test of the session applying the script says nothing of the reader');
+  const grants = batches.findIndex((b) => b.startsWith('GRANT EXECUTE'));
+  for (const p of procedures) {
+    assert.match(batches[grants], new RegExp(`^GRANT EXECUTE ON OBJECT::${esc(String(p))} TO ${RUNNER};$`, 'm'), `${p} is granted to ${RUNNER}`);
+    assert.ok(batches.findIndex((b) => b.startsWith(`CREATE OR ALTER PROCEDURE ${p} `)) < grants, `${p} exists before it is granted`);
+  }
+  const readBack = batches.at(-1) ?? '';
+  assert.equal(batches.indexOf(readBack), grants + 1, 'the read-back follows the grants');
+  assert.match(readBack, new RegExp(`DATABASE_PRINCIPAL_ID\\(N'${RUNNER}'\\) AS id\\) r`));
+  for (const state of ["p.state IN ('G', 'W')", "p.state = 'D'"]) assert.ok(readBack.includes(`p.grantee_principal_id = r.id AND p.permission_name = N'EXECUTE' AND ${state}`), state);
+  assert.match(readBack, /sys\.database_role_members rm[\s\S]*rm\.role_principal_id = r\.id\) AS runner_members/);
 });

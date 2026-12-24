@@ -235,11 +235,15 @@
     },
     {
       "id": "project-store",
-      "kind": "own",
+      "kind": "requirement",
       "meets": [
         "store"
       ],
-      "about": "Cloud storage keeps every document of the experience by its digest at projects/{project}/{kind}/{digest}.json, written only where absent and read back by digest, each held to its kind’s contract where it is written and where it is read."
+      "commands": [
+        "project-store"
+      ],
+      "where": "catalogue",
+      "about": "The identity database keeps every document of the experience by its digest, through the catalogue command project-store: written only where absent and read back by digest (the owner’s decision of 2026-12-23). Awaiting its publication and revision-bound evidence."
     },
     {
       "id": "compile",

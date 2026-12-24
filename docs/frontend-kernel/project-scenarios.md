@@ -187,7 +187,7 @@ The next command follows the revision in the editor, Assembly and the selected c
 | **Transform** | The agent reads the revision, decomposes every behavior into the responsibilities it serves, infers what no feature explains and accounts for every step. It comes back as canonical features and monotonic scenario circuits, and only a choice no case can decide comes back, once | Until the revision is transformed |
 | *(none)* | The one choice is made on the candidates' chips | While a choice is left for the engineer |
 | **Verify** | Every case of every scenario runs through its kernel to the outcome it declares, failures included, and the deciding rule runs on its own fixtures in either order | Once every action stands for a feature |
-| **Publish** | One approval of the pattern: the catalogue declares each drafted feature, each identity is retained, and the features and their circuits are stored in cloud storage by digest | Once every case holds |
+| **Publish** | One approval of the pattern: the catalogue declares each drafted feature, each identity is retained, and the features and their circuits are kept by digest in the identity database through `project-store` | Once every case holds |
 | **Execute** | The published circuit runs on project input, a working copy of a fixture or the whole integrated set, through its bound kernels, with the application or terminal beside the active calls | Once the revision is published |
 | **Debug** | A failure from Verify or Execute is reproduced, followed to its first difference and source, and a reviewed repair is proved on a separate working revision | When a check or an execution exposes an issue |
 
@@ -593,9 +593,10 @@ publication lifecycle's id, with another shape, and stays there.) The request go
 1. declares each feature the agent drafted through `declare-feature-obligation`, in its six facets
    with its feature spec in Gherkin, and the estate stores it as given;
 2. turns each `PROPOSED` identity to `declared` and retains it through `retain-scenario-identity`;
-3. persists the canonical features, their executable scenario circuits and the scenarios document in
-   cloud storage by digest, at `projects/{project}/{kind}/{digest}.json`, reusing content already
-   stored;
+3. keeps the canonical features, their executable scenario circuits and the scenarios document by
+   digest in the identity database, through the catalogue command `project-store` (the owner's decision
+   of 2026-12-23, [product contract](../sla/product-contract.md#project-documents-in-identity)), reusing
+   content already kept;
 4. retrieves the stored artifacts, checks their digests against the verified revision and returns
    the scene's outcome, `published-scenarios.v1`, with the revision, feature and scenario identities,
    digests and storage references. A fixture that misses its outcome, or a revision whose

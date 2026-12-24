@@ -106,8 +106,8 @@ The work, in order. Each item is done when its plan's gate reports no finding of
    - **Maintenance** (`sej-engine`, 96 beats in six scenes). On the design's estate the design's acts stand in for the backend; on the
      live page they are admitted through the API, or drawn as not available yet.
      - `agent` (44): the agent view.
-     - `kernels` (17): the kernels the estate keeps. The design's estate keeps a Java kernel; the live page's are the runtime kernel's
-       Node, Python and C#.
+     - `kernels` (17): the kernels the estate keeps. The design's estate and the live page both keep the runtime kernel's
+       four: Node, Python, C# and Java (the owner's decision of 2026-12-23).
      - `sej` (19): Run it works the capability's own steps on the design's estate; on the live page it admits the run and reads its
        evidence.
      - `sweep` (12): a read class settles by the person's read where the sweep is the design's, and is settled already where it is the
