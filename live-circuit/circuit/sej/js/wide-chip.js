@@ -3,7 +3,7 @@
 import { KERNEL_MARKS } from './kernels.js';
 import { esc as escapeText } from './draw.js';
 
-export function wideChipSvg({ drawing: d, parts, observation }, { mini, outcome, sel, related, lights, prefix = 'part:', esc = escapeText } = {}) {
+export function wideChipSvg({ drawing: d, parts, observation }, { mini, outcome, sel, related, lights, cursor, prefix = 'part:', esc = escapeText } = {}) {
   const shape = s => {
     const attrs = `class="${esc(s.class)}"`;
     if (s.points) return `<polygon ${attrs} points="${s.points}"/>`;
@@ -17,11 +17,22 @@ export function wideChipSvg({ drawing: d, parts, observation }, { mini, outcome,
   // A fixture in the Given is lit by what it reached (held or caught) and marked where it drives the run lit on the circuit.
   const state = (t, kind) => t === sel ? ' is-sel' : related?.has(t) ? ' is-rel' : lights?.has(t) ? ` is-lit${kind === 'fixture' || kind === 'fixtures' ? ` ${lights.get(t)}` : ''}` : '';
   const target = (t, label) => mini || !t ? '' : ` data-t="${esc(prefix + t)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
-  const wires = d.wires.map(w => `<path class="${esc(w.class)}" d="${w.d}"${w.from ? ` data-from="${esc(w.from)}" data-to="${esc(w.to)}"` : ''}/>`);
+  // Follow the wire between the actual parts, including the return trip.
+  const at = cursor && new Map(parts.map(p => [p.node.id, p.t]));
+  const flow = w => {
+    if (!at || !w.from || !cursor.from) return '';
+    const from = cursor.from === 'event' ? 'given' : cursor.from;
+    if (at.get(w.from) === from && at.get(w.to) === cursor.t) return ' is-flowing';
+    if (at.get(w.to) === from && at.get(w.from) === cursor.t) return ' is-flowing is-reversed';
+    return '';
+  };
+  const wires = d.wires.map(w => `<path class="${esc(w.class)}${flow(w)}" d="${w.d}"${w.from ? ` data-from="${esc(w.from)}" data-to="${esc(w.to)}"` : ''}/>`);
+  const active = cursor && parts.find(p => p.t === cursor.t)?.node;
   const nodes = parts.map(({ node: n, t, kind, key, through }) => {
     const binding = kind === 'provider' ? ` data-sej-provider="${esc(key)}" data-through="${esc(through)}"`
       : kind === 'kernel' ? ` data-sej-kernel="${esc(key)}"` : '';
-    return `<g class="${esc(n.class)}${state(t, kind)}" data-sej-part="${esc(n.id)}"${binding}${target(t, n.label)}><title>${esc(n.label)}</title>`
+    const current = active === n;
+    return `<g class="${esc(n.class)}${state(t, kind)}" data-sej-part="${esc(n.id)}"${current ? ' aria-current="step"' : ''}${binding}${target(t, n.label)}><title>${esc(n.label)}</title>`
       + n.shapes.map(shape).join('') + n.glyphs.map(glyph).join('') + n.marks.map(mark).join('') + n.words.map(word).join('') + '</g>';
   });
   const frames = d.frames.map(f => f.class.includes('cm-f-observation')

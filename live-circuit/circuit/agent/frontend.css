@@ -1762,6 +1762,13 @@
   .sr-canvas .cm-w { pointer-events: none; }
   .sr-canvas .cm-n:is(.is-lit,.is-rel,.is-sel,:focus-visible,[data-t]:hover) .cm-s { stroke-width: 4px; stroke: var(--k); filter: drop-shadow(0 0 6px var(--k)); }
   .sr-canvas .cm-n.is-sel .cm-s { stroke: var(--ink); }
+  .sr-canvas .cm-n[aria-current="step"] .cm-s { stroke: var(--ink); stroke-width: 5px; fill: color-mix(in srgb, var(--k) 38%, var(--bg)); filter: drop-shadow(0 0 10px var(--k)); }
+  .sr-canvas .cm-wires path.is-flowing { stroke: var(--cyan); stroke-width: 5px; stroke-dasharray: 13 9; opacity: 1; filter: drop-shadow(0 0 4px var(--cyan)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sr-canvas .cm-wires path.is-flowing { animation: sr-flow 180ms linear infinite; }
+    .sr-canvas .cm-wires path.is-flowing.is-reversed { animation-direction: reverse; }
+    @keyframes sr-flow { to { stroke-dashoffset: -22; } }
+  }
   @media (max-width: 720px) {
     .sr-app .stage.sr-stage.has-explorer { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(90px,24%) minmax(0,1fr); }
     .sr-app .sr-stage.has-explorer > :is(.sr-page,.ed-workspace,.sr-execution) { grid-area: 2 / 1; }

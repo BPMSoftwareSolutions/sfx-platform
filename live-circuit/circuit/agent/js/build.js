@@ -1173,12 +1173,13 @@ export function buildWindows(D, s, ui) {
   }
   // The run on the circuit: the fixture debugged, else the software's run, else the fixture open.
   const preview = buildPreview(D, s);
-  const lit = !src ? null : preview ? preview.result : b.debug ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : b.executed ? softwareRunOf(D, src, b) : b.ran ? ((/** @type {any} */ f) => (f ? runOf(D, src, f) : null))((src.examples ?? []).find((/** @type {any} */ x) => x.label === b.fixture) ?? src.examples?.[0]) : null;
+  const lit = !src ? null : preview ? preview.result ?? preview.trace : b.debug ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : b.executed ? softwareRunOf(D, src, b) : b.ran ? ((/** @type {any} */ f) => (f ? runOf(D, src, f) : null))((src.examples ?? []).find((/** @type {any} */ x) => x.label === b.fixture) ?? src.examples?.[0]) : null;
   // Each fixture where it stands in the Given, run from there, lit once run by what it reached: held, or caught; the one driving the run marked.
   const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
   for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
   if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
-  const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
+  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview ? (preview.error ? D.surface.workspace.words[preview.error] : D.surface.workspace.words.starting) : null);
+  const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights, outcome, cursor: preview?.trace, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
     : `<p class="ed-note">${icon(GL.build)}<span>${esc(b.feature != null ? W.ready : W.empty)}</span></p>`;
   // The toolbar: each provider's action where it applies, a press of the engineer's (no request goes to a model). The fixtures run from
   // the circuit; the one in focus there, when caught, is debugged from here; the views each language writes the circuit in come after.

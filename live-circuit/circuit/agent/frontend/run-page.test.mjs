@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges } from '../js/project-experience.js';
-import { initial, namedBuild, apply, shellHtml } from '../js/resolution-view.js';
+import { initial, namedBuild, apply, shellHtml, previewFrames } from '../js/resolution-view.js';
 import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
@@ -94,7 +94,7 @@ const documentOf = () => ({ body: element('body'), createElement: element });
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'changed-page', 'unsupported-page']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'changed-page', 'unsupported-page']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);
@@ -126,6 +126,41 @@ test('preview-page: Run draws the assembled heading without the selected fixture
   assert.equal(apply(D, back, 'build:preview').build.preview.page, page);
   assert.notEqual(apply(D, done, 'build:run').build.preview.page, page);
   assert.equal(apply(D, done, 'build:close-preview').build.preview, null);
+});
+
+test('watch-page: the active call precedes the draw and its return precedes the outcome on that same run', async () => {
+  const { D, s } = reopen();
+  let x = apply(D, s, 'build:run');
+  const page = x.build.preview.page, doc = documentOf(), observed = [], route = [];
+  const result = await openBuildPage(page, doc, async progress => {
+    observed.push([progress.phase, doc.body.childNodes.length]);
+    for (const trace of previewFrames(D, x, progress)) {
+      x = { ...x, build: { ...x.build, preview: { ...x.build.preview, trace } } };
+      const html = shellHtml(D, x);
+      assert.match(html, /aria-current="step"/);
+      assert.ok(html.includes(trace.text));
+      assert.ok(!html.includes(D.surface.workspace.words.noStep));
+      assert.doesNotMatch(html, /<g class="[^"]*is-lit[^"]*"[^>]*data-t="build:part:variant:/);
+      // The same wire runs from provider to slot, traversed backwards on the way out.
+      if ([trace.from, trace.t].includes('provider:embody') && [trace.from, trace.t].includes('slot:morning-show')) {
+        assert.match(html, /is-flowing[^>]+data-from="provider-1-1" data-to="call-1"/);
+        assert.equal(html.includes('is-reversed'), progress.phase === 'call');
+      }
+      assert.equal(buildData(D, x).run, null);
+      route.push(trace.t);
+    }
+  });
+  assert.deepEqual(observed, [['input', 0], ['call', 0], ['answer', 1]]);
+  assert.deepEqual(route.filter((t, i) => t !== route[i - 1]), [
+    'given', 'event', 'operation:show', 'slot:morning-show', 'provider:embody', 'kernel:node-page',
+    'provider:embody', 'slot:morning-show', 'operation:show',
+  ]);
+  const done = { ...x, build: { ...x.build, preview: { page, front: true, result } } };
+  const html = shellHtml(D, done);
+  assert.match(html, /<g class="[^"]*is-lit[^"]*"[^>]*data-t="build:part:variant:GREETED"/);
+  assert.doesNotMatch(html, /aria-current="step"|is-flowing/);
+  assert.equal(buildData(D, done).held, 0);
+  assert.deepEqual(previewFrames(D, done, { phase: 'input' }), []);
 });
 
 test('changed-page: changed or missing bytes and a refused edit cannot run the previous revision', async () => {

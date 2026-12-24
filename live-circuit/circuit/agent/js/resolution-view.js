@@ -33,7 +33,7 @@ import { icon } from '../../workbench/js/lens.js';
 import { projectAssembly, projectChip } from '../../console-layout.js';
 import { wideChipSvg } from '../../sej/js/wide-chip.js';
 import { cut } from '../../workbench/js/draw.js';
-import { lightsOf } from '../../workbench/js/lights.js';
+import { lightsOf, routeOf } from '../../workbench/js/lights.js';
 import { fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip.js';
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
@@ -42,7 +42,7 @@ import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
-import { buildStart, buildPress, buildType, buildFiles, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData } from './build.js';
+import { buildStart, buildPress, buildType, buildFiles, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData, workOf, worldOf, buildKernels } from './build.js';
 import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive, langWorks, langNeedOf, langDocs } from './language.js';
 import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows, proveEvidence, provePresent, proveActive, proveOpened, proveWorks } from './prove.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, slidOf, windowOf } from '../../sej/js/windows.js';
@@ -712,7 +712,38 @@ const litOf = (r, src, kernel) => {
 /** @param {any} D @param {any} src @param {any} K the chip's kernels @param {any} run */
 function lightsFor(D, src, K, run) {
   if (!run) return new Map();
-  return lightsOf({ circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] }, { ...D.cm, kernels: K.kernels }, src.id, litOf(run, src, K.kernel), null, { kernel: K.kernel });
+  return lightsOf({ circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] }, { ...D.cm, kernels: K.kernels }, src.id, litOf(run, src, K.kernel), run.upTo ?? null, { kernel: K.kernel });
+}
+/**
+ * Only the prefix of the shared route reached by this observation. A call stops
+ * at the busy kernel. Its return needs a real provider answer, and only the
+ * completed run can light an outcome. No fixture or project code is run here.
+ * @param {any} D @param {any} s @param {any} progress
+ */
+export function previewFrames(D, s, progress) {
+  const preview = buildPreview(D, s), before = preview?.trace;
+  if (!preview || preview.result || preview.error) return [];
+  const src = worldOf(D, workOf(s.build))[s.build.spec.id], K = buildKernels(D);
+  const { phase, name, provider } = progress;
+  const steps = phase === 'input' ? [] : [...(before?.steps ?? [])];
+  if (phase === 'call') steps.push({ name });
+  const E = { circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] };
+  const route = routeOf(E, { ...D.cm, kernels: K.kernels }, src.id, litOf({ steps }, src, K.kernel), { kernel: K.kernel });
+  const W = D.surface.workspace.words, start = phase === 'input' ? 0 : before.upTo + 1;
+  const last = phase === 'input' ? route.findIndex(x => x.t === 'event')
+    : phase === 'call' ? route.findLastIndex(x => x.cls === 'lt-busy')
+    : route.findIndex(x => x.t === 'then') - 1;
+  const status = fill(phase === 'call' ? W.pageCalling : W.pageAnswer, { step: name, provider });
+  const frames = [];
+  let from = before?.t;
+  for (let i = start; i <= last; i++) {
+    const { t, stop } = route[i];
+    if (!stop && i !== last) continue;
+    const text = phase === 'input' ? (t === 'given' ? W.pageInput : W.pageEvent) : status;
+    frames.push({ steps, t, from, upTo: i, text, phase });
+    from = t;
+  }
+  return frames;
 }
 /**
  * A circuit's SVG has selectable parts on a chip and is bare in a miniature.
@@ -1697,7 +1728,7 @@ function scenarioRun(D, s) {
   const preview = buildPreview(D, s);
   if (preview) {
     const W = D.surface.workspace.words, r = preview.result;
-    const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : W.starting;
+    const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : preview.trace?.text ?? W.starting;
     return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
   const b = s.at > 0 ? beatsOf(D.scenes[s.scene])[s.at - 1] : null, id = b?.serves?.scenario;
@@ -2075,7 +2106,7 @@ export function resolutionPage(D, s) {
     const preview = buildPreview(D, s);
     if (preview) {
       const body = preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
-      add('application', { title: W.preview, sub: preview.result?.outcome, press: 'build:preview', close: 'build:close-preview', html: body });
+      add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
     }
     add('changes', { html: bw.changes });
     add('scenario', { html: scenarioRun(D, s) });

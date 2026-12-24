@@ -175,7 +175,13 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
     try {
       if (event.data?.build) {
         const { openBuildPage } = await import('./build-page.js');
-        channel.postMessage(await openBuildPage(event.data.build, document));
+        // Yield at the actual call boundaries. The parent can acknowledge the
+        // observation, never supply an answer or select the next operation.
+        const observe = progress => new Promise(resolve => {
+          channel.onmessage = () => { channel.onmessage = null; resolve(); };
+          channel.postMessage({ progress });
+        });
+        channel.postMessage(await openBuildPage(event.data.build, document, observe));
         return;
       }
       // Only report the outermost completed circuit. Live objects and arguments stay here.

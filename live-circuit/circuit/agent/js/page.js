@@ -1698,6 +1698,25 @@ function startPage(frame, run) {
   previewPosted = run.key;
   const channel = new MessageChannel();
   pageChannel = channel.port1;
+  // The page object belongs to one Run press. A replacement, edit, close or
+  // navigation retires its private port, including any pending acknowledgement.
+  const watching = () => frame === previewFrame && fk?.S.resolution?.build?.preview?.page === run.key;
+  const advance = async (/** @type {any} */ progress) => {
+    if (!fk || !watching()) return;
+    clearTimeout(timeout);
+    const D = fk.D.resolution, frames = resolution.previewFrames(D, fk.S.resolution, progress);
+    for (const trace of frames) {
+      if (!watching()) return;
+      const s = fk.S.resolution;
+      fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...s.build.preview, trace } } } };
+      drawFrontend();
+      // Let even a synchronous drawing appear as a call and a return.
+      await new Promise(next => setTimeout(next, D.look.player.gap));
+    }
+    if (!watching()) return;
+    timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
+    channel.port1.postMessage({ observed: true });
+  };
   const complete = (/** @type {any} */ message) => {
     const s = fk?.S.resolution, preview = s?.build?.preview;
     if (!fk || frame !== previewFrame || preview?.page !== run.key) return;
@@ -1705,7 +1724,7 @@ function startPage(frame, run) {
     channel.port1.close();
     const error = message?.unsupported ? 'unsupportedPreview' : message?.outcome ? null : 'failedPreview';
     const result = error ? null : { ...message, given: preview.page.given };
-    fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error } } } };
+    fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error, trace: null } } } };
     drawFrontend();
   };
   const fail = () => {
@@ -1717,8 +1736,9 @@ function startPage(frame, run) {
     fk.S = { ...fk.S, ide: { ...I, run: { ...I.run, error: true } } };
     drawFrontend();
   };
-  const timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
+  let timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
   channel.port1.onmessage = ({ data }) => {
+    if (run.page.build && data?.progress) return void advance(data.progress).catch(fail);
     if (run.page.build) return complete(data);
     if (!fk || frame !== previewFrame || !fk.S.ide || previewRun(fk.D, fk.S)?.key !== run.key) return;
     clearTimeout(timeout);

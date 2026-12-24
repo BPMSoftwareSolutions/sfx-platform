@@ -963,6 +963,11 @@
       "noScreen",
       "runPage",
       "preview",
+      "pageInput",
+      "pageEvent",
+      "pageCalling",
+      "pageAnswer",
+      "pageWait",
       "starting",
       "failedPreview",
       "unsupportedPreview",
@@ -1379,6 +1384,26 @@
        "minLength": 1
       },
       "preview": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pageInput": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pageEvent": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pageCalling": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pageAnswer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pageWait": {
        "type": "string",
        "minLength": 1
       },

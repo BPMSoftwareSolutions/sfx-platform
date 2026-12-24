@@ -19,8 +19,8 @@ function safeView(nodes, depth = 0) {
 }
 
 /** Run the assembled entry against the actual document of the opaque frame.
- * @param {any} page @param {Document} doc */
-export async function openBuildPage({ entry, source, bindings, given }, doc) {
+ * @param {any} page @param {Document} doc @param {(event: any) => Promise<void>} [observe] */
+export async function openBuildPage({ entry, source, bindings, given }, doc, observe) {
   const [binding] = bindings;
   if (!host || entry.kind !== 'page' || entry.kernel !== K.kernel.id || bindings.length !== 1
     || binding.provider !== host.id || binding.kernel !== entry.kernel || binding.profile?.host !== host.id
@@ -32,10 +32,13 @@ export async function openBuildPage({ entry, source, bindings, given }, doc) {
     || src.given.some((/** @type {any} */ field) => field.schema && validate(field.schema, given[field.name]).length))
     throw Error('Invalid page entry');
   const hosts = hostsOf(doc), regions = new Map();
+  await observe?.({ phase: 'input' });
   const run = await runSource(src, given, {
     contractsOf: () => binding.port,
     resolutionOf: () => binding.profile,
-    resolve(/** @type {any} */ step, /** @type {any} */ request) {
+    async resolve(/** @type {any} */ step, /** @type {any} */ request) {
+      const call = { name: step.name, provider: step.provider };
+      await observe?.({ phase: 'call', ...call });
       if (step.provider !== host.id || !request || 'action' in request || !safeView(request.view)
         || validate(host.request, request).length) throw Error('Invalid view');
       if (!regions.has(request.region)) {
@@ -45,6 +48,7 @@ export async function openBuildPage({ entry, source, bindings, given }, doc) {
       }
       const answer = hosts.embody(request, { region: (/** @type {string} */ id) => regions.get(id) });
       if (validate(host.answer, answer).length) throw Error('Invalid drawing answer');
+      await observe?.({ phase: 'answer', ...call });
       return { answer };
     },
   });

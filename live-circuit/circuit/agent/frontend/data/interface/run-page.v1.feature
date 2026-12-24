@@ -37,6 +37,14 @@ Feature: Run a saved page in Project code
     Then Live preview shows the application drawn by its bound provider
     And Scenario run shows the outcome
 
+  @scenario:watch-page @providers:run-scenario-circuit,invocation-join
+  Scenario: Watch the circuit execute beside the application
+    Given the saved page is ready to run
+    When the engineer presses Run
+    Then Circuit view lights the input and each call as the page runs
+    And Scenario run names the current step and provider
+    And the circuit lights the outcome when the kernel returns it
+
   @scenario:changed-page @providers:ide-js
   Scenario: A changed build needs assembly
     Given a file has changed since assembly
