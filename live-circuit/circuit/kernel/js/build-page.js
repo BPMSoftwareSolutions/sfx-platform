@@ -6,8 +6,8 @@ import { sha256 } from '../../sej/js/declaration.js';
 import { validate } from '../../sej/js/schema.js';
 import K from '../data/kernel.json' with { type: 'json' };
 
-// Only the declarative view port is available here. A project's binding can
-// narrow that contract, but it cannot grant browser actions or executable markup.
+// The only local effect is a declarative view. An estate step must request
+// its bound answer over the private port. Neither grants browser actions.
 const host = K.hosts.find(h => h.effect === 'draws' && h.api === 'document');
 const tags = new Set('main header footer section article aside nav div span h1 h2 h3 h4 h5 h6 p br hr strong b em i small code pre blockquote ul ol li dl dt dd table thead tbody tfoot tr th td caption details summary time mark'.split(' '));
 /** @param {any} nodes @param {number} [depth] @returns {boolean} */

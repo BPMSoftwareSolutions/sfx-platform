@@ -28,6 +28,22 @@ fixtures in the API catalogue. Keep declarations in the estate database and conv
 in the identity database. Publish, activate and verify through the catalogue. The API host and SDA kernel stay
 stable. Do not substitute the legacy conversation capabilities or request a host or kernel release.
 
+## Build a page without a platform change
+
+[Project code independence](../../sla/product-contract.md#project-code-independence) applies to every project. The shared page runs a saved SEJ entry. The project supplies its own vocabulary and its consumer contract. No application-specific branch, provider list, registry item, template, language extension or example belongs in the client.
+
+In **Project code**, choose **New software** and **User interface**, name the project and press **Create**. On the new project's first screen choose **Build from files** and select the three source files together. The two folders under [project-pages](../../../tools/live-circuit/test-data/project-pages/) contain independent test inputs. Neither folder ships with the client.
+
+1. Write one canonical `.feature`. Give each field a scalar schema. Declare fixed values with `const`. Name the estate capability in a single provider step and pass the inputs by name. Declare a decision for each outcome, classify it and write the sentence that explains it.
+2. Write the binding JSON with `id`, `request`, `answer` and `page`. The first three describe the consumer port. Use a closed request object. Name each projected result field in the answer schema and fix the returned `contractId` with `const`. In the [page contract](../../../live-circuit/circuit/agent/frontend/contracts/project-page.schema.json), pin `definitionDigest` to the published operations digest and `inputContract` to the resolved input contract. Read these from the capability's published operations, never from a fixture. Give each variable input one label. Name any input and answer pairs that must match. For each success outcome, name the result fields to show as text, numbers, currency or a Unix timestamp in seconds. The feature supplies failure text.
+3. Supply a JSON array of fixtures with `label`, `given`, `answers` keyed by step and `expect.outcome`. Exercise every declared outcome. Keep evidence of an observed response separate from controlled test cases.
+
+Build uses the normal compiler, binder, coverage check, fixture runner and assembler. It verifies the published port and saves its files through the project's edit history. A failed import leaves the project untouched. No generated SEJ, manifest or script is accepted from the file picker.
+
+Reopen the project, press **Run**, review the provider and request, then submit the form. Opening the preview leaves the provider idle. The platform checks the declaration again before the single admission, follows its run, and shows the outcome returned by the circuit. **Provider run** opens the retained evidence. A revised provider needs a reviewed binding and a new assembly.
+
+This form covers a single direct estate call with scalar inputs and a structured scalar result. The existing view provider still draws declarative pages. A new mechanic must meet [change admission](../../sla/change-admission.md) before extending the shared vocabulary. To check independence, run `node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/run-page.test.mjs`. The test builds independent projects, changes the provider and vocabulary, checks shipped assets, and exercises refusals.
+
 ## Where the source is
 
 - **The page:** `live-circuit/circuit/agent.html`, its look `agent.css`, and `live-circuit/circuit/agent/`. That folder

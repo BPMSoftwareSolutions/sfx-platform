@@ -75,9 +75,11 @@ export function formInput(page, values = {}) {
 export async function providerOf(page, read) {
   const { provider } = page.bindings[0];
   const r = await read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
-  const d = r.body, scenario = d?.scenarios?.[0], input = scenario?.inputs?.[0];
+  const d = r.body, matches = d?.scenarios?.flatMap((/** @type {any} */ s) => s.authority?.state === 'RESOLVED'
+    ? s.inputs.filter((/** @type {any} */ i) => i.contract === page.form.inputContract) : []) ?? [];
+  const [input] = matches;
   if (r.status !== 200 || d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider
-    || d.digest !== page.form.definitionDigest || scenario?.authority?.state !== 'RESOLVED'
+    || d.digest !== page.form.definitionDigest || matches.length !== 1
     || input?.state !== 'RESOLVED' || !input.schema || input.contract !== page.form.inputContract)
     throw Error('Unverified provider declaration');
   return input;
@@ -107,6 +109,7 @@ export function pageAdmission(page, call, input) {
  * context, headers or browser objects. @param {any} schema @param {any} value */
 function project(schema, value) {
   if (schema?.type === 'object' && value && typeof value === 'object' && !Array.isArray(value)) {
+    // Omit fields outside the consumer's schema even if the producer returns them.
     return Object.fromEntries(Object.entries(schema.properties ?? {}).filter(([k]) => key(k) && Object.hasOwn(value, k))
       .map(([k, s]) => [k, project(s, value[k])]));
   }

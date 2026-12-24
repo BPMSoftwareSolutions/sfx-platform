@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { projectExperience, projectFilesOf, buildOpened, buildChanges } from '../js/project-experience.js';
-import { pricePort, priceAnswer, pageAdmission } from '../js/page-provider.js';
+import { projectExperience, projectFilesOf, buildOpened, buildChanges, assemblePageFiles } from '../js/project-experience.js';
+import { providerOf, pageResult, pageAnswer, pageAdmission } from '../js/page-provider.js';
 import { initial, namedBuild, apply, shellHtml, previewFrames } from '../js/resolution-view.js';
 import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -52,7 +52,7 @@ Feature: Show Good morning!
 `;
 
 // Generate the entry from a feature and qualify it once. Retain the files alone.
-function assembled(text, lookup = null) {
+function assembled(text) {
   const D = project({ 'project.json': JSON.stringify({ project: id, interface: 'ui', files: [] }) });
   let s = namedBuild(D, initial(D, D.start), id, 'ui');
   const press = cmd => { s = buildPress(D, s, cmd); };
@@ -61,27 +61,22 @@ function assembled(text, lookup = null) {
   press('feature');
   type('feature', text);
   press('format');
-  if (lookup) {
-    D.ports = [lookup.port];
-    D.build.run = { given: lookup.given, answers: lookup.answers };
-  } else {
-    const host = K.hosts.find(h => h.id === 'embody');
-    const request = structuredClone(host.request.oneOf.find(r => r.required.includes('view')));
-    const answer = structuredClone(host.answer.oneOf.find(r => r.required.includes('drawn')));
-    const fields = s.build.spec.input.fields;
-    const given = Object.fromEntries(fields.map(f => [f.name, f.schema.const]));
-    for (const f of fields) Object.assign(request.properties[f.name], f.schema);
-    answer.properties.drawn.maximum = 1;
-    D.ports = [{ id: host.id, request, answer }];
-    D.build.run = { given, answers: { show: { drawn: 1, digest: sha256(canonical(given.view)) } } };
-  }
+  const host = K.hosts.find(h => h.id === 'embody');
+  const request = structuredClone(host.request.oneOf.find(r => r.required.includes('view')));
+  const answer = structuredClone(host.answer.oneOf.find(r => r.required.includes('drawn')));
+  const fields = s.build.spec.input.fields;
+  const given = Object.fromEntries(fields.map(f => [f.name, f.schema.const]));
+  for (const f of fields) Object.assign(request.properties[f.name], f.schema);
+  answer.properties.drawn.maximum = 1;
+  D.ports = [{ id: host.id, request, answer }];
+  D.build.run = { given, answers: { show: { drawn: 1, digest: sha256(canonical(given.view)) } } };
   press('stage:bind');
   const src = Object.values(worldOf(D, workOf(s.build)))[0];
   press('generate');
   generationOf(D, src).fixtures.forEach((f, i) => type('fixture:' + i, f.expect.outcome));
   press('keep');
   press('run-fixtures');
-  assert.equal(buildData(D, s).held, lookup ? 3 : 2);
+  assert.equal(buildData(D, s).held, 2);
   press('assemble');
   return Object.fromEntries(Object.values(buildFiles(D, s)).map(f => [f.path, f.text]));
 }
@@ -100,7 +95,7 @@ const documentOf = () => ({ body: element('body'), createElement: element });
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'ask-price', 'show-price', 'missing-price', 'changed-page', 'unsupported-page']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);
@@ -200,145 +195,187 @@ test('unsupported-page: other hosts and executable markup cannot stand in for th
   assert.deepEqual(doc.body.childNodes, []);
 });
 
-// Consumer regression from the Stock Price project's feature. Only this test
-// has a retained answer (provider run cc12ef4a-40bc-8ca2-7205-d3edceb1615d).
-const priceFeature = `@capability:stock-price
-Feature: Look up a stock price
-  As a visitor
-  I want to enter a US stock symbol
-  So that I can see the price the market data provider observed.
-
-  Background:
-    Given the input stock-price-request.v1
-      | field | type | what it is | schema |
-      | symbol | string | The stock symbol. | {"type":"string","minLength":1,"maxLength":24,"pattern":"^[A-Z0-9.^=-]{1,24}$"} |
-      | region | string | The US market. | {"type":"string","const":"US"} |
-    When the visitor presses Get price
-    Then it ends at one of its outcomes in stock-price-result.v1
-      | outcome | classification | what it means | decided by |
-      | PRICE_SHOWN | success | Show the symbol, price, currency, observation time and source. | quote.disposition is "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED" |
-      | NO_QUOTE | failure | No complete quote is available for this symbol. | quote.disposition is "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED" |
-      | UNAVAILABLE | failure | The price provider is unavailable. | quote.disposition is "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE" |
-    And it calls its providers
-      | step | provider | kind | takes | spec | what it is asked for |
-      | quote | resolve-equity-market-price-evidence | capability | symbol, region | resolve-equity-market-price-evidence | Resolve a price observation for this symbol and region. |
-
-  @scenario:read-price @providers:resolve-equity-market-price-evidence
-  Scenario: Read a stock price
-    Given I entered a US stock symbol
-    When I press Get price
-    Then I see the symbol, price, currency, observation time and source
-
-  @scenario:missing-price @providers:resolve-equity-market-price-evidence
-  Scenario: Check a symbol with no complete quote
-    Given the market data is incomplete for my symbol
-    When I press Get price
-    Then I see that no complete quote is available
-
-  @scenario:provider-unavailable @providers:resolve-equity-market-price-evidence
-  Scenario: Retry when the provider is unavailable
-    Given the provider cannot return a price
-    When I press Get price
-    Then I see that the provider is unavailable and can try again
-`;
-const given = { symbol: 'MSFT', region: 'US' };
-const evidence = {
-  contractId: 'equity-market-price-evidence.v1', disposition: 'EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED',
-  payload: { ...given, observedPrice: 463.86, currency: 'USD', observedMarketTime: 1798132395,
-    exchange: 'NMS', marketState: 'REGULAR', sourceAttribution: 'Nasdaq Real Time Price' },
-};
-const stock = assembled(priceFeature, { port: pricePort, given, answers: { quote: priceAnswer(given, evidence) } });
-function lookup() {
-  const { D, s } = reopen(stock);
-  const ready = apply(D, s, 'build:run');
-  const type = (x, value) => buildType(D, x, 'input:build-symbol', value);
-  const submit = x => apply(D, x, 'build:submit-page');
-  return { D, ready, type, submit };
+// Both projects are test inputs only. The same three user files are accepted by
+// the file picker. No source, generated circuit, manifest or fixture is served.
+function declarations(id) {
+  const base = new URL('../../../../tools/live-circuit/test-data/project-pages/' + id + '/' + id, import.meta.url);
+  const text = suffix => readFileSync(new URL(base.href + suffix), 'utf8');
+  return { feature: text('.feature'), binding: JSON.parse(text('.binding.json')), fixtures: JSON.parse(text('.fixtures.json')) };
 }
+const stock = declarations('stock-price'), address = declarations('check-address');
+const userFiles = bundle => Object.entries(bundle).map(([name, value]) =>
+  ({ name: name === 'feature' ? name + '.feature' : name + '.json', text: async () => typeof value === 'string' ? value : JSON.stringify(value) }));
+const operations = ({ binding: b }) => ({ status: 200, body: {
+  contractId: 'capability-operations.v1', capabilityId: b.id, digest: b.page.definitionDigest,
+  scenarios: [{ authority: { state: 'RESOLVED' }, inputs: [{ state: 'RESOLVED', contract: b.page.inputContract, schema: b.request }] }],
+} });
+async function buildPage(bundle, read = async () => operations(bundle)) {
+  const D = project({ 'project.json': JSON.stringify({ project: id, interface: 'ui', files: [] }) });
+  const s = namedBuild(D, initial(D, D.start), id, 'ui');
+  assert.match(shellHtml(D, s), /Build from files/);
+  const { data, state } = await assemblePageFiles(D, s, userFiles(bundle), read);
+  const kept = buildChanges(data, state, data.keptBuild).changed;
+  assert.ok(buildData(data, state).built);
+  const saved = reopen(kept);
+  assert.equal(buildData(saved.D, saved.s).built, true);
+  assert.equal(buildData(saved.D, saved.s).ran, false);
+  const ready = apply(saved.D, saved.s, 'build:run');
+  const type = (x, key, value) => buildType(saved.D, x, 'input:build-field:' + key, value);
+  const submit = x => apply(saved.D, x, 'build:submit-page');
+  return { ...saved, ready, type, submit, kept };
+}
+const lookup = await buildPage(stock);
 
-test('ask-price: Run opens an empty form. Only a valid submission supplies the frame input', async () => {
-  const { D, ready, type, submit } = lookup();
-  const html = shellHtml(D, ready);
-  assert.match(html, /Stock symbol/);
-  assert.match(html, /Get price/);
-  assert.doesNotMatch(html, /class="sr-preview"|Nasdaq Real Time Price/);
-  assert.equal(ready.build.preview.page.given, null);
-  assert.equal(buildData(D, ready).ran, false);
-  assert.throws(() => pageAdmission(ready.build.preview.page, { provider: pricePort.id, request: given }));
-  for (const invalid of ['', '   ', 'A B', 'a'.repeat(25), '<script>']) {
-    const bad = submit(type(ready, invalid));
-    assert.ok(bad.build.preview.invalid);
-    assert.equal(bad.build.preview.page.given, null);
+test('build-page-files: independent projects compile, bind, qualify and reopen under the same unchanged consumer', async () => {
+  const other = await buildPage(address);
+  for (const [app, bundle] of [[lookup, stock], [other, address]]) {
+    const { ready, D, type, submit, kept } = app;
+    const { binding, fixtures } = bundle;
+    const html = shellHtml(D, ready);
+    assert.ok(html.includes(binding.page.action) && html.includes(binding.id));
+    assert.doesNotMatch(html, /class="sr-preview"/);
+    assert.equal(ready.build.preview.page.given, null);
+    const path = 'bindings/' + binding.id + '.json';
+    const amended = JSON.parse(kept[path]);
+    amended.page.title += ' changed';
+    const stale = reopen({ ...kept, [path]: JSON.stringify(amended) });
+    assert.equal(buildData(stale.D, stale.s).built, false);
+    for (const fixture of fixtures) {
+      const { name } = binding.page.fields[0];
+      const x = submit(type(ready, name, fixture.given[name])), page = x.build.preview.page;
+      const input = await providerOf(page, async path => {
+        assert.equal(path, '/workspace/circuits/' + binding.id + '/operations');
+        return operations(bundle);
+      });
+      let answer;
+      const result = await openBuildPage(page, documentOf(), undefined, async call => {
+        const request = pageAdmission(page, call, input);
+        assert.equal(request.subject, binding.id);
+        assert.deepEqual(request.input, { contractId: binding.page.inputContract, payload: fixture.given });
+        answer = pageAnswer(page, fixture.answers[call.name]);
+        return answer;
+      });
+      assert.equal(result.outcome, fixture.expect.outcome);
+      const outcome = x.build.spec.outcomes.find(o => o.id === result.outcome);
+      const view = pageResult(page, outcome, answer);
+      assert.ok(outcome.classification === 'success' ? view.rows.length : view.failure);
+      assert.deepEqual(buildKeptFiles(D, x), buildKeptFiles(D, ready));
+    }
   }
-  const x = submit(type(ready, '  msft '));
-  assert.deepEqual(x.build.preview.page.given, given);
-  assert.equal(submit(x).build.preview.page, x.build.preview.page);
-  assert.deepEqual(buildKeptFiles(D, x), buildKeptFiles(D, ready));
 });
 
-test('show-price: the actual SEJ request admits one matching observation and the call stays active until its answer', async () => {
-  const { D, ready, type, submit } = lookup();
-  let x = submit(type(ready, 'msft'));
+test('ask-input: only valid input supplies the frame and hidden constants come from the circuit', () => {
+  const { ready, type, submit } = lookup;
+  for (const invalid of ['', '   ', 'A B', 'a'.repeat(25), '<script>']) {
+    const bad = submit(type(ready, 'symbol', invalid));
+    assert.deepEqual(bad.build.preview.invalid, ['symbol']);
+    assert.equal(bad.build.preview.page.given, null);
+  }
+  const x = submit(type(ready, 'symbol', '  msft '));
+  assert.deepEqual(x.build.preview.page.given, { symbol: 'MSFT', region: 'US' });
+  assert.equal(submit(x).build.preview.page, x.build.preview.page);
+  assert.equal(type(x, 'region', 'other').build.preview.page, x.build.preview.page);
+});
+
+test('show-result: the circuit lights its actual call before an answer and admits the submitted request once', async () => {
+  const { D, ready, type, submit } = lookup;
+  let x = submit(type(ready, 'symbol', 'msft'));
   const { page } = x.build.preview;
+  const input = await providerOf(page, async () => operations(stock));
   const phases = [];
   const observe = async event => {
     phases.push(event.phase);
-    for (const trace of previewFrames(D, x, event)) {
-      x = { ...x, build: { ...x.build, preview: { ...x.build.preview, trace } } };
-    }
+    for (const trace of previewFrames(D, x, event)) x = { ...x, build: { ...x.build, preview: { ...x.build.preview, trace } } };
   };
   let answer;
   const result = await openBuildPage(page, documentOf(), observe, async call => {
-    assert.equal(x.build.preview.trace.phase, 'call');
     assert.equal(x.build.preview.trace.t, 'kernel:node-page');
     const active = shellHtml(D, x);
     assert.match(active, /aria-current="step"/);
     assert.match(active, /Calling resolve-equity-market-price-evidence/);
     assert.doesNotMatch(active, /<g class="[^"]*is-lit[^"]*"[^>]*data-t="build:part:variant:/);
-    assert.deepEqual(call.request, given);
-    for (const changed of [{ ...call, provider: 'other' }, { ...call, request: { ...given, symbol: 'QQQ' } },
-      { ...call, request: { ...given, other: true } }]) assert.throws(() => pageAdmission(page, changed));
-    const wrong = structuredClone(page);
-    wrong.bindings[0].port.request.additionalProperties = true;
-    assert.throws(() => pageAdmission(wrong, call));
-    assert.deepEqual(pageAdmission(page, call), { object: 'capability', operation: 'observe', subject: pricePort.id,
-      namespace: 'sidefx:capabilities', input: { contractId: 'live-equity-price-request.v1', payload: given } });
-    assert.throws(() => pageAdmission(page, call));
-    answer = priceAnswer(given, { ...evidence, payload: { ...evidence.payload, extra: 'omitted' } });
+    for (const changed of [{ ...call, provider: 'other' }, { ...call, name: 'other' },
+      { ...call, request: { ...call.request, symbol: 'QQQ' } }, { ...call, request: { ...call.request, other: true } }])
+      assert.throws(() => pageAdmission(page, changed, input));
+    assert.throws(() => pageAdmission(ready.build.preview.page, call, input));
+    const admission = pageAdmission(page, call, input);
+    assert.equal(admission.operation, 'observe');
+    assert.equal(admission.namespace, 'sidefx:capabilities');
+    assert.throws(() => pageAdmission(page, call, input));
+    const evidence = stock.fixtures[0].answers.quote;
+    answer = pageAnswer(page, { ...evidence, payload: { ...evidence.payload, extra: 'omitted' } });
     assert.deepEqual(answer, evidence);
     return answer;
   });
   assert.deepEqual(phases, ['input', 'call', 'answer']);
   assert.equal(result.outcome, 'PRICE_SHOWN');
-  const done = { ...x, build: { ...x.build, preview: { page, result: { ...result, answer }, front: true, runId: 'cc12ef4a' } } };
+  const view = pageResult(page, x.build.spec.outcomes[0], answer);
+  const done = { ...x, build: { ...x.build, preview: { page, result: { ...result, ...view }, front: true, runId: 'cc12ef4a' } } };
   const html = shellHtml(D, done);
-  assert.match(html, /MSFT · NMS · REGULAR/);
-  assert.match(html, /463[.,]86 .*USD/);
+  assert.match(html, /463[.,]86 USD/);
   assert.match(html, /Nasdaq Real Time Price/);
   assert.match(html, /explorer\?run=cc12ef4a/);
-  const edited = type(done, 'qqq');
+  const edited = type(done, 'symbol', 'qqq');
   assert.doesNotMatch(shellHtml(D, edited), /Nasdaq Real Time Price|cc12ef4a/);
-  const next = submit(edited);
-  assert.equal(next.build.preview.page.given.symbol, 'QQQ');
-  assert.notEqual(next.build.preview.page, page);
+  assert.equal(submit(edited).build.preview.page.given.symbol, 'QQQ');
 });
 
-test('missing-price: wrong, missing and refused answers never become a price', async () => {
-  const { D, ready, type, submit } = lookup();
+test('clear-result: crossed replies, missing values and undeclared responses never become results', () => {
+  const { ready, type, submit } = lookup;
+  const x = submit(type(ready, 'symbol', 'msft'));
+  const page = x.build.preview.page, evidence = stock.fixtures[0].answers.quote;
+  const show = output => pageResult(page, x.build.spec.outcomes[0], pageAnswer(page, output));
   for (const changed of [{ observedPrice: null }, { currency: '' }, { symbol: 'QQQ' }, { observedMarketTime: 0 }, { region: 'CA' }])
-    assert.throws(() => priceAnswer(given, { ...evidence, payload: { ...evidence.payload, ...changed } }));
+    assert.throws(() => show({ ...evidence, payload: { ...evidence.payload, ...changed } }));
   for (const wrong of [null, {}, { ...evidence, contractId: 'other' }, { ...evidence, disposition: 'UNKNOWN' }])
-    assert.throws(() => priceAnswer(given, wrong));
-  for (const [disposition, expected] of [['NATIVE_MARKET_PRICE_TESTIMONY_REJECTED', 'NO_QUOTE'], ['EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE', 'UNAVAILABLE']]) {
-    const x = submit(type(ready, 'msft')), page = x.build.preview.page;
-    const answer = priceAnswer(given, { ...evidence, disposition });
-    assert.equal(answer.payload, undefined);
-    const result = await openBuildPage(page, documentOf(), undefined, async () => answer);
-    assert.equal(result.outcome, expected);
-    const done = { ...x, build: { ...x.build, preview: { page, result: { ...result, answer }, front: true } } };
-    const html = shellHtml(D, done);
-    assert.match(html, /role="alert"/);
-    assert.doesNotMatch(html, /Nasdaq Real Time Price/);
-    assert.ok(submit(type(done, 'msft')).build.preview.pending);
+    assert.throws(() => show(wrong));
+});
+
+test('stale-binding: missing, different or unverified declarations fail before admission', async () => {
+  const page = lookup.ready.build.preview.page;
+  for (const change of [{ digest: '0'.repeat(64) }, { capabilityId: 'other' }, { scenarios: [] }, { contractId: 'other' }])
+    await assert.rejects(providerOf(page, async () => ({ status: 200, body: { ...operations(stock).body, ...change } })));
+  await assert.rejects(providerOf(page, async () => ({ status: 404 })));
+  for (const change of [b => { b.binding.page.url = 'https://example.org'; },
+    b => { b.binding.page.fields[0].name = 'region'; }, b => { b.binding.page.results[0].rows[0].path = '__proto__.x'; },
+    b => { b.fixtures.pop(); }, b => { b.fixtures[0].given.region = 'AU'; }, b => { b.fixtures[0].expect.outcome = 'NO_QUOTE'; }]) {
+    const bad = structuredClone(stock);
+    change(bad);
+    await assert.rejects(buildPage(bad));
   }
+});
+
+test('application declarations stay outside shipped clients and their registries', () => {
+  const privateToProject = [stock, address].flatMap(({ binding: b }) =>
+    [b.id, b.page.definitionDigest, b.page.inputContract, b.answer.properties.contractId.const, b.page.action,
+      ...b.page.results.flatMap(result => result.rows.map(r => r.path.split('.').at(-1)).filter(k => k.length > 12))]);
+  let checked = 0;
+  for (const [url, [path]] of CIRCUIT_FILES) {
+    assert.ok(!path.includes('test-data/project-pages'));
+    if (!/^\/circuit\/(?:agent|kernel)\//.test(url) || !/\.(js|json|feature|css)$/.test(path)) continue;
+    const text = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+    for (const token of privateToProject) assert.ok(!text.includes(token), path + ' embeds ' + token);
+    checked++;
+  }
+  assert.ok(checked > 0);
+});
+
+test('an application can change providers, labels and fields without a platform registration', async () => {
+  const b = structuredClone(address);
+  const id = 'check-' + sha256(b.feature).slice(7, 19);
+  b.feature = b.feature.replaceAll(b.binding.id, id).replaceAll('email', 'reference');
+  b.binding.id = id;
+  const req = b.binding.request;
+  req.properties = { reference: req.properties.email };
+  req.required = ['reference'];
+  b.binding.page.fields = [{ name: 'reference', label: 'Reference' }];
+  b.binding.page.title = 'Inspect <reference>';
+  b.binding.page.action = 'Inspect';
+  for (const f of b.fixtures) f.given = { reference: f.given.email };
+  const { D, ready, type, submit } = await buildPage(b);
+  const x = type(ready, 'reference', '<img onerror=bad>');
+  const html = shellHtml(D, x);
+  assert.match(html, /Inspect &lt;reference&gt;/);
+  assert.doesNotMatch(html, /<img onerror=bad>/);
+  assert.equal(submit(x).build.preview.page.given.reference, '<img onerror=bad>');
 });

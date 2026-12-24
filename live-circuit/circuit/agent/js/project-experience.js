@@ -22,16 +22,15 @@ import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { W as MW } from '../../workbench/js/data.js';
 import { J } from '../../sej/js/data.js';
 import { navigation as N } from '../../shell-data.js';
-import { languageOf, valuesOf } from './syntax.js';
+import { languageOf, specificationOf, valuesOf } from './syntax.js';
 import { problems, inlined } from '../../contract-check.js';
 import { proposalEdits, SCENARIOS } from './scenarios.js';
 import { ctx, scenarioSej, heldDocs, needOfPress } from './resolution-view.js';
 import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
-import { buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
+import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
-import { buildData, runOf, worldOf, workOf } from './build.js';
 import { DECLARED } from './project.js';
 import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
@@ -134,6 +133,9 @@ export function buildOpened(D, s, files, named) {
   const circuit = Object.keys(buildKeptFiles(D, x)).some((f) => f.startsWith(`${P.circuits}/`));
   return circuit ? { ...x, lang: langStart() } : x;
 }
+/** Page inputs use Build's language profiles. @param {any} D */
+export const pageExtensions = D => [specificationOf(D.languages), valuesOf(D.languages)].map(id => D.languages[id].extensions[0]);
+
 /** User-selected declarations only. Accept neither a manifest nor executable
  * content from an import. The same compiler, binder, coverage and fixture
  * checks as Build produce the saved files. No live invocation during import.
@@ -142,7 +144,8 @@ export function buildOpened(D, s, files, named) {
 export async function assemblePageFiles(D, s, files, read) {
   if (!D.takes || s.build?.iface !== 'ui' || s.build.created || files.length !== 3)
     throw Error('Expected a new page');
-  const features = files.filter(f => f.name.endsWith('.feature')), json = files.filter(f => f.name.endsWith('.json'));
+  const [featureExt, valuesExt] = pageExtensions(D);
+  const features = files.filter(f => f.name.endsWith(featureExt)), json = files.filter(f => f.name.endsWith(valuesExt));
   if (features.length !== 1 || json.length !== 2) throw Error('Missing declarations');
   const feature = (await features[0].text()).replace(/\r\n/g, '\n').replace(/\n?$/, '\n');
   const docs = await Promise.all(json.map(async f => JSON.parse(await f.text())));
@@ -153,9 +156,9 @@ export async function assemblePageFiles(D, s, files, read) {
   const P = D.surface.workspace.paths;
   const source = {
     [P.manifest]: JSON.stringify({ project: D.project.id, interface: s.build.iface, files: [] }),
-    [`${P.features}/${spec.id}.feature`]: feature,
-    [`${P.bindings}/${binding.id}.json`]: JSON.stringify(binding),
-    [`${P.fixtures}/${spec.id}.json`]: JSON.stringify(fixtures),
+    [`${P.features}/${spec.id}${featureExt}`]: feature,
+    [`${P.bindings}/${binding.id}${valuesExt}`]: JSON.stringify(binding),
+    [`${P.fixtures}/${spec.id}${valuesExt}`]: JSON.stringify(fixtures),
   };
   const data = { ...D, keptBuild: D.keptBuild ?? buildChanges(D, s, null).kept };
   let state = buildOpened(data, s, source, () => { throw Error('Missing page'); });

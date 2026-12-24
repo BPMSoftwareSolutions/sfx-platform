@@ -528,11 +528,11 @@ function buildPageOf(D, s, src) {
     const form = formOf(b.spec, circuit.value, bindings, binding.value.page);
     return { entry, source: circuit.text, bindings, form, given: null, invalid: !form };
   }
-  // Prefer the project's own input. When a page declares all of it, even the choice of fixture is immaterial.
+  // A page with no form must supply its own input. Fixtures never supply it.
   const fields = circuit.value.given;
   const declared = fields.every((/** @type {any} */ f) => Object.hasOwn(f.schema ?? {}, 'const'))
     ? Object.fromEntries(fields.map((/** @type {any} */ f) => [f.name, f.schema.const])) : null;
-  const given = D.build.run?.given ?? declared ?? src.examples.find((/** @type {any} */ f) => f.label === b.fixture)?.given ?? src.examples[0]?.given;
+  const given = D.build.run?.given ?? declared;
   return { entry, source: circuit.text, bindings, given };
 }
 /** @param {any} D @param {any} s */

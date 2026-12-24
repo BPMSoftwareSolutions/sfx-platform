@@ -53,7 +53,7 @@ import * as resolution from './resolution-view.js';
 import { buildPreview } from './build.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
 import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, startRequest } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
@@ -2478,7 +2478,7 @@ function projectPress(t) {
     const picker = document.createElement('input');
     picker.type = 'file';
     picker.multiple = true;
-    picker.accept = '.feature,.json';
+    picker.accept = pageExtensions(D).join(',');
     picker.onchange = async () => {
       if (!picker.files?.length) return;
       const current = () => fk?.D.resolution === D && fk?.S.resolution === s;
