@@ -51,6 +51,8 @@
   }
  ],
  "contracts": [
+  "contracts/adapter-profile.schema.json",
+  "contracts/adapter-recipe.schema.json",
   "contracts/art.schema.json",
   "contracts/consumer-contract.schema.json",
   "contracts/dispositions.schema.json",

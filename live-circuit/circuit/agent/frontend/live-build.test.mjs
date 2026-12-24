@@ -236,7 +236,7 @@ test('the Project chooser offers a new SEJ project in Build\'s own words, named 
   const FD = { ide: A.frontendIde, places: { code: null, projects: [] }, making: false, github: null, sejOffered: true };
   const S = { screen: 'ide', ide: null, form: { sejName: 'Agent', sejReach: B.interfaces[2].id }, dock: false };
   const html = ideChoose(FD, S);
-  for (const w of [B.words.newTitle, B.words.newLine, B.words.create, B.words.interface]) assert.ok(html.includes(w), `says ${w}`);
+  for (const w of [B.words.newTitle, B.words.create, B.words.interface]) assert.ok(html.includes(w), `says ${w}`);
   for (const i of B.interfaces) assert.ok(html.includes(`data-t="sej:reach:${i.id}"`) && html.includes(i.word), `offers ${i.word}`);
   assert.match(html, /data-t="sej:new"/);
   assert.match(html, /data-form="sejName"/);

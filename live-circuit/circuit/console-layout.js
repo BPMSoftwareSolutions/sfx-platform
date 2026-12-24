@@ -967,7 +967,9 @@ function wideView(cap, runs, kernels = KS, kernel = null) {
   const top = G.top + G.kernel.height + G.kernel.rise, wy = top + PV.height + 36;
   const pillStep = G.pill.height + G.pill.gap, varStep = G.variant.height + G.variant.gap;
   const listTop = wy + 56 + G.pill.contract + 18;
-  const laneBottom = Math.max(wy + G.bottom, listTop + cap.given.fields.length * pillStep + 10, listTop + (cap.then.variants.length + 1) * varStep + 10);
+  // The fixtures that drive it, where a page gives them (Project code's IDE): a head that runs them all, then each fixture, under the fields.
+  const fixtures = /** @type {any[]} */ (cap.given.fixtures ?? []), fixTop = listTop + cap.given.fields.length * pillStep + G.pill.gap;
+  const laneBottom = Math.max(wy + G.bottom, listTop + cap.given.fields.length * pillStep + 10, listTop + (cap.then.variants.length + 1) * varStep + 10, fixtures.length ? fixTop + (fixtures.length + 1) * pillStep + 10 : 0);
   const obsTop = laneBottom + G.observe.gap, height = obsTop + G.observe.height + G.inset + 18;
   const opY = wy + C1.top, opCy = opY + C1.height / 2;
 
@@ -1006,6 +1008,26 @@ function wideView(cap, runs, kernels = KS, kernel = null) {
       pop: [f.name, fill(W['pop-type'], { type: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }), fill(W['pop-contract'], { v: cap.given.contract })],
     });
   });
+  if (fixtures.length) {
+    const hx = gx + 14, hw = gw - 28, n = fixtures.length;
+    A.node({
+      id: 'fixtures', part: 'fixtures', label: fill(W['fixtures-run'], { n }), cls: A.tone('given'), box: [hx, fixTop, hw, G.pill.height],
+      shapes: [A.rect([hx, fixTop, hw, G.pill.height], 'cm-s cm-s-plate', 10)],
+      glyphs: [A.g('play', hx + 12, fixTop + 11, 24, A.tone('given'))],
+      words: [A.t(hx + 46, fixTop + 30, fit(fill(W['fixtures-head'], { n }), hw - 60, T.name), T.name, 'cm-w-name')],
+      pop: [fill(W['fixtures-run'], { n })],
+    });
+    fixtures.forEach((x, i) => {
+      const y = fixTop + (i + 1) * pillStep, fx = gx + 30, fw = gw - 60;
+      A.node({
+        id: `fixture-${i + 1}`, part: 'fixture', label: fill(W['fixture-run'], { label: x.label, outcome: x.outcome ?? W['fixture-unexpected'] }), cls: A.tone('given'), box: [fx, y, fw, G.pill.height],
+        shapes: [A.rect([fx, y, fw, G.pill.height], 'cm-s cm-s-pill', G.pill.height / 2)],
+        glyphs: [A.g('fixture', fx + 10, y + 11, 24, A.tone('given'))],
+        words: [A.t(fx + 42, y + 30, fit(x.label, fw - 56, T.name), T.name, 'cm-w-name')],
+        pop: [fill(W['fixture-run'], { label: x.label, outcome: x.outcome ?? W['fixture-unexpected'] })],
+      });
+    });
+  }
 
   // When: each page's providers and their call boxes, each call wired down to the step that owns it.
   plan.forEach((p, r) => {
@@ -1881,7 +1903,7 @@ export function projectChip(doc, { kernels = KS, kernel = null } = {}) {
     const i = Number(node.id.split('-').at(-1)) - 1;
     const provider = drawing.kernels.of.get(node.id), runtime = drawing.kernels.is.get(node.id);
     const name = { field: doc.given.fields[i]?.name, outcome: doc.then.variants[i]?.id, operation: operations[i]?.name,
-      call: operations[i]?.port, provider, kernel: runtime }[node.part];
+      call: operations[i]?.port, provider, kernel: runtime, fixture: doc.given.fixtures?.[i]?.label }[node.part];
     const kind = { authority: 'authority', 'open-circuit': 'event', boundary: 'capability', call: 'slot', outcome: 'variant' }[node.part ?? node.id] ?? node.part;
     const t = name ? `${kind}:${name}` : kind === 'variant' ? 'then' : kind;
     const runs = provider && kernelOfProvider(kernels, provider, kernel);

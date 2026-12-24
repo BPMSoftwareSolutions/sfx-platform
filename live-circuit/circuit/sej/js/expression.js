@@ -4,9 +4,11 @@
  * language projector's rule and the expression reader's, the same for every circuit and for every language a profile is written for.
  *
  * Circuit maintenance's js/expression.js, taken as sfx-platform's own at the revision the adoption commit names (the resolution design's
- * c1530750), and the one every IDE of the application uses (docs/scenario-driven-architecture.md, "Every IDE holds the same experience
- * contracts"). One departure from the design's copy: kept() wraps an integer to the profile's bits in two's complement, by BigInt, where
- * the design's wraps through floating point and loses every small value at 64 bits (sej/expression.test.mjs).
+ * 1e3cfd13), and the one every IDE of the application uses (docs/scenario-driven-architecture.md, "Every IDE holds the same experience
+ * contracts"). Two departures from the design's copy: kept() wraps an integer to the profile's bits in two's complement, by BigInt, where
+ * the design's wraps through floating point and loses every small value at 64 bits (sej/expression.test.mjs); and the type a schema's
+ * value holds, exported at 1e3cfd13 for the adapter generator as typeIn, is typeOfSchema here, since every page's typeIn types text into
+ * a field and no page module defines an engine function's name (agent/spec.test.mjs).
  *
  * A profile is data (a design's language-profile contract): how a circuit's file is laid out as code that compiles and runs (a type for
  * its request, each provider's answer and its own answer, from their contracts; a field for each port it calls; its entry, with a line for
@@ -40,7 +42,7 @@ import { preview } from './sej.js';
 /** An id's words. @param {string} id */
 const wordsOf = (id) => String(id).split(/[^A-Za-z0-9]+|(?<=[a-z0-9])(?=[A-Z])/).filter(Boolean).map((w) => w.toLowerCase());
 /** An id in the case a profile names. @param {string} id @param {string} kase */
-function cased(id, kase) {
+export function cased(id, kase) {
   const w = wordsOf(id), up = (/** @type {string} */ x) => x.charAt(0).toUpperCase() + x.slice(1);
   if (kase === 'pascal') return w.map(up).join('');
   if (kase === 'camel') return w.map((x, i) => (i ? up(x) : x)).join('');
@@ -76,7 +78,7 @@ function wantOf(src, pointer) {
   if (part !== 'steps' || rest[0] !== 'expression' || rest[1] !== 'fields' || rest.length !== 3) return null;
   const step = src.steps.find((/** @type {any} */ s) => s.name === id), port = (src.providers ?? []).find((/** @type {any} */ p) => p.id === step?.provider);
   const s = port?.request?.properties?.[rest[2]] ?? src.answer?.properties?.[rest[2]] ?? null;
-  return s ? typeIn(s) : null;
+  return s ? typeOfSchema(s) : null;
 }
 /** The step a pointer's expression is evaluated at: a step's request reads only the answers before it; a condition reads them all. @param {any} src @param {string} pointer */
 function stepsBefore(src, pointer) {
@@ -105,7 +107,7 @@ const formOf = (profile, x) => profile.forms.find((/** @type {any} */ f) => f.pr
 // ------------------------------------------------------------------ types, from the contracts
 
 /** The type a schema's value holds and whether it may be null: a list of types names its one non-null type and null. @param {any} s */
-function typeIn(s) {
+export function typeOfSchema(s) {
   if (!s || typeof s !== 'object') return { type: 'object', nullable: true };
   const ts = [s.type].flat().filter(Boolean), one = ts.find((t) => t !== 'null');
   const type = one ?? (Array.isArray(s.enum) && s.enum.every((/** @type {any} */ v) => typeof v === 'string') ? 'string' : s.const !== undefined ? typeof s.const : 'object');
@@ -128,7 +130,7 @@ function pathTypeOf(src, path, guards) {
     const g = (src.given ?? []).find((/** @type {any} */ x) => x.name === head);
     let s = g?.schema ?? (g?.type ? { type: g.type } : null);
     for (const k of rest) s = s?.properties?.[k] ?? null;
-    const t = typeIn(s);
+    const t = typeOfSchema(s);
     return { ...t, nullable: t.nullable || g?.required === false, skipped: false };
   }
   const skipped = !!step.when && !guards.includes(keyOf(step.when));
@@ -136,7 +138,7 @@ function pathTypeOf(src, path, guards) {
     let s = (src.providers ?? []).find((/** @type {any} */ p) => p.id === step.provider)?.answer ?? null;
     if (!rest.length) return { type: 'object', nullable: skipped, skipped };
     for (const k of rest) s = s?.properties?.[k] ?? null;
-    const t = typeIn(s);
+    const t = typeOfSchema(s);
     return { ...t, nullable: t.nullable || skipped, skipped };
   }
   let e = step.expression;
@@ -300,8 +302,8 @@ function exprPiece(profile, src, x, p, guards, need = 0) {
 }
 /** The types a circuit's file declares, from its contracts: its request (the given), each provider's answer and its own answer, each by its title. @param {any} src */
 function recordsOf(src) {
-  const out = [{ Name: 'Request', fields: (src.given ?? []).map((/** @type {any} */ g) => ({ name: g.name, t: { ...typeIn(g.schema ?? { type: g.type }), nullable: typeIn(g.schema ?? { type: g.type }).nullable || g.required === false } })) }];
-  const ofSchema = (/** @type {any} */ s) => ({ Name: s.title, fields: Object.entries(s.properties ?? {}).map(([name, v]) => ({ name, t: typeIn(v) })) });
+  const out = [{ Name: 'Request', fields: (src.given ?? []).map((/** @type {any} */ g) => ({ name: g.name, t: { ...typeOfSchema(g.schema ?? { type: g.type }), nullable: typeOfSchema(g.schema ?? { type: g.type }).nullable || g.required === false } })) }];
+  const ofSchema = (/** @type {any} */ s) => ({ Name: s.title, fields: Object.entries(s.properties ?? {}).map(([name, v]) => ({ name, t: typeOfSchema(v) })) });
   for (const st of src.steps ?? []) {
     const port = (src.providers ?? []).find((/** @type {any} */ q) => q.id === st.provider);
     if (port?.answer?.title && !out.some((r) => r.Name === port.answer.title)) out.push(ofSchema(port.answer));
@@ -346,7 +348,7 @@ export function projectCircuit(src, profile) {
       const order = Object.keys(port?.request?.properties ?? x.fields).filter((k) => k in x.fields);
       // A value that may be null handed to a parameter that takes none is converted as the profile converts one (C#'s (long)), failing where SEJ's contract would.
       const arg = (/** @type {string} */ k) => {
-        const want = typeIn(port?.request?.properties?.[k]), got = sejTypeOf(src, x.fields[k], guards);
+        const want = typeOfSchema(port?.request?.properties?.[k]), got = sejTypeOf(src, x.fields[k], guards);
         return S.coerce && port?.request?.properties?.[k] && !want.nullable && got.nullable ? compose(S.coerce, { type: typeText(profile, { type: want.type, nullable: false }), value: field(k) }) : field(k);
       };
       value = compose(S.call, { port: cased(object, N.provider), operation: cased(operation, N.operation ?? N.provider), args: joined(order.map(arg), S.separator) });

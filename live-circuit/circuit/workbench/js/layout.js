@@ -171,6 +171,17 @@ export function layoutCircuit(c, roles, L, o = {}) {
     gy += L.pill.h + L.pill.gap;
   }
   if (edit) { parts.push({ t: 'add:field', kind: 'add', key: 'field', x: given.x + L.pill.inset, y: gy, w: given.w - L.pill.inset, h: L.pill.h }); gy += L.pill.h + L.pill.gap; }
+  // The fixtures that drive it, where a page gives them: the head that runs them all, then each fixture, run from where it stands.
+  const fixtures = c.given?.fixtures ?? [];
+  if (fixtures.length) {
+    gy += L.pill.gap;
+    parts.push({ t: 'fixtures', kind: 'fixtures', key: null, x: given.x, y: gy, w: given.w, h: L.pill.h, item: c.given });
+    gy += L.pill.h + L.pill.gap;
+    for (const f of fixtures) {
+      parts.push({ t: `fixture:${f.label}`, kind: 'fixture', key: f.label, x: given.x + L.pill.inset, y: gy, w: given.w - L.pill.inset, h: L.pill.h, item: f });
+      gy += L.pill.h + L.pill.gap;
+    }
+  }
 
   // Then: its contract, a pill for each declared outcome, the outcomes only named in its words, the end no variant matches, and the one to add.
   const tx = W - P - L.then.w;

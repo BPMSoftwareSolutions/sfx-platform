@@ -16,6 +16,180 @@
     }
    ]
   },
+  "live-circuit/circuit/agent/frontend/contracts/flow/adapter-generation.v1.schema.json": {
+   "": [
+    {
+     "contractId": "adapter-generation.v1",
+     "project": "shop",
+     "port": "orders-db",
+     "recipe": "sha256:f3538533ed90d1161485b537e0ebaf7e481a38736bc01e9df2c967d07134af2b",
+     "adapters": [
+      {
+       "kernel": "node",
+       "language": "javascript",
+       "file": "orders-db.mjs",
+       "lines": 32,
+       "credited": 32,
+       "digest": "sha256:6440f0b4ff695d374fdae19555305904383c4073ae3398d4c8ecb90f4e817310",
+       "rules": {
+        "id": "node",
+        "revision": 1,
+        "digest": "sha256:07f7af64163ff648c9fea6b3b02f5a8e404434d27b03c8fefac64be1ee96ea52"
+       }
+      },
+      {
+       "kernel": "java",
+       "language": "java",
+       "file": "OrdersDb.java",
+       "lines": 57,
+       "credited": 57,
+       "digest": "sha256:7cd1c0aa7ab071ae74a366d28e99bebf739c1073b05d0bcee424c1197bb1ace0",
+       "rules": {
+        "id": "java",
+        "revision": 1,
+        "digest": "sha256:d0825b607bceb711aaaff7ec25cc0c254c3819dd0ac5140a4dbfb98a00aa9451"
+       }
+      },
+      {
+       "kernel": "csharp",
+       "language": "csharp",
+       "file": "OrdersDb.cs",
+       "lines": 50,
+       "credited": 50,
+       "digest": "sha256:4b6f6fc4cfb5fe52f75464c7d17b206bf6e29645d855ac3801aef35948f9c2f3",
+       "rules": {
+        "id": "csharp",
+        "revision": 1,
+        "digest": "sha256:0f59eae3c63c4ad807df8ee3da01a43b60e96710c6455ae9226817e54d4b2089"
+       }
+      },
+      {
+       "kernel": "python",
+       "language": "python",
+       "file": "orders_db.py",
+       "lines": 31,
+       "credited": 31,
+       "digest": "sha256:1106cae8780e3078453fdcc97685b6e9c96bbc9ac8be572d46d9945e7c0f5b38",
+       "rules": {
+        "id": "python",
+        "revision": 1,
+        "digest": "sha256:2e235d37c3c1b62f0fb9b198bbdb6ba3e8bb94ae69728e947b859df188edd353"
+       }
+      }
+     ],
+     "findings": []
+    },
+    {
+     "contractId": "adapter-generation.v1",
+     "project": "shop",
+     "port": "orders-db",
+     "recipe": "sha256:f3538533ed90d1161485b537e0ebaf7e481a38736bc01e9df2c967d07134af2b",
+     "adapters": [
+      {
+       "kernel": "node",
+       "language": "javascript",
+       "file": "orders-db.mjs",
+       "lines": 32,
+       "credited": 32,
+       "digest": "sha256:6440f0b4ff695d374fdae19555305904383c4073ae3398d4c8ecb90f4e817310",
+       "rules": {
+        "id": "node",
+        "revision": 1,
+        "digest": "sha256:07f7af64163ff648c9fea6b3b02f5a8e404434d27b03c8fefac64be1ee96ea52"
+       }
+      },
+      {
+       "kernel": "java",
+       "language": "java",
+       "file": "OrdersDb.java",
+       "lines": 62,
+       "credited": 62,
+       "digest": "sha256:fa8656ac34ada9640d68fbaab63fc6494a92e7a0c1e8a4e54ef28aa2074ec352",
+       "rules": {
+        "id": "java",
+        "revision": 2,
+        "digest": "sha256:246851dd2ab4e135335a2bfea37753bbdbb7d4ada82b16cd1f6e4e770270a44a"
+       }
+      },
+      {
+       "kernel": "csharp",
+       "language": "csharp",
+       "file": "OrdersDb.cs",
+       "lines": 50,
+       "credited": 50,
+       "digest": "sha256:4b6f6fc4cfb5fe52f75464c7d17b206bf6e29645d855ac3801aef35948f9c2f3",
+       "rules": {
+        "id": "csharp",
+        "revision": 1,
+        "digest": "sha256:0f59eae3c63c4ad807df8ee3da01a43b60e96710c6455ae9226817e54d4b2089"
+       }
+      },
+      {
+       "kernel": "python",
+       "language": "python",
+       "file": "orders_db.py",
+       "lines": 31,
+       "credited": 31,
+       "digest": "sha256:1106cae8780e3078453fdcc97685b6e9c96bbc9ac8be572d46d9945e7c0f5b38",
+       "rules": {
+        "id": "python",
+        "revision": 1,
+        "digest": "sha256:2e235d37c3c1b62f0fb9b198bbdb6ba3e8bb94ae69728e947b859df188edd353"
+       }
+      }
+     ],
+     "findings": []
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/adapter-recipe.v1.schema.json": {
+   "": [
+    {
+     "contractId": "adapter-recipe.v1",
+     "project": "shop",
+     "port": "orders-db",
+     "digest": "sha256:f3538533ed90d1161485b537e0ebaf7e481a38736bc01e9df2c967d07134af2b",
+     "at": "projects/shop/adapter-recipe.v1/f3538533ed90d1161485b537e0ebaf7e481a38736bc01e9df2c967d07134af2b.json",
+     "recipe": {
+      "$schema": "../../../../circuit-maintenance/contracts/adapter-recipe.draft.schema.json",
+      "port": "orders-db",
+      "engine": "sqlite",
+      "about": "The orders database's two operations as the engineer writes them: the SQL, each parameter by its request field's name, and each answer field from a column the SQL answers or a request field. The adapter generator writes the rest in every kernel's language.",
+      "operations": [
+       {
+        "operation": "find-item",
+        "read": "SELECT name, price_cents, stock, per_order_limit FROM items WHERE sku = :sku",
+        "found": "found",
+        "fields": {
+         "name": "name",
+         "priceCents": "price_cents",
+         "stock": "stock",
+         "limit": "per_order_limit"
+        }
+       },
+       {
+        "operation": "place-order",
+        "write": [
+         {
+          "sql": "UPDATE items SET stock = stock - :quantity WHERE sku = :sku AND stock >= :quantity",
+          "changes": 1,
+          "otherwise": "STOCK_CHANGED"
+         },
+         {
+          "sql": "INSERT INTO orders (sku, quantity, total_cents) VALUES (:sku, :quantity, :totalCents) RETURNING id",
+          "returns": true
+         }
+        ],
+        "fields": {
+         "id": "id",
+         "totalCents": ":totalCents"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
   "live-circuit/circuit/agent/frontend/contracts/flow/apply-circuit-edit-request.v1.schema.json": {
    "": [
     {
@@ -936,31 +1110,31 @@
    "": [
     {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/steps/word/expression/fields/resolution",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/steps/order/expression/fields/totalCents",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:273ef641efb1182fa9874a6c9d978ab7b8937f91f07ade66d651f88859feb5ba",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+     "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     }
    ]
   },
@@ -969,187 +1143,187 @@
     {
      "contractId": "circuit-language-edit-result.v1",
      "status": "UNCHANGED",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "was": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/steps/word/expression/fields/resolution",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "change": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "was": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/steps/order/expression/fields/totalCents",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "change": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
      "documents": [
       {
        "contract": "expression-projection.v1",
-       "digest": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406",
-       "at": "projects/sidefx-agent/expression-projection.v1/7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406.json"
+       "digest": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3",
+       "at": "projects/shop/expression-projection.v1/6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3.json"
       },
       {
        "contract": "expression-draft.v1",
-       "digest": "sha256:45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70",
-       "at": "projects/sidefx-agent/expression-draft.v1/45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70.json"
+       "digest": "sha256:acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba",
+       "at": "projects/shop/expression-draft.v1/acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba.json"
       },
       {
        "contract": "expression-change.v1",
-       "digest": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
-       "at": "projects/sidefx-agent/expression-change.v1/9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5.json"
+       "digest": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
+       "at": "projects/shop/expression-change.v1/a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb.json"
       },
       {
        "contract": "edit-decision.v1",
-       "digest": "sha256:8efccc190580999dfae84d3f0a59a83807a96a20264e93a089bf02ab13eb0e99",
-       "at": "projects/sidefx-agent/edit-decision.v1/8efccc190580999dfae84d3f0a59a83807a96a20264e93a089bf02ab13eb0e99.json"
+       "digest": "sha256:e7557badf595a3ddceb28dd75276d2d656f2e10a40e3681a37665498b81b7f01",
+       "at": "projects/shop/edit-decision.v1/e7557badf595a3ddceb28dd75276d2d656f2e10a40e3681a37665498b81b7f01.json"
       }
      ],
      "handled": {
       "compared": 0,
-      "placed": 48,
+      "placed": 63,
       "checked": 3,
-      "traced": 7,
-      "proved": 0,
+      "traced": 3,
+      "proved": 4,
       "stored": 4
      }
     },
     {
      "contractId": "circuit-language-edit-result.v1",
      "status": "REFUSED",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "was": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
-     "verification": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "was": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+     "verification": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
      "refused": {
       "check": "fixture",
-      "says": "One choice open failed, and the two disagree at /outcomes/EXCEPTION/when/left.",
-      "fixture": "One choice open",
-      "pointer": "/outcomes/EXCEPTION/when/left"
+      "says": "Pens past the limit failed, and the two disagree at /outcomes/OVER_LIMIT/when/then/left.",
+      "fixture": "Pens past the limit",
+      "pointer": "/outcomes/OVER_LIMIT/when/then/left"
      },
      "documents": [
       {
        "contract": "expression-projection.v1",
-       "digest": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0",
-       "at": "projects/sidefx-agent/expression-projection.v1/ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0.json"
+       "digest": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17",
+       "at": "projects/shop/expression-projection.v1/fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17.json"
       },
       {
        "contract": "expression-draft.v1",
-       "digest": "sha256:35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a",
-       "at": "projects/sidefx-agent/expression-draft.v1/35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a.json"
+       "digest": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
+       "at": "projects/shop/expression-draft.v1/72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531.json"
       },
       {
        "contract": "expression-change.v1",
-       "digest": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
-       "at": "projects/sidefx-agent/expression-change.v1/ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7.json"
+       "digest": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+       "at": "projects/shop/expression-change.v1/3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d.json"
       },
       {
        "contract": "expression-verification.v1",
-       "digest": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
-       "at": "projects/sidefx-agent/expression-verification.v1/9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80.json"
+       "digest": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
+       "at": "projects/shop/expression-verification.v1/83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6.json"
       },
       {
        "contract": "edit-decision.v1",
-       "digest": "sha256:c1939b76b970f3ecf8f9379bed17c5fde4f71c39238244a1b4ffcfeb73a93403",
-       "at": "projects/sidefx-agent/edit-decision.v1/c1939b76b970f3ecf8f9379bed17c5fde4f71c39238244a1b4ffcfeb73a93403.json"
+       "digest": "sha256:5e77288774853e764b46fce5dd73bd09c07bb913ecdbd570d81cae6ca72f7bd5",
+       "at": "projects/shop/edit-decision.v1/5e77288774853e764b46fce5dd73bd09c07bb913ecdbd570d81cae6ca72f7bd5.json"
       }
      ],
      "handled": {
-      "compared": 15,
-      "placed": 48,
+      "compared": 66,
+      "placed": 63,
       "checked": 7,
-      "traced": 7,
-      "proved": 4,
+      "traced": 3,
+      "proved": 14,
       "stored": 9
      }
     },
     {
      "contractId": "circuit-language-edit-result.v1",
      "status": "REFUSED",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "was": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-     "verification": "sha256:b48820a2d812e5be2a6cda547406ddaa56255014b5eab10dc7d335e5b12cc495",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:d2043649dd6c5a5f8893b4428e8ab137b1d638c9c34d952b149ab67cc017d4cd",
      "refused": {
       "check": "stale",
-      "says": "Verified on ba98ecd952, and the revision is now 00c0790f1d.",
+      "says": "Verified on fface528d5, and the revision is now dc4650f1b4.",
       "revisions": {
-       "verified": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-       "current": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418"
+       "verified": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+       "current": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728"
       }
      },
      "documents": [
       {
        "contract": "expression-projection.v1",
-       "digest": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330",
-       "at": "projects/sidefx-agent/expression-projection.v1/911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330.json"
+       "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+       "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
       },
       {
        "contract": "expression-draft.v1",
-       "digest": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
-       "at": "projects/sidefx-agent/expression-draft.v1/0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2.json"
+       "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+       "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
       },
       {
        "contract": "expression-change.v1",
-       "digest": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-       "at": "projects/sidefx-agent/expression-change.v1/d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae.json"
+       "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+       "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
       },
       {
        "contract": "edit-decision.v1",
-       "digest": "sha256:9bdd745f8fd150c69c2d5e2f89d13fc2577d480ce85802edf2125d3c1de1c45b",
-       "at": "projects/sidefx-agent/edit-decision.v1/9bdd745f8fd150c69c2d5e2f89d13fc2577d480ce85802edf2125d3c1de1c45b.json"
+       "digest": "sha256:582555ab2f69504cabf13243e01f1540cd4d12a509d5c1983defa8c7e2fcb4b3",
+       "at": "projects/shop/edit-decision.v1/582555ab2f69504cabf13243e01f1540cd4d12a509d5c1983defa8c7e2fcb4b3.json"
       }
      ],
      "handled": {
-      "compared": 24,
-      "placed": 48,
+      "compared": 108,
+      "placed": 63,
       "checked": 8,
-      "traced": 7,
-      "proved": 7,
+      "traced": 3,
+      "proved": 20,
       "stored": 13
      }
     },
     {
      "contractId": "circuit-language-edit-result.v1",
      "status": "APPLIED",
-     "revision": "sha256:273ef641efb1182fa9874a6c9d978ab7b8937f91f07ade66d651f88859feb5ba",
-     "was": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-     "verification": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
+     "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
+     "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
      "documents": [
       {
        "contract": "expression-projection.v1",
-       "digest": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330",
-       "at": "projects/sidefx-agent/expression-projection.v1/911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330.json"
+       "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+       "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
       },
       {
        "contract": "expression-draft.v1",
-       "digest": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
-       "at": "projects/sidefx-agent/expression-draft.v1/0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2.json"
+       "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+       "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
       },
       {
        "contract": "expression-change.v1",
-       "digest": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-       "at": "projects/sidefx-agent/expression-change.v1/d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae.json"
+       "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+       "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
       },
       {
        "contract": "expression-verification.v1",
-       "digest": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
-       "at": "projects/sidefx-agent/expression-verification.v1/63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a.json"
+       "digest": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
+       "at": "projects/shop/expression-verification.v1/987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90.json"
       },
       {
        "contract": "edit-decision.v1",
-       "digest": "sha256:8164468a30181e22d01d3ae2a6f78a91d7c3723dacd0a12d827522b3d0c02377",
-       "at": "projects/sidefx-agent/edit-decision.v1/8164468a30181e22d01d3ae2a6f78a91d7c3723dacd0a12d827522b3d0c02377.json"
+       "digest": "sha256:d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4",
+       "at": "projects/shop/edit-decision.v1/d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4.json"
       }
      ],
      "handled": {
-      "compared": 33,
-      "placed": 192,
+      "compared": 150,
+      "placed": 252,
       "checked": 8,
-      "traced": 7,
-      "proved": 10,
+      "traced": 3,
+      "proved": 26,
       "stored": 18
      }
     }
@@ -1876,37 +2050,37 @@
    "": [
     {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/steps/word/expression/fields/resolution",
-     "change": "sha256:9ddd2fe97acfd55bf1fa9cfd8653bb36247a5da6f312f5bb9682f6eaefd1d6e5",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/steps/order/expression/fields/totalCents",
+     "change": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
      "decision": "discard"
     },
     {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
-     "verification": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+     "verification": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
      "decision": "accept"
     },
     {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-     "verification": "sha256:b48820a2d812e5be2a6cda547406ddaa56255014b5eab10dc7d335e5b12cc495",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:d2043649dd6c5a5f8893b4428e8ab137b1d638c9c34d952b149ab67cc017d4cd",
      "decision": "accept"
     },
     {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
-     "verification": "sha256:63d051b2db79ac7fb3b704e2a019ed6f7841bf14ba789e28c1ac22147c4e2a6a",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
      "decision": "accept"
     }
    ]
@@ -1915,7 +2089,7 @@
    "": [
     {
      "contractId": "end-to-end-proof-request.v1",
-     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
      "frontend": "order-form",
      "backend": "place-order",
      "kernels": [
@@ -1931,7 +2105,7 @@
    "": [
     {
      "contractId": "end-to-end-proof-result.v1",
-     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
      "frontend": "order-form",
      "backend": "place-order",
      "kernels": [
@@ -1975,14 +2149,15 @@
        }
       }
      },
+     "backendFixtures": 6,
      "cases": [
       {
-       "label": "Three mugs typed",
+       "label": "One shirt typed",
        "shown": {
-        "node": "Order 1 placed · $37.50",
-        "python": "Order 1 placed · $37.50",
-        "java": "Order 1 placed · $37.50",
-        "csharp": "Order 1 placed · $37.50"
+        "node": "Order 1 placed · $24.00",
+        "python": "Order 1 placed · $24.00",
+        "java": "Order 1 placed · $24.00",
+        "csharp": "Order 1 placed · $24.00"
        },
        "outcome": {
         "node": "CONFIRMED",
@@ -2026,13 +2201,12 @@
       }
      ],
      "status": "PROVEN",
-     "backendFixtures": 6,
      "handled": {
       "compared": 51,
-      "placed": 244,
-      "checked": 48,
+      "placed": 420,
+      "checked": 52,
       "traced": 0,
-      "proved": 67,
+      "proved": 131,
       "stored": 1
      }
     }
@@ -2042,239 +2216,449 @@
    "": [
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:76b90330f014416034c70bf37c77450121463e427997af9f6d8c85bfadb0880d",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:fdf46a3db8b40b039adbc64c4c45906470c47d6c08231c58879da35c6b938186",
      "status": "unchanged",
      "before": {
-      "op": "greater-than",
+      "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 0
+       "value": "OVER_LIMIT"
       }
      }
     },
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/steps/word/expression/fields/resolution",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:01fbb5a988e98973849339ddf6ad51f73fa0907387910dea2b2f6b042559de71",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/steps/order/expression/fields/totalCents",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:131c25c09712368e17098ec7a7c6bb5e13982be86455840a195e747ec7ac8819",
      "status": "unchanged",
      "before": {
-      "op": "path",
-      "path": "decide.resolution.digest"
+      "op": "multiply",
+      "left": {
+       "op": "path",
+       "path": "item.priceCents"
+      },
+      "right": {
+       "op": "path",
+       "path": "quantity"
+      }
      }
     },
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/steps/word/expression/fields/resolution",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:45022751370287669f90b9bbd8f388c7b1f5a9105fe257a87ce33c49e8075b70",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/steps/order/expression/fields/totalCents",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba",
      "status": "changed",
      "before": {
-      "op": "path",
-      "path": "decide.resolution.digest"
+      "op": "multiply",
+      "left": {
+       "op": "path",
+       "path": "item.priceCents"
+      },
+      "right": {
+       "op": "path",
+       "path": "quantity"
+      }
      },
      "after": {
-      "op": "path",
-      "path": "infer.inference.digest"
+      "op": "add",
+      "left": {
+       "op": "multiply",
+       "left": {
+        "op": "path",
+        "path": "item.priceCents"
+       },
+       "right": {
+        "op": "path",
+        "path": "quantity"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": 500
+      }
      },
      "edit": {
-      "source": "transformation-agent",
-      "change": "/steps/word/expression/fields/resolution",
+      "source": "place-order",
+      "change": "/steps/order/expression/fields/totalCents",
       "to": {
-       "op": "path",
-       "path": "infer.inference.digest"
+       "op": "add",
+       "left": {
+        "op": "multiply",
+        "left": {
+         "op": "path",
+         "path": "item.priceCents"
+        },
+        "right": {
+         "op": "path",
+         "path": "quantity"
+        }
+       },
+       "right": {
+        "op": "literal",
+        "value": 500
+       }
       }
      }
     },
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:bc444695cc7ce9422219d543339f238d583bb841573a59153d619a982f5aa4b9",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:87547dabb596df4eb225fceccdddb694e0a263f33a3fa522c191a863e3e00200",
      "status": "refused",
      "before": {
-      "op": "greater-than",
+      "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 0
+       "value": "OVER_LIMIT"
       }
      },
      "refused": {
       "code": "unsupported",
       "from": 0,
-      "to": 23,
+      "to": 28,
       "name": "abs",
       "says": "abs isn’t in the Java profile: no form reads it."
      }
     },
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:8ba53e393664acd2ee0d87ce19076b4d24af6e824971e38cafaf036c630163ac",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:91a38e83a2a0bbe15d84d1cd24dbdb90a0c5c8868bf41f991c933d95a8272384",
      "status": "refused",
      "before": {
-      "op": "greater-than",
+      "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 0
+       "value": "OVER_LIMIT"
       }
      },
      "refused": {
       "code": "undeclared",
-      "from": 21,
-      "to": 27,
-      "name": "review",
-      "says": "No step review: the feature declares no provider for it."
+      "from": 41,
+      "to": 46,
+      "name": "audit",
+      "says": "No step audit: the feature declares no provider for it."
      }
     },
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:9e44fe3dc73fd046fced3fb62c4fee46a5477a3f74b9bff3333f68b9a13847f2",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:a23ce72bf7044d0778e35c3c11cab442ba3b88ba7435a6b6500081fc86dc98cd",
      "status": "changed",
      "before": {
-      "op": "greater-than",
+      "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 0
+       "value": "OVER_LIMIT"
       }
      },
      "after": {
-      "op": "greater-than",
-      "left": {
-       "op": "path",
-       "path": "decide.open"
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "refusal"
+       },
+       "right": {
+        "op": "literal",
+        "value": "OVER_LIMIT"
+       }
       },
-      "right": {
-       "op": "literal",
-       "value": 1
-      }
-     },
-     "edit": {
-      "source": "transformation-agent",
-      "change": "/outcomes/EXCEPTION/when",
-      "to": {
+      "then": {
        "op": "greater-than",
        "left": {
         "op": "path",
-        "path": "decide.open"
+        "path": "quantity"
+       },
+       "right": {
+        "op": "literal",
+        "value": 20
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "edit": {
+      "source": "place-order",
+      "change": "/outcomes/OVER_LIMIT/when",
+      "to": {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "path": "refusal"
+        },
+        "right": {
+         "op": "literal",
+         "value": "OVER_LIMIT"
+        }
+       },
+       "then": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "quantity"
+        },
+        "right": {
+         "op": "literal",
+         "value": 20
+        }
+       },
+       "else": {
+        "op": "literal",
+        "value": false
+       }
+      }
+     }
+    },
+    {
+     "contractId": "expression-change.v1",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
+     "status": "changed",
+     "before": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "refusal"
+      },
+      "right": {
+       "op": "literal",
+       "value": "OVER_LIMIT"
+      }
+     },
+     "after": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "refusal"
+       },
+       "right": {
+        "op": "literal",
+        "value": "OVER_LIMIT"
+       }
+      },
+      "then": {
+       "op": "greater-than",
+       "left": {
+        "op": "divide",
+        "left": {
+         "op": "multiply",
+         "left": {
+          "op": "path",
+          "path": "quantity"
+         },
+         "right": {
+          "op": "literal",
+          "value": 1
+         }
+        },
+        "right": {
+         "op": "path",
+         "path": "item.limit"
+        }
        },
        "right": {
         "op": "literal",
         "value": 1
        }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "edit": {
+      "source": "place-order",
+      "change": "/outcomes/OVER_LIMIT/when",
+      "to": {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "path": "refusal"
+        },
+        "right": {
+         "op": "literal",
+         "value": "OVER_LIMIT"
+        }
+       },
+       "then": {
+        "op": "greater-than",
+        "left": {
+         "op": "divide",
+         "left": {
+          "op": "multiply",
+          "left": {
+           "op": "path",
+           "path": "quantity"
+          },
+          "right": {
+           "op": "literal",
+           "value": 1
+          }
+         },
+         "right": {
+          "op": "path",
+          "path": "item.limit"
+         }
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       },
+       "else": {
+        "op": "literal",
+        "value": false
+       }
       }
      }
     },
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:e0d51a676574c5901c6f3420c85297074ead8c8129f5ab60da54b04e514ca74d",
      "status": "changed",
      "before": {
-      "op": "greater-than",
+      "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 0
+       "value": "OVER_LIMIT"
       }
      },
      "after": {
-      "op": "greater-than",
-      "left": {
-       "op": "divide",
+      "op": "if",
+      "when": {
+       "op": "equals",
        "left": {
         "op": "path",
-        "path": "decide.open"
+        "path": "refusal"
        },
        "right": {
         "op": "literal",
-        "value": 2
+        "value": "OVER_LIMIT"
        }
       },
-      "right": {
-       "op": "literal",
-       "value": 0
-      }
-     },
-     "edit": {
-      "source": "transformation-agent",
-      "change": "/outcomes/EXCEPTION/when",
-      "to": {
+      "then": {
        "op": "greater-than",
        "left": {
-        "op": "divide",
+        "op": "path",
+        "path": "quantity"
+       },
+       "right": {
+        "op": "path",
+        "path": "item.limit"
+       }
+      },
+      "else": {
+       "op": "literal",
+       "value": false
+      }
+     },
+     "edit": {
+      "source": "place-order",
+      "change": "/outcomes/OVER_LIMIT/when",
+      "to": {
+       "op": "if",
+       "when": {
+        "op": "equals",
         "left": {
          "op": "path",
-         "path": "decide.open"
+         "path": "refusal"
         },
         "right": {
          "op": "literal",
-         "value": 2
+         "value": "OVER_LIMIT"
         }
        },
-       "right": {
+       "then": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "quantity"
+        },
+        "right": {
+         "op": "path",
+         "path": "item.limit"
+        }
+       },
+       "else": {
         "op": "literal",
-        "value": 0
+        "value": false
        }
       }
      }
     },
     {
      "contractId": "expression-change.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:d161dc9bd0c068f05213b111d60ee86531ff50e1fd39ca66fb620537a131fa99",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "draft": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
      "status": "changed",
      "before": {
-      "op": "greater-than",
+      "op": "equals",
       "left": {
        "op": "path",
-       "path": "decide.open"
+       "path": "refusal"
       },
       "right": {
        "op": "literal",
-       "value": 0
+       "value": "OVER_LIMIT"
       }
      },
      "after": {
@@ -2283,113 +2667,59 @@
        "op": "equals",
        "left": {
         "op": "path",
-        "path": "decide.open"
+        "path": "refusal"
        },
        "right": {
         "op": "literal",
-        "value": 0
+        "value": "OVER_LIMIT"
        }
       },
       "then": {
-       "op": "literal",
-       "value": false
-      },
-      "else": {
-       "op": "literal",
-       "value": true
-      }
-     },
-     "edit": {
-      "source": "transformation-agent",
-      "change": "/outcomes/EXCEPTION/when",
-      "to": {
-       "op": "if",
-       "when": {
-        "op": "equals",
-        "left": {
-         "op": "path",
-         "path": "decide.open"
-        },
-        "right": {
-         "op": "literal",
-         "value": 0
-        }
-       },
-       "then": {
-        "op": "literal",
-        "value": false
-       },
-       "else": {
-        "op": "literal",
-        "value": true
-       }
-      }
-     }
-    },
-    {
-     "contractId": "expression-change.v1",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "draft": "sha256:0b9eb07223ce3884425490e899704592ab4d04bbb05b28d53c2aa5e6cb7571a2",
-     "status": "changed",
-     "before": {
-      "op": "greater-than",
-      "left": {
-       "op": "path",
-       "path": "decide.open"
-      },
-      "right": {
-       "op": "literal",
-       "value": 0
-      }
-     },
-     "after": {
-      "op": "if",
-      "when": {
-       "op": "equals",
+       "op": "greater-than",
        "left": {
         "op": "path",
-        "path": "decide.open"
+        "path": "quantity"
        },
        "right": {
-        "op": "literal",
-        "value": 0
+        "op": "path",
+        "path": "item.limit"
        }
-      },
-      "then": {
-       "op": "literal",
-       "value": false
       },
       "else": {
        "op": "literal",
-       "value": true
+       "value": false
       }
      },
      "edit": {
-      "source": "transformation-agent",
-      "change": "/outcomes/EXCEPTION/when",
+      "source": "place-order",
+      "change": "/outcomes/OVER_LIMIT/when",
       "to": {
        "op": "if",
        "when": {
         "op": "equals",
         "left": {
          "op": "path",
-         "path": "decide.open"
+         "path": "refusal"
         },
         "right": {
          "op": "literal",
-         "value": 0
+         "value": "OVER_LIMIT"
         }
        },
        "then": {
-        "op": "literal",
-        "value": false
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "quantity"
+        },
+        "right": {
+         "op": "path",
+         "path": "item.limit"
+        }
        },
        "else": {
         "op": "literal",
-        "value": true
+        "value": false
        }
       }
      }
@@ -2400,84 +2730,84 @@
    "": [
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "decide.open() > 0",
-     "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "Objects.equals(refusal, \"OVER_LIMIT\")",
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/steps/word/expression/fields/resolution",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "decide.resolution().digest()",
-     "projection": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/steps/order/expression/fields/totalCents",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "item.priceCents() * request.quantity()",
+     "projection": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/steps/word/expression/fields/resolution",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "infer.inference().digest()",
-     "projection": "sha256:7c3943611463ecaa685da94a044086572fb3dc2eb7fdb9c823a766e6dcf29406"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/steps/order/expression/fields/totalCents",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "item.priceCents() * request.quantity() + 500",
+     "projection": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "Math.abs(decide.open()) > 0",
-     "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "Math.abs(request.quantity()) > item.limit()",
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "decide.open() > 0 || review.pending() > 0",
-     "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "Objects.equals(refusal, \"OVER_LIMIT\") || audit.flagged()",
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "decide.open() > 1",
-     "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > 20",
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "decide.open() / 2.0 > 0",
-     "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() * 1.0 / item.limit() > 1",
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "decide.open() != 0",
-     "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()",
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "text": "decide.open() != 0",
-     "projection": "sha256:911b09ebc2891c8d9332955f903b734a649ee90ad70646089edfde8d68162330"
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()",
+     "projection": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897"
     }
    ]
   },
@@ -2485,1273 +2815,1641 @@
    "": [
     {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
-     "file": "TransformationAgent.java",
+     "file": "PlaceOrder.java",
      "source": {
-      "contract": "TransformationAgent.java",
-      "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
-      "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+      "contract": "PlaceOrder.java",
+      "digest": "sha256:0b86f41f833eb4f53e9c2248c4ba70e1f34790f28cbf6e54f5ac40d75e0f2c99",
+      "at": "projects/shop/PlaceOrder.java/0b86f41f833eb4f53e9c2248c4ba70e1f34790f28cbf6e54f5ac40d75e0f2c99.json"
      },
-     "pointer": "/outcomes/EXCEPTION/when",
+     "pointer": "/outcomes/OVER_LIMIT/when",
      "range": {
-      "pointer": "/outcomes/EXCEPTION/when",
-      "from": 1651,
-      "to": 1668,
-      "line": 43
+      "pointer": "/outcomes/OVER_LIMIT/when",
+      "from": 1839,
+      "to": 1876,
+      "line": 26
      },
      "ranges": [
       {
-       "pointer": "/steps/read/expression/fields/repository",
-       "from": 135,
-       "to": 155,
-       "line": 4
-      },
-      {
-       "pointer": "/steps/read/expression/fields/revision",
-       "from": 175,
-       "to": 193,
-       "line": 5
-      },
-      {
-       "pointer": "/steps/read/expression/fields/contractId",
-       "from": 215,
-       "to": 253,
-       "line": 6
-      },
-      {
-       "pointer": "/steps/read",
-       "from": 67,
-       "to": 261,
-       "line": 3,
-       "step": true
-      },
-      {
-       "pointer": "/steps/bind/expression/fields/sej",
-       "from": 325,
-       "to": 344,
-       "line": 9
-      },
-      {
-       "pointer": "/steps/bind",
-       "from": 262,
-       "to": 352,
-       "line": 8,
-       "step": true
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/facts",
-       "from": 420,
-       "to": 441,
-       "line": 12
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/obligations",
-       "from": 464,
-       "to": 491,
-       "line": 13
-      },
-      {
-       "pointer": "/steps/plan",
-       "from": 353,
-       "to": 499,
-       "line": 11,
-       "step": true
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/requests",
-       "from": 561,
-       "to": 585,
-       "line": 16
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/sej",
-       "from": 600,
-       "to": 619,
-       "line": 17
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/obligations",
-       "from": 642,
-       "to": 669,
+       "pointer": "/steps/item/when",
+       "from": 862,
+       "to": 884,
        "line": 18
       },
       {
-       "pointer": "/steps/observe",
-       "from": 500,
-       "to": 677,
-       "line": 15,
-       "step": true
+       "pointer": "/steps/item/when/left",
+       "from": 862,
+       "to": 880,
+       "line": 18
       },
       {
-       "pointer": "/steps/infer/expression/fields/facts",
-       "from": 737,
-       "to": 758,
+       "pointer": "/steps/item/when/right",
+       "from": 883,
+       "to": 884,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item/expression/fields/sku",
+       "from": 905,
+       "to": 918,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item",
+       "step": true,
+       "from": 843,
+       "to": 927,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "from": 950,
+       "to": 1175,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when",
+       "from": 950,
+       "to": 972,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/left",
+       "from": 950,
+       "to": 968,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/right",
+       "from": 971,
+       "to": 972,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "from": 975,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when",
+       "from": 975,
+       "to": 996,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/left",
+       "from": 975,
+       "to": 987,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/right",
+       "from": 991,
+       "to": 996,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/then",
+       "from": 999,
+       "to": 1013,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "from": 1016,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when",
+       "from": 1016,
+       "to": 1049,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/left",
+       "from": 1016,
+       "to": 1034,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/right",
+       "from": 1037,
+       "to": 1049,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/then",
+       "from": 1052,
+       "to": 1066,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else",
+       "from": 1069,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when",
+       "from": 1069,
+       "to": 1089,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/left",
+       "from": 1069,
+       "to": 1081,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/right",
+       "from": 1085,
+       "to": 1089,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/then",
+       "from": 1092,
+       "to": 1096,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else",
+       "from": 1099,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when",
+       "from": 1099,
+       "to": 1132,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/left",
+       "from": 1099,
+       "to": 1117,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/right",
+       "from": 1120,
+       "to": 1132,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/then",
+       "from": 1135,
+       "to": 1147,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/else",
+       "from": 1150,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/else",
+       "from": 1157,
+       "to": 1175,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal",
+       "step": true,
+       "from": 928,
+       "to": 1176,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/order/when",
+       "from": 1197,
+       "to": 1212,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/left",
+       "from": 1197,
+       "to": 1204,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/right",
+       "from": 1208,
+       "to": 1212,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/sku",
+       "from": 1235,
+       "to": 1248,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/quantity",
+       "from": 1250,
+       "to": 1268,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents",
+       "from": 1270,
+       "to": 1308,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/left",
+       "from": 1270,
+       "to": 1287,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/right",
+       "from": 1290,
+       "to": 1308,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order",
+       "step": true,
+       "from": 1177,
+       "to": 1317,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed",
+       "from": 1352,
+       "to": 1367,
        "line": 21
       },
       {
-       "pointer": "/steps/infer/expression/fields/observations",
-       "from": 782,
-       "to": 813,
+       "pointer": "/steps/receipt/expression/fields/placed/left",
+       "from": 1352,
+       "to": 1359,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed/right",
+       "from": 1363,
+       "to": 1367,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/refusal",
+       "from": 1369,
+       "to": 1376,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/order",
+       "from": 1378,
+       "to": 1411,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/totalCents",
+       "from": 1413,
+       "to": 1454,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt",
+       "step": true,
+       "from": 1318,
+       "to": 1456,
+       "line": 21
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "from": 1469,
+       "to": 1484,
        "line": 22
       },
       {
-       "pointer": "/steps/infer/expression/fields/sej",
-       "from": 828,
-       "to": 847,
+       "pointer": "/outcomes/PLACED/when/left",
+       "from": 1469,
+       "to": 1476,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/PLACED/when/right",
+       "from": 1480,
+       "to": 1484,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "from": 1537,
+       "to": 1580,
        "line": 23
       },
       {
-       "pointer": "/steps/infer/expression/fields/obligations",
-       "from": 870,
-       "to": 897,
+       "pointer": "/outcomes/INVALID_QUANTITY/when/left",
+       "from": 1552,
+       "to": 1559,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when/right",
+       "from": 1561,
+       "to": 1579,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/UNKNOWN_ITEM/when",
+       "from": 1643,
+       "to": 1682,
        "line": 24
       },
       {
-       "pointer": "/steps/infer",
-       "from": 678,
-       "to": 905,
-       "line": 20,
-       "step": true
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/left",
+       "from": 1658,
+       "to": 1665,
+       "line": 24
       },
       {
-       "pointer": "/steps/decide/expression/fields/facts",
-       "from": 977,
-       "to": 998,
-       "line": 27
-      },
-      {
-       "pointer": "/steps/decide/expression/fields/observations",
-       "from": 1022,
-       "to": 1053,
-       "line": 28
-      },
-      {
-       "pointer": "/steps/decide/expression/fields/obligations",
-       "from": 1076,
-       "to": 1103,
-       "line": 29
-      },
-      {
-       "pointer": "/steps/decide",
-       "from": 906,
-       "to": 1111,
-       "line": 26,
-       "step": true
-      },
-      {
-       "pointer": "/steps/word/expression/fields/resolution",
-       "from": 1173,
-       "to": 1201,
-       "line": 32
-      },
-      {
-       "pointer": "/steps/word",
-       "from": 1112,
-       "to": 1209,
-       "line": 31,
-       "step": true
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/facts",
-       "from": 1282,
-       "to": 1303,
-       "line": 35
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/observations",
-       "from": 1327,
-       "to": 1358,
-       "line": 36
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/obligations",
-       "from": 1381,
-       "to": 1408,
-       "line": 37
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/resolution",
-       "from": 1430,
-       "to": 1458,
-       "line": 38
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/inference",
-       "from": 1479,
-       "to": 1505,
-       "line": 39
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/wording",
-       "from": 1524,
-       "to": 1547,
-       "line": 40
-      },
-      {
-       "pointer": "/steps/decompose",
-       "from": 1210,
-       "to": 1555,
-       "line": 34,
-       "step": true
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when",
-       "from": 1564,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when",
-       "from": 1564,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/left",
-       "from": 1564,
-       "to": 1577,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/right",
-       "from": 1581,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then",
-       "from": 1586,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/left",
-       "from": 1586,
-       "to": 1608,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/right",
-       "from": 1612,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when",
-       "from": 1651,
-       "to": 1668,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/left",
-       "from": 1651,
-       "to": 1664,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/right",
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/right",
        "from": 1667,
-       "to": 1668,
-       "line": 43
+       "to": 1681,
+       "line": 24
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when",
-       "from": 1704,
-       "to": 1752,
-       "line": 44
+       "pointer": "/outcomes/OUT_OF_STOCK/when",
+       "from": 1741,
+       "to": 1780,
+       "line": 25
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when",
-       "from": 1704,
-       "to": 1722,
-       "line": 44
+       "pointer": "/outcomes/OUT_OF_STOCK/when/left",
+       "from": 1756,
+       "to": 1763,
+       "line": 25
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
-       "from": 1704,
-       "to": 1717,
-       "line": 44
+       "pointer": "/outcomes/OUT_OF_STOCK/when/right",
+       "from": 1765,
+       "to": 1779,
+       "line": 25
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
-       "from": 1721,
-       "to": 1722,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when",
+       "from": 1839,
+       "to": 1876,
+       "line": 26
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then",
-       "from": 1726,
-       "to": 1752,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when/left",
+       "from": 1854,
+       "to": 1861,
+       "line": 26
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
-       "from": 1726,
-       "to": 1748,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
-       "from": 1751,
-       "to": 1752,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when/right",
+       "from": 1863,
+       "to": 1875,
+       "line": 26
       }
      ]
     },
     {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
-     "file": "TransformationAgent.java",
+     "file": "PlaceOrder.java",
      "source": {
-      "contract": "TransformationAgent.java",
-      "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
-      "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+      "contract": "PlaceOrder.java",
+      "digest": "sha256:0b86f41f833eb4f53e9c2248c4ba70e1f34790f28cbf6e54f5ac40d75e0f2c99",
+      "at": "projects/shop/PlaceOrder.java/0b86f41f833eb4f53e9c2248c4ba70e1f34790f28cbf6e54f5ac40d75e0f2c99.json"
      },
-     "pointer": "/steps/word/expression/fields/resolution",
+     "pointer": "/steps/order/expression/fields/totalCents",
      "range": {
-      "pointer": "/steps/word/expression/fields/resolution",
-      "from": 1173,
-      "to": 1201,
-      "line": 32
+      "pointer": "/steps/order/expression/fields/totalCents",
+      "from": 1270,
+      "to": 1308,
+      "line": 20
      },
      "ranges": [
       {
-       "pointer": "/steps/read/expression/fields/repository",
-       "from": 135,
-       "to": 155,
-       "line": 4
-      },
-      {
-       "pointer": "/steps/read/expression/fields/revision",
-       "from": 175,
-       "to": 193,
-       "line": 5
-      },
-      {
-       "pointer": "/steps/read/expression/fields/contractId",
-       "from": 215,
-       "to": 253,
-       "line": 6
-      },
-      {
-       "pointer": "/steps/read",
-       "from": 67,
-       "to": 261,
-       "line": 3,
-       "step": true
-      },
-      {
-       "pointer": "/steps/bind/expression/fields/sej",
-       "from": 325,
-       "to": 344,
-       "line": 9
-      },
-      {
-       "pointer": "/steps/bind",
-       "from": 262,
-       "to": 352,
-       "line": 8,
-       "step": true
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/facts",
-       "from": 420,
-       "to": 441,
-       "line": 12
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/obligations",
-       "from": 464,
-       "to": 491,
-       "line": 13
-      },
-      {
-       "pointer": "/steps/plan",
-       "from": 353,
-       "to": 499,
-       "line": 11,
-       "step": true
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/requests",
-       "from": 561,
-       "to": 585,
-       "line": 16
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/sej",
-       "from": 600,
-       "to": 619,
-       "line": 17
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/obligations",
-       "from": 642,
-       "to": 669,
+       "pointer": "/steps/item/when",
+       "from": 862,
+       "to": 884,
        "line": 18
       },
       {
-       "pointer": "/steps/observe",
-       "from": 500,
-       "to": 677,
-       "line": 15,
-       "step": true
+       "pointer": "/steps/item/when/left",
+       "from": 862,
+       "to": 880,
+       "line": 18
       },
       {
-       "pointer": "/steps/infer/expression/fields/facts",
-       "from": 737,
-       "to": 758,
+       "pointer": "/steps/item/when/right",
+       "from": 883,
+       "to": 884,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item/expression/fields/sku",
+       "from": 905,
+       "to": 918,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item",
+       "step": true,
+       "from": 843,
+       "to": 927,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "from": 950,
+       "to": 1175,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when",
+       "from": 950,
+       "to": 972,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/left",
+       "from": 950,
+       "to": 968,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/right",
+       "from": 971,
+       "to": 972,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "from": 975,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when",
+       "from": 975,
+       "to": 996,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/left",
+       "from": 975,
+       "to": 987,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/right",
+       "from": 991,
+       "to": 996,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/then",
+       "from": 999,
+       "to": 1013,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "from": 1016,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when",
+       "from": 1016,
+       "to": 1049,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/left",
+       "from": 1016,
+       "to": 1034,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/right",
+       "from": 1037,
+       "to": 1049,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/then",
+       "from": 1052,
+       "to": 1066,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else",
+       "from": 1069,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when",
+       "from": 1069,
+       "to": 1089,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/left",
+       "from": 1069,
+       "to": 1081,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/right",
+       "from": 1085,
+       "to": 1089,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/then",
+       "from": 1092,
+       "to": 1096,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else",
+       "from": 1099,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when",
+       "from": 1099,
+       "to": 1132,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/left",
+       "from": 1099,
+       "to": 1117,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/right",
+       "from": 1120,
+       "to": 1132,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/then",
+       "from": 1135,
+       "to": 1147,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/else",
+       "from": 1150,
+       "to": 1154,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/else",
+       "from": 1157,
+       "to": 1175,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal",
+       "step": true,
+       "from": 928,
+       "to": 1176,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/order/when",
+       "from": 1197,
+       "to": 1212,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/left",
+       "from": 1197,
+       "to": 1204,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/right",
+       "from": 1208,
+       "to": 1212,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/sku",
+       "from": 1235,
+       "to": 1248,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/quantity",
+       "from": 1250,
+       "to": 1268,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents",
+       "from": 1270,
+       "to": 1308,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/left",
+       "from": 1270,
+       "to": 1287,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/right",
+       "from": 1290,
+       "to": 1308,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order",
+       "step": true,
+       "from": 1177,
+       "to": 1317,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed",
+       "from": 1352,
+       "to": 1367,
        "line": 21
       },
       {
-       "pointer": "/steps/infer/expression/fields/observations",
-       "from": 782,
-       "to": 813,
+       "pointer": "/steps/receipt/expression/fields/placed/left",
+       "from": 1352,
+       "to": 1359,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed/right",
+       "from": 1363,
+       "to": 1367,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/refusal",
+       "from": 1369,
+       "to": 1376,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/order",
+       "from": 1378,
+       "to": 1411,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/totalCents",
+       "from": 1413,
+       "to": 1454,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt",
+       "step": true,
+       "from": 1318,
+       "to": 1456,
+       "line": 21
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "from": 1469,
+       "to": 1484,
        "line": 22
       },
       {
-       "pointer": "/steps/infer/expression/fields/sej",
-       "from": 828,
-       "to": 847,
+       "pointer": "/outcomes/PLACED/when/left",
+       "from": 1469,
+       "to": 1476,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/PLACED/when/right",
+       "from": 1480,
+       "to": 1484,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "from": 1537,
+       "to": 1580,
        "line": 23
       },
       {
-       "pointer": "/steps/infer/expression/fields/obligations",
-       "from": 870,
-       "to": 897,
+       "pointer": "/outcomes/INVALID_QUANTITY/when/left",
+       "from": 1552,
+       "to": 1559,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when/right",
+       "from": 1561,
+       "to": 1579,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/UNKNOWN_ITEM/when",
+       "from": 1643,
+       "to": 1682,
        "line": 24
       },
       {
-       "pointer": "/steps/infer",
-       "from": 678,
-       "to": 905,
-       "line": 20,
-       "step": true
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/left",
+       "from": 1658,
+       "to": 1665,
+       "line": 24
       },
       {
-       "pointer": "/steps/decide/expression/fields/facts",
-       "from": 977,
-       "to": 998,
-       "line": 27
-      },
-      {
-       "pointer": "/steps/decide/expression/fields/observations",
-       "from": 1022,
-       "to": 1053,
-       "line": 28
-      },
-      {
-       "pointer": "/steps/decide/expression/fields/obligations",
-       "from": 1076,
-       "to": 1103,
-       "line": 29
-      },
-      {
-       "pointer": "/steps/decide",
-       "from": 906,
-       "to": 1111,
-       "line": 26,
-       "step": true
-      },
-      {
-       "pointer": "/steps/word/expression/fields/resolution",
-       "from": 1173,
-       "to": 1201,
-       "line": 32
-      },
-      {
-       "pointer": "/steps/word",
-       "from": 1112,
-       "to": 1209,
-       "line": 31,
-       "step": true
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/facts",
-       "from": 1282,
-       "to": 1303,
-       "line": 35
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/observations",
-       "from": 1327,
-       "to": 1358,
-       "line": 36
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/obligations",
-       "from": 1381,
-       "to": 1408,
-       "line": 37
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/resolution",
-       "from": 1430,
-       "to": 1458,
-       "line": 38
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/inference",
-       "from": 1479,
-       "to": 1505,
-       "line": 39
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/wording",
-       "from": 1524,
-       "to": 1547,
-       "line": 40
-      },
-      {
-       "pointer": "/steps/decompose",
-       "from": 1210,
-       "to": 1555,
-       "line": 34,
-       "step": true
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when",
-       "from": 1564,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when",
-       "from": 1564,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/left",
-       "from": 1564,
-       "to": 1577,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/right",
-       "from": 1581,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then",
-       "from": 1586,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/left",
-       "from": 1586,
-       "to": 1608,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/right",
-       "from": 1612,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when",
-       "from": 1651,
-       "to": 1668,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/left",
-       "from": 1651,
-       "to": 1664,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/right",
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/right",
        "from": 1667,
-       "to": 1668,
-       "line": 43
+       "to": 1681,
+       "line": 24
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when",
-       "from": 1704,
-       "to": 1752,
-       "line": 44
+       "pointer": "/outcomes/OUT_OF_STOCK/when",
+       "from": 1741,
+       "to": 1780,
+       "line": 25
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when",
-       "from": 1704,
-       "to": 1722,
-       "line": 44
+       "pointer": "/outcomes/OUT_OF_STOCK/when/left",
+       "from": 1756,
+       "to": 1763,
+       "line": 25
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
-       "from": 1704,
-       "to": 1717,
-       "line": 44
+       "pointer": "/outcomes/OUT_OF_STOCK/when/right",
+       "from": 1765,
+       "to": 1779,
+       "line": 25
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
-       "from": 1721,
-       "to": 1722,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when",
+       "from": 1839,
+       "to": 1876,
+       "line": 26
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then",
-       "from": 1726,
-       "to": 1752,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when/left",
+       "from": 1854,
+       "to": 1861,
+       "line": 26
       },
       {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
-       "from": 1726,
-       "to": 1748,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
-       "from": 1751,
-       "to": 1752,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when/right",
+       "from": 1863,
+       "to": 1875,
+       "line": 26
       }
      ]
     },
     {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
-     "file": "TransformationAgent.java",
+     "file": "PlaceOrder.java",
      "source": {
-      "contract": "TransformationAgent.java",
-      "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
-      "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+      "contract": "PlaceOrder.java",
+      "digest": "sha256:2d0a14925091a159f32e75e7bb9316c8a1c85c02444c30c456e1fe5245dccf3f",
+      "at": "projects/shop/PlaceOrder.java/2d0a14925091a159f32e75e7bb9316c8a1c85c02444c30c456e1fe5245dccf3f.json"
      },
-     "pointer": "/outcomes/EXCEPTION/when",
+     "pointer": "/outcomes/OVER_LIMIT/when",
      "range": {
-      "pointer": "/outcomes/EXCEPTION/when",
-      "from": 1651,
-      "to": 1668,
-      "line": 43
+      "pointer": "/outcomes/OVER_LIMIT/when",
+      "from": 1845,
+      "to": 1882,
+      "line": 26
      },
      "ranges": [
       {
-       "pointer": "/steps/read/expression/fields/repository",
-       "from": 135,
-       "to": 155,
-       "line": 4
-      },
-      {
-       "pointer": "/steps/read/expression/fields/revision",
-       "from": 175,
-       "to": 193,
-       "line": 5
-      },
-      {
-       "pointer": "/steps/read/expression/fields/contractId",
-       "from": 215,
-       "to": 253,
-       "line": 6
-      },
-      {
-       "pointer": "/steps/read",
-       "from": 67,
-       "to": 261,
-       "line": 3,
-       "step": true
-      },
-      {
-       "pointer": "/steps/bind/expression/fields/sej",
-       "from": 325,
-       "to": 344,
-       "line": 9
-      },
-      {
-       "pointer": "/steps/bind",
-       "from": 262,
-       "to": 352,
-       "line": 8,
-       "step": true
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/facts",
-       "from": 420,
-       "to": 441,
-       "line": 12
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/obligations",
-       "from": 464,
-       "to": 491,
-       "line": 13
-      },
-      {
-       "pointer": "/steps/plan",
-       "from": 353,
-       "to": 499,
-       "line": 11,
-       "step": true
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/requests",
-       "from": 561,
-       "to": 585,
-       "line": 16
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/sej",
-       "from": 600,
-       "to": 619,
-       "line": 17
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/obligations",
-       "from": 642,
-       "to": 669,
+       "pointer": "/steps/item/when",
+       "from": 868,
+       "to": 890,
        "line": 18
       },
       {
-       "pointer": "/steps/observe",
-       "from": 500,
-       "to": 677,
-       "line": 15,
-       "step": true
+       "pointer": "/steps/item/when/left",
+       "from": 868,
+       "to": 886,
+       "line": 18
       },
       {
-       "pointer": "/steps/infer/expression/fields/facts",
-       "from": 737,
-       "to": 758,
+       "pointer": "/steps/item/when/right",
+       "from": 889,
+       "to": 890,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item/expression/fields/sku",
+       "from": 911,
+       "to": 924,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item",
+       "step": true,
+       "from": 849,
+       "to": 933,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "from": 956,
+       "to": 1181,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when",
+       "from": 956,
+       "to": 978,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/left",
+       "from": 956,
+       "to": 974,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/right",
+       "from": 977,
+       "to": 978,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "from": 981,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when",
+       "from": 981,
+       "to": 1002,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/left",
+       "from": 981,
+       "to": 993,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/right",
+       "from": 997,
+       "to": 1002,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/then",
+       "from": 1005,
+       "to": 1019,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "from": 1022,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when",
+       "from": 1022,
+       "to": 1055,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/left",
+       "from": 1022,
+       "to": 1040,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/right",
+       "from": 1043,
+       "to": 1055,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/then",
+       "from": 1058,
+       "to": 1072,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else",
+       "from": 1075,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when",
+       "from": 1075,
+       "to": 1095,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/left",
+       "from": 1075,
+       "to": 1087,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/right",
+       "from": 1091,
+       "to": 1095,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/then",
+       "from": 1098,
+       "to": 1102,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else",
+       "from": 1105,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when",
+       "from": 1105,
+       "to": 1138,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/left",
+       "from": 1105,
+       "to": 1123,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/right",
+       "from": 1126,
+       "to": 1138,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/then",
+       "from": 1141,
+       "to": 1153,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/else",
+       "from": 1156,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/else",
+       "from": 1163,
+       "to": 1181,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal",
+       "step": true,
+       "from": 934,
+       "to": 1182,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/order/when",
+       "from": 1203,
+       "to": 1218,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/left",
+       "from": 1203,
+       "to": 1210,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/right",
+       "from": 1214,
+       "to": 1218,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/sku",
+       "from": 1241,
+       "to": 1254,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/quantity",
+       "from": 1256,
+       "to": 1274,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents",
+       "from": 1276,
+       "to": 1314,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/left",
+       "from": 1276,
+       "to": 1293,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/right",
+       "from": 1296,
+       "to": 1314,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order",
+       "step": true,
+       "from": 1183,
+       "to": 1323,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed",
+       "from": 1358,
+       "to": 1373,
        "line": 21
       },
       {
-       "pointer": "/steps/infer/expression/fields/observations",
-       "from": 782,
-       "to": 813,
+       "pointer": "/steps/receipt/expression/fields/placed/left",
+       "from": 1358,
+       "to": 1365,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed/right",
+       "from": 1369,
+       "to": 1373,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/refusal",
+       "from": 1375,
+       "to": 1382,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/order",
+       "from": 1384,
+       "to": 1417,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/totalCents",
+       "from": 1419,
+       "to": 1460,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt",
+       "step": true,
+       "from": 1324,
+       "to": 1462,
+       "line": 21
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "from": 1475,
+       "to": 1490,
        "line": 22
       },
       {
-       "pointer": "/steps/infer/expression/fields/sej",
-       "from": 828,
-       "to": 847,
+       "pointer": "/outcomes/PLACED/when/left",
+       "from": 1475,
+       "to": 1482,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/PLACED/when/right",
+       "from": 1486,
+       "to": 1490,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "from": 1543,
+       "to": 1586,
        "line": 23
       },
       {
-       "pointer": "/steps/infer/expression/fields/obligations",
-       "from": 870,
-       "to": 897,
+       "pointer": "/outcomes/INVALID_QUANTITY/when/left",
+       "from": 1558,
+       "to": 1565,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when/right",
+       "from": 1567,
+       "to": 1585,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/UNKNOWN_ITEM/when",
+       "from": 1649,
+       "to": 1688,
        "line": 24
       },
       {
-       "pointer": "/steps/infer",
-       "from": 678,
-       "to": 905,
-       "line": 20,
-       "step": true
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/left",
+       "from": 1664,
+       "to": 1671,
+       "line": 24
       },
       {
-       "pointer": "/steps/decide/expression/fields/facts",
-       "from": 977,
-       "to": 998,
-       "line": 27
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/right",
+       "from": 1673,
+       "to": 1687,
+       "line": 24
       },
       {
-       "pointer": "/steps/decide/expression/fields/observations",
-       "from": 1022,
-       "to": 1053,
-       "line": 28
+       "pointer": "/outcomes/OUT_OF_STOCK/when",
+       "from": 1747,
+       "to": 1786,
+       "line": 25
       },
       {
-       "pointer": "/steps/decide/expression/fields/obligations",
-       "from": 1076,
-       "to": 1103,
-       "line": 29
+       "pointer": "/outcomes/OUT_OF_STOCK/when/left",
+       "from": 1762,
+       "to": 1769,
+       "line": 25
       },
       {
-       "pointer": "/steps/decide",
-       "from": 906,
-       "to": 1111,
-       "line": 26,
-       "step": true
+       "pointer": "/outcomes/OUT_OF_STOCK/when/right",
+       "from": 1771,
+       "to": 1785,
+       "line": 25
       },
       {
-       "pointer": "/steps/word/expression/fields/resolution",
-       "from": 1173,
-       "to": 1201,
-       "line": 32
+       "pointer": "/outcomes/OVER_LIMIT/when",
+       "from": 1845,
+       "to": 1882,
+       "line": 26
       },
       {
-       "pointer": "/steps/word",
-       "from": 1112,
-       "to": 1209,
-       "line": 31,
-       "step": true
+       "pointer": "/outcomes/OVER_LIMIT/when/left",
+       "from": 1860,
+       "to": 1867,
+       "line": 26
       },
       {
-       "pointer": "/steps/decompose/expression/fields/facts",
-       "from": 1282,
-       "to": 1303,
-       "line": 35
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/observations",
-       "from": 1327,
-       "to": 1358,
-       "line": 36
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/obligations",
-       "from": 1381,
-       "to": 1408,
-       "line": 37
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/resolution",
-       "from": 1430,
-       "to": 1458,
-       "line": 38
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/inference",
-       "from": 1479,
-       "to": 1505,
-       "line": 39
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/wording",
-       "from": 1524,
-       "to": 1547,
-       "line": 40
-      },
-      {
-       "pointer": "/steps/decompose",
-       "from": 1210,
-       "to": 1555,
-       "line": 34,
-       "step": true
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when",
-       "from": 1564,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when",
-       "from": 1564,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/left",
-       "from": 1564,
-       "to": 1577,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/right",
-       "from": 1581,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then",
-       "from": 1586,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/left",
-       "from": 1586,
-       "to": 1608,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/right",
-       "from": 1612,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when",
-       "from": 1651,
-       "to": 1668,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/left",
-       "from": 1651,
-       "to": 1664,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/right",
-       "from": 1667,
-       "to": 1668,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when",
-       "from": 1704,
-       "to": 1752,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when",
-       "from": 1704,
-       "to": 1722,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
-       "from": 1704,
-       "to": 1717,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
-       "from": 1721,
-       "to": 1722,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then",
-       "from": 1726,
-       "to": 1752,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
-       "from": 1726,
-       "to": 1748,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
-       "from": 1751,
-       "to": 1752,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when/right",
+       "from": 1869,
+       "to": 1881,
+       "line": 26
       }
      ]
     },
     {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:273ef641efb1182fa9874a6c9d978ab7b8937f91f07ade66d651f88859feb5ba",
-     "circuit": "transformation-agent",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+     "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
+     "circuit": "place-order",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
-     "file": "TransformationAgent.java",
+     "file": "PlaceOrder.java",
      "source": {
-      "contract": "TransformationAgent.java",
-      "digest": "sha256:38f8985aee816894d58740cae441c27081def0ad52d600a2528d8a654d29e7fc",
-      "at": "projects/sidefx-agent/TransformationAgent.java/38f8985aee816894d58740cae441c27081def0ad52d600a2528d8a654d29e7fc.json"
+      "contract": "PlaceOrder.java",
+      "digest": "sha256:b2862c58bfb32503ecf0e95abf6cc0ac105c6683bf340c1822f6a6f86532aab8",
+      "at": "projects/shop/PlaceOrder.java/b2862c58bfb32503ecf0e95abf6cc0ac105c6683bf340c1822f6a6f86532aab8.json"
      },
-     "pointer": "/outcomes/EXCEPTION/when",
+     "pointer": "/outcomes/OVER_LIMIT/when",
      "range": {
-      "pointer": "/outcomes/EXCEPTION/when",
-      "from": 1651,
-      "to": 1669,
-      "line": 43
+      "pointer": "/outcomes/OVER_LIMIT/when",
+      "from": 1845,
+      "to": 1919,
+      "line": 26
      },
      "ranges": [
       {
-       "pointer": "/steps/read/expression/fields/repository",
-       "from": 135,
-       "to": 155,
-       "line": 4
-      },
-      {
-       "pointer": "/steps/read/expression/fields/revision",
-       "from": 175,
-       "to": 193,
-       "line": 5
-      },
-      {
-       "pointer": "/steps/read/expression/fields/contractId",
-       "from": 215,
-       "to": 253,
-       "line": 6
-      },
-      {
-       "pointer": "/steps/read",
-       "from": 67,
-       "to": 261,
-       "line": 3,
-       "step": true
-      },
-      {
-       "pointer": "/steps/bind/expression/fields/sej",
-       "from": 325,
-       "to": 344,
-       "line": 9
-      },
-      {
-       "pointer": "/steps/bind",
-       "from": 262,
-       "to": 352,
-       "line": 8,
-       "step": true
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/facts",
-       "from": 420,
-       "to": 441,
-       "line": 12
-      },
-      {
-       "pointer": "/steps/plan/expression/fields/obligations",
-       "from": 464,
-       "to": 491,
-       "line": 13
-      },
-      {
-       "pointer": "/steps/plan",
-       "from": 353,
-       "to": 499,
-       "line": 11,
-       "step": true
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/requests",
-       "from": 561,
-       "to": 585,
-       "line": 16
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/sej",
-       "from": 600,
-       "to": 619,
-       "line": 17
-      },
-      {
-       "pointer": "/steps/observe/expression/fields/obligations",
-       "from": 642,
-       "to": 669,
+       "pointer": "/steps/item/when",
+       "from": 868,
+       "to": 890,
        "line": 18
       },
       {
-       "pointer": "/steps/observe",
-       "from": 500,
-       "to": 677,
-       "line": 15,
-       "step": true
+       "pointer": "/steps/item/when/left",
+       "from": 868,
+       "to": 886,
+       "line": 18
       },
       {
-       "pointer": "/steps/infer/expression/fields/facts",
-       "from": 737,
-       "to": 758,
+       "pointer": "/steps/item/when/right",
+       "from": 889,
+       "to": 890,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item/expression/fields/sku",
+       "from": 911,
+       "to": 924,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/item",
+       "step": true,
+       "from": 849,
+       "to": 933,
+       "line": 18
+      },
+      {
+       "pointer": "/steps/refusal/expression",
+       "from": 956,
+       "to": 1181,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when",
+       "from": 956,
+       "to": 978,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/left",
+       "from": 956,
+       "to": 974,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/when/right",
+       "from": 977,
+       "to": 978,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then",
+       "from": 981,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when",
+       "from": 981,
+       "to": 1002,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/left",
+       "from": 981,
+       "to": 993,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/when/right",
+       "from": 997,
+       "to": 1002,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/then",
+       "from": 1005,
+       "to": 1019,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else",
+       "from": 1022,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when",
+       "from": 1022,
+       "to": 1055,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/left",
+       "from": 1022,
+       "to": 1040,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/when/right",
+       "from": 1043,
+       "to": 1055,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/then",
+       "from": 1058,
+       "to": 1072,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else",
+       "from": 1075,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when",
+       "from": 1075,
+       "to": 1095,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/left",
+       "from": 1075,
+       "to": 1087,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/when/right",
+       "from": 1091,
+       "to": 1095,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/then",
+       "from": 1098,
+       "to": 1102,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else",
+       "from": 1105,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when",
+       "from": 1105,
+       "to": 1138,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/left",
+       "from": 1105,
+       "to": 1123,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/when/right",
+       "from": 1126,
+       "to": 1138,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/then",
+       "from": 1141,
+       "to": 1153,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/then/else/else/else/else",
+       "from": 1156,
+       "to": 1160,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal/expression/else",
+       "from": 1163,
+       "to": 1181,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/refusal",
+       "step": true,
+       "from": 934,
+       "to": 1182,
+       "line": 19
+      },
+      {
+       "pointer": "/steps/order/when",
+       "from": 1203,
+       "to": 1218,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/left",
+       "from": 1203,
+       "to": 1210,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/when/right",
+       "from": 1214,
+       "to": 1218,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/sku",
+       "from": 1241,
+       "to": 1254,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/quantity",
+       "from": 1256,
+       "to": 1274,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents",
+       "from": 1276,
+       "to": 1314,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/left",
+       "from": 1276,
+       "to": 1293,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order/expression/fields/totalCents/right",
+       "from": 1296,
+       "to": 1314,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/order",
+       "step": true,
+       "from": 1183,
+       "to": 1323,
+       "line": 20
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed",
+       "from": 1358,
+       "to": 1373,
        "line": 21
       },
       {
-       "pointer": "/steps/infer/expression/fields/observations",
-       "from": 782,
-       "to": 813,
+       "pointer": "/steps/receipt/expression/fields/placed/left",
+       "from": 1358,
+       "to": 1365,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/placed/right",
+       "from": 1369,
+       "to": 1373,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/refusal",
+       "from": 1375,
+       "to": 1382,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/order",
+       "from": 1384,
+       "to": 1417,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt/expression/fields/totalCents",
+       "from": 1419,
+       "to": 1460,
+       "line": 21
+      },
+      {
+       "pointer": "/steps/receipt",
+       "step": true,
+       "from": 1324,
+       "to": 1462,
+       "line": 21
+      },
+      {
+       "pointer": "/outcomes/PLACED/when",
+       "from": 1475,
+       "to": 1490,
        "line": 22
       },
       {
-       "pointer": "/steps/infer/expression/fields/sej",
-       "from": 828,
-       "to": 847,
+       "pointer": "/outcomes/PLACED/when/left",
+       "from": 1475,
+       "to": 1482,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/PLACED/when/right",
+       "from": 1486,
+       "to": 1490,
+       "line": 22
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when",
+       "from": 1543,
+       "to": 1586,
        "line": 23
       },
       {
-       "pointer": "/steps/infer/expression/fields/obligations",
-       "from": 870,
-       "to": 897,
+       "pointer": "/outcomes/INVALID_QUANTITY/when/left",
+       "from": 1558,
+       "to": 1565,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/INVALID_QUANTITY/when/right",
+       "from": 1567,
+       "to": 1585,
+       "line": 23
+      },
+      {
+       "pointer": "/outcomes/UNKNOWN_ITEM/when",
+       "from": 1649,
+       "to": 1688,
        "line": 24
       },
       {
-       "pointer": "/steps/infer",
-       "from": 678,
-       "to": 905,
-       "line": 20,
-       "step": true
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/left",
+       "from": 1664,
+       "to": 1671,
+       "line": 24
       },
       {
-       "pointer": "/steps/decide/expression/fields/facts",
-       "from": 977,
-       "to": 998,
-       "line": 27
+       "pointer": "/outcomes/UNKNOWN_ITEM/when/right",
+       "from": 1673,
+       "to": 1687,
+       "line": 24
       },
       {
-       "pointer": "/steps/decide/expression/fields/observations",
-       "from": 1022,
-       "to": 1053,
-       "line": 28
+       "pointer": "/outcomes/OUT_OF_STOCK/when",
+       "from": 1747,
+       "to": 1786,
+       "line": 25
       },
       {
-       "pointer": "/steps/decide/expression/fields/obligations",
-       "from": 1076,
-       "to": 1103,
-       "line": 29
+       "pointer": "/outcomes/OUT_OF_STOCK/when/left",
+       "from": 1762,
+       "to": 1769,
+       "line": 25
       },
       {
-       "pointer": "/steps/decide",
-       "from": 906,
-       "to": 1111,
-       "line": 26,
-       "step": true
+       "pointer": "/outcomes/OUT_OF_STOCK/when/right",
+       "from": 1771,
+       "to": 1785,
+       "line": 25
       },
       {
-       "pointer": "/steps/word/expression/fields/resolution",
-       "from": 1173,
-       "to": 1201,
-       "line": 32
+       "pointer": "/outcomes/OVER_LIMIT/when",
+       "from": 1845,
+       "to": 1919,
+       "line": 26
       },
       {
-       "pointer": "/steps/word",
-       "from": 1112,
-       "to": 1209,
-       "line": 31,
-       "step": true
+       "pointer": "/outcomes/OVER_LIMIT/when/when",
+       "from": 1845,
+       "to": 1882,
+       "line": 26
       },
       {
-       "pointer": "/steps/decompose/expression/fields/facts",
-       "from": 1282,
-       "to": 1303,
-       "line": 35
+       "pointer": "/outcomes/OVER_LIMIT/when/when/left",
+       "from": 1860,
+       "to": 1867,
+       "line": 26
       },
       {
-       "pointer": "/steps/decompose/expression/fields/observations",
-       "from": 1327,
-       "to": 1358,
-       "line": 36
+       "pointer": "/outcomes/OVER_LIMIT/when/when/right",
+       "from": 1869,
+       "to": 1881,
+       "line": 26
       },
       {
-       "pointer": "/steps/decompose/expression/fields/obligations",
-       "from": 1381,
-       "to": 1408,
-       "line": 37
+       "pointer": "/outcomes/OVER_LIMIT/when/then",
+       "from": 1886,
+       "to": 1919,
+       "line": 26
       },
       {
-       "pointer": "/steps/decompose/expression/fields/resolution",
-       "from": 1430,
-       "to": 1458,
-       "line": 38
+       "pointer": "/outcomes/OVER_LIMIT/when/then/left",
+       "from": 1886,
+       "to": 1904,
+       "line": 26
       },
       {
-       "pointer": "/steps/decompose/expression/fields/inference",
-       "from": 1479,
-       "to": 1505,
-       "line": 39
-      },
-      {
-       "pointer": "/steps/decompose/expression/fields/wording",
-       "from": 1524,
-       "to": 1547,
-       "line": 40
-      },
-      {
-       "pointer": "/steps/decompose",
-       "from": 1210,
-       "to": 1555,
-       "line": 34,
-       "step": true
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when",
-       "from": 1564,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when",
-       "from": 1564,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/left",
-       "from": 1564,
-       "to": 1577,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/when/right",
-       "from": 1581,
-       "to": 1582,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then",
-       "from": 1586,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/left",
-       "from": 1586,
-       "to": 1608,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/TRANSFORMED/when/then/right",
-       "from": 1612,
-       "to": 1613,
-       "line": 42
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when",
-       "from": 1651,
-       "to": 1669,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/when/left",
-       "from": 1651,
-       "to": 1664,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/EXCEPTION/when/when/right",
-       "from": 1668,
-       "to": 1669,
-       "line": 43
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when",
-       "from": 1705,
-       "to": 1753,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when",
-       "from": 1705,
-       "to": 1723,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
-       "from": 1705,
-       "to": 1718,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
-       "from": 1722,
-       "to": 1723,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then",
-       "from": 1727,
-       "to": 1753,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
-       "from": 1727,
-       "to": 1749,
-       "line": 44
-      },
-      {
-       "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
-       "from": 1752,
-       "to": 1753,
-       "line": 44
+       "pointer": "/outcomes/OVER_LIMIT/when/then/right",
+       "from": 1907,
+       "to": 1919,
+       "line": 26
       }
      ]
     }
@@ -3761,51 +4459,87 @@
    "": [
     {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
      "fixtures": [
       {
-       "label": "Choice kept",
-       "expect": "TRANSFORMED",
-       "reached": "TRANSFORMED",
+       "label": "One shirt",
+       "expect": "PLACED",
+       "reached": "PLACED",
        "holds": true
       },
       {
-       "label": "One choice open",
-       "expect": "EXCEPTION",
+       "label": "Ten pens, at the limit",
+       "expect": "PLACED",
+       "reached": "PLACED",
+       "holds": true
+      },
+      {
+       "label": "Pens past the limit",
+       "expect": "OVER_LIMIT",
        "reached": null,
        "holds": false
       },
       {
-       "label": "Steps left unplaced",
-       "expect": "UNTRANSFORMED",
-       "reached": "UNTRANSFORMED",
+       "label": "More shirts than stocked",
+       "expect": "OUT_OF_STOCK",
+       "reached": "OUT_OF_STOCK",
+       "holds": true
+      },
+      {
+       "label": "No such item",
+       "expect": "UNKNOWN_ITEM",
+       "reached": "UNKNOWN_ITEM",
+       "holds": true
+      },
+      {
+       "label": "Nothing ordered",
+       "expect": "INVALID_QUANTITY",
+       "reached": "INVALID_QUANTITY",
        "holds": true
       }
      ],
      "compared": [
       {
-       "fixture": "Choice kept",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
       },
       {
-       "fixture": "One choice open",
+       "fixture": "Ten pens, at the limit",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "Pens past the limit",
        "native": true,
        "sej": false,
        "agree": false,
        "first": {
-        "pointer": "/outcomes/EXCEPTION/when/left",
-        "native": 0.5,
-        "sej": 0
+        "pointer": "/outcomes/OVER_LIMIT/when/then/left",
+        "native": 1.1,
+        "sej": 1
        }
       },
       {
-       "fixture": "Steps left unplaced",
+       "fixture": "More shirts than stocked",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "No such item",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "Nothing ordered",
        "native": false,
        "sej": false,
        "agree": true
@@ -3815,46 +4549,82 @@
     },
     {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "change": "sha256:540d1a89e84fddde65a1a7f63d5cbcfa50983cee2d0e86e4461c6337ab16b1fc",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "change": "sha256:cc440f55cda29babc79c693ebc1f7fea23ad0bdca5a4360bcca13c8aa7f75cd1",
      "fixtures": [
       {
-       "label": "Choice kept",
-       "expect": "TRANSFORMED",
-       "reached": "TRANSFORMED",
+       "label": "One shirt",
+       "expect": "PLACED",
+       "reached": "PLACED",
        "holds": true
       },
       {
-       "label": "One choice open",
-       "expect": "EXCEPTION",
-       "reached": "EXCEPTION",
+       "label": "Ten pens, at the limit",
+       "expect": "PLACED",
+       "reached": "PLACED",
        "holds": true
       },
       {
-       "label": "Steps left unplaced",
-       "expect": "UNTRANSFORMED",
-       "reached": "UNTRANSFORMED",
+       "label": "Pens past the limit",
+       "expect": "OVER_LIMIT",
+       "reached": "OVER_LIMIT",
+       "holds": true
+      },
+      {
+       "label": "More shirts than stocked",
+       "expect": "OUT_OF_STOCK",
+       "reached": "OUT_OF_STOCK",
+       "holds": true
+      },
+      {
+       "label": "No such item",
+       "expect": "UNKNOWN_ITEM",
+       "reached": "UNKNOWN_ITEM",
+       "holds": true
+      },
+      {
+       "label": "Nothing ordered",
+       "expect": "INVALID_QUANTITY",
+       "reached": "INVALID_QUANTITY",
        "holds": true
       }
      ],
      "compared": [
       {
-       "fixture": "Choice kept",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
       },
       {
-       "fixture": "One choice open",
+       "fixture": "Ten pens, at the limit",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "Pens past the limit",
        "native": true,
        "sej": true,
        "agree": true
       },
       {
-       "fixture": "Steps left unplaced",
+       "fixture": "More shirts than stocked",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "No such item",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "Nothing ordered",
        "native": false,
        "sej": false,
        "agree": true
@@ -3864,46 +4634,82 @@
     },
     {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:00c0790f1dffc75c79510a4aae19fe49e36a0be62963dc1a0005f9bd16ba3418",
-     "circuit": "transformation-agent",
-     "pointer": "/outcomes/EXCEPTION/when",
-     "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
-     "change": "sha256:d4c79c84bbaf5b39771e0524a4d72b206112efba8a91a854bbc49e45e6df64ae",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+     "circuit": "place-order",
+     "pointer": "/outcomes/OVER_LIMIT/when",
+     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
      "fixtures": [
       {
-       "label": "Choice kept",
-       "expect": "TRANSFORMED",
-       "reached": "TRANSFORMED",
+       "label": "One shirt",
+       "expect": "PLACED",
+       "reached": "PLACED",
        "holds": true
       },
       {
-       "label": "One choice open",
-       "expect": "EXCEPTION",
-       "reached": "EXCEPTION",
+       "label": "Ten pens, at the limit",
+       "expect": "PLACED",
+       "reached": "PLACED",
        "holds": true
       },
       {
-       "label": "Steps left unplaced",
-       "expect": "UNTRANSFORMED",
-       "reached": "UNTRANSFORMED",
+       "label": "Pens past the limit",
+       "expect": "OVER_LIMIT",
+       "reached": "OVER_LIMIT",
+       "holds": true
+      },
+      {
+       "label": "More shirts than stocked",
+       "expect": "OUT_OF_STOCK",
+       "reached": "OUT_OF_STOCK",
+       "holds": true
+      },
+      {
+       "label": "No such item",
+       "expect": "UNKNOWN_ITEM",
+       "reached": "UNKNOWN_ITEM",
+       "holds": true
+      },
+      {
+       "label": "Nothing ordered",
+       "expect": "INVALID_QUANTITY",
+       "reached": "INVALID_QUANTITY",
        "holds": true
       }
      ],
      "compared": [
       {
-       "fixture": "Choice kept",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
       },
       {
-       "fixture": "One choice open",
+       "fixture": "Ten pens, at the limit",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "Pens past the limit",
        "native": true,
        "sej": true,
        "agree": true
       },
       {
-       "fixture": "Steps left unplaced",
+       "fixture": "More shirts than stocked",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "No such item",
+       "native": false,
+       "sej": false,
+       "agree": true
+      },
+      {
+       "fixture": "Nothing ordered",
        "native": false,
        "sej": false,
        "agree": true
@@ -4157,6 +4963,404 @@
     }
    ]
   },
+  "live-circuit/circuit/agent/frontend/contracts/flow/fixture-generation.v1.schema.json": {
+   "": [
+    {
+     "contractId": "fixture-generation.v1",
+     "project": "sidefx-agent",
+     "circuit": "sha256:8c5c5b68459ca1f9b4b52230a50612f2d2d0d7f086f98f5a792fd77396d79286",
+     "on": "recorded",
+     "tried": 6,
+     "caught": 0,
+     "branches": {
+      "all": 3,
+      "taken": 3,
+      "untaken": []
+     },
+     "fixtures": [
+      {
+       "label": "Choice kept",
+       "given": {
+        "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+        "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+       },
+       "outcome": "TRANSFORMED",
+       "slack": [
+        0,
+        0
+       ],
+       "tried": 4,
+       "path": [
+        {
+         "pointer": "/outcomes/TRANSFORMED/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:91c0e1421600616447a5ba3e5a8cf36ae66d3f980e1a43dd14d52955ba7c2337"
+      },
+      {
+       "label": "One choice open",
+       "given": {
+        "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+        "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+       },
+       "outcome": "EXCEPTION",
+       "slack": [
+        0,
+        0,
+        0
+       ],
+       "tried": 1,
+       "path": [
+        {
+         "pointer": "/outcomes/TRANSFORMED/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/EXCEPTION/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:ba55d5c1553463af52f5bfb09849b85256ac1070e909eecd823ea20b4df31a4c"
+      },
+      {
+       "label": "Steps left unplaced",
+       "given": {
+        "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+        "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+       },
+       "outcome": "UNTRANSFORMED",
+       "slack": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "tried": 5,
+       "path": [
+        {
+         "pointer": "/outcomes/TRANSFORMED/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/EXCEPTION/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/UNTRANSFORMED/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:d5e05c1fd1ed60613f4f5d3f708d72d0675cc347e0c83371fcefff39477ab347"
+      }
+     ]
+    },
+    {
+     "contractId": "fixture-generation.v1",
+     "project": "shop",
+     "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
+     "on": "run",
+     "kernel": "node",
+     "tried": 64,
+     "caught": 0,
+     "branches": {
+      "all": 19,
+      "taken": 19,
+      "untaken": []
+     },
+     "fixtures": [
+      {
+       "label": "One shirt",
+       "given": {
+        "sku": "TEE-02",
+        "quantity": 1
+       },
+       "outcome": "PLACED",
+       "slack": [
+        0,
+        1
+       ],
+       "tried": 19,
+       "path": [
+        {
+         "pointer": "/steps/item/when",
+         "took": "run"
+        },
+        {
+         "pointer": "/steps/refusal/expression",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else/else",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/order/when",
+         "took": "run"
+        },
+        {
+         "pointer": "/outcomes/PLACED/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:4ae5396b886b1f2f3d3b1c93ef4315206cf46d057b2e454f84dbbb8cca699c0f"
+      },
+      {
+       "label": "Ten pens, at the limit",
+       "given": {
+        "sku": "PEN-03",
+        "quantity": 10
+       },
+       "outcome": "PLACED",
+       "slack": [
+        0,
+        9,
+        490
+       ],
+       "tried": 39,
+       "path": [
+        {
+         "pointer": "/steps/item/when",
+         "took": "run"
+        },
+        {
+         "pointer": "/steps/refusal/expression",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else/else",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else/else/else",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/order/when",
+         "took": "run"
+        },
+        {
+         "pointer": "/outcomes/PLACED/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:908c854e62a9c9349c47ecdb7e600536e4dad5e03190bf216b1d2f4a2b4c94b5"
+      },
+      {
+       "label": "Nothing ordered",
+       "given": {
+        "sku": "MUG-01",
+        "quantity": 0
+       },
+       "outcome": "INVALID_QUANTITY",
+       "slack": [
+        0
+       ],
+       "tried": 2,
+       "path": [
+        {
+         "pointer": "/steps/item/when",
+         "took": "skip"
+        },
+        {
+         "pointer": "/steps/refusal/expression",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/order/when",
+         "took": "skip"
+        },
+        {
+         "pointer": "/outcomes/PLACED/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/INVALID_QUANTITY/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+       "label": "No such item",
+       "given": {
+        "sku": "AAA-00",
+        "quantity": 1
+       },
+       "outcome": "UNKNOWN_ITEM",
+       "slack": [
+        0
+       ],
+       "tried": 51,
+       "path": [
+        {
+         "pointer": "/steps/item/when",
+         "took": "run"
+        },
+        {
+         "pointer": "/steps/refusal/expression",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/order/when",
+         "took": "skip"
+        },
+        {
+         "pointer": "/outcomes/PLACED/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/INVALID_QUANTITY/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/UNKNOWN_ITEM/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:4a7eb7f536f96da53d06dc11a0442fa88f171fee416c8d48ad770c0344b4a5d7"
+      },
+      {
+       "label": "More shirts than stocked",
+       "given": {
+        "sku": "TEE-02",
+        "quantity": 3
+       },
+       "outcome": "OUT_OF_STOCK",
+       "slack": [
+        0,
+        2
+       ],
+       "tried": 21,
+       "path": [
+        {
+         "pointer": "/steps/item/when",
+         "took": "run"
+        },
+        {
+         "pointer": "/steps/refusal/expression",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/order/when",
+         "took": "skip"
+        },
+        {
+         "pointer": "/outcomes/PLACED/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/INVALID_QUANTITY/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/UNKNOWN_ITEM/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/OUT_OF_STOCK/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:cfc59305d9597befd10a77330c59753e88007e71d5f3babc064d04bf4e73b540"
+      },
+      {
+       "label": "Pens past the limit",
+       "given": {
+        "sku": "PEN-03",
+        "quantity": 11
+       },
+       "outcome": "OVER_LIMIT",
+       "slack": [
+        0,
+        10,
+        489
+       ],
+       "tried": 40,
+       "path": [
+        {
+         "pointer": "/steps/item/when",
+         "took": "run"
+        },
+        {
+         "pointer": "/steps/refusal/expression",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else/else",
+         "took": "else"
+        },
+        {
+         "pointer": "/steps/refusal/expression/then/else/else/else",
+         "took": "then"
+        },
+        {
+         "pointer": "/steps/order/when",
+         "took": "skip"
+        },
+        {
+         "pointer": "/outcomes/PLACED/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/INVALID_QUANTITY/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/UNKNOWN_ITEM/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/OUT_OF_STOCK/when",
+         "took": "passed"
+        },
+        {
+         "pointer": "/outcomes/OVER_LIMIT/when",
+         "took": "reached"
+        }
+       ],
+       "answers": "sha256:d934b0aff6e897959b79a1c537a8e3d12112b14b4c46e37f772b3771f7b32a3a"
+      }
+     ]
+    }
+   ]
+  },
   "live-circuit/circuit/agent/frontend/contracts/flow/identity-choice.v1.schema.json": {
    "": [
     {
@@ -4175,7 +5379,7 @@
    "": [
     {
      "contractId": "kernel-comparison.v1",
-     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
      "circuit": "place-order",
      "kernels": [
       "node",
@@ -4185,118 +5389,7 @@
      ],
      "fixtures": [
       {
-       "label": "Three mugs",
-       "outcomes": {
-        "node": "PLACED",
-        "python": "PLACED",
-        "java": "PLACED",
-        "csharp": "PLACED"
-       },
-       "rows": {
-        "node": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
-        "python": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
-        "java": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
-        "csharp": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
-       },
-       "agree": true
-      },
-      {
-       "label": "Ten pens, at the limit",
-       "outcomes": {
-        "node": "PLACED",
-        "python": "PLACED",
-        "java": "PLACED",
-        "csharp": "PLACED"
-       },
-       "rows": {
-        "node": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
-        "python": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
-        "java": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
-        "csharp": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd"
-       },
-       "agree": true
-      },
-      {
-       "label": "Pens past the limit",
-       "outcomes": {
-        "node": "OVER_LIMIT",
-        "python": "OVER_LIMIT",
-        "java": "OVER_LIMIT",
-        "csharp": "OVER_LIMIT"
-       },
-       "rows": {
-        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
-       },
-       "agree": true
-      },
-      {
-       "label": "More shirts than stocked",
-       "outcomes": {
-        "node": "OUT_OF_STOCK",
-        "python": "OUT_OF_STOCK",
-        "java": "OUT_OF_STOCK",
-        "csharp": "OUT_OF_STOCK"
-       },
-       "rows": {
-        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
-       },
-       "agree": true
-      },
-      {
-       "label": "No such item",
-       "outcomes": {
-        "node": "UNKNOWN_ITEM",
-        "python": "UNKNOWN_ITEM",
-        "java": "UNKNOWN_ITEM",
-        "csharp": "UNKNOWN_ITEM"
-       },
-       "rows": {
-        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
-       },
-       "agree": true
-      },
-      {
-       "label": "Nothing ordered",
-       "outcomes": {
-        "node": "INVALID_QUANTITY",
-        "python": "INVALID_QUANTITY",
-        "java": "INVALID_QUANTITY",
-        "csharp": "INVALID_QUANTITY"
-       },
-       "rows": {
-        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
-       },
-       "agree": true
-      }
-     ],
-     "first": null,
-     "status": "AGREE"
-    },
-    {
-     "contractId": "kernel-comparison.v1",
-     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
-     "circuit": "place-order",
-     "kernels": [
-      "node",
-      "python",
-      "java",
-      "csharp"
-     ],
-     "fixtures": [
-      {
-       "label": "Three mugs",
+       "label": "One shirt",
        "outcomes": {
         "node": "PLACED",
         "python": "PLACED",
@@ -4304,10 +5397,10 @@
         "csharp": "PLACED"
        },
        "rows": {
-        "node": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
-        "python": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e",
+        "node": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4",
+        "python": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4",
         "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
-        "csharp": "sha256:f738aa6728c6a1b8a36bde6d62aecf720449bf77086f0043ecc63bd525210f6e"
+        "csharp": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
        },
        "agree": false
       },
@@ -4394,12 +5487,123 @@
      ],
      "first": {
       "kernel": "java",
-      "fixture": "Three mugs",
+      "fixture": "One shirt",
       "pointer": "/steps/item/answer/limit",
       "expected": null,
       "observed": 0
      },
      "status": "DIFFER"
+    },
+    {
+     "contractId": "kernel-comparison.v1",
+     "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
+     "circuit": "place-order",
+     "kernels": [
+      "node",
+      "python",
+      "java",
+      "csharp"
+     ],
+     "fixtures": [
+      {
+       "label": "One shirt",
+       "outcomes": {
+        "node": "PLACED",
+        "python": "PLACED",
+        "java": "PLACED",
+        "csharp": "PLACED"
+       },
+       "rows": {
+        "node": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4",
+        "python": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4",
+        "java": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4",
+        "csharp": "sha256:05814d8b7600a5811b866c4f890fb6bedd47f68c4358f859ca3f927d7fd379b4"
+       },
+       "agree": true
+      },
+      {
+       "label": "Ten pens, at the limit",
+       "outcomes": {
+        "node": "PLACED",
+        "python": "PLACED",
+        "java": "PLACED",
+        "csharp": "PLACED"
+       },
+       "rows": {
+        "node": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "python": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "java": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd",
+        "csharp": "sha256:27555c7bf28b99afb7789afb1e981af426b07cf3c34d19576a619a40d159cafd"
+       },
+       "agree": true
+      },
+      {
+       "label": "Pens past the limit",
+       "outcomes": {
+        "node": "OVER_LIMIT",
+        "python": "OVER_LIMIT",
+        "java": "OVER_LIMIT",
+        "csharp": "OVER_LIMIT"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "More shirts than stocked",
+       "outcomes": {
+        "node": "OUT_OF_STOCK",
+        "python": "OUT_OF_STOCK",
+        "java": "OUT_OF_STOCK",
+        "csharp": "OUT_OF_STOCK"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "No such item",
+       "outcomes": {
+        "node": "UNKNOWN_ITEM",
+        "python": "UNKNOWN_ITEM",
+        "java": "UNKNOWN_ITEM",
+        "csharp": "UNKNOWN_ITEM"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      },
+      {
+       "label": "Nothing ordered",
+       "outcomes": {
+        "node": "INVALID_QUANTITY",
+        "python": "INVALID_QUANTITY",
+        "java": "INVALID_QUANTITY",
+        "csharp": "INVALID_QUANTITY"
+       },
+       "rows": {
+        "node": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "python": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "java": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab",
+        "csharp": "sha256:fde42edcf2abd7441a5b6d80789b0d9af89d688bcd90fa24e7675c0e49d474ab"
+       },
+       "agree": true
+      }
+     ],
+     "first": null,
+     "status": "AGREE"
     }
    ]
   },
@@ -4454,7 +5658,7 @@
    "": [
     {
      "contractId": "program-admission.v1",
-     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
      "circuit": "place-order",
      "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
      "transformations": 11,
@@ -4485,9 +5689,9 @@
     },
     {
      "contractId": "program-admission.v1",
-     "revision": "sha256:01b05ee27e717cf46c03f0f336bdf62746c2ba9d679475ffbd9717d0f7600638",
+     "revision": "sha256:faa22568a26ec43e5d56f57d158961f09d902f3c66302ec191f14ad6f0b65954",
      "circuit": "place-order",
-     "program": "sha256:90da5b9d52baa6bafbe307284b7aa08cd6f77a7e4a62470b97f21f5b469bff28",
+     "program": "sha256:b65f0779610b68121b032956ef74e286273593e4fb6b7d24f708c891dcdddc14",
      "transformations": 11,
      "contract": "sha256:52786939bf3ca51cd3c5772db9e2aa5f32886e70039c24f77c2a736e6dc8e751",
      "profile": {
@@ -5126,7 +6330,7 @@
       "proved": 1,
       "stored": 0
      },
-     "agent": "sha256:07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd"
+     "agent": "sha256:6ac11ae595a518deb6e0c849cb5eedac871c9b0ae4602a68868cedfd187f290a"
     }
    ]
   },
@@ -5756,7 +6960,7 @@
      "status": "BUILT",
      "project": "sidefx-agent",
      "interface": "agent",
-     "manifest": "sha256:07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd",
+     "manifest": "sha256:6ac11ae595a518deb6e0c849cb5eedac871c9b0ae4602a68868cedfd187f290a",
      "features": [
       {
        "feature": "transformation-agent",
@@ -5783,16 +6987,16 @@
       },
       {
        "contract": "software-manifest.v1",
-       "digest": "sha256:07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd",
-       "at": "projects/sidefx-agent/software-manifest.v1/07ac0e35c1aacfdf970f3b6150449a5db07efa8d096ba1e827f4eb1d05a40bcd.json"
+       "digest": "sha256:6ac11ae595a518deb6e0c849cb5eedac871c9b0ae4602a68868cedfd187f290a",
+       "at": "projects/sidefx-agent/software-manifest.v1/6ac11ae595a518deb6e0c849cb5eedac871c9b0ae4602a68868cedfd187f290a.json"
       }
      ],
      "handled": {
       "compared": 104,
-      "placed": 32,
-      "checked": 43,
+      "placed": 38,
+      "checked": 35,
       "traced": 8,
-      "proved": 3,
+      "proved": 9,
       "stored": 10
      }
     }
@@ -5869,8 +7073,8 @@
       {
        "path": "fixtures/transformation-agent.json",
        "kind": "fixtures",
-       "digest": "sha256:724fddb1f421561ad9da9c70c08d8ecf84df78cfe0571424450bc0ab00210ab2",
-       "at": "projects/sidefx-agent/fixtures/724fddb1f421561ad9da9c70c08d8ecf84df78cfe0571424450bc0ab00210ab2.json"
+       "digest": "sha256:cf08ec7dac5345525afe0f17542590d648f8fd4a3695119d550bd61f59dd4ff0",
+       "at": "projects/sidefx-agent/fixtures/cf08ec7dac5345525afe0f17542590d648f8fd4a3695119d550bd61f59dd4ff0.json"
       }
      ],
      "kernels": [

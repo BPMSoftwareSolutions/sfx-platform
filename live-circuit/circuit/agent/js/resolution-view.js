@@ -201,8 +201,15 @@ function inferredAt(D, s, inf) {
   return { ...x, chip: x.trigger === id ? choice : x.chip, runs: [...x.runs, `${x.rev}|${id}|${r.tried}|tried`] };
 }
 
+/**
+ * The press a target is: a fixture pressed on the circuit is the scenario runner's, every one from the head, one from where it stands, and
+ * with a breakpoint held in a language view, that fixture replayed to it. Any other target is its own press. @param {any} s @param {string} t
+ */
+const pressedAs = (s, t) => (s.build && t === 'build:part:fixtures' ? 'build:run-fixtures'
+  : s.build && t.startsWith('build:part:fixture:') ? (s.lang?.breaks?.length ? `lang:replay:${t.slice(19)}` : `build:drive:${t.slice(19)}`) : t);
 /** @param {any} D @param {any} s @param {string} t */
 function press(D, s, t) {
+  t = pressedAs(s, t);
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
   // Only the replay may walk from a press to a result without the command's
   // answer. In a project, inspecting a returned assembly cannot grant a run.
@@ -380,7 +387,7 @@ function press(D, s, t) {
  * press that runs nothing outside the page. @param {any} D @param {any} s @param {string} t
  */
 export function needOfPress(D, s, t) {
-  const [kind, ...rest] = t.split(':'), id = rest.join(':');
+  const [kind, ...rest] = pressedAs(s, t).split(':'), id = rest.join(':');
   const key = kind === 'build' ? buildNeedOf(D, id) : kind === 'lang' ? langNeedOf(D, id) : kind === 'lay' ? LAY_NEEDS[rest[0]] ?? null : null;
   return key && D.needs.some((/** @type {any} */ n) => n.id === key) ? key : null;
 }
@@ -579,6 +586,13 @@ const verbBtn = (D, s) => { const v = verbOf(D, s), V = v ? D.surface.verbs[v] :
 // ------------------------------------------------------------------ small parts
 
 const btn = (/** @type {string} */ t, /** @type {string} */ inner, cls = '', label = '') => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}>${inner}</button>`;
+/**
+ * A command in a pane's toolbar: one provider's action, run where the work is, drawn flat as an IDE's tool window draws it, its key beside it.
+ * @param {string} t @param {string} g @param {string} word @param {string} about
+ */
+const cmd = (t, g, word, about, on = false, key = '') => btn(t, `${icon(g)}<span>${esc(word)}</span>${key ? `<kbd>${esc(key)}</kbd>` : ''}`, `sr-cmd${on ? ' on' : ''}`, about);
+/** A pane's toolbar: the commands that act on what it holds, and at its end what works on the view itself. @param {string} label @param {string} cmds */
+const cbar = (label, cmds, end = '') => `<div class="sr-cbar" role="toolbar" aria-label="${esc(label)}">${cmds}${end ? `<span class="sr-cbar-end">${end}</span>` : ''}</div>`;
 const lens = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ line, /** @type {string} */ body, cls = '', acts = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2 title="${esc(title)}">${esc(title)}</h2>${line ? `<p title="${esc(line)}">${esc(line)}</p>` : ''}</div>${acts ? `<span class="opts">${acts}</span>` : ''}</header>${body}</section>`;
 const tile = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ l, /** @type {any} */ v, /** @type {string} */ about, t = '', on = false, full = v) => `<div class="tile tone-${tone}${on ? ' on' : ''}" tabindex="0"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="tile-l">${esc(l)}</span><span class="tile-v">${esc(v)}</span><span class="pop" role="tooltip"><b>${esc(l)} · ${esc(full)}</b><span>${esc(about)}</span></span></div>`;
 const guide = (/** @type {string} */ g, /** @type {string} */ title, about = '', cls = '', t = '', extra = '') => `<span class="chips sr-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${extra}${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
@@ -624,11 +638,19 @@ const use = (g, x, y, size, cls = 'gl chip-g') => `<use href="#i-${esc(g)}" x="$
 // ------------------------------------------------------------------ circuits
 
 /** A circuit laid out once per source. @type {WeakMap<any, any>} */
-const laidOut = new WeakMap();
-/** @param {any} D @param {any} src @param {string} kernel @param {any} [kernels] the kernels and each provider's profile */
-function laid(D, src, kernel, kernels = D.cm.kernels) {
-  if (!laidOut.has(src)) { const doc = circuitDocOfSej(src, { estate: true }); laidOut.set(src, { doc, lay: projectChip(doc, { kernels, kernel }) }); }
-  return laidOut.get(src);
+const laidOut = new WeakMap(), laidDriven = new WeakMap();
+/**
+ * @param {any} D @param {any} src @param {string} kernel @param {any} [kernels] the kernels and each provider's profile
+ * @param {boolean} [driven] with its fixtures standing in its Given, each run from where it stands, as the IDE draws the circuit it works on
+ */
+function laid(D, src, kernel, kernels = D.cm.kernels, driven = false) {
+  const kept = driven ? laidDriven : laidOut;
+  if (!kept.has(src)) {
+    const doc = circuitDocOfSej(src, { estate: true });
+    if (driven && src.examples?.length) doc.given = { ...doc.given, fixtures: src.examples.map((/** @type {any} */ x) => ({ label: x.label, outcome: x.expect?.outcome ?? null })) };
+    kept.set(src, { doc, lay: projectChip(doc, { kernels, kernel }) });
+  }
+  return kept.get(src);
 }
 /** A run, as circuit maintenance's lights read it. @param {any} r @param {any} src @param {string} kernel */
 const litOf = (r, src, kernel) => {
@@ -645,7 +667,7 @@ function lightsFor(D, src, K, run) {
  * @param {any} D @param {any} src @param {any} K @param {any} o
  */
 function circuitSvg(D, src, K, o = {}) {
-  const c = laid(D, src, K.kernel, K.kernels);
+  const c = laid(D, src, K.kernel, K.kernels, !!o.driven);
   return wideChipSvg(c.lay, { ...o, esc });
 }
 /** The part a tie's end names: the part itself, else the first of its kind. @param {any} lay @param {string} end */
@@ -1678,6 +1700,11 @@ export function gainOf(D, s) {
 }
 /** What a scene saves, in its own words over the Saves tile's: Build's, and the scene's own. @param {any} D @param {any} s */
 const gainWords = (D, s) => ({ ...D.surface.gain, ...(s.build ? D.build.gain : {}), ...(D.scenes[s.scene].gain ?? {}) });
+/** What the scene saves, as a command in the IDE's toolbar: pressed, the way before beside this way. @param {any} D @param {any} s */
+function gainCmd(D, s) {
+  const g = gainOf(D, s), G = gainWords(D, s);
+  return g ? cmd('gain', GL.gain, fill(G.tile, { n: g.saved }), G.about, s.focus === 'gain') : '';
+}
 /** @param {any} D @param {any} s */
 function gainTile(D, s) {
   const g = gainOf(D, s), G = gainWords(D, s);
@@ -1948,8 +1975,8 @@ export function resolutionPage(D, s) {
     // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,
     // what the last step changed in the SEJ, and the inspector.
     const B = projectData(D, s.build.project).build, files = buildFiles(D, s);
-    const ui = { btn, lens, tile, guide, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gainTile: gainTile(D, s),
-      circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
+    const ui = { btn, cmd, cbar, lens, tile, guide, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gain: gainCmd(D, s),
+      circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels, !!o?.driven); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };
     ui.acts = langActs(D, s, ui);
     const bw = buildWindows(D, s, ui), lw = langWindows(D, s, ui);

@@ -21,11 +21,11 @@
   "store",
   "contracts",
   "outcomes",
-  "tiles",
   "evidence",
   "gain",
   "words",
-  "coverage"
+  "coverage",
+  "generation"
  ],
  "properties": {
   "$schema": {
@@ -168,9 +168,10 @@
       "enum": [
        "press",
        "complete",
-       "type"
+       "type",
+       "generate"
       ],
-      "description": "How the engineer writes the step: press, the whole step in one press of a tool that works by rule (act names the press); complete, each step or caught field from the completions the bound ports' contracts give; type, each outcome or fixture typed in SEJ. A group is the step or outcome an edit's pointer names, the outcome a fixture reaches, the provider a port binds."
+      "description": "How the engineer writes the step: press, the whole step in one press of a tool that works by rule (act names the press); complete, each step or caught field from the completions the bound ports' contracts give; type, each outcome or fixture typed in SEJ; generate, the fixture generator’s fixture for every path in one press (act names it), each named by the engineer before it is kept, the step’s edits what the generator writes on the recorded answers. A group is the step or outcome an edit's pointer names, the outcome a fixture reaches, the provider a port binds."
      },
      "word": {
       "type": "string",
@@ -201,7 +202,10 @@
     "if": {
      "properties": {
       "how": {
-       "const": "press"
+       "enum": [
+        "press",
+        "generate"
+       ]
       }
      }
     },
@@ -245,12 +249,27 @@
     },
     "answers": {
      "type": "string",
-     "description": "The fixture whose answers were recorded from the providers on that input."
+     "description": "The file of the answers recorded from the providers on that input, by provider step: what the software runs on, and what the fixture generator tries each decision’s boundaries on.",
+     "pattern": "^data/build/[a-z0-9-]+\\.json$"
     },
     "provenance": {
      "const": "bound"
     }
    }
+  },
+  "generation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "on"
+   ],
+   "properties": {
+    "on": {
+     "const": "recorded",
+     "description": "The fixture generator decides each input on the answers recorded on the project’s own input (run), every answer a decision reads tried at its boundaries and every other as recorded."
+    }
+   },
+   "description": "How the fixture generator runs each input it tries for this project."
   },
   "store": {
    "type": "string",
@@ -265,7 +284,8 @@
     "result",
     "spec",
     "source",
-    "coverage"
+    "coverage",
+    "generation"
    ],
    "description": "The contracts Build's documents are held to: the request, the manifest the assembler keeps, where the build ends, the feature spec and SEJ source it stores, and what the coverage verifier answers.",
    "properties": {
@@ -292,6 +312,10 @@
     "coverage": {
      "type": "string",
      "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "generation": {
+     "const": "fixture-generation.v1",
+     "description": "What the fixture generator answers."
     }
    }
   },
@@ -329,70 +353,6 @@
     }
    }
   },
-  "tiles": {
-   "type": "array",
-   "minItems": 1,
-   "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "id",
-     "shows",
-     "glyph",
-     "label",
-     "value",
-     "none",
-     "about",
-     "from"
-    ],
-    "properties": {
-     "id": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
-     },
-     "shows": {
-      "enum": [
-       "project",
-       "features",
-       "circuit",
-       "bindings",
-       "fixtures",
-       "manifest"
-      ]
-     },
-     "glyph": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
-     },
-     "label": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 24
-     },
-     "value": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80,
-      "description": "Filled from what the build has made (js/build.js buildData)."
-     },
-     "none": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 40
-     },
-     "about": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 300
-     },
-     "from": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80
-     }
-    }
-   }
-  },
   "evidence": {
    "type": "object",
    "additionalProperties": false,
@@ -403,7 +363,8 @@
     "record",
     "strip",
     "processes",
-    "coverage"
+    "coverage",
+    "generation"
    ],
    "properties": {
     "sej": {
@@ -436,7 +397,8 @@
       "fixtures",
       "manifest",
       "strip",
-      "coverage"
+      "coverage",
+      "generation"
      ],
      "properties": {
       "part": {
@@ -498,10 +460,18 @@
        "type": "string",
        "minLength": 1,
        "maxLength": 300
+      },
+      "generation": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
       }
      }
     },
     "coverage": {
+     "type": "string"
+    },
+    "generation": {
      "type": "string"
     }
    }

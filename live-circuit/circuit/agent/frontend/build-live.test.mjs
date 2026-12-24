@@ -20,7 +20,7 @@ import { applySejEdits } from '../../sej/js/from-sej.js';
 import { projectAt } from '../../sej/js/expression.js';
 import { initial, beatsOf, begin, act } from '../js/resolution-view.js';
 import { ideScreen, ideDock } from '../js/ide.js';
-import { worldOf, workOf, buildFiles, buildData, buildPress, buildType, buildResult, completionsOf, runOf, reopenBuild, buildProject, reopenProject, projectData, buildKernels, buildManifest, buildKeptFiles, buildFeaturePath } from '../js/build.js';
+import { worldOf, workOf, buildFiles, buildData, buildPress, buildType, buildResult, completionsOf, runOf, reopenBuild, buildProject, reopenProject, projectData, buildKernels, buildManifest, buildKeptFiles, buildFeaturePath, generationOf } from '../js/build.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
 import { langStart, langPress, langType, langDocs } from '../js/language.js';
 import { projectExperience, buildChanges } from '../js/project-experience.js';
@@ -80,6 +80,9 @@ function track(R, s, a) {
     return { ...R, writing: { st, group, fix: !!s.build.debug && pendingStored(R, src(), st, group, true).length > 0 } };
   }
   if (cmd === 'condition' || cmd === 'cancel') return { ...R, writing: null };
+  // The fixture generator's press: the stage it writes is written whole once the engineer names each fixture and keeps them.
+  if (cmd === 'generate') { const st = K.stages.find((/** @type {any} */ x) => x.how === 'generate'); return st && !R.done.includes(st.id) ? { ...R, writing: { generate: st } } : R; }
+  if (cmd === 'keep' && R.writing?.generate) return { ...R, writing: null, done: [...R.done, R.writing.generate.id] };
   if (cmd === 'keep' && R.writing) {
     const { st, group, fix } = R.writing;
     if (st.how === 'complete') return { ...R, writing: null, done: [...R.done, ...pendingStored(R, src(), st, group, fix).map((/** @type {any} */ e) => editKey(st, e))] };
@@ -133,9 +136,9 @@ test('on the replay, every beat\'s rules derive what the design\'s stored edits 
     const d = /** @type {any} */ (buildData(D, s)), src = ref.world[s.build.spec?.id];
     const count = (/** @type {string} */ how) => K.stages.filter((/** @type {any} */ st) => st.how === how).reduce((n, /** @type {any} */ st) => n + st.edits.filter((/** @type {any} */ e) => wrote(R, st, e) && fits(src, e)).length, 0);
     if (d.completed !== count('complete') || d.typedSej !== count('type')) failed.push(`${b.id}: ${d.completed} completions and ${d.typedSej} typed, not ${count('complete')} and ${count('type')}`);
-    // The built software runs on the engineer's own input: the input and the answers the design's run took.
+    // The built software runs on the project's own input: the input and the answers its providers recorded there, as the design's run took them.
     if (d.run) {
-      const f = src.examples.find((/** @type {any} */ x) => x.label === K.run.answers), want = runOf(D, src, { label: D.build.words.run, given: K.run.given, answers: f.answers });
+      const want = runOf(D, src, { label: D.build.words.run, given: K.run.given, answers: K.run.answers });
       if (d.run.outcome !== want.outcome || canonical(s.build.executed?.given) !== canonical(K.run.given)) failed.push(`${b.id}: the software ran to ${d.run.outcome} on ${JSON.stringify(s.build.executed)}, not ${want.outcome} on the design's input`);
     }
     // The project as a document: each stage's edits are the stored edits of that stage (the design's notes on them aside, which apply
@@ -205,11 +208,14 @@ const PORTS = [
   { id: 'write-greeting', request: { type: 'object', additionalProperties: false, required: ['contractId', 'person'], properties: { contractId: { const: 'greeting-request.v1' }, person: digest } },
     answer: { type: 'object', additionalProperties: false, required: ['greeting'], properties: { greeting: { type: 'string' } } } },
 ];
-const someone = `sha256:${'a'.repeat(64)}`, nobody = `sha256:${'0'.repeat(64)}`;
-const FIXTURES = /** @type {Record<string, any>} */ ({
-  GREETED: { label: 'Ada', given: { name: 'Ada' }, answers: { find: { person: { digest: someone }, found: 1 }, greet: { greeting: 'Hello, Ada.' } }, expect: { outcome: 'GREETED' } },
-  UNKNOWN: { label: 'Nobody', given: { name: 'Zed' }, answers: { find: { person: { digest: nobody }, found: 0 }, greet: { greeting: 'Hello.' } }, expect: { outcome: 'UNKNOWN' } },
-});
+const someone = `sha256:${'a'.repeat(64)}`;
+/**
+ * Test data: what the greeter's providers answered on its own input, as a recorded run gives them. The page records no project's own run yet
+ * (undone work: the generate-fixtures capability's real run), so the fixture generator is handed these, as the design's example is handed its.
+ */
+const RECORDED = { given: { name: 'Ada' }, answers: { find: { person: { digest: someone }, found: 1 }, greet: { greeting: 'Hello, Ada.' } } };
+/** The name the engineer gives the fixture the generator keeps for each outcome. */
+const NAMES = /** @type {Record<string, string>} */ ({ GREETED: 'Ada', UNKNOWN: 'Nobody' });
 const found = (/** @type {string} */ op) => ({ op, left: { op: 'path', path: 'find.found' }, right: { op: 'literal', value: 0 } });
 const CONDITIONS = /** @type {Record<string, any>} */ ({ GREETED: found('greater-than'), UNKNOWN: found('equals') });
 
@@ -227,7 +233,7 @@ const offered = (html, kind, group) => [...html.matchAll(/data-t="build:edit:([a
 
 /** A live project built from empty to BUILT and run, as a person builds it, each step drawn. */
 function built() {
-  const { X, id } = liveData(), W = X.build.words;
+  const L = liveData(), id = L.id, X = { ...L.X, build: { ...L.X.build, run: RECORDED } }, W = X.build.words;
   let s = initial(X, id);
   drawn(X, s, 'start');
   assert.ok(s.build && !s.build.created, 'Build opens on a new project');
@@ -262,12 +268,16 @@ function built() {
   s = press(X, s, 'cover');
   d = buildData(X, s);
   assert.ok(d.coverage?.covered, `every input reaches an outcome: ${JSON.stringify(d.coverage)}`);
-  // One fixture per outcome, mocking only provider answers.
-  for (const o of circuit().outcomes) {
-    const k = offered(html, '', o.id);
-    assert.ok(k, `a fixture for ${o.id} is offered`);
-    s = press(X, s, `edit:${k}:${o.id}`); s = buildType(X, s, 'input:build-sej', JSON.stringify(FIXTURES[o.id])); s = press(X, s, 'keep'); html = drawn(X, s, `fixture ${o.id}`);
-  }
+  // The fixture generator tries each condition's boundaries on the recorded answers and keeps a fixture for each path, mocking only provider
+  // answers; the engineer names each.
+  html = drawn(X, s, 'covered');
+  assert.ok(html.includes('data-t="build:generate"'), 'the fixture generator is offered once every condition is written');
+  s = press(X, s, 'generate');
+  const gen = generationOf(X, circuit());
+  assert.deepEqual(gen.fixtures.map((/** @type {any} */ f) => f.expect.outcome).sort(), circuit().outcomes.map((/** @type {any} */ o) => o.id).sort(), 'a fixture for every path to an outcome');
+  gen.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { s = buildType(X, s, `input:build-fixture:${i}`, NAMES[f.expect.outcome]); });
+  s = press(X, s, 'keep'); html = drawn(X, s, 'fixtures named');
+  assert.deepEqual(circuit().examples.map((/** @type {any} */ f) => f.label).sort(), Object.values(NAMES).sort(), 'each fixture kept by the name the engineer gave it');
   s = press(X, s, 'run-fixtures');
   d = buildData(X, s);
   assert.ok(d.total === 2 && d.held === 0 && d.caught === 2, `the greeting's port catches each request without its contract id: ${JSON.stringify(d.results)}`);

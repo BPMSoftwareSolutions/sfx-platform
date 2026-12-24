@@ -261,7 +261,11 @@
   "frontend/contracts/flow/end-to-end-proof-result.v1.schema.json",
   "frontend/contracts/flow/kernel-comparison.v1.schema.json",
   "frontend/contracts/flow/program-admission.v1.schema.json",
-  "../sej/contracts/sej-edit.schema.json"
+  "../sej/contracts/sej-edit.schema.json",
+  "frontend/contracts/flow/adapter-generation.v1.schema.json",
+  "frontend/contracts/flow/adapter-recipe.v1.schema.json",
+  "frontend/contracts/flow/fixture-generation.v1.schema.json",
+  "../sej/contracts/adapter-recipe.schema.json"
  ],
  "features": [
   "frontend/data/resolution/features/arrange-workspace.v1.feature",

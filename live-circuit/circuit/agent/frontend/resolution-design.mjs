@@ -25,6 +25,7 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { experienceOf, stepCaptions } from '../../sej/js/experience.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
 import { applySejEdits, takesOf } from '../../sej/js/from-sej.js';
+import { adapterOf, rulesAt } from '../../sej/js/adapter.js';
 import { languageData } from '../js/language.js';
 
 const AGENT = new URL('../', import.meta.url);
@@ -129,7 +130,8 @@ export function keptBuild() {
     hold('sej-edit', edits, st.edits);
     return { ...st, file: st.edits, kept: edits, edits: resolved(edits) };
   });
-  return { ...kept, features, stages };
+  // The answers recorded on the example's own input, by provider step: the kernel holds each to its port's contract when the software runs.
+  return { ...kept, features, stages, run: { ...kept.run, file: kept.run.answers, answers: keptDoc(kept.run.answers) } };
 }
 
 /**
@@ -148,7 +150,9 @@ function buildOf() {
   }
   const binder = kept.stages.find((/** @type {any} */ st) => st.how === 'press');
   const ports = (binder?.edits ?? []).flatMap((/** @type {any} */ e, /** @type {number} */ i) => (e.provider ? [{ ...e.provider, declared: binder.kept[i].provider }] : []));
-  return { build: served, ports };
+  // What the example's providers answered on its own input, kept evidence only, so a replay can generate its fixtures from real runs: the
+  // served page has none until a project's own run is recorded, and offers Generate fixtures only then.
+  return { build: { ...served, run: { given: kept.run.given, answers: kept.run.answers } }, ports };
 }
 
 /**
@@ -224,12 +228,31 @@ export function projectsOf(languages) {
       let world = applySejEdits({}, features.map((/** @type {any} */ f) => ({ source: f.spec.id, feature: f.spec })));
       for (const st of stages) world = applySejEdits(world, st.edits);
       for (const [id, src] of Object.entries(world)) capabilities[id] = src;
+      const repair = P.repair ? keptDoc(P.repair) : null;
       const implementations = P.implementations.map((/** @type {any} */ x) => {
-        if (!languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
-        return { ...x, text: inputs[x.path], digest: bytesOf(x.path) };
+        if (!languages[x.language]) throw new Error(`${x.path ?? x.recipe} is painted as ${x.language}, which no language profile is`);
+        if (x.path) return { ...x, text: inputs[x.path], digest: bytesOf(x.path) };
+        // A port written by the adapter generator (the shared engine's js/adapter.js): from its recipe, its circuit's contracts, the database's
+        // schema and the kernel language's adapter rules, every line credited to its rule; the rules before the project's repair write it as it
+        // stood before.
+        const recipe = keptDoc(x.recipe), rulesPath = `data/adapters/${x.kernel}.json`, rules = keptDoc(rulesPath), language = read(`data/languages/${x.kernel}.json`);
+        hold('adapter-recipe', recipe, x.recipe);
+        hold('adapter-profile', rules, rulesPath);
+        const src = /** @type {any} */ (Object.values(world).find((/** @type {any} */ c) => (c.providers ?? []).some((/** @type {any} */ q) => String(q.id).startsWith(`${recipe.port}/`))));
+        if (!src) throw new Error(`${x.recipe}: no circuit of ${P.project} calls the ${recipe.port} port`);
+        const schema = P.database ? inputs[P.database.schema] : '';
+        const written = (/** @type {any} */ r) => {
+          const a = adapterOf({ src, port: recipe.port, recipe, schema, rules: r, language });
+          if (!a.text) throw new Error(`${x.recipe} on the ${x.kernel} kernel: ${a.findings.map((/** @type {any} */ g) => `${g.at} ${g.says}`).join('; ')}`);
+          return { file: a.file, text: a.text, credits: a.credits, revision: r.revision, digest: `sha256:${crypto.createHash('sha256').update(a.text).digest('hex')}`, rules: { id: r.id, revision: r.revision, digest: sha256(canonical(r)) } };
+        };
+        const now = written(rules), before = repair?.rules === x.kernel ? written(rulesAt(rules, repair.edits, true)) : null;
+        return { ...x, path: `data/projects/${P.project}/providers/${now.file}`, text: now.text, digest: now.digest, credits: now.credits, rules: { path: rulesPath, id: rules.id, revision: now.revision, digest: bytesOf(rulesPath) }, written: now.rules, ...(before ? { before } : {}) };
       });
       const extra = (/** @type {string | undefined} */ p, /** @type {string} */ language) => (p ? { path: p, language, text: inputs[p], digest: bytesOf(p) } : null);
-      projects[P.project] = { ...P, features, stages, implementations, ...(P.database ? { database: { ...P.database, ...extra(P.database.schema, 'sql') } } : {}), ...(P.repair ? { repair: { path: P.repair, ...keptDoc(P.repair) } } : {}) };
+      // Each recipe the engineer wrote, by its path: what the adapter generator wrote each port from.
+      const recipes = Object.fromEntries([...new Set(P.implementations.filter((/** @type {any} */ x) => x.recipe).map((/** @type {any} */ x) => x.recipe))].map((r) => [r, keptDoc(r)]));
+      projects[P.project] = { ...P, features, stages, implementations, recipes, ...(P.database ? { database: { ...P.database, ...extra(P.database.schema, 'sql') } } : {}), ...(repair ? { repair: { path: P.repair, ...repair } } : {}) };
       worlds[P.project] = world;
     }
     pending = pending.filter((x) => !ready.includes(x));

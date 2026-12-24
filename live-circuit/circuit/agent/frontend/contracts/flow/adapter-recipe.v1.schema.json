@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/adapter-recipe.v1.json",
+ "title": "What the engineer writes for a port the adapter generator writes: its recipe",
+ "description": "Each call the port answers, in the engine’s own language (SQL with a named parameter for each request field) and how each answer field is read from what the statement returns, kept by its digest in cloud storage. The engineer writes it once for every kernel: the adapter generator writes the port in each kernel’s language from it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "port",
+  "digest",
+  "at",
+  "recipe"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "adapter-recipe.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "port": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The port the recipe answers, by the id the circuit binds it under."
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The recipe’s digest, of its canonical JSON."
+  },
+  "at": {
+   "type": "string",
+   "pattern": "^projects/[A-Za-z0-9-]{1,80}/adapter-recipe\\.v1/[0-9a-f]{64}\\.json$",
+   "description": "Where it is kept in cloud storage, by its digest."
+  },
+  "recipe": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/adapter-recipe.json",
+   "description": "The recipe itself, held to the adapter recipe contract the designs share."
+  }
+ }
+}

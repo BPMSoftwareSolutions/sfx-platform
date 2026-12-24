@@ -14,13 +14,14 @@ export function wideChipSvg({ drawing: d, parts, observation }, { mini, outcome,
   const glyph = g => `<use href="#i-${esc(g.name)}" x="${g.x}" y="${g.y}" width="${g.size}" height="${g.size}" class="${esc(g.class)}"/>`;
   const mark = m => KERNEL_MARKS[m.asset] ? `<image href="${esc(KERNEL_MARKS[m.asset])}" x="${m.x}" y="${m.y}" width="${m.size}" height="${m.size}"/>` : '';
 
-  const state = t => t === sel ? ' is-sel' : related?.has(t) ? ' is-rel' : lights?.has(t) ? ' is-lit' : '';
+  // A fixture in the Given is lit by what it reached (held or caught) and marked where it drives the run lit on the circuit.
+  const state = (t, kind) => t === sel ? ' is-sel' : related?.has(t) ? ' is-rel' : lights?.has(t) ? ` is-lit${kind === 'fixture' || kind === 'fixtures' ? ` ${lights.get(t)}` : ''}` : '';
   const target = (t, label) => mini || !t ? '' : ` data-t="${esc(prefix + t)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
   const wires = d.wires.map(w => `<path class="${esc(w.class)}" d="${w.d}"${w.from ? ` data-from="${esc(w.from)}" data-to="${esc(w.to)}"` : ''}/>`);
   const nodes = parts.map(({ node: n, t, kind, key, through }) => {
     const binding = kind === 'provider' ? ` data-sej-provider="${esc(key)}" data-through="${esc(through)}"`
       : kind === 'kernel' ? ` data-sej-kernel="${esc(key)}"` : '';
-    return `<g class="${esc(n.class)}${state(t)}" data-sej-part="${esc(n.id)}"${binding}${target(t, n.label)}><title>${esc(n.label)}</title>`
+    return `<g class="${esc(n.class)}${state(t, kind)}" data-sej-part="${esc(n.id)}"${binding}${target(t, n.label)}><title>${esc(n.label)}</title>`
       + n.shapes.map(shape).join('') + n.glyphs.map(glyph).join('') + n.marks.map(mark).join('') + n.words.map(word).join('') + '</g>';
   });
   const frames = d.frames.map(f => f.class.includes('cm-f-observation')

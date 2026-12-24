@@ -14,7 +14,9 @@
  * them), in one press, and each provider the feature adds after by the same rule, under the kernel its profile names (the project's, the first
  * of several resolving it, else the shared engine's kernels and profiles); the engineer accepts the completions the bound ports' contracts give for each open request field (completionsOf: a
  * field its port's request contract fixes takes that value, any other the nearest earlier answer of its name, by digest), types each
- * outcome's condition and one fixture per outcome in SEJ, repairs what a contract catches from the same completions and types a
+ * outcome's condition in SEJ, names each fixture the fixture generator writes for every path (generationOf: the shared engine's js/paths.js,
+ * on the answers the project's providers recorded on its own input, D.build.run; a project that types its fixtures types one per outcome),
+ * repairs what a contract catches from the same completions and types a
  * breakpoint's condition, which stands at the first step its SEJ can be read at. Each step writes its SEJ edits, one expression at a time,
  * found in the circuit itself by pointer and applied by the same engine, and an edit reruns every fixture already run; every fixture is run
  * by fixtureRunOf through its kernels; a breakpoint's condition is SEJ the kernel evaluates (preview) on each fixture's scope before its
@@ -26,6 +28,7 @@
  *
  *   buildStart(project) · projectData(D, project) · buildProject(D, s) · reopenProject(D, doc, assembled, files) · buildKernels(D) · buildPress(D, s, id) · buildType(D, s, t, text) · buildFiles(D, s) · buildData(D, s) · buildCounts(key) · buildRequest(D, s)
  *   buildManifest(D, s) · buildResult(D, s) · buildWindows(D, s, ui) · buildEvidence(D, s, ui) · coverageDoc(D, src, project) · worldOf(D, w) · completionsOf(src, step)
+ *   generationOf(D, src) · fixtureGenerationDoc(D, src, project): the fixture generator's answer
  *   compileOf(D, text) · syncOf(D, b) · groupOf(edit) · runOf(D, src, f) · offersOf(D, w, src) · buildFeaturePath(D, b) · reopenBuild(D, files, project)
  *   buildProjectFiles(D, s) · buildKeptFiles(D, s): what the page keeps · buildRunners({ needs, experience }): the runtime the page serves
  *   buildHeld(D, s) · scenarioRunDoc(D, b, src, f, r) · editRunDocs(D, s, edit, runs): what a served press sends and predicts by
@@ -33,6 +36,7 @@
 import { applySejEdits, fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { specOfPart, featureOfGherkin, formatGherkin } from '../../sej/js/feature.js';
 import { coverageOf, inputWords } from '../../sej/js/coverage.js';
+import { trialsOf, recordedRunOf, fixturesOf } from '../../sej/js/paths.js';
 import { preview } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
 import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
@@ -61,7 +65,7 @@ export const buildStart = (/** @type {string | null} */ project = null) => ({ pr
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
   covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: /** @type {any} */ (false), sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null),
-  extra: /** @type {any[]} */ ([]), repaired: false });
+  extra: /** @type {any[]} */ ([]), repaired: false, generated: false, adapted: false });
 
 const projectSets = new WeakMap();
 /**
@@ -74,7 +78,8 @@ export function projectData(D, project) {
   if (!project || !D.projects?.[project] || D.build.project === project) return D;
   if (!projectSets.has(D)) projectSets.set(D, new Map());
   const m = projectSets.get(D);
-  if (!m.has(project)) m.set(project, { ...D, build: { ...D.build, ...D.projects[project] } });
+  // The answers recorded on a project's own input are its own: a project that records none is generated from real runs (the proof's).
+  if (!m.has(project)) m.set(project, { ...D, build: { ...D.build, run: null, ...D.projects[project] } });
   return m.get(project);
 }
 
@@ -115,11 +120,12 @@ const stagesBy = (D, how) => D.build.stages.filter((/** @type {any} */ st) => st
 /**
  * The stage each kind of writing is kept under, by how the served stages are written and their order: the completions of every open field
  * the first stage written from completions and the repair of what a contract caught its last; each outcome's condition the first stage
- * typed and each outcome's fixture its last.
+ * typed and each outcome's fixture its last, where the project types its fixtures. Where the fixture generator writes them (a stage written
+ * by generate, Build's), every fixture is kept under that stage, by the name the engineer gives it.
  */
 const ROLES = /** @type {Record<string, [string, number]>} */ ({ fields: ['complete', 0], fix: ['complete', -1], when: ['type', 0], fixture: ['type', -1] });
 /** @param {any} D @param {string} role */
-const stageFor = (D, role) => stagesBy(D, ROLES[role][0]).at(ROLES[role][1]) ?? null;
+const stageFor = (D, role) => (role === 'fixture' ? stagesBy(D, 'generate').at(-1) : null) ?? stagesBy(D, ROLES[role][0]).at(ROLES[role][1]) ?? null;
 /** A pointer's part, escaped. @param {string} k */
 const tok = (k) => String(k).replace(/~/g, '~0').replace(/\//g, '~1');
 /** @param {string} k */
@@ -249,7 +255,8 @@ export function offersOf(D, w, src) {
   const out = /** @type {any[]} */ ([]), closed = openIn(circuitOf(src)) === 0, F = stageFor(D, 'fields'), C = stageFor(D, 'when'), X = stageFor(D, 'fixture');
   if (F) for (const st of src.steps) { const edits = pendingOf(src, F.id, st.name, false); if (edits.length) out.push({ stage: F.id, how: F.how, group: st.name, kind: 'fields', edits }); }
   if (C) for (const o of src.outcomes) if (unwritten(o.when)) out.push({ stage: C.id, how: C.how, group: o.id, kind: 'when', edits: [] });
-  if (X && closed) for (const o of src.outcomes) if (!(src.examples ?? []).some((/** @type {any} */ x) => groupOf({ example: x }) === o.id)) out.push({ stage: X.id, how: X.how, group: o.id, kind: 'fixture', edits: [] });
+  // A fixture typed for each outcome, where the project types its fixtures; where the generator writes them, its one press stands for them all.
+  if (X && X.how === 'type' && closed) for (const o of src.outcomes) if (!(src.examples ?? []).some((/** @type {any} */ x) => groupOf({ example: x }) === o.id)) out.push({ stage: X.id, how: X.how, group: o.id, kind: 'fixture', edits: [] });
   return out;
 }
 /** The fix the editor offers where a contract caught a request: the repair, whose completions write what that contract requires. @param {any} D @param {any} src @param {any} caught */
@@ -287,14 +294,34 @@ function pauseOf(D, src, f, C) {
   return { run: r, scope, holds: v?.value === true };
 }
 /**
- * The input the built software runs on: the engineer's own, as they last stood on it (the fixture the conditional breakpoint paused in, else
- * the one debugged, else the one open, else the first), with the answers its providers recorded there. @param {any} D @param {any} src @param {any} b
+ * The input the built software runs on: the project's own, with the answers its providers recorded there (D.build.run, where the project
+ * records one); else the engineer's own, as they last stood on it (the fixture the conditional breakpoint paused in, else the one debugged,
+ * else the one open, else the first), with the answers its providers recorded there. @param {any} D @param {any} src @param {any} b
  */
 function ownInputOf(D, src, b) {
+  if (D.build.run && src) return { given: D.build.run.given ?? {}, answers: D.build.run.answers ?? {} };
   const xs = /** @type {any[]} */ (src?.examples ?? []);
   const f = (b.pauses && b.condition ? xs.find((x) => pauseOf(D, src, x, b.condition).holds) : null) ?? xs.find((x) => x.label === b.debug) ?? xs.find((x) => x.label === b.fixture) ?? xs[0];
   return f ? { given: f.given ?? {}, answers: f.answers ?? {} } : null;
 }
+const generations = new WeakMap();
+/**
+ * What the fixture generator writes for a circuit, by rule (the shared engine's js/paths.js): each value a decision reads tried at its
+ * boundaries on the answers recorded on the project's own input (D.build.run), every other answer as recorded, and a fixture kept for every
+ * path, the run nearest its boundaries. Once per circuit. @param {any} D @param {any} src
+ * @returns {{ fixtures: any[], branches: { all: number, taken: number, untaken: string[] }, caught: number, tried: number }}
+ */
+export function generationOf(D, src) {
+  if (!generations.has(src)) {
+    const R = D.build.run, trials = trialsOf(src, { base: R.given, answers: R.answers });
+    generations.set(src, { ...fixturesOf(src, trials.map((t) => recordedRunOf(src, t))), tried: trials.length });
+  }
+  return generations.get(src);
+}
+/** The name a circuit keeps a generated fixture under: the fixture of its input and answers. @param {any} src @param {any} f */
+const genName = (src, f) => (src?.examples ?? []).find((/** @type {any} */ x) => canonical([x.given, x.answers]) === canonical([f.given, f.answers]))?.label ?? '';
+/** A generated fixture as the project keeps it, by the name the engineer gave it. @param {any} f @param {string} label */
+const namedFixture = (f, label) => ({ example: { label, given: f.given, answers: f.answers, expect: f.expect } });
 /** The built software run on the input it was run on. @param {any} D @param {any} src @param {any} b */
 const softwareRunOf = (D, src, b) => runOf(D, src, { label: D.build.words.run, given: b.executed?.given ?? {}, answers: b.executed?.answers ?? {} });
 
@@ -353,7 +380,7 @@ const fileSets = new WeakMap();
 function filesOf(D, b) {
   D = projectData(D, b.project);
   if (!fileSets.has(D)) fileSets.set(D, new Map());
-  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired]);
+  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired, !!b.adapted]);
   if (m.has(key)) return m.get(key);
   const P = D.surface.workspace.paths, files = /** @type {Record<string, any>} */ ({});
   const put = (/** @type {string} */ path, /** @type {string} */ kind, /** @type {string} */ language, /** @type {any} */ value, text = `${JSON.stringify(value, null, 2)}\n`) => { files[path] = { path, name: path.split('/').at(-1), kind, language, value, text, digest: sha256(text) }; };
@@ -363,14 +390,18 @@ function filesOf(D, b) {
     for (const p of src.providers ?? []) put(`${P.bindings}/${p.id}${extOf(D, valuesOf(D.languages))}`, 'binding', 'json', keptPort(D, p));
     if (src.examples?.length) put(`${P.fixtures}/${src.id}${extOf(D, valuesOf(D.languages))}`, 'fixtures', 'json', src.examples);
   }
-  // A project whose ports are implemented in each kernel's language keeps each implementation, and the schema of the database they reach,
-  // once the binder has bound its ports.
-  if (D.build.implementations && stagesBy(D, 'press').every((/** @type {any} */ st) => b.done.includes(st.id))) {
-    // The implementation the project repairs stands as it was written until the engineer repairs it: each edit's text after taken back.
-    const R = D.build.repair, before = (/** @type {string} */ text) => [...R.edits].reverse().reduce((t, /** @type {any} */ e) => t.replace(e.after, e.before), text);
-    for (const x of D.build.implementations) put(`${P.providers}/${x.path.split('/').at(-1)}`, 'provider', x.language, null, R && x.path === R.file && !b.repaired ? before(x.text) : x.text);
-    if (D.build.database) put(`${P.database}/${D.build.database.path.split('/').at(-1)}`, 'database', D.build.database.language, null, D.build.database.text);
+  // A project whose ports are implemented in each kernel's language keeps each implementation, and the schema of the database they reach:
+  // a port the adapter generator writes once it has written it, a port written by hand once the binder has bound its ports.
+  const bound = stagesBy(D, 'press').every((/** @type {any} */ st) => b.done.includes(st.id));
+  const shown = (D.build.implementations ?? []).filter((/** @type {any} */ x) => (x.recipe ? b.adapted : bound));
+  // A port the adapter generator wrote stands as the rules before the project's repair wrote it, until the engineer revises them, each line
+  // credited to its rule; a port written by hand stands as it was written until the engineer repairs it, each edit's text after taken back.
+  const R = D.build.repair, before = (/** @type {string} */ text) => [...(R?.edits ?? [])].reverse().reduce((t, /** @type {any} */ e) => (typeof e.after === 'string' ? t.replace(e.after, e.before) : t), text);
+  for (const x of shown) {
+    const now = x.recipe ? (x.before && !b.repaired ? x.before : x) : { text: R && x.path === R.file && !b.repaired ? before(x.text) : x.text };
+    put(`${P.providers}/${x.path.split('/').at(-1)}`, 'provider', x.language, x.recipe ? { credits: now.credits } : null, now.text);
   }
+  if (D.build.database && shown.length) put(`${P.database}/${D.build.database.path.split('/').at(-1)}`, 'database', D.build.database.language, null, D.build.database.text);
   const listed = Object.values(files);
   // Once assembled, the manifest is the one the assembler kept, never rewritten by a later change: what was built stays what was built.
   put(P.manifest, 'manifest', 'json', b.assembled ? b.assembled : { project: b.name, interface: b.iface, files: listed.map((f) => ({ path: f.path, kind: f.kind, digest: f.digest })) });
@@ -397,6 +428,16 @@ function manifestOf(D, b, files) {
     entry: { kind: iface.entry, circuit: files[`${P.circuits}/${src.id}${P.sej}`].digest, takes: F.input.contract, answers: F.outcomeContract, kernel: K.kernel },
     files: Object.values(files).map((f) => ({ path: f.path, kind: f.kind, digest: f.digest, at: atOf(D, b, f.path.split('/')[0], f.digest) })),
     kernels: sourcesOf(D, workOf(b)).flatMap(providersOf).filter((p, i, a) => a.indexOf(p) === i).map((p) => { const k = kernelOfProvider(K.kernels, p, K.kernel); return { provider: p, kernel: k?.kernel, ...(k?.through === 'profile' ? {} : { through: k?.through }) }; }) };
+}
+/**
+ * What the fixture generator answers for a circuit on the recorded answers (fixture-generation.v1): every input it ran, the branches its
+ * fixtures take between them, and each fixture with the name the circuit keeps it under, its path, its slacks and its answers by digest.
+ * @param {any} D @param {any} src @param {string} project
+ */
+export function fixtureGenerationDoc(D, src, project) {
+  const g = generationOf(D, src), named = src.examples ?? [];
+  return { contractId: D.build.contracts.generation, project, circuit: sha256(canonical(circuitOf(src))), on: D.build.generation.on, tried: g.tried, caught: g.caught, branches: g.branches,
+    fixtures: g.fixtures.map((f) => ({ label: named.find((/** @type {any} */ x) => canonical([x.given, x.answers]) === canonical([f.given, f.answers]))?.label ?? '', given: f.given, outcome: f.expect.outcome, slack: f.slack, tried: f.tried, path: f.path, answers: sha256(canonical(f.answers)) })) };
 }
 /** What the coverage verifier answers for a circuit: every input its outcomes' conditions read, tried at the boundaries its contracts admit. @param {any} D @param {any} src @param {string} project */
 export function coverageDoc(D, src, project) {
@@ -489,7 +530,7 @@ export function reopenBuild(D, files, project = null) {
   const P = D.surface.workspace.paths, text = (/** @type {string} */ p) => { const f = files[p]; return f == null ? null : typeof f === 'string' ? f : f.text; };
   const json = (/** @type {string} */ p) => { const t = text(p); return t == null ? null : JSON.parse(t); };
   const manifest = json(P.manifest) ?? {}, paths = Object.keys(files), feature = paths.find((p) => p.startsWith(`${P.features}/`) && files[p] != null);
-  const b = { ...buildStart(project), name: manifest.project ?? '', iface: manifest.interface ?? null, created: true, assembled: manifest.contractId === D.build.contracts.manifest ? manifest : false, repaired: repairedIn(D, text) };
+  const b = { ...buildStart(project), name: manifest.project ?? '', iface: manifest.interface ?? null, created: true, assembled: manifest.contractId === D.build.contracts.manifest ? manifest : false, repaired: repairedIn(D, text), adapted: adaptedIn(D, text) };
   if (!feature) return b;
   const typedText = /** @type {string} */ (text(feature)), spec = compileOf(D, typedText)?.spec ?? null;
   if (!spec) return { ...b, feature: typedText };
@@ -516,7 +557,9 @@ export function reopenBuild(D, files, project = null) {
     if (C && unwritten(was)) write(C, o.id, { change: whenAt(o.id), to: o.when });
     else extra.push({ source: id, change: whenAt(o.id), to: o.when });
   }
-  for (const x of json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? []) if (E) write(E, groupOf({ example: x }), { example: x });
+  const cases = json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? [];
+  if (E?.how === 'generate' && cases.length) done.push(E.id);
+  for (const x of cases) if (E) write(E, E.how === 'generate' ? x.label : groupOf({ example: x }), { example: x });
   return { ...b, feature: typedText, spec, done, typed, extra };
 }
 
@@ -553,12 +596,16 @@ function wholeReopened(D, base, kept, cases, pressed) {
 /** Whether the files a project keeps show its ports bound: a binding, or what is kept only once the binder has bound them (each port's
  * implementation and the database they reach). @param {any} D @param {Record<string, any>} files */
 const boundIn = (D, files) => { const P = D.surface.workspace.paths; return Object.keys(files).some((p) => files[p] != null && [P.bindings, P.providers, P.database].some((d) => d && p.startsWith(`${d}/`))); };
-/** Whether the implementation the project repairs is kept as the engineer repaired it: its file, where the project keeps it, as written.
- * @param {any} D @param {(path: string) => string | null} text */
+/** Whether the implementation the project repairs is kept as the engineer repaired it: a port written by hand, its file as the engineer
+ * wrote it; a port the adapter generator wrote, its file as the revised rules write it (the rules' repair names its kernel). Each where
+ * the project keeps it. @param {any} D @param {(path: string) => string | null} text */
 const repairedIn = (D, text) => {
-  const R = D.build.repair, x = R ? (D.build.implementations ?? []).find((/** @type {any} */ i) => i.path === R.file) : null;
+  const R = D.build.repair, x = R ? (D.build.implementations ?? []).find((/** @type {any} */ i) => (i.recipe ? !!i.before && i.kernel === R.rules : i.path === R.file)) : null;
   return !!x && text(`${D.surface.workspace.paths.providers}/${x.path.split('/').at(-1)}`) === x.text;
 };
+/** Whether the files a project keeps hold the ports the adapter generator wrote: any of them, where the project keeps it. @param {any} D
+ * @param {(path: string) => string | null} text */
+const adaptedIn = (D, text) => (D.build.implementations ?? []).some((/** @type {any} */ x) => x.recipe && text(`${D.surface.workspace.paths.providers}/${x.path.split('/').at(-1)}`) != null);
 /** Where the project keeps a stage's edits, where the served paths name a folder for them (surface.json paths.edits); else none, and the
  * document holds the stage's edits in place. @param {any} D @param {any} st */
 const editsPath = (D, st) => (D.surface.workspace.paths.edits ? `${D.surface.workspace.paths.edits}/${st.id}${extOf(D, valuesOf(D.languages))}` : null);
@@ -633,7 +680,7 @@ function changesAfter(D, base, kept, id) {
 export function reopenProject(D, doc, assembled = false, files = {}) {
   const text = (/** @type {any} */ p) => { const f = files[p]; return f == null ? null : typeof f === 'string' ? f : f.text; };
   const Dp = projectData(D, doc.project ?? null);
-  const b = { ...buildStart(doc.project ?? null), name: doc.name ?? '', iface: doc.interface ?? null, created: true, assembled: assembled?.contractId === D.build.contracts.manifest ? assembled : false, repaired: repairedIn(Dp, text) };
+  const b = { ...buildStart(doc.project ?? null), name: doc.name ?? '', iface: doc.interface ?? null, created: true, assembled: assembled?.contractId === D.build.contracts.manifest ? assembled : false, repaired: repairedIn(Dp, text), adapted: adaptedIn(Dp, text) };
   const f = doc.features?.[0], typedText = typeof f === 'string' ? text(f) : f?.text ?? null;
   if (typedText == null) return b;
   const spec = compileOf(Dp, typedText)?.spec ?? (typeof f === 'string' ? null : f.spec) ?? null;
@@ -669,6 +716,7 @@ export function buildCounts(key) {
   if (kind === 'software') { c.traced = n(x[1]); c.compared = n(x[2]); }
   if (kind === 'assemble') c.stored = n(x[0]);
   if (kind === 'cover') c.checked = n(x[1]);
+  if (kind === 'generate') { c.proved = n(x[1]); c.placed = n(x[2]); }
   return c;
 }
 /** What the build handled, from the runs it kept, each counted once. @param {any} s */
@@ -705,13 +753,14 @@ export function buildResult(D, s) {
  * Build's presses that do the work; the rest inspect. Each is Build's own press, read by the page through buildWorks. As in the design's
  * view.js BUILD_WORK, asking the coverage verifier and laying out the feature count no press: neither writes the project's SEJ.
  */
-const WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep', 'condition', 'run-fixtures', 'debug', 'debug-all', 'assemble', 'run']);
+const WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep', 'condition', 'run-fixtures', 'drive', 'debug', 'debug-all', 'assemble', 'run']);
 /** Whether a press of Build's does the work, so the page counts it. @param {string} id the target after `build:` */
 export const buildWorks = (id) => WORK.has(id.split(':')[0]);
 /** The need each press of Build's that runs a provider waits on in a project, until the catalogue serves it (data/resolution/needs.json). */
-const NEEDS = /** @type {Record<string, string>} */ ({ create: 'store', 'run-fixtures': 'execute', debug: 'execute', 'debug-all': 'execute', run: 'execute', assemble: 'assemble', cover: 'cover' });
-/** The presses of Build's that run the circuit: the fixtures, one fixture debugged, every fixture under a condition, the built software. */
-const RUNS = new Set(['run-fixtures', 'debug', 'debug-all', 'run']);
+const NEEDS = /** @type {Record<string, string>} */ ({ create: 'store', 'run-fixtures': 'execute', drive: 'execute', debug: 'execute', 'debug-all': 'execute', run: 'execute', assemble: 'assemble', cover: 'cover', generate: 'generate-fixtures' });
+/** The presses of Build's that run the circuit: the fixtures, from the head or one where it stands, one fixture debugged, every fixture under a
+ * condition, the built software. */
+const RUNS = new Set(['run-fixtures', 'drive', 'debug', 'debug-all', 'run']);
 /**
  * What of the platform's own runtime the page runs for Build: each consumer the experience contract kinds as the platform's that a need of
  * a press that runs the circuit names. The page runs each such run itself, on the kernel the project's run names (the frontend kernel,
@@ -725,8 +774,8 @@ export function buildRunners({ needs, experience }) {
 }
 /**
  * The need a press of Build's waits on in a project until the catalogue serves its provider: the binder's stage (the one a press makes),
- * every run, the coverage verifier, assembly, and the new project's manifest kept by digest; none for the rest. Completions, conditions,
- * fixtures and the feature's layout are the engineer's, written in the editor by rule. @param {any} D @param {string} id the target after `build:`
+ * every run, the coverage verifier, the fixture generator, assembly, and the new project's manifest kept by digest; none for the rest.
+ * Completions, conditions, fixtures' names and the feature's layout are the engineer's, written in the editor by rule. @param {any} D @param {string} id the target after `build:`
  */
 export function buildNeedOf(D, id) {
   const [cmd, arg] = id.split(':');
@@ -772,6 +821,16 @@ export function buildPress(D, s, id) {
       if (!st || !(fix || offer)) return s;
       return set({ writing: { stage, group, how: st.how, kind: fix ? 'fix' : offer?.kind, fix, text: '', error: '' }, sel: null, focus: null }, open(circuit));
     }
+    // The fixture generator asked, by rule: every decision's boundaries tried on the answers recorded on the project's own input, and a
+    // fixture kept for every path, each for the engineer to name before it is kept.
+    case 'generate': {
+      const st = D.build.stages.find((/** @type {any} */ x) => x.how === 'generate');
+      if (!st || !src || !D.build.run || b.done.includes(st.id) || openIn(circuitOf(src))) return s;
+      const g = generationOf(D, src);
+      return set({ writing: { generate: true, stage: st.id, names: g.fixtures.map(() => ''), error: '' }, generated: true, debug: null, pauses: null, sel: null, focus: null },
+        { ...open(circuit), ...kept([`build|generate|${worldKey(D, w)}|${g.tried}|${g.fixtures.length}`]) });
+    }
+    case 'gen': return set({ focus: b.focus === `gen:${arg}` ? null : `gen:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     case 'condition': {
       if (b.condition) return set({ condition: null, pauses: null, writing: null });
       return set({ writing: { condition: true, text: '', error: '' }, pauses: null, debug: null, sel: null, focus: null }, open(circuit));
@@ -783,6 +842,13 @@ export function buildPress(D, s, id) {
         const v = sejOf(wr.text);
         // The breakpoint stands at the first step its condition can be read at.
         return v.error ? set({ writing: { ...wr, error: v.error } }) : set({ writing: null, condition: { step: conditionStepOf(src, v.value) ?? src?.steps[0]?.name ?? null, when: v.value } });
+      }
+      if (wr.generate) {
+        // Every generated fixture named, each name its own: the names are how the engineer and the runner tell them apart.
+        const names = wr.names.map((/** @type {string} */ x) => x.trim()), g = src ? generationOf(D, src) : null;
+        if (!g || names.some((x) => !x) || new Set(names).size !== names.length) return set({ writing: { ...wr, error: D.build.words.nameEvery } });
+        const keys = names.map((x) => groupKey(wr.stage, x));
+        return applied({ done: [...b.done, wr.stage, ...keys], typed: { ...b.typed, ...Object.fromEntries(keys.map((k, i) => [k, namedFixture(g.fixtures[i], names[i])])) } }, wr.stage, '', `build|edits|${wr.stage}|${names.length}|0`, '');
       }
       const k = groupKey(wr.stage, wr.group);
       if (wr.how === 'complete') {
@@ -802,6 +868,13 @@ export function buildPress(D, s, id) {
       return set({ ran: worldKey(D, w), fixture: (caught ?? rs[0])?.label ?? null, debug: null, pauses: null, sel: null, focus: null, edit: null, writing: null }, kept(fixtureKeys(D, w)));
     }
     case 'fixture': return set({ fixture: b.fixture === arg ? null : arg, sel: null, focus: b.fixture === arg ? null : 'fixture' }, { dock: true, quiet: false, focus: null });
+    // A fixture pressed where it stands on the circuit: the scenario runner runs the fixtures, this one driving the run lit; once they have
+    // run on this SEJ, the press lights this one's run, and again puts it away.
+    case 'drive': {
+      if (!src?.examples?.some((/** @type {any} */ x) => x.label === arg)) return s;
+      if (b.ran === worldKey(D, w)) return set({ fixture: b.fixture === arg ? null : arg, debug: null, sel: null, focus: b.fixture === arg ? null : 'fixture' }, { dock: true, quiet: false, focus: null });
+      return set({ ran: worldKey(D, w), fixture: arg, debug: null, pauses: null, sel: null, focus: 'fixture', edit: null, writing: null }, { dock: true, quiet: false, focus: null, ...kept(fixtureKeys(D, w)) });
+    }
     case 'debug': {
       const f = src?.examples?.find((/** @type {any} */ x) => x.label === arg);
       if (!f) return s;
@@ -837,7 +910,6 @@ export function buildPress(D, s, id) {
       return set({ executed: input, fixture: null, debug: null, pauses: null, sel: null, focus: 'run' }, { dock: true, quiet: false, focus: null, ...kept([`build|software|${worldKey(D, w)}|${r.steps.filter((/** @type {any} */ x) => !x.skipped).length}|${payloadsOf(r)}`]) });
     }
     case 'part': return set({ sel: b.sel === arg ? null : arg, focus: null }, { dock: true, quiet: false, focus: null });
-    case 'tile': return set({ focus: b.focus === `tile:${arg}` ? null : `tile:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     case 'show': return set({ focus: b.focus === arg ? null : arg, sel: null }, { dock: true, quiet: false, focus: null });
     case 'strip': return set({ focus: b.focus === `strip:${arg}` ? null : `strip:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     case 'close': return set({ sel: null, focus: null });
@@ -871,7 +943,10 @@ export function buildType(D, s, t, text) {
     return { ...s, form, runs: [...s.runs, ...keys], ide: { ...s.ide, file: moved(s.ide.file), tabs: [...new Set(s.ide.tabs.map(moved))], expanded: [...new Set([...s.ide.expanded, P.circuits])] },
       build: { ...typed, spec: c.spec, edit: { from, to, stage: COMPILE, group: '' }, ran: b.ran ? worldKey(D, to) : null, covered: b.covered ? worldKey(D, to) : null, debug: null, pauses: null, writing: null } };
   }
-  return b.writing ? { ...s, form, build: { ...b, writing: { ...b.writing, text, error: '' } } } : { ...s, form };
+  // A generated fixture's name, by its place among the generator's.
+  const named = /^build-fixture:(\d+)$/.exec(field);
+  if (named && b.writing?.generate) return { ...s, form, build: { ...b, writing: { ...b.writing, names: b.writing.names.map((/** @type {string} */ x, /** @type {number} */ i) => (i === Number(named[1]) ? text : x)), error: '' } } };
+  return b.writing && !b.writing.generate ? { ...s, form, build: { ...b, writing: { ...b.writing, text, error: '' } } } : { ...s, form };
 }
 
 // ------------------------------------------------------------------ what the screens read
@@ -900,7 +975,7 @@ export function buildData(D, s) {
   const before = b.edit ? sourcesOf(D, b.edit.from)[0] : null, after = b.edit ? sourcesOf(D, b.edit.to)[0] : null;
   const added = (/** @type {any} */ x, /** @type {any} */ y) => (y ? [y.steps, y.outcomes, y.providers ?? [], y.examples ?? []].map((list, i) => list.filter((/** @type {any} */ v) => !canonical([x?.steps, x?.outcomes, x?.providers ?? [], x?.examples ?? []][i] ?? []).includes(canonical(v))).length).reduce((n, v) => n + v, 0) : 0);
   const hash = (/** @type {any} */ v) => (/^[0-9a-f]{40}$/.test(String(v)) ? String(v).slice(0, 10) : String(v));
-  const wr = b.writing;
+  const wr = b.writing, gen = b.generated && src && D.build.run ? generationOf(D, src) : null;
   return {
     project: b.name, name: b.name, interface: iface?.word ?? null, entry: iface?.entry ?? null, created: b.created, file: s.ide.file?.split('/').at(-1) || null, path: s.ide.file || null,
     files: Object.keys(files).length, features: spec ? 1 : 0, feature: b.feature != null ? buildFeaturePath(D, b).split('/').at(-1) : null, title: spec?.title ?? null,
@@ -927,6 +1002,10 @@ export function buildData(D, s) {
       input: cov.gaps[0] ? inputWords(cov.gaps[0]) : W.none, conditions: cov.gaps[0] ? cov.gaps[0].conditions.map((c) => `${c.outcome} ${c.value}`).join(' · ') : W.none,
       rows: (cov.gaps[0]?.conditions ?? []).map((c) => [c.outcome, String(c.value)]) } : null,
     uncovered: cov ? cov.gaps.length : 0, conditioned,
+    // The answers recorded on the project's own input, by provider step; and the fixture generator's answer, once asked.
+    recorded: Object.keys(D.build.run?.answers ?? {}).length,
+    generation: gen ? { tried: gen.tried, fixtures: gen.fixtures.length, branches: gen.branches.all, taken: gen.branches.taken, caught: gen.caught,
+      rows: gen.fixtures.map((f, i) => [b.writing?.generate ? b.writing.names[i] || W.none : genName(src, f), f.expect.outcome, f.slack.join(' · ')]) } : null,
     built: asBuilt(D, b) && total > 0 && held === total && !!cov && !cov.gaps.length,
   };
 }
@@ -967,7 +1046,9 @@ function codeHtml(D, f, b, offers) {
   const label = `${b.condition ? W.removeCondition : W.setCondition} · ${step}`;
   const mark = (/** @type {number} */ i) => (i === at ? `<button type="button" class="ed-bp${b.condition ? ' on cond' : ''}" data-t="build:condition" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${!!b.condition}"></button>` : '') + (fix[i] ?? '');
   const cls = (/** @type {number} */ i) => [i === pc ? 'ed-pc' : '', here && i >= here[0] && i <= here[1] ? 'ed-here' : '', open(i) ? 'ed-open' : ''].filter(Boolean).join(' ');
-  const numbers = lines.map((_, i) => `<span class="${cls(i)}">${mark(i)}${i + 1}</span>`).join('');
+  // A generated port's lines each name the rules that wrote them.
+  const rule = new Map((f.kind === 'provider' ? f.value?.credits ?? [] : []).map((/** @type {any} */ c) => [c.line - 1, c.rules.join(' · ')]));
+  const numbers = lines.map((_, i) => `<span class="${cls(i)}"${rule.get(i) ? ` title="${esc(rule.get(i))}" data-rule="${esc(rule.get(i))}"` : ''}>${mark(i)}${i + 1}</span>`).join('');
   const body = lines.map((l, i) => `<div class="ed-line ${cls(i)}">${l || ' '}</div>`).join('');
   return `<div class="ed-code sr-bcode" data-path="${esc(f.path)}"><div class="ed-gutter">${numbers}</div><div class="ed-text"><pre class="ed-paint">${body}</pre></div></div>`;
 }
@@ -979,6 +1060,20 @@ function completionsHtml(D, b, src, ui) {
   return `<div class="sr-bwrite"><p class="sr-q">${icon(GL.code)}<b>${esc(title)}</b><small>${esc(W.completionsLine)}</small></p>`
     + `<div class="sr-bopts" role="listbox" aria-label="${esc(title)}">${completionsOf(src, group).filter((c) => fields.has(c.field)).map((c) => `<div class="sr-bopt" role="option" aria-selected="true"><b>${esc(c.field)}</b><pre>${ui.paint('json', JSON.stringify(c.to))}</pre><small>${esc(c.from)}</small></div>`).join('')}</div>`
     + `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.accept)}</span>`, 'act primary', W.acceptAbout)}${ui.btn('build:cancel', `<span>${esc(W.cancel)}</span>`, 'act', W.cancel)}</div></div>`;
+}
+
+/**
+ * The fixture generator's answer, for the engineer to name: each path's fixture with the outcome it reaches, how near its boundaries it
+ * ran and a field for its name, each pressed for its record; Keep once every one is named. @param {any} D @param {any} b @param {any} src @param {any} d @param {any} ui
+ */
+function generationHtml(D, b, src, d, ui) {
+  const W = D.build.words, wr = b.writing, g = generationOf(D, src), title = fill(W.generation, d.generation);
+  const rows = g.fixtures.map((f, i) => `<li>${ui.btn(`build:gen:${i}`, `${icon(GL.fixture)}<span>${esc(f.expect.outcome)}</span>`, `sr-pcell tone-green${b.focus === `gen:${i}` ? ' on' : ''}`, `${W.path} · ${f.path.length}`)}<span class="sr-bslack">${esc(W.slack)} <code>${esc(f.slack.join(' · '))}</code></span>`
+    + `<input type="text" data-t="input:build-fixture:${i}" data-form="build-fixture:${i}" value="${esc(wr.names[i])}" aria-label="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" placeholder="${esc(fill(W.nameIt, { outcome: f.expect.outcome }))}" spellcheck="false" autocomplete="off"></li>`).join('');
+  return `<section class="sr-bdebug sr-bwrite" data-writing="${esc(wr.stage)}"><header>${icon(GL.fixture)}<b>${esc(title)}</b><small>${esc(fill(W.generationLine, d.generation))}</small>${ui.btn('build:cancel', icon(GL.close), 'tb icon-only', W.cancel)}</header>`
+    + `<ol class="sr-bgen" aria-label="${esc(W.outcomes)}">${rows}</ol>`
+    + (wr.error ? `<p class="sr-q" role="alert">${icon(GL.counterexample)}<span>${esc(wr.error)}</span></p>` : '')
+    + `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.keepFixtures)}</span>`, 'act primary', W.keepFixturesAbout)}</div></section>`;
 }
 
 /** SEJ being typed: a field in colour as it is typed, what it reads or why it isn't SEJ yet, and Keep once it is. @param {any} D @param {any} b @param {any} ui */
@@ -1006,6 +1101,7 @@ function belowHtml(D, s, d, f, ui) {
       + `<div class="sr-bpair"><div><p class="sr-q">${icon(GL.visit)}${esc(W.request)}</p>${ui.json(c?.request ?? null)}</div><div><p class="sr-q">${icon(GL.serves)}${esc(W.contract)} · ${esc(st.provider)}</p>${ui.json(st.contracts?.request ?? null)}</div></div>`
       + `<p class="sr-brefused" role="alert">${icon(GL.counterexample)}<b>${esc(W.refused)}</b> ${r.caught.errors.map((/** @type {any} */ e) => `<code>${esc(e.at || '/')}</code> ${esc(e.message)}`).join('; ')}</p>${writing}</section>`;
   }
+  if (b.writing?.generate && src) return generationHtml(D, b, src, d, ui);
   if (b.writing?.how === 'complete' && src) return `<section class="sr-bdebug" data-writing="${esc(b.writing.group)}">${completionsHtml(D, b, src, ui)}</section>`;
   if (b.writing) return typingHtml(D, b, ui);
   if (d.pauses) {
@@ -1019,12 +1115,9 @@ function belowHtml(D, s, d, f, ui) {
     return `<section class="sr-bdebug" data-run="${esc(d.run.outcome)}"><header>${icon(GL.run)}<b>${esc(W.user)}</b><small>${esc(d.run.input)}</small></header><p class="sr-q">${icon(d.run.holds ? GL.ok : GL.counterexample)}<b>${esc(d.run.outcome)}</b> · ${esc(d.run.says)}</p>${ui.json(r.result)}</section>`;
   }
   if (f.kind === 'feature') {
-    // What the Gherkin compiler answers as the feature is typed: the line it refuses, and the SEJ it keeps as it last compiled; else what it compiled, and the SEJ in step with it.
-    const refused = d.refused ? ui.guide(GL.counterexample, fill(W.refusedAt, d.refused), d.refused.says, 'tone-red') : '';
-    const sync = !d.sync.compiled ? '' : d.sync.refused ? ui.guide(GL.process, W.lastCompiled, fill(W.lastCompiledAbout, d), 'tone-amber')
-      : ui.guide(GL.sync, fill(W.inSync, d.sync), fill(W.inSyncAbout, d.sync), d.sync.inSync ? 'tone-green' : 'tone-red');
-    const parsed = d.parsed && !d.refused ? `${ui.guide(GL.compile, W.compiled, b.spec.title)}${[['inputs', GL.visit], ['outcomes', GL.ok], ['providers', GL.member], ['scenarios', GL.scenario]].map(([k, g]) => ui.guide(g, `${W[k]} · ${d.parsed[k]}`, W[`${k}About`])).join('')}` : '';
-    return refused || sync || parsed ? `<div class="sr-obs">${refused}${sync}${parsed}</div>` : '';
+    // The Gherkin compiler answers at every keystroke: a line it refuses stands under the editor as an IDE puts a problem, with the SEJ kept
+    // as it last compiled; a feature it compiles needs nothing said, its SEJ updated in step.
+    return d.refused ? `<p class="sr-diag" role="alert">${icon(GL.counterexample)}<b>${esc(fill(W.refusedAt, d.refused))}</b><span>${esc(d.refused.says)}</span>${d.sync.compiled ? `<small>${esc(fill(W.lastCompiledAbout, d))}</small>` : ''}</p>` : '';
   }
   return '';
 }
@@ -1042,14 +1135,10 @@ export function buildWindows(D, s, ui) {
     const kinds = D.build.interfaces.map((/** @type {any} */ i) => ui.btn(`build:interface:${i.id}`, `${icon(i.glyph)}<span>${esc(i.word)}</span>`, `seg-b${b.iface === i.id ? ' on' : ''}`, `${W.interface} · ${i.word}`)).join('');
     const body = `<div class="sr-bnew"><label class="sr-bfield"><span>${esc(W.name)}</span><input type="text" data-t="input:build-name" data-form="build-name" value="${esc(b.name)}" spellcheck="false" autocomplete="off"${b.invalid ? ' aria-invalid="true"' : ''}></label>`
       + `<div class="sr-bfield"><span>${esc(W.interface)}</span><div class="seg" role="radiogroup" aria-label="${esc(W.interface)}">${kinds}</div></div>${b.invalid ? `<p class="ed-note" role="alert">${icon(GL.counterexample)}<span>${esc(W.invalid)}</span></p>` : ''}</div>`;
-    const circuit = `<div class="sr-page sr-win">${ui.lens('info', GL.create, W.newTitle, W.newLine, body, 'sr-run sr-bcircuit', ui.btn('build:create', `${icon(GL.create)}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout))}</div>`;
+    const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${ui.cbar(W.newTitle, ui.cmd('build:create', GL.create, W.create, W.createAbout))}${body}</section></div>`;
     return { circuit, title: W.newTitle, file: () => null, changes: `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
   }
   const P = D.surface.workspace.paths, files = buildFiles(D, s), w = workOf(b), src = sourcesOf(D, w)[0] ?? null, K = buildKernels(D), offers = offersOf(D, w, src);
-  // The tiles: what each counts, each opening its record.
-  const ready = { project: true, features: !!b.spec, circuit: !!src, bindings: d.ports > 0, fixtures: d.ran, manifest: b.assembled };
-  const tone = { project: 'info', features: 'info', circuit: d.open ? 'amber' : 'green', bindings: 'green', fixtures: d.ran ? (d.held === d.total ? 'green' : 'red') : 'info', manifest: 'green' };
-  const tiles = `<div class="tiles sr-tiles sr-compact">${D.build.tiles.map((/** @type {any} */ t) => { const on = /** @type {any} */ (ready)[t.shows], v = on ? fill(t.value, d) : t.none; return ui.tile(on ? /** @type {any} */ (tone)[t.shows] : 'info', t.glyph, t.label, v, t.about, `build:tile:${t.id}`, b.focus === `tile:${t.id}`); }).join('')}${ui.gainTile}</div>`;
   // What the last step changed in the SEJ, before and after: circuit maintenance's shared strip.
   let strip = '';
   if (b.edit && src) {
@@ -1057,29 +1146,28 @@ export function buildWindows(D, s, ui) {
     strip = `<section class="sej-strip sr-strip" aria-label="${esc(fill(W.strip, d))}"><h3 class="sr-strip-h">${icon(GL.edit)}<span>${esc(fill(W.strip, d))}</span></h3>${stripHtmlOf(stripOfSources(before, after, { D: D.cm }), { D: D.cm, W: D.cm.strip, paint: ui.paint }).replace(/data-t="strip-([a-z-]+)"/g, 'data-t="build:strip:$1"')}</section>`;
   }
   // The run on the circuit: the fixture debugged, else the software's run, else the fixture open.
-  const lit = !src ? null : b.debug ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : b.executed ? softwareRunOf(D, src, b) : b.ran ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.fixture) ?? src.examples[0]) : null;
-  const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights: ui.lights(src, K, lit), prefix: 'build:part:' }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
+  const lit = !src ? null : b.debug ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : b.executed ? softwareRunOf(D, src, b) : b.ran ? ((/** @type {any} */ f) => (f ? runOf(D, src, f) : null))((src.examples ?? []).find((/** @type {any} */ x) => x.label === b.fixture) ?? src.examples?.[0]) : null;
+  // Each fixture where it stands in the Given, run from there, lit once run by what it reached: held, or caught; the one driving the run marked.
+  const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
+  for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
+  if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
+  const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
     : `<p class="ed-note">${icon(GL.build)}<span>${esc(b.feature != null ? W.ready : W.empty)}</span></p>`;
-  // The run overlay: each fixture and what it reached, the caught ones debuggable; the conditional breakpoint's run of every fixture.
-  // The coverage verifier's answer: every input reaching an outcome, or the input none reaches, pressed for its record.
-  const cv = d.coverage, coverage = cv ? ui.guide(cv.gaps ? GL.counterexample : GL.ok, `${W.coverage} · ${fill(cv.gaps ? W.uncovered : W.covered, cv)}`, cv.gaps ? fill(W.uncoveredAbout, cv) : fill(W.coveredAbout, cv), `${cv.gaps ? 'tone-red' : 'tone-green'}${b.focus === 'coverage' ? ' on' : ''}`, 'build:show:coverage') : '';
-  const overlay = d.total || cv ? `<div class="sr-obs sr-runs">${coverage}${d.total ? ui.guide(GL.fixture, `${W.fixtures} · ${d.ran ? fill(W.held, d) : d.total}`, W.fixturesAbout) : ''}${(d.total ? src?.examples ?? [] : []).map((/** @type {any} */ f) => {
-    const r = d.ran ? runOf(D, src, f) : null;
-    return ui.guide(r ? (r.holds ? GL.ok : GL.counterexample) : GL.fixture, r ? `${f.label} · ${r.holds ? r.outcome : fill(W.caught, r.caught)}` : f.label, r?.caught ? r.caught.errors.map((/** @type {any} */ e) => e.message).join('; ') : f.expect?.outcome ?? '', `${r ? (r.holds ? 'tone-green' : 'tone-red') : ''}${b.fixture === f.label ? ' on' : ''}`, `build:fixture:${f.label}`)
-      + (r && !r.holds ? ui.btn(`build:debug:${f.label}`, `${icon(GL.debug)}<span>${esc(W.debug)}</span>`, `act${b.debug === f.label ? ' on' : ''}`, W.debugAbout) : '');
-  }).join('')}${d.run ? ui.guide(GL.execute, `${W.user} · ${d.run.outcome}`, d.run.says, `${d.run.holds ? 'tone-green' : 'tone-red'}${b.focus === 'run' ? ' on' : ''}`, 'build:show:run') : ''}${b.condition && !d.built ? ui.btn('build:debug-all', `${icon(GL.condition)}<span>${esc(W.debugAll)}</span>`, `act${b.pauses ? ' on' : ''}`, W.debugAllAbout) : ''}</div>` : '';
-  // The engineer's next steps, each a press of the engineer's: no request goes to a model.
-  const acts = (b.feature == null ? ui.btn('build:feature', `${icon(GL.serves)}<span>${esc(W.feature)}</span>`, 'act primary', W.featureAbout) : '')
-    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && !b.done.includes(st.id)).map((/** @type {any} */ st) => ui.btn(`build:stage:${st.id}`, `${icon(st.glyph)}<span>${esc(st.act)}</span>`, 'act primary', st.about)).join('')
-    + offers.filter((o) => o.kind === 'fixture').map((o) => ui.btn(`build:edit:${o.stage}:${o.group}`, `${icon(GL.fixture)}<span>${esc(fill(W.newFixture, o))}</span>`, `act${b.writing?.group === o.group && b.writing?.stage === o.stage ? ' on' : ''}`, fill(W.newFixtureAbout, o))).join('')
-    // Once built, the project is what was built until it changes: a change offers the fixtures and assembly again, and a refused feature never assembles.
-    + (d.total && !d.built ? ui.btn('build:run-fixtures', `${icon(GL.run)}<span>${esc(W.runFixtures)}</span>`, 'act', W.runFixturesAbout) : '')
-    + (d.conditioned && b.covered !== worldKey(D, w) ? ui.btn('build:cover', `${icon(GL.verify)}<span>${esc(W.cover)}</span>`, 'act', W.coverAbout) : '')
-    + (b.feature != null && s.ide.file === buildFeaturePath(D, b) && !d.refused && formatGherkin(b.feature) !== b.feature ? ui.btn('build:format', `${icon(GL.code)}<span>${esc(W.format)}</span>`, 'act', W.formatAbout) : '')
-    + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? ui.btn('build:assemble', `${icon(GL.assemble)}<span>${esc(W.assemble)}</span>`, 'act primary', W.assembleAbout) : '')
-    + (d.built ? ui.btn('build:run', `${icon(GL.execute)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '')
-    // What the scene drawing the circuit adds beside: each language the circuit can be written in, where the scene offers them.
-    + (ui.acts ?? '');
+  // The toolbar: each provider's action where it applies, a press of the engineer's (no request goes to a model). The fixtures run from
+  // the circuit; the one in focus there, when caught, is debugged from here; the views each language writes the circuit in come after.
+  const C = ui.cmd, focused = runs.find(({ f }) => f.label === (b.debug ?? b.fixture)), caught = focused && !focused.r.holds ? [focused.f.label] : [];
+  const cmds = (b.feature == null ? C('build:feature', GL.serves, W.feature, W.featureAbout) : '')
+    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && !b.done.includes(st.id)).map((/** @type {any} */ st) => C(`build:stage:${st.id}`, st.glyph, st.act, st.about)).join('')
+    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'generate' && src && !b.done.includes(st.id) && !d.open && d.conditioned).map((/** @type {any} */ st) => C('build:generate', st.glyph, st.act, st.about, !!b.writing?.generate)).join('')
+    + offers.filter((o) => o.kind === 'fixture').map((o) => C(`build:edit:${o.stage}:${o.group}`, GL.fixture, fill(W.newFixture, o), fill(W.newFixtureAbout, o), b.writing?.group === o.group && b.writing?.stage === o.stage)).join('')
+    + (d.conditioned && b.covered !== worldKey(D, w) ? C('build:cover', GL.verify, W.cover, W.coverAbout) : '')
+    + (b.feature != null && s.ide.file === buildFeaturePath(D, b) && !d.refused && formatGherkin(b.feature) !== b.feature ? C('build:format', GL.code, W.format, W.formatAbout) : '')
+    + caught.map((label) => C(`build:debug:${label}`, GL.debug, fill(W.debugIt, { fixture: label }), W.debugAbout, b.debug === label)).join('')
+    + (b.condition && !d.built && src ? C('build:debug-all', GL.condition, W.debugAll, W.debugAllAbout, !!b.pauses) : '')
+    // Once built, the project is what was built until it changes: a change offers the assembly again, and a refused feature never assembles.
+    + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? C('build:assemble', GL.assemble, W.assemble, W.assembleAbout) : '')
+    + (d.built ? C('build:run', GL.execute, W.run, W.runAbout) : '');
+  const bar = ui.cbar(fill(W.circuitTitle, d), cmds + (ui.acts ? `<span class="sr-sep" aria-hidden="true"></span>${ui.acts}` : ''), `${ui.gain ?? ''}${ui.camBar}`);
   // The project editor: the file open, in colour; the feature always typed into it, compiled as it is typed; and what stands under it.
   const file = (/** @type {string} */ path) => {
     const f = files[path];
@@ -1089,8 +1177,7 @@ export function buildWindows(D, s, ui) {
       : codeHtml(D, f, b, offers);
     return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${pane}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
   };
-  const body = `<div class="sr-runh">${overlay}${ui.camBar}</div>${drawing}`;
-  const circuit = `<div class="sr-page sr-win">${tiles}${ui.lens(d.ran && d.held < d.total ? 'red' : 'info', GL.build, fill(W.circuitTitle, d), src ? fill(W.circuitLine, d) : W.emptyLine, body, 'sr-run sr-bcircuit', acts)}</div>`;
+  const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${bar}${drawing}</section></div>`;
   return { circuit, title: fill(W.circuitTitle, d), file, changes: strip || `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
 }
 
@@ -1106,6 +1193,10 @@ export function buildEvidence(D, s, ui) {
     return ui.wrap(`${ui.head(GL.edit, part.split(':').slice(1).join(':') || part, `${src.id} · ${part}`)}${unlinked(reveal)}${ui.proc(E.processes.part)}`);
   }
   if (b.focus === 'request' && b.assembled) return ui.wrap(`${ui.head(GL.assemble, W.assemble, W.assembleAbout)}${ui.block(E.request, buildRequest(D, s), D.build.contracts.request)}${ui.proc(E.processes.request)}`);
+  if (b.focus?.startsWith('gen:') && b.generated && src && D.build.run) {
+    const g = generationOf(D, src), f = g.fixtures[Number(b.focus.slice(4))];
+    if (f) return ui.wrap(`${ui.head(GL.fixture, genName(src, f) || f.expect.outcome, `${W.slack} ${f.slack.join(' · ')}`)}${ui.block(E.generation, f, D.build.contracts.generation)}${ui.proc(E.processes.generation)}`);
+  }
   if (b.focus === 'coverage' && b.covered && src) { const doc = coverageDoc(D, src, b.name), cv = { tried: doc.tried, gaps: doc.gaps.length }; return ui.wrap(`${ui.head(GL.verify, W.coverage, fill(cv.gaps ? W.uncovered : W.covered, cv))}${ui.block(E.coverage, doc, D.build.contracts.coverage)}${ui.proc(E.processes.coverage)}`); }
   if (b.focus === 'fixture' && b.fixture && src && b.ran) {
     const r = runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.fixture));
@@ -1120,15 +1211,6 @@ export function buildEvidence(D, s, ui) {
     // A part of the strip pressed: what the step changed, the part's own piece of it where the strip keeps one by that name.
     const item = /** @type {any} */ (stripOfSources(keptOf(D, sourcesOf(D, b.edit.from)[0]), keptOf(D, sourcesOf(D, b.edit.to)[0]), { D: D.cm })), part = b.focus.slice(6), d = /** @type {any} */ (buildData(D, s));
     return ui.wrap(`${ui.head(GL.edit, fill(W.strip, d), part)}${ui.block(E.strip, part in item ? item[part] : item, `${item.cap} · ${part}`)}${ui.proc(E.processes.strip)}`);
-  }
-  if (b.focus?.startsWith('tile:')) {
-    const t = D.build.tiles.find((/** @type {any} */ x) => `tile:${x.id}` === b.focus), v = t.shows === 'project' ? files[P.manifest]?.value ?? null
-      : t.shows === 'features' ? (b.spec ? [{ feature: b.spec.id, digest: featureDigests(D, b)[0], scenarios: b.spec.scenarios.map((/** @type {any} */ x) => x.id) }] : null)
-      : t.shows === 'circuit' ? (src ? circuitOf(src) : null)
-      : t.shows === 'bindings' ? (src?.providers ?? []).map((/** @type {any} */ p) => keptPort(D, p))
-      : t.shows === 'fixtures' ? (src?.examples ?? []).map((/** @type {any} */ f) => { const r = b.ran ? runOf(D, src, f) : null; return { fixture: f.label, expect: f.expect?.outcome ?? null, reached: r?.outcome ?? null, caught: r?.caught ?? null }; })
-      : b.assembled ? buildResult(D, s) : null;
-    return ui.wrap(`${ui.head(t.glyph, t.label, t.about)}${ui.block(E.record, v, t.from)}${ui.proc(E.processes[t.shows])}`);
   }
   return '';
 }

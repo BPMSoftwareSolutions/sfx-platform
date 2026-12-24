@@ -1,0 +1,184 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/fixture-generation.v1.json",
+ "title": "What the fixture generator answers: a fixture for every path to an outcome",
+ "description": "Each value a decision reads tried at its boundaries (the coverage verifier’s, the values either side of every number it is compared with, and the keys a database holds), run for real against a fresh database or decided on the answers the providers recorded, by rule (circuit maintenance’s js/paths.js), never a model and never sampling. For each path the run nearest its boundaries is kept, its input and every answer recorded, for the engineer to name. A run caught before an outcome is a failure, never a fixture.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "circuit",
+  "on",
+  "tried",
+  "caught",
+  "branches",
+  "fixtures"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "fixture-generation.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The circuit tried, by its SEJ digest."
+  },
+  "on": {
+   "type": "string",
+   "enum": [
+    "recorded",
+    "run"
+   ],
+   "description": "How each input was run: on the answers the providers recorded on the project’s own input, or for real on a kernel against a fresh database."
+  },
+  "kernel": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The kernel each input ran on, where they ran for real."
+  },
+  "tried": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "How many inputs were run."
+  },
+  "caught": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many runs a contract caught before an outcome: failures to repair."
+  },
+  "branches": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "all",
+    "taken",
+    "untaken"
+   ],
+   "properties": {
+    "all": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Every side of every decision and every outcome."
+    },
+    "taken": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "How many the kept fixtures take between them."
+    },
+    "untaken": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Each side no kept fixture takes, by its pointer."
+    }
+   }
+  },
+  "fixtures": {
+   "type": "array",
+   "minItems": 1,
+   "description": "One for every path, in the order of the outcomes they reach.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "given",
+     "outcome",
+     "slack",
+     "tried",
+     "path",
+     "answers"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The name the engineer gave it."
+     },
+     "given": {
+      "type": "object",
+      "description": "Its input."
+     },
+     "outcome": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "description": "The outcome its path reaches."
+     },
+     "slack": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "description": "How far each comparison it decided stood from tipping, nearest first: 0 on its boundary."
+     },
+     "tried": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Which run it is, in the order they were tried."
+     },
+     "path": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "pointer",
+        "took"
+       ],
+       "properties": {
+        "pointer": {
+         "type": "string",
+         "minLength": 1
+        },
+        "took": {
+         "type": "string",
+         "enum": [
+          "run",
+          "skip",
+          "then",
+          "else",
+          "reached",
+          "passed"
+         ]
+        }
+       }
+      },
+      "description": "Each decision it reached, by its pointer, and the side it took."
+     },
+     "answers": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Every answer its providers gave, by digest."
+     }
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "on": {
+      "const": "run"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "kernel"
+    ]
+   }
+  }
+ ]
+}

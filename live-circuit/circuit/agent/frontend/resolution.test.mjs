@@ -366,9 +366,13 @@ test('Prove reads every count off the recorded proof, before the repair and afte
   // (What typing the frontend's feature placed is its compiler's count, the steps and outcomes it wrote, not the proof's.)
   const handled = s.runs.filter((/** @type {string} */ r) => r.startsWith('prove|') && !r.startsWith('prove|compile|')).map(proveCounts).reduce((a, /** @type {any} */ c) => Object.fromEntries(Object.keys(c).map((k) => [k, (a[k] ?? 0) + c[k]])), /** @type {any} */ ({}));
   const ports = projectData(D, plan.frontend).build.stages.filter((/** @type {any} */ st) => st.how === 'press').reduce((a, /** @type {any} */ st) => a + st.edits.length, 0), E = P.endToEnd.length;
+  // The adapter generator's ports as it wrote them, before the repair revised the rules, each file checked and every line placed; the fixture
+  // generator's runs, each proved, and every fixture it kept placed.
+  const adapters = D.projects[plan.backend].implementations.filter((/** @type {any} */ x) => x.recipe).map((/** @type {any} */ x) => x.before ?? x), G = P.generation;
+  const lines = adapters.reduce((a, /** @type {any} */ x) => a + x.text.split('\n').length - 1, 0);
   assert.deepEqual(handled, {
-    checked: 2 * K.length * T + ports, placed: sum((k) => P.projections[k].readBack.held), stored: 1, traced: 0,
-    proved: n * K.length + K.length + n * K.length + P.frontend.length + 1 + (E * K.length - 1), compared: n * (K.length - 1) + n * K.length + E * (K.length - 1),
+    checked: 2 * K.length * T + ports + adapters.length, placed: sum((k) => P.projections[k].readBack.held) + lines + G.fixtures.length, stored: 1, traced: 0,
+    proved: n * K.length + K.length + n * K.length + P.frontend.length + 1 + (E * K.length - 1) + G.tried, compared: n * (K.length - 1) + n * K.length + E * (K.length - 1),
   });
   // A proof of fewer fixtures and fewer cases is counted as fewer: nothing is counted but what the record holds.
   const fewer = { ...D, prove: { ...D.prove, proof: { ...P, backend: P.backend.slice(0, -1), endToEnd: P.endToEnd.slice(0, -1) } } };

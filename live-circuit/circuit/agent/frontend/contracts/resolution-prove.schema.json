@@ -246,18 +246,20 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "kernel",
-    "file",
+    "rules",
+    "about",
     "edits"
    ],
    "properties": {
-    "kernel": {
+    "rules": {
      "type": "string",
-     "pattern": "^[a-z][a-z0-9-]*$"
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "The kernel whose adapter rules the repair revises."
     },
-    "file": {
+    "about": {
      "type": "string",
-     "pattern": "^data/projects/[a-z0-9-]+/providers/[A-Za-z0-9._-]+$"
+     "minLength": 1,
+     "maxLength": 300
     },
     "edits": {
      "type": "array",
@@ -266,16 +268,20 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+       "pointer",
        "before",
        "after"
       ],
       "properties": {
+       "pointer": {
+        "type": "string",
+        "pattern": "^(/[^/]+)+$"
+       },
        "before": {
-        "type": "string"
+        "description": "The rule's value before, null where there was none."
        },
        "after": {
-        "type": "string",
-        "minLength": 1
+        "description": "The rule's value after, null where there is none."
        }
       }
      }
@@ -300,7 +306,9 @@
     "divergence",
     "frontend",
     "endToEnd",
-    "drafts"
+    "drafts",
+    "adapters",
+    "generation"
    ],
    "properties": {
     "proven": {
@@ -506,6 +514,213 @@
        }
       }
      }
+    },
+    "adapters": {
+     "type": "object",
+     "description": "Each port the adapter generator wrote, by kernel: its file, its lines, its digest, the recipe and the adapter rules (their revision and digest) it was written from, and how many lines are credited to a rule.",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "port",
+       "file",
+       "lines",
+       "digest",
+       "recipe",
+       "rules",
+       "credited"
+      ],
+      "properties": {
+       "port": {
+        "type": "string"
+       },
+       "file": {
+        "type": "string"
+       },
+       "lines": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "recipe": {
+        "type": "string"
+       },
+       "rules": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "path",
+         "id",
+         "revision",
+         "digest"
+        ],
+        "properties": {
+         "path": {
+          "type": "string"
+         },
+         "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The rules, by the id they are kept under."
+         },
+         "revision": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+         }
+        }
+       },
+       "credited": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "generation": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "What the fixture generator did, for real: what it knew from the seed rows, how many inputs it ran on the backend's own kernel, how many were caught, the branches the kept fixtures take, and each fixture kept: the engineer's name for it, its input, outcome, slack, the run it came from, its path and its answers by digest.",
+     "additionalProperties": false,
+     "required": [
+      "kernel",
+      "recipe",
+      "known",
+      "tried",
+      "caught",
+      "branches",
+      "fixtures",
+      "circuit",
+      "seeds"
+     ],
+     "properties": {
+      "kernel": {
+       "type": "string"
+      },
+      "recipe": {
+       "type": "string"
+      },
+      "known": {
+       "type": "object"
+      },
+      "tried": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "caught": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "branches": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "all",
+        "taken",
+        "untaken"
+       ],
+       "properties": {
+        "all": {
+         "type": "integer"
+        },
+        "taken": {
+         "type": "integer"
+        },
+        "untaken": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "fixtures": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "label",
+         "given",
+         "outcome",
+         "slack",
+         "tried",
+         "path",
+         "answers"
+        ],
+        "properties": {
+         "label": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "given": {
+          "type": "object"
+         },
+         "outcome": {
+          "type": "string"
+         },
+         "slack": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "description": "How far each comparison it decided stood from tipping, in order: 0 on its boundary."
+         },
+         "tried": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "path": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "pointer",
+            "took"
+           ],
+           "properties": {
+            "pointer": {
+             "type": "string"
+            },
+            "took": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "answers": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+         }
+        }
+       }
+      },
+      "circuit": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$",
+       "description": "The circuit tried, by its SEJ digest."
+      },
+      "seeds": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "description": "How many rows each table of the seed database held: what the generator read each compared value and given key from."
+      }
+     }
     }
    }
   },
@@ -516,7 +731,11 @@
     "about",
     "window",
     "words",
-    "glyphs"
+    "glyphs",
+    "contracts",
+    "store",
+    "generation",
+    "statuses"
    ],
    "properties": {
     "$schema": {
@@ -560,6 +779,89 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
      }
+    },
+    "contracts": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "recipe",
+      "adapters",
+      "generation",
+      "request",
+      "admission",
+      "comparison"
+     ],
+     "properties": {
+      "recipe": {
+       "const": "adapter-recipe.v1",
+       "description": "What the engineer writes for a port."
+      },
+      "adapters": {
+       "const": "adapter-generation.v1",
+       "description": "What the adapter generator answers."
+      },
+      "generation": {
+       "const": "fixture-generation.v1",
+       "description": "What the fixture generator answers."
+      },
+      "request": {
+       "const": "end-to-end-proof-request.v1",
+       "description": "What the engineer asks the proof."
+      },
+      "admission": {
+       "const": "program-admission.v1",
+       "description": "What the program admitter answers."
+      },
+      "comparison": {
+       "const": "kernel-comparison.v1",
+       "description": "What the kernel comparer answers."
+      }
+     },
+     "description": "The contracts the proof window’s generators answer under."
+    },
+    "store": {
+     "type": "string",
+     "pattern": "\\{project\\}.*\\{kind\\}.*\\{hex\\}",
+     "description": "Where a document is kept in cloud storage, by its digest."
+    },
+    "generation": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "on"
+     ],
+     "properties": {
+      "on": {
+       "const": "run",
+       "description": "The backend’s fixtures are generated from real runs on its kernel, each against a fresh database."
+      }
+     },
+     "description": "How the fixture generator runs each input it tries for the backend."
+    },
+    "statuses": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "admitted",
+      "refused",
+      "agree",
+      "differ"
+     ],
+     "properties": {
+      "admitted": {
+       "const": "ADMITTED"
+      },
+      "refused": {
+       "const": "REFUSED"
+      },
+      "agree": {
+       "const": "AGREE"
+      },
+      "differ": {
+       "const": "DIFFER"
+      }
+     },
+     "description": "The statuses the program admitter and the kernel comparer answer, as their contracts name them."
     }
    }
   }

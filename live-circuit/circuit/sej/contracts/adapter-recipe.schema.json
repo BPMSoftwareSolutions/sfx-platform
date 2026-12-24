@@ -1,0 +1,126 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/adapter-recipe.json",
+ "title": "A port's operations as the engineer writes them on its database",
+ "description": "What the engineer writes of a port on a database, and nothing else: each operation's SQL, every parameter named by its request field (:sku), and each answer field from a column the SQL answers or a request field (:totalCents). A read answers a row or none, its found field saying which; a write's statements run in one transaction, each checking how many rows it changed or reading the columns it returns. The adapter generator (js/adapter.js) writes the port in every kernel's language from this, the port's contracts and the database's schema, and names at its pointer whatever they disagree on.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "port",
+  "engine",
+  "about",
+  "operations"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "port": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "engine": {
+   "enum": [
+    "sqlite"
+   ]
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300
+  },
+  "operations": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "operation",
+     "fields"
+    ],
+    "oneOf": [
+     {
+      "required": [
+       "read",
+       "found"
+      ]
+     },
+     {
+      "required": [
+       "write"
+      ]
+     }
+    ],
+    "properties": {
+     "operation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The part of its provider's id after the port's: orders-db/find-item is find-item."
+     },
+     "read": {
+      "type": "string",
+      "pattern": "^\\s*SELECT\\b",
+      "description": "One SELECT from one table."
+     },
+     "found": {
+      "type": "string",
+      "description": "The answer field that says a row was found."
+     },
+     "write": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sql"
+       ],
+       "anyOf": [
+        {
+         "required": [
+          "changes",
+          "otherwise"
+         ]
+        },
+        {
+         "required": [
+          "returns"
+         ]
+        }
+       ],
+       "properties": {
+        "sql": {
+         "type": "string",
+         "pattern": "^\\s*(INSERT|UPDATE|DELETE)\\b"
+        },
+        "changes": {
+         "type": "integer",
+         "minimum": 0,
+         "description": "How many rows it must change, or the write is taken back."
+        },
+        "otherwise": {
+         "type": "string",
+         "pattern": "^[A-Z][A-Z0-9_]*$",
+         "description": "The failure it answers when it changes another number."
+        },
+        "returns": {
+         "const": true,
+         "description": "It reads the columns its RETURNING names."
+        }
+       }
+      }
+     },
+     "fields": {
+      "type": "object",
+      "description": "Each answer field from a column the SQL answers, or a request field (:name).",
+      "additionalProperties": {
+       "type": "string",
+       "pattern": "^:?[A-Za-z_][A-Za-z0-9_]*$"
+      }
+     }
+    }
+   }
+  }
+ }
+}

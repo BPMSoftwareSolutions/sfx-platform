@@ -152,7 +152,7 @@ button.crumb:hover { background: var(--raise); color: var(--ink); }
 .part .req { fill: var(--gold); }
 .part .num { fill: color-mix(in srgb, var(--tone) 22%, var(--part)); stroke: var(--tone); }
 .part .num-t { fill: var(--ink); font-weight: 700; }
-.k-capability { --tone: var(--blue); } .k-given, .k-field { --tone: var(--gold); } .k-event { --tone: var(--blue); }
+.k-capability { --tone: var(--blue); } .k-given, .k-field, .k-fixtures, .k-fixture { --tone: var(--gold); } .k-event { --tone: var(--blue); }
 .k-operation { --tone: var(--blue); } .k-slot { --tone: color-mix(in srgb, var(--blue) 60%, var(--violet)); } .k-provider { --tone: var(--violet); }
 .k-kernel { --tone: var(--green); } .k-model { --tone: var(--magenta); } .k-then, .k-variant { --tone: var(--green); } .k-named, .k-unmatched { --tone: var(--amber); }
 .k-experience { --tone: var(--cyan); } .k-observe { --tone: var(--cyan); } .k-add { --tone: var(--ink3); }

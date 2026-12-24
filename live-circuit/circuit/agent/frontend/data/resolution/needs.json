@@ -388,7 +388,7 @@
     "build#sync/refuse-feature",
     "build#sync/keep-in-sync",
     "build#cover/close-coverage",
-    "build#test/write-fixtures",
+    "build#test/generate-fixtures",
     "build#test/debug-caught-fixture",
     "build#test/repair-circuit",
     "build#test/pause-on-condition",
@@ -410,9 +410,10 @@
     "prove#backend/write-backend",
     "prove#backend/admit-backend",
     "prove#backend/refuse-operator",
+    "prove#backend/generate-adapters",
     "prove#backend/read-implementation",
+    "prove#kernels/generate-backend-fixtures",
     "prove#kernels/find-divergence",
-    "prove#kernels/repair-implementation",
     "prove#kernels/prove-backend",
     "prove#frontend/write-frontend",
     "prove#frontend/proof-savings"
@@ -586,6 +587,30 @@
    "beats": [
     "build#cover/cover-outcomes",
     "build#cover/close-coverage"
+   ]
+  },
+  {
+   "id": "generate-fixtures",
+   "title": "Generate a circuit’s fixtures by rule: try each value a decision reads at its boundaries (the coverage verifier’s, either side of every value a seed row holds, each key the seed rows hold and the least key its pattern admits that none holds), run each input for real against a fresh database or on the answers its providers recorded, and keep for each path the run nearest its boundaries with every answer recorded, in fixture-generation.v1 naming the circuit by its digest. A caught run is counted, never kept. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "generate-fixtures"
+   ],
+   "beats": [
+    "build#test/generate-fixtures",
+    "prove#kernels/generate-backend-fixtures"
+   ]
+  },
+  {
+   "id": "generate-adapters",
+   "title": "Write a port in every kernel’s language by rule from the engineer’s recipe (adapter-recipe.v1), the port’s contracts, the database’s schema and each language’s adapter rules by revision, every line credited to its rule, in adapter-generation.v1. A finding names its pointer and writes nothing, and a difference the kernels find is mended by a rule revision that writes every port it touches again. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "generate-adapters"
+   ],
+   "beats": [
+    "prove#backend/generate-adapters",
+    "prove#kernels/repair-implementation"
    ]
   },
   {

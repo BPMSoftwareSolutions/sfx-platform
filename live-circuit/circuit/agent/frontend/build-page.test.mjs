@@ -21,7 +21,7 @@ import { problems, inlined } from '../../contract-check.js';
 import { canonical } from '../../sej/js/declaration.js';
 import { projectExperience, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, keptPortsOf, portsWith, docsAt, servedTo, buildProjectOf } from '../js/project-experience.js';
 import { initial, apply, namedBuild, typeIn, needOfPress } from '../js/resolution-view.js';
-import { buildType, buildFiles, buildKeptFiles, buildProject, buildResult, buildData, worldOf, workOf, buildFeaturePath } from '../js/build.js';
+import { buildType, buildFiles, buildKeptFiles, buildProject, buildResult, buildData, worldOf, workOf, buildFeaturePath, generationOf } from '../js/build.js';
 import { langStart, langDocs } from '../js/language.js';
 import { requestOf, producedOf, catalogued } from '../js/served.js';
 import { ideScreen } from '../js/ide.js';
@@ -73,11 +73,14 @@ const PORTS = [
   { id: 'write-greeting', request: { type: 'object', additionalProperties: false, required: ['contractId', 'person'], properties: { contractId: { const: 'greeting-request.v1' }, person: digest } },
     answer: { type: 'object', additionalProperties: false, required: ['greeting'], properties: { greeting: { type: 'string' } } } },
 ];
-const someone = `sha256:${'a'.repeat(64)}`, nobody = `sha256:${'0'.repeat(64)}`;
-const FIXTURES = /** @type {Record<string, any>} */ ({
-  GREETED: { label: 'Ada', given: { name: 'Ada' }, answers: { find: { person: { digest: someone }, found: 1 }, greet: { greeting: 'Hello, Ada.' } }, expect: { outcome: 'GREETED' } },
-  UNKNOWN: { label: 'Nobody', given: { name: 'Zed' }, answers: { find: { person: { digest: nobody }, found: 0 }, greet: { greeting: 'Hello.' } }, expect: { outcome: 'UNKNOWN' } },
-});
+const someone = `sha256:${'a'.repeat(64)}`;
+/**
+ * Test data: what the greeter's providers answered on its own input, as a recorded run gives them. The page records no project's own run yet
+ * (undone work: the generate-fixtures capability's real run), so the fixture generator is handed these, as the design's example is handed its.
+ */
+const RECORDED = { given: { name: 'Ada' }, answers: { find: { person: { digest: someone }, found: 1 }, greet: { greeting: 'Hello, Ada.' } } };
+/** The name the engineer gives the fixture the generator keeps for each outcome. */
+const NAMES = /** @type {Record<string, string>} */ ({ GREETED: 'Ada', UNKNOWN: 'Nobody' });
 const found = (/** @type {string} */ op) => ({ op, left: { op: 'path', path: 'find.found' }, right: { op: 'literal', value: 0 } });
 const CONDITIONS = /** @type {Record<string, any>} */ ({ GREETED: found('greater-than'), UNKNOWN: found('equals') });
 
@@ -86,6 +89,7 @@ function opened(files, active) {
   const { build, code } = projectFilesOf(files);
   const X = /** @type {any} */ (servedTo(projectExperience({ id: ID, name: 'greeter', glyph: A.resolutionGlyphs.build, entry: null, code, from: null, build }), active));
   X.ports = PORTS;
+  X.build = { ...X.build, run: RECORDED };
   const s = buildOpened(X, initial(X, X.start), code, (y) => namedBuild(X, y, 'greeter', REACH));
   return { X, s };
 }
@@ -120,7 +124,11 @@ function built(active = listable) {
   for (const st of circuit().steps) { const k = offered(X, s, st.name); if (k) { s = apply(X, s, `build:edit:${k}:${st.name}`); s = apply(X, s, 'build:keep'); } }
   for (const o of circuit().outcomes) { s = apply(X, s, `build:edit:${offered(X, s, o.id)}:${o.id}`); s = buildType(X, s, 'input:build-sej', JSON.stringify(CONDITIONS[o.id])); s = apply(X, s, 'build:keep'); }
   s = press(X, s, 'build:cover', log);
-  for (const o of circuit().outcomes) { s = apply(X, s, `build:edit:${offered(X, s, o.id)}:${o.id}`); s = buildType(X, s, 'input:build-sej', JSON.stringify(FIXTURES[o.id])); s = apply(X, s, 'build:keep'); }
+  // The fixture generator keeps a fixture for each path on the recorded answers, taken by the page's rule as Create is (its consumer's
+  // request is the owner's to declare; see the test below); the engineer names each.
+  s = apply(X, s, 'build:generate');
+  generationOf(X, circuit()).fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { s = buildType(X, s, `input:build-fixture:${i}`, NAMES[f.expect.outcome]); });
+  s = apply(X, s, 'build:keep');
   s = press(X, s, 'build:run-fixtures', log);
   s = press(X, s, 'build:debug:Ada', log);
   const fix = offered(X, s, 'greet');
@@ -182,19 +190,19 @@ test('page, with test data: built through its presses, every provider press goes
   assert.ok('request' in sent('build:cover'), 'the coverage verifier is sent its request');
   const asm = sent('build:assemble');
   assert.ok('request' in asm, `the assembler is sent its request: ${JSON.stringify(asm.code ? asm : null)}`);
-  assert.ok(asm.request.runs.length === Object.keys(FIXTURES).length && asm.request.coverage.length === 1, 'with every run the page made and its circuit\'s coverage');
+  assert.ok(asm.request.runs.length === Object.keys(NAMES).length && asm.request.coverage.length === 1, 'with every run the page made and its circuit\'s coverage');
 });
 
 test('test data: every run the page made is held as scenario-run.v1, and every circuit\'s coverage as circuit-coverage.v1, each held to its flow contract', () => {
   const { X, s } = built(), docs = docsAt(X, s);
   const runs = docs.filter((d) => d.contractId === RUN), covers = docs.filter((d) => d.contractId === B.contracts.coverage);
-  assert.equal(runs.length, Object.keys(FIXTURES).length, 'one for each fixture the page ran on the circuit as it stands');
+  assert.equal(runs.length, Object.keys(NAMES).length, 'one for each fixture the page ran on the circuit as it stands');
   for (const r of runs) {
     assert.deepEqual(problems(flow(RUN), r), [], `${r.run} holds to its flow contract`);
     assert.equal(r.visits[0].kernel, X.build.kernel, 'run on the frontend kernel');
     assert.ok(r.visits[0].calls.length && r.visits[0].calls.every((/** @type {any} */ c) => c.provenance === 'controlled'), 'every answer a fixture\'s');
   }
-  assert.deepEqual(runs.map((r) => [r.outcome, r.expected]).sort(), Object.values(FIXTURES).map((f) => [f.expect.outcome, f.expect.outcome]).sort(), 'each reached the outcome its fixture expects');
+  assert.deepEqual(runs.map((r) => [r.outcome, r.expected]).sort(), Object.keys(NAMES).map((o) => [o, o]).sort(), 'each reached the outcome its fixture expects');
   assert.equal(covers.length, 1);
   assert.deepEqual(problems(flow(B.contracts.coverage), covers[0]), []);
   // Before any fixture runs, nothing is held as a run: nothing is synthetic.
@@ -219,6 +227,18 @@ test('test data: saved as the page keeps it and reopened, the feature and its SE
   const refused = buildType(X, apply(X, s, 'build:feature'), 'input:build-feature', `${FEATURE}\n  | open`);
   const kept = buildChanges(X, s, null).kept;
   assert.deepEqual(buildChanges(X, refused, kept).changed, {}, 'refused, nothing kept');
+});
+
+test('page, with test data: Generate, its row listed, sends what its row takes', { todo: 'the owner\'s: generate-fixtures is handed sej-source, working-project.v1 and scenario-run.v1 and has no request contract of its own, so requestOf answers REQUEST_UNCOMPOSED and Generate waits on the live page' }, () => {
+  let { X, s } = opened({ [P.manifest]: madeManifest }, listable);
+  const log = /** @type {any[]} */ ([]), circuit = () => /** @type {any} */ (Object.values(worldOf(X, workOf(s.build)))[0]);
+  s = apply(X, s, 'build:create'); s = apply(X, s, 'build:feature'); s = buildType(X, s, 'input:build-feature', FEATURE);
+  s = apply(X, s, `build:stage:${B.stages.find((/** @type {any} */ st) => st.how === 'press').id}`);
+  for (const st of circuit().steps) { const k = offered(X, s, st.name); if (k) { s = apply(X, s, `build:edit:${k}:${st.name}`); s = apply(X, s, 'build:keep'); } }
+  for (const o of circuit().outcomes) { s = apply(X, s, `build:edit:${offered(X, s, o.id)}:${o.id}`); s = buildType(X, s, 'input:build-sej', JSON.stringify(CONDITIONS[o.id])); s = apply(X, s, 'build:keep'); }
+  const x = press(X, s, 'build:generate', log);
+  assert.ok(log[0].sent.every((/** @type {any} */ q) => 'request' in q), JSON.stringify(log[0].sent));
+  assert.ok(x.build.writing?.generate, 'the generated fixtures open for the engineer to name');
 });
 
 test('rule: the binder\'s ports come from the active catalogue\'s published documents, only where the platform holds both contracts', () => {

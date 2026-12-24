@@ -2,6 +2,24 @@
  "$schema": "frontend/contracts/resolution-prove.schema.json",
  "about": "The Prove scene's words and glyph roles: the kernel proof window, its tables, its presses and the inspector's records. Every value a table shows is the proof's record (data/prove/proof.json), by digest.",
  "window": "proof",
+ "contracts": {
+  "recipe": "adapter-recipe.v1",
+  "adapters": "adapter-generation.v1",
+  "generation": "fixture-generation.v1",
+  "request": "end-to-end-proof-request.v1",
+  "admission": "program-admission.v1",
+  "comparison": "kernel-comparison.v1"
+ },
+ "store": "projects/{project}/{kind}/{hex}.json",
+ "generation": {
+  "on": "run"
+ },
+ "statuses": {
+  "admitted": "ADMITTED",
+  "refused": "REFUSED",
+  "agree": "AGREE",
+  "differ": "DIFFER"
+ },
  "words": {
   "title": "Kernel proof",
   "line": "{backend} on {kernels} kernels · {frontend} on the page kernel",
@@ -16,7 +34,7 @@
   "compare": "Compare",
   "compareAbout": "Compare the kernels’ runs at every pointer and name the first where two differ.",
   "repair": "Repair",
-  "repairAbout": "Apply the repair to the implementation that differs and run that fixture again on every kernel.",
+  "repairAbout": "Revise the adapter rule that differs, have the adapter generator write that adapter again and run that fixture on every kernel.",
   "prove": "Prove",
   "proveAbout": "Compare every fixture’s outcome and rows across every kernel, by digest.",
   "project": "Project into every language",
@@ -75,8 +93,24 @@
    "divergence": "scripts/prove/prove.mjs: the implementation before its repair run on its kernel, firstDifference over the steps",
    "projection": "scripts/prove/prove.mjs: projectCircuit by the language profile, compiled and run natively, readExpression on every range",
    "frontend": "fixtureRunOf through the page kernel, the backend's answers recorded",
-   "endToEnd": "scripts/prove/prove.mjs: the frontend's steps on the page kernel, its call to the backend on each kernel for real, its page provider real"
-  }
+   "endToEnd": "scripts/prove/prove.mjs: the frontend's steps on the page kernel, its call to the backend on each kernel for real, its page provider real",
+   "adapters": "js/adapter.js adapterOf, in the bundle: the recipe, the port’s contracts, the database’s schema and each language’s adapter rules, every line credited",
+   "generation": "scripts/prove/prove.mjs: trialsOf and fixturesOf (js/paths.js), each input run on the backend’s kernel against a fresh database"
+  },
+  "adapters": "Generate adapters",
+  "adaptersAbout": "Have the adapter generator write the database port in every kernel’s language from the recipe, each line credited to its rule.",
+  "adaptersTitle": "The port written in every language",
+  "adaptersLine": "{files} files · {credited} of {lines} lines credited to a rule",
+  "generate": "Generate fixtures",
+  "generateAbout": "Have the fixture generator run every boundary input against a fresh database and keep a fixture for every path.",
+  "generationTitle": "A fixture for every path, from real runs",
+  "generationLine": "{tried} runs on {kernel} · {taken} of {branches} branches",
+  "rules": "Rules",
+  "credited": "Credited",
+  "slack": "Slack",
+  "path": "Path",
+  "ruleAt": "{kernel} rules at {pointer}",
+  "ruleRevision": "{id} · revision {revision}"
  },
  "glyphs": {
   "admit": "shield",
@@ -93,6 +127,7 @@
   "kernel": "layers",
   "fixture": "fixture",
   "page": "desktop",
-  "rows": "database"
+  "rows": "database",
+  "adapt": "wand"
  }
 }

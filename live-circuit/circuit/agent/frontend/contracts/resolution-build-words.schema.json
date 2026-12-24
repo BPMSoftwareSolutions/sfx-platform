@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-build-words.json",
  "title": "What Build draws for any project (sfx-platform, agent/frontend/data/resolution/build-words.json): the words of the resolution design's build contract",
- "description": "The resolution design's build contract (resolution-build.schema.json) without the software a scene builds: its project, name, glyph, interface, features, kernel, profiles, condition and run, and the edits each step recorded, are the example's and are kept evidence, never served (AGENTS.md: ship nothing synthetic). What is left is what the page draws for any project the engineer builds.",
+ "description": "The resolution design's build contract (resolution-build.schema.json) without the software a scene builds: its project, name, glyph, interface, features, kernel, profiles, condition, run and generation, and the edits each step recorded, are the example's and are kept evidence, never served (AGENTS.md: ship nothing synthetic). What is left is what the page draws for any project the engineer builds.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -12,7 +12,6 @@
   "store",
   "contracts",
   "outcomes",
-  "tiles",
   "evidence",
   "gain",
   "words",
@@ -116,9 +115,10 @@
       "enum": [
        "press",
        "complete",
-       "type"
+       "type",
+       "generate"
       ],
-      "description": "How the engineer writes the step: press, the whole step in one press of a tool that works by rule (act names the press); complete, each step or caught field from the completions the bound ports' contracts give; type, each outcome or fixture typed in SEJ. A group is the step or outcome an edit's pointer names, the outcome a fixture reaches, the provider a port binds."
+      "description": "How the engineer writes the step: press, the whole step in one press of a tool that works by rule (act names the press); complete, each step or caught field from the completions the bound ports' contracts give; type, each outcome or fixture typed in SEJ; generate, the fixture generator’s fixture for every path in one press (act names it), each named by the engineer before it is kept, the step’s edits what the generator writes on the recorded answers. A group is the step or outcome an edit's pointer names, the outcome a fixture reaches, the provider a port binds."
      },
      "word": {
       "type": "string",
@@ -145,7 +145,10 @@
     "if": {
      "properties": {
       "how": {
-       "const": "press"
+       "enum": [
+        "press",
+        "generate"
+       ]
       }
      }
     },
@@ -170,7 +173,8 @@
     "result",
     "spec",
     "source",
-    "coverage"
+    "coverage",
+    "generation"
    ],
    "description": "The contracts Build's documents are held to: the request, the manifest the assembler keeps, where the build ends, the feature spec and SEJ source it stores, and what the coverage verifier answers.",
    "properties": {
@@ -197,6 +201,10 @@
     "coverage": {
      "type": "string",
      "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "generation": {
+     "const": "fixture-generation.v1",
+     "description": "What the fixture generator answers."
     }
    }
   },
@@ -234,70 +242,6 @@
     }
    }
   },
-  "tiles": {
-   "type": "array",
-   "minItems": 1,
-   "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "id",
-     "shows",
-     "glyph",
-     "label",
-     "value",
-     "none",
-     "about",
-     "from"
-    ],
-    "properties": {
-     "id": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
-     },
-     "shows": {
-      "enum": [
-       "project",
-       "features",
-       "circuit",
-       "bindings",
-       "fixtures",
-       "manifest"
-      ]
-     },
-     "glyph": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
-     },
-     "label": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 24
-     },
-     "value": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80,
-      "description": "Filled from what the build has made (js/build.js buildData)."
-     },
-     "none": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 40
-     },
-     "about": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 300
-     },
-     "from": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80
-     }
-    }
-   }
-  },
   "evidence": {
    "type": "object",
    "additionalProperties": false,
@@ -308,7 +252,8 @@
     "record",
     "strip",
     "processes",
-    "coverage"
+    "coverage",
+    "generation"
    ],
    "properties": {
     "sej": {
@@ -341,7 +286,8 @@
       "fixtures",
       "manifest",
       "strip",
-      "coverage"
+      "coverage",
+      "generation"
      ],
      "properties": {
       "part": {
@@ -403,10 +349,18 @@
        "type": "string",
        "minLength": 1,
        "maxLength": 300
+      },
+      "generation": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
       }
      }
     },
     "coverage": {
+     "type": "string"
+    },
+    "generation": {
      "type": "string"
     }
    }

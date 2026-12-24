@@ -23,7 +23,7 @@
    },
    {
     "side": "backend",
-    "says": "Build compiles each feature into SEJ and keeps the two in step, binds every provider by its port, covers every input and proves every fixture before assembling, all by rule. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The kernels run the published circuit and verify repairs in isolation first.",
+    "says": "Build compiles each feature into SEJ in step with it, binds every provider by its port, covers every input and generates its fixtures and adapters, all by rule. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The kernels run the published circuit and verify repairs in isolation first.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -41,6 +41,8 @@
      "compile-gherkin",
      "bind-provider-port",
      "verify-circuit-coverage",
+     "generate-fixtures",
+     "generate-adapters",
      "assemble-software",
      "keep-workspace-layout",
      "project-sej-expression",
@@ -135,7 +137,8 @@
        "circuit-selection.v1",
        "scenario-run.v1",
        "debug-pause.v1",
-       "software-manifest.v1"
+       "software-manifest.v1",
+       "fixture-generation.v1"
       ],
       "spec": "sej-editor",
       "says": "Create the empty project, paint each feature as it is typed, complete each open field from the bound ports’ contracts and show every file the build writes, by digest."
@@ -180,7 +183,8 @@
        "working-project.v1",
        "sej-source",
        "debug-session.v1",
-       "software-manifest.v1"
+       "software-manifest.v1",
+       "fixture-generation.v1"
       ],
       "spec": "run-scenario-circuit",
       "says": "Run every fixture through its kernels, pause where the engineer debugs, and run the built software on the project’s own input."
@@ -194,6 +198,18 @@
       ],
       "spec": "verify-circuit-coverage",
       "says": "Try every outcome’s condition at the boundary values its inputs’ contracts admit, and name each input no outcome reaches."
+     },
+     {
+      "step": "generate",
+      "id": "generate-fixtures",
+      "kind": "capability",
+      "takes": [
+       "sej-source",
+       "working-project.v1",
+       "scenario-run.v1"
+      ],
+      "spec": "generate-fixtures",
+      "says": "Try each value a decision reads at its boundaries, on the answers the providers recorded or a real run, and keep a fixture for each path to an outcome."
      },
      {
       "step": "assemble",
@@ -443,18 +459,19 @@
       ]
      },
      {
-      "id": "write-fixtures",
-      "title": "Write a fixture for every outcome",
+      "id": "generate-fixtures",
+      "title": "Generate a fixture for every path",
       "given": [
-       "each outcome of the circuit is declared"
+       "each outcome has its condition and the providers’ answers are recorded"
       ],
       "when": [
-       "the engineer writes a fixture for each in the project editor"
+       "the fixture generator tries each condition’s boundaries on those answers"
       ],
       "then": [
-       "every fixture mocks only provider answers"
+       "the project editor shows a fixture per path for the engineer to name"
       ],
       "providers": [
+       "generate-fixtures",
        "sej-editor"
       ]
      },
@@ -579,7 +596,7 @@
     ],
     "levels": [],
     "outcomeContract": "software-build-result.v1",
-    "purpose": "Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature, what its SEJ leaves open and its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as it is typed. The Gherkin compiler checks it at every keystroke and refuses it at the first line it can’t read. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step for each provider row in order, and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while the feature is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names. The project editor completes each open request field from the bound ports’ contracts: the value a port’s request fixes, else the earlier answer of its name, by digest. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The coverage verifier tries every condition at the boundary values its inputs’ contracts admit and names any input no outcome reaches, which the engineer settles in the feature. The engineer writes a fixture for every outcome, mocking only provider answers, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest naming every file by digest, and answers BUILT only when every fixture reaches its outcome and every input an outcome on those digests. What was built stays built: a change after it leaves the project unbuilt until it is assembled again."
+    "purpose": "Software of every kind is built the same way, an agent included, and no model writes any of it: the engineer writes each feature and what its SEJ leaves open and names its fixtures, and every tool that helps works by rule. A new project starts empty: a manifest and its folders, with no code. The engineer types each canonical feature first, painted as typed, and the Gherkin compiler checks it at every keystroke, refusing at the first line it can’t read. Each time it compiles, it writes the circuit in SEJ: the input as its given, a step per provider row and its outcomes, leaving open what the feature doesn’t settle. A change to the feature updates the SEJ in place, every expression already written kept, so the two never drift; while it is refused, the SEJ stays as it last compiled. The binder binds each provider by its port, under the kernel its profile names. The project editor completes each open request field from the bound ports’ contracts. The engineer writes each outcome’s condition, and the circuit is drawn from the SEJ. The coverage verifier tries every condition at its inputs’ boundaries and names any input no outcome reaches, for the engineer to settle in the feature. The fixture generator tries each value a decision reads at its boundaries, on the providers’ recorded answers or a real run, and keeps a fixture for each path to an outcome, nearest its boundaries, for the engineer to name. Only provider answers are mocked, and the runner runs each through its kernels: a refused payload, an unanswered call or a missed outcome is a failure. The engineer debugs as in any IDE, with breakpoints and conditions the kernel evaluates, repairs from the same completions, and every fixture runs again. The assembler writes the entry the interface declares and a manifest of every file by digest, and answers BUILT only when every fixture and every input reaches an outcome on those digests. A change after a build leaves the project unbuilt until it is assembled again."
    }
   },
   {
@@ -1370,7 +1387,9 @@
        "expression-projection.v1",
        "program-admission.v1",
        "kernel-comparison.v1",
-       "end-to-end-proof-result.v1"
+       "end-to-end-proof-result.v1",
+       "adapter-generation.v1",
+       "fixture-generation.v1"
       ],
       "spec": "sej-editor",
       "says": "Show each feature, its SEJ, every kernel’s implementation and every kernel’s run side by side, in colour."
@@ -1397,14 +1416,38 @@
       "says": "Admit every expression by the SEJ program contract and the profile its kernel pins, refusing at the first pointer it can’t."
      },
      {
+      "step": "adapt",
+      "id": "generate-adapters",
+      "kind": "capability",
+      "takes": [
+       "sej-source",
+       "adapter-recipe.v1"
+      ],
+      "spec": "generate-adapters",
+      "says": "Write each port the project implements in every kernel’s language from its recipe, its contracts and the database’s schema, every line credited to its rule."
+     },
+     {
       "step": "bind",
       "id": "bind-provider-port",
       "kind": "capability",
       "takes": [
-       "sej-source"
+       "sej-source",
+       "adapter-generation.v1"
       ],
       "spec": "bind-provider-port",
       "says": "Bind each provider’s implementation under each kernel, and the backend capability’s port to the frontend’s slot."
+     },
+     {
+      "step": "generate",
+      "id": "generate-fixtures",
+      "kind": "capability",
+      "takes": [
+       "sej-source",
+       "working-project.v1",
+       "scenario-run.v1"
+      ],
+      "spec": "generate-fixtures",
+      "says": "Run each boundary input the conditions and the seed rows give on a fresh database, and keep a fixture for each path to an outcome."
      },
      {
       "step": "run",
@@ -1414,7 +1457,8 @@
        "working-project.v1",
        "sej-source",
        "debug-session.v1",
-       "end-to-end-proof-request.v1"
+       "end-to-end-proof-request.v1",
+       "fixture-generation.v1"
       ],
       "spec": "run-scenario-circuit",
       "says": "Run every fixture on each kernel named against a fresh copy of its database, and run the two capabilities end to end."
@@ -1519,6 +1563,23 @@
       ]
      },
      {
+      "id": "generate-adapters",
+      "title": "Generate the database calls in every language",
+      "given": [
+       "each database call is written as a query in the port’s recipe"
+      ],
+      "when": [
+       "the adapter generator writes the port in every kernel’s language"
+      ],
+      "then": [
+       "the project editor shows each file with the rule behind each line"
+      ],
+      "providers": [
+       "generate-adapters",
+       "sej-editor"
+      ]
+     },
+     {
       "id": "bind-database",
       "title": "Bind the database under every kernel",
       "given": [
@@ -1549,6 +1610,23 @@
       ],
       "providers": [
        "ide-js",
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "generate-backend-fixtures",
+      "title": "Generate the backend’s fixtures from real runs",
+      "given": [
+       "seed rows fill the database and its port is bound"
+      ],
+      "when": [
+       "the fixture generator runs each boundary input against a fresh database"
+      ],
+      "then": [
+       "the project editor shows one fixture per path, as recorded"
+      ],
+      "providers": [
+       "generate-fixtures",
        "sej-editor"
       ]
      },
@@ -1588,19 +1666,19 @@
      },
      {
       "id": "repair-implementation",
-      "title": "Repair the implementation that differs",
+      "title": "Repair the adapter rule that differs",
       "given": [
-       "the difference comes from one kernel’s implementation of a provider call"
+       "the difference comes from one kernel’s adapter rule"
       ],
       "when": [
-       "the engineer repairs it and the scenario runner reruns that fixture on every kernel"
+       "the engineer revises that rule and the adapter generator writes the adapter again"
       ],
       "then": [
-       "the project editor shows every kernel reaching one outcome"
+       "the scenario runner finds every kernel at one outcome"
       ],
       "providers": [
-       "run-scenario-circuit",
-       "sej-editor"
+       "generate-adapters",
+       "run-scenario-circuit"
       ]
      },
      {
@@ -1741,7 +1819,7 @@
     ],
     "levels": [],
     "outcomeContract": "end-to-end-proof-result.v1",
-    "purpose": "Both capabilities are built the way Build builds any software, and no model writes any of it. Each circuit’s SEJ is a program the kernels run as written: the program admitter holds every expression to the SEJ program contract and the profile its kernel pins, and refuses at its pointer an operator that profile leaves out. The backend’s database provider is bound under each kernel by its implementation in that kernel’s language, which the project editor shows in colour. The scenario runner runs every fixture on each kernel the request names, each against a fresh copy of the database the fixture starts from, and keeps the outcome and the rows it left. The kernel comparer compares those runs at every pointer and names the first where two kernels differ. Every kernel runs the same SEJ, so a difference lies in the implementation of the kernel that differs. The frontend’s feature names the backend capability as a provider, and the binder binds the backend’s port to the frontend’s slot, so the backend’s circuit is drawn inside the step that calls it. The frontend runs in the preview through the frontend kernel. An end-to-end run goes from the preview’s form through both circuits to the database and back, once with the backend on each kernel. The proof holds only on the revision it ran on."
+    "purpose": "Both capabilities are built the way Build builds any software, and no model writes any of it. Each circuit’s SEJ is a program the kernels run as written: the program admitter holds every expression to the SEJ program contract and the profile its kernel pins, and refuses at its pointer an operator that profile leaves out. The engineer writes the backend’s database calls as SQL in the port’s recipe, and the adapter generator writes the port in each kernel’s language from the recipe, the port’s contracts and the database’s schema, by rules kept as data, every line credited to its rule. The binder binds each under its kernel, and the project editor shows it in colour. The fixture generator runs each boundary input the conditions and the seed rows give against a fresh database and keeps a fixture for each path, its answers recorded from that run, each named by the engineer. The scenario runner runs every fixture on each kernel the request names, each against a fresh copy of the database the fixture starts from, and keeps the outcome and the rows it left. The kernel comparer compares those runs at every pointer and names the first where two kernels differ. Every kernel runs the same SEJ, so a difference lies in the adapter of the kernel that differs, and it is mended by revising the rule that wrote it, never the file. The frontend’s feature names the backend capability as a provider, and the binder binds the backend’s port to the frontend’s slot, so the backend’s circuit is drawn inside the step that calls it. The frontend runs in the preview through the frontend kernel. An end-to-end run goes from the preview’s form through both circuits to the database and back, once with the backend on each kernel. The proof holds only on the revision it ran on."
    }
   },
   {
@@ -4488,7 +4566,8 @@
     "debug-session.v1",
     "software-manifest.v1",
     "expression-change.v1",
-    "end-to-end-proof-request.v1"
+    "end-to-end-proof-request.v1",
+    "fixture-generation.v1"
    ],
    "produces": [
     "scenario-run.v1",
@@ -4867,7 +4946,9 @@
     "circuit-language-edit-result.v1",
     "program-admission.v1",
     "kernel-comparison.v1",
-    "end-to-end-proof-result.v1"
+    "end-to-end-proof-result.v1",
+    "adapter-generation.v1",
+    "fixture-generation.v1"
    ],
    "produces": [
     "working-project.v1",
@@ -4875,7 +4956,8 @@
     "feature-spec",
     "circuit-language-edit-request.v1",
     "expression-draft.v1",
-    "edit-decision.v1"
+    "edit-decision.v1",
+    "adapter-recipe.v1"
    ],
    "serves": [
     "browse-projects",
@@ -4906,7 +4988,7 @@
     "refuse-feature",
     "keep-in-sync",
     "close-coverage",
-    "write-fixtures",
+    "generate-fixtures",
     "repair-circuit",
     "assemble-software",
     "debug-caught-fixture",
@@ -4930,10 +5012,11 @@
     "refuse-operator",
     "read-implementation",
     "find-divergence",
-    "repair-implementation",
     "prove-backend",
     "write-frontend",
-    "proof-savings"
+    "proof-savings",
+    "generate-adapters",
+    "generate-backend-fixtures"
    ],
    "given": [
     "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings",
@@ -5030,7 +5113,8 @@
    "kind": "capability",
    "side": "backend",
    "consumes": [
-    "sej-source"
+    "sej-source",
+    "adapter-generation.v1"
    ],
    "produces": [
     "sej-source"
@@ -5141,6 +5225,90 @@
    "proven": {
     "by": "fixtures",
     "says": "Each answer is held to circuit-coverage.v1, every input it names tried again against the circuit by its digest."
+   }
+  },
+  {
+   "id": "generate-fixtures",
+   "word": "fixture generator",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source",
+    "working-project.v1",
+    "scenario-run.v1"
+   ],
+   "produces": [
+    "fixture-generation.v1"
+   ],
+   "serves": [
+    "generate-fixtures",
+    "generate-backend-fixtures"
+   ],
+   "given": [
+    "a circuit’s SEJ, every decision it makes (each step’s condition, each if, each outcome’s condition) and its port contracts",
+    "the answers its providers recorded on the project’s own input, or a database its seed rows fill, read through each port’s recipe"
+   ],
+   "when": [
+    "the engineer has the fixture generator generate the circuit’s fixtures, and each time a decision changes after"
+   ],
+   "then": [
+    "each value a decision reads is tried at the boundaries its contract admits and either side of every value it is compared with; a given field a read binds to a key also at each key the seed rows hold and the least key its pattern admits that none holds",
+    "each input is run for real against a fresh copy of the database, or decided on the recorded answers with only what the decisions read varied",
+    "for each path the run nearest the boundaries of the comparisons it decided is kept, nearest first, then the next, the first tried on a tie, and its answers are recorded from that run",
+    "every side of every decision and every outcome is taken by a kept fixture, or each side no input reached is named",
+    "a run a contract caught or that reached no outcome is counted, and never kept as a fixture",
+    "the same circuit and the same seed rows always give the same fixtures, digest for digest"
+   ],
+   "never": [
+    "call a model: it generates by rule",
+    "sample inputs: every boundary it can name is tried",
+    "invent an answer: every answer is recorded from a run",
+    "name a fixture: the engineer names each"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The shop’s six fixtures are the generator’s, kept from 64 runs on the seed database on the Node kernel, every branch taken, and each reaches its outcome on every kernel; Build’s three come from the answers Transform recorded. Each generation is held to fixture-generation.v1."
+   }
+  },
+  {
+   "id": "generate-adapters",
+   "word": "adapter generator",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "sej-source",
+    "adapter-recipe.v1"
+   ],
+   "produces": [
+    "adapter-generation.v1"
+   ],
+   "serves": [
+    "generate-adapters",
+    "repair-implementation"
+   ],
+   "given": [
+    "a port’s contracts: each operation’s request and answer, from the circuit that calls it",
+    "the engineer’s recipe: each operation’s SQL, its parameters named from the request, and each answer field from a column or a request field",
+    "the database’s schema, and the adapter rules of each kernel’s language by revision"
+   ],
+   "when": [
+    "the engineer has the adapter generator write the port, and each time the recipe, the schema or a rule changes after"
+   ],
+   "then": [
+    "the port is written in each kernel’s language, its file, class and methods named as the language profile names them, so the projected circuit reaches it",
+    "each parameter is bound and each column read by the rule for its contract’s type, a column the schema lets be NULL by its nullable rule",
+    "every line is credited to the rules that wrote it, and the rules’ revision is written into the file",
+    "where the recipe, the schema and the contracts disagree, the finding is named at its pointer and nothing is written",
+    "a difference the kernels find is mended by revising a rule, and every port that rule writes is written again"
+   ],
+   "never": [
+    "call a model: it writes by rule",
+    "edit a file it wrote: a revision of its rules writes it again",
+    "write a port whose recipe, schema and contracts disagree"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The shop’s database port, written for Node, Python, Java and C#, compiles with warnings as errors and runs every fixture on every kernel; written by the Java rules before their revision, it parts at the pointer the comparer names. Each generation is held to adapter-generation.v1."
    }
   },
   {

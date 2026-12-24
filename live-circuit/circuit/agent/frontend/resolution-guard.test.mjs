@@ -73,19 +73,17 @@ function ownNames() {
   const circuit = JSON.parse(fs.readFileSync(new URL('../console/contracts/circuit.schema.json', AGENT), 'utf8'));
   const lights = /cm-lt-\(([a-z|]+)\)/.exec(circuit.$defs.drawing.properties.lights.items.properties.values.pattern);
   assert.ok(lights, 'the console\'s circuit contract fixes the phases a part is lit in');
-  const build = JSON.parse(fs.readFileSync(new URL('frontend/contracts/resolution-build.schema.json', AGENT), 'utf8'));
-  const shows = /** @type {string[]} */ ([]);
-  const walk = (/** @type {any} */ o) => { if (!o || typeof o !== 'object') return; if (o.shows?.enum) shows.push(...o.shows.enum); for (const v of Object.values(o)) walk(v); };
-  walk(build);
-  assert.ok(shows.length, 'Build\'s contract fixes the kinds its tiles show');
   const clicks = Object.values(D.scenes).flatMap((/** @type {any} */ sc) => sc.chapters.flatMap((/** @type {any} */ ch) => ch.beats.flatMap((/** @type {any} */ b) => b.do ?? [])))
-    .map((/** @type {any} */ d) => d.click).filter((/** @type {any} */ c) => typeof c === 'string' && c.startsWith('build:')).map((/** @type {string} */ c) => c.slice(6).split(':')[0]);
+    .map((/** @type {any} */ d) => d.click).filter((/** @type {any} */ c) => typeof c === 'string' && c.startsWith('build:'))
+    // A part a scene clicks is pressed as the page presses it (resolution-view.js press): the circuit's fixtures part runs every fixture.
+    .map((/** @type {string} */ c) => (c === 'build:part:fixtures' ? 'run-fixtures' : c.slice(6).split(':')[0]));
   return {
     // The IDE's transport: each control pressed by the name its contract fixes, and said in that control's words.
     'js/ide.js': new Set(play.required),
-    // Build's own: each press by the name its scenes click (a press may share a scenario's name, as run-fixtures does), and each tile by the
-    // kind its contract fixes.
-    'js/build.js': new Set([...clicks, ...shows]),
+    // Build's own: each press by the name its scenes press (a press may share a scenario's name, as run-fixtures does), and the need each
+    // press that runs a provider waits on, by the id the needs data fixes for it (a need may share a scenario's name, as generate-fixtures
+    // does). Its toolbar holds no tiles since the design's 1e3cfd13, so no kind of a tile's is its own.
+    'js/build.js': new Set([...clicks, ...D.needs.map((/** @type {any} */ n) => n.id)]),
     // The console's parts: each drawn by its kind, as each view tones the kinds it draws (console/data/views.json), and lit in a phase its
     // circuit contract fixes.
     '../console-layout.js': new Set([...Object.values(consoleViews.tones).flatMap((t) => Object.keys(t)), ...lights[1].split('|')]),

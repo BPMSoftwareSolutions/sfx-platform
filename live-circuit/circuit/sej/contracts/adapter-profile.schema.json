@@ -1,0 +1,313 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/adapter-profile.json",
+ "title": "How a port is written on a database in one language",
+ "description": "The UX and UI contract of the one adapter engine the designs share (js/adapter.js): how a port's adapter is written by rule in one kernel's language from the port's contracts, the engineer's recipe and the database's schema, never by hand and never by a model. The file is laid out from `layout`, each read operation from `read` and each write from `write`, whose statements run in one transaction; a parameter is bound by `bind` (by its request field's type) and a column is read by `column`, keyed by its contract's type and `?` where the schema lets it be NULL, so how a NULL is read is a rule kept here. Every line written is credited to the rules that wrote it, and the revision is written into the file: a difference the kernels find is mended by a revision of a rule (its edits named by pointer), never by an edit to a file. A template names a value in braces ({method}); a name no value holds is written as it stands. The research, 2026-12-23: “Generate each provider's adapters from its port contract and a recipe, with null handling as data rules.”",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "engine",
+  "revision",
+  "colour",
+  "about",
+  "placeholder",
+  "binds",
+  "names",
+  "row",
+  "separator",
+  "param",
+  "literals",
+  "quote",
+  "record",
+  "construct",
+  "pair",
+  "layout",
+  "read",
+  "write",
+  "column",
+  "helpers"
+ ],
+ "$defs": {
+  "lines": {
+   "type": "array",
+   "description": "Lines of a template: a line, or a section laid out for each of something in reach (an operation, a statement of a write, a bound parameter, a returned column, a helper a column rule used), or only where its statement checks its changes or returns its columns.",
+   "items": {
+    "oneOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "each"
+      ],
+      "properties": {
+       "each": {
+        "enum": [
+         "operation",
+         "statement",
+         "bind",
+         "returned",
+         "helper"
+        ]
+       },
+       "lines": {
+        "$ref": "#/$defs/lines"
+       }
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "if",
+       "lines"
+      ],
+      "properties": {
+       "if": {
+        "enum": [
+         "changes",
+         "returns"
+        ]
+       },
+       "lines": {
+        "$ref": "#/$defs/lines"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "read": {
+   "description": "How a column is read: the expression, and the helper it calls, laid out once in the file where the layout names helpers.",
+   "oneOf": [
+    {
+     "type": "string",
+     "minLength": 1
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "read",
+      "helper"
+     ],
+     "properties": {
+      "read": {
+       "type": "string",
+       "minLength": 1
+      },
+      "helper": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The kernel whose language it writes, the language profile of the same id naming its class, methods and types."
+  },
+  "engine": {
+   "enum": [
+    "sqlite"
+   ]
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "colour": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The editor profile the file is painted in."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300
+  },
+  "placeholder": {
+   "type": "string",
+   "minLength": 1,
+   "description": "A parameter as the driver takes it in SQL: ? or a name ({name})."
+  },
+  "binds": {
+   "enum": [
+    "occurrence",
+    "name"
+   ],
+   "description": "Bound at each place the SQL names it, by position, or once by its name."
+  },
+  "names": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "local"
+   ],
+   "properties": {
+    "local": {
+     "enum": [
+      "camel",
+      "snake",
+      "pascal"
+     ]
+    }
+   }
+  },
+  "row": {
+   "type": "string",
+   "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+   "description": "The name the read rules give the row."
+  },
+  "separator": {
+   "type": "string"
+  },
+  "param": {
+   "type": "string",
+   "description": "A method's parameter: {type} {name}."
+  },
+  "literals": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "true",
+    "false",
+    "null"
+   ],
+   "properties": {
+    "true": {
+     "type": "string"
+    },
+    "false": {
+     "type": "string"
+    },
+    "null": {
+     "type": "string"
+    }
+   }
+  },
+  "quote": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "open",
+    "close",
+    "escape"
+   ],
+   "properties": {
+    "open": {
+     "type": "string"
+    },
+    "close": {
+     "type": "string"
+    },
+    "escape": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "record": {
+   "type": "string",
+   "description": "An answer's type, by its contract's title: {Name}, or {Circuit}.{Name} where the circuit's file declares it."
+  },
+  "construct": {
+   "type": "string",
+   "description": "An answer constructed: {Answer}({args}) by position, or {pairs} by name."
+  },
+  "pair": {
+   "type": "string"
+  },
+  "same": {
+   "type": "string",
+   "description": "A pair whose value is a name the same as its field."
+  },
+  "tuple": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "one": {
+     "type": "string"
+    },
+    "many": {
+     "type": "string"
+    }
+   }
+  },
+  "returning": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "pair": {
+     "type": "string"
+    },
+    "same": {
+     "type": "string"
+    },
+    "one": {
+     "type": "string"
+    },
+    "many": {
+     "type": "string"
+    }
+   }
+  },
+  "layout": {
+   "$ref": "#/$defs/lines"
+  },
+  "read": {
+   "$ref": "#/$defs/lines"
+  },
+  "write": {
+   "$ref": "#/$defs/lines"
+  },
+  "bind": {
+   "type": "object",
+   "propertyNames": {
+    "enum": [
+     "integer",
+     "number",
+     "string",
+     "boolean"
+    ]
+   },
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "column": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "pattern": "^(integer|number|string|boolean)\\??$"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/read"
+   }
+  },
+  "helpers": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/lines"
+   }
+  }
+ }
+}

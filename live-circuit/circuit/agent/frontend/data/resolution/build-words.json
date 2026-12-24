@@ -1,6 +1,6 @@
 {
  "$schema": "frontend/contracts/resolution-build-words.schema.json",
- "about": "What Build draws for any project the engineer builds from a new SEJ project: how its user can reach it, the step the Gherkin compiler takes, where every file is kept, the contracts its documents are held to, its outcomes, its tiles, the evidence of each step, what it saves and every word. The software a scene builds is never served: the example the design builds is kept evidence (docs/frontend-kernel/design/resolution.json.gz, data/build.json).",
+ "about": "What Build draws for any project the engineer builds from a new SEJ project: how its user can reach it, the step the Gherkin compiler takes, where every file is kept, the contracts its documents are held to, its outcomes, the evidence of each step, what it saves and every word. The software a scene builds is never served: the example the design builds is kept evidence (docs/frontend-kernel/design/resolution.json.gz, data/build.json).",
  "interfaces": [
   {
    "id": "cli",
@@ -54,9 +54,11 @@
   },
   {
    "id": "fixtures",
-   "how": "type",
-   "word": "A fixture for the outcome",
-   "glyph": "fixture"
+   "how": "generate",
+   "word": "A fixture for every path",
+   "glyph": "fixture",
+   "act": "Generate fixtures",
+   "about": "Have the fixture generator try each condition at its boundaries on the recorded answers, a fixture kept for every path."
   },
   {
    "id": "repair",
@@ -72,7 +74,8 @@
   "result": "software-build-result.v1",
   "spec": "feature-spec",
   "source": "sej-source",
-  "coverage": "circuit-coverage.v1"
+  "coverage": "circuit-coverage.v1",
+  "generation": "fixture-generation.v1"
  },
  "outcomes": {
   "built": "BUILT",
@@ -81,72 +84,6 @@
   "changed": "changed",
   "uncovered": "uncovered"
  },
- "coverage": {
-  "covered": "COVERED",
-  "uncovered": "UNCOVERED"
- },
- "tiles": [
-  {
-   "id": "project",
-   "shows": "project",
-   "glyph": "folder",
-   "label": "Project",
-   "value": "{name} · {interface}",
-   "none": "Not created",
-   "about": "The new project: its name, how its user reaches it, and its manifest.",
-   "from": "project.json"
-  },
-  {
-   "id": "features",
-   "shows": "features",
-   "glyph": "contract",
-   "label": "Features",
-   "value": "{features} written · {parsed.scenarios} scenarios",
-   "none": "None yet",
-   "about": "Its canonical features, written first in Gherkin, each compiled as it is typed.",
-   "from": "features"
-  },
-  {
-   "id": "circuit",
-   "shows": "circuit",
-   "glyph": "route",
-   "label": "Circuit",
-   "value": "{steps} steps · {open} open",
-   "none": "Not built",
-   "about": "The circuit the Gherkin compiler wrote from the feature, in SEJ, kept in step with it: a step for each provider, and how many expressions are still open.",
-   "from": "circuits"
-  },
-  {
-   "id": "bindings",
-   "shows": "bindings",
-   "glyph": "connect",
-   "label": "Bindings",
-   "value": "{ports} ports · {kernelCount} kernels",
-   "none": "Unbound",
-   "about": "Each provider bound by its port, the request and answer contracts it is held to, under the kernel that runs it.",
-   "from": "bindings"
-  },
-  {
-   "id": "fixtures",
-   "shows": "fixtures",
-   "glyph": "fixture",
-   "label": "Fixtures",
-   "value": "{held} of {total} hold",
-   "none": "Not run",
-   "about": "A computational fixture for every outcome, only provider answers mocked, each run through its kernels.",
-   "from": "fixtures"
-  },
-  {
-   "id": "manifest",
-   "shows": "manifest",
-   "glyph": "receipt",
-   "label": "Manifest",
-   "value": "{manifest.count} files · {manifest.entry}",
-   "none": "Not assembled",
-   "about": "The built software: the entry its interface declares, every file by its digest, and where the build ends.",
-   "from": "project.json"
-  }
- ],
  "evidence": {
   "sej": "Its SEJ",
   "request": "The request",
@@ -165,9 +102,11 @@
    "fixtures": "fixtureRunOf, through its kernels",
    "manifest": "js/build.js buildResult: where the build ends, every document by digest and what it handled",
    "strip": "stripOfSources: the step's SEJ before and after (the compiler's update when the feature changed), what it drew on the circuit, the feature's lines it wrote and the telemetry it added",
-   "coverage": "coverageOf (circuit maintenance's js/coverage.js): every outcome's condition tried at the boundary values its inputs' contracts admit, by rule"
+   "coverage": "coverageOf (circuit maintenance's js/coverage.js): every outcome's condition tried at the boundary values its inputs' contracts admit, by rule",
+   "generation": "generationOf (circuit maintenance’s js/paths.js): each value a decision reads tried at its boundaries on the recorded answers, the run nearest each path’s boundaries kept, by rule"
   },
-  "coverage": "The coverage"
+  "coverage": "The coverage",
+  "generation": "The generation"
  },
  "gain": {
   "about": "What this build saved you: every expression the Gherkin compiler wrote and the editor completed from a contract, every provider bound, every payload held to its contract, every fixture run to its outcome and every file stored by digest, beside the presses it took. What you typed is yours. Pressed, the records behind it.",
@@ -181,7 +120,6 @@
  },
  "words": {
   "newTitle": "New SEJ project",
-  "newLine": "A name, and how its user reaches it. No code.",
   "name": "Project",
   "create": "Create project",
   "createAbout": "Create the empty project: its manifest and its folders.",
@@ -191,7 +129,6 @@
   "run": "Run software",
   "runAbout": "Run the built software on the project’s own input.",
   "runFixtures": "Run fixtures",
-  "runFixturesAbout": "Run every fixture through its kernels.",
   "debug": "Debug",
   "debugAbout": "Pause where a contract caught it, its request beside the contract.",
   "debugAll": "Debug every fixture",
@@ -202,11 +139,8 @@
   "when": "The condition the kernel evaluates, in SEJ",
   "empty": "No circuit yet. Write the canonical feature: the Gherkin compiler writes its SEJ once it compiles.",
   "ready": "The Gherkin compiler writes the circuit's SEJ once the feature compiles.",
-  "emptyLine": "No circuit yet",
   "circuitTitle": "Circuit view · {name}",
-  "circuitLine": "{steps} steps · {open} open · {ports} bound",
   "fixtures": "Fixtures",
-  "fixturesAbout": "A fixture for every outcome, run through its kernels with only provider answers mocked.",
   "held": "{held} of {total} hold",
   "caught": "caught at {step}, {side}",
   "paused": "Paused at {step}",
@@ -218,14 +152,9 @@
   "refused": "Refused",
   "user": "What its user receives",
   "parsed": "Parsed",
-  "inputs": "Inputs",
   "outcomes": "Outcomes",
   "providers": "Providers",
   "scenarios": "Scenarios",
-  "inputsAbout": "The fields of its input contract.",
-  "outcomesAbout": "The outcomes it ends at.",
-  "providersAbout": "The providers it calls, one step each.",
-  "scenariosAbout": "The scenarios that prove it, each with its fixtures.",
   "strip": "{stage} · SEJ before and after",
   "editor": "Project editor",
   "none": "none",
@@ -258,11 +187,7 @@
   "noInput": "It names no input yet",
   "noOutcomes": "It names no outcome yet",
   "noProviders": "It names no provider yet",
-  "compiled": "Compiled",
-  "lastCompiled": "SEJ as it last compiled",
   "lastCompiledAbout": "The SEJ stays as the feature last compiled until line {refused.line} compiles.",
-  "inSync": "In sync with its SEJ · {open} open",
-  "inSyncAbout": "Every provider row is a step and every outcome is in the SEJ, nothing more. {drift} out of step.",
   "undeclared": "This scenario names {provider}, which no provider row declares yet",
   "dock": "Inspector",
   "dockLine": "Each step and the record behind it",
@@ -272,10 +197,22 @@
   "coverAbout": "Have the coverage verifier try every outcome’s condition on the boundary values its inputs’ contracts admit.",
   "coverage": "Coverage",
   "covered": "every input reaches an outcome · {tried} tried",
-  "coveredAbout": "Each of the {tried} inputs tried at the boundaries of {reads} reaches one outcome.",
   "uncovered": "{gaps} of {tried} inputs reach no outcome",
-  "uncoveredAbout": "At {input}, no outcome’s condition holds: {conditions}.",
   "format": "Format document",
-  "formatAbout": "Lay the feature out as its spec writes it, every table’s columns aligned. Its meaning and its SEJ stay as they are."
+  "formatAbout": "Lay the feature out as its spec writes it, every table’s columns aligned. Its meaning and its SEJ stay as they are.",
+  "generation": "Fixture generator · {tried} runs",
+  "generationLine": "{taken} of {branches} branches · a fixture for every path, nearest its boundaries",
+  "generationAbout": "Each value a decision reads tried at its boundaries on the answers recorded on the project’s own input.",
+  "nameIt": "Name the fixture that reaches {outcome}",
+  "nameEvery": "Name every fixture, each with a name of its own.",
+  "slack": "Slack",
+  "path": "Path",
+  "keepFixtures": "Keep fixtures",
+  "keepFixturesAbout": "Write every named fixture into the project’s fixtures.",
+  "debugIt": "Debug {fixture}"
+ },
+ "coverage": {
+  "covered": "COVERED",
+  "uncovered": "UNCOVERED"
  }
 }

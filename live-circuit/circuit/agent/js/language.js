@@ -403,7 +403,7 @@ export function langActs(D, s, ui) {
   D = projectData(D, s.build?.project);
   if (!s.lang || !s.build?.created || !circuitOf(D, s.build).src) return '';
   const W = D.language.words;
-  return Object.values(D.language.profiles ?? {}).map((/** @type {any} */ p) => ui.btn(`lang:open:${p.id}`, `${icon(GL.language)}<span>${esc(fill(W.open, p))}</span>`, `act${s.lang.open.includes(p.id) ? ' on' : ''}`, fill(W.openAbout, p))).join('');
+  return Object.values(D.language.profiles ?? {}).map((/** @type {any} */ p) => ui.cmd(`lang:open:${p.id}`, GL.language, fill(W.open, p), fill(W.openAbout, p), s.lang.open.includes(p.id))).join('');
 }
 
 /** A text in colour with one range of it marked, line by line. @param {any} D @param {string} colour @param {string} text @param {number} from @param {number} to */
@@ -451,15 +451,14 @@ export function langWindows(D, s, ui) {
       const n = i + 1, step = steps.get(n), label = step ? fill(W.breakpoint, { step }) : '';
       return `<span class="${n === pc ? 'ed-pc' : ''}">${step ? `<button type="button" class="ed-bp${l.breaks.includes(step) ? ' on' : ''}" data-t="lang:break:${esc(step)}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${l.breaks.includes(step)}"></button>` : ''}${n}</span>`;
     }).join('');
-    // The view's own actions: a draft of the selected expression, a replay of each fixture to the breakpoints, and Stop.
+    // The view's own actions: a draft of the selected expression, and Stop. A fixture is replayed to the breakpoints from where it stands on the circuit.
     const bar = [
-      l.at && slots.has(l.at) && !(l.draft?.profile === id && l.draft.pointer === l.at) ? ui.btn('lang:edit', `${icon(GL.edit)}<span>${esc(W.edit)}</span>`, 'act', fill(W.editAbout, P)) : '',
-      ...(l.breaks.length ? src.examples.map((/** @type {any} */ x) => ui.btn(`lang:replay:${x.label}`, `${icon(GL.replay)}<span>${esc(fill(W.replay, { fixture: x.label }))}</span>`, `act${l.replay === x.label ? ' on' : ''}`, W.replayAbout)) : []),
-      l.replay ? ui.btn('lang:stop', `${icon(GL.stop)}<span>${esc(W.stop)}</span>`, 'act', W.stop) : '',
+      l.at && slots.has(l.at) && !(l.draft?.profile === id && l.draft.pointer === l.at) ? ui.cmd('lang:edit', GL.edit, W.edit, fill(W.editAbout, P)) : '',
+      l.replay ? ui.cmd('lang:stop', GL.stop, W.stop, W.stop) : '',
     ].join('');
     const replay = pause ? `<section class="sr-bdebug" data-paused="${esc(at.name)}"><header>${icon(GL.pause)}<b>${esc(fill(W.paused, { step: at.name, fixture: f.label }))}</b>${ui.btn('lang:stop', icon(GL.stop), 'tb icon-only', W.stop)}</header>`
       + b.spec.providers.filter((/** @type {any} */ p) => f.answers?.[p.step] !== undefined && pause.scope[p.step] != null).map((/** @type {any} */ p) => `<div class="sr-ev"><p class="sr-q">${icon(GL.replay)}<b>${esc(fill(W.recorded, { step: p.step, provider: p.id }))}</b></p>${ui.json(pause.scope[p.step])}</div>`).join('') + '</section>' : '';
-    out[id] = { html: `<section class="sr-output sr-project sr-lang" aria-label="${esc(`${P.language} · ${pr.file}`)}">${bar ? `<div class="sr-bacts sr-lbar">${bar}</div>` : ''}<div class="ed-code sr-bcode sr-lcode" data-path="${esc(pr.file)}"><div class="ed-gutter">${numbers}</div><div class="ed-text"><pre class="ed-paint">${body}</pre></div></div>${replay}${l.draft?.profile === id ? draftHtml(D, s, d, docs, ui, P) : l.result && id === l.front ? resultHtml(D, l.result, ui) : ''}</section>`,
+    out[id] = { html: `<section class="sr-output sr-project sr-lang" aria-label="${esc(`${P.language} · ${pr.file}`)}">${bar ? ui.cbar(pr.file, bar) : ''}<div class="ed-code sr-bcode sr-lcode" data-path="${esc(pr.file)}"><div class="ed-gutter">${numbers}</div><div class="ed-text"><pre class="ed-paint">${body}</pre></div></div>${replay}${l.draft?.profile === id ? draftHtml(D, s, d, docs, ui, P) : l.result && id === l.front ? resultHtml(D, l.result, ui) : ''}</section>`,
       title: pr.file, sub: fill(W.sub, { language: P.language, revision: rev }) };
   }
   return out;

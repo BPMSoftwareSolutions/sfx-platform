@@ -977,7 +977,7 @@ const sejReady = (D, S) => A.resolutionBuild.interfaces.some((/** @type {any} */
 function newSejHtml(D, S) {
   const B = A.resolutionBuild, W = B.words, busy = D.making === true || !!D.github?.busy, reach = S.form?.sejReach ?? null;
   const kinds = B.interfaces.map((/** @type {any} */ i) => `<button type="button" class="seg-b${reach === i.id ? ' on' : ''}" data-t="sej:reach:${esc(i.id)}" aria-pressed="${reach === i.id}" title="${esc(`${W.interface} · ${i.word}`)}"${busy ? ' disabled' : ''}>${icon(i.glyph)}<span>${esc(i.word)}</span></button>`).join('');
-  return `<div class="fk-newproj fk-newsej"><label><span>${esc(W.newTitle)}</span><input data-t="input:sej-name" data-form="sejName" value="${esc(S.form?.sejName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${busy ? ' disabled' : ''}></label><span class="seg" role="group" aria-label="${esc(W.interface)}"><span>${esc(W.interface)}</span>${kinds}</span>${btn('sej:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout, !sejReady(D, S))}<small>${esc(W.newLine)}</small></div>`;
+  return `<div class="fk-newproj fk-newsej"><label><span>${esc(W.newTitle)}</span><input data-t="input:sej-name" data-form="sejName" value="${esc(S.form?.sejName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${busy ? ' disabled' : ''}></label><span class="seg" role="group" aria-label="${esc(W.interface)}"><span>${esc(W.interface)}</span>${kinds}</span>${btn('sej:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout, !sejReady(D, S))}</div>`;
 }
 
 /** A file of the project's code. @param {string} f */

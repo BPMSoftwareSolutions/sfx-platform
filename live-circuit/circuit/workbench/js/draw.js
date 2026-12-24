@@ -215,6 +215,24 @@ function partOf(p, x, o) {
       label = `${K.kinds.field.label} ${f.name}`;
       break;
     }
+    case 'fixtures': {
+      const n = (p.item?.fixtures ?? []).length;
+      box(7);
+      g.push(glyph(W.fixturesGlyph, X + 8, Y + (h - 12) / 2, 12));
+      text(esc(cut(fill(W.fixtures, { n }), w - 30, 9.5)), X + 24, Y + h / 2 + 3.5, 9.5, 'name');
+      label = fill(W.runFixtures, { n });
+      act = { act: 'run-fixtures' };
+      break;
+    }
+    case 'fixture': {
+      const f = p.item;
+      box(h / 2);
+      g.push(glyph(W.fixtureGlyph, X + 7, Y + (h - 12) / 2, 12));
+      text(esc(cut(f.label, w - 30, 9.5)), X + 24, Y + h / 2 + 3.5, 9.5, 'name');
+      label = fill(W.fixture, { label: f.label, outcome: f.outcome ?? W.none });
+      act = { act: 'run-fixture', fixture: f.label };
+      break;
+    }
     case 'variant': {
       const v = p.item, failure = v.classification === 'failure', none = v.classification == null;
       box(h / 2, none ? ' dashed' : failure ? ' failure' : ' success');

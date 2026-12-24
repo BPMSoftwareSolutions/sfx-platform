@@ -1,0 +1,133 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/adapter-generation.v1.json",
+ "title": "What the adapter generator answers: the port written in every kernel’s language",
+ "description": "Each kernel’s implementation of the port, written by rule from the recipe and the port’s contracts (circuit maintenance’s js/adapter.js), never by a model: every line credited to the rules that wrote it, at their revision. A finding names the pointer a rule couldn’t write, and nothing is written while one stands.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "port",
+  "recipe",
+  "adapters",
+  "findings"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "adapter-generation.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
+  },
+  "port": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The port written."
+  },
+  "recipe": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The recipe it was written from, by its digest (adapter-recipe.v1)."
+  },
+  "adapters": {
+   "type": "array",
+   "minItems": 1,
+   "description": "One file for each kernel the port’s profile names.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kernel",
+     "language",
+     "file",
+     "lines",
+     "credited",
+     "digest",
+     "rules"
+    ],
+    "properties": {
+     "kernel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The kernel the file runs under."
+     },
+     "language": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The language it is written in, by its colour profile."
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The file, by the name its language gives it."
+     },
+     "lines": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "credited": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many of its lines name the rules that wrote them: every line, or the generator wrote nothing."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The file, by digest."
+     },
+     "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "revision",
+       "digest"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "description": "The language’s adapter rules, by the id they are kept under."
+       },
+       "revision": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The rules’ revision the file was written by: a repair is a new revision, never an edit to a file."
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "description": "The rules at that revision, by digest."
+       }
+      }
+     }
+    }
+   }
+  },
+  "findings": {
+   "type": "array",
+   "description": "What a rule couldn’t write, at its pointer.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pointer",
+     "says"
+    ],
+    "properties": {
+     "pointer": {
+      "type": "string"
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

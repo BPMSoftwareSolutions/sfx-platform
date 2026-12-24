@@ -1046,10 +1046,40 @@
   .wl-body > :is(.ed-explorer, .ag-dock, .sr-page, .sr-project, .ed-layout, .sej-strip) { flex: 1 1 auto; min-height: 0; height: auto; border: 0; border-radius: 0; }
   .wl-body > .ag-dock { grid-column: auto; grid-row: auto; }
   .wl-body > .sr-page.sr-win { gap: 8px; padding: 8px 10px; }
-  .sr-win > .lens.sr-bcircuit { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 12px 12px; }
-  .sr-win > .lens.sr-bcircuit > .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; }
-  .sr-win > .tiles { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
-  .sr-win > .tiles > * { flex: 1 0 118px; }
+  /* The IDE's panes: what the engineer works on and nothing that only reports. A toolbar of commands, each a provider's action, flat as an
+     IDE's tool window draws them; under it the circuit, whole, its fixtures in its Given. */
+  .wl-body > .sr-page.sr-win.sr-ide { gap: 0; padding: 0; }
+  .sr-win.sr-ide > .lens { flex: 1 1 auto; display: flex; flex-direction: column; gap: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .sr-win.sr-ide > .lens > .sr-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; border: 0; border-radius: 0; }
+  .sr-win.sr-ide > .lens > .sr-bnew { padding: 12px; }
+  .sr-win.sr-ide > .lens > .sr-pbody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px; }
+  .sr-win.sr-ide > .lens > .ed-note { margin: 12px; }
+  .sr-cbar { display: flex; align-items: center; gap: 2px; flex: none; min-height: 34px; padding: 3px 8px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+  .sr-cmd { display: inline-flex; align-items: center; gap: 6px; flex: none; font: inherit; font-size: 12px; color: var(--ink); background: none; border: 0; border-radius: 4px; padding: 0 8px; min-height: 26px; white-space: nowrap; cursor: pointer; }
+  .sr-cmd:hover { background: var(--panel); }
+  .sr-cmd.on { background: var(--ed-selected, var(--panel)); }
+  .sr-cmd:focus-visible { outline: 1px solid var(--blue); outline-offset: -1px; }
+  .sr-cmd .ic { width: 15px; height: 15px; flex: none; color: var(--blue); }
+  .sr-cmd kbd { font: 11px var(--ed-font); color: var(--ink3); }
+  .sr-cmd[data-t="gain"] .ic { color: var(--green); }
+  .sr-sep { flex: none; width: 1px; align-self: stretch; margin: 4px 6px; background: var(--line2); }
+  .sr-cbar-end { display: flex; align-items: center; gap: 2px; flex: none; margin-left: auto; padding-left: 8px; }
+  .sr-cbar .sr-cam { margin: 0; }
+  .sr-project > .sr-cbar { border-top: 0; }
+  .bp .part.sr-drive .box { stroke-width: 3; }
+  /* The Gherkin compiler's answer, a problem under the editor at the line it refuses. */
+  .sr-diag { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 12px; overflow-wrap: anywhere; }
+  .sr-diag .ic { width: 14px; height: 14px; flex: none; align-self: center; color: var(--red); }
+  .sr-diag b { color: var(--red); font-weight: 600; }
+  .sr-diag small { flex-basis: 100%; color: var(--ink3); }
+  /* What a run answers, in a pane of the IDE: a list of results, each row opening its record in the inspector, as a test explorer lists them. */
+  .sr-project .sr-obs { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 0; border-top: 1px solid var(--line); }
+  .sr-project .sr-obs > .chips { display: block; margin: 0; }
+  .sr-project .sr-obs .chip { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 4px 10px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
+  .sr-project .sr-obs .chip[data-t]:hover { background: var(--panel); }
+  .sr-project .sr-obs .chip.on { background: var(--ed-selected, var(--panel)); }
+  .sr-project .sr-obs .chip-w { max-width: none; }
+  .sr-project .sr-obs .pop { display: none; }
   .wl-body > .sr-win-note { flex: none; margin: 12px; }
   .sr-stage .ed-explorer header { display: flex; align-items: center; justify-content: space-between; padding-right: 6px; }
   .ed-explorer header .ed-button { padding: 0 6px; }
@@ -1571,6 +1601,12 @@
   /* What is being written: the completions the bound ports' contracts give, or SEJ typed into a field, with Accept or Keep. */
   .sr-bwrite { display: grid; gap: 8px; min-width: 0; }
   .sr-bwrite > .ca-edit { max-height: 16em; }
+  .sr-bgen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+  .sr-bgen > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .sr-bgen .sr-pcell { overflow-wrap: normal; }
+  .sr-bslack { color: var(--ink2); white-space: nowrap; }
+  .sr-bgen input { flex: 1 1 16em; min-width: 0; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 10px; }
+  .sr-bgen input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .sr-bopts { display: grid; gap: 6px; min-width: 0; }
   .sr-bopt { display: grid; grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); }
   .sr-bopt > pre { margin: 0; min-width: 0; font: 12px/1.5 var(--mono, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
