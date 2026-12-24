@@ -66,13 +66,13 @@ sidefx-web-staging is the frontend build this check holds, so it was first recor
 `f22a8a5`, on its own gateway against api-staging (16:50Z): 210 hold, 0 do not. That let `615b7d6` deploy, and the
 deployed app was recorded.
 
-The list's fold (2026-12-24) added one cell an app, `fold`, read from the list's tab and pin. Both apps were
+The list's fold (2026-12-24) added one cell an app, `fold`, read from the list's tab and pin. Both apps were first
 recorded from this checkout at `b49be70f` with the fold uncommitted, the web from its own image on its own gateway
-against api-staging:
+against api-staging (15:31Z): 252 hold, 0 do not. That let `bc6a708` deploy, and the deployed app was recorded.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | this checkout's web image at `b49be70f` (the fold uncommitted) on its gateway, against api-staging, 2026-12-24 15:31Z, signed in with the saved `sfx login` session, palette open, and signed out | 252 hold, 0 do not |
+| Web | sidefx-web-staging release `bc6a708`, 2026-12-24 15:38Z, signed in with the saved `sfx login` session, palette open, and signed out | 252 hold, 0 do not |
 | Desktop | desktop 0.2.3 from this checkout at `b49be70f` (the fold uncommitted), 2026-12-24 15:30Z, the same session, palette open, and signed out | 252 hold, 0 do not |
 
 Three desktop recordings before these found twelve cells not holding: on the experience and the five pages after
