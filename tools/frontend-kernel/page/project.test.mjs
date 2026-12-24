@@ -60,7 +60,7 @@ test('pointer and matrix reads apply only to their native objects and capture is
 test('the original TypeScript and its JS consumer run as a closed page revision in the IDE', () => {
   assert.deepEqual(answer.readings.map(r => r.path), [library, entry]);
   assert.equal(Object.keys(answer.written.sources).length, 8);
-  assert.equal(answer.page.authority.revision, 40);
+  assert.equal(answer.page.authority.revision, 41);
   for (const line of [13, 17]) assert.ok(answer.written.trace['src-main-on-line-' + line].some(f => f.line === line && f.file === entry));
   assert.ok(!JSON.stringify(answer.page).includes('Tiny SVG DOM manipulation helpers'));
 });

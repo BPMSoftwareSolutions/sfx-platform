@@ -341,11 +341,14 @@ function conversionProfile() {
       synchronous:['every','some','reduce','find','filter','map','forEach'],
       deferred:['IfStatement','SwitchCase','ConditionalExpression','LogicalExpression']}};
   const typed = {...next,revision:40,typescript:{extensions:['.ts','.mts'],syntax:'erasable',locations:'original'}};
-  const revision={enum:[profile.revision,next.revision,typed.revision]};
+  // Revision 41 reads the engine's digests, and an object whose members a list names, onto the kernel's own operators.
+  const engine = {...typed,revision:41};
+  const revision={enum:[profile.revision,next.revision,typed.revision,engine.revision]};
   return {
     conversion38:{description:'Prior contract for replay of measured findings.',const:profile},
     conversion39:{description:'Prior JavaScript controller profile.',const:next},
-    conversion:{description:'Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.',const:typed},
+    conversion40:{description:'Prior TypeScript reader profile.',const:typed},
+    conversion:{description:'Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.',const:engine},
     transition:record({rule:named(...Object.keys(repairs)),beforeRun:word,afterRun:word,from:digest,to:digest,prior:digest,proof:digest}),
     decision:record({revision,digest,finding:{anyOf:[{type:'null'},
       record({rule:named(...rules.map(r=>r.id)),node:word,line:positive},['rule','node'])]}}),

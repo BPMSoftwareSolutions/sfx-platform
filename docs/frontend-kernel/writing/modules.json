@@ -941,8 +941,14 @@
     },
     {
       "revision":{"n":40,"says":"Read erasable TypeScript from its original spans and bind local JavaScript specifiers to measured TypeScript sources."},
-      "profile":"conversion",
+      "profile":"conversion40",
       "extendController":{"globals":["MouseEvent","HTMLButtonElement"]}
+    },
+    {
+      "revision":{"n":41,"says":"Read a digest the SEJ engine takes onto the kernel's own operators: canonical(x) from sej/js/declaration.js writes json-canonical, and sha256(t) writes sha256: joined to the sha256 operator, sha256(t).slice(7) the operator alone; and Object.fromEntries over a map to [key, value] pairs writes object-from-entries."},
+      "profile":"conversion",
+      "extension":"engine",
+      "operations":{"modules":["sej/js/declaration.js"],"calls":{"canonical":{"op":"json-canonical"},"sha256":{"op":"sha256","prefix":"sha256:"}},"pairs":true}
     }
   ]
 }
