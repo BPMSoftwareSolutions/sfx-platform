@@ -1,0 +1,150 @@
+{
+  "id": "resolve-equity-market-price-evidence",
+  "request": {
+    "type": "object",
+    "required": [
+      "symbol",
+      "region"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 24,
+        "pattern": "^[A-Z0-9.^=-]{1,24}$"
+      },
+      "region": {
+        "type": "string",
+        "const": "US"
+      }
+    }
+  },
+  "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractId",
+      "disposition"
+    ],
+    "properties": {
+      "contractId": {
+        "const": "equity-market-price-evidence.v1"
+      },
+      "disposition": {
+        "type": "string",
+        "enum": [
+          "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+          "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED",
+          "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE"
+        ]
+      },
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbol",
+          "region",
+          "observedPrice",
+          "currency",
+          "observedMarketTime",
+          "sourceAttribution"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "const": "US"
+          },
+          "observedPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "observedMarketTime": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8640000000000
+          },
+          "sourceAttribution": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exchange": {
+            "type": "string",
+            "minLength": 1
+          },
+          "marketState": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "page": {
+    "contractId": "project-page.v1",
+    "definitionDigest": "d7962ce110ec5b0300db5993009a526be74003ab0c3b52d7075377eedd5bca3d",
+    "inputContract": "live-equity-price-request.v1",
+    "title": "Stock price",
+    "action": "Get price",
+    "fields": [
+      {
+        "name": "symbol",
+        "label": "Stock symbol",
+        "placeholder": "Enter a US stock symbol",
+        "normalize": "uppercase"
+      }
+    ],
+    "matches": [
+      {
+        "input": "symbol",
+        "path": "payload.symbol"
+      },
+      {
+        "input": "region",
+        "path": "payload.region"
+      }
+    ],
+    "results": [
+      {
+        "outcome": "PRICE_SHOWN",
+        "rows": [
+          {
+            "path": "payload.symbol",
+            "emphasis": "heading"
+          },
+          {
+            "path": "payload.observedPrice",
+            "format": "currency",
+            "currency": "payload.currency",
+            "emphasis": "value"
+          },
+          {
+            "path": "payload.observedMarketTime",
+            "format": "unixSeconds",
+            "label": "Observed"
+          },
+          {
+            "path": "payload.exchange",
+            "label": "Exchange",
+            "optional": true
+          },
+          {
+            "path": "payload.marketState",
+            "label": "Market",
+            "optional": true
+          },
+          {
+            "path": "payload.sourceAttribution"
+          }
+        ]
+      }
+    ]
+  }
+}

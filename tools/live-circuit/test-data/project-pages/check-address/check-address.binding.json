@@ -1,0 +1,68 @@
+{
+  "id": "validate-email-address",
+  "request": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 320
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractId",
+      "status",
+      "valid"
+    ],
+    "properties": {
+      "contractId": {
+        "const": "email-address-validation.v1"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "VALID",
+          "INVALID"
+        ]
+      },
+      "valid": {
+        "type": "boolean"
+      }
+    }
+  },
+  "page": {
+    "contractId": "project-page.v1",
+    "definitionDigest": "f2a4916ed86d218b8f502833c6b3e253897832dbcaba875a41a10954ffd68c2b",
+    "inputContract": "email-address-validation-request.v1",
+    "title": "Email format",
+    "action": "Check address",
+    "fields": [
+      {
+        "name": "email",
+        "label": "Email address",
+        "normalize": "trim"
+      }
+    ],
+    "matches": [],
+    "results": [
+      {
+        "outcome": "ACCEPTED",
+        "rows": [
+          {
+            "path": "status",
+            "label": "Format",
+            "emphasis": "value"
+          }
+        ]
+      }
+    ]
+  }
+}

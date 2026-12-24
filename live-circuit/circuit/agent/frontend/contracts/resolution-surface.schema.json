@@ -968,17 +968,17 @@
       "pageCalling",
       "pageAnswer",
       "pageWait",
-      "quoteTitle",
-      "quoteSymbol",
-      "quotePrompt",
-      "quoteAction",
-      "quoteWait",
-      "quoteInvalid",
-      "quoteMissing",
-      "quoteUnavailable",
-      "quoteFailed",
-      "quoteObserved",
-      "quoteRun",
+      "pageReady",
+      "pageInvalid",
+      "pageInvalidBinding",
+      "pageUnavailable",
+      "pageFailed",
+      "pageRun",
+      "pageTarget",
+      "pageRequest",
+      "pageImport",
+      "pageImportAbout",
+      "pageImportFailed",
       "starting",
       "failedPreview",
       "unsupportedPreview",
@@ -1418,47 +1418,47 @@
        "type": "string",
        "minLength": 1
       },
-      "quoteTitle": {
+      "pageReady": {
        "type": "string",
        "minLength": 1
       },
-      "quoteSymbol": {
+      "pageInvalid": {
        "type": "string",
        "minLength": 1
       },
-      "quotePrompt": {
+      "pageInvalidBinding": {
        "type": "string",
        "minLength": 1
       },
-      "quoteAction": {
+      "pageUnavailable": {
        "type": "string",
        "minLength": 1
       },
-      "quoteWait": {
+      "pageFailed": {
        "type": "string",
        "minLength": 1
       },
-      "quoteInvalid": {
+      "pageRun": {
        "type": "string",
        "minLength": 1
       },
-      "quoteMissing": {
+      "pageTarget": {
        "type": "string",
        "minLength": 1
       },
-      "quoteUnavailable": {
+      "pageRequest": {
        "type": "string",
        "minLength": 1
       },
-      "quoteFailed": {
+      "pageImport": {
        "type": "string",
        "minLength": 1
       },
-      "quoteObserved": {
+      "pageImportAbout": {
        "type": "string",
        "minLength": 1
       },
-      "quoteRun": {
+      "pageImportFailed": {
        "type": "string",
        "minLength": 1
       },

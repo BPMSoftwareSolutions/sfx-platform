@@ -39,7 +39,7 @@ import { coverageOf, inputWords } from '../../sej/js/coverage.js';
 import { trialsOf, recordedRunOf, fixturesOf } from '../../sej/js/paths.js';
 import { preview } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
-import { priceBinding, priceInput } from './page-provider.js';
+import { formOf, formInput } from './page-provider.js';
 import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
@@ -522,8 +522,12 @@ function buildPageOf(D, s, src) {
   const ports = src.providers ?? [];
   const profiles = buildKernels(D).kernels.profiles;
   const bindings = kernels.map((/** @type {any} */ k) => ({ ...k, profile: profiles[k.provider], port: ports.find((/** @type {any} */ p) => p.id === k.provider) }));
-  // A bound lookup opens empty. Only a submission supplies the circuit's input.
-  if (priceBinding(bindings)) return { entry, source: circuit.text, bindings, lookup: true, given: null };
+  // The page contract belongs to the binding whose bytes the manifest pins.
+  const binding = files.find(f => f.kind === 'binding' && f.value?.page);
+  if (binding) {
+    const form = formOf(b.spec, circuit.value, bindings, binding.value.page);
+    return { entry, source: circuit.text, bindings, form, given: null, invalid: !form };
+  }
   // Prefer the project's own input. When a page declares all of it, even the choice of fixture is immaterial.
   const fields = circuit.value.given;
   const declared = fields.every((/** @type {any} */ f) => Object.hasOwn(f.schema ?? {}, 'const'))
@@ -926,16 +930,18 @@ export function buildPress(D, s, id) {
     case 'preview': return b.preview ? set({ preview: { ...b.preview, front: true } }) : s;
     case 'submit-page': {
       const p = buildPreview(D, s);
-      if (!p?.page.lookup || p.pending) return s;
-      const given = priceInput(p.value ?? '');
-      if (!given) return set({ preview: { ...p, invalid: true } });
-      return set({ preview: { page: { ...p.page, given }, value: given.symbol, front: true, pending: true } });
+      if (!p?.page.form || p.pending) return s;
+      const { given, invalid, valid } = formInput(p.page, p.values);
+      if (!valid) return set({ preview: { ...p, invalid, error: 'pageInvalid' } });
+      const values = Object.fromEntries(p.page.form.fields.map((/** @type {any} */ f) => [f.name, String(given[f.name])]));
+      return set({ preview: { page: { ...p.page, given }, values, front: true, pending: true } });
     }
     case 'close-preview': return set({ preview: null });
     case 'run': {
       if (D.takes && D.build.interfaces.some((/** @type {any} */ i) => i.id === b.iface && i.entry === 'page')) {
         if (!buildData(D, s)?.built) return s;
-        const preview = { page: buildPageOf(D, s, src), front: true };
+        const page = buildPageOf(D, s, src);
+        const preview = { page, front: true, error: page.invalid ? 'pageInvalidBinding' : null };
         return set({ preview, executed: false, fixture: null, debug: null, pauses: null, sel: null, focus: null }, { focus: null });
       }
       const input = ownInputOf(D, src, b);
@@ -962,9 +968,10 @@ export function buildPress(D, s, id) {
 export function buildType(D, s, t, text) {
   D = projectData(D, s.build?.project);
   const b = s.build, field = t.replace(/^input:/, ''), form = { ...s.form, [field]: text };
-  if (field === 'build-symbol' && b.preview?.page.lookup) {
-    if (b.preview.pending) return s;
-    const preview = { page: { ...b.preview.page, given: null }, value: text, front: true };
+  if (field.startsWith('build-field:') && b.preview?.page.form) {
+    const name = field.slice('build-field:'.length);
+    if (b.preview.pending || !b.preview.page.form.fields.some((/** @type {any} */ f) => f.name === name)) return s;
+    const preview = { page: { ...b.preview.page, given: null }, values: { ...b.preview.values, [name]: text }, front: true };
     return { ...s, build: { ...b, preview } };
   }
   if (field === 'build-name') return { ...s, form, build: { ...b, name: text, invalid: false } };
@@ -1176,7 +1183,10 @@ export function buildWindows(D, s, ui) {
     const kinds = D.build.interfaces.map((/** @type {any} */ i) => ui.btn(`build:interface:${i.id}`, `${icon(i.glyph)}<span>${esc(i.word)}</span>`, `seg-b${b.iface === i.id ? ' on' : ''}`, `${W.interface} · ${i.word}`)).join('');
     const body = `<div class="sr-bnew"><label class="sr-bfield"><span>${esc(W.name)}</span><input type="text" data-t="input:build-name" data-form="build-name" value="${esc(b.name)}" spellcheck="false" autocomplete="off"${b.invalid ? ' aria-invalid="true"' : ''}></label>`
       + `<div class="sr-bfield"><span>${esc(W.interface)}</span><div class="seg" role="radiogroup" aria-label="${esc(W.interface)}">${kinds}</div></div>${b.invalid ? `<p class="ed-note" role="alert">${icon(GL.counterexample)}<span>${esc(W.invalid)}</span></p>` : ''}</div>`;
-    const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${ui.cbar(W.newTitle, ui.cmd('build:create', GL.create, W.create, W.createAbout))}${body}</section></div>`;
+    const words = D.surface.workspace.words;
+    const fromFiles = D.takes && b.iface === 'ui' ? ui.cmd('page-files', GL.build, words.pageImport, words.pageImportAbout) : '';
+    const help = fromFiles ? `<p class="ed-note"${b.importFailed ? ' role="alert"' : ''}>${esc(b.importFailed ? words.pageImportFailed : words.pageImportAbout)}</p>` : '';
+    const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${ui.cbar(W.newTitle, ui.cmd('build:create', GL.create, W.create, W.createAbout) + fromFiles)}${body}${help}</section></div>`;
     return { circuit, title: W.newTitle, file: () => null, changes: `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
   }
   const P = D.surface.workspace.paths, files = buildFiles(D, s), w = workOf(b), src = sourcesOf(D, w)[0] ?? null, K = buildKernels(D), offers = offersOf(D, w, src);
@@ -1193,7 +1203,7 @@ export function buildWindows(D, s, ui) {
   const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
   for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
   if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
-  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview ? (preview.error ? D.surface.workspace.words[preview.error] : preview.page.lookup && !preview.pending ? D.surface.workspace.words.quotePrompt : D.surface.workspace.words.starting) : null);
+  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview ? (preview.error ? D.surface.workspace.words[preview.error] : preview.page.form && !preview.pending ? D.surface.workspace.words.pageReady : D.surface.workspace.words.starting) : null);
   const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights, outcome, cursor: preview?.trace, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
     : `<p class="ed-note">${icon(GL.build)}<span>${esc(b.feature != null ? W.ready : W.empty)}</span></p>`;
   // The toolbar: each provider's action where it applies, a press of the engineer's (no request goes to a model). The fixtures run from

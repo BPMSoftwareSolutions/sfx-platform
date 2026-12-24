@@ -30,6 +30,8 @@ import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
+import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
+import { buildData, runOf, worldOf, workOf } from './build.js';
 import { DECLARED } from './project.js';
 import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
@@ -105,7 +107,7 @@ export function keptPortsOf(D, files) {
     if (!kept || typeof kept.id !== 'string') return [];
     const request = portContract(kept.request), answer = portContract(kept.answer);
     if (!request || !answer) return [];
-    return [request === kept.request && answer === kept.answer ? kept : { id: kept.id, request, answer, declared: kept }];
+    return [request === kept.request && answer === kept.answer && !kept.page ? kept : { id: kept.id, request, answer, declared: kept }];
   });
 }
 /** The ports the binder binds by: those a project kept, then any other the catalogue declares. @param {any[]} kept @param {any[]} more */
@@ -132,6 +134,55 @@ export function buildOpened(D, s, files, named) {
   const circuit = Object.keys(buildKeptFiles(D, x)).some((f) => f.startsWith(`${P.circuits}/`));
   return circuit ? { ...x, lang: langStart() } : x;
 }
+/** User-selected declarations only. Accept neither a manifest nor executable
+ * content from an import. The same compiler, binder, coverage and fixture
+ * checks as Build produce the saved files. No live invocation during import.
+ * @param {any} D @param {any} s @param {{name:string,text:()=>Promise<string>}[]} files
+ * @param {(path:string)=>Promise<any>} read */
+export async function assemblePageFiles(D, s, files, read) {
+  if (!D.takes || s.build?.iface !== 'ui' || s.build.created || files.length !== 3)
+    throw Error('Expected a new page');
+  const features = files.filter(f => f.name.endsWith('.feature')), json = files.filter(f => f.name.endsWith('.json'));
+  if (features.length !== 1 || json.length !== 2) throw Error('Missing declarations');
+  const feature = (await features[0].text()).replace(/\r\n/g, '\n').replace(/\n?$/, '\n');
+  const docs = await Promise.all(json.map(async f => JSON.parse(await f.text())));
+  const binding = docs.find(x => x?.page), fixtures = docs.find(Array.isArray), spec = compileOf(D, feature)?.spec;
+  if (!spec || !binding || !fixtures?.length || !/^[a-z][a-z0-9-]*$/.test(spec.id)
+    || !/^[a-z][a-z0-9-]{0,199}$/.test(binding.id) || spec.providers.length !== 1 || spec.providers[0].id !== binding.id
+    || Object.keys(binding).some(k => !['id', 'page', 'request', 'answer'].includes(k))) throw Error('Invalid binding');
+  const P = D.surface.workspace.paths;
+  const source = {
+    [P.manifest]: JSON.stringify({ project: D.project.id, interface: s.build.iface, files: [] }),
+    [`${P.features}/${spec.id}.feature`]: feature,
+    [`${P.bindings}/${binding.id}.json`]: JSON.stringify(binding),
+    [`${P.fixtures}/${spec.id}.json`]: JSON.stringify(fixtures),
+  };
+  const data = { ...D, keptBuild: D.keptBuild ?? buildChanges(D, s, null).kept };
+  let state = buildOpened(data, s, source, () => { throw Error('Missing page'); });
+  for (const cmd of ['cover', 'run-fixtures']) state = buildPress(data, state, cmd);
+  const d = buildData(data, state);
+  if (!d?.sync.inSync || d.open || d.ports !== 1 || !d.conditioned || !d.coverage?.covered || !d.ran
+    || d.total !== fixtures.length || d.held !== d.total || new Set(fixtures.map((/** @type {any} */ f) => f.label)).size !== d.total
+    || spec.outcomes.some((/** @type {any} */ o) => !fixtures.some((/** @type {any} */ f) => f.expect.outcome === o.id)))
+    throw Error('Unproved page');
+  state = buildPress(data, state, 'assemble');
+  const page = buildPress(data, state, 'run').build.preview?.page;
+  if (!page?.form) throw Error('Invalid form');
+  const input = await providerOf(page, read);
+  const src = worldOf(data, workOf(state.build))[spec.id];
+  for (const fixture of fixtures) {
+    const run = runOf(data, src, fixture), call = run.steps[0].calls[0];
+    const { valid, given } = formInput(page, Object.fromEntries(Object.entries(fixture.given).map(([k,v]) => [k, String(v)])));
+    if (!valid || canonical(given) !== canonical(fixture.given)) throw Error('Unreachable input');
+    const submitted = { ...page, given };
+    checkRequest(submitted, { name: run.steps[0].name, provider: binding.id, request: call.request }, input);
+    const answer = pageAnswer(submitted, call.answer);
+    if (canonical(answer) !== canonical(call.answer)) throw Error('Unbound answer fields');
+    pageResult(submitted, spec.outcomes.find((/** @type {any} */ o) => o.id === run.outcome), answer);
+  }
+  return { data, state };
+}
+
 /**
  * What a press changed of what a live Build project keeps, for the page to keep as the project's edit lines: each file Build keeps now
  * (build.js buildKeptFiles) whose text differs from what is kept (a kept edit line ends with LF, so a final LF alone changes nothing), and each

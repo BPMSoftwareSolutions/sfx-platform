@@ -1,79 +1,149 @@
-// Project code's consumer port for an estate lookup. A project can bind this
-// port, never choose a route, credentials, an admission or a response projection.
+// @ts-check
+// The submitted page is a consumer of a published estate declaration. It has
+// no transport, executable templates or authority to choose a route.
 import { canonical } from '../../sej/js/declaration.js';
 import { validate } from '../../sej/js/schema.js';
-import { admissionOf } from '../../workbench/js/runs.js';
+import { admissionOf, RUNS } from '../../workbench/js/runs.js';
+import { problems } from '../../contract-check.js';
+import { contracts } from './data.js';
 
-const resolved = 'EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED';
-const missing = 'NATIVE_MARKET_PRICE_TESTIMONY_REJECTED';
-const unavailable = 'EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE';
-const text = { type: 'string', minLength: 1 };
-const payload = {
-  type: 'object', additionalProperties: false,
-  required: ['symbol', 'region', 'observedPrice', 'currency', 'observedMarketTime', 'sourceAttribution'],
-  properties: {
-    symbol: text, region: { const: 'US' }, observedPrice: { type: 'number', minimum: 0 },
-    currency: { type: 'string', pattern: '^[A-Z]{3}$' },
-    observedMarketTime: { type: 'integer', minimum: 1, maximum: 8640000000000 },
-    sourceAttribution: text, exchange: text, marketState: text,
-  },
-};
-export const pricePort = {
-  id: 'resolve-equity-market-price-evidence',
-  request: {
-    type: 'object', required: ['symbol', 'region'], additionalProperties: false,
-    properties: {
-      symbol: { type: 'string', minLength: 1, maxLength: 24, pattern: '^[A-Z0-9.^=-]{1,24}$' },
-      region: { type: 'string', const: 'US' },
-    },
-  },
-  answer: {
-    type: 'object', additionalProperties: false, required: ['contractId', 'disposition'],
-    properties: {
-      contractId: { const: 'equity-market-price-evidence.v1' },
-      disposition: { type: 'string', enum: [resolved, missing, unavailable] }, payload,
-    },
-  },
-};
-
-/** @param {any[]} bindings */
-export function priceBinding(bindings) {
-  const [b] = bindings;
-  return bindings.length === 1 && b.provider === pricePort.id && b.kernel === 'node-page'
-    && b.through === 'generic-capability-invocation' && !!b.port && canonical(b.port) === canonical(pricePort);
+const contract = contracts.get('frontend/contracts/project-page.schema.json');
+const scalar = new Set(['string', 'number', 'integer', 'boolean']);
+/** @param {string} k */
+const key = k => /^[A-Za-z][A-Za-z0-9_-]*$/.test(k) && !(k in Object.prototype);
+/** @param {any} obj @param {string} path */
+function at(obj, path) {
+  return path.split('.').reduce((v, k) => v != null && key(k) && Object.hasOwn(v, k) ? v[k] : undefined, obj);
+}
+/** @param {any} schema @param {string} path */
+function leaf(schema, path) {
+  return path.split('.').reduce((s, k) => key(k) && s?.properties?.[k], schema);
 }
 
-/** @param {string} value */
-export function priceInput(value) {
-  const given = { symbol: value.trim().toUpperCase(), region: 'US' };
-  return validate(pricePort.request, given).length ? null : given;
-}
-
-// The one-use grant belongs to the submitted page object. Recreating a frame,
-// switching tabs or receiving a duplicate message cannot submit it again.
-const used = new WeakSet();
-/** @param {any} page @param {any} call */
-export function pageAdmission(page, call) {
-  if (!page.lookup || !page.given || used.has(page) || !priceBinding(page.bindings)
-    || call?.provider !== pricePort.id || validate(pricePort.request, call.request).length
-    || canonical(call.request) !== canonical(page.given)) throw Error('Unexpected page request');
-  used.add(page);
-  return admissionOf(pricePort.id, 'sidefx:capabilities', 'live-equity-price-request.v1', page.given);
-}
-
-/** Only public fields of a matching observation can enter the sandbox.
- * @param {any} given @param {any} output */
-export function priceAnswer(given, output) {
-  const { contractId, disposition, payload: p } = output ?? {};
-  const answer = { contractId, disposition };
-  if (disposition === resolved) {
-    if (p?.symbol !== given.symbol || p?.region !== given.region || !Number.isFinite(p?.observedPrice))
-      throw Error('Unmatched price');
-    Object.assign(answer, { payload: Object.fromEntries(Object.keys(payload.properties).filter(k => Object.hasOwn(p, k)).map(k => [k, p[k]])) });
+/** One form field per variable input. Constants come only from the saved
+ * circuit. Outcome selection belongs to SEJ, including negative outcomes.
+ * @param {any} spec @param {any} src @param {any[]} bindings @param {any} form */
+export function formOf(spec, src, bindings, form) {
+  const [b] = bindings, [step] = src.steps;
+  if (!form || problems(contract, form).length || bindings.length !== 1
+    || b.kernel !== 'node-page' || b.through !== 'generic-capability-invocation'
+    || !/^[a-z][a-z0-9-]{0,199}$/.test(b.provider) || b.port?.id !== b.provider
+    || src.steps.length !== 1 || step.provider !== b.provider || step.each || step.runs
+    || spec.providers.length !== 1 || spec.providers[0].kind !== 'capability') return null;
+  const { request, answer } = b.port;
+  if (request?.type !== 'object' || request.additionalProperties !== false || answer?.type !== 'object'
+    || typeof answer.properties?.contractId?.const !== 'string') return null;
+  const fields = new Map(src.given.map((/** @type {any} */ f) => [f.name, f.schema]));
+  const constants = Object.fromEntries(src.given.filter((/** @type {any} */ f) => Object.hasOwn(f.schema ?? {}, 'const'))
+    .map((/** @type {any} */ f) => [f.name, f.schema.const]));
+  const names = new Set(Object.keys(constants));
+  for (const f of form.fields) {
+    if (names.has(f.name) || !fields.has(f.name)) return null;
+    names.add(f.name);
   }
-  if (validate(pricePort.answer, answer).length) throw Error('Unexpected price evidence');
+  if (names.size !== fields.size || names.size !== src.given.length || [...names].some(n =>
+    !key(n) || !scalar.has(fields.get(n)?.type) || !Object.hasOwn(request.properties ?? {}, n))) return null;
+  const expected = new Set(spec.outcomes.filter((/** @type {any} */ o) => o.classification === 'success').map((/** @type {any} */ o) => o.id));
+  for (const result of form.results) {
+    if (!expected.delete(result.outcome)) return null;
+    for (const row of result.rows) {
+      const field = leaf(answer, row.path);
+      if (!field || !scalar.has(field.type) || (row.format === 'currency' && (!row.currency || leaf(answer, row.currency)?.type !== 'string'))) return null;
+    }
+  }
+  if (expected.size || form.matches.some((/** @type {any} */ m) => !names.has(m.input) || !leaf(answer, m.path))) return null;
+  return { ...form, constants, schemas: Object.fromEntries(fields), step: step.name };
+}
+
+/** @param {any} page @param {Record<string,string>} values */
+export function formInput(page, values = {}) {
+  const { form, bindings } = page, given = { ...form.constants }, invalid = [];
+  for (const f of form.fields) {
+    const schema = form.schemas[f.name], raw = values[f.name] ?? '', t = raw.trim();
+    const text = f.normalize === 'uppercase' ? t.toUpperCase() : f.normalize === 'lowercase' ? t.toLowerCase() : f.normalize ? t : raw;
+    const value = schema.type === 'string' ? text : schema.type === 'boolean'
+      ? (t === 'true' || t === 'false' ? t === 'true' : null) : t && Number.isFinite(Number(t)) ? Number(t) : null;
+    if (validate(schema, value).length || validate(bindings[0].port.request.properties[f.name], value).length) invalid.push(f.name);
+    given[f.name] = value;
+  }
+  return { given, invalid, valid: !invalid.length && !validate(bindings[0].port.request, given).length };
+}
+
+// The only network read a binding selects. Compare the current published
+// revision on each submission, never a schema or authority sent by the frame.
+/** @param {any} page @param {(path:string)=>Promise<any>} read */
+export async function providerOf(page, read) {
+  const { provider } = page.bindings[0];
+  const r = await read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
+  const d = r.body, scenario = d?.scenarios?.[0], input = scenario?.inputs?.[0];
+  if (r.status !== 200 || d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider
+    || d.digest !== page.form.definitionDigest || scenario?.authority?.state !== 'RESOLVED'
+    || input?.state !== 'RESOLVED' || !input.schema || input.contract !== page.form.inputContract)
+    throw Error('Unverified provider declaration');
+  return input;
+}
+
+const used = new WeakSet();
+/** @param {any} page @param {any} call @param {any} input */
+export function checkRequest(page, call, input) {
+  const { bindings: [b], form, given } = page;
+  if (!form || !given || used.has(page) || call?.provider !== b.provider || call.name !== form.step
+    || input.contract !== form.inputContract || canonical(call.request) !== canonical(given)
+    || validate(b.port.request, given).length) throw Error('Unexpected page request');
+  const admission = admissionOf(b.provider, RUNS.namespace, input.contract, given);
+  const value = input.schema.properties?.contractId && input.schema.properties?.payload ? admission.input : given;
+  if (validate(input.schema, value).length) throw Error('Invalid estate input');
+  return admission;
+}
+
+/** @param {any} page @param {any} call @param {any} input */
+export function pageAdmission(page, call, input) {
+  const admission = checkRequest(page, call, input);
+  used.add(page);
+  return admission;
+}
+
+/** Only named scalar fields cross the frame boundary. No raw response, opaque
+ * context, headers or browser objects. @param {any} schema @param {any} value */
+function project(schema, value) {
+  if (schema?.type === 'object' && value && typeof value === 'object' && !Array.isArray(value)) {
+    return Object.fromEntries(Object.entries(schema.properties ?? {}).filter(([k]) => key(k) && Object.hasOwn(value, k))
+      .map(([k, s]) => [k, project(s, value[k])]));
+  }
+  if (typeof value === 'string' || typeof value === 'boolean' || Number.isFinite(value)) return value;
+  throw Error('Unexpected answer field');
+}
+
+/** @param {any} page @param {any} output */
+export function pageAnswer(page, output) {
+  const schema = page.bindings[0].port.answer, answer = project(schema, output);
+  if (answer.contractId !== schema.properties.contractId.const || validate(schema, answer).length) throw Error('Unexpected answer');
   return answer;
 }
 
-/** @param {any} answer */
-export const priceFailure = answer => answer.disposition === missing ? 'quoteMissing' : answer.disposition === unavailable ? 'quoteUnavailable' : null;
+/** Fail closed on missing values or crossed replies. Render only plain text.
+ * @param {any} page @param {any} outcome @param {any} answer */
+export function pageResult(page, outcome, answer) {
+  if (!answer || !outcome) throw Error('Incomplete run');
+  if (outcome.classification !== 'success') return { failure: outcome.says || outcome.id };
+  const { form, given } = page;
+  for (const m of form.matches) if (at(answer, m.path) !== given[m.input]) throw Error('Unmatched answer');
+  const result = form.results.find((/** @type {any} */ r) => r.outcome === outcome.id);
+  const rows = [];
+  for (const row of result.rows) {
+    const value = at(answer, row.path);
+    if (value == null && row.optional) continue;
+    if (value == null || typeof value === 'object' || (row.format && row.format !== 'text' && !Number.isFinite(value)))
+      throw Error('Missing result field');
+    let text = String(value);
+    if (row.format === 'number') text = new Intl.NumberFormat().format(value);
+    if (row.format === 'currency') {
+      const currency = at(answer, row.currency);
+      text = new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 8 }).format(value) + ' ' + currency;
+    }
+    if (row.format === 'unixSeconds') text = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'long' }).format(new Date(value * 1000));
+    rows.push({ emphasis: row.emphasis, text: row.label ? row.label + ' ' + text : text });
+  }
+  if (!rows.length) throw Error('Empty result');
+  return { rows };
+}

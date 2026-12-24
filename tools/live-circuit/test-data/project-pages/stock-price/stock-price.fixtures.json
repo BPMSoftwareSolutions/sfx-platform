@@ -1,0 +1,60 @@
+[
+  {
+    "label": "Read a stock price",
+    "given": {
+      "symbol": "MSFT",
+      "region": "US"
+    },
+    "answers": {
+      "quote": {
+        "contractId": "equity-market-price-evidence.v1",
+        "disposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+        "payload": {
+          "symbol": "MSFT",
+          "region": "US",
+          "observedPrice": 463.86,
+          "currency": "USD",
+          "observedMarketTime": 1798132395,
+          "sourceAttribution": "Nasdaq Real Time Price",
+          "exchange": "NMS",
+          "marketState": "REGULAR"
+        }
+      }
+    },
+    "expect": {
+      "outcome": "PRICE_SHOWN"
+    }
+  },
+  {
+    "label": "Check a symbol with no complete quote",
+    "given": {
+      "symbol": "MSFT",
+      "region": "US"
+    },
+    "answers": {
+      "quote": {
+        "contractId": "equity-market-price-evidence.v1",
+        "disposition": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED"
+      }
+    },
+    "expect": {
+      "outcome": "NO_QUOTE"
+    }
+  },
+  {
+    "label": "Retry when the provider is unavailable",
+    "given": {
+      "symbol": "MSFT",
+      "region": "US"
+    },
+    "answers": {
+      "quote": {
+        "contractId": "equity-market-price-evidence.v1",
+        "disposition": "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE"
+      }
+    },
+    "expect": {
+      "outcome": "UNAVAILABLE"
+    }
+  }
+]

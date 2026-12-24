@@ -1,0 +1,34 @@
+[
+  {
+    "label": "Recognize a valid address",
+    "given": {
+      "email": "person@example.org"
+    },
+    "answers": {
+      "check": {
+        "contractId": "email-address-validation.v1",
+        "status": "VALID",
+        "valid": true
+      }
+    },
+    "expect": {
+      "outcome": "ACCEPTED"
+    }
+  },
+  {
+    "label": "Correct an invalid address",
+    "given": {
+      "email": "incomplete"
+    },
+    "answers": {
+      "check": {
+        "contractId": "email-address-validation.v1",
+        "status": "INVALID",
+        "valid": false
+      }
+    },
+    "expect": {
+      "outcome": "CORRECT"
+    }
+  }
+]

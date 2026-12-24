@@ -159,6 +159,7 @@
   "frontend/contracts/look.schema.json",
   "frontend/contracts/mechanics.schema.json",
   "frontend/contracts/project.schema.json",
+  "frontend/contracts/project-page.schema.json",
   "frontend/contracts/scene.schema.json",
   "frontend/contracts/surface.schema.json",
   "frontend/contracts/ties.schema.json",

@@ -45,27 +45,39 @@ Feature: Run a saved page in Project code
     And Scenario run names the current step and provider
     And the circuit lights the outcome when the kernel returns it
 
-  @scenario:ask-price @providers:run-scenario-circuit
-  Scenario: Enter a stock symbol
-    Given the page binds resolve-equity-market-price-evidence
+  @scenario:build-page-files @providers:ide-js,run-scenario-circuit
+  Scenario: Build a new page from declarations
+    Given I have a new user interface project
+    When I choose Build from files and supply the feature, binding and fixtures
+    Then Build checks the estate declaration and assembles the covered circuit only when every fixture holds
+
+  @scenario:ask-input @providers:run-scenario-circuit
+  Scenario: Enter the inputs the project declares
+    Given the project binds an estate capability
     When I press Run
-    Then Live preview asks for a stock symbol and shows Get price
-    And the circuit waits for my input
+    Then Live preview shows its input fields, the provider and the request
+    And the circuit waits for me to submit
 
-  @scenario:show-price @providers:run-scenario-circuit,resolve-equity-market-price-evidence,invocation-join
-  Scenario: Read the observed price
-    Given I entered a US stock symbol
-    When I press Get price
-    Then Circuit view follows the call to resolve-equity-market-price-evidence
-    And Live preview shows the returned symbol, price, currency, observation time and source
-    And I can enter another symbol without running fixtures
+  @scenario:show-result @providers:run-scenario-circuit,invocation-join
+  Scenario: Read a result from the provider
+    Given the request and binding match the published declaration
+    When I submit the form
+    Then Circuit view follows the call to the bound provider
+    And Live preview shows the declared fields of the outcome the circuit reached
+    And I can submit again without running fixtures
 
-  @scenario:missing-price @providers:run-scenario-circuit,resolve-equity-market-price-evidence,invocation-join
-  Scenario: Clear an old price
-    Given I changed the stock symbol
-    When I press Get price and the provider cannot confirm the price
+  @scenario:clear-result @providers:run-scenario-circuit,invocation-join
+  Scenario: Clear an old result
+    Given I changed a field
+    When I submit the form and the provider cannot confirm the answer
     Then Live preview shows the failure and lets me try again
-    And the previous price is gone
+    And the previous result is gone
+
+  @scenario:stale-binding @providers:ide-js
+  Scenario: Decline a changed provider
+    Given the estate provider has changed since the project was assembled
+    When I submit the form
+    Then Live preview explains that the binding needs review and starts no run
 
   @scenario:changed-page @providers:ide-js
   Scenario: A changed build needs assembly
