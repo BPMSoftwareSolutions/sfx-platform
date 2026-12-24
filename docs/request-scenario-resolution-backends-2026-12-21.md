@@ -5,7 +5,9 @@ outcome contract (decision 23 of the plan). Revised on 2026-12-23 for the design
 `store`, and Build's, Arrange's and Edit's (`compile`, `bind-port`, `cover`, `assemble`, `arrange-windows`, `keep-layout`,
 `project-expression`, `read-expression`, `verify-projection` and `apply-edit`). Revised again on 2026-12-23 for the owner's
 decision that a project's documents are kept and read by digest in the identity database: `store` is met by the declared
-catalogue command `project-store`, and nothing of a project is kept in cloud storage. The [product contract](sla/product-contract.md) governs (*Repository transformation*),
+catalogue command `project-store`, and nothing of a project is kept in cloud storage. Revised again on 2026-12-23 for the
+design's thirty-five needs: Prove's `admit-program` and `compare-kernels`, and the fixture and adapter generators
+(`generate-fixtures`, `generate-adapters`) of the design's 1e3cfd13. The [product contract](sla/product-contract.md) governs (*Repository transformation*),
 under the [governing principle](scenario-driven-architecture.md). Every need below is met by a capability declared, published
 and activated from the API catalogue page, or by sfx-platform's own agent, models, commands, reader, page kernel, modules or
 contract. Nothing here asks for a change to the API host, the SDA runtime kernel or their images. The
@@ -15,8 +17,8 @@ what has been verified.
 
 An engineer presses six verbs in Project code (`/circuit/agent?frontend=project&project=<id>`): Build, Transform, Verify,
 Publish, Execute and Debug, arranges every window of the workspace, and edits a built circuit in a language. The coding agent
-does the work behind each. The eight scenes (`build`, `arrange`, `language`, `transform`, `verify`, `publish`, `execute`
-and `debug`) are the acceptance, one canonical feature each, and every consumer of the service `repository-transformation`
+does the work behind each. The nine scenes (`build`, `arrange`, `language`, `prove`, `transform`, `verify`, `publish`,
+`execute` and `debug`) are the acceptance, one canonical feature each, and every consumer of the service `repository-transformation`
 holds a consumer contract. The scenes replay against the page from the kept evidence until each need below is served.
 
 The API catalogue's consumer `live-circuit/circuit/api-catalogue/data/consumers/scenario-resolution.json`, written with the
@@ -61,6 +63,10 @@ to it. A name is no authority to run, publish, activate or change anything.
 | `read-expression` | `read-expression-into-sej` | API capability catalogue | One expression written in a profile's language read back into SEJ by the same forms that wrote it, parsed and typed against the circuit's steps and their answer contracts: one SEJ edit, unchanged where it reads back to the SEJ it came from, or refused at the range it can't read with why (a call outside the profile, a step the feature doesn't declare, an answer no earlier step gives, a member its contract lacks, a type, a chained comparison), in `expression-change.v1`. Published by digest, proven by fixtures |
 | `verify-projection` | `verify-expression-projection` | API capability catalogue | A changed expression worked out by the language's own rules (its integer width and its division) beside the kernel's SEJ on every fixture's input, the first pointer, deepest first, where the two answer differently named with both values, in `expression-verification.v1` with each fixture's outcome from the scenario runner's replay. Published by digest, proven by fixtures |
 | `apply-edit` | `apply-circuit-edit` | API capability catalogue | An accepted expression change applied to the working revision only when its verification holds on the revision it started from, every fixture reaching its outcome and both evaluations agreeing; else refused naming the failing fixture and pointer, or both revision digests when the revision moved on; a discarded draft leaves the circuit as it was. Its answer is `circuit-language-edit-result.v1`, naming every document by digest. Published by digest, proven by fixtures |
+| `admit-program` | `admit-sej-program` | sfx-platform | Each circuit admitted as one SEJ program by each runtime kernel's own program contract, as the kernel loads it: every condition and expression a transformation named by where it comes from, the program, the contract and the profile named by digest, and an operator the profile leaves out refused at its pointer with its code before anything runs. Proven by fixtures on every kernel |
+| `compare-kernels` | `compare-kernel-runs` | sfx-platform | Every fixture's run compared across every kernel named, and each language's compiled projection beside its kernel: outcome, answer, each step's values and the database rows, the first pointer where one parts named with its value beside the others'. The proof of the revision is PROVEN only when every kernel, every projection and every end-to-end case agrees, counting what it handled. Proven by fixtures |
+| `generate-fixtures` | `generate-fixtures` | API capability catalogue | The fixture generator, by rule: each value a decision reads tried at its boundaries (the coverage verifier's, either side of every value a seed row holds, each key the seed rows hold and the least key its pattern admits that none holds), each input run for real against a fresh database or on the answers its providers recorded, and for each path the run nearest its boundaries kept with every answer recorded, in `fixture-generation.v1` naming the circuit by its digest; a caught run is counted, never kept. Build offers no typed fixture of its own: on a project whose providers have recorded no answers, Generate fixtures waits on this need. Published by digest, proven by fixtures |
+| `generate-adapters` | `generate-adapters` | API capability catalogue | The adapter generator, by rule: a port written in every kernel's language from the engineer's recipe (`adapter-recipe.v1`), the port's contracts, the database's schema and each language's adapter rules by revision, every line credited to its rule, in `adapter-generation.v1`; a finding names its pointer and writes nothing, and a difference the kernels find is mended by a rule revision that writes every port it touches again. Published by digest, proven by fixtures |
 
 The act `choose-obligation`, which settles an `AMBIGUOUS` action on its candidate's chip, is kept through
 `retain-scenario-identity`. It is not a capability of its own, and it is the one decision the engineer makes.
@@ -81,8 +87,8 @@ Each of these goes when its need is served, and nothing keeps the old way beside
 | `canonical-chip` | The scenario card `live-circuit/circuit/agent/js/ide.js` draws as HTML of its own |
 | `declared-calls` | The sequential dependency in `live-circuit/circuit/agent/js/scenarios.js`, each operation fed the one before it |
 
-The fourteen the catalogue serves are new. Read the whole catalogue first, and bind an existing capability where one already
-does the same work, by its own id, declaring nothing twice. The other seventeen are sfx-platform's own: its agent and the models
+The sixteen the catalogue serves are new. Read the whole catalogue first, and bind an existing capability where one already
+does the same work, by its own id, declaring nothing twice. The other nineteen are sfx-platform's own: its agent and the models
 it binds, the commands it publishes, its reader, its page kernel, its modules and its contracts.
 
 The catalogue's forms are published whole from the API catalogue page, each on the owner's word: the resolver from its own
@@ -111,23 +117,27 @@ From the design's needs, beat by beat.
 | `flow-contracts` | 5 | `transform`, `verify`, `publish`, `execute`, `debug` |
 | `verify` | 7 | `verify`, `debug`, `publish` |
 | `publish` | 5 | `publish` |
-| `execute` | 24 | `execute`, `debug`, `build`, `language` |
+| `execute` | 30 | `execute`, `debug`, `build`, `language`, `prove` |
 | `store` | 4 | `transform`, `verify`, `publish` |
-| `project-files` | 47 | `transform`, `verify`, `publish`, `execute`, `debug`, `build`, `language` |
+| `project-files` | 57 | `transform`, `verify`, `publish`, `execute`, `debug`, `build`, `language`, `prove` |
 | `assembly` | 3 | `transform` |
-| `canonical-chip` | 20 | `transform`, `execute`, `verify`, `debug`, `build` |
+| `canonical-chip` | 23 | `transform`, `execute`, `verify`, `debug`, `build`, `prove` |
 | `declared-calls` | 1 | `transform` |
-| `compile` | 6 | `build` |
-| `bind-port` | 2 | `build` |
+| `compile` | 8 | `build`, `prove` |
+| `bind-port` | 4 | `build`, `prove` |
 | `cover` | 2 | `build` |
 | `assemble` | 1 | `build` |
-| `trace-overlay` | 23 | `execute`, `debug`, `build` |
+| `trace-overlay` | 26 | `execute`, `debug`, `build`, `prove` |
 | `arrange-windows` | 13 | `arrange` |
 | `keep-layout` | 2 | `arrange` |
-| `project-expression` | 2 | `language` |
+| `project-expression` | 3 | `language`, `prove` |
 | `read-expression` | 4 | `language` |
 | `verify-projection` | 1 | `language` |
 | `apply-edit` | 4 | `language` |
+| `admit-program` | 2 | `prove` |
+| `compare-kernels` | 3 | `prove` |
+| `generate-fixtures` | 2 | `build`, `prove` |
+| `generate-adapters` | 2 | `prove` |
 
 The live verification is the owner's. Its first step starts as soon as `agent`, `resolver` and `facts` are served, and each
 later step starts when its need is served.

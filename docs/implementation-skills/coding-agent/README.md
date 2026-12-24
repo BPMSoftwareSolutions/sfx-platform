@@ -380,6 +380,47 @@ frontend capability built as Build builds any software and proved end to end on 
 - **Owed:** live Prove through our own kernels (C#, Node, Python and Java), the catalogue commands it names
   (`admit-sej-program`, `compare-kernel-runs`), and the walk of the live address in both apps.
 
+### The fixture and adapter generators adopted (December 23, 2026)
+
+The design at `1e3cfd13` builds two generators into the scenes. The fixture generator keeps a fixture for every path,
+for the engineer to name. The adapter generator writes a database port in every kernel's language from the engineer's
+recipe. Project code's circuit pane is now a toolbar and the circuit, in Build, Prove, Edit and Arrange. Each claim
+names its level.
+
+- **Adopted (rule, test):**
+  - The flow contracts `adapter-generation.v1`, `adapter-recipe.v1` and `fixture-generation.v1`, and the revised
+    `resolution-build`, `resolution-build-project`, `resolution-prove` and `resolution-build-words`.
+  - The shared engine's `adapter-profile` and `adapter-recipe` contracts. Its `sej/js/paths.js` (the fixture
+    generator) and `sej/js/adapter.js` (the adapter generator).
+  - Build's stage `fixtures` is generated: Generate fixtures, then each fixture named. The toolbar replaced the
+    tiles. The circuit carries a fixtures lane (`console-layout.js` `wideView`), pressed to run every fixture or
+    drive one.
+  - Prove gains Adapters and Fixtures. Its repair is a revision of the parting kernel's adapter rules.
+  - The kept shop project keeps no provider file: the bundle writes each port from the recipe.
+- **Held by test:**
+  - All eleven scene replays, Prove's handled counts included.
+  - `build-live`, `build-page` and `live-build`, including Generate on recorded answers and reopening generated
+    ports.
+  - The guards and the coverage tests.
+  - scenario-resolution's ledger: 144/144 beats and 24/24 contracts. Styles carry 1397/1397 declarations, and the
+    circuit CSS carries 4385/4385.
+- **Departures from the design:**
+  - `expression.js` exports the design's `typeIn` as `typeOfSchema`, since every page's `typeIn` types into a field.
+  - Prove names the fixtures file by the values language's extension, and its revision helper `proofRevision`.
+  - Reopening restores generated ports and a rules repair from the kept files (`adaptedIn`, `repairedIn`).
+  - `needOfPress` maps a part pressed on the circuit to its press before the gate (`pressedAs`).
+- **Not served (page):** the page records no project's own run. On a live project, Generate fixtures is offered
+  once every condition is written, and it waits on `generate-fixtures`. That need isn't declared. Its row has no
+  request contract of its own (REQUEST_UNCOMPOSED), which is the owner's to decide with the other UNCOMPOSED rows.
+  Until then a live project can't reach BUILT. Tests hand the greeter's recorded answers in as test data.
+- **Owed:**
+  - `generate-fixtures` and `generate-adapters` declared in the catalogue.
+  - The catalogue's consumer record lacks `admit-program`, `compare-kernels`, `generate-fixtures` and
+    `generate-adapters`, Prove's beats and their makes.
+  - 80 captures in both apps.
+  - The live walk.
+  - Slow suites: the scene replay takes 106 s, console and workbench 3 min 24 s.
+
 ## How to change it
 
 - **No SEJ code of the page's own.** Import every strip, reveal, spec, fixture run, kernel resolution, finding,
