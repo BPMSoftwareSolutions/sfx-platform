@@ -21,7 +21,13 @@ const KEYS = ['$.dispatchRequest.input.request.operation', '$.dispatchRequest.in
  * @param {any} input the command's input @param {Map<string, { contract: string, text: string }>} kept by caller/project/kind/hex, as identity keys them */
 export function identityAnswer(input, kept) {
   const r = input.request, at = (/** @type {string} */ h) => `projects/${r.project}/${r.kind}/${h}.json`;
-  if (!r || typeof r !== 'object' || !['keep', 'read'].includes(r.operation)) return { status: 'INVALID' };
+  // INVALID wherever identity.sql's procedures answer it: a caller that is no GUID, and each word of the request tested case-exactly
+  // (COLLATE Latin1_General_100_BIN2), a keep with its text and contract.
+  const word = (/** @type {any} */ v, /** @type {RegExp} */ shape) => typeof v === 'string' && shape.test(v);
+  const named = /^[-.a-z0-9]{1,80}$/, whole = !!r && typeof r === 'object' && word(input.principalId, /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/) &&
+    word(r.project, /^[-A-Za-z0-9]{1,80}$/) && word(r.kind, named) && word(r.digest, /^sha256:[0-9a-f]{64}$/) &&
+    (r.operation === 'read' || (r.operation === 'keep' && typeof r.text === 'string' && word(r.contract, named)));
+  if (!whole) return { status: 'INVALID' };
   if (r.operation === 'keep') {
     const h = hex(r.text), key = `${input.principalId}/${r.project}/${r.kind}/${h}`;
     if ('sha256:' + h !== r.digest) return { status: 'MISMATCH', project: r.project, kind: r.kind, digest: 'sha256:' + h };

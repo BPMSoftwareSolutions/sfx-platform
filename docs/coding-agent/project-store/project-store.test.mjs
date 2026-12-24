@@ -139,3 +139,20 @@ test('identity.sql grants both procedures to the role the identity reader holds,
   for (const state of ["p.state IN ('G', 'W')", "p.state = 'D'"]) assert.ok(readBack.includes(`p.grantee_principal_id = r.id AND p.permission_name = N'EXECUTE' AND ${state}`), state);
   assert.match(readBack, /sys\.database_role_members rm[\s\S]*rm\.role_principal_id = r\.id\) AS runner_members/);
 });
+
+test('identity is modelled answering INVALID wherever its procedures do: each word case-exact, each shape whole, a caller by GUID', () => {
+  const text = '{"a":1}', digest = 'sha256:' + hex(text), keep = { operation: 'keep', project: 'p-1', kind: 'workspace-layout.v1', contract: 'workspace-layout.v1', digest, text };
+  const read = { operation: 'read', project: 'p-1', kind: 'workspace-layout.v1', digest };
+  const kept = new Map([[`${CALLER}/p-1/workspace-layout.v1/${hex(text)}`, { contract: 'workspace-layout.v1', text }]]);
+  assert.equal(identityAnswer({ principalId: CALLER, request: keep }, new Map()).status, 'KEPT');
+  assert.equal(identityAnswer({ principalId: CALLER, request: read }, kept).status, 'FOUND');
+  const refused = [
+    ['an upper-case prefix', { ...keep, digest: 'SHA256:' + hex(text) }], ['an upper-case prefix on a read', { ...read, digest: 'SHA256:' + hex(text) }],
+    ['upper-case hex', { ...read, digest: 'sha256:' + hex(text).toUpperCase() }], ['a short digest', { ...read, digest: digest.slice(0, 70) }],
+    ['an operation in another case', { ...keep, operation: 'Keep' }], ['a project with another character', { ...keep, project: 'p 1' }],
+    ['a kind in upper case', { ...keep, kind: 'Workspace-layout.v1' }], ['a contract with another character', { ...keep, contract: 'layout/v1' }],
+    ['a keep with no text', { ...keep, text: undefined }], ['a project longer than 80', { ...read, project: 'p'.repeat(81) }],
+  ];
+  for (const [why, request] of refused) assert.deepEqual(identityAnswer({ principalId: CALLER, request }, kept), { status: 'INVALID' }, why);
+  assert.deepEqual(identityAnswer({ principalId: 'not-a-guid', request: read }, kept), { status: 'INVALID' }, 'a caller that is no GUID');
+});
