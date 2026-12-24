@@ -1128,6 +1128,10 @@
   .sr-project .sr-obs .chip.on { background: var(--ed-selected, var(--panel)); }
   .sr-project .sr-obs .chip-w { max-width: none; }
   .sr-project .sr-obs .pop { display: none; }
+  .wl-body > .sr-preview { flex: 1; min-width: 0; min-height: 0; background: white; }
+  .sr-preview-frame { position: fixed; z-index: 5; border: 0; background: white; }
+  .viewbar .sr-go[data-t="build:run"] { flex: none; gap: 6px; background: var(--blue); color: var(--bg); font-weight: 600; }
+  .viewbar .sr-go[data-t="build:run"]:hover { filter: brightness(1.12); }
   .wl-body > .sr-win-note { flex: none; margin: 12px; }
   .sr-stage .ed-explorer header { display: flex; align-items: center; justify-content: space-between; padding-right: 6px; }
   .ed-explorer header .ed-button { padding: 0 6px; }

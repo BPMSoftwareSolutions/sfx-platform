@@ -42,7 +42,7 @@ import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
-import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData } from './build.js';
+import { buildStart, buildPress, buildType, buildFiles, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData } from './build.js';
 import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive, langWorks, langNeedOf, langDocs } from './language.js';
 import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows, proveEvidence, provePresent, proveActive, proveOpened, proveWorks } from './prove.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, slidOf, windowOf } from '../../sej/js/windows.js';
@@ -176,7 +176,22 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
-  return t.startsWith('lay:') ? applied(D, s, t) : peeked(D, s, t, applied(D, s, t));
+  const x = t.startsWith('lay:') ? applied(D, s, t) : peeked(D, s, t, applied(D, s, t));
+  if (!x.build?.preview) return x;
+  if (!buildPreview(D, x) || /^build:(run-fixtures|drive|debug|debug-all)(:|$)/.test(pressedAs(D, s, t)))
+    return { ...x, build: { ...x.build, preview: null } };
+  if (t === 'build:run' || t === 'build:preview') {
+    // Bring the application forward wherever the engineer placed its window.
+    const a = arrangedOf(D, x), opts = { present: presentOf(D, x), active: 'application' };
+    let lay = x.lay;
+    if (a.maxed && a.maxed !== 'application') lay = pressWindows(D.windows, lay, 'build', 'lay:max:' + a.maxed, opts);
+    if (a.hidden.includes('application')) lay = pressWindows(D.windows, lay, 'build', 'lay:show:application', opts);
+    const peek = a.auto.some((/** @type {any} */ f) => f.window === 'application') ? 'application' : null;
+    return { ...x, lay: { ...lay, peek, menu: null } };
+  }
+  if (/^(ide:open:|build:open:|lang:|lay:tab:)/.test(t))
+    return { ...x, build: { ...x.build, preview: { ...x.build.preview, front: false } } };
+  return x;
 }
 /** The subject the dock shows a record of: whatever is pressed open. @param {any} x */
 const subjectOf = (x) => [x.focus, x.sel, x.run, x.fixture, x.trigger, x.tie, x.review?.component, x.build?.sel, x.build?.focus, x.lang?.focus, x.prove?.sel, x.prove?.focus];
@@ -1122,7 +1137,11 @@ function viewbar(D, s) {
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
   // Build is a new project of its own: none of the transformed project's views stand over it.
   const windows = menuButton(D.windows, s.lay, { icon });
-  if (s.build) return `<div class="viewbar">${sidebar}${windows}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
+  const page = D.takes && s.build?.assembled?.entry?.kind === 'page';
+  const run = page && buildData(D, s)?.built
+    ? btn('build:run', icon(GL.execute) + esc(W.runPage), 'tb sr-go')
+    : page ? `<span class="hint">${esc(W.stalePreview)}</span>` : '';
+  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
   return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div><span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${command}</div>`;
 }
 
@@ -1675,6 +1694,12 @@ function dock(D, s, framed = false) {
  * providers named where they act; before it lands, the scenario as its feature writes it. @param {any} D @param {any} s
  */
 function scenarioRun(D, s) {
+  const preview = buildPreview(D, s);
+  if (preview) {
+    const W = D.surface.workspace.words, r = preview.result;
+    const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : W.starting;
+    return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
+  }
   const b = s.at > 0 ? beatsOf(D.scenes[s.scene])[s.at - 1] : null, id = b?.serves?.scenario;
   const x = D.experience.features.map((/** @type {any} */ f) => f.feature).flatMap((/** @type {any} */ f) => f.scenarios).find((/** @type {any} */ y) => y.id === id);
   if (!b || !x) return `<div class="sr-scen"><p class="ed-note">${esc(D.surface.workspace.words.noStep)}</p></div>`;
@@ -1921,7 +1946,7 @@ export function presentOf(D, s) {
   if (mode === 'assembly') return [...out, 'page', 'scenario', ...(s.dock ? ['agent'] : [])];
   const files = mode === 'build' ? buildFiles(D, s) : projectFiles(D, workspaceApi(D, s));
   const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
-  if (mode === 'build') return [...out, 'circuit', ...open, ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
+  if (mode === 'build') return [...out, 'circuit', ...open, ...(buildPreview(D, s) ? ['application'] : []), ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), 'scenario', ...(s.dock ? ['agent'] : [])];
 }
 /** Is a window on the screen: drawn by the mode, not hidden, folded away (but the one slid out), behind another tab or the one maximized. @param {any} D @param {any} s @param {string} id */
@@ -1930,7 +1955,7 @@ export function drawnOf(D, s, id) {
   return presentOf(D, s).includes(id) && !a.hidden.includes(id) && (a.maxed ? a.maxed === id : true) && (a.auto.some((/** @type {any} */ f) => f.window === id) ? s.lay.peek === id : true) && (!group || group.on === id);
 }
 /** The window the engineer works in: the language view worked in, else the file open, else the mode's page. @param {any} D @param {any} s */
-export function activeWindowOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
+export function activeWindowOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : buildPreview(D, s)?.front ? 'application' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
 /** The arrangement the state's mode stands in, every window drawn placed. @param {any} D @param {any} s */
 export const arrangedOf = (D, s) => settled(D.windows, s.lay, modeOf(D, s), presentOf(D, s), activeWindowOf(D, s));
 
@@ -2047,6 +2072,11 @@ export function resolutionPage(D, s) {
     // The proof: every kernel's runs of the project, the projections and the frontend on the backend (agent/js/prove.js).
     const pw = proveWindows(D, s, ui);
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
+    const preview = buildPreview(D, s);
+    if (preview) {
+      const body = preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
+      add('application', { title: W.preview, sub: preview.result?.outcome, press: 'build:preview', close: 'build:close-preview', html: body });
+    }
     add('changes', { html: bw.changes });
     add('scenario', { html: scenarioRun(D, s) });
     if (s.dock) add('inspector', { html: dock(D, s, true) });

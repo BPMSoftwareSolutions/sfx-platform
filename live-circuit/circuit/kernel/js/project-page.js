@@ -173,6 +173,11 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
     window.addEventListener('error', fail);
     window.addEventListener('unhandledrejection', fail);
     try {
+      if (event.data?.build) {
+        const { openBuildPage } = await import('./build-page.js');
+        channel.postMessage(await openBuildPage(event.data.build, document));
+        return;
+      }
       // Only report the outermost completed circuit. Live objects and arguments stay here.
       let report, queued = false, moving = false, previous, requested = false;
       const completed = [];

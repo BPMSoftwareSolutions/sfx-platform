@@ -796,6 +796,12 @@
    "after": "After",
    "beforeRun": "Before the run",
    "noScreen": "No screen was captured for this run.",
+   "runPage": "Run",
+   "preview": "Live preview",
+   "starting": "Opening the application…",
+   "failedPreview": "The page could not start. Check the entry circuit and its provider bindings.",
+   "unsupportedPreview": "Live preview requires a page bound to the frontend kernel’s view provider.",
+   "stalePreview": "The project has changed. Assemble it again to run this version.",
    "noStep": "No step has run yet."
   },
   "keys": [

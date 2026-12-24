@@ -28,7 +28,7 @@ const create = (html) => html.match(/<button[^>]*data-t="project:create"[^>]*>/g
 const waitsSaid = (/** @type {string} */ what) => W.waits.said.replace('{what}', what);
 
 test('the feature is Project code\'s own interface decision: registered, served as text and read by the one engine', () => {
-  assert.deepEqual(registry.interface, [FILE]);
+  assert.deepEqual(registry.interface, [FILE, 'frontend/data/interface/run-page.v1.feature']);
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
   assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'start-empty', 'create-waits', 'start-refused']);

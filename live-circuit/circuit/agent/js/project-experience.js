@@ -124,7 +124,10 @@ export function buildOpened(D, s, files, named) {
   if (kept.length) D.ports = portsWith(kept, D.ports ?? []);
   const doc = P.project && files[P.project] ? JSON.parse(files[P.project]) : null, manifest = buildProjectOf(files[MANIFEST]) ? JSON.parse(files[MANIFEST]) : null;
   const b = doc ? reopenProject(D, doc, manifest, files) : reopenBuild(D, files, D.project.id);
-  const opened = { ...s, build: { ...b, project: D.project.id } };
+  // Check the saved bytes too. Compiling the feature again can reconstruct a missing or modified file.
+  const stale = !!b.assembled && ((b.assembled.entry?.kind === 'page' && b.assembled.project !== D.project.id) || !Array.isArray(b.assembled.files) || b.assembled.files.some(
+    (/** @type {any} */ f) => typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest));
+  const opened = { ...s, build: { ...b, project: D.project.id, stale } };
   const x = b.feature != null ? buildPress(D, opened, `open:${buildFeaturePath(D, opened.build)}`) : opened;
   const circuit = Object.keys(buildKeptFiles(D, x)).some((f) => f.startsWith(`${P.circuits}/`));
   return circuit ? { ...x, lang: langStart() } : x;
@@ -154,7 +157,7 @@ export function buildChanges(D, s, kept) {
 /**
  * What the page is served, worked out again from the active catalogue's ids (null while unread): each need served or missing what
  * (served.js). The platform's runtime serves what the page runs itself (D.runs): a project made in Build runs its circuit on the frontend
- * kernel through the shared engine's fixture run (build.js runOf, buildRunners), so its runs are served; any other project's are not. What
+ * kernel (build.js buildRunners), with live page calls isolated in the preview frame, so its runs are served; any other project's are not. What
  * Transform's ask and the Rules view wait on (D.waits) is not
  * this: the agent's ask has no send of the page's yet, and the Rules view draws the resolver's own source, which the page doesn't read, so
  * an id listed lifts neither. Transform's press reads the catalogue itself (transformTurn).

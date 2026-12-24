@@ -21,7 +21,7 @@ test('a desktop page frame can load only its platform modules without the sessio
     assert.equal(bare.status, 403);
     const allowed = await fetch(host.origin + prefix + script, { headers: { origin: 'null' } });
     assert.equal(allowed.status, 200);
-    assert.match(allowed.headers.get('content-type'), /javascript/);
+    assert.match(allowed.headers.get('content-type'), script === '/circuit/kernel/data/kernel.json' ? /application\/json/ : /javascript/);
     assert.equal(allowed.headers.get('access-control-allow-origin'), '*');
     assert.equal(allowed.headers.get('access-control-allow-credentials'), null);
     await allowed.body.cancel();

@@ -50,6 +50,7 @@ import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
+import { buildPreview } from './build.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
@@ -1466,6 +1467,7 @@ function placeLive() {
 /** @type {HTMLIFrameElement | null} */
 let previewFrame = null;
 let previewSrc = '';
+/** @type {string | object} A Build press owns a fresh page object even when the revision is unchanged. */
 let previewPosted = '';
 /** @type {MessagePort | null} */
 let pageChannel = null;
@@ -1696,7 +1698,18 @@ function startPage(frame, run) {
   previewPosted = run.key;
   const channel = new MessageChannel();
   pageChannel = channel.port1;
+  const complete = (/** @type {any} */ message) => {
+    const s = fk?.S.resolution, preview = s?.build?.preview;
+    if (!fk || frame !== previewFrame || preview?.page !== run.key) return;
+    clearTimeout(timeout);
+    channel.port1.close();
+    const error = message?.unsupported ? 'unsupportedPreview' : message?.outcome ? null : 'failedPreview';
+    const result = error ? null : { ...message, given: preview.page.given };
+    fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error } } } };
+    drawFrontend();
+  };
   const fail = () => {
+    if (run.page.build) return complete(null);
     // A look that stopped shows nothing; the revision's own preview opens again after.
     if (run.look) return;
     if (!fk || frame !== previewFrame || fk.S.ide?.run?.error) return;
@@ -1706,6 +1719,7 @@ function startPage(frame, run) {
   };
   const timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
   channel.port1.onmessage = ({ data }) => {
+    if (run.page.build) return complete(data);
     if (!fk || frame !== previewFrame || !fk.S.ide || previewRun(fk.D, fk.S)?.key !== run.key) return;
     clearTimeout(timeout);
     if (data?.failed) return fail();
@@ -1741,8 +1755,17 @@ function startPage(frame, run) {
   frame.src = '/circuit/kernel/project.html';
 }
 function placePreview() {
-  const box = /** @type {HTMLElement | null} */ (fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
-  const run = box && fk ? previewRun(fk.D, fk.S) : null;
+  const D = fk?.D.resolution, preview = D && buildPreview(D, fk?.S.resolution);
+  const box = /** @type {HTMLElement | null} */ (D ? root.querySelector('.sr-preview')
+    : fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
+  // Switching tabs or maximizing another window hides the same frame. A layout change never admits a new run.
+  if (preview && !preview.error && !box && previewFrame && previewPosted === preview.page) {
+    previewFrame.hidden = true;
+    watchPane('preview', null);
+    return;
+  }
+  const run = D ? (preview && !preview.error ? { page: { build: preview.page }, key: preview.page } : null)
+    : box && fk ? previewRun(fk.D, fk.S) : null;
   watchPane('preview', run ? box : null);
   if (!box || !run) return removePreview();
   const page = 'page' in run;
@@ -1750,8 +1773,8 @@ function placePreview() {
   if (previewFrame && !previewFrame.isConnected) root.querySelector('.fk-framehost')?.append(previewFrame);
   if (!previewFrame) {
     previewFrame = document.createElement('iframe');
-    previewFrame.className = 'fk-frame fk-prevframe';
-    previewFrame.title = W.frontendIde.preview.head;
+    previewFrame.className = D ? 'sr-preview-frame' : 'fk-frame fk-prevframe';
+    previewFrame.title = D ? D.surface.workspace.words.preview : W.frontendIde.preview.head;
     // Its own scripts only, on this origin: no form, no popup, no navigation of the page.
     previewFrame.setAttribute('sandbox', page ? 'allow-scripts' : 'allow-scripts allow-same-origin');
     if (page) startPage(previewFrame, run);
@@ -2373,9 +2396,10 @@ function drawProject(D, state) {
   const list = listOf(S, W, { code: data.project.id }), json = JSON.stringify(list);
   if (json !== shownList) { shownList = json; shell.list(list); }
   root.classList.add('sr-surface');
-  morph(root, `<div class="wb-surface sr-surface sr-main" data-theme="${theme}">${frontend.viewHtml(D, state)}</div>`);
+  morph(root, `<div class="wb-surface sr-surface sr-main" data-theme="${theme}">${frontend.viewHtml(D, state)}<div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   frameProject();
+  placePreview();
   const tracked = root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
   requestAnimationFrame(() => projectCam?.frame());

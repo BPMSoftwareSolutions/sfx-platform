@@ -279,6 +279,7 @@
   "frontend/data/resolution/features/verify-repository.v1.feature"
  ],
  "interface": [
-  "frontend/data/interface/start-project.v1.feature"
+  "frontend/data/interface/start-project.v1.feature",
+  "frontend/data/interface/run-page.v1.feature"
  ]
 }

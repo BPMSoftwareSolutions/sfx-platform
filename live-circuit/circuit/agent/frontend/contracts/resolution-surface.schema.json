@@ -961,6 +961,12 @@
       "after",
       "beforeRun",
       "noScreen",
+      "runPage",
+      "preview",
+      "starting",
+      "failedPreview",
+      "unsupportedPreview",
+      "stalePreview",
       "noStep"
      ],
      "properties": {
@@ -1365,6 +1371,30 @@
        "minLength": 1
       },
       "noScreen": {
+       "type": "string",
+       "minLength": 1
+      },
+      "runPage": {
+       "type": "string",
+       "minLength": 1
+      },
+      "preview": {
+       "type": "string",
+       "minLength": 1
+      },
+      "starting": {
+       "type": "string",
+       "minLength": 1
+      },
+      "failedPreview": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unsupportedPreview": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stalePreview": {
        "type": "string",
        "minLength": 1
       },

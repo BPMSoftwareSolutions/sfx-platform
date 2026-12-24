@@ -510,9 +510,26 @@ function manifestNow(D, b) {
   return manifestOf(D, b, files);
 }
 /** Whether the project still is what was assembled: every file at the digest the kept manifest names. @param {any} D @param {any} b */
-const asBuilt = (D, b) => !!b.assembled && canonical(manifestNow(D, b)) === canonical(b.assembled);
+const asBuilt = (D, b) => !!b.assembled && !b.stale && !!b.spec && canonical(manifestNow(D, b)) === canonical(b.assembled);
 /** @param {any} D @param {any} s */
 export const buildManifest = (D, s) => filesOf(projectData(D, s.build.project), s.build)[D.surface.workspace.paths.manifest].value;
+/** A live page takes only the assembled circuit, its ports and its input. Fixture answers never enter the frame.
+ * @param {any} D @param {any} s @param {any} src */
+function buildPageOf(D, s, src) {
+  const b = s.build, { entry, kernels } = b.assembled, files = Object.values(buildFiles(D, s));
+  const circuit = files.find(f => f.kind === 'circuit' && f.digest === entry.circuit);
+  const ports = src.providers ?? [];
+  const profiles = buildKernels(D).kernels.profiles;
+  const bindings = kernels.map((/** @type {any} */ k) => ({ ...k, profile: profiles[k.provider], port: ports.find((/** @type {any} */ p) => p.id === k.provider) }));
+  // Prefer the project's own input. When a page declares all of it, even the choice of fixture is immaterial.
+  const fields = circuit.value.given;
+  const declared = fields.every((/** @type {any} */ f) => Object.hasOwn(f.schema ?? {}, 'const'))
+    ? Object.fromEntries(fields.map((/** @type {any} */ f) => [f.name, f.schema.const])) : null;
+  const given = D.build.run?.given ?? declared ?? src.examples.find((/** @type {any} */ f) => f.label === b.fixture)?.given ?? src.examples[0]?.given;
+  return { entry, source: circuit.text, bindings, given };
+}
+/** @param {any} D @param {any} s */
+export const buildPreview = (D, s) => s.build?.preview && asBuilt(projectData(D, s.build.project), s.build) ? s.build.preview : null;
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
 export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: s.build.name, interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
 
@@ -764,8 +781,8 @@ const RUNS = new Set(['run-fixtures', 'drive', 'debug', 'debug-all', 'run']);
 /**
  * What of the platform's own runtime the page runs for Build: each consumer the experience contract kinds as the platform's that a need of
  * a press that runs the circuit names. The page runs each such run itself, on the kernel the project's run names (the frontend kernel,
- * node-page, on a project's own address): a real execution through the shared engine's fixture run (runOf), with only its providers' answers
- * taken from the fixture or the engineer's input. These are what servedOf's `runs` takes. @param {{ needs: any[], experience: any }} o
+ * node-page, on a project's own address). A fixture takes recorded answers (runOf). An assembled page instead calls its bound
+ * view provider in its own frame (buildPageOf). These are what servedOf's `runs` takes. @param {{ needs: any[], experience: any }} o
  * @returns {string[]}
  */
 export function buildRunners({ needs, experience }) {
@@ -901,9 +918,16 @@ export function buildPress(D, s, id) {
       // A refused feature never assembles: the build kept stays what was built.
       if (b.feature != null && compileOf(D, b.feature)?.refused) return s;
       const manifest = manifestNow(D, b), n = manifest.files.length;
-      return set({ assembled: manifest, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
+      return set({ assembled: manifest, stale: false, preview: null, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
     }
+    case 'preview': return b.preview ? set({ preview: { ...b.preview, front: true } }) : s;
+    case 'close-preview': return set({ preview: null });
     case 'run': {
+      if (D.takes && D.build.interfaces.some((/** @type {any} */ i) => i.id === b.iface && i.entry === 'page')) {
+        if (!buildData(D, s)?.built) return s;
+        const preview = { page: buildPageOf(D, s, src), front: true };
+        return set({ preview, executed: false, fixture: null, debug: null, pauses: null, sel: null, focus: null }, { focus: null });
+      }
       const input = ownInputOf(D, src, b);
       if (!src || !input) return s;
       const r = softwareRunOf(D, src, { executed: input });
@@ -933,7 +957,7 @@ export function buildType(D, s, t, text) {
     // The line the engineer is typing on: where the text first differs from what it was.
     const was = b.feature ?? '', n = Math.min(was.length, text.length);
     let at = 0; while (at < n && was[at] === text[at]) at++;
-    const c = compileOf(D, text), typed = { ...b, feature: text, line: text.slice(0, at).split('\n').length };
+    const c = compileOf(D, text), typed = { ...b, preview: null, feature: text, line: text.slice(0, at).split('\n').length };
     if (!c?.spec || (b.spec && canonical(c.spec) === canonical(b.spec))) return { ...s, form, build: typed };
     const from = workOf(b), to = { ...from, spec: c.spec }, before = sourcesOf(D, from)[0], after = sourcesOf(D, to)[0];
     const size = (/** @type {any} */ x) => (x ? x.steps.length + x.outcomes.length : 0), ports = (after?.providers?.length ?? 0) - (before?.providers?.length ?? 0);
@@ -964,7 +988,7 @@ export function buildData(D, s) {
   const pauses = b.pauses && src && b.condition ? src.examples.map((/** @type {any} */ f) => ({ f, p: pauseOf(D, src, f, b.condition) })) : null;
   // Coverage, by rule, always known (assembly waits on it); shown once the engineer has asked the coverage verifier.
   const cov = src ? coverageOf(src) : null, conditioned = !!src && src.outcomes.length > 0 && src.outcomes.every((/** @type {any} */ o) => o.when && !unwritten(o.when) && !openIn(o.when));
-  const sw = b.executed && src ? softwareRunOf(D, src, b) : null, outcome = sw ? spec.outcomes.find((/** @type {any} */ o) => o.id === sw.outcome) : null;
+  const sw = buildPreview(D, s)?.result ?? (b.executed && src ? softwareRunOf(D, src, b) : null), outcome = sw ? spec.outcomes.find((/** @type {any} */ o) => o.id === sw.outcome) : null;
   const step = b.sel?.startsWith('operation:') ? src?.steps.find((/** @type {any} */ x) => `operation:${x.name}` === b.sel || `operation:${x.name}${D.cm.sej.derives.requestSuffix}` === b.sel) : null;
   const row = step ? spec.providers.find((/** @type {any} */ p) => p.step === step.name) : null;
   const manifest = b.assembled ? files[P.manifest].value : null, ports = src?.providers?.length ?? 0;
@@ -997,7 +1021,7 @@ export function buildData(D, s) {
     pauses: pauses ? { paused: pauses.filter((x) => x.p.holds).length, total: pauses.length, rows: pauses.map(({ f, p }) => [f.label, p.holds ? fill(W.paused, { step: b.condition.step }) : W.passed]) } : null,
     manifest: manifest ? { count: manifest.files.length, digest: short(sha256(canonical(manifest))), rows: manifest.files.map((/** @type {any} */ f) => [f.path, short(f.digest)]), entry: manifest.entry.kind, kernels: manifest.kernels.length } : null,
     request: b.assembled ? { contract: D.build.contracts.request, features: 1, digest: short(featureDigests(D, b)[0]) } : null,
-    run: sw ? { outcome: sw.outcome, says: outcome?.says ?? W.none, input: Object.values(b.executed.given ?? {}).map(hash).join(' @ '), steps: sw.steps.filter((/** @type {any} */ x) => !x.skipped).length, kernel: sw.kernel, holds: !sw.caught && !!sw.outcome } : null,
+    run: sw ? { outcome: sw.outcome, says: outcome?.says ?? W.none, input: Object.values(sw.given ?? b.executed.given ?? {}).map(hash).join(' @ '), steps: sw.steps.filter((/** @type {any} */ x) => !x.skipped).length, kernel: sw.kernel, holds: !sw.caught && !!sw.outcome && (!b.preview || outcome?.classification === 'success') } : null,
     coverage: cov && b.covered ? { tried: cov.tried, gaps: cov.gaps.length, covered: !cov.gaps.length && !cov.unbounded.length, reads: cov.reads.map((r) => r.path).join(' · '),
       input: cov.gaps[0] ? inputWords(cov.gaps[0]) : W.none, conditions: cov.gaps[0] ? cov.gaps[0].conditions.map((c) => `${c.outcome} ${c.value}`).join(' · ') : W.none,
       rows: (cov.gaps[0]?.conditions ?? []).map((c) => [c.outcome, String(c.value)]) } : null,
@@ -1006,7 +1030,9 @@ export function buildData(D, s) {
     recorded: Object.keys(D.build.run?.answers ?? {}).length,
     generation: gen ? { tried: gen.tried, fixtures: gen.fixtures.length, branches: gen.branches.all, taken: gen.branches.taken, caught: gen.caught,
       rows: gen.fixtures.map((f, i) => [b.writing?.generate ? b.writing.names[i] || W.none : genName(src, f), f.expect.outcome, f.slack.join(' · ')]) } : null,
-    built: asBuilt(D, b) && total > 0 && held === total && !!cov && !cov.gaps.length,
+    // An unchanged manifest keeps assembly's qualification. Only this session's fixture runs count as observations.
+    built: asBuilt(D, b) && total > 0 && (held === total || (!b.ran && !!D.takes && manifest.entry.kind === 'page'))
+      && !!cov && !cov.gaps.length && sync.compiled && !sync.refused && !sync.drift.length && !sync.open,
   };
 }
 
@@ -1110,7 +1136,7 @@ function belowHtml(D, s, d, f, ui) {
       + `<div class="sr-ev"><p class="sr-q">${icon(GL.condition)}${esc(W.when)}</p>${ui.json(C.when)}</div>`
       + items.map(({ x, p }) => `<div class="sr-ev"><p class="sr-q">${icon(p.holds ? GL.pause : GL.ok)}<b>${esc(x.label)}</b> · ${esc(p.holds ? fill(W.paused, C) : W.passed)}</p>${p.holds ? ui.json(Object.fromEntries(Object.entries(p.scope).filter(([k]) => !(k in (x.given ?? {}))))) : ''}</div>`).join('') + '</section>';
   }
-  if (d.run && f.kind === 'manifest') {
+  if (d.run && b.executed && f.kind === 'manifest') {
     const r = softwareRunOf(D, src, b);
     return `<section class="sr-bdebug" data-run="${esc(d.run.outcome)}"><header>${icon(GL.run)}<b>${esc(W.user)}</b><small>${esc(d.run.input)}</small></header><p class="sr-q">${icon(d.run.holds ? GL.ok : GL.counterexample)}<b>${esc(d.run.outcome)}</b> · ${esc(d.run.says)}</p>${ui.json(r.result)}</section>`;
   }
@@ -1146,7 +1172,8 @@ export function buildWindows(D, s, ui) {
     strip = `<section class="sej-strip sr-strip" aria-label="${esc(fill(W.strip, d))}"><h3 class="sr-strip-h">${icon(GL.edit)}<span>${esc(fill(W.strip, d))}</span></h3>${stripHtmlOf(stripOfSources(before, after, { D: D.cm }), { D: D.cm, W: D.cm.strip, paint: ui.paint }).replace(/data-t="strip-([a-z-]+)"/g, 'data-t="build:strip:$1"')}</section>`;
   }
   // The run on the circuit: the fixture debugged, else the software's run, else the fixture open.
-  const lit = !src ? null : b.debug ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : b.executed ? softwareRunOf(D, src, b) : b.ran ? ((/** @type {any} */ f) => (f ? runOf(D, src, f) : null))((src.examples ?? []).find((/** @type {any} */ x) => x.label === b.fixture) ?? src.examples?.[0]) : null;
+  const preview = buildPreview(D, s);
+  const lit = !src ? null : preview ? preview.result : b.debug ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : b.executed ? softwareRunOf(D, src, b) : b.ran ? ((/** @type {any} */ f) => (f ? runOf(D, src, f) : null))((src.examples ?? []).find((/** @type {any} */ x) => x.label === b.fixture) ?? src.examples?.[0]) : null;
   // Each fixture where it stands in the Given, run from there, lit once run by what it reached: held, or caught; the one driving the run marked.
   const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
   for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
@@ -1166,7 +1193,7 @@ export function buildWindows(D, s, ui) {
     + (b.condition && !d.built && src ? C('build:debug-all', GL.condition, W.debugAll, W.debugAllAbout, !!b.pauses) : '')
     // Once built, the project is what was built until it changes: a change offers the assembly again, and a refused feature never assembles.
     + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? C('build:assemble', GL.assemble, W.assemble, W.assembleAbout) : '')
-    + (d.built ? C('build:run', GL.execute, W.run, W.runAbout) : '');
+    + (d.built && !(D.takes && d.entry === 'page') ? C('build:run', GL.execute, W.run, W.runAbout) : '');
   const bar = ui.cbar(fill(W.circuitTitle, d), cmds + (ui.acts ? `<span class="sr-sep" aria-hidden="true"></span>${ui.acts}` : ''), `${ui.gain ?? ''}${ui.camBar}`);
   // The project editor: the file open, in colour; the feature always typed into it, compiled as it is typed; and what stands under it.
   const file = (/** @type {string} */ path) => {
