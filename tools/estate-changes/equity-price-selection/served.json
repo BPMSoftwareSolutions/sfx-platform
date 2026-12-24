@@ -1,0 +1,983 @@
+{
+ "about": "The two select steps of each equity price capability as staging served them on 2026-12-24 (read-capability-operations through Maintenance, and the scenario read for each port version and digest), before the revision that lets a resolved binding decide. Project code's Stock Price page called the first at 18:47 and the second by 22:48.",
+ "capabilities": [
+  {
+   "capabilityId": "resolve-equity-market-price-evidence",
+   "model": 34,
+   "versionPk": 200783,
+   "digest": "d7962ce110ec5b0300db5993009a526be74003ab0c3b52d7075377eedd5bca3d",
+   "ports": [
+    {
+     "id": "select-equity-price-route",
+     "namespace": "sidefx:capability:resolve-equity-market-price-evidence",
+     "ordinal": 10,
+     "portVersion": 19044,
+     "portDigest": "ef30d2de4a31904e97db2f125cf58ee76fb07bb553585b6aaa73ca8a06dfa732",
+     "platform": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "fallbackCompleted": {
+         "op": "equals",
+         "left": {
+          "op": "path",
+          "from": "input",
+          "path": "result.disposition"
+         },
+         "right": {
+          "op": "literal",
+          "value": "completed"
+         }
+        },
+        "prior": {
+         "op": "path",
+         "from": "input",
+         "path": "result.effectLineage.0"
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "from": "fallbackCompleted",
+         "path": ""
+        },
+        "then": {
+         "op": "let",
+         "bindings": {
+          "payload": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "base64-decode-utf8",
+            "value": {
+             "op": "path",
+             "from": "input",
+             "path": "result.responseBodyBytes"
+            }
+           }
+          },
+          "quote": {
+           "op": "path",
+           "from": "payload",
+           "path": "value.quoteResponse.result.0"
+          }
+         },
+         "value": {
+          "op": "let",
+          "bindings": {
+           "candidate": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "literal",
+              "value": "equity-market-price-evidence.v1"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED"
+             },
+             "payload": {
+              "op": "object",
+              "fields": {
+               "symbol": {
+                "op": "path",
+                "from": "quote",
+                "path": "symbol"
+               },
+               "region": {
+                "op": "path",
+                "from": "root",
+                "path": "payload.region"
+               },
+               "currency": {
+                "op": "path",
+                "from": "quote",
+                "path": "currency"
+               },
+               "observedPrice": {
+                "op": "path",
+                "from": "quote",
+                "path": "regularMarketPrice"
+               },
+               "observedMarketTime": {
+                "op": "path",
+                "from": "quote",
+                "path": "regularMarketTime"
+               },
+               "marketState": {
+                "op": "path",
+                "from": "quote",
+                "path": "marketState"
+               },
+               "exchange": {
+                "op": "path",
+                "from": "quote",
+                "path": "exchange"
+               },
+               "sourceAttribution": {
+                "op": "path",
+                "from": "quote",
+                "path": "quoteSourceName"
+               }
+              }
+             },
+             "providerTestimony": {
+              "op": "object",
+              "fields": {
+               "bindingId": {
+                "op": "literal",
+                "value": "rapidapi-yahoo-finance-real-time1-market-quotes.v1"
+               },
+               "providerId": {
+                "op": "literal",
+                "value": "rapidapi/yahoo-finance-real-time1"
+               },
+               "nativeShape": {
+                "op": "literal",
+                "value": "quoteResponse.result.0"
+               }
+              }
+             }
+            }
+           },
+           "absent": {
+            "op": "filter",
+            "from": {
+             "op": "object-values",
+             "value": {
+              "op": "path",
+              "from": "candidate",
+              "path": "payload"
+             }
+            },
+            "as": "field",
+            "where": {
+             "op": "if",
+             "when": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": null
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": ""
+              }
+             }
+            }
+           }
+          },
+          "value": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "from": "absent",
+              "path": ""
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 0
+            }
+           },
+           "then": {
+            "op": "path",
+            "from": "candidate",
+            "path": ""
+           },
+           "else": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "path",
+              "from": "candidate",
+              "path": "contractId"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED"
+             },
+             "reasonCode": {
+              "op": "literal",
+              "value": "REQUIRED_NATIVE_FIELDS_ABSENT"
+             },
+             "absentFieldCount": {
+              "op": "length",
+              "value": {
+               "op": "path",
+               "from": "absent",
+               "path": ""
+              }
+             },
+             "providerTestimony": {
+              "op": "path",
+              "from": "candidate",
+              "path": "providerTestimony"
+             }
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "op": "path",
+         "from": "prior",
+         "path": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "select-finance15-price-route",
+     "namespace": "sidefx:capability:resolve-equity-market-price-evidence",
+     "ordinal": 15,
+     "portVersion": 19048,
+     "portDigest": "8a36125db3116fa8c17631952c84b5dfbc5c0dc08cbb3e05aefca8fe5c6cd929",
+     "platform": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "completed": {
+         "op": "equals",
+         "left": {
+          "op": "path",
+          "from": "input",
+          "path": "result.disposition"
+         },
+         "right": {
+          "op": "literal",
+          "value": "completed"
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "from": "completed",
+         "path": ""
+        },
+        "then": {
+         "op": "let",
+         "bindings": {
+          "payload": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "base64-decode-utf8",
+            "value": {
+             "op": "path",
+             "from": "input",
+             "path": "result.responseBodyBytes"
+            }
+           }
+          },
+          "record": {
+           "op": "path",
+           "from": "payload",
+           "path": "value.body.0"
+          }
+         },
+         "value": {
+          "op": "let",
+          "bindings": {
+           "candidate": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "literal",
+              "value": "equity-market-price-evidence.v1"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED"
+             },
+             "payload": {
+              "op": "object",
+              "fields": {
+               "symbol": {
+                "op": "path",
+                "from": "record",
+                "path": "symbol"
+               },
+               "region": {
+                "op": "path",
+                "from": "root",
+                "path": "payload.region"
+               },
+               "currency": {
+                "op": "path",
+                "from": "record",
+                "path": "currency"
+               },
+               "observedPrice": {
+                "op": "path",
+                "from": "record",
+                "path": "regularMarketPrice"
+               },
+               "observedMarketTime": {
+                "op": "path",
+                "from": "record",
+                "path": "regularMarketTime"
+               },
+               "marketState": {
+                "op": "path",
+                "from": "record",
+                "path": "marketState"
+               },
+               "exchange": {
+                "op": "path",
+                "from": "record",
+                "path": "exchange"
+               },
+               "sourceAttribution": {
+                "op": "path",
+                "from": "record",
+                "path": "quoteSourceName"
+               }
+              }
+             },
+             "providerTestimony": {
+              "op": "object",
+              "fields": {
+               "bindingId": {
+                "op": "literal",
+                "value": "rapidapi-yahoo-finance15-stock-quotes.v1"
+               },
+               "providerId": {
+                "op": "literal",
+                "value": "rapidapi/yahoo-finance15"
+               },
+               "nativeShape": {
+                "op": "literal",
+                "value": "body.0"
+               }
+              }
+             }
+            }
+           },
+           "absent": {
+            "op": "filter",
+            "from": {
+             "op": "object-values",
+             "value": {
+              "op": "path",
+              "from": "candidate",
+              "path": "payload"
+             }
+            },
+            "as": "field",
+            "where": {
+             "op": "if",
+             "when": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": null
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": ""
+              }
+             }
+            }
+           }
+          },
+          "value": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "from": "absent",
+              "path": ""
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 0
+            }
+           },
+           "then": {
+            "op": "path",
+            "from": "candidate",
+            "path": ""
+           },
+           "else": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "path",
+              "from": "candidate",
+              "path": "contractId"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED"
+             },
+             "reasonCode": {
+              "op": "literal",
+              "value": "REQUIRED_NATIVE_FIELDS_ABSENT"
+             },
+             "absentFieldCount": {
+              "op": "length",
+              "value": {
+               "op": "path",
+               "from": "absent",
+               "path": ""
+              }
+             },
+             "providerTestimony": {
+              "op": "path",
+              "from": "candidate",
+              "path": "providerTestimony"
+             }
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "op": "path",
+         "from": "input",
+         "path": "result.effectLineage.0"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "capabilityId": "resolve-equity-market-price-evidence-v2",
+   "model": 34,
+   "versionPk": 2351410,
+   "digest": "5b1685a85b4e00a6b1bc36df158674f4ca563f6c4881929d4a8798288eff43d3",
+   "ports": [
+    {
+     "id": "select-equity-price-route",
+     "namespace": "sidefx:capability:resolve-equity-market-price-evidence-v2",
+     "ordinal": 10,
+     "portVersion": 19032,
+     "portDigest": "d1373a8ae8d1c7fb8f2cd2683e2b8adceb0f79fb06adf5d753de6285d5150296",
+     "platform": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "fallbackCompleted": {
+         "op": "equals",
+         "left": {
+          "op": "path",
+          "from": "input",
+          "path": "result.disposition"
+         },
+         "right": {
+          "op": "literal",
+          "value": "completed"
+         }
+        },
+        "prior": {
+         "op": "path",
+         "from": "input",
+         "path": "result.effectLineage.0"
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "from": "fallbackCompleted",
+         "path": ""
+        },
+        "then": {
+         "op": "let",
+         "bindings": {
+          "payload": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "base64-decode-utf8",
+            "value": {
+             "op": "path",
+             "from": "input",
+             "path": "result.responseBodyBytes"
+            }
+           }
+          },
+          "quote": {
+           "op": "path",
+           "from": "payload",
+           "path": "value.quoteResponse.result.0"
+          }
+         },
+         "value": {
+          "op": "let",
+          "bindings": {
+           "candidate": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "literal",
+              "value": "equity-market-price-evidence.v1"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED"
+             },
+             "payload": {
+              "op": "object",
+              "fields": {
+               "symbol": {
+                "op": "path",
+                "from": "quote",
+                "path": "symbol"
+               },
+               "region": {
+                "op": "path",
+                "from": "root",
+                "path": "payload.region"
+               },
+               "currency": {
+                "op": "path",
+                "from": "quote",
+                "path": "currency"
+               },
+               "observedPrice": {
+                "op": "path",
+                "from": "quote",
+                "path": "regularMarketPrice"
+               },
+               "observedMarketTime": {
+                "op": "path",
+                "from": "quote",
+                "path": "regularMarketTime"
+               },
+               "marketState": {
+                "op": "path",
+                "from": "quote",
+                "path": "marketState"
+               },
+               "exchange": {
+                "op": "path",
+                "from": "quote",
+                "path": "exchange"
+               },
+               "sourceAttribution": {
+                "op": "path",
+                "from": "quote",
+                "path": "quoteSourceName"
+               }
+              }
+             },
+             "providerTestimony": {
+              "op": "object",
+              "fields": {
+               "bindingId": {
+                "op": "literal",
+                "value": "rapidapi-yahoo-finance-real-time1-market-quotes.v1"
+               },
+               "providerId": {
+                "op": "literal",
+                "value": "rapidapi/yahoo-finance-real-time1"
+               },
+               "nativeShape": {
+                "op": "literal",
+                "value": "quoteResponse.result.0"
+               }
+              }
+             }
+            }
+           },
+           "absent": {
+            "op": "filter",
+            "from": {
+             "op": "object-values",
+             "value": {
+              "op": "path",
+              "from": "candidate",
+              "path": "payload"
+             }
+            },
+            "as": "field",
+            "where": {
+             "op": "if",
+             "when": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": null
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": ""
+              }
+             }
+            }
+           }
+          },
+          "value": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "from": "absent",
+              "path": ""
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 0
+            }
+           },
+           "then": {
+            "op": "path",
+            "from": "candidate",
+            "path": ""
+           },
+           "else": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "path",
+              "from": "candidate",
+              "path": "contractId"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED"
+             },
+             "reasonCode": {
+              "op": "literal",
+              "value": "REQUIRED_NATIVE_FIELDS_ABSENT"
+             },
+             "absentFieldCount": {
+              "op": "length",
+              "value": {
+               "op": "path",
+               "from": "absent",
+               "path": ""
+              }
+             },
+             "providerTestimony": {
+              "op": "path",
+              "from": "candidate",
+              "path": "providerTestimony"
+             }
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "op": "path",
+         "from": "prior",
+         "path": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "select-finance15-price-route",
+     "namespace": "sidefx:capability:resolve-equity-market-price-evidence-v2",
+     "ordinal": 15,
+     "portVersion": 19036,
+     "portDigest": "e922488d24ad0cc4f4b6ca628c95147dea9019b1da1b97888f14a4c1cab434b4",
+     "platform": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "completed": {
+         "op": "equals",
+         "left": {
+          "op": "path",
+          "from": "input",
+          "path": "result.disposition"
+         },
+         "right": {
+          "op": "literal",
+          "value": "completed"
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "path",
+         "from": "completed",
+         "path": ""
+        },
+        "then": {
+         "op": "let",
+         "bindings": {
+          "payload": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "base64-decode-utf8",
+            "value": {
+             "op": "path",
+             "from": "input",
+             "path": "result.responseBodyBytes"
+            }
+           }
+          },
+          "record": {
+           "op": "path",
+           "from": "payload",
+           "path": "value.body.0"
+          }
+         },
+         "value": {
+          "op": "let",
+          "bindings": {
+           "candidate": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "literal",
+              "value": "equity-market-price-evidence.v1"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED"
+             },
+             "payload": {
+              "op": "object",
+              "fields": {
+               "symbol": {
+                "op": "path",
+                "from": "record",
+                "path": "symbol"
+               },
+               "region": {
+                "op": "path",
+                "from": "root",
+                "path": "payload.region"
+               },
+               "currency": {
+                "op": "path",
+                "from": "record",
+                "path": "currency"
+               },
+               "observedPrice": {
+                "op": "path",
+                "from": "record",
+                "path": "regularMarketPrice"
+               },
+               "observedMarketTime": {
+                "op": "path",
+                "from": "record",
+                "path": "regularMarketTime"
+               },
+               "marketState": {
+                "op": "path",
+                "from": "record",
+                "path": "marketState"
+               },
+               "exchange": {
+                "op": "path",
+                "from": "record",
+                "path": "exchange"
+               },
+               "sourceAttribution": {
+                "op": "path",
+                "from": "record",
+                "path": "quoteSourceName"
+               }
+              }
+             },
+             "providerTestimony": {
+              "op": "object",
+              "fields": {
+               "bindingId": {
+                "op": "literal",
+                "value": "rapidapi-yahoo-finance15-stock-quotes.v1"
+               },
+               "providerId": {
+                "op": "literal",
+                "value": "rapidapi/yahoo-finance15"
+               },
+               "nativeShape": {
+                "op": "literal",
+                "value": "body.0"
+               }
+              }
+             }
+            }
+           },
+           "absent": {
+            "op": "filter",
+            "from": {
+             "op": "object-values",
+             "value": {
+              "op": "path",
+              "from": "candidate",
+              "path": "payload"
+             }
+            },
+            "as": "field",
+            "where": {
+             "op": "if",
+             "when": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": null
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "equals",
+              "left": {
+               "op": "path",
+               "from": "field",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": ""
+              }
+             }
+            }
+           }
+          },
+          "value": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "from": "absent",
+              "path": ""
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 0
+            }
+           },
+           "then": {
+            "op": "path",
+            "from": "candidate",
+            "path": ""
+           },
+           "else": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "path",
+              "from": "candidate",
+              "path": "contractId"
+             },
+             "disposition": {
+              "op": "literal",
+              "value": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED"
+             },
+             "reasonCode": {
+              "op": "literal",
+              "value": "REQUIRED_NATIVE_FIELDS_ABSENT"
+             },
+             "absentFieldCount": {
+              "op": "length",
+              "value": {
+               "op": "path",
+               "from": "absent",
+               "path": ""
+              }
+             },
+             "providerTestimony": {
+              "op": "path",
+              "from": "candidate",
+              "path": "providerTestimony"
+             }
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "op": "path",
+         "from": "input",
+         "path": "result.effectLineage.0"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
