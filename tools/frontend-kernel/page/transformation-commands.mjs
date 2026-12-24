@@ -30,7 +30,11 @@ export function expressionOf(src) {
       assert.ok(bound.has(head), 'Unknown step ' + head);
       return { ...node, from: head, path: tail.join('.') };
     }
-    return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, lower(v, frame)]));
+    // An object's fields and a let's bindings are maps of expressions, never a node: each value is lowered, whatever its key.
+    const each = (/** @type {any} */ m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, lower(v, frame)]));
+    if (node.op === 'object' && node.fields) return { ...node, fields: each(node.fields) };
+    if (node.op === 'let' && node.bindings) return { ...each({ ...node, bindings: null }), bindings: each(node.bindings) };
+    return each(node);
   }
   const bindings = {};
   for (const step of src.steps) {
