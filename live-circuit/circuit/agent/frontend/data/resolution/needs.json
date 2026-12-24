@@ -473,6 +473,10 @@
     "workspace-layout-js"
    ],
    "beats": [
+    "arrange#fold/slide-inspector",
+    "arrange#fold/fold-again",
+    "arrange#fold/slide-explorer",
+    "arrange#fold/pin-open",
     "arrange#dock/dock-window",
     "arrange#dock/tab-windows",
     "arrange#dock/hide-window",

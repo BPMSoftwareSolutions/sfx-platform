@@ -1,6 +1,6 @@
 {
  "$schema": "../sej/contracts/windows.schema.json",
- "about": "Every window of Project code and where each mode lays it out first, as circuit maintenance's one layout engine reads it (js/windows.js). Building, editing code and the assembly each keep an arrangement of their own; the engineer resizes, flips, docks, tabs, floats, folds, hides and maximizes any window, and saves the arrangement under a name the layout keeper keeps by digest.",
+ "about": "Every window of Project code and where each mode lays it out first, as circuit maintenance's one layout engine reads it (js/windows.js). Building, editing code and the assembly each keep an arrangement of their own, the Explorer and the Inspector (or the agent) folded to their edges until a step has something for them to show; the Scenario run stands under the work in every mode; the engineer resizes, flips, docks, tabs, floats, folds, hides and maximizes any window, and saves the arrangement under a name the layout keeper keeps by digest.",
  "words": {
   "menu": "Window",
   "menuAbout": "Show or hide a window, open a document in a new group, and save, apply or reset a window layout",
@@ -151,6 +151,16 @@
    }
   },
   {
+   "id": "scenario",
+   "word": "Scenario run",
+   "glyph": "walkthrough",
+   "kind": "tool",
+   "least": {
+    "w": 260,
+    "h": 96
+   }
+  },
+  {
    "id": "inspector",
    "word": "Inspector",
    "glyph": "history",
@@ -207,10 +217,8 @@
        "share": 0.15,
        "node": {
         "id": "left",
-        "group": [
-         "explorer"
-        ],
-        "on": "explorer"
+        "group": [],
+        "on": null
        }
       },
       {
@@ -249,11 +257,30 @@
          {
           "share": 0.3,
           "node": {
-           "id": "bottom",
-           "group": [
-            "changes"
-           ],
-           "on": "changes"
+           "id": "foot",
+           "split": "across",
+           "parts": [
+            {
+             "share": 0.55,
+             "node": {
+              "id": "bottom",
+              "group": [
+               "changes"
+              ],
+              "on": "changes"
+             }
+            },
+            {
+             "share": 0.45,
+             "node": {
+              "id": "run",
+              "group": [
+               "scenario"
+              ],
+              "on": "scenario"
+             }
+            }
+           ]
           }
          }
         ]
@@ -263,18 +290,28 @@
        "share": 0.25,
        "node": {
         "id": "right",
-        "group": [
-         "inspector"
-        ],
-        "on": "inspector"
+        "group": [],
+        "on": null
        }
       }
      ]
     },
     "floating": [],
-    "auto": [],
+    "auto": [
+     {
+      "window": "explorer",
+      "edge": "left"
+     },
+     {
+      "window": "inspector",
+      "edge": "right"
+     }
+    ],
     "hidden": [],
-    "was": {},
+    "was": {
+     "explorer": "left",
+     "inspector": "right"
+    },
     "maxed": null,
     "next": 1
    }
@@ -291,34 +328,51 @@
        "share": 0.16,
        "node": {
         "id": "left",
-        "group": [
-         "explorer"
-        ],
-        "on": "explorer"
+        "group": [],
+        "on": null
        }
       },
       {
        "share": 0.6,
        "node": {
-        "id": "docs",
-        "split": "across",
+        "id": "work",
+        "split": "down",
         "parts": [
          {
-          "share": 0.56,
+          "share": 0.66,
           "node": {
-           "id": "documents",
-           "group": [],
-           "on": null
+           "id": "docs",
+           "split": "across",
+           "parts": [
+            {
+             "share": 0.56,
+             "node": {
+              "id": "documents",
+              "group": [],
+              "on": null
+             }
+            },
+            {
+             "share": 0.44,
+             "node": {
+              "id": "side",
+              "group": [
+               "application"
+              ],
+              "on": "application"
+             }
+            }
+           ]
           }
          },
          {
-          "share": 0.44,
+          "share": 0.34,
           "node": {
-           "id": "side",
+           "id": "run",
            "group": [
-            "application"
+            "scenario"
            ],
-           "on": "application"
+           "on": "scenario"
           }
          }
         ]
@@ -328,18 +382,28 @@
        "share": 0.24,
        "node": {
         "id": "right",
-        "group": [
-         "agent"
-        ],
-        "on": "agent"
+        "group": [],
+        "on": null
        }
       }
      ]
     },
     "floating": [],
-    "auto": [],
+    "auto": [
+     {
+      "window": "explorer",
+      "edge": "left"
+     },
+     {
+      "window": "agent",
+      "edge": "right"
+     }
+    ],
     "hidden": [],
-    "was": {},
+    "was": {
+     "explorer": "left",
+     "agent": "right"
+    },
     "maxed": null,
     "next": 1
    }
@@ -356,38 +420,65 @@
        "share": 0.16,
        "node": {
         "id": "left",
-        "group": [
-         "explorer"
-        ],
-        "on": "explorer"
+        "group": [],
+        "on": null
        }
       },
       {
        "share": 0.6,
        "node": {
-        "id": "documents",
-        "group": [
-         "page"
-        ],
-        "on": "page"
+        "id": "work",
+        "split": "down",
+        "parts": [
+         {
+          "share": 0.66,
+          "node": {
+           "id": "documents",
+           "group": [
+            "page"
+           ],
+           "on": "page"
+          }
+         },
+         {
+          "share": 0.34,
+          "node": {
+           "id": "run",
+           "group": [
+            "scenario"
+           ],
+           "on": "scenario"
+          }
+         }
+        ]
        }
       },
       {
        "share": 0.24,
        "node": {
         "id": "right",
-        "group": [
-         "agent"
-        ],
-        "on": "agent"
+        "group": [],
+        "on": null
        }
       }
      ]
     },
     "floating": [],
-    "auto": [],
+    "auto": [
+     {
+      "window": "explorer",
+      "edge": "left"
+     },
+     {
+      "window": "agent",
+      "edge": "right"
+     }
+    ],
     "hidden": [],
-    "was": {},
+    "was": {
+     "explorer": "left",
+     "agent": "right"
+    },
     "maxed": null,
     "next": 1
    }

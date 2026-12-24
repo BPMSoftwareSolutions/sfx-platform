@@ -421,6 +421,58 @@ names its level.
   - The live walk.
   - Slow suites: the scene replay takes 106 s, console and workbench 3 min 24 s.
 
+### Folded tool windows and the Scenario run adopted (December 23, 2026)
+
+The design at `bedbda3d` writes its interface decisions as scenarios first
+([the rule](../../scenario-driven-architecture.md#how-it-is-held)). Arrange gains a fold chapter with four
+scenarios: the Inspector slides out for a record, folds again when the work moves on, the Explorer slides out to
+reveal a path, and a window pinned open stays. Every mode opens with the Explorer and the Inspector (the agent,
+outside Build) folded to their edges. Each pane's tiles become a status line under the view, and a Scenario run
+window stands under the work. Each claim names its level.
+
+- **Adopted (rule, test):**
+  - `arrange-workspace.v1.feature`, now 17 scenarios. The served experience contract, `needs.json` (the four beats
+    join `arrange-windows`), `windows.json`, and `surface.json`'s `noStep`.
+  - The shared engine's `windows.js` `slidOf`: a slid-out window stands back in the room it folded from, so it never
+    covers the work. Its `visual.js` `visualGherkin` draws the step's scenario as Gherkin with a data table under
+    each clause.
+  - The view's `peeked`: a folded window slides out when a press opens a record, reveals a path or the agent
+    speaks. Its `scenarioRun` fills the Scenario run window. The status line (`statusLine`) and the panes'
+    toolbars (`pane`, `revCmds`, `runCmds`, `verbCmd`) replace the tiles. A chip's cases stand in its circuit's
+    Given (`chipFixtures`), pressed as runs (`fixtureTarget`, the `cases` press).
+  - The design's stylesheet hunks, mirrored into `agent/frontend.css`.
+  - The coverage map at `sha256:e561fb75…`: 148 beats, 34 screens and 154 captures.
+- **Held by test:**
+  - All eleven scene replays, including the four fold beats. A fixture pressed on a chip runs its case, and the
+    Explorer slid out on Rules keeps the tracked file. Both checks are ported from the design's own.
+  - The agent suites, the shared engine, the shell, deploy, Foundry and verification.
+  - The gate's pieces: 24/24 contracts held, and 1463/1463 declarations carried.
+- **Departures from the design:**
+  - Circuits are still drawn by the ontology chip (`projectChip`, `wideChipSvg`), cached per fixtures list as the
+    design caches them.
+  - In a project, a chip's fixtures light only once Verify has answered: inspecting a chip runs nothing and never
+    counts a missing verification as a counterexample.
+  - Rules without a served resolver draws its need as a pane with the status line.
+  - `pressedAs` takes the bundle, so `needOfPress` maps chip and resolver fixtures as `press` does.
+- **Captured (page):** both apps, visibly. Every screen drew with no error, warning or admission: web 83/86, desktop
+  68/68. The capture module reads the step's evidence from the Scenario run window (`.sr-scen .step-show`), where
+  the design now draws it. The gate holds 148/148 beats and 34/34 screens, and writes its evidence record against
+  the new map.
+- **Still red, and why:**
+  - The build-project contract test now also plays Arrange, because its fold beats press Build's parts. It finds
+    the same eight owner choices on Arrange as on Build: flat paths, and `implementations` minItems 1.
+  - Panels `assembly` and `rules`: their handles no longer size them. The design's `pane()` wraps them in
+    `sr-win sr-ide`, and its own rule `.sr-win.sr-ide > .lens { flex: 1 1 auto }` outranks
+    `.lens.sr-asml { flex: 0 0 var(--sr-asm) }`. So they fill their windows, which the workspace's splits size,
+    while the design's map still declares them as handle-sized panels. That is the design's to settle. Panel
+    `evidence` is drawn on no capture, as before this round.
+  - 82 kernel findings, first seen now that the captures reach Prove's and Language's screens:
+    - 76: the generated `orders-db` port is drawn under each of its four kernels with a wire to each, where
+      decision 11 says one wire.
+    - 6: `place-order` stands under `node-page` while its run's kernel is `node`.
+
+    Both come from the `1e3cfd13` round; nothing here changes kernel drawing.
+
 ## How to change it
 
 - **No SEJ code of the page's own.** Import every strip, reveal, spec, fixture run, kernel resolution, finding,

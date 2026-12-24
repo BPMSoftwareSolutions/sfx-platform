@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 9,
-      "digest": "sha256:705c5c007535425c5a793f0306c7f441cea30217ee97f6647929a8bf61ea52fd",
+      "digest": "sha256:a46c3f3dee743557dd4b90e9b58e1a8bb3ad396acf089583640ee1e905152376",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -51,6 +51,10 @@
             "feature": "arrange-workspace.v1",
             "source": "data/features/arrange-workspace.v1.feature",
             "scenarios": [
+              "slide-inspector",
+              "fold-again",
+              "slide-explorer",
+              "pin-open",
               "dock-window",
               "tab-windows",
               "hide-window",
@@ -226,7 +230,7 @@
             ]
           }
         ],
-        "digest": "sha256:46dee02d07bc2c238b9b1b5bdf56ce91e4439705fa162dd3d236654160cc4b48"
+        "digest": "sha256:e4e18bcc0959af17877e97f004bd406348a083a41400addc45e6c16abb0fe83a"
       }
     }
   ],
@@ -268,7 +272,7 @@
           "size": 560
         }
       ],
-      "screens": 33
+      "screens": 34
     }
   ],
   "scenes": [
@@ -278,8 +282,139 @@
       "title": "Arrange the windows of the workspace",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:bf9361adb606024d187cf0d7f1a3baf6a9220ec2a201844464d20e45801b586e",
+      "digest": "sha256:efcc3d8641752aa55ce893759557d69624069230b7506db4769321d5edd867fe",
       "chapters": [
+        {
+          "id": "fold",
+          "title": "Fold and slide out",
+          "screen": "sidefx-deterministic-scenario-resolution/arrange/fold",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+              "hooks": [
+                "build:part:operation:read"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "slide-inspector",
+                "subjects": [],
+                "caption": "Given the Inspector is folded at the right edge\nWhen the engineer presses a part of the circuit\nThen the workspace slides the Inspector out beside the work with the part's record, covering nothing",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.began.inspector",
+                    "layout.fold.inspector"
+                  ],
+                  "when": [
+                    "build.part"
+                  ],
+                  "then": [
+                    "layout.peek",
+                    "layout.size.inspector",
+                    "layout.under"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+              "hooks": [
+                "build:part:operation:read"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "fold-again",
+                "subjects": [],
+                "caption": "Given a part's record has slid the Inspector out\nWhen the engineer presses the part again\nThen the workspace folds the Inspector back to its edge",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.beganSlid",
+                    "layout.beganWith"
+                  ],
+                  "when": [
+                    "layout.beganWith"
+                  ],
+                  "then": [
+                    "layout.edge.inspector",
+                    "layout.fold.inspector"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+              "hooks": [
+                "ide:open:features/transformation-agent.feature"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "slide-explorer",
+                "subjects": [],
+                "caption": "Given the Explorer is folded at the left edge\nWhen the engineer opens the feature's editor tab\nThen the workspace slides the Explorer out beside the work with the feature's file lit, covering nothing",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.began.explorer",
+                    "layout.fold.explorer"
+                  ],
+                  "when": [
+                    "layout.active"
+                  ],
+                  "then": [
+                    "layout.peek",
+                    "layout.size.explorer",
+                    "layout.active",
+                    "layout.under"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
+              "hooks": [
+                "lay:peek:explorer",
+                "lay:pin:explorer",
+                "lay:peek:inspector",
+                "lay:pin:inspector"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "pin-open",
+                "subjects": [],
+                "caption": "Given both the Explorer and the Inspector are folded at their edges\nWhen the engineer slides each out and pins it\nThen the workspace docks both where they folded from, to stay as the work moves on",
+                "providers": [
+                  "workspace-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "layout.began.explorer",
+                    "layout.began.inspector"
+                  ],
+                  "when": [
+                    "layout.title.explorer",
+                    "layout.title.inspector"
+                  ],
+                  "then": [
+                    "layout.edge.explorer",
+                    "layout.edge.inspector",
+                    "layout.under"
+                  ]
+                }
+              }
+            }
+          ]
+        },
         {
           "id": "dock",
           "title": "Dock and tab",
@@ -299,7 +434,7 @@
                 ],
                 "visuals": {
                   "given": [
-                    "layout.home.inspector"
+                    "layout.began.inspector"
                   ],
                   "when": [
                     "layout.edge.inspector"
@@ -446,7 +581,7 @@
                 ],
                 "visuals": {
                   "given": [
-                    "layout.home.explorer"
+                    "layout.began.explorer"
                   ],
                   "when": [
                     "layout.edge.explorer",
@@ -598,7 +733,7 @@
               "serves": {
                 "scenario": "reset-layout",
                 "subjects": [],
-                "caption": "Given the arrangement is kept under its name\nWhen the engineer resets the window layout\nThen the workspace puts every window back where the default has it",
+                "caption": "Given the arrangement is kept under its name\nWhen the engineer resets the window layout\nThen the workspace puts every window back where the default has it, tool windows folded",
                 "providers": [
                   "workspace-layout-js"
                 ],
@@ -611,8 +746,9 @@
                     "layout.mode"
                   ],
                   "then": [
+                    "layout.edge.explorer",
                     "layout.edge.inspector",
-                    "layout.edge.explorer"
+                    "layout.inView"
                   ]
                 }
               }
@@ -2092,7 +2228,7 @@
       "title": "Execute the integrated circuit and watch the application respond",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:adb1babcfd1d218cfb5e46c4f15355bdf5ed2dacea2d394992d57fabf04abe25",
+      "digest": "sha256:69c2f9a162c3e0f9b4df50dacc274d819853823d5bcfbdbc2edc22aba12b0c49",
       "chapters": [
         {
           "id": "run",
@@ -2427,7 +2563,7 @@
               "id": "sidefx-deterministic-scenario-resolution/execute/drill/inspect-refusal",
               "hooks": [
                 "up:0",
-                "run:busy"
+                "part:fixture:Drag active"
               ],
               "keys": [],
               "sej": 0,
@@ -4782,7 +4918,7 @@
       "title": "Verify circuits against fixtures and the original code",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:d66e6a52f121efb2c4b9b2a1f71e8bdaffe71dda2395ec1a3b498aa2ef460056",
+      "digest": "sha256:6a060686f86388a960859376ec2080a46d301f9acac93631f017bd93269b41cd",
       "chapters": [
         {
           "id": "verify",
@@ -4921,7 +5057,7 @@
             {
               "id": "sidefx-deterministic-scenario-resolution/verify/cases/inspect-effect",
               "hooks": [
-                "run:drop-group"
+                "part:fixture:Dropped on a group"
               ],
               "keys": [],
               "sej": 0,
@@ -5084,7 +5220,7 @@
               "id": "sidefx-deterministic-scenario-resolution/verify/cases/verify-counterexample",
               "hooks": [
                 "chip:ide.save-drawing",
-                "run:mismatch"
+                "part:fixture:Readback mismatch"
               ],
               "keys": [],
               "sej": 0,
@@ -5124,7 +5260,7 @@
               "id": "sidefx-deterministic-scenario-resolution/verify/rule/rules",
               "hooks": [
                 "view:rules",
-                "fixture:open-competitor-reversed"
+                "part:fixture:A competitor not fully observed blocks a unique match, in reverse order"
               ],
               "keys": [],
               "sej": 0,
@@ -5188,6 +5324,20 @@
     }
   ],
   "screens": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/fold",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Arrange the windows of the workspace: Fold and slide out",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/arrange",
+      "beat": "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/fold@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/fold@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/arrange/fold@desktop-light-1600"
+      ]
+    },
     {
       "id": "sidefx-deterministic-scenario-resolution/arrange/dock",
       "design": "sidefx-deterministic-scenario-resolution",
@@ -5670,6 +5820,38 @@
     }
   ],
   "captures": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/fold@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/fold",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/fold@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/fold",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/fold@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/fold",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/arrange/fold@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/arrange/fold",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
     {
       "id": "sidefx-deterministic-scenario-resolution/arrange/dock@web-dark-1600",
       "screen": "sidefx-deterministic-scenario-resolution/arrange/dock",
@@ -6951,7 +7133,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "surface",
-        "digest": "sha256:7c918484e9a9a5c41e5f0d93fdc8c7d05eb41b7a80053a3dddfdf5cf8d9c4bf4"
+        "digest": "sha256:0218f0ec9884ec3df6fd945d7002d0f368df248c60dfdba068a91d8c8743978c"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -6998,7 +7180,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:c557474a15bf44c7702b0498fa53bdd5cfb42bef1fcc755b8eede9a4e8f6bada"
+        "digest": "sha256:cb98616fff0612e3a2cacfc309797cb64ea95b414d7b49c72e54282eb303fa71"
       }
     ]
   },
@@ -7084,6 +7266,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -7211,6 +7397,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -7436,6 +7626,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -7563,6 +7757,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -7734,6 +7932,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -7861,6 +8063,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -8293,6 +8499,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -8422,6 +8632,10 @@
         "needs"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -8623,6 +8837,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -8754,6 +8972,10 @@
         "taken"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -8925,6 +9147,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -9055,6 +9281,10 @@
         "fit"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -9292,6 +9522,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -9421,6 +9655,10 @@
         "scene"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -9720,6 +9958,10 @@
       "heading": "Arrange the windows of the workspace",
       "anchor": "arrange-the-windows-of-the-workspace",
       "scenarios": [
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -9745,6 +9987,10 @@
         "workspace-layout-result.v1"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -9904,6 +10150,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -10065,6 +10315,10 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -10325,6 +10579,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -10452,6 +10710,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -10623,6 +10885,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -10750,6 +11016,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -10921,6 +11191,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -11051,6 +11325,10 @@
         "look"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -11222,6 +11500,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -11351,6 +11633,10 @@
         "scene"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -11522,6 +11808,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -11649,6 +11939,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -11820,6 +12114,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -11947,6 +12245,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -12118,6 +12420,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -12248,6 +12554,10 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -12419,6 +12729,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -12546,6 +12860,10 @@
       "consumers": [],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -12717,6 +13035,10 @@
         "build/assemble-software",
         "build/run-software",
         "build/build-savings",
+        "arrange/slide-inspector",
+        "arrange/fold-again",
+        "arrange/slide-explorer",
+        "arrange/pin-open",
         "arrange/dock-window",
         "arrange/tab-windows",
         "arrange/hide-window",
@@ -12856,6 +13178,10 @@
       ],
       "contracts": [],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-inspector",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/fold-again",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/slide-explorer",
+        "sidefx-deterministic-scenario-resolution/arrange/fold/pin-open",
         "sidefx-deterministic-scenario-resolution/arrange/dock/dock-window",
         "sidefx-deterministic-scenario-resolution/arrange/dock/tab-windows",
         "sidefx-deterministic-scenario-resolution/arrange/dock/hide-window",
@@ -13155,18 +13481,18 @@
   },
   "totals": {
     "scenes": 9,
-    "chapters": 33,
-    "beats": 144,
+    "chapters": 34,
+    "beats": 148,
     "sej": 0,
-    "served": 144,
+    "served": 148,
     "owed": 0,
     "agent": 8,
-    "hooks": 154,
-    "screens": 33,
-    "captures": 150,
+    "hooks": 157,
+    "screens": 34,
+    "captures": 154,
     "panels": 3,
     "contracts": 24,
     "styles": 1,
-    "kernels": 150
+    "kernels": 154
   }
 }

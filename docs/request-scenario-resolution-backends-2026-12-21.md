@@ -128,7 +128,7 @@ From the design's needs, beat by beat.
 | `cover` | 2 | `build` |
 | `assemble` | 1 | `build` |
 | `trace-overlay` | 26 | `execute`, `debug`, `build`, `prove` |
-| `arrange-windows` | 13 | `arrange` |
+| `arrange-windows` | 17 | `arrange` |
 | `keep-layout` | 2 | `arrange` |
 | `project-expression` | 3 | `language`, `prove` |
 | `read-expression` | 4 | `language` |

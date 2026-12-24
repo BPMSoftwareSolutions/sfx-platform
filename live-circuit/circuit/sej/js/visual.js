@@ -24,6 +24,70 @@ export function visualFindings(beat, data) {
   return errors;
 }
 
+/**
+ * The step as its scenario ran, written as Gherkin: the scenario's title, then each clause of the caption as its step, the providers named
+ * in it marked where they act, and under each clause, as a data table, what the screen shows for it once the action lands (its label and
+ * value, a list's rows under its columns, a meter's count, a schematic's observed effect). The same marks as visualHtml: data-visual for
+ * each clause, data-fact for each value read, data-effect for each provider, in the caption's order.
+ * @param {any} b @param {any} data @param {(v: any) => string} esc
+ * @param {{ title: string, ln: (text: string) => string }} o the scenario's title line, and one line of Gherkin in colour (the editor's)
+ */
+export function visualGherkin(b, data, esc, o) {
+  const read = (/** @type {string} */ phase, /** @type {string} */ path) => {
+    const value = fact(data, path);
+    if (value == null || value === '') throw new Error(`${b.id} ${phase}: no evidence for ${path}`);
+    return value;
+  };
+  // A cell is its markup and the width it takes in characters, so a table's pipes line up as Gherkin's do.
+  const cell = (/** @type {string} */ html, /** @type {number} */ n) => ({ html, n });
+  const textCell = (/** @type {string} */ phase, /** @type {string} */ template) => {
+    let n = 0;
+    const html = template.split(/(\{[\w.-]+\})/).map((piece) => {
+      const m = piece.match(/^\{([\w.-]+)\}$/);
+      if (!m) { n += piece.length; return esc(piece); }
+      const value = read(phase, m[1]);
+      if (typeof value === 'object') throw new Error(`${b.id}: expected a visible value for ${m[1]}`);
+      n += String(value).length;
+      return `<span data-fact="${esc(m[1])}">${esc(value)}</span>`;
+    }).join('');
+    return cell(html, n);
+  };
+  const bar = o.ln('|');
+  const table = (/** @type {{ html: string, n: number }[][]} */ rows, /** @type {string} */ attrs = '') => {
+    const widths = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i]?.n ?? 0)));
+    return `<div class="gk-table"${attrs}>${rows.map((r) => `<div class="gk-row">    ${bar}${r.map((c, i) => ` ${c.html}${' '.repeat(widths[i] - c.n)} ${bar}`).join('')}</div>`).join('')}</div>`;
+  };
+  const cutWhen = b.caption.indexOf('\nWhen '), cutThen = b.caption.indexOf('\nThen ');
+  const phaseAt = (/** @type {number} */ i) => (i <= cutWhen ? 'given' : i <= cutThen ? 'when' : 'then');
+  // Each line of the caption, the providers in it marked in place.
+  let at = 0;
+  const lines = b.caption.split('\n').map((line) => {
+    const from = at; at += line.length + 1;
+    const ps = b.providers.filter((/** @type {any} */ p) => p.from >= from && p.to <= from + line.length).sort((/** @type {any} */ p, /** @type {any} */ q) => p.from - q.from);
+    const word = line.split(' ')[0];
+    let html = '', k = word.length;
+    for (const p of ps) { html += esc(line.slice(k, p.from - from)) + `<strong class="gk-provider" data-effect="${esc(p.id)}">${esc(line.slice(p.from - from, p.to - from))}</strong>`; k = p.to - from; }
+    return { phase: phaseAt(from), html: `<div class="gk-line">  ${o.ln(word)}${html}${esc(line.slice(k))}</div>` };
+  });
+  const parts = ['given', 'when', 'then'].map((phase) => {
+    const item = b.shows[phase], rows = [[cell(esc(item.label), item.label.length), textCell(phase, item.value)]];
+    if (item.meter) { const [n, total] = item.meter.map((/** @type {string} */ f) => read(phase, f)); rows[0].push(cell(`<span data-fact="${esc(item.meter[0])}">${esc(n)}</span> / <span data-fact="${esc(item.meter[1])}">${esc(total)}</span>`, `${n} / ${total}`.length)); }
+    if (item.diagram) { const d = item.diagram; if (read(phase, d.field) !== d.effect) throw new Error(`${b.id}: diagram disagrees with ${d.field}`); rows[0].push(cell(`<span data-fact="${esc(d.field)}">${esc(d.effect)}</span>`, String(d.effect).length)); }
+    let list = '';
+    if (item.list) {
+      const xs = read(phase, item.list);
+      if (!Array.isArray(xs) || !xs.length) throw new Error(`${b.id}: empty ${item.list}`);
+      const columns = item.columns;
+      if (columns && xs.some((row) => row.length !== columns.length)) throw new Error(`${b.id}: incomplete columns in ${item.list}`);
+      const body = xs.map((row) => (Array.isArray(row) ? row : [row]).map((v) => { if (v == null || v === '') throw new Error(`${b.id}: empty cell in ${item.list}`); return cell(esc(v), String(v).length); }));
+      list = table(columns ? [columns.map((/** @type {string} */ c) => cell(`<b>${esc(c)}</b>`, c.length)), ...body] : body, ` data-fact="${esc(item.list)}"`);
+    }
+    // A width the list sets is no width the clause's own row must keep.
+    return `<div class="gk-phase" data-visual="${phase}">${lines.filter((l) => l.phase === phase).map((l) => l.html).join('')}${table(rows.map((r) => r.length < rows[0].length ? [...r, cell('', 0)] : r))}${list}</div>`;
+  });
+  return `<section class="step-show" data-scenario="${esc(b.id)}"><div class="gk-line">${o.ln(o.title)}</div>${parts.join('')}</section>`;
+}
+
 /** @param {any} b @param {any} data @param {(v: any) => string} esc */
 export function visualHtml(b, data, esc) {
   const cut = b.caption.indexOf('\nThen ');

@@ -960,7 +960,8 @@
       "application",
       "after",
       "beforeRun",
-      "noScreen"
+      "noScreen",
+      "noStep"
      ],
      "properties": {
       "explorer": {
@@ -1364,6 +1365,10 @@
        "minLength": 1
       },
       "noScreen": {
+       "type": "string",
+       "minLength": 1
+      },
+      "noStep": {
        "type": "string",
        "minLength": 1
       }

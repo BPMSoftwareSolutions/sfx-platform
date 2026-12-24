@@ -1012,8 +1012,6 @@
   :scope { overflow: hidden; }
 
   /* The active step stays above the record it came from (the step’s evidence is the engine’s .step-show, sej/sej.css). */
-  .sr-latest { display: flex; gap: 8px; font-size: 13px; line-height: 1.55; padding: 5px; }
-  .sr-latest .ic { flex: none; color: var(--violet); }
   .sr-talk summary { cursor: pointer; padding: 7px 0; color: var(--ink3); }
   .sr-ask { width: 100%; padding: 9px; background: var(--panel); border: 1px solid var(--line); color: inherit; border-radius: 8px; font: inherit; resize: vertical; }
 
@@ -1062,6 +1060,38 @@
   .sr-cmd .ic { width: 15px; height: 15px; flex: none; color: var(--blue); }
   .sr-cmd kbd { font: 11px var(--ed-font); color: var(--ink3); }
   .sr-cmd[data-t="gain"] .ic { color: var(--green); }
+  .sr-cmd.tone-green .ic { color: var(--green); } .sr-cmd.tone-red .ic { color: var(--red); } .sr-cmd.tone-amber .ic { color: var(--amber); } .sr-cmd.tone-info .ic { color: var(--ink3); }
+  /* What is open now stands among the commands as the tab in front does. */
+  .sr-cmd.sr-here { cursor: default; background: var(--ed-selected, var(--panel)); }
+  .sr-cbar .sr-cmd.seg-b { height: auto; min-height: 26px; padding: 0 8px; border: 0; border-radius: 4px; font-size: 12px; color: var(--ink); background: var(--ed-selected, var(--panel)); box-shadow: none; }
+  /* The command the project's state calls for: Transform, Verify, Publish, Execute, or the resolution's own act. */
+  .sr-cmd.sr-go, .tb.sr-go { color: var(--blue); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 45%, transparent); }
+  .sr-cmd.sr-go:hover, .tb.sr-go:hover { background: color-mix(in srgb, var(--blue) 12%, transparent); }
+  /* The path down from the assembly, flat crumbs at the head of the chip's toolbar. */
+  .sr-path { display: flex; align-items: center; gap: 0; flex: none; }
+  .sr-path .sep .ic { width: 12px; height: 12px; color: var(--ink3); }
+  .sr-oa { font: 700 10px var(--ed-font, ui-monospace, monospace); color: var(--ink3); letter-spacing: .02em; }
+  /* The status line under a view: what the project's state counts, each item pressed for its record, as an IDE's status bar draws it. */
+  .sr-status { display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; flex: none; min-height: 24px; padding: 0 6px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink2); }
+  .sr-stat { display: inline-flex; align-items: center; gap: 5px; font: inherit; color: inherit; background: none; border: 0; border-radius: 3px; padding: 2px 6px; white-space: nowrap; cursor: pointer; }
+  .sr-stat:hover, .sr-stat.on { background: var(--ed-selected, var(--panel)); }
+  .sr-stat .ic { width: 12px; height: 12px; flex: none; color: var(--ink3); }
+  .sr-stat b { font-weight: 600; color: var(--ink); }
+  .sr-stat b.tone-green { color: var(--green); } .sr-stat b.tone-amber { color: var(--amber); } .sr-stat b.tone-red { color: var(--red); }
+  /* The Scenario run: the step as its scenario ran, Gherkin in the editor's type and colours, the values the screen shows under each clause. */
+  .sr-scen { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 10px; font: 11.5px/1.45 var(--ed-font, ui-monospace, monospace); color: var(--ink); }
+  .sr-scen .step-show { display: block; border: 0; border-radius: 0; padding: 0; background: none; }
+  .sr-scen .gk-line, .sr-scen .gk-row { white-space: pre; }
+  .sr-scen .gk-provider { color: var(--blue); font-weight: 600; }
+  .sr-scen .gk-table [data-fact] { color: var(--gold); }
+  .sr-scen .gk-table b { font-weight: 600; color: var(--ink2); }
+  .sr-scen:not(.ran) .sej-out { margin: 0; padding: 0; border: 0; background: none; color: var(--ink2); }
+  .sr-scen > .ed-note { margin: 4px 0; }
+  /* The Inspector's record: a line naming what is open and what it came from, the record itself in colour, and the process that made it. */
+  .sr-dock header.sr-ev-h { flex-wrap: wrap; gap: 2px 8px; padding: 0 0 6px; border-bottom: 1px solid var(--line); }
+  .sr-dock header.sr-ev-h > .ic { width: 15px; height: 15px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--blue); }
+  .sr-dock header.sr-ev-h > b { flex: 1 1 auto; }
+  .sr-dock header.sr-ev-h > small { flex: 1 0 100%; }
   .sr-sep { flex: none; width: 1px; align-self: stretch; margin: 4px 6px; background: var(--line2); }
   .sr-cbar-end { display: flex; align-items: center; gap: 2px; flex: none; margin-left: auto; padding-left: 8px; }
   .sr-cbar .sr-cam { margin: 0; }
@@ -1192,14 +1222,16 @@
   .sr-suite, .sr-trial, .sr-stream { padding: 7px 10px; font-size: 12px; border-bottom: 1px solid var(--line); }
   .sr-suite, .sr-trial { display: grid; gap: 6px; }
   .sr-suite > div, .sr-choices, .sr-verdict, .sr-stream { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-  .sr-suite strong, .sr-suite .act { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-  .sr-suite .act { padding: 5px 9px; }
+  .sr-suite strong { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+  .sr-suite .seg, .sr-trial .seg { background: none; border: 0; padding: 0; }
+  .sr-suite .seg-b, .sr-trial .seg-b, .sr-output-tools .seg-b { border: 0; border-radius: 4px; background: none; box-shadow: none; }
+  .sr-suite .seg-b.on, .sr-trial .seg-b.on, .sr-output-tools .seg-b.on { background: var(--ed-selected, var(--panel)); }
   .sr-suite .seg, .sr-trial .seg { display: flex; flex-wrap: wrap; gap: 2px; }
   .sr-suite .seg-b, .sr-trial .seg-b { padding: 4px 6px; font-size: 12px; }
   .sr-suite .seg-b { flex: 1 1 auto; justify-content: center; }
   .sr-suite .tone-green, .sr-verdict .tone-green { color: var(--green); }
   .sr-suite .tone-amber, .sr-verdict .tone-amber, #sr-invalid { color: var(--amber); }
-  .sr-diagnostic { display: grid; gap: 7px; padding: 10px 12px; margin-bottom: 8px; background: var(--panel); border: 1px solid var(--line2); border-radius: 9px; font-size: 13px; }
+  .sr-diagnostic { display: grid; gap: 6px; padding: 6px 10px; margin: 0; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 12px; }
   .sr-debug-status, .sr-site, .sr-affected { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; }
   .sr-debug-status span, .sr-affected { color: var(--ink2); }
   .sr-diagnostic b { color: var(--ink); }
@@ -1231,7 +1263,7 @@
   .sr-result-title span { color: var(--ink2); margin-left: auto; }
   .sr-output-tools { justify-content: space-between; }
   .sr-output-tools .seg-b { font-size: 12px; padding: 5px 9px; }
-  .sr-output-tools b { padding: 3px 7px; border: 1px solid currentColor; border-radius: 5px; }
+  .sr-output-tools b { padding: 0; border: 0; font-weight: 600; }
   .sr-output-tools .tone-green { color: var(--green); }
   .sr-output-tools .tone-amber, .sr-output-foot strong { color: var(--amber); }
   .sr-application { display: flex; flex: 1 1 0; margin: 0 9px; min-height: 130px; background: #f2f6fb; border-radius: 7px; overflow: hidden; }
@@ -1328,11 +1360,6 @@
   .sr-pill:hover rect, .sr-pill:focus-visible rect, .sr-pill.is-hover rect { stroke: var(--blue); stroke-dasharray: none; }
 
   /* The path down from the assembly, each level named by its code (OA2 to OA8); the level open lit. */
-  .sr-path { flex-wrap: wrap; height: auto; margin: 0 4px 8px; align-items: center; }
-  .sr-path .seg-b { height: auto; min-height: 28px; font-size: 12.5px; }
-  .sr-path .seg-b.sr-here { color: var(--ink); background: color-mix(in srgb, var(--blue) 14%, var(--panel)); cursor: default; }
-  .sr-path .sep .ic { width: 12px; height: 12px; color: var(--ink3); }
-  .sr-oa { font: 800 10.5px var(--mono, ui-monospace, monospace); color: var(--blue); letter-spacing: .02em; padding: 1px 5px; border-radius: 6px; background: color-mix(in srgb, var(--blue) 14%, transparent); }
   .sr-obs > .sr-oa { align-self: center; }
   .sr-runs { padding: 0; }
 

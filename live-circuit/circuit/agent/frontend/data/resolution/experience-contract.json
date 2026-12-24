@@ -687,6 +687,70 @@
     ],
     "scenarios": [
      {
+      "id": "slide-inspector",
+      "title": "The Inspector slides out for a record",
+      "given": [
+       "the Inspector is folded at the right edge"
+      ],
+      "when": [
+       "the engineer presses a part of the circuit"
+      ],
+      "then": [
+       "the workspace slides the Inspector out beside the work with the part's record, covering nothing"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "fold-again",
+      "title": "A slid-out window folds when the work moves on",
+      "given": [
+       "a part's record has slid the Inspector out"
+      ],
+      "when": [
+       "the engineer presses the part again"
+      ],
+      "then": [
+       "the workspace folds the Inspector back to its edge"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "slide-explorer",
+      "title": "The Explorer slides out to reveal a path",
+      "given": [
+       "the Explorer is folded at the left edge"
+      ],
+      "when": [
+       "the engineer opens the feature's editor tab"
+      ],
+      "then": [
+       "the workspace slides the Explorer out beside the work with the feature's file lit, covering nothing"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
+      "id": "pin-open",
+      "title": "Pin the tool windows open",
+      "given": [
+       "both the Explorer and the Inspector are folded at their edges"
+      ],
+      "when": [
+       "the engineer slides each out and pins it"
+      ],
+      "then": [
+       "the workspace docks both where they folded from, to stay as the work moves on"
+      ],
+      "providers": [
+       "workspace-layout-js"
+      ]
+     },
+     {
       "id": "dock-window",
       "title": "Dock a window on another edge",
       "given": [
@@ -857,7 +921,7 @@
        "the engineer resets the window layout"
       ],
       "then": [
-       "the workspace puts every window back where the default has it"
+       "the workspace puts every window back where the default has it, tool windows folded"
       ],
       "providers": [
        "workspace-layout-js"
@@ -899,7 +963,7 @@
     ],
     "levels": [],
     "outcomeContract": "workspace-layout-result.v1",
-    "purpose": "No view of the project is fixed: the workspace is the engineer’s. Every window stands in an arrangement of splits, each laid across or down and each part a share of its split, with tool windows docked to an edge and documents in groups of tabs. Dragging a splitter resizes the two windows beside it, and every circuit refits to its window. A split flips between across and down, each window keeping its share. Dragging a window’s tab shows the dock guides: a guide on an edge docks it there, the centre guide tabs it with the window under it, and a drop anywhere else floats it over the workspace, where it is moved and sized freely. A document moves to a new vertical or horizontal group, so two sources stand side by side, each in colour. A tool window unpinned folds to a tab on its edge and slides out when pressed. A window hidden comes back from the Window menu to the group it left. Any window maximizes to the whole workspace, still live, and restoring puts every window back. The engineer saves the arrangement under a name, and the layout keeper keeps it by digest with the engineer’s settings. Applying it, from the Window menu or by its key, places every window where it was saved, and resetting puts back the default. Each mode keeps an arrangement of its own, as Visual Studio keeps one for editing and one for debugging. Nothing is refused but an arrangement that would give a window less than its least size or name a window the workspace doesn’t have."
+    "purpose": "No view of the project is fixed: the workspace is the engineer’s. Every window stands in an arrangement of splits, each laid across or down and each part a share of its split, with tool windows docked to an edge and documents in groups of tabs. Dragging a splitter resizes the two windows beside it, and every circuit refits to its window. A split flips between across and down, each window keeping its share. Dragging a window’s tab shows the dock guides: a guide on an edge docks it there, the centre guide tabs it with the window under it, and a drop anywhere else floats it over the workspace, where it is moved and sized freely. A document moves to a new vertical or horizontal group, so two sources stand side by side, each in colour. Each mode opens with the Explorer and the Inspector folded to tabs on their edges, the work in view. A folded window slides out beside the work when a step has something for it or its tab is pressed, the other windows giving way so nothing is covered, and folds again when the work moves on. Pinned, it stays where it is put, and unpinned, it folds again. A window hidden comes back from the Window menu to the group it left. Any window maximizes to the whole workspace, still live, and restoring puts every window back. The engineer saves the arrangement under a name, and the layout keeper keeps it by digest with the engineer’s settings. Applying it, from the Window menu or by its key, places every window where it was saved, and resetting puts back the default. Each mode keeps an arrangement of its own, as Visual Studio keeps one for editing and one for debugging. Nothing is refused but an arrangement that would give a window less than its least size or name a window the workspace doesn’t have."
    }
   },
   {
@@ -5325,6 +5389,10 @@
     "workspace-layout-result.v1"
    ],
    "serves": [
+    "slide-inspector",
+    "fold-again",
+    "slide-explorer",
+    "pin-open",
     "dock-window",
     "tab-windows",
     "hide-window",
@@ -5347,6 +5415,7 @@
    ],
    "then": [
     "every window stands where the arrangement puts it: splits across or down, each part its share, groups of tabs, tool windows docked or folded to an edge, windows floating by their box and the one maximized",
+    "each mode opens with its tool windows folded to their edges; a folded window slides out beside the work when a step has something for it or its tab is pressed, back in the room it folded from with the others giving way, folds again when the work moves on, and pinned stays where it is put",
     "a splitter dragged gives the two windows beside it their new shares, a split flipped keeps them, and every circuit refits to its window",
     "a tab dragged shows only the dock guides that would change the arrangement: an edge docks it there, the centre tabs it, and a drop away from them floats it",
     "a window hidden returns to the group it left, a document moves to a new vertical or horizontal group, and each mode keeps an arrangement of its own",
@@ -5356,7 +5425,8 @@
    "never": [
     "fix a window’s size, place or orientation in code: every one is the arrangement’s",
     "draw a dock guide that would change nothing",
-    "lose a window: one hidden, folded or floating is always in the Window menu"
+    "lose a window: one hidden, folded or floating is always in the Window menu",
+    "cover the work with a window slid out: it stands beside the work, the other windows giving way"
    ],
    "proven": {
     "by": "render",

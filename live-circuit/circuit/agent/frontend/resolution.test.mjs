@@ -144,7 +144,9 @@ test('every scene plays beat by beat to its declared end, each step showing its 
       ok(circuits.length > 0, `${id}: no transformed circuits to inspect`);
       for (const sc of circuits) {
         const chip = apply(D, start, `chip:${sc.obligation}`);
-        const parts = [...targets(D, chip)].filter((t) => t.startsWith('part:'));
+        // A fixture standing in the chip's Given is the scenario runner's, not a component of the source: pressed, it runs its case there.
+        const all = [...targets(D, chip)], fixtures = all.filter((t) => /^part:fixture:/.test(t)), parts = all.filter((t) => t.startsWith('part:') && !/^part:fixtures?(:|$)/.test(t));
+        for (const t of fixtures) { const ran = apply(D, chip, t); ok(ran.chip === chip.chip && !!ran.run && ran.run !== chip.run, `${sc.id} / ${t.slice(5)}: the fixture pressed on its chip doesn't run its case`); }
         ok(parts.includes('part:observe') && parts.some(t => t.startsWith('part:operation:')), `${sc.id}: the observation or operations cannot be inspected`);
         for (const t of parts) {
           const selected = apply(D, chip, t), part = t.slice(5), spans = spansOf(D, chip, sc, part);
@@ -472,7 +474,8 @@ test('the SEJ project in the editor: every scenario its own file, followed in Ex
   const root = apply(D, assembly, 'chip:' + file.sc.obligation), hidden = apply(D, root, 'explorer');
   const edge = file.calls.find((/** @type {any} */ c) => c.target), nested = apply(D, hidden, 'call:' + edge.operation), restoredSidebar = apply(D, nested, 'explorer');
   assert.ok(!shellHtml(D, nested).includes('id="project-explorer"') && nested.chip === files[edge.target].sc.obligation && visualData(D, restoredSidebar).explorer.path === edge.target && !restoredSidebar.ide.enabled && restoredSidebar.trail.length === 1, 'restoring Explorer reveals the current callee without navigating away');
-  assert.ok(shellHtml(D, apply(D, restoredSidebar, 'view:' + D.surface.views[1].id)).includes('ed-file on" title="' + edge.target + '"'), 'Rules keeps the tracked file');
+  // The Explorer folds to its edge as the view changes; slid out, as a person presses its tab, it still holds the tracked file.
+  assert.ok(shellHtml(D, apply(D, apply(D, restoredSidebar, 'view:' + D.surface.views[1].id), 'lay:peek:explorer')).includes('ed-file on" title="' + edge.target + '"'), 'Rules keeps the tracked file');
   const paused = apply(D, opened, 'ide:debug'), enter = apply(D, apply(D, paused, 'explorer'), 'ide:into'), back = apply(D, enter, 'explorer');
   assert.ok(enter.ide.frames.length === 2 && back.ide.frames === enter.ide.frames && back.ide.file === edge.target && !back.ide.hidden && back.ide.tabs.includes(file.path), 'Explorer keeps the tabs and the paused frame across a call');
   const baseline = apply(D, opened, 'ide:run'), changed = JSON.parse(file.text), original = baseline.ide.result;

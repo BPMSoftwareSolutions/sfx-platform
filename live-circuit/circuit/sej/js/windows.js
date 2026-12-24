@@ -23,6 +23,8 @@
  *                                           moved, the one maximized and the Window menu (o: { icon, active, present })
  *   menuButton(L, lay, o)                   the Window menu's button, for the design's bar
  *   rectsOf(L, a, present, w, h)            each window's box at a size; underOf, the windows under their least size there
+ *   slidOf(L, a, peek, present)             the arrangement as drawn: the window slid out from its edge stands beside the work, in the room
+ *                                           it folded from, the rest giving way
  *   placedOf(L, a0, a1, present)            the windows an arrangement moved, resized or brought back: what a person would have dragged
  *   dragPresses(a) / keyPress(L, lay, mode, key, o)   the presses a drag (a tab onto a guide, a sash to a share, a floating window
  *                                           to a box) and a key make
@@ -156,6 +158,18 @@ export function rectsOf(L, a, present, w, h) {
   else lay(a.root, 0, 0, w, h);
   for (const f of a.floating) if (present.has(f.window)) out[f.window] = { x: f.box.x * w, y: f.box.y * h, w: f.box.w * w, h: f.box.h * h };
   return out;
+}
+/**
+ * The arrangement as drawn: the tool window slid out from its edge stands beside the work, back in the room it folded from (else a strip at
+ * its edge), the rest giving way, so it covers nothing. Over a maximized window there is no room beside, and it is drawn over it.
+ * @param {any} L @param {any} a @param {string|null} peek @param {Set<string>} present
+ */
+export function slidOf(L, a, peek, present) {
+  const f = peek && !(a.maxed && present.has(a.maxed)) ? a.auto.find((/** @type {any} */ x) => x.window === peek && present.has(x.window)) : null;
+  if (!f) return a;
+  const d = copy(a), g = a.was[f.window] ? find(d, a.was[f.window])?.n : null;
+  if (g?.group) { g.group.push(f.window); g.on = f.window; } else put(L, d, f.window, 'root', f.edge);
+  return d;
 }
 /** The windows drawn under their least size at a size. @param {any} L @param {any} a @param {Set<string>} present @param {number} w @param {number} h */
 export function underOf(L, a, present, w, h) {
@@ -368,10 +382,11 @@ export function windowsHtml(L, lay, mode, wins, o) {
   const group = (g, cls = '') => {
     const ids = g.group.filter((/** @type {string} */ w) => present.has(w)), on = ids.includes(g.on) ? g.on : ids[0], w = by.get(on);
     if (!w) return '';
+    const folded = a.auto.some((/** @type {any} */ f) => f.window === on);
     const tabs = ids.map((/** @type {string} */ id) => { const x = /** @type {any} */ (by.get(id)), front = id === on;
       return `<span class="wl-tabw${front ? ' on' : ''}"><button type="button" class="wl-tab seg-b${front ? ' on' : ''}" data-t="${esc(x.press ?? `lay:tab:${id}`)}" data-window="${esc(id)}" title="${esc(x.sub ? `${x.title} · ${x.sub}` : x.title)}">${I(x.glyph)}<span class="wl-tab-w">${esc(x.title)}</span>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</button>${x.close ? b(x.close, I(G.hide), `${W.close} · ${x.title}`, 'wl-x') : ''}</span>`; }).join('');
-    return `<section class="wl-group${cls}${lay.moving === on ? ' is-moving' : ''}" data-group="${esc(g.id)}" data-kind="${esc(windowOf(L, on)?.kind ?? '')}">`
-      + `<header class="wl-head"><div class="wl-tabs" role="tablist">${tabs}</div><span class="wl-acts">${commands(on, false, false)}</span>${position(on)}</header>`
+    return `<section class="wl-group${cls}${folded ? ' wl-slid' : ''}${lay.moving === on ? ' is-moving' : ''}" data-group="${esc(g.id)}" data-kind="${esc(windowOf(L, on)?.kind ?? '')}">`
+      + `<header class="wl-head"><div class="wl-tabs" role="tablist">${tabs}</div><span class="wl-acts">${commands(on, false, folded)}</span>${position(on)}</header>`
       + `<div class="wl-body" data-window="${esc(on)}">${w.html}</div></section>`;
   };
   /** @param {any} n @returns {string} */
@@ -389,11 +404,12 @@ export function windowsHtml(L, lay, mode, wins, o) {
   };
   /** @param {any} n @returns {string} */
   const firstOf = (n) => n.group ? (n.group.find((/** @type {string} */ w) => present.has(w)) ?? n.group[0]) : firstOf(n.parts.find((/** @type {any} */ p) => shown(p.node, present))?.node ?? n.parts[0].node);
-  // The tool windows folded to an edge, each a tab there; the one pressed slides out over the workspace.
+  // The tool windows folded to an edge, each a tab there. The one pressed slides out beside the work (slidOf), or over a maximized window.
   const edges = ['left', 'right', 'top', 'bottom'].map((e) => { const xs = a.auto.filter((/** @type {any} */ f) => f.edge === e && present.has(f.window));
     return xs.length ? `<nav class="wl-edge wl-edge-${e}" aria-label="${esc(W.edges[/** @type {'left'} */ (e)])}">${xs.map((/** @type {any} */ f) => b(`lay:peek:${f.window}`, `${I(by.get(f.window)?.glyph ?? '')}<span>${esc(name(f.window))}</span>`, `${lay.peek === f.window ? W.fold : W.slide} · ${name(f.window)}`, `wl-edgetab${lay.peek === f.window ? ' on' : ''}`)).join('')}</nav>` : ''; }).join('');
   const peek = lay.peek && a.auto.find((/** @type {any} */ f) => f.window === lay.peek && present.has(f.window));
-  const slid = peek ? (() => { const w = /** @type {any} */ (by.get(peek.window));
+  const maxed = a.maxed && present.has(a.maxed) ? a.maxed : null;
+  const slid = peek && maxed ? (() => { const w = /** @type {any} */ (by.get(peek.window));
     return `<section class="wl-group wl-peek wl-peek-${peek.edge}" data-window="${esc(peek.window)}"><header class="wl-head"><div class="wl-tabs"><span class="wl-tabw on"><span class="wl-tab seg-b on">${I(w.glyph)}<span class="wl-tab-w">${esc(w.title)}</span></span></span></div><span class="wl-acts">${commands(peek.window, false, true)}</span>${position(peek.window)}</header><div class="wl-body" data-window="${esc(peek.window)}">${w.html}</div></section>`; })() : '';
   const floats = a.floating.filter((/** @type {any} */ f) => present.has(f.window)).map((/** @type {any} */ f) => { const w = /** @type {any} */ (by.get(f.window));
     return `<section class="wl-group wl-float" data-float="${esc(f.window)}" style="left: ${f.box.x * 100}%; top: ${f.box.y * 100}%; width: ${f.box.w * 100}%; height: ${f.box.h * 100}%"><header class="wl-head wl-grab" data-place="${esc(f.window)}"><div class="wl-tabs"><span class="wl-tabw on"><span class="wl-tab seg-b on" data-window="${esc(f.window)}">${I(w.glyph)}<span class="wl-tab-w">${esc(w.title)}</span></span></span></div><span class="wl-acts">${commands(f.window, true)}</span>${position(f.window)}</header><div class="wl-body" data-window="${esc(f.window)}">${w.html}</div><span class="wl-corner" data-size="${esc(f.window)}" aria-hidden="true"></span></section>`; }).join('');
@@ -410,8 +426,7 @@ export function windowsHtml(L, lay, mode, wins, o) {
       return gs ? `<div class="wl-diamond" style="left: ${((box.x + box.w / 2) / fw) * 100}%; top: ${((box.y + box.h / 2) / fh) * 100}%">${gs}</div>` : ''; }).join('');
     guides = `<div class="wl-guides" role="dialog" aria-label="${esc(fill(W.moving, { window: name(mv) }))}"><button type="button" class="wl-cover" data-t="lay:float:${esc(mv)}" aria-label="${esc(fill(W.drop, { window: name(mv) }))}" title="${esc(fill(W.drop, { window: name(mv) }))}"></button><p class="wl-moving">${I(G.move)}<span>${esc(fill(W.moving, { window: name(mv) }))}</span>${b('lay:cancel', I(G.hide), W.cancel)}</p><div class="wl-outer">${outer}</div>${inner}</div>`;
   }
-  const maxed = a.maxed && present.has(a.maxed) ? a.maxed : null;
-  const body = maxed ? group({ id: 'maxed', group: [maxed], on: maxed }, ' wl-maxed') : node(a.root);
+  const body = maxed ? group({ id: 'maxed', group: [maxed], on: maxed }, ' wl-maxed') : node(slidOf(L, a, lay.peek, present).root);
   return `<div class="wl${maxed ? ' is-maxed' : ''}${lay.moving ? ' is-moving' : ''}" data-mode="${esc(mode)}" data-arrangement="${esc(sha256(canonical(a)).slice(7, 19))}">${edges}<div class="wl-root">${body}</div>${slid}${floats}${guides}${lay.menu === 'window' ? menuHtml(L, lay, mode, a, present, o) : ''}</div>`;
 }
 
@@ -420,7 +435,7 @@ function menuHtml(L, lay, mode, a, present, o) {
   const W = L.words, G = L.glyphs, I = o.icon;
   const item = (/** @type {string} */ t, /** @type {string} */ glyph, /** @type {string} */ word, key = '', on = false) => `<button type="button" class="wl-item${on ? ' on' : ''}" data-t="${esc(t)}" role="menuitemcheckbox" aria-checked="${on}">${I(glyph)}<span>${esc(word)}</span>${key ? `<kbd>${esc(key.replaceAll('+', ' '))}</kbd>` : ''}</button>`;
   const mine = lay.saved.filter((/** @type {any} */ x) => x.mode === mode);
-  const mode0 = L.modes[mode].arrangement, wins = [...new Set([...docked(mode0), ...present, ...a.hidden])].filter((w) => present.has(w) || a.hidden.includes(w) || windowOf(L, w)?.toggle);
+  const mode0 = L.modes[mode].arrangement, wins = [...new Set([...docked(mode0), ...mode0.auto.map((/** @type {any} */ f) => f.window), ...present, ...a.hidden])].filter((w) => present.has(w) || a.hidden.includes(w) || windowOf(L, w)?.toggle);
   const rows = wins.map((w) => { const d = windowOf(L, w), on = present.has(w) && !a.hidden.includes(w);
     return item(on ? `lay:hide:${w}` : `lay:show:${w}`, d?.glyph ?? G.window, present.has(w) ? (o.title?.(w) ?? d?.word ?? w) : d?.word ?? w, '', on); }).join('');
   const act = o.active && holding(a, o.active)?.n.group.filter((/** @type {string} */ w) => present.has(w)).length > 1 ? item(`lay:group:${o.active}:across`, G.across, W.newVertical) + item(`lay:group:${o.active}:down`, G.down, W.newHorizontal) : '';

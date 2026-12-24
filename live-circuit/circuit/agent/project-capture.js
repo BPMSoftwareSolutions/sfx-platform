@@ -1,5 +1,5 @@
 // Only the inspection and coverage clients supply this module and its inputs.
-// The state and its controls belong to Project code, including the shell dock.
+// The state and its controls belong to Project code, including the shell dock; the step's evidence stands in the Scenario run window.
 import { showProject } from './js/page.js';
 import { apply, beatsOf, seek } from './js/resolution-view.js';
 import { captionHtml } from '../sej/js/experience.js';
@@ -13,7 +13,7 @@ export async function show({ bundle, state }) {
   const [D, s] = await Promise.all([loaded ??= read(bundle), read(state)]);
   showProject(D, s);
   const beat = beatsOf(D.scenes[s.scene])[s.at - 1];
-  if (!document.querySelector('#sr .sr-stage') || !document.querySelector('.sr-dock .step-show') ||
+  if (!document.querySelector('#sr .sr-stage') || !document.querySelector('.sr-scen .step-show') ||
       document.querySelector('.step-show')?.dataset.scenario !== beat.id ||
       new URL(location.href).searchParams.get('view') !== s.view) throw Error(`Project code did not reach ${s.scene}/${beat.id}`);
   await new Promise(requestAnimationFrame);

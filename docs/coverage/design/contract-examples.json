@@ -7736,11 +7736,30 @@
         {
          "share": 0.3,
          "node": {
-          "id": "bottom",
-          "group": [
-           "changes"
-          ],
-          "on": "changes"
+          "id": "foot",
+          "split": "across",
+          "parts": [
+           {
+            "share": 0.55,
+            "node": {
+             "id": "bottom",
+             "group": [
+              "changes"
+             ],
+             "on": "changes"
+            }
+           },
+           {
+            "share": 0.45,
+            "node": {
+             "id": "run",
+             "group": [
+              "scenario"
+             ],
+             "on": "scenario"
+            }
+           }
+          ]
          }
         }
        ]
@@ -7779,7 +7798,7 @@
      "contractId": "workspace-layout-request.v1",
      "project": "sidefx-agent",
      "mode": "build",
-     "layout": "sha256:6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d"
+     "layout": "sha256:25cbfa0b82d5d24f82beb3f3369e51858ec96edb42977dba5191187c3dbbf847"
     }
    ]
   },
@@ -7798,16 +7817,17 @@
       "file:circuits/transformation-agent.sej.json",
       "file:fixtures/transformation-agent.json",
       "changes",
+      "scenario",
       "inspector"
      ],
      "under": [],
      "layouts": [
-      "sha256:6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d"
+      "sha256:25cbfa0b82d5d24f82beb3f3369e51858ec96edb42977dba5191187c3dbbf847"
      ],
      "handled": {
       "compared": 0,
-      "placed": 68,
-      "checked": 9,
+      "placed": 86,
+      "checked": 11,
       "traced": 0,
       "proved": 0,
       "stored": 1
@@ -7823,8 +7843,8 @@
      "mode": "build",
      "name": "Focus",
      "key": "Ctrl+Alt+1",
-     "digest": "sha256:6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d",
-     "at": "projects/sidefx-agent/workspace-layout.v1/6169fc21a0dfe70ae9ba248bd63f00ae00410d2b7e330eaf29291d9bde6d7d2d.json",
+     "digest": "sha256:25cbfa0b82d5d24f82beb3f3369e51858ec96edb42977dba5191187c3dbbf847",
+     "at": "projects/sidefx-agent/workspace-layout.v1/25cbfa0b82d5d24f82beb3f3369e51858ec96edb42977dba5191187c3dbbf847.json",
      "arrangement": {
       "root": {
        "id": "work",
@@ -7883,11 +7903,30 @@
         {
          "share": 0.3,
          "node": {
-          "id": "bottom",
-          "group": [
-           "changes"
-          ],
-          "on": "changes"
+          "id": "foot",
+          "split": "across",
+          "parts": [
+           {
+            "share": 0.55,
+            "node": {
+             "id": "bottom",
+             "group": [
+              "changes"
+             ],
+             "on": "changes"
+            }
+           },
+           {
+            "share": 0.45,
+            "node": {
+             "id": "run",
+             "group": [
+              "scenario"
+             ],
+             "on": "scenario"
+            }
+           }
+          ]
          }
         }
        ]

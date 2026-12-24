@@ -795,7 +795,8 @@
    "application": "Application",
    "after": "After",
    "beforeRun": "Before the run",
-   "noScreen": "No screen was captured for this run."
+   "noScreen": "No screen was captured for this run.",
+   "noStep": "No step has run yet."
   },
   "keys": [
    "id",
