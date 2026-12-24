@@ -168,19 +168,25 @@ test('Edit opens on a live Build project once a circuit exists, by the design\'s
 test('a served press sends what its row takes, held to its flow contract, and names what it can\'t write', () => {
   const end = D.scenes[BUILD] && (() => { let s = initial(D, BUILD); for (const [k, b] of beatsOf(D.scenes[BUILD]).entries()) { s = begin(D, s, k); for (const a of b.do) s = act(D, s, a); } return s; })();
   const docs = heldDocs(D, end);
-  // The assembler takes the scene's own request.
+  // What a press is handed: the contracts its row takes that its consumer contract consumes, in the row's order.
+  const handedOf = (/** @type {any} */ p) => p.takes.filter((/** @type {string} */ k) => XP.consumers.find((/** @type {any} */ c) => c.id === p.id).consumes.includes(k));
+  // The assembler is handed the scene's own request and the documents beside it: several, so they travel together, composed by its own
+  // request contract. Until the page holds every one, what it doesn't hold is named and nothing is sent.
   const asm = XP.features.find((/** @type {any} */ f) => f.scene === BUILD).feature.providers.find((/** @type {any} */ p) => kinds.get(p.id) === 'capability' && p.takes.includes(B.contracts.request));
-  const r = /** @type {any} */ (requestOf(XP, BUILD, asm.id, docs));
-  assert.equal(r.contract, B.contracts.request);
-  assert.deepEqual(problems(flow(r.contract), r.request), []);
+  assert.ok(handedOf(asm).length > 1 && handedOf(asm).includes(B.contracts.request));
+  const own = `${asm.id}-request.v1`, unheld = handedOf(asm).filter((/** @type {string} */ k) => !docs.some((d) => !problems(flow(k), d).length));
+  assert.ok(contracts.has(`frontend/contracts/flow/${own}.schema.json`), `${asm.id} has no request contract of its own`);
+  const composed = /** @type {any} */ (requestOf(XP, BUILD, asm.id, docs));
+  if (unheld.length) assert.deepEqual(composed, { code: 'REQUEST_UNWRITTEN', lacks: unheld });
+  else { assert.equal(composed.contract, own); assert.deepEqual(problems(flow(own), composed.request), []); }
   // A capability that takes one document takes the one the page holds that holds to it.
   const one = XP.features.find((/** @type {any} */ f) => f.scene === BUILD).feature.providers.find((/** @type {any} */ p) => kinds.get(p.id) === 'capability' && p.takes.length === 1 && p.takes[0] !== B.contracts.request && docs.some((d) => !problems(flow(p.takes[0]), d).length));
   const q = /** @type {any} */ (requestOf(XP, BUILD, one.id, docs));
   assert.equal(q.contract, one.takes[0]);
   assert.deepEqual(problems(flow(q.contract), q.request), []);
-  // Several documents and not the scene's request: what it takes is named, and nothing is sent.
-  const several = XP.features.flatMap((/** @type {any} */ f) => f.feature.providers.map((/** @type {any} */ p) => ({ f, p }))).find(({ f, p }) => kinds.get(p.id) === 'capability' && p.takes.length > 1 && !p.takes.includes(f.feature.input.contract));
-  assert.deepEqual(requestOf(XP, several.f.scene, several.p.id, docs), { code: 'REQUEST_UNWRITTEN', lacks: several.p.takes });
+  // Several documents handed, not the scene's request, and no request contract of its own: what it is handed is named, and nothing is sent.
+  const several = XP.features.flatMap((/** @type {any} */ f) => f.feature.providers.map((/** @type {any} */ p) => ({ f, p }))).find(({ f, p }) => kinds.get(p.id) === 'capability' && handedOf(p).length > 1 && !p.takes.includes(f.feature.input.contract) && !contracts.has(`frontend/contracts/flow/${p.id}-request.v1.schema.json`));
+  assert.deepEqual(requestOf(XP, several.f.scene, several.p.id, docs), { code: 'REQUEST_UNCOMPOSED', lacks: handedOf(several.p) });
   // A command no row names has no request the page can write yet.
   const unnamed = [...listable].find((id) => !kinds.has(id));
   assert.ok(!rowOf(XP, BUILD, unnamed));

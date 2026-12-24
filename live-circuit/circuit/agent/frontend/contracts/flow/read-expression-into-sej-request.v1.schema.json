@@ -1,0 +1,26 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/read-expression-into-sej-request.v1.json",
+ "title": "Read a drafted expression into SEJ: what the expression reader is handed",
+ "description": "What a served press of the expression reader sends: the draft and the projection it was opened on, the two documents its row of edit-circuit-in-language.v1 hands it, each held to its own contract, together held to this before it is sent. Documents travel whole until the project store serves them by digest. Its contractId is this contract’s, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "draft",
+  "projection"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "read-expression-into-sej-request.v1"
+  },
+  "draft": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-draft.v1.json",
+   "description": "The draft the engineer typed for one expression, kept apart from the working revision."
+  },
+  "projection": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-projection.v1.json",
+   "description": "The projection the draft was opened on, the one the draft names by its digest."
+  }
+ }
+}

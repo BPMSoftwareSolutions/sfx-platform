@@ -305,7 +305,8 @@
    "properties": {
     "proven": {
      "type": "string",
-     "format": "date"
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "description": "The day the proof ran, a full date (the design names format date, which the platform's contract check does not hold; the pattern holds its shape)."
     },
     "verdict": {
      "enum": [

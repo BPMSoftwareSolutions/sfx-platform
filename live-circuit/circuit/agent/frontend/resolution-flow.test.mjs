@@ -31,7 +31,7 @@ test('every contract a consumer names is a schema of its own, registered, served
   for (const id of named) assert.ok(flow.has(id), `${id} is named by the experience and has no ${FLOW}${id}.schema.json`);
   for (const [id, s] of flow) {
     const file = `${FLOW}${id}.schema.json`, parts = [s, ...(s.allOf ?? [])];
-    assert.ok(named.has(id), `${file} is named by no consumer or feature`);
+    assert.ok(named.has(id) || CS.some((c) => id === `${c.id}-request.v1`), `${file} is named by no consumer or feature, nor is it a consumer's request`);
     assert.ok(registry.contracts.includes(file), `${file} is not registered`);
     assert.equal(CIRCUIT_FILES.get('/circuit/agent/' + file)?.[0], 'agent/' + file, `${file} is not served`);
     assert.equal(s.$id, `${ID}${id}.json`, `${file} names another contract`);

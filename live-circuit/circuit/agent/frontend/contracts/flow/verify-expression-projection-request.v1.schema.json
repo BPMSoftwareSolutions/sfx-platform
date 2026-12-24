@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/verify-expression-projection-request.v1.json",
+ "title": "Verify an expression against its language: what the projection verifier is handed",
+ "description": "What a served press of the projection verifier sends: the projection, the change read from the draft and the candidate’s runs on every fixture, the documents its row of edit-circuit-in-language.v1 hands it, each held to its own contract, together held to this before it is sent. Documents travel whole until the project store serves them by digest. Its contractId is this contract’s, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "projection",
+  "change",
+  "runs"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "verify-expression-projection-request.v1"
+  },
+  "projection": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-projection.v1.json",
+   "description": "The projection the change came from."
+  },
+  "change": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-change.v1.json",
+   "description": "The change the expression reader answered for the draft."
+  },
+  "runs": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-run.v1.json"
+   },
+   "description": "The candidate’s run on each fixture, one invocation each, as the scenario runner replayed it with the answers its providers recorded."
+  }
+ }
+}

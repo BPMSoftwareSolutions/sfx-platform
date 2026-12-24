@@ -1,0 +1,57 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/assemble-software-request.v1.json",
+ "title": "Assemble the built software: what the assembler is handed",
+ "description": "What a served press of the assembler sends: Build’s request, and the project’s features, circuits, fixture runs and coverage, the documents its row of build-software.v1 hands it, each held to its own contract, together held to this before it is sent. Documents travel whole until the project store serves them by digest. Its contractId is this contract’s, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "request",
+  "features",
+  "circuits",
+  "runs",
+  "coverage"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "assemble-software-request.v1"
+  },
+  "request": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/software-build-request.v1.json",
+   "description": "Build’s request: the project, how its user reaches it and each feature by its digest."
+  },
+  "features": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/feature-spec.json"
+   },
+   "description": "Each canonical feature the request names."
+  },
+  "circuits": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/sej-source.json"
+   },
+   "description": "Each feature’s circuit, in SEJ."
+  },
+  "runs": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-run.v1.json"
+   },
+   "description": "Every fixture’s run, on the same digests as the circuits."
+  },
+  "coverage": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/circuit-coverage.v1.json"
+   },
+   "description": "What the coverage verifier answered for each circuit, the circuit named by its digest."
+  }
+ }
+}

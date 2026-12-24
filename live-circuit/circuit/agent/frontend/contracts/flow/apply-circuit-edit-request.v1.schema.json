@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/apply-circuit-edit-request.v1.json",
+ "title": "Apply an accepted change to the circuit: what the edit applier is handed",
+ "description": "What a served press of the edit applier sends when the engineer accepts or discards a change: the edit’s request, the change, its verification and the engineer’s decision, the documents its row of edit-circuit-in-language.v1 hands it, each held to its own contract, together held to this before it is sent. Documents travel whole until the project store serves them by digest. Its contractId is this contract’s, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "request",
+  "change",
+  "verification",
+  "decision"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "apply-circuit-edit-request.v1"
+  },
+  "request": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/circuit-language-edit-request.v1.json",
+   "description": "The edit’s request: the revision it started from, the circuit, the expression’s pointer and the profile."
+  },
+  "change": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-change.v1.json",
+   "description": "The change decided on."
+  },
+  "verification": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/expression-verification.v1.json",
+   "description": "The verification the change was shown on."
+  },
+  "decision": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/edit-decision.v1.json",
+   "description": "The engineer’s decision on the change, which names the change and its verification by digest."
+  }
+ }
+}

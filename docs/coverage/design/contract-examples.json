@@ -16,6 +16,851 @@
     }
    ]
   },
+  "live-circuit/circuit/agent/frontend/contracts/flow/apply-circuit-edit-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "apply-circuit-edit-request.v1",
+     "request": {
+      "contractId": "circuit-language-edit-request.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "pointer": "/outcomes/EXCEPTION/when",
+      "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf"
+     },
+     "change": {
+      "contractId": "expression-change.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "pointer": "/outcomes/EXCEPTION/when",
+      "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+      "draft": "sha256:35ddc8964eed9ebd8d3bc7fb62a30668f4a405f76f867001a0e3c5973954a81a",
+      "status": "changed",
+      "before": {
+       "op": "greater-than",
+       "left": {
+        "op": "path",
+        "path": "decide.open"
+       },
+       "right": {
+        "op": "literal",
+        "value": 0
+       }
+      },
+      "after": {
+       "op": "greater-than",
+       "left": {
+        "op": "divide",
+        "left": {
+         "op": "path",
+         "path": "decide.open"
+        },
+        "right": {
+         "op": "literal",
+         "value": 2
+        }
+       },
+       "right": {
+        "op": "literal",
+        "value": 0
+       }
+      },
+      "edit": {
+       "source": "transformation-agent",
+       "change": "/outcomes/EXCEPTION/when",
+       "to": {
+        "op": "greater-than",
+        "left": {
+         "op": "divide",
+         "left": {
+          "op": "path",
+          "path": "decide.open"
+         },
+         "right": {
+          "op": "literal",
+          "value": 2
+         }
+        },
+        "right": {
+         "op": "literal",
+         "value": 0
+        }
+       }
+      }
+     },
+     "verification": {
+      "contractId": "expression-verification.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "pointer": "/outcomes/EXCEPTION/when",
+      "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+      "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
+      "fixtures": [
+       {
+        "label": "Choice kept",
+        "expect": "TRANSFORMED",
+        "reached": "TRANSFORMED",
+        "holds": true
+       },
+       {
+        "label": "One choice open",
+        "expect": "EXCEPTION",
+        "reached": null,
+        "holds": false
+       },
+       {
+        "label": "Steps left unplaced",
+        "expect": "UNTRANSFORMED",
+        "reached": "UNTRANSFORMED",
+        "holds": true
+       }
+      ],
+      "compared": [
+       {
+        "fixture": "Choice kept",
+        "native": false,
+        "sej": false,
+        "agree": true
+       },
+       {
+        "fixture": "One choice open",
+        "native": true,
+        "sej": false,
+        "agree": false,
+        "first": {
+         "pointer": "/outcomes/EXCEPTION/when/left",
+         "native": 0.5,
+         "sej": 0
+        }
+       },
+       {
+        "fixture": "Steps left unplaced",
+        "native": false,
+        "sej": false,
+        "agree": true
+       }
+      ],
+      "holds": false
+     },
+     "decision": {
+      "contractId": "edit-decision.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "pointer": "/outcomes/EXCEPTION/when",
+      "change": "sha256:ea978622174efac67af577968e0d199aabaa97e8412bc1852eef4d80bca2a3f7",
+      "verification": "sha256:9817e626bb1ee7a93e9e36eb5c93db01c412a6067467d8ba3bff64d287e0aa80",
+      "decision": "accept"
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/assemble-software-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "assemble-software-request.v1",
+     "request": {
+      "contractId": "software-build-request.v1",
+      "project": "sidefx-agent",
+      "interface": "agent",
+      "features": [
+       "sha256:f041f3020e8b6ddfd6def0b294dbf703ed580f82e9ccf0f148ccb32c417dbc29"
+      ]
+     },
+     "features": [
+      {
+       "id": "transformation-agent",
+       "title": "Transform a repository revision in one turn of the SideFX agent",
+       "story": {
+        "as": "an engineer",
+        "want": "the SideFX agent to take my transformation request and call the catalogue’s capabilities in order",
+        "soThat": "every behavior of the revision becomes a scenario of a canonical feature, and only a choice no case can decide comes back."
+       },
+       "input": {
+        "contract": "repository-transformation-request.v1",
+        "fields": [
+         {
+          "name": "repository",
+          "type": "string",
+          "says": "The repository to transform, as its owner and name on its host.",
+          "schema": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          }
+         },
+         {
+          "name": "revision",
+          "type": "string",
+          "says": "The exact commit to transform, by its full hash, or the stored import’s digest.",
+          "schema": {
+           "type": "string",
+           "pattern": "^([0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+          }
+         }
+        ]
+       },
+       "event": {
+        "id": "transformation-agent-requested",
+        "responsibility": "Transform the repository revision into scenarios of canonical features, and account for every step."
+       },
+       "outcomes": [
+        {
+         "id": "TRANSFORMED",
+         "classification": "success",
+         "says": "No choice is open and every step is placed."
+        },
+        {
+         "id": "EXCEPTION",
+         "classification": null,
+         "says": "One choice no case can decide comes back to the engineer."
+        },
+        {
+         "id": "UNTRANSFORMED",
+         "classification": "failure",
+         "says": "No choice is open, yet steps are left unplaced."
+        }
+       ],
+       "providers": [
+        {
+         "step": "read",
+         "id": "read-code-into-circuit",
+         "kind": "capability",
+         "takes": [
+          "repository",
+          "revision"
+         ],
+         "spec": "read-code-into-circuit",
+         "says": "Read the revision into SEJ and its facts."
+        },
+        {
+         "step": "bind",
+         "id": "bind-feature-obligation",
+         "kind": "capability",
+         "takes": [
+          "sej"
+         ],
+         "spec": "bind-feature-obligation",
+         "says": "Bind the declared features to the code."
+        },
+        {
+         "step": "plan",
+         "id": "propose-project-scenarios",
+         "kind": "capability",
+         "takes": [
+          "facts",
+          "obligations"
+         ],
+         "spec": "propose-project-scenarios",
+         "says": "Plan which behaviors to observe."
+        },
+        {
+         "step": "observe",
+         "id": "bound-kernel",
+         "kind": "platform",
+         "takes": [
+          "requests",
+          "sej",
+          "obligations"
+         ],
+         "spec": "bound-kernel",
+         "says": "Observe each behavior on the kernel its binding names."
+        },
+        {
+         "step": "infer",
+         "id": "inference-model",
+         "kind": "model",
+         "takes": [
+          "facts",
+          "observations",
+          "sej",
+          "obligations"
+         ],
+         "spec": "inference-model",
+         "says": "Infer a feature for each behavior no declaration explains."
+        },
+        {
+         "step": "decide",
+         "id": "resolve-scenario-obligation",
+         "kind": "capability",
+         "takes": [
+          "facts",
+          "observations",
+          "obligations"
+         ],
+         "spec": "resolve-scenario-obligation",
+         "says": "Resolve every behavior by rule and count the choices left open."
+        },
+        {
+         "step": "word",
+         "id": "wording-model",
+         "kind": "model",
+         "takes": [
+          "resolution"
+         ],
+         "spec": "wording-model",
+         "says": "Name each scenario for the work it does."
+        },
+        {
+         "step": "decompose",
+         "id": "propose-project-scenarios",
+         "kind": "capability",
+         "takes": [
+          "facts",
+          "observations",
+          "obligations",
+          "resolution",
+          "inference",
+          "wording"
+         ],
+         "spec": "propose-project-scenarios",
+         "says": "Write the scenarios document and count the steps left unplaced."
+        }
+       ],
+       "scenarios": [
+        {
+         "id": "transform-revision",
+         "title": "Transform a revision with nothing left open",
+         "given": [
+          "every choice the revision needs is kept"
+         ],
+         "when": [
+          "the SideFX agent takes the request"
+         ],
+         "then": [
+          "it answers TRANSFORMED with every step placed"
+         ],
+         "providers": [
+          "read-code-into-circuit",
+          "bind-feature-obligation",
+          "propose-project-scenarios",
+          "bound-kernel",
+          "inference-model",
+          "resolve-scenario-obligation",
+          "wording-model"
+         ],
+         "fixtures": [
+          "Choice kept"
+         ]
+        },
+        {
+         "id": "ask-once",
+         "title": "Bring back the one choice",
+         "given": [
+          "one behavior of the revision is a choice no case can decide"
+         ],
+         "when": [
+          "the SideFX agent takes the request"
+         ],
+         "then": [
+          "it answers EXCEPTION and brings back that choice"
+         ],
+         "providers": [
+          "read-code-into-circuit",
+          "bind-feature-obligation",
+          "propose-project-scenarios",
+          "bound-kernel",
+          "inference-model",
+          "resolve-scenario-obligation",
+          "wording-model"
+         ],
+         "fixtures": [
+          "One choice open"
+         ]
+        },
+        {
+         "id": "leave-unplaced",
+         "title": "Name the steps left unplaced",
+         "given": [
+          "no choice is open, yet steps of the revision are left unplaced"
+         ],
+         "when": [
+          "the SideFX agent takes the request"
+         ],
+         "then": [
+          "it answers UNTRANSFORMED and names each step left unplaced"
+         ],
+         "providers": [
+          "read-code-into-circuit",
+          "bind-feature-obligation",
+          "propose-project-scenarios",
+          "bound-kernel",
+          "inference-model",
+          "resolve-scenario-obligation",
+          "wording-model"
+         ],
+         "fixtures": [
+          "Steps left unplaced"
+         ]
+        }
+       ],
+       "levels": [],
+       "outcomeContract": "repository-transformation-result.v1",
+       "purpose": "The agent reads the revision into SEJ and its facts, binds the declared features to the code, plans what to observe and has the bound kernel observe it. It infers a feature for each behavior no declaration explains, resolves every behavior by rule, names each scenario and writes the scenarios document. It answers TRANSFORMED only when no choice is open and every step is placed, and EXCEPTION when a choice no case can decide is open, bringing it back. When no choice is open yet a step is left unplaced, it answers UNTRANSFORMED and names each step. Each step keeps the document it makes in cloud storage and passes it on by its digest."
+      }
+     ],
+     "circuits": [
+      {
+       "id": "transformation-agent",
+       "intent": "The agent reads the revision into SEJ and its facts, binds the declared features to the code, plans what to observe and has the bound kernel observe it. It infers a feature for each behavior no declaration explains, resolves every behavior by rule, names each scenario and writes the scenarios docume",
+       "given": [
+        {
+         "name": "repository",
+         "type": "string",
+         "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+         }
+        },
+        {
+         "name": "revision",
+         "type": "string",
+         "schema": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+         }
+        }
+       ],
+       "steps": [
+        {
+         "name": "read",
+         "provider": "read-code-into-circuit",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "repository": {
+            "op": "path",
+            "path": "repository"
+           },
+           "revision": {
+            "op": "path",
+            "path": "revision"
+           },
+           "contractId": {
+            "op": "literal",
+            "value": "repository-transformation-request.v1"
+           }
+          }
+         }
+        },
+        {
+         "name": "bind",
+         "provider": "bind-feature-obligation",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "sej": {
+            "op": "path",
+            "path": "read.sej.digest"
+           }
+          }
+         }
+        },
+        {
+         "name": "plan",
+         "provider": "propose-project-scenarios",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "facts": {
+            "op": "path",
+            "path": "read.facts.digest"
+           },
+           "obligations": {
+            "op": "path",
+            "path": "bind.obligations.digest"
+           }
+          }
+         }
+        },
+        {
+         "name": "observe",
+         "provider": "bound-kernel",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "requests": {
+            "op": "path",
+            "path": "plan.requests.digest"
+           },
+           "sej": {
+            "op": "path",
+            "path": "read.sej.digest"
+           },
+           "obligations": {
+            "op": "path",
+            "path": "bind.obligations.digest"
+           }
+          }
+         }
+        },
+        {
+         "name": "infer",
+         "provider": "inference-model",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "facts": {
+            "op": "path",
+            "path": "read.facts.digest"
+           },
+           "observations": {
+            "op": "path",
+            "path": "observe.observations.digest"
+           },
+           "sej": {
+            "op": "path",
+            "path": "read.sej.digest"
+           },
+           "obligations": {
+            "op": "path",
+            "path": "bind.obligations.digest"
+           }
+          }
+         }
+        },
+        {
+         "name": "decide",
+         "provider": "resolve-scenario-obligation",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "facts": {
+            "op": "path",
+            "path": "read.facts.digest"
+           },
+           "observations": {
+            "op": "path",
+            "path": "observe.observations.digest"
+           },
+           "obligations": {
+            "op": "path",
+            "path": "bind.obligations.digest"
+           }
+          }
+         }
+        },
+        {
+         "name": "word",
+         "provider": "wording-model",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "resolution": {
+            "op": "path",
+            "path": "decide.resolution.digest"
+           }
+          }
+         }
+        },
+        {
+         "name": "decompose",
+         "provider": "propose-project-scenarios",
+         "expression": {
+          "op": "object",
+          "fields": {
+           "facts": {
+            "op": "path",
+            "path": "read.facts.digest"
+           },
+           "observations": {
+            "op": "path",
+            "path": "observe.observations.digest"
+           },
+           "obligations": {
+            "op": "path",
+            "path": "bind.obligations.digest"
+           },
+           "resolution": {
+            "op": "path",
+            "path": "decide.resolution.digest"
+           },
+           "inference": {
+            "op": "path",
+            "path": "infer.inference.digest"
+           },
+           "wording": {
+            "op": "path",
+            "path": "word.wording.digest"
+           }
+          }
+         }
+        }
+       ],
+       "outcomes": [
+        {
+         "id": "TRANSFORMED",
+         "classification": "success",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {
+            "op": "path",
+            "path": "decide.open"
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "then": {
+           "op": "equals",
+           "left": {
+            "op": "path",
+            "path": "decompose.unassigned"
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         }
+        },
+        {
+         "id": "EXCEPTION",
+         "classification": null,
+         "when": {
+          "op": "greater-than",
+          "left": {
+           "op": "path",
+           "path": "decide.open"
+          },
+          "right": {
+           "op": "literal",
+           "value": 0
+          }
+         }
+        },
+        {
+         "id": "UNTRANSFORMED",
+         "classification": "failure",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {
+            "op": "path",
+            "path": "decide.open"
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "then": {
+           "op": "greater-than",
+           "left": {
+            "op": "path",
+            "path": "decompose.unassigned"
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "runs": [
+      {
+       "contractId": "scenario-run.v1",
+       "run": "saved",
+       "invocation": "saved-1",
+       "mode": "fixture",
+       "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+       "circuit": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf",
+       "fixture": "saved",
+       "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "visits": [
+        {
+         "id": "saved-1",
+         "scenario": "save-drawing",
+         "kernel": "node",
+         "answer": "saved",
+         "steps": [],
+         "calls": [
+          {
+           "provider": "drawing.capture-drawing",
+           "kernel": "node-page",
+           "request": {
+            "session": "Demo"
+           },
+           "answer": "captured",
+           "provenance": "bound"
+          },
+          {
+           "provider": "project.read-file",
+           "kernel": "node",
+           "request": {
+            "name": "Demo"
+           },
+           "answer": "absent",
+           "provenance": "controlled"
+          },
+          {
+           "provider": "project.write-file",
+           "kernel": "node",
+           "request": {
+            "name": "Demo"
+           },
+           "answer": "kept",
+           "provenance": "controlled"
+          },
+          {
+           "provider": "project.read-file",
+           "kernel": "node",
+           "request": {
+            "name": "Demo"
+           },
+           "answer": "read",
+           "provenance": "controlled"
+          }
+         ]
+        },
+        {
+         "id": "saved-2",
+         "parent": "saved-1",
+         "scenario": "capture-drawing",
+         "via": "capture",
+         "kernel": "node-page",
+         "answer": "captured",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "session": "Demo"
+         },
+         "product": {
+          "rows": 4
+         }
+        },
+        {
+         "id": "saved-3",
+         "parent": "saved-1",
+         "scenario": "read-project-file",
+         "via": "check",
+         "kernel": "node",
+         "answer": "absent",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "name": "Demo"
+         },
+         "product": "absent"
+        },
+        {
+         "id": "saved-4",
+         "parent": "saved-1",
+         "scenario": "write-project-file",
+         "via": "write",
+         "kernel": "node",
+         "answer": "kept",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "name": "Demo"
+         },
+         "product": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+        },
+        {
+         "id": "saved-5",
+         "parent": "saved-1",
+         "scenario": "read-project-file",
+         "via": "readback",
+         "kernel": "node",
+         "answer": "read",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "name": "Demo"
+         },
+         "product": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+        }
+       ],
+       "outcome": "saved",
+       "expected": "saved",
+       "prevented": [],
+       "events": [
+        {
+         "seq": 0,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-1"
+        },
+        {
+         "seq": 1,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-2"
+        },
+        {
+         "seq": 2,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-3"
+        },
+        {
+         "seq": 3,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-4"
+        },
+        {
+         "seq": 4,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-5"
+        }
+       ]
+      }
+     ],
+     "coverage": [
+      {
+       "contractId": "circuit-coverage.v1",
+       "project": "sidefx-agent",
+       "circuit": "sha256:8c5c5b68459ca1f9b4b52230a50612f2d2d0d7f086f98f5a792fd77396d79286",
+       "reads": [
+        {
+         "path": "decide.open",
+         "values": [
+          0,
+          1
+         ]
+        },
+        {
+         "path": "decompose.unassigned",
+         "values": [
+          0,
+          1
+         ]
+        }
+       ],
+       "tried": 4,
+       "gaps": [],
+       "unbounded": [],
+       "status": "COVERED"
+      }
+     ]
+    }
+   ]
+  },
   "live-circuit/circuit/agent/frontend/contracts/flow/circuit-coverage.v1.schema.json": {
    "": [
     {
@@ -3875,6 +4720,340 @@
     }
    ]
   },
+  "live-circuit/circuit/agent/frontend/contracts/flow/read-expression-into-sej-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "read-expression-into-sej-request.v1",
+     "draft": {
+      "contractId": "expression-draft.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "pointer": "/outcomes/EXCEPTION/when",
+      "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+      "text": "decide.open() > 0",
+      "projection": "sha256:ca2d5c7ea0810d59591e289b41d36a73a1c1caf45cbbc4c1f0719b33e52123e0"
+     },
+     "projection": {
+      "contractId": "expression-projection.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+      "language": "Java",
+      "file": "TransformationAgent.java",
+      "source": {
+       "contract": "TransformationAgent.java",
+       "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
+       "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+      },
+      "pointer": "/outcomes/EXCEPTION/when",
+      "range": {
+       "pointer": "/outcomes/EXCEPTION/when",
+       "from": 1651,
+       "to": 1668,
+       "line": 43
+      },
+      "ranges": [
+       {
+        "pointer": "/steps/read/expression/fields/repository",
+        "from": 135,
+        "to": 155,
+        "line": 4
+       },
+       {
+        "pointer": "/steps/read/expression/fields/revision",
+        "from": 175,
+        "to": 193,
+        "line": 5
+       },
+       {
+        "pointer": "/steps/read/expression/fields/contractId",
+        "from": 215,
+        "to": 253,
+        "line": 6
+       },
+       {
+        "pointer": "/steps/read",
+        "from": 67,
+        "to": 261,
+        "line": 3,
+        "step": true
+       },
+       {
+        "pointer": "/steps/bind/expression/fields/sej",
+        "from": 325,
+        "to": 344,
+        "line": 9
+       },
+       {
+        "pointer": "/steps/bind",
+        "from": 262,
+        "to": 352,
+        "line": 8,
+        "step": true
+       },
+       {
+        "pointer": "/steps/plan/expression/fields/facts",
+        "from": 420,
+        "to": 441,
+        "line": 12
+       },
+       {
+        "pointer": "/steps/plan/expression/fields/obligations",
+        "from": 464,
+        "to": 491,
+        "line": 13
+       },
+       {
+        "pointer": "/steps/plan",
+        "from": 353,
+        "to": 499,
+        "line": 11,
+        "step": true
+       },
+       {
+        "pointer": "/steps/observe/expression/fields/requests",
+        "from": 561,
+        "to": 585,
+        "line": 16
+       },
+       {
+        "pointer": "/steps/observe/expression/fields/sej",
+        "from": 600,
+        "to": 619,
+        "line": 17
+       },
+       {
+        "pointer": "/steps/observe/expression/fields/obligations",
+        "from": 642,
+        "to": 669,
+        "line": 18
+       },
+       {
+        "pointer": "/steps/observe",
+        "from": 500,
+        "to": 677,
+        "line": 15,
+        "step": true
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/facts",
+        "from": 737,
+        "to": 758,
+        "line": 21
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/observations",
+        "from": 782,
+        "to": 813,
+        "line": 22
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/sej",
+        "from": 828,
+        "to": 847,
+        "line": 23
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/obligations",
+        "from": 870,
+        "to": 897,
+        "line": 24
+       },
+       {
+        "pointer": "/steps/infer",
+        "from": 678,
+        "to": 905,
+        "line": 20,
+        "step": true
+       },
+       {
+        "pointer": "/steps/decide/expression/fields/facts",
+        "from": 977,
+        "to": 998,
+        "line": 27
+       },
+       {
+        "pointer": "/steps/decide/expression/fields/observations",
+        "from": 1022,
+        "to": 1053,
+        "line": 28
+       },
+       {
+        "pointer": "/steps/decide/expression/fields/obligations",
+        "from": 1076,
+        "to": 1103,
+        "line": 29
+       },
+       {
+        "pointer": "/steps/decide",
+        "from": 906,
+        "to": 1111,
+        "line": 26,
+        "step": true
+       },
+       {
+        "pointer": "/steps/word/expression/fields/resolution",
+        "from": 1173,
+        "to": 1201,
+        "line": 32
+       },
+       {
+        "pointer": "/steps/word",
+        "from": 1112,
+        "to": 1209,
+        "line": 31,
+        "step": true
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/facts",
+        "from": 1282,
+        "to": 1303,
+        "line": 35
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/observations",
+        "from": 1327,
+        "to": 1358,
+        "line": 36
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/obligations",
+        "from": 1381,
+        "to": 1408,
+        "line": 37
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/resolution",
+        "from": 1430,
+        "to": 1458,
+        "line": 38
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/inference",
+        "from": 1479,
+        "to": 1505,
+        "line": 39
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/wording",
+        "from": 1524,
+        "to": 1547,
+        "line": 40
+       },
+       {
+        "pointer": "/steps/decompose",
+        "from": 1210,
+        "to": 1555,
+        "line": 34,
+        "step": true
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when",
+        "from": 1564,
+        "to": 1613,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/when",
+        "from": 1564,
+        "to": 1582,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/when/left",
+        "from": 1564,
+        "to": 1577,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/when/right",
+        "from": 1581,
+        "to": 1582,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/then",
+        "from": 1586,
+        "to": 1613,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/then/left",
+        "from": 1586,
+        "to": 1608,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/then/right",
+        "from": 1612,
+        "to": 1613,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/EXCEPTION/when",
+        "from": 1651,
+        "to": 1668,
+        "line": 43
+       },
+       {
+        "pointer": "/outcomes/EXCEPTION/when/left",
+        "from": 1651,
+        "to": 1664,
+        "line": 43
+       },
+       {
+        "pointer": "/outcomes/EXCEPTION/when/right",
+        "from": 1667,
+        "to": 1668,
+        "line": 43
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when",
+        "from": 1704,
+        "to": 1752,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/when",
+        "from": 1704,
+        "to": 1722,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
+        "from": 1704,
+        "to": 1717,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
+        "from": 1721,
+        "to": 1722,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/then",
+        "from": 1726,
+        "to": 1752,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
+        "from": 1726,
+        "to": 1748,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
+        "from": 1751,
+        "to": 1752,
+        "line": 44
+       }
+      ]
+     }
+    }
+   ]
+  },
   "live-circuit/circuit/agent/frontend/contracts/flow/repository-transformation-request.v1.schema.json": {
    "": [
     {
@@ -4728,6 +5907,539 @@
        "provider": "wording-model",
        "kernel": "node",
        "through": "generic-capability-invocation"
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/verify-expression-projection-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "verify-expression-projection-request.v1",
+     "projection": {
+      "contractId": "expression-projection.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+      "language": "Java",
+      "file": "TransformationAgent.java",
+      "source": {
+       "contract": "TransformationAgent.java",
+       "digest": "sha256:5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1",
+       "at": "projects/sidefx-agent/TransformationAgent.java/5e022bb8b8f11c7ca5c938c3276f6d0bd8f96351e17a90e21a2c025fae63c8c1.json"
+      },
+      "pointer": "/outcomes/EXCEPTION/when",
+      "range": {
+       "pointer": "/outcomes/EXCEPTION/when",
+       "from": 1651,
+       "to": 1668,
+       "line": 43
+      },
+      "ranges": [
+       {
+        "pointer": "/steps/read/expression/fields/repository",
+        "from": 135,
+        "to": 155,
+        "line": 4
+       },
+       {
+        "pointer": "/steps/read/expression/fields/revision",
+        "from": 175,
+        "to": 193,
+        "line": 5
+       },
+       {
+        "pointer": "/steps/read/expression/fields/contractId",
+        "from": 215,
+        "to": 253,
+        "line": 6
+       },
+       {
+        "pointer": "/steps/read",
+        "from": 67,
+        "to": 261,
+        "line": 3,
+        "step": true
+       },
+       {
+        "pointer": "/steps/bind/expression/fields/sej",
+        "from": 325,
+        "to": 344,
+        "line": 9
+       },
+       {
+        "pointer": "/steps/bind",
+        "from": 262,
+        "to": 352,
+        "line": 8,
+        "step": true
+       },
+       {
+        "pointer": "/steps/plan/expression/fields/facts",
+        "from": 420,
+        "to": 441,
+        "line": 12
+       },
+       {
+        "pointer": "/steps/plan/expression/fields/obligations",
+        "from": 464,
+        "to": 491,
+        "line": 13
+       },
+       {
+        "pointer": "/steps/plan",
+        "from": 353,
+        "to": 499,
+        "line": 11,
+        "step": true
+       },
+       {
+        "pointer": "/steps/observe/expression/fields/requests",
+        "from": 561,
+        "to": 585,
+        "line": 16
+       },
+       {
+        "pointer": "/steps/observe/expression/fields/sej",
+        "from": 600,
+        "to": 619,
+        "line": 17
+       },
+       {
+        "pointer": "/steps/observe/expression/fields/obligations",
+        "from": 642,
+        "to": 669,
+        "line": 18
+       },
+       {
+        "pointer": "/steps/observe",
+        "from": 500,
+        "to": 677,
+        "line": 15,
+        "step": true
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/facts",
+        "from": 737,
+        "to": 758,
+        "line": 21
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/observations",
+        "from": 782,
+        "to": 813,
+        "line": 22
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/sej",
+        "from": 828,
+        "to": 847,
+        "line": 23
+       },
+       {
+        "pointer": "/steps/infer/expression/fields/obligations",
+        "from": 870,
+        "to": 897,
+        "line": 24
+       },
+       {
+        "pointer": "/steps/infer",
+        "from": 678,
+        "to": 905,
+        "line": 20,
+        "step": true
+       },
+       {
+        "pointer": "/steps/decide/expression/fields/facts",
+        "from": 977,
+        "to": 998,
+        "line": 27
+       },
+       {
+        "pointer": "/steps/decide/expression/fields/observations",
+        "from": 1022,
+        "to": 1053,
+        "line": 28
+       },
+       {
+        "pointer": "/steps/decide/expression/fields/obligations",
+        "from": 1076,
+        "to": 1103,
+        "line": 29
+       },
+       {
+        "pointer": "/steps/decide",
+        "from": 906,
+        "to": 1111,
+        "line": 26,
+        "step": true
+       },
+       {
+        "pointer": "/steps/word/expression/fields/resolution",
+        "from": 1173,
+        "to": 1201,
+        "line": 32
+       },
+       {
+        "pointer": "/steps/word",
+        "from": 1112,
+        "to": 1209,
+        "line": 31,
+        "step": true
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/facts",
+        "from": 1282,
+        "to": 1303,
+        "line": 35
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/observations",
+        "from": 1327,
+        "to": 1358,
+        "line": 36
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/obligations",
+        "from": 1381,
+        "to": 1408,
+        "line": 37
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/resolution",
+        "from": 1430,
+        "to": 1458,
+        "line": 38
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/inference",
+        "from": 1479,
+        "to": 1505,
+        "line": 39
+       },
+       {
+        "pointer": "/steps/decompose/expression/fields/wording",
+        "from": 1524,
+        "to": 1547,
+        "line": 40
+       },
+       {
+        "pointer": "/steps/decompose",
+        "from": 1210,
+        "to": 1555,
+        "line": 34,
+        "step": true
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when",
+        "from": 1564,
+        "to": 1613,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/when",
+        "from": 1564,
+        "to": 1582,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/when/left",
+        "from": 1564,
+        "to": 1577,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/when/right",
+        "from": 1581,
+        "to": 1582,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/then",
+        "from": 1586,
+        "to": 1613,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/then/left",
+        "from": 1586,
+        "to": 1608,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/TRANSFORMED/when/then/right",
+        "from": 1612,
+        "to": 1613,
+        "line": 42
+       },
+       {
+        "pointer": "/outcomes/EXCEPTION/when",
+        "from": 1651,
+        "to": 1668,
+        "line": 43
+       },
+       {
+        "pointer": "/outcomes/EXCEPTION/when/left",
+        "from": 1651,
+        "to": 1664,
+        "line": 43
+       },
+       {
+        "pointer": "/outcomes/EXCEPTION/when/right",
+        "from": 1667,
+        "to": 1668,
+        "line": 43
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when",
+        "from": 1704,
+        "to": 1752,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/when",
+        "from": 1704,
+        "to": 1722,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/when/left",
+        "from": 1704,
+        "to": 1717,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/when/right",
+        "from": 1721,
+        "to": 1722,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/then",
+        "from": 1726,
+        "to": 1752,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/then/left",
+        "from": 1726,
+        "to": 1748,
+        "line": 44
+       },
+       {
+        "pointer": "/outcomes/UNTRANSFORMED/when/then/right",
+        "from": 1751,
+        "to": 1752,
+        "line": 44
+       }
+      ]
+     },
+     "change": {
+      "contractId": "expression-change.v1",
+      "revision": "sha256:ba98ecd9528deec9927026d8f1f5894aec3b103e8a4c07ef32ad27a15e08082f",
+      "circuit": "transformation-agent",
+      "pointer": "/outcomes/EXCEPTION/when",
+      "profile": "sha256:156078685e5b0d7e0e9496108d502b88490a31ac18272461b621dc44359eb3bf",
+      "draft": "sha256:9e44fe3dc73fd046fced3fb62c4fee46a5477a3f74b9bff3333f68b9a13847f2",
+      "status": "changed",
+      "before": {
+       "op": "greater-than",
+       "left": {
+        "op": "path",
+        "path": "decide.open"
+       },
+       "right": {
+        "op": "literal",
+        "value": 0
+       }
+      },
+      "after": {
+       "op": "greater-than",
+       "left": {
+        "op": "path",
+        "path": "decide.open"
+       },
+       "right": {
+        "op": "literal",
+        "value": 1
+       }
+      },
+      "edit": {
+       "source": "transformation-agent",
+       "change": "/outcomes/EXCEPTION/when",
+       "to": {
+        "op": "greater-than",
+        "left": {
+         "op": "path",
+         "path": "decide.open"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     },
+     "runs": [
+      {
+       "contractId": "scenario-run.v1",
+       "run": "saved",
+       "invocation": "saved-1",
+       "mode": "fixture",
+       "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+       "circuit": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf",
+       "fixture": "saved",
+       "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+       "visits": [
+        {
+         "id": "saved-1",
+         "scenario": "save-drawing",
+         "kernel": "node",
+         "answer": "saved",
+         "steps": [],
+         "calls": [
+          {
+           "provider": "drawing.capture-drawing",
+           "kernel": "node-page",
+           "request": {
+            "session": "Demo"
+           },
+           "answer": "captured",
+           "provenance": "bound"
+          },
+          {
+           "provider": "project.read-file",
+           "kernel": "node",
+           "request": {
+            "name": "Demo"
+           },
+           "answer": "absent",
+           "provenance": "controlled"
+          },
+          {
+           "provider": "project.write-file",
+           "kernel": "node",
+           "request": {
+            "name": "Demo"
+           },
+           "answer": "kept",
+           "provenance": "controlled"
+          },
+          {
+           "provider": "project.read-file",
+           "kernel": "node",
+           "request": {
+            "name": "Demo"
+           },
+           "answer": "read",
+           "provenance": "controlled"
+          }
+         ]
+        },
+        {
+         "id": "saved-2",
+         "parent": "saved-1",
+         "scenario": "capture-drawing",
+         "via": "capture",
+         "kernel": "node-page",
+         "answer": "captured",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "session": "Demo"
+         },
+         "product": {
+          "rows": 4
+         }
+        },
+        {
+         "id": "saved-3",
+         "parent": "saved-1",
+         "scenario": "read-project-file",
+         "via": "check",
+         "kernel": "node",
+         "answer": "absent",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "name": "Demo"
+         },
+         "product": "absent"
+        },
+        {
+         "id": "saved-4",
+         "parent": "saved-1",
+         "scenario": "write-project-file",
+         "via": "write",
+         "kernel": "node",
+         "answer": "kept",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "name": "Demo"
+         },
+         "product": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+        },
+        {
+         "id": "saved-5",
+         "parent": "saved-1",
+         "scenario": "read-project-file",
+         "via": "readback",
+         "kernel": "node",
+         "answer": "read",
+         "steps": [],
+         "calls": [],
+         "request": {
+          "name": "Demo"
+         },
+         "product": "sha256:fed11484e83924ec5176fcea371f91902d4630cd1e1e1eb1705554d9dbecd82d"
+        }
+       ],
+       "outcome": "saved",
+       "expected": "saved",
+       "prevented": [],
+       "events": [
+        {
+         "seq": 0,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-1"
+        },
+        {
+         "seq": 1,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-2"
+        },
+        {
+         "seq": 2,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-3"
+        },
+        {
+         "seq": 3,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-4"
+        },
+        {
+         "seq": 4,
+         "kind": "visit",
+         "fixture": "saved",
+         "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+         "invocation": "saved-1",
+         "visit": "saved-5"
+        }
+       ]
       }
      ]
     }
