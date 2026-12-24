@@ -1674,10 +1674,11 @@ async function routed(route, request) {
 /**
  * What a live Build project keeps as the project's edit lines, after a press: every file Build keeps for it that the press changed
  * (project-experience.js buildChanges: the build-project document and the files it names, the features, SEJ, bindings, fixtures and
- * manifest), kept as any written file is (keepWritten), so a reload reopens it where it was. Opening it keeps nothing. @param {any} D @param {any} s
+ * manifest), kept as any written file is (keepWritten), so a reload reopens it where it was. Opening it keeps nothing, and neither does
+ * the design's replay: only a live project (D.takes, project-experience.js) is the person's to keep. @param {any} D @param {any} s
  */
 function keepBuild(D, s) {
-  if (!s.build) return;
+  if (!s.build || !D.takes) return;
   const { kept, changed } = buildChanges(D, s, D.keptBuild ?? null), id = D.project.id;
   D.keptBuild = kept;
   if (!Object.keys(changed).length) return;
