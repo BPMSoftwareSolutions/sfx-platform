@@ -1,6 +1,7 @@
 // Edit a circuit in its language (edit-circuit-in-language.v1): the shared engine's language projector and expression reader
-// (sej/js/expression.js) over the circuit Build builds in the kept example, by each profile Project code serves, and the language views'
-// wiring (agent/js/language.js).
+// (sej/js/expression.js) over the circuit the scene starts on, the one Prove proved (the kept backend project), by each of the four
+// profiles Project code serves, and the language views' wiring (agent/js/language.js). Java's division, where the scene compares the two,
+// is a double's against SEJ's integer, on the fixture's scope as its run left it.
 //   - Preserve identity: every expression a draft can stand at, each field a step sends and each outcome's condition, is written by every
 //     profile at the range its projection maps to its pointer, and read back to the very SEJ it came from.
 //   - Every refusal the reader names (language.json words.codes) is reached, in every profile, by a draft that holds it: each draft written
@@ -15,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { projectCircuit, projectAt, readExpression, firstDifference, valueOf, nodeAt } from '../../sej/js/expression.js';
 import { preview } from '../../sej/js/sej.js';
+import { fixtureRunOf } from '../../sej/js/from-sej.js';
 import { canonical } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
 import { initial, beatsOf, apply, begin, act } from '../js/resolution-view.js';
@@ -62,29 +64,39 @@ test('every expression of the circuit, written by every profile, reads back to t
 });
 
 test('every refusal the reader names is reached in every profile by a draft that holds it', () => {
-  // A condition comparing a step's answer: drafts are written from it by each profile's own forms.
-  const cmp = src.outcomes.find((/** @type {any} */ o) => o.when?.left?.op === 'path' && src.steps.some((/** @type {any} */ st) => st.name === o.when.left.path.split('.')[0]));
-  assert.ok(cmp, 'an outcome compares a step\'s answer');
-  const at = `/outcomes/${token(cmp.id)}/when`, first = slots[0], [root, member] = cmp.when.left.path.split('.');
+  // A condition comparing a step's value: drafts are written from it by each profile's own forms.
+  const isStep = (/** @type {string} */ name) => src.steps.some((/** @type {any} */ st) => st.name === name);
+  const cmp = src.outcomes.find((/** @type {any} */ o) => o.when?.left?.op === 'path' && isStep(o.when.left.path.split('.')[0]) && o.when.right?.op === 'literal' && o.when.right.value !== null);
+  assert.ok(cmp, 'an outcome compares a step\'s value');
+  // A field that reads a member of a step's answer, a provider's whose answer contract names its members.
+  const answered = (/** @type {string} */ name) => { const st = src.steps.find((/** @type {any} */ x) => x.name === name); return !!st?.provider && (src.providers ?? []).some((/** @type {any} */ q) => q.id === st.provider && q.answer?.properties); };
+  const mem = slots.find((p) => { const x = nodeAt(src, p); return x?.op === 'path' && x.path.includes('.') && answered(x.path.split('.')[0]); });
+  assert.ok(mem, 'a field reads a member of a step\'s answer');
+  const at = `/outcomes/${token(cmp.id)}/when`, first = slots[0], [root] = cmp.when.left.path.split('.'), [mroot, member] = nodeAt(src, mem).path.split('.');
   for (const [id, P] of profiles) {
     const write = (/** @type {any} */ sej) => projectAt({ ...src, outcomes: src.outcomes.map((/** @type {any} */ o) => (o.id === cmp.id ? { ...o, when: sej } : o)) }, P, at);
     const form = P.forms.find((/** @type {any} */ f) => f.match.op === cmp.when.op && f.form.indexOf('{left}') < f.form.indexOf('{right}'));
     assert.ok(form, `${id} writes ${cmp.when.op}`);
     const left = write(cmp.when.left), right = write(cmp.when.right);
+    // A comparison written infix that doesn't chain (its form's assoc is none), over a given integer field and a literal.
+    const none = P.forms.find((/** @type {any} */ f) => f.assoc === 'none' && f.match.op !== 'if' && f.form.startsWith('{left}') && f.form.endsWith('{right}'));
+    const whole = (src.given ?? []).find((/** @type {any} */ g) => g.type === 'integer');
+    assert.ok(none && whole, `${id} writes a comparison that doesn't chain, over a given whole number`);
+    const compared = write({ op: none.match.op, left: { op: 'path', path: whole.name }, right: { op: 'literal', value: 0 } }), zero = write({ op: 'literal', value: 0 });
     /** Each draft, where it stands. @type {Record<string, [string, string]>} */
     const drafts = {
       // A call no form of the profile reads.
-      unsupported: [at, fill(form.form, { left: `${member}${member}${P.group[0]}${left}${P.group[1]}`, right })],
+      unsupported: [at, fill(form.form, { left: `${root}${root}${P.group[0]}${left}${P.group[1]}`, right })],
       // A step the feature doesn't declare.
-      undeclared: [at, write({ ...cmp.when, left: { ...cmp.when.left, path: `${root}${root}.${member}` } })],
+      undeclared: [at, write({ ...cmp.when, left: { ...cmp.when.left, path: `${root}${root}` } })],
       // The condition read where the first step's field stands, before the step it reads has answered.
       unanswered: [first, write(cmp.when)],
       // A member the step's answer contract lacks.
-      member: [at, write({ ...cmp.when, left: { ...cmp.when.left, path: `${root}.${member}${member}` } })],
+      member: [mem, projectAt({ ...src, steps: src.steps.map((/** @type {any} */ st) => ({ ...st, expression: JSON.parse(JSON.stringify(st.expression ?? null).replaceAll(`"${mroot}.${member}"`, `"${mroot}.${member}${member}"`)) })) }, P, mem)],
       // A string where a condition takes a boolean.
-      type: [at, write({ op: 'literal', value: member })],
+      type: [at, write({ op: 'literal', value: root })],
       // The comparison chained to another.
-      chained: [at, fill(form.form, { left: write(cmp.when), right })],
+      chained: [at, fill(none.form, { left: compared, right: zero })],
       // The comparison with nothing on its right.
       syntax: [at, fill(form.form, { left, right: '' })],
     };
@@ -107,15 +119,16 @@ test('the projection verifier names Java\'s division against the kernel\'s where
   assert.ok(want.startsWith(d.pointer), `${want} stands under the draft at ${d.pointer}`);
   const x = readExpression(d.text, P, src, d.pointer);
   assert.ok(!x.refused, `${JSON.stringify(d.text)} reads`);
+  // Each fixture's scope where the condition is read: its given and what each step answered or worked out on its run (language.js inputScope).
   const found = src.examples.map((/** @type {any} */ f) => {
-    const scope = { ...(f.given ?? {}), ...(f.answers ?? {}) };
+    const run = fixtureRunOf(src, f), scope = { ...(f.given ?? {}), ...Object.fromEntries((run.steps ?? []).map((/** @type {any} */ st) => [st.name, st.calls?.[0]?.answer ?? st.value ?? null])) };
     return { f, scope, first: firstDifference(x.tree, x.sej, P, scope) };
   }).filter((y) => y.first);
-  assert.equal(found.length, 1, 'the two differ on one fixture');
+  assert.equal(found.length, b.shows.require['lang.native.count'] ?? 1, 'the two differ on as many fixtures as the beat shows');
   const [{ f, scope, first }] = found;
   assert.equal(`${d.pointer}${first.pointer}`, want, `on ${f.label} they first differ at ${d.pointer}${first.pointer}, not ${want}`);
-  // The design's README: Java's 0.5 against SEJ's integer 0.
-  assert.deepEqual([first.native, first.sej], [0.5, 0], `${P.language} gives ${first.native} and the kernel ${first.sej}`);
+  // The design's README: Java's division is a double's, against SEJ's integer.
+  assert.ok(Number.isInteger(first.sej) && typeof first.native === 'number' && !Number.isInteger(first.native), `${P.language} gives ${first.native} and the kernel ${first.sej}`);
   assert.equal(preview(nodeAt(x.sej, first.pointer), { input: scope }).value, first.sej, 'the kernel\'s value is the kernel\'s own evaluation');
   assert.notEqual(valueOf(x.tree, P, scope), undefined, 'the language works the whole expression out');
 });

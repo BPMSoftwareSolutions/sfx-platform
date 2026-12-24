@@ -1611,6 +1611,40 @@
   .sr-ltable th { color: var(--ink2); font-weight: 600; }
   .sr-ltable code { font-family: var(--ed-font); }
   .sr-lres { margin: 0; }
+
+  /* The kernel proof (agent/js/prove.js): each section as its step fills it, every cell a record the inspector opens, the frontend's preview. */
+  .sr-proof .sr-pbody { display: grid; gap: 14px; padding: 12px; min-width: 0; overflow: auto; scrollbar-width: thin; }
+  .sr-psec { display: grid; gap: 8px; min-width: 0; }
+  .sr-psec > .sr-strip-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 14px; }
+  .sr-psec > .sr-strip-h small { margin-left: auto; color: var(--ink2); font-weight: 400; overflow-wrap: anywhere; }
+  .sr-ptable { border-collapse: collapse; width: 100%; font-size: 13px; table-layout: auto; }
+  .sr-ptable th, .sr-ptable td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+  .sr-ptable thead th { color: var(--ink2); font-weight: 600; }
+  .sr-ptable td.tone-green { color: var(--green); }
+  .sr-ptable td.tone-red { color: var(--red); }
+  .sr-pcell { font: inherit; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+  .sr-pcell.tone-green { border-color: color-mix(in srgb, var(--green) 50%, var(--line2)); }
+  .sr-pcell.tone-red { border-color: var(--red); color: var(--red); }
+  .sr-pcell.on, .sr-pcell:hover { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .sr-pties { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sr-ptie { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line2); min-width: 0; }
+  .sr-ptie.tone-green { border-color: var(--green); }
+  .sr-ptie.tone-red { border-color: var(--red); }
+  .sr-ptie code { font-family: var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+  .sr-pdiff { display: grid; gap: 6px; }
+  .sr-pchange { font: inherit; display: grid; gap: 2px; text-align: left; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); cursor: pointer; min-width: 0; }
+  .sr-pchange.on, .sr-pchange:hover { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .sr-pchange del, .sr-pchange ins { display: block; text-decoration: none; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+  .sr-pchange del { background: color-mix(in srgb, var(--red) 14%, transparent); }
+  .sr-pchange ins { background: color-mix(in srgb, var(--green) 14%, transparent); }
+  .sr-pdraft { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; padding: 6px 8px; border: 1px solid var(--red); border-radius: 8px; overflow-wrap: anywhere; }
+  .sr-pinside { margin: 0; display: grid; gap: 6px; padding: 8px; border: 1px dashed var(--line2); border-radius: 10px; min-width: 0; }
+  .sr-pinside > figcaption { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 13px; overflow-wrap: anywhere; }
+  .sr-pform { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+  .sr-pform .sr-bfield { flex: 1 1 12ch; min-width: 0; }
+  .sr-pnotice { margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line2); font-size: 15px; overflow-wrap: anywhere; }
+  .sr-pnotice.tone-green { border-color: var(--green); color: var(--green); }
+  .sr-pnotice.tone-amber { border-color: var(--amber); color: var(--amber); }
 }
 @keyframes sr-flow { to { stroke-dashoffset: -34; } }
 /* End of deterministic scenario resolution */

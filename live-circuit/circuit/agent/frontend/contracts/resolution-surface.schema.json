@@ -1419,6 +1419,16 @@
        "type": "string",
        "minLength": 1,
        "description": "Where a project keeps the schema of the database its ports reach."
+      },
+      "project": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Where a project made in Build keeps its build-project document."
+      },
+      "edits": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Where a project made in Build keeps each stage's SEJ edits, one file per stage."
       }
      }
     },

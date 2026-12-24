@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Edit a circuit in its language: the circuit Build built, written in a language the engineer reads and edited there, in the same shell
- * (agent/js/build.js keeps the project; this keeps the language views and the draft). The design's js/language.js at c48a5514, taken as
+ * (agent/js/build.js keeps the project; this keeps the language views and the draft). The design's js/language.js at c1530750, taken as
  * Project code's own. Every step is a rule, never a model:
  *
  *   - The language projector writes the circuit by its profile (the shared engine's projectCircuit, the profile
@@ -13,7 +13,7 @@
  *   - The scenario runner replays the candidate (the working revision with the draft's edit) on every fixture with the answers its
  *     providers recorded, through its kernels (Build's runOf); a request that differs from the one the fixture recorded is left unanswered.
  *     A breakpoint on a step's call pauses a replay there, every value the step's request reads shown beside its expression, and the
- *     answers a model recorded beside them.
+ *     answers its providers recorded beside them.
  *   - The projection verifier works the expression out by the language's rules beside the kernel's on every fixture's input
  *     (firstDifference) and names the first pointer where they differ.
  *   - The edit applier applies an accepted change only while its verification holds on the current working revision (Build's
@@ -33,7 +33,7 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { cutsOf, editOf, lineOf } from './syntax.js';
-import { worldOf, workOf, runOf, workingRevision, buildPress, buildFeaturePath } from './build.js';
+import { worldOf, workOf, runOf, workingRevision, buildPress, buildFeaturePath, projectData } from './build.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -126,14 +126,26 @@ function replayOf(D, base, cand, f) {
   }
   return r;
 }
-/** Each fixture's input as an expression reads it: the given and every answer recorded. @param {any} f */
-const inputScope = (f) => ({ ...(f.given ?? {}), ...(f.answers ?? {}) });
+/** A fixture's input as an expression reads it on a run: the given, and each step's value there (a call's answer, else what it worked out). @param {any} f @param {any} run */
+const inputScope = (f, run) => ({ ...(f.given ?? {}), ...Object.fromEntries((run?.steps ?? []).map((/** @type {any} */ st) => [st.name, st.calls?.[0]?.answer ?? st.value ?? null])) });
 /** The candidate's runs on every fixture. @param {any} D @param {any} s @param {any} r */
 function runsOf(D, s, r) {
   const base = circuitOf(D, s.build).src, cand = candidateOf(D, s, r);
   return (base?.examples ?? []).map((/** @type {any} */ f) => ({ f, r: replayOf(D, base, cand, f) }));
 }
 /** A fixture paused at a step's call: the run of the steps before it and the scope there. @param {any} D @param {any} src @param {any} f @param {string} step */
+/**
+ * The draft as the proof ran it for real (the kept proof's drafts), where it ran this draft: its text compiled and run natively in its
+ * language beside that language's kernel, and its SEJ projected into every language. It holds where every fixture the native run parted
+ * on is one the projection verifier named and no projection parted from its kernel. @param {any} D @param {any} d the draft @param {any} ver
+ */
+function nativeOf(D, d, ver) {
+  const x = d && ver ? (D.prove?.proof?.drafts ?? []).find((/** @type {any} */ y) => y.profile === d.profile && y.pointer === d.pointer && y.text === d.text) : null;
+  if (!x) return null;
+  const named = ver.compared.filter((/** @type {any} */ c) => !c.agree).map((/** @type {any} */ c) => c.fixture), others = Object.entries(x.parted).filter(([, v]) => /** @type {any[]} */ (v).length).map(([k]) => k);
+  return { parted: x.typedParted.join(' · '), count: x.typedParted.length, others: others.join(' · '), holds: x.typedParted.every((/** @type {string} */ f) => named.includes(f)) && others.length === 0, run: x };
+}
+
 function pauseOf(D, src, f, step) {
   const at = src.steps.findIndex((/** @type {any} */ x) => x.name === step), r = runOf(D, { ...src, steps: src.steps.slice(0, at), outcomes: [] }, f), scope = /** @type {Record<string, any>} */ ({ ...(f.given ?? {}) });
   for (const st of r.steps) scope[st.name] = st.calls?.[0]?.answer ?? st.value ?? null;
@@ -149,6 +161,7 @@ const draftKey = (D, s, r) => `${workingRevision(D, s.build)}|${sha256(canonical
 
 /** Every document the edit answers at the state, each held to its flow contract. @param {any} D @param {any} s */
 export function langDocs(D, s) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, C = D.language.contracts, W = D.language.words, b = s.build;
   if (!l || !b) return null;
   const { src } = circuitOf(D, b);
@@ -164,8 +177,8 @@ export function langDocs(D, s) {
     ...(r.sej && r.edit ? { after: r.sej, edit: r.edit } : {}),
     ...(r.refused ? { refused: { code: r.refused.code, from: r.refused.from, to: r.refused.to, name: r.refused.name, says: fill(W.codes[r.refused.code], { name: r.refused.name, language: P.language }) } } : {}) } : null;
   const runs = change && r?.edit && l.ran === draftKey(D, s, r) ? runsOf(D, s, r) : null;
-  const compared = runs && l.compared === draftKey(D, s, r) ? runs.map(({ f }) => {
-    const scope = inputScope(f), k = preview(r.sej, { input: scope }), first = firstDifference(r.tree, r.sej, P, scope);
+  const compared = runs && l.compared === draftKey(D, s, r) ? runs.map(({ f, r: run }) => {
+    const scope = inputScope(f, run), k = preview(r.sej, { input: scope }), first = firstDifference(r.tree, r.sej, P, scope);
     return { fixture: f.label, native: valueOf(r.tree, P, scope), sej: 'value' in k ? k.value : null, agree: !first, ...(first ? { first: { pointer: `${d.pointer}${first.pointer}`, native: first.native, sej: first.sej } } : {}) };
   }) : null;
   const verification = change && runs && compared ? { contractId: C.verification, revision, circuit: src.id, pointer: d.pointer, profile: P.digest, change: sha256(canonical(change)),
@@ -213,6 +226,7 @@ export function langNeedOf(D, id) {
 
 /** The state after a press of the language views'. @param {any} D @param {any} s @param {string} id the target after `lang:` */
 export function langPress(D, s, id) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, [cmd, ...rest] = id.split(':'), arg = rest.join(':'), b = s.build, { src } = circuitOf(D, b), L = D.language;
   const set = (/** @type {any} */ x, /** @type {any} */ more = {}) => ({ ...s, ...more, lang: { ...l, ...x } });
   const kept = (/** @type {string[]} */ keys) => ({ runs: [...s.runs, ...keys] });
@@ -301,7 +315,7 @@ function decide(D, s, decision) {
   const result = (/** @type {string} */ status, /** @type {string} */ now, /** @type {any} */ more = {}) => ({ contractId: L.contracts.result, status, revision: now, was: revision, circuit: docs.request.circuit, pointer: d.pointer, profile: docs.request.profile,
     change: decisionDoc.change, ...(v ? { verification: v.verification } : {}), ...more, documents });
   const done = (/** @type {any} */ res, /** @type {any} */ lang = {}, /** @type {any} */ more = {}, /** @type {string[]} */ keys = []) => {
-    const ver = docs.verification, checked = ver ? { held: ver.fixtures.filter((/** @type {any} */ y) => y.holds).length, agree: ver.compared.filter((/** @type {any} */ y) => y.agree).length, total: ver.fixtures.length } : null;
+    const ver = docs.verification, checked = ver ? { held: ver.fixtures.filter((/** @type {any} */ y) => y.holds).length, agree: ver.compared.filter((/** @type {any} */ y) => y.agree).length, total: ver.fixtures.length, native: nativeOf(D, d, ver) } : null;
     const x = { ...s, ...more, lang: { ...l, ...lang, checked, decision: decisionDoc, result: null, focus: 'result' }, dock: true, quiet: false, focus: null };
     const y = { ...x, runs: [...x.runs, `lang|apply|${short(res.revision)}|${documents.length}`, ...keys] };
     return { ...y, lang: { ...y.lang, result: { ...res, handled: handledOf(y) } } };
@@ -314,7 +328,7 @@ function decide(D, s, decision) {
   if (!v.holds) {
     const ver = docs.verification ?? null, fx = ver?.fixtures.find((/** @type {any} */ x) => !x.holds), off = ver?.compared.find((/** @type {any} */ x) => !x.agree);
     const check = fx ? L.checks.fixture : L.checks.disagree, says = fx && off ? fill(W.failed, { fixture: fx.label, pointer: off.first.pointer }) : fx ? fill(W.failedFixture, { fixture: fx.label }) : fill(W.disagree, { pointer: off?.first.pointer, fixture: off?.fixture });
-    return done(result(O.refused, revision, { refused: { check, says, ...(fx ? { fixture: fx.label } : {}), pointer: off?.first.pointer ?? d.pointer } }));
+    return done(result(O.refused, revision, { refused: { check, says, fixture: fx?.label ?? off?.fixture, pointer: off?.first.pointer ?? d.pointer } }));
   }
   // Applied: the change is an SEJ edit Build's world applies after what the engineer wrote, and the strip shows it before and after.
   const from = workOf(b), to = { ...from, extra: [...(b.extra ?? []), r.edit] }, nb = { ...b, extra: to.extra, edit: { from, to, stage: '', group: d.pointer, word: fill(W.appliedStrip, { pointer: d.pointer }) } };
@@ -328,6 +342,7 @@ function decide(D, s, decision) {
  * it leaving the runs and the comparison of the last draft behind. @param {any} D @param {any} s @param {string} text
  */
 export function langType(D, s, text) {
+  D = projectData(D, s.build?.project);
   const l = s.lang;
   if (!l?.draft) return { ...s, form: { ...s.form, 'lang-draft': text } };
   const x = { ...s, form: { ...s.form, 'lang-draft': text }, lang: { ...l, draft: { ...l.draft, text }, ran: null, compared: null, fixture: null, result: null, focus: 'change' } };
@@ -346,6 +361,7 @@ export const langActive = (D, s) => (s.lang?.active && s.lang.front && s.lang.op
 
 /** @param {any} D @param {any} s */
 export function langData(D, s) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, b = s.build;
   if (!l || !b) return null;
   const { src } = circuitOf(D, b), docs = /** @type {any} */ (langDocs(D, s)), W = D.language.words;
@@ -354,12 +370,13 @@ export function langData(D, s) {
   const sel = pr && l.at ? pr.ranges.find((/** @type {any} */ x) => x.pointer === l.at) : null;
   const f = l.replay ? src.examples.find((/** @type {any} */ x) => x.label === l.replay) : null, step = f ? src.steps.find((/** @type {any} */ x) => l.breaks.includes(x.name)) : null;
   const pause = f && step ? pauseOf(D, src, f, step.name) : null;
-  const models = pause ? b.spec.providers.filter((/** @type {any} */ p) => p.kind === D.language.model && pause.scope[p.step] != null) : [];
+  // Each provider the paused step has already heard from, its answer the one the fixture recorded.
+  const recorded = pause ? b.spec.providers.filter((/** @type {any} */ p) => f.answers?.[p.step] !== undefined && pause.scope[p.step] != null) : [];
   const runs = docs.runs, ver = docs.verification, failed = runs?.find((/** @type {any} */ x) => !x.r.holds) ?? null;
   const opened = runs && l.fixture ? runs.find((/** @type {any} */ x) => x.f.label === l.fixture) ?? null : null, cand = runs ? candidateOf(D, s, r) : null;
-  const tested = opened && cand ? cand.outcomes.map((/** @type {any} */ o) => [o.id, projectAt(cand, P, `/outcomes/${token(o.id)}/when`), preview(o.when, { input: inputScope(opened.f) }).value ?? null]) : null;
-  const read = opened && cand ? [...new Set(cand.outcomes.flatMap((/** @type {any} */ o) => JSON.stringify(o.when).match(/"path":"[^"]+"/g) ?? []).map((m) => m.slice(8, -1)))].map((p) => [p, p.split('.').reduce((/** @type {any} */ o, k) => o?.[k], inputScope(opened.f)) ?? null]) : null;
-  const first = ver?.compared.find((/** @type {any} */ x) => !x.agree) ?? null, res = l.result;
+  const tested = opened && cand ? cand.outcomes.map((/** @type {any} */ o) => [o.id, projectAt(cand, P, `/outcomes/${token(o.id)}/when`), preview(o.when, { input: inputScope(opened.f, opened.r) }).value ?? null]) : null;
+  const read = opened && cand ? [...new Set(cand.outcomes.flatMap((/** @type {any} */ o) => JSON.stringify(o.when).match(/"path":"[^"]+"/g) ?? []).map((m) => m.slice(8, -1)))].map((p) => [p, p.split('.').reduce((/** @type {any} */ o, k) => o?.[k], inputScope(opened.f, opened.r)) ?? null]) : null;
+  const first = ver?.compared.find((/** @type {any} */ x) => !x.agree) ?? null, res = l.result, native = nativeOf(D, l.draft, ver) ?? l.checked?.native ?? null;
   const views = l.open.map((x) => projectAt(src, profileOf(D, x), res?.pointer ?? l.at ?? '')).filter(Boolean);
   return {
     views: l.open.length, language: P?.language ?? null, file: pr?.file ?? null, pointer: l.draft?.pointer ?? l.at, line: sel?.line ?? null, source: sel ? pr.text.slice(sel.from, sel.to) : null,
@@ -367,10 +384,11 @@ export function langData(D, s) {
     draft: l.draft ? { text: l.draft.text, status: r?.status ?? null } : null, status: r?.status ?? null,
     before: r ? JSON.stringify(r.before) : null, after: r?.edit ? JSON.stringify(r.sej) : null,
     refused: r?.refused ? { code: r.refused.code, name: r.refused.name, range: l.draft.text.slice(r.refused.from, r.refused.to), says: docs.change.refused.says } : null,
-    replay: pause ? { fixture: f.label, step: step.name, models: models.length, providers: models.map((/** @type {any} */ p) => p.id).join(' · '), values: Object.keys(step.expression?.fields ?? {}).length } : null,
+    replay: pause ? { fixture: f.label, step: step.name, recorded: recorded.length, providers: recorded.map((/** @type {any} */ p) => p.id).join(' · '), values: Object.keys(step.expression?.fields ?? {}).length } : null,
     runs: runs ? { held: runs.filter((/** @type {any} */ x) => x.r.holds).length, total: runs.length, failed: failed?.f.label ?? null, step: failed?.r.caught?.step ?? null, side: failed?.r.caught?.side ?? null, outcome: failed?.r.outcome ?? null } : null,
     tested: tested ? { fixture: opened.f.label, rows: tested.map(([o, c, v]) => [o, c, String(v)]), held: tested.filter(([, , v]) => v === true).length, reads: read?.map(([p, v]) => `${p} ${shown(v)}`).join(' · ') } : null,
     verification: ver ? { holds: ver.holds, agree: ver.compared.filter((/** @type {any} */ x) => x.agree).length, total: ver.compared.length } : null,
+    native: native ? { parted: native.parted, count: native.count, others: native.others, holds: native.holds } : null,
     first: first ? { pointer: first.first.pointer, native: shown(first.first.native), sej: shown(first.first.sej), fixture: first.fixture } : null,
     result: res ? { status: res.status, revision: short(res.revision), was: short(res.was), check: res.refused?.check ?? null, says: res.refused?.says ?? null, fixture: res.refused?.fixture ?? null, at: res.refused?.pointer ?? null,
       verified: short(res.refused?.revisions?.verified ?? ''), current: short(res.refused?.revisions?.current ?? ''), moved: res.revision !== res.was, documents: res.documents.length,
@@ -382,6 +400,7 @@ export function langData(D, s) {
 
 /** Each language the circuit can be written in, beside the circuit's own actions. @param {any} D @param {any} s @param {any} ui */
 export function langActs(D, s, ui) {
+  D = projectData(D, s.build?.project);
   if (!s.lang || !s.build?.created || !circuitOf(D, s.build).src) return '';
   const W = D.language.words;
   return Object.values(D.language.profiles ?? {}).map((/** @type {any} */ p) => ui.btn(`lang:open:${p.id}`, `${icon(GL.language)}<span>${esc(fill(W.open, p))}</span>`, `act${s.lang.open.includes(p.id) ? ' on' : ''}`, fill(W.openAbout, p))).join('');
@@ -406,6 +425,7 @@ function marked(D, colour, text, from, to) {
  * @returns {Record<string, { html: string, title: string, sub: string }>}
  */
 export function langWindows(D, s, ui) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, b = s.build, W = D.language.words, { src } = circuitOf(D, b), out = /** @type {Record<string, any>} */ ({});
   if (!l || !src) return out;
   const d = /** @type {any} */ (langData(D, s)), docs = /** @type {any} */ (langDocs(D, s)), slots = new Set(slotsOf(src)), rev = short(workingRevision(D, b));
@@ -438,7 +458,7 @@ export function langWindows(D, s, ui) {
       l.replay ? ui.btn('lang:stop', `${icon(GL.stop)}<span>${esc(W.stop)}</span>`, 'act', W.stop) : '',
     ].join('');
     const replay = pause ? `<section class="sr-bdebug" data-paused="${esc(at.name)}"><header>${icon(GL.pause)}<b>${esc(fill(W.paused, { step: at.name, fixture: f.label }))}</b>${ui.btn('lang:stop', icon(GL.stop), 'tb icon-only', W.stop)}</header>`
-      + b.spec.providers.filter((/** @type {any} */ p) => p.kind === D.language.model && pause.scope[p.step] != null).map((/** @type {any} */ p) => `<div class="sr-ev"><p class="sr-q">${icon(GL.replay)}<b>${esc(fill(W.recorded, { step: p.step, provider: p.id }))}</b></p>${ui.json(pause.scope[p.step])}</div>`).join('') + '</section>' : '';
+      + b.spec.providers.filter((/** @type {any} */ p) => f.answers?.[p.step] !== undefined && pause.scope[p.step] != null).map((/** @type {any} */ p) => `<div class="sr-ev"><p class="sr-q">${icon(GL.replay)}<b>${esc(fill(W.recorded, { step: p.step, provider: p.id }))}</b></p>${ui.json(pause.scope[p.step])}</div>`).join('') + '</section>' : '';
     out[id] = { html: `<section class="sr-output sr-project sr-lang" aria-label="${esc(`${P.language} · ${pr.file}`)}">${bar ? `<div class="sr-bacts sr-lbar">${bar}</div>` : ''}<div class="ed-code sr-bcode sr-lcode" data-path="${esc(pr.file)}"><div class="ed-gutter">${numbers}</div><div class="ed-text"><pre class="ed-paint">${body}</pre></div></div>${replay}${l.draft?.profile === id ? draftHtml(D, s, d, docs, ui, P) : l.result && id === l.front ? resultHtml(D, l.result, ui) : ''}</section>`,
       title: pr.file, sub: fill(W.sub, { language: P.language, revision: rev }) };
   }
@@ -474,6 +494,10 @@ function draftHtml(D, s, d, docs, ui, P) {
   const range = first && r?.tree ? rangesOfTree(r.tree).get(first.first.pointer.slice(dr.pointer.length)) : null;
   const compared = ver ? (first ? `${ui.guide(GL.compare, fill(W.differ, first.first), fill(W.differAbout, { language: P.language, native: shown(first.first.native), sej: shown(first.first.sej), fixture: first.fixture }), 'tone-red', 'lang:show:verification')}${range ? `<pre class="sej-out sr-lmark">${marked(D, P.colour, dr.text, range[0], range[1])}</pre><div class="sr-bpair"><div><p class="sr-q">${icon(GL.language)}${esc(P.language)}</p>${ui.json(first.first.native)}</div><div><p class="sr-q">${icon(GL.code)}SEJ</p>${ui.json(first.first.sej)}</div></div>` : ''}`
     : ui.guide(GL.ok, W.agree, fill(W.agreeAbout, P), 'tone-green', 'lang:show:verification')) : '';
+  // The draft as the proof compiled and ran it natively, where it ran this draft: the fixtures its language parted on, beside the kernel.
+  const nv = ver ? nativeOf(D, dr, ver) : null;
+  const native = nv ? ui.guide(nv.count ? GL.counterexample : GL.ok, nv.count ? fill(W.nativeParts, { language: P.language, parted: nv.parted }) : fill(W.nativeSame, P),
+    fill(W.nativeAbout, { parts: nv.others ? fill(W.nativeOthers, { languages: nv.others }) : W.nativeNone }), nv.count ? 'tone-red' : 'tone-green', 'lang:show:native') : '';
   const res = l.result ? resultHtml(D, l.result, ui) : '';
   const acts = [
     r?.edit && !docs.runs ? ui.btn('lang:run', `${icon(GL.run)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout) : '',
@@ -481,11 +505,12 @@ function draftHtml(D, s, d, docs, ui, P) {
     l.verified && l.verified.text === dr.text && l.verified.pointer === dr.pointer ? ui.btn('lang:accept', `${icon(GL.accept)}<span>${esc(W.accept)}</span>`, 'act primary', W.acceptAbout) : '',
     ui.btn('lang:discard', `<span>${esc(W.discard)}</span>`, 'act', W.discardAbout),
   ].join('');
-  return `<section class="sr-bdebug sr-bwrite sr-ldraft" data-draft="${esc(dr.pointer)}"><header>${icon(GL.edit)}<b>${esc(fill(W.draft, dr))}</b>${ui.btn('lang:discard', icon(GL.close), 'tb icon-only', W.discard)}</header>${field}${answer}${runs}${tested}${compared}${res}<div class="sr-bacts">${acts}</div></section>`;
+  return `<section class="sr-bdebug sr-bwrite sr-ldraft" data-draft="${esc(dr.pointer)}"><header>${icon(GL.edit)}<b>${esc(fill(W.draft, dr))}</b>${ui.btn('lang:discard', icon(GL.close), 'tb icon-only', W.discard)}</header>${field}${answer}${runs}${tested}${compared}${native}${res}<div class="sr-bacts">${acts}</div></section>`;
 }
 
 /** The record behind what is pressed in a language view, at its pointer, with what produced it. @param {any} D @param {any} s @param {any} ui */
 export function langEvidence(D, s, ui) {
+  D = projectData(D, s.build?.project);
   const l = s.lang, E = D.language.evidence, C = D.language.contracts, W = D.language.words;
   if (!l?.focus) return '';
   const docs = /** @type {any} */ (langDocs(D, s)), d = /** @type {any} */ (langData(D, s));
@@ -504,6 +529,10 @@ export function langEvidence(D, s, ui) {
     return card(x.r.holds ? GL.ok : GL.counterexample, l.fixture, x.r.outcome ?? x.r.caught?.step ?? '', 'fixture', { fixture: l.fixture, reached: x.r.outcome, caught: x.r.caught ?? null, conditions: d.tested?.rows ?? null, calls }, '');
   }
   if (l.focus === 'verification' && docs.verification) return card(GL.compare, docs.verification.holds ? W.agree : fill(W.differ, d.first ?? {}), docs.verification.pointer, 'verification', docs.verification, C.verification);
+  if (l.focus === 'native' && docs.verification) {
+    const nv = nativeOf(D, l.draft, docs.verification);
+    if (nv) return card(GL.run, nv.count ? fill(W.nativeParts, { language: d.language, parted: nv.parted }) : fill(W.nativeSame, { language: d.language }), nv.run.label, 'native', nv.run, '');
+  }
   if (l.focus === 'result' && l.result) return card(GL.ok, fill(W.result, d.result), l.result.pointer, 'result', l.result, C.result);
   return '';
 }

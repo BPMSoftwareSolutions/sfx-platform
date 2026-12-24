@@ -39,7 +39,7 @@ export function explorerHtml(D, ide, files, o = {}) {
     ${o.framed ? '' : `<header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>`}
     <div class="ed-tree">${Object.values(files).some(f=>f.path.startsWith(P.repository+'/')) ? group(P.repository,W.imported) : ''}
       <h3>${esc(o.title ?? W.project)}</h3>
-      ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? W.pending)+'</p>'}
+      ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join('')+[P.providers,P.database].filter(x=>x && Object.values(files).some(f=>f.path.startsWith(x+'/'))).map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? W.pending)+'</p>'}
     </div>
     ${active?.feature?'<footer>'+button('open:'+active.feature,icon(GL.serves)+esc(basename(active.feature)),'',active.feature)+'</footer>':''}
   </aside>`;

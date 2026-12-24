@@ -690,7 +690,9 @@
    "manifest": "project.json",
    "sej": ".sej.json",
    "providers": "providers",
-   "database": "database"
+   "database": "database",
+   "project": "build-project.json",
+   "edits": "edits"
   },
   "words": {
    "explorer": "Explorer",

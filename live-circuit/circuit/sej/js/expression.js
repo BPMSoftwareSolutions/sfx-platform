@@ -261,6 +261,9 @@ function contextAt(src, pointer) {
   for (; i < toks.length; i++) {
     const k = toks[i];
     if (x?.op === 'if' && k === 'then') guards.push(keyOf(x.when));
+    // An object's field is written as a value of its own, as the projection writes it (exprPiece): the field's name under `fields` is no
+    // operator's argument, so the place tolerates null as the object does. (The design's copy takes the field map for an operator here.)
+    if (x?.op === 'object' && k === 'fields' && i + 1 < toks.length) { i += 1; tolerant = true; x = x.fields?.[toks[i]]; continue; }
     tolerant = x?.op === 'object' ? true : tolerates(x, k);
     x = x?.[k];
   }

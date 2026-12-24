@@ -13,8 +13,8 @@ import { bundle } from './resolution-design.mjs';
 const D = bundle(), R = ctx(D);
 const AGENT = new URL('../', import.meta.url);
 /** The modules the guard reads: Project code's resolution, its editor and workspace, the engine's experience reader, and the consumers that
- * draw its experience: the console's layout (each scenario's chip and the assembly), the IDE, the project's scenarios, Build and Edit. */
-const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js', '../sej/js/visual.js', '../console-layout.js', 'js/ide.js', 'js/scenarios.js', 'js/build.js', 'js/language.js'];
+ * draw its experience: the console's layout (each scenario's chip and the assembly), the IDE, the project's scenarios, Build, Edit and Prove. */
+const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js', '../sej/js/visual.js', '../console-layout.js', 'js/ide.js', 'js/scenarios.js', 'js/build.js', 'js/language.js', 'js/prove.js'];
 /** The IDE still names its glyphs by the sprite, not by a role in glyphs.json: the glyph rule holds every other module, and the IDE once its
  * glyphs are roles. */
 const GLYPHED = MODULES.filter((f) => f !== 'js/ide.js');

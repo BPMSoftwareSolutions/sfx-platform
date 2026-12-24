@@ -330,6 +330,56 @@ design's share of the [contract-traceability audit](../../frontend-kernel/contra
   the editor's scenarios, replayed by its `scenes.test.mjs` as Project code's are.
 - **Not yet walked:** the live address in both apps, and the shell's parity recordings after its dock change.
 
+### Prove and Edit's revision adopted (December 23, 2026)
+
+The design at sfx-website `c1530750` (the owner's pin of 2026-12-23) adds the ninth scene, Prove: a backend and a
+frontend capability built as Build builds any software and proved end to end on every kernel
+(`prove-capability-end-to-end.v1`). Edit now starts on the circuit Prove proved. Each claim names its level.
+
+- **Adopted (rule, test):** `agent/js/prove.js`, wired through `resolution-view.js`; the contracts
+  `resolution-prove`, `resolution-build-project` and the flow contracts `end-to-end-proof-request.v1`,
+  `end-to-end-proof-result.v1`, `kernel-comparison.v1` and `program-admission.v1`; the four language profiles
+  (Node, Java, C#, Python) under the shared engine's `language-profile` contract; the design's expression engine
+  (`sej/js/expression.js`); `language.js` reading a project's data and its providers' recorded answers; and the
+  editor's provider and database folders (802be68e). The proof, its plan and the two projects are kept evidence
+  in `resolution.json.gz`, never served.
+- **Held by test:** every scene replays (`resolution.test.mjs`); Prove reads every count off the recorded proof,
+  before the repair and after it, and a proof of fewer fixtures counts fewer; the proof is refused once an input it
+  names has changed or it records a failure; PROVEN holds exactly when the outcome contract says, over the record
+  and the contract's example; the language test holds all four profiles: every expression reads back to its SEJ
+  and every refusal code is reached in each.
+- **Departures from the design, each a defect for the owner to settle there:**
+  - `kept()` wraps an integer by two's complement through `BigInt`; the design's copy adds half the span in floating
+    point, so at 64 bits `1 + 2` is 0 (`sej/expression.test.mjs`).
+  - `contextAt` takes an object's field as a value of its own, as the projection writes it; the design's copy takes
+    the field map for an operator, so `projectAt` writes `order.id` where the file holds `order?.id ?? null`.
+  - The Prove contract's `"format": "date"` is a pattern: the contract checker supports only `date-time`. The
+    contract has no root shape, so the served words are held to `#/$defs/view` by the bundle.
+  - `resolution-screens` keeps the platform's copy: the design's names `run-output.draft.json` by a relative `$ref`.
+  - `scenario-verification.v1`'s rules row requires a fixture and its holds, with conditionals; the design's
+    requires a twin, a disposition and a reversal while its own reason names fixtures with no twin.
+  - The surface's workspace paths add `project` (`build-project.json`) and `edits` (`edits`). The design keeps stage
+    edits flat, as `<project>/<stage>.json`, and the document beside the folder.
+  - The proof's engine inputs (`../circuit-maintenance/js/`) are the design's engine at its revision, so the
+    proof is evidence of the design's engine, not the platform's.
+  - Prove writes the backend's and frontend's stages as typed edits, each under the part it writes, because Build's
+    circuit here is what was written (`build.js` `writtenOf`), not the data's stages. The bundle gives the binder the
+    ports each kept project's binder declares, as it does Build's own.
+- **Red, and whose:**
+  - Prove's beat 5 (read-implementation): `build:part:kernel:java` isn't drawn. `console-layout.js` stands each
+    provider under one kernel (`kernelsHeld`). Owed by the console layout.
+  - A live Build project's document departs from `resolution-build-project`
+    (`resolution-contracts.test.mjs`): a replay's project is `null`; features and stage edits are workspace paths
+    (`features/…`, `edits/…`) where the contract wants `data/projects/<project>/…`; Build's own project has no
+    implementation (`minItems` 1); and the document carries the bundle's `text` and `digest` on implementations,
+    `path`, `language`, `text` and `digest` on the database, and the repair as an object. The contract stays as
+    adopted. Owed by `build.js` `buildProject`, or the owner's word on the contract.
+  - `build-live.test.mjs` 4: reopening the replay's project from its kept files (`reopenBuild`) can't rebuild
+    the whole steps and conditions Prove's project writes; it passed before only because both sides were the bare
+    scaffold. Owed by `build.js`.
+- **Owed:** live Prove through our own kernels (C#, Node, Python and Java), the catalogue commands it names
+  (`admit-sej-program`, `compare-kernel-runs`), and the walk of the live address in both apps.
+
 ## How to change it
 
 - **No SEJ code of the page's own.** Import every strip, reveal, spec, fixture run, kernel resolution, finding,

@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { readExpression, valueOf } from './js/expression.js';
+import { readExpression, valueOf, projectAt, projectCircuit } from './js/expression.js';
 import { preview } from './js/sej.js';
 
 const LANGS = new URL('../agent/frontend/data/resolution/languages/', import.meta.url);
@@ -74,4 +74,33 @@ test('at 32 bits, a wrapped value parts from SEJ\'s, which never wraps', () => {
   const v = both(at(32), '2147483647 + 1');
   assert.notEqual(v.native, v.sej);
   assert.equal(v.sej, 2147483648);
+});
+
+// The expression at a pointer is written as the circuit's projection writes it there (projectAt against projectCircuit's range): a field of
+// an object a step builds is a value of its own, so reading a member of a step run under a condition is read null-safe there in a profile
+// that has a null-safe read, as it is in the projection. The design's copy (c1530750) takes the object's field map for an operator and writes
+// it plain, so projectAt and the projection disagree and the reader is drafted from text the file does not hold.
+/** A step run under a condition, and a step that builds its answer from that step's member. */
+const guarded = {
+  id: 'guarded-member',
+  given: [{ name: 'quantity', type: 'integer' }],
+  providers: [{ id: 'ledger/record', request: { type: 'object', properties: { quantity: { type: 'integer' } } }, answer: { type: 'object', required: ['id'], properties: { id: { type: 'integer' } } } }],
+  steps: [
+    { name: 'recorded', provider: 'ledger/record', when: { op: 'greater-than', left: { op: 'path', path: 'quantity' }, right: { op: 'literal', value: 0 } }, expression: { op: 'object', fields: { quantity: { op: 'path', path: 'quantity' } } } },
+    { name: 'receipt', expression: { op: 'object', fields: { order: { op: 'path', path: 'recorded.id' } } } },
+  ],
+  answer: { title: 'Receipt', type: 'object', properties: { order: { type: ['integer', 'null'] } } },
+  outcomes: [{ id: 'done', when: { op: 'literal', value: true } }],
+};
+
+test('the expression at a field of an object a step builds is written as the projection writes it there, in every profile', () => {
+  const p = '/steps/receipt/expression/fields/order', safe = [];
+  for (const P of Object.values(profiles)) {
+    // A profile that writes the object as one opaque value maps no range to its field: there is nothing there to draft.
+    const pr = projectCircuit(guarded, P), r = pr.ranges.find((/** @type {any} */ x) => x.pointer === p);
+    if (!r) continue;
+    assert.equal(projectAt(guarded, P, p), pr.text.slice(r.from, r.to), `${P.id}: projectAt writes other text than the projection holds at ${p}`);
+    if (P.path?.nullable) safe.push(P.id);
+  }
+  assert.ok(safe.length > 0, 'no profile that reads a member null-safe maps a range to the field');
 });

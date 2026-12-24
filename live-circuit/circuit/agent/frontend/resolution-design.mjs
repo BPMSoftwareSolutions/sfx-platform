@@ -24,6 +24,7 @@ import { J } from '../../sej/js/data.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { experienceOf, stepCaptions } from '../../sej/js/experience.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
+import { applySejEdits, takesOf } from '../../sej/js/from-sej.js';
 import { languageData } from '../js/language.js';
 
 const AGENT = new URL('../', import.meta.url);
@@ -174,6 +175,98 @@ function languageOf(languages) {
   return languageData(X, docs);
 }
 
+/**
+ * The projects Build keeps beside its own, as kept evidence only (data/projects/<project>.json, each held to the build-project contract):
+ * the Prove scene's backend and frontend. Each one's canonical features held to the shared feature spec, its steps' SEJ edits held to the
+ * SEJ edit contract with every port's contract named by reference resolved (a flow contract is Project code's own; another project's
+ * capability is what it takes, #given, or answers, #answer, read from that capability's circuit as its own project writes it), and each
+ * port's implementation in the language of every kernel its profile names, named by its bytes. The design's scripts/bundle.mjs projectsOf,
+ * reading only the kept evidence. @param {Record<string, any>} languages the colour profiles
+ */
+export function projectsOf(languages) {
+  const flow = (/** @type {string} */ id) => own(`frontend/contracts/flow/${id}.schema.json`);
+  /** @type {Record<string, any>} */ const capabilities = {}, projects = {}, worlds = {};
+  /** The ports each project's binder declares, as Build's own are read (buildOf): what the binder binds the project's providers by. @type {any[]} */
+  const ports = [];
+  /** @type {(v: any) => any} */
+  const resolved = (v) => {
+    if (Array.isArray(v)) return v.map(resolved);
+    if (!v || typeof v !== 'object') return v;
+    if (typeof v.$ref === 'string' && v.$ref.startsWith('flow/')) return flow(v.$ref.slice(5));
+    if (typeof v.$ref === 'string' && v.$ref.startsWith('capability/')) {
+      const [id, part] = v.$ref.slice(11).split('#'), src = capabilities[id];
+      if (!src) throw new Error(`no project builds the capability ${id}`);
+      if (part !== 'given' && part !== 'answer') throw new Error(`${v.$ref}: a capability is named by what it takes (#given) or answers (#answer)`);
+      return structuredClone(part === 'given' ? takesOf(src) : src.answer);
+    }
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolved(x)]));
+  };
+  const refsOf = (/** @type {any} */ v) => [...JSON.stringify(v).matchAll(/"\$ref":"capability\/([^"#]+)/g)].map((m) => m[1]);
+  let pending = dir('data/projects').filter((f) => f.split('/').length === 3).map((f) => {
+    const P = keptDoc(f);
+    hold('build-project', P, f);
+    if (`data/projects/${P.project}.json` !== f) throw new Error(`${f} names itself ${P.project}`);
+    return { P, kept: P.stages.map((/** @type {any} */ st) => { const kept = keptDoc(st.edits); hold('sej-edit', kept, st.edits); return kept; }) };
+  });
+  // A project that binds another's capability is written after it, so the capability's port is read from its circuit as written.
+  while (pending.length) {
+    const ready = pending.filter((x) => x.kept.flatMap(refsOf).every((id) => capabilities[id]));
+    if (!ready.length) throw new Error(`${pending.map((x) => x.P.project).join(', ')} bind a capability no project builds`);
+    for (const { P, kept } of ready) {
+      const features = P.features.map((/** @type {string} */ p) => {
+        if (!Object.hasOwn(inputs, p)) throw new Error(`no kept ${p}`);
+        const text = inputs[p], { spec } = featureOfGherkin(text);
+        hold('feature-spec', spec, p);
+        return { path: p, text, spec };
+      });
+      const stages = P.stages.map((/** @type {any} */ st, /** @type {number} */ i) => ({ ...st, file: st.edits, kept: kept[i], edits: resolved(kept[i]) }));
+      for (const st of stages.filter((/** @type {any} */ x) => x.how === 'press')) st.edits.forEach((/** @type {any} */ e, /** @type {number} */ i) => { if (e.provider && !ports.some((p) => p.id === e.provider.id)) ports.push({ ...e.provider, declared: st.kept[i].provider }); });
+      let world = applySejEdits({}, features.map((/** @type {any} */ f) => ({ source: f.spec.id, feature: f.spec })));
+      for (const st of stages) world = applySejEdits(world, st.edits);
+      for (const [id, src] of Object.entries(world)) capabilities[id] = src;
+      const implementations = P.implementations.map((/** @type {any} */ x) => {
+        if (!languages[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
+        return { ...x, text: inputs[x.path], digest: bytesOf(x.path) };
+      });
+      const extra = (/** @type {string | undefined} */ p, /** @type {string} */ language) => (p ? { path: p, language, text: inputs[p], digest: bytesOf(p) } : null);
+      projects[P.project] = { ...P, features, stages, implementations, ...(P.database ? { database: { ...P.database, ...extra(P.database.schema, 'sql') } } : {}), ...(P.repair ? { repair: { path: P.repair, ...keptDoc(P.repair) } } : {}) };
+      worlds[P.project] = world;
+    }
+    pending = pending.filter((x) => !ready.includes(x));
+  }
+  return { projects, worlds, ports };
+}
+
+/**
+ * The inputs a proof names that are the design's engine (../circuit-maintenance/js/), proved at the design's revision: the platform keeps
+ * its own copy of each, never the design's bytes, so the proof is evidence of the design's engine, not of the platform's.
+ */
+export const ENGINE_INPUT = /^\.\.\/circuit-maintenance\//;
+/**
+ * What the proof proved (data/prove/proof.json, held to the prove contract), held to every input it names by its bytes: a proof of anything
+ * since changed is no proof, and the bundle stops. An input that is the design's engine is not kept (ENGINE_INPUT). A failure the proof
+ * records is no proof either. @param {any} proof @param {(name: string) => string | null} bytes each kept input's digest, null where none is kept
+ */
+export function proofOf(proof, bytes = (name) => (Object.hasOwn(inputs, name) ? bytesOf(name) : null)) {
+  hold('prove#/$defs/proof', proof, 'data/prove/proof.json');
+  const stale = Object.entries(proof.inputs ?? {}).filter(([p, d]) => !ENGINE_INPUT.test(p) && bytes(p) !== d).map(([p]) => p);
+  if (stale.length) throw new Error(`data/prove/proof.json proves what has since changed (${stale.join(', ')})`);
+  if (proof.failures.length) throw new Error(`data/prove/proof.json is ${proof.verdict}: ${proof.failures.join('; ')}`);
+  return proof;
+}
+/**
+ * The Prove scene's data: its words and glyph roles, as Project code serves them (data/prove.json, held to be what the design took and to the
+ * prove contract's view), the plan the proof ran and what it proved, each kept evidence only.
+ */
+function proveOf() {
+  const { $schema: _k, ...taken } = keptDoc('data/prove.json'), served = read('data/prove.json'), { $schema: _s, ...view } = served;
+  if (canonical(taken) !== canonical(view)) throw new Error('the served prove words are not the words the design took');
+  hold('prove#/$defs/view', served, 'data/prove.json');
+  const plan = keptDoc('data/prove/plan.json');
+  hold('prove#/$defs/plan', plan, 'data/prove/plan.json');
+  return { ...view, plan, proof: proofOf(keptDoc('data/prove/proof.json')) };
+}
+
 export function bundle() {
   checked.clear();
   const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = read(file); hold(name, x, file); return x; };
@@ -283,7 +376,7 @@ export function bundle() {
   const cm = { ...W, kernels: { kernels: K.kernels, profiles: K.profiles }, models: { providers: [] }, sej: J.sej, strip: W.surface.panels.strip, panels: W.surface.panels };
   // Code in colour: the app's language profiles.
   const L = own('data/languages.json').languages;
-  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: L.gherkin, java: L.java, python: L.python };
+  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: L.gherkin, java: L.java, python: L.python, csharp: L.csharp, sql: L.sql };
   for (const x of project.from.files) if (!(/** @type {any} */ (languages))[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
   const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json');
@@ -291,7 +384,9 @@ export function bundle() {
   const glyphs = doc('glyphs', 'data/glyphs.json');
   // Every window of Project code and each mode's first arrangement, as the shared engine's one layout engine reads them (sej/js/windows.js).
   const windows = doc('windows', 'data/windows.json');
-  const { build, ports } = buildOf(), language = languageOf(languages);
+  const { build, ports: buildPorts } = buildOf(), language = languageOf(languages), { projects, ports: declared } = projectsOf(languages), prove = proveOf();
+  // The binder binds a provider by the port its capability declares: Build's own, and each the kept projects' binders declare.
+  const ports = [...buildPorts, ...declared.filter((p) => !buildPorts.some((/** @type {any} */ q) => q.id === p.id))];
   /** @type {Record<string, any>} */ const found = {};
   for (const f of dir('data/scenes')) { const x = read(f); hold('scene', x, f); found[x.id] = x; }
   const scenes = Object.fromEntries([...uses.uses.map((/** @type {any} */ u) => u.scene), ...Object.keys(found)].filter((id, i, a) => found[id] && a.indexOf(id) === i).map((id) => [id, found[id]]));
@@ -303,7 +398,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, ports, language,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, ports, projects, prove, language,
     surface, look, glyphs, windows, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
   };
 }

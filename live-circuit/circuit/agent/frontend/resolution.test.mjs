@@ -8,9 +8,11 @@
 // marked, and each clause's fields read off the screen are the ones its `shows` names. Any part of every transformed circuit opens its
 // original lines at the imported commit with the case still in view. Each recorded run holds visit by visit and is shown with the output it
 // left; the assembly's chips and calls stand where they stood without it. The file workspace, fixture trials, the integrated set and the
-// debugger keep the published baseline. Every document the language edit writes holds its flow contract at every beat. Each scene ends at
-// its `ends` (an edit APPLIED on a new revision among them), every action it resolved standing for a feature and every step accounted for,
-// on what it saves the person, greater than nothing.
+// debugger keep the published baseline. Every document the language edit writes holds its flow contract at every beat, and a draft run
+// natively parts only on the fixtures its projection verifier names. Each scene ends at its `ends` (an edit APPLIED on a new revision, and
+// the proof PROVEN, among them), every action it resolved standing for a feature and every step accounted for, on what it saves the person,
+// greater than nothing. Prove's every count is read off the recorded proof (data/prove/proof.json), the proof is refused once an input it
+// names has changed or it records a failure, and it is PROVEN exactly when the outcome contract (end-to-end-proof-result.v1) says.
 // With SFX_COVERAGE=scenario-resolution it writes each beat into the coverage evidence: held, each hook the map names found, the view's
 // digest, and the scenario reference, caption, providers and clause fields the screen shows.
 import assert from 'node:assert/strict';
@@ -26,11 +28,13 @@ import { visualFindings } from '../../sej/js/visual.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
 import { captionHtml } from '../../sej/js/experience.js';
 import { captionOf } from '../../sej/js/feature.js';
-import { sha256 } from '../../sej/js/declaration.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { inlined, problems } from '../../contract-check.js';
 import { contracts } from '../js/data.js';
 import { langDocs } from '../js/language.js';
-import { bundle, hold, inputs } from './resolution-design.mjs';
+import { proveCounts } from '../js/prove.js';
+import { projectData } from '../js/build.js';
+import { bundle, hold, inputs, proofOf as recordedProof, ENGINE_INPUT } from './resolution-design.mjs';
 
 const D = bundle(), R = ctx(D);
 /** Each flow contract by its id, as Project code serves it (frontend/contracts/flow/<id>.schema.json), its registered contracts drawn in. @type {Map<string, any>} */
@@ -197,6 +201,8 @@ test('every scene plays beat by beat to its declared end, each step showing its 
       }
       const html = shellHtml(D, s), data = visualData(D, s);
       ok(visualFindings(b, data).length === 0, `${id} ${b.id}: ${visualFindings(b, data).join(', ')}`);
+      // A draft the proof ran for real holds the projection verifier to it: every fixture its native run parted on is one the verifier named.
+      { const nv = /** @type {any} */ (data).lang?.native; if (nv) ok(nv.holds, `${id} beat ${k + 1} (${b.id}): the draft run natively parts on ${nv.parted}${nv.others ? ` and its projection parts in ${nv.others}` : ''}, which the projection verifier doesn't name`); }
       ok(data.explorer.visible === html.includes('id="project-explorer"') && (!data.explorer.visible || html.includes('ed-file' + (s.ide.enabled ? ' seg-b' : '') + ' on" title="' + data.explorer.path + '"')),
         `${id} ${b.id}: Explorer must reveal the selected project path, including during execution`);
       if (s.trial?.invalid) {
@@ -275,6 +281,8 @@ test('every scene plays beat by beat to its declared end, each step showing its 
     if (E.published) ok(s.published.includes(s.rev), `${id} ends unpublished at ${s.rev}`);
     if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
     if (E.edited) { const r = s.lang?.result; ok(r?.status === D.language.outcomes.applied && r.revision !== r.was, `${id} ends unedited: ${r ? `${r.status} on ${r.revision.slice(0, 10)}` : 'nothing decided'}`); }
+    // The proof ends proven: every kernel agreeing on every backend fixture, every projection agreeing with its kernel, every end-to-end case the same on every kernel.
+    if (E.proven) { const d = /** @type {any} */ (visualData(D, s)).prove; ok(!!d?.proven && d.agree === d.fixtures && d.projections?.agree === d.fixtures && d.every?.agree === d.every?.cases, `${id} ends unproven: ${d ? `${d.agree} of ${d.fixtures} agree, ${d.projections?.agree ?? 0} projections, ${d.every?.agree ?? 0} of ${d.every?.cases ?? 0} end to end` : 'no proof'}`); }
     const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
     if (doc) {
       try { hold('document', doc, `${id}'s scenarios document`); hold('resolution', R.record(s), `${id}'s resolution record`); } catch (e) { ok(false, /** @type {Error} */ (e).message); }
@@ -297,6 +305,106 @@ test('every scene plays beat by beat to its declared end, each step showing its 
   for (const u of D.uses) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
   ok(Object.keys(D.scenes).every((id) => D.uses.some((/** @type {any} */ u) => u.scene === id)), 'every scene plays a use case');
   assert.deepEqual(failed, []);
+});
+
+/** A scene played to the beat before `upto`, each target pressed or typed as its beat names it, a target the screen does not draw passed over
+ * (the scene test above names it). @param {any} Dx @param {string} id @param {number} [upto] */
+function played(Dx, id, upto = Infinity) {
+  let s = initial(Dx, id);
+  for (const [k, b] of beatsOf(Dx.scenes[id]).entries()) {
+    if (k >= upto) break;
+    s = begin(Dx, s, k);
+    for (const a of b.do) {
+      if (a.drag || a.key) { for (const p of pressesOf(Dx, s, a)) s = apply(Dx, s, p); continue; }
+      const t = a.click ?? a.type;
+      if (!t) continue;
+      if (!targets(Dx, s).has(t)) { const v = viaOf(Dx, s, t); if (v) s = apply(Dx, s, v); }
+      if (targets(Dx, s).has(t)) s = a.click ? apply(Dx, s, a.click) : typeIn(s, a.type, typedOf(Dx, s, a), Dx);
+    }
+  }
+  return s;
+}
+/**
+ * PROVEN as the outcome contract says (end-to-end-proof-result.v1, and the Prove feature's outcome table): nothing failed, every backend
+ * fixture reaches its outcome on every kernel, the kernels agree on every outcome and row and each projection on its own kernel, every
+ * admission the plan runs answered as it plans, and every end-to-end case the same on every kernel. @param {any} P @param {any} plan
+ */
+const provenOf = (P, plan) => {
+  const [k0] = P.kernels;
+  return !P.failures.length
+    && P.backend.every((/** @type {any} */ r) => P.kernels.every((/** @type {string} */ k) => r.kernels[k].outcome === r.expect.outcome && r.kernels[k].outcome === r.kernels[k0].outcome && r.kernels[k].rows === r.kernels[k0].rows && canonical(r.projections[k]) === canonical(r.kernels[k])))
+    && plan.admission.every((/** @type {any} */ a) => { const x = P.admission.find((/** @type {any} */ y) => y.label === a.label); return !!x && P.kernels.every((/** @type {string} */ k) => (a.expect.admitted ? x.kernels[k].admitted === true : x.kernels[k].refused === a.expect.refused)); })
+    && P.endToEnd.every((/** @type {any} */ c) => c.agree && P.kernels.every((/** @type {string} */ k) => c.kernels[k].outcome === c.kernels[k0].outcome && c.kernels[k].shown === c.kernels[k0].shown));
+};
+/** The proof's scene: the one whose end is a proof. */
+const PROVE = /** @type {string} */ (Object.keys(D.scenes).find((id) => D.scenes[id].ends?.proven));
+
+test('Prove reads every count off the recorded proof, before the repair and after it', () => {
+  assert.ok(PROVE, 'no scene ends on a proof');
+  const P = D.prove.proof, plan = D.prove.plan, K = P.kernels, n = P.backend.length, T = P.program.transformations;
+  const beats = beatsOf(D.scenes[PROVE]), at = (/** @type {string} */ step) => beats.findIndex((b) => b.do.some((/** @type {any} */ a) => a.click === `prove:${step}`));
+  // Compared, before the repair: the first divergence the proof recorded, at its kernel, fixture and pointer, and the fixtures it parts.
+  const before = /** @type {any} */ (visualData(D, played(D, PROVE, at('repair')))).prove, dv = P.divergence;
+  assert.deepEqual([before.divergence?.fixture, before.divergence?.pointer, before.divergence?.outcome], [dv.fixture, dv.pointer, dv.outcomes[dv.kernel]]);
+  const parted = P.backend.filter((/** @type {any} */ r, /** @type {number} */ i) => dv.runs[i].outcome !== r.kernels[K[0]].outcome || dv.runs[i].rows !== r.kernels[K[0]].rows).length;
+  assert.deepEqual([before.runs, before.parted, before.agree], [n * K.length, parted, n - parted]);
+  assert.ok(parted > 0, 'the recorded divergence parts no fixture');
+  // Proven, at the end: each count is the record's.
+  const s = played(D, PROVE), d = /** @type {any} */ (visualData(D, s)).prove;
+  const admitted = plan.admission.find((/** @type {any} */ a) => a.expect.admitted), refusedPlan = plan.admission.find((/** @type {any} */ a) => a.expect.refused);
+  const admission = (/** @type {any} */ a) => P.admission.find((/** @type {any} */ x) => x.label === a.label);
+  const sum = (/** @type {(k: string) => number} */ f) => K.reduce((a, /** @type {string} */ k) => a + f(k), 0);
+  assert.deepEqual(
+    [d.kernels, d.fixtures, d.runs, d.agree, d.parted, d.transformations, d.profile, d.admitted, d.refused?.code, d.refused?.kernels],
+    [K.length, n, n * K.length, n, 0, T, P.sda.profile.id, K.filter((/** @type {string} */ k) => admission(admitted).kernels[k].admitted).length, refusedPlan.expect.refused, K.filter((/** @type {string} */ k) => admission(refusedPlan).kernels[k].refused).length]);
+  assert.deepEqual([d.proven?.verdict, d.proven?.on, d.proven?.rows], [P.verdict, P.proven, n]);
+  assert.deepEqual([d.projections?.languages, d.projections?.expressions, d.projections?.held, d.projections?.agree],
+    [K.length, sum((k) => P.projections[k].readBack.expressions), sum((k) => P.projections[k].readBack.held), n]);
+  assert.deepEqual([d.every?.kernels, d.every?.cases, d.every?.agree], [K.length, P.endToEnd.length, P.endToEnd.filter((/** @type {any} */ c) => c.agree).length]);
+  assert.equal(d.repaired?.edits, D.projects[plan.backend].repair.edits.length);
+  // What the proof handled, as the Saves tile reads it: each run, comparison, check, projection and record the proof made, by the record.
+  // (What typing the frontend's feature placed is its compiler's count, the steps and outcomes it wrote, not the proof's.)
+  const handled = s.runs.filter((/** @type {string} */ r) => r.startsWith('prove|') && !r.startsWith('prove|compile|')).map(proveCounts).reduce((a, /** @type {any} */ c) => Object.fromEntries(Object.keys(c).map((k) => [k, (a[k] ?? 0) + c[k]])), /** @type {any} */ ({}));
+  const ports = projectData(D, plan.frontend).build.stages.filter((/** @type {any} */ st) => st.how === 'press').reduce((a, /** @type {any} */ st) => a + st.edits.length, 0), E = P.endToEnd.length;
+  assert.deepEqual(handled, {
+    checked: 2 * K.length * T + ports, placed: sum((k) => P.projections[k].readBack.held), stored: 1, traced: 0,
+    proved: n * K.length + K.length + n * K.length + P.frontend.length + 1 + (E * K.length - 1), compared: n * (K.length - 1) + n * K.length + E * (K.length - 1),
+  });
+  // A proof of fewer fixtures and fewer cases is counted as fewer: nothing is counted but what the record holds.
+  const fewer = { ...D, prove: { ...D.prove, proof: { ...P, backend: P.backend.slice(0, -1), endToEnd: P.endToEnd.slice(0, -1) } } };
+  const f = /** @type {any} */ (visualData(fewer, played(fewer, PROVE))).prove;
+  assert.deepEqual([f.fixtures, f.runs, f.agree, f.every?.cases], [n - 1, (n - 1) * K.length, n - 1, E - 1]);
+});
+
+test('the proof is refused once an input it names has changed or it records a failure, and is PROVEN exactly when the outcome contract says', () => {
+  const P = D.prove.proof, plan = D.prove.plan, kept = (/** @type {string} */ name) => (ENGINE_INPUT.test(name) ? null : P.inputs[name]);
+  assert.equal(recordedProof(P), P, 'the recorded proof is not the bundle\'s');
+  // The design's engine is proved at the design's revision, and is no input the platform keeps: the proof stands without it.
+  assert.equal(recordedProof(P, kept), P);
+  const named = Object.keys(P.inputs).filter((p) => !ENGINE_INPUT.test(p));
+  assert.ok(named.length > 0 && named.length < Object.keys(P.inputs).length, 'the proof names no kept input, or none of the engine');
+  for (const changed of [named[0], named.at(-1)]) assert.throws(() => recordedProof(P, (name) => (name === changed ? `sha256:${'0'.repeat(64)}` : kept(name))), new RegExp(`proves what has since changed \\(${changed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)`));
+  assert.throws(() => recordedProof(P, (name) => (name === named[0] ? null : kept(name))), /proves what has since changed/, 'an input no longer kept is no proof');
+  assert.throws(() => recordedProof({ ...P, verdict: 'UNPROVEN', failures: ['java parts on a fixture'] }, kept), /is UNPROVEN: java parts on a fixture/);
+  assert.throws(() => recordedProof({ ...P, verdict: 'PROVEN?' }, kept), /prove#\/\$defs\/proof|verdict/);
+  // The recorded verdict is the one the outcome contract gives the record, and the rule parts on each way a proof fails.
+  assert.equal(provenOf(P, plan), P.verdict === 'PROVEN', `the proof is ${P.verdict} where the outcome contract says ${provenOf(P, plan) ? 'PROVEN' : 'UNPROVEN'}`);
+  const [k0, k1] = P.kernels, row = P.backend[0], c0 = P.endToEnd[0];
+  for (const [why, X] of /** @type {[string, any][]} */ ([
+    ['a kernel misses a fixture\'s outcome', { ...P, backend: [{ ...row, kernels: { ...row.kernels, [k1]: { ...row.kernels[k1], outcome: `${row.expect.outcome}?` } } }, ...P.backend.slice(1)] }],
+    ['two kernels leave different rows', { ...P, backend: [{ ...row, kernels: { ...row.kernels, [k1]: { ...row.kernels[k1], rows: `sha256:${'0'.repeat(64)}` } } }, ...P.backend.slice(1)] }],
+    ['an end-to-end case parts', { ...P, endToEnd: [{ ...c0, agree: false }, ...P.endToEnd.slice(1)] }],
+    ['a refused program is admitted', { ...P, admission: P.admission.map((/** @type {any} */ a) => ({ ...a, kernels: { ...a.kernels, [k0]: { admitted: true } } })) }],
+  ])) assert.equal(provenOf(X, plan), false, why);
+  // Each example the outcome contract keeps holds it, and is PROVEN exactly when every case agrees on every kernel and every projection read back whole.
+  const examples = JSON.parse(readFileSync(new URL('../../../../docs/coverage/design/contract-examples.json', import.meta.url), 'utf8')).contracts['live-circuit/circuit/agent/frontend/contracts/flow/end-to-end-proof-result.v1.schema.json'][''];
+  assert.ok(examples.length > 0, 'the outcome contract keeps no example');
+  for (const x of examples) {
+    assert.deepEqual(flowProblems('end-to-end-proof-result.v1', x), []);
+    const ks = x.kernels, whole = ks.every((/** @type {string} */ k) => x.projections[k].readBack.held === x.projections[k].readBack.expressions);
+    const agree = x.cases.every((/** @type {any} */ c) => c.agree && ks.every((/** @type {string} */ k) => c.outcome[k] === c.outcome[ks[0]] && c.shown[k] === c.shown[ks[0]]));
+    assert.equal(x.status === 'PROVEN', whole && agree, `an example is ${x.status} where its cases and projections say otherwise`);
+  }
 });
 
 test('fixture trials and the integrated set keep the original cases, the verification and the publication', () => {
