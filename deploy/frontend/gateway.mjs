@@ -7,7 +7,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CIRCUIT_FILES, reservedCircuitSlugs, previewScripts } from '../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT_FILES, reservedCircuitSlugs, previewScripts, previewDocument } from '../../live-circuit/circuit/web-assets.mjs';
 import { loginLocation, openAddresses } from '../../live-circuit/circuit/access-policy.mjs';
 import navigation from '../../live-circuit/circuit/shell/data/navigation.json' with { type: 'json' };
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
@@ -205,6 +205,10 @@ export function gateway({ origin, assets, request = fetch }) {
         return res.end(method === 'HEAD' ? undefined : zip ? packedOf(digest, Buffer.from(bytes)) : bytes);
       }
       if (method === 'HEAD') return res.end();
+      if (file === 'kernel/project.html' && url.searchParams.has('build')) {
+        const html = await readFile(resolve(assets, file), 'utf8');
+        return res.end(previewDocument(html, origin, '', true));
+      }
       await pipeline(createReadStream(resolve(assets, file)), res);
     } catch (error) {
       if (!res.headersSent && !res.destroyed) json(res, error.status ?? 502, { error: error.status === 413 ? 'REQUEST_TOO_LARGE' : 'UPSTREAM_UNAVAILABLE' });

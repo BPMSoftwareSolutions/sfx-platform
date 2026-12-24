@@ -16,6 +16,9 @@ test('a desktop page frame can load only its platform modules without the sessio
   assert.ok(!html.includes(host.cookie.value));
   const prefix = html.match(/src="([^"]+)\/circuit\/kernel\/js\/project-page.js"/)?.[1];
   assert.ok(prefix);
+  assert.doesNotMatch(html, /connect-src/);
+  const build = await fetch(page + '?build', { headers: { cookie: host.cookie.name + '=' + host.cookie.value } });
+  assert.equal((await build.text()).match(/connect-src ([^;]+)/)?.[1], host.origin + prefix + '/circuit/kernel/data/kernel.json');
   for (const script of previewScripts) {
     const bare = await fetch(host.origin + script);
     assert.equal(bare.status, 403);

@@ -56,7 +56,17 @@ export const previewScripts = new Set([
   'kernel/js/project-page', 'kernel/js/page-policy', 'kernel/js/controller', 'kernel/js/kernel', 'kernel/js/operators',
   'agent/js/operators', 'sej/js/sej', 'sej/js/declaration', 'sej/js/schema', 'sej/js/model',
 ].map(file => '/circuit/' + file + '.js'));
-previewScripts.add('/circuit/kernel/data/kernel.json');
+const previewDeclaration = '/circuit/kernel/data/kernel.json';
+previewScripts.add(previewDeclaration);
+// Chromium checks JSON module imports against connect-src. Only a Build page
+// needs the host declaration. Use the configured origin and fixed asset path,
+// never a URL from the project, request headers or query string.
+export function previewDocument(html, origin, prefix, build) {
+  const page = html.replace('./js/project-page.js', prefix + '/circuit/kernel/js/project-page.js');
+  if (!build) return page;
+  const declaration = new URL(prefix + previewDeclaration, origin).href;
+  return page.replace("default-src 'none';", "default-src 'none'; connect-src " + declaration + ";");
+}
 const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied','preview','controller','project-page','build-page','page-policy','run-scenario-circuit','debug-session'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];

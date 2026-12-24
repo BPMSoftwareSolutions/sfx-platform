@@ -17,7 +17,7 @@ export function routeAllowed(method, pathname) {
 export async function startDesktopHost({ platform, getConnection, ready = async () => {}, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = await createProjectService({getConnection,request});
   // Every page and file at the address the web serves it: the web's own asset map (web-assets.mjs).
-  const { CIRCUIT_FILES, previewScripts } = await import(pathToFileURL(path.join(platform, 'live-circuit/circuit/web-assets.mjs')).href);
+  const { CIRCUIT_FILES, previewScripts, previewDocument } = await import(pathToFileURL(path.join(platform, 'live-circuit/circuit/web-assets.mjs')).href);
   const secret = randomBytes(32).toString('hex');
   // The sandbox has no cookie. Its authenticated HTML gets an independent
   // per-launch path limited to the fixed, non-credentialed preview imports.
@@ -61,7 +61,7 @@ export async function startDesktopHost({ platform, getConnection, ready = async 
           const actual = await realpath(absolute), inside = path.relative(await realpath(root), actual);
           if (inside.startsWith('..') || path.isAbsolute(inside)) throw new Error();
           body = generated ?? await readFile(actual);
-          if (file === 'kernel/project.html') body = body.toString().replace('./js/project-page.js', prefix + '/circuit/kernel/js/project-page.js');
+          if (file === 'kernel/project.html') body = previewDocument(body.toString(), origin, prefix, url.searchParams.has('build'));
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
         res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); return;
       }

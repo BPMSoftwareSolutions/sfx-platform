@@ -1752,7 +1752,7 @@ function startPage(frame, run) {
   frame.addEventListener('load', () => {
     if (frame === previewFrame) frame.contentWindow?.postMessage(run.page, '*', [channel.port2]);
   }, { once: true });
-  frame.src = '/circuit/kernel/project.html';
+  frame.src = run.page.build ? '/circuit/kernel/project.html?build' : '/circuit/kernel/project.html';
 }
 function placePreview() {
   const D = fk?.D.resolution, preview = D && buildPreview(D, fk?.S.resolution);

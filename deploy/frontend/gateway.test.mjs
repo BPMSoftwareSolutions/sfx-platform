@@ -153,7 +153,8 @@ test('browser cookie boundary and live relay through the published routes', { ti
   };
   const target = await listen(upstream);
   const origin = 'https://staging.example';
-  const local = await listen(gateway({ origin, assets: 'public', request: (url, init) => {
+  const assets = fileURLToPath(new URL('../../live-circuit/circuit/', import.meta.url));
+  const local = await listen(gateway({ origin, assets, request: (url, init) => {
     assert.equal(new URL(url).origin, apiOrigin);
     return fetch(target + new URL(url).pathname + new URL(url).search, init);
   } }));
@@ -173,6 +174,12 @@ test('browser cookie boundary and live relay through the published routes', { ti
   assert(!JSON.stringify(body).includes(token));
   const cookie = set[0].split(';')[0] + '; other=do-not-forward';
   assert.equal((await (await fetch(base + '/session', { headers: { cookie } })).json()).authenticated, true);
+  const frame = local + '/circuit/kernel/project.html';
+  assert.equal((await fetch(frame + '?build', { redirect: 'manual' })).status, 303);
+  assert.doesNotMatch(await (await fetch(frame, { headers: { cookie } })).text(), /connect-src/);
+  const page = await (await fetch(frame + '?build', { headers: { cookie } })).text();
+  assert.match(page, /default-src 'none'/);
+  assert.equal(page.match(/connect-src ([^;]+)/)?.[1], origin + '/circuit/kernel/data/kernel.json');
   assert.equal((await post('/session/logout', { cookie })).status, 403);
   assert.equal((await post('/runs', { ...write, cookie, 'content-type': 'text/plain' })).status, 403);
   const drafts = { path: 'explorer-v1', content: randomBytes(16).toString('base64') };
