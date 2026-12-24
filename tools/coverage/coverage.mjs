@@ -5,8 +5,11 @@
  * with SFX_COVERAGE=<plan> writes its piece of the evidence into .coverage/<plan>/ (tools/coverage/evidence.mjs); this collects the pieces
  * into the ledger, holds it to its contract and verifies it against the map, every file it names read and held to its digest.
  *
- *   node tools/coverage/coverage.mjs <plan>            collect .coverage/<plan>/pieces/ into docs/coverage/<plan>.evidence.json and verify it
- *   node tools/coverage/coverage.mjs <plan> --verify   verify the ledger as it stands, collecting nothing
+ *   node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs <plan>            collect .coverage/<plan>/pieces/ into
+ *                                                                                                   docs/coverage/<plan>.evidence.json and verify it
+ *   node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs <plan> --verify   verify the ledger as it stands, collecting nothing
+ *
+ * The shared loader resolves its converted imports (panels.mjs is SEJ now), as docs/coverage/README.md runs it.
  *
  * It prints each scene's beats held and screens captured, then each finding, then the totals, and exits 1 until the plan is complete. The
  * plan is done only when it exits 0. verify is the design's (the integration README's verifier), taken as sfx-platform's own.

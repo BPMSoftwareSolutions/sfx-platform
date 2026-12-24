@@ -313,8 +313,8 @@ $env:NODE_OPTIONS = '--import=./tools/frontend-kernel/register.mjs'
 $env:SFX_COVERAGE = 'foundry'
 node --test (Get-ChildItem live-circuit/circuit/estate-foundry -Filter '*.test.mjs').FullName
 node tools/coverage/styles.mjs foundry
-node tools/coverage/capture.mjs foundry
-node tools/coverage/coverage.mjs foundry
+node --import ./tools/frontend-kernel/register.mjs tools/coverage/capture.mjs foundry
+node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs foundry
 node tools/foundry/check-providers.mjs
 Remove-Item Env:SFX_COVERAGE
 ```
