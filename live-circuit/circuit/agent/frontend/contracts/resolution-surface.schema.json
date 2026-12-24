@@ -968,6 +968,17 @@
       "pageCalling",
       "pageAnswer",
       "pageWait",
+      "quoteTitle",
+      "quoteSymbol",
+      "quotePrompt",
+      "quoteAction",
+      "quoteWait",
+      "quoteInvalid",
+      "quoteMissing",
+      "quoteUnavailable",
+      "quoteFailed",
+      "quoteObserved",
+      "quoteRun",
       "starting",
       "failedPreview",
       "unsupportedPreview",
@@ -1404,6 +1415,50 @@
        "minLength": 1
       },
       "pageWait": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteTitle": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteSymbol": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quotePrompt": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteAction": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteWait": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteInvalid": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteMissing": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteUnavailable": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteFailed": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteObserved": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quoteRun": {
        "type": "string",
        "minLength": 1
       },

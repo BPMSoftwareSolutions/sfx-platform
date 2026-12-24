@@ -39,6 +39,7 @@ import { coverageOf, inputWords } from '../../sej/js/coverage.js';
 import { trialsOf, recordedRunOf, fixturesOf } from '../../sej/js/paths.js';
 import { preview } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
+import { priceBinding, priceInput } from './page-provider.js';
 import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
@@ -521,6 +522,8 @@ function buildPageOf(D, s, src) {
   const ports = src.providers ?? [];
   const profiles = buildKernels(D).kernels.profiles;
   const bindings = kernels.map((/** @type {any} */ k) => ({ ...k, profile: profiles[k.provider], port: ports.find((/** @type {any} */ p) => p.id === k.provider) }));
+  // A bound lookup opens empty. Only a submission supplies the circuit's input.
+  if (priceBinding(bindings)) return { entry, source: circuit.text, bindings, lookup: true, given: null };
   // Prefer the project's own input. When a page declares all of it, even the choice of fixture is immaterial.
   const fields = circuit.value.given;
   const declared = fields.every((/** @type {any} */ f) => Object.hasOwn(f.schema ?? {}, 'const'))
@@ -921,6 +924,13 @@ export function buildPress(D, s, id) {
       return set({ assembled: manifest, stale: false, preview: null, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
     }
     case 'preview': return b.preview ? set({ preview: { ...b.preview, front: true } }) : s;
+    case 'submit-page': {
+      const p = buildPreview(D, s);
+      if (!p?.page.lookup || p.pending) return s;
+      const given = priceInput(p.value ?? '');
+      if (!given) return set({ preview: { ...p, invalid: true } });
+      return set({ preview: { page: { ...p.page, given }, value: given.symbol, front: true, pending: true } });
+    }
     case 'close-preview': return set({ preview: null });
     case 'run': {
       if (D.takes && D.build.interfaces.some((/** @type {any} */ i) => i.id === b.iface && i.entry === 'page')) {
@@ -952,6 +962,11 @@ export function buildPress(D, s, id) {
 export function buildType(D, s, t, text) {
   D = projectData(D, s.build?.project);
   const b = s.build, field = t.replace(/^input:/, ''), form = { ...s.form, [field]: text };
+  if (field === 'build-symbol' && b.preview?.page.lookup) {
+    if (b.preview.pending) return s;
+    const preview = { page: { ...b.preview.page, given: null }, value: text, front: true };
+    return { ...s, build: { ...b, preview } };
+  }
   if (field === 'build-name') return { ...s, form, build: { ...b, name: text, invalid: false } };
   if (field === 'build-feature') {
     // The line the engineer is typing on: where the text first differs from what it was.
@@ -1178,7 +1193,7 @@ export function buildWindows(D, s, ui) {
   const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
   for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
   if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
-  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview ? (preview.error ? D.surface.workspace.words[preview.error] : D.surface.workspace.words.starting) : null);
+  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview ? (preview.error ? D.surface.workspace.words[preview.error] : preview.page.lookup && !preview.pending ? D.surface.workspace.words.quotePrompt : D.surface.workspace.words.starting) : null);
   const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights, outcome, cursor: preview?.trace, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
     : `<p class="ed-note">${icon(GL.build)}<span>${esc(b.feature != null ? W.ready : W.empty)}</span></p>`;
   // The toolbar: each provider's action where it applies, a press of the engineer's (no request goes to a model). The fixtures run from

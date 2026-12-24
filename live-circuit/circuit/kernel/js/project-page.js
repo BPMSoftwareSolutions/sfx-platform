@@ -175,13 +175,15 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
     try {
       if (event.data?.build) {
         const { openBuildPage } = await import('./build-page.js');
-        // Yield at the actual call boundaries. The parent can acknowledge the
-        // observation, never supply an answer or select the next operation.
-        const observe = progress => new Promise(resolve => {
-          channel.onmessage = () => { channel.onmessage = null; resolve(); };
-          channel.postMessage({ progress });
+        // A progress acknowledgement is separate from a bound estate call.
+        // The frame has no network authority and receives only the port answer.
+        const exchange = message => new Promise(resolve => {
+          channel.onmessage = ({ data }) => { channel.onmessage = null; resolve(data); };
+          channel.postMessage(message);
         });
-        channel.postMessage(await openBuildPage(event.data.build, document, observe));
+        const observe = progress => exchange({ progress });
+        const invoke = async call => (await exchange({ call })).answer;
+        channel.postMessage(await openBuildPage(event.data.build, document, observe, invoke));
         return;
       }
       // Only report the outermost completed circuit. Live objects and arguments stay here.

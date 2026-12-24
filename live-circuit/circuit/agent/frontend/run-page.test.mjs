@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges } from '../js/project-experience.js';
+import { pricePort, priceAnswer, pageAdmission } from '../js/page-provider.js';
 import { initial, namedBuild, apply, shellHtml, previewFrames } from '../js/resolution-view.js';
 import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -51,7 +52,7 @@ Feature: Show Good morning!
 `;
 
 // Generate the entry from a feature and qualify it once. Retain the files alone.
-function assembled(text) {
+function assembled(text, lookup = null) {
   const D = project({ 'project.json': JSON.stringify({ project: id, interface: 'ui', files: [] }) });
   let s = namedBuild(D, initial(D, D.start), id, 'ui');
   const press = cmd => { s = buildPress(D, s, cmd); };
@@ -60,22 +61,27 @@ function assembled(text) {
   press('feature');
   type('feature', text);
   press('format');
-  const host = K.hosts.find(h => h.id === 'embody');
-  const request = structuredClone(host.request.oneOf.find(r => r.required.includes('view')));
-  const answer = structuredClone(host.answer.oneOf.find(r => r.required.includes('drawn')));
-  const fields = s.build.spec.input.fields;
-  const given = Object.fromEntries(fields.map(f => [f.name, f.schema.const]));
-  for (const f of fields) Object.assign(request.properties[f.name], f.schema);
-  answer.properties.drawn.maximum = 1;
-  D.ports = [{ id: host.id, request, answer }];
+  if (lookup) {
+    D.ports = [lookup.port];
+    D.build.run = { given: lookup.given, answers: lookup.answers };
+  } else {
+    const host = K.hosts.find(h => h.id === 'embody');
+    const request = structuredClone(host.request.oneOf.find(r => r.required.includes('view')));
+    const answer = structuredClone(host.answer.oneOf.find(r => r.required.includes('drawn')));
+    const fields = s.build.spec.input.fields;
+    const given = Object.fromEntries(fields.map(f => [f.name, f.schema.const]));
+    for (const f of fields) Object.assign(request.properties[f.name], f.schema);
+    answer.properties.drawn.maximum = 1;
+    D.ports = [{ id: host.id, request, answer }];
+    D.build.run = { given, answers: { show: { drawn: 1, digest: sha256(canonical(given.view)) } } };
+  }
   press('stage:bind');
   const src = Object.values(worldOf(D, workOf(s.build)))[0];
-  D.build.run = { given, answers: { show: { drawn: 1, digest: sha256(canonical(given.view)) } } };
   press('generate');
   generationOf(D, src).fixtures.forEach((f, i) => type('fixture:' + i, f.expect.outcome));
   press('keep');
   press('run-fixtures');
-  assert.equal(buildData(D, s).held, 2);
+  assert.equal(buildData(D, s).held, lookup ? 3 : 2);
   press('assemble');
   return Object.fromEntries(Object.values(buildFiles(D, s)).map(f => [f.path, f.text]));
 }
@@ -94,7 +100,7 @@ const documentOf = () => ({ body: element('body'), createElement: element });
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'changed-page', 'unsupported-page']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'ask-price', 'show-price', 'missing-price', 'changed-page', 'unsupported-page']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);
@@ -192,4 +198,147 @@ test('unsupported-page: other hosts and executable markup cannot stand in for th
     await assert.rejects(openBuildPage(apply(unsafe.D, unsafe.s, 'build:run').build.preview.page, doc), /Invalid view/);
   }
   assert.deepEqual(doc.body.childNodes, []);
+});
+
+// Consumer regression from the Stock Price project's feature. Only this test
+// has a retained answer (provider run cc12ef4a-40bc-8ca2-7205-d3edceb1615d).
+const priceFeature = `@capability:stock-price
+Feature: Look up a stock price
+  As a visitor
+  I want to enter a US stock symbol
+  So that I can see the price the market data provider observed.
+
+  Background:
+    Given the input stock-price-request.v1
+      | field | type | what it is | schema |
+      | symbol | string | The stock symbol. | {"type":"string","minLength":1,"maxLength":24,"pattern":"^[A-Z0-9.^=-]{1,24}$"} |
+      | region | string | The US market. | {"type":"string","const":"US"} |
+    When the visitor presses Get price
+    Then it ends at one of its outcomes in stock-price-result.v1
+      | outcome | classification | what it means | decided by |
+      | PRICE_SHOWN | success | Show the symbol, price, currency, observation time and source. | quote.disposition is "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED" |
+      | NO_QUOTE | failure | No complete quote is available for this symbol. | quote.disposition is "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED" |
+      | UNAVAILABLE | failure | The price provider is unavailable. | quote.disposition is "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE" |
+    And it calls its providers
+      | step | provider | kind | takes | spec | what it is asked for |
+      | quote | resolve-equity-market-price-evidence | capability | symbol, region | resolve-equity-market-price-evidence | Resolve a price observation for this symbol and region. |
+
+  @scenario:read-price @providers:resolve-equity-market-price-evidence
+  Scenario: Read a stock price
+    Given I entered a US stock symbol
+    When I press Get price
+    Then I see the symbol, price, currency, observation time and source
+
+  @scenario:missing-price @providers:resolve-equity-market-price-evidence
+  Scenario: Check a symbol with no complete quote
+    Given the market data is incomplete for my symbol
+    When I press Get price
+    Then I see that no complete quote is available
+
+  @scenario:provider-unavailable @providers:resolve-equity-market-price-evidence
+  Scenario: Retry when the provider is unavailable
+    Given the provider cannot return a price
+    When I press Get price
+    Then I see that the provider is unavailable and can try again
+`;
+const given = { symbol: 'MSFT', region: 'US' };
+const evidence = {
+  contractId: 'equity-market-price-evidence.v1', disposition: 'EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED',
+  payload: { ...given, observedPrice: 463.86, currency: 'USD', observedMarketTime: 1798132395,
+    exchange: 'NMS', marketState: 'REGULAR', sourceAttribution: 'Nasdaq Real Time Price' },
+};
+const stock = assembled(priceFeature, { port: pricePort, given, answers: { quote: priceAnswer(given, evidence) } });
+function lookup() {
+  const { D, s } = reopen(stock);
+  const ready = apply(D, s, 'build:run');
+  const type = (x, value) => buildType(D, x, 'input:build-symbol', value);
+  const submit = x => apply(D, x, 'build:submit-page');
+  return { D, ready, type, submit };
+}
+
+test('ask-price: Run opens an empty form. Only a valid submission supplies the frame input', async () => {
+  const { D, ready, type, submit } = lookup();
+  const html = shellHtml(D, ready);
+  assert.match(html, /Stock symbol/);
+  assert.match(html, /Get price/);
+  assert.doesNotMatch(html, /class="sr-preview"|Nasdaq Real Time Price/);
+  assert.equal(ready.build.preview.page.given, null);
+  assert.equal(buildData(D, ready).ran, false);
+  assert.throws(() => pageAdmission(ready.build.preview.page, { provider: pricePort.id, request: given }));
+  for (const invalid of ['', '   ', 'A B', 'a'.repeat(25), '<script>']) {
+    const bad = submit(type(ready, invalid));
+    assert.ok(bad.build.preview.invalid);
+    assert.equal(bad.build.preview.page.given, null);
+  }
+  const x = submit(type(ready, '  msft '));
+  assert.deepEqual(x.build.preview.page.given, given);
+  assert.equal(submit(x).build.preview.page, x.build.preview.page);
+  assert.deepEqual(buildKeptFiles(D, x), buildKeptFiles(D, ready));
+});
+
+test('show-price: the actual SEJ request admits one matching observation and the call stays active until its answer', async () => {
+  const { D, ready, type, submit } = lookup();
+  let x = submit(type(ready, 'msft'));
+  const { page } = x.build.preview;
+  const phases = [];
+  const observe = async event => {
+    phases.push(event.phase);
+    for (const trace of previewFrames(D, x, event)) {
+      x = { ...x, build: { ...x.build, preview: { ...x.build.preview, trace } } };
+    }
+  };
+  let answer;
+  const result = await openBuildPage(page, documentOf(), observe, async call => {
+    assert.equal(x.build.preview.trace.phase, 'call');
+    assert.equal(x.build.preview.trace.t, 'kernel:node-page');
+    const active = shellHtml(D, x);
+    assert.match(active, /aria-current="step"/);
+    assert.match(active, /Calling resolve-equity-market-price-evidence/);
+    assert.doesNotMatch(active, /<g class="[^"]*is-lit[^"]*"[^>]*data-t="build:part:variant:/);
+    assert.deepEqual(call.request, given);
+    for (const changed of [{ ...call, provider: 'other' }, { ...call, request: { ...given, symbol: 'QQQ' } },
+      { ...call, request: { ...given, other: true } }]) assert.throws(() => pageAdmission(page, changed));
+    const wrong = structuredClone(page);
+    wrong.bindings[0].port.request.additionalProperties = true;
+    assert.throws(() => pageAdmission(wrong, call));
+    assert.deepEqual(pageAdmission(page, call), { object: 'capability', operation: 'observe', subject: pricePort.id,
+      namespace: 'sidefx:capabilities', input: { contractId: 'live-equity-price-request.v1', payload: given } });
+    assert.throws(() => pageAdmission(page, call));
+    answer = priceAnswer(given, { ...evidence, payload: { ...evidence.payload, extra: 'omitted' } });
+    assert.deepEqual(answer, evidence);
+    return answer;
+  });
+  assert.deepEqual(phases, ['input', 'call', 'answer']);
+  assert.equal(result.outcome, 'PRICE_SHOWN');
+  const done = { ...x, build: { ...x.build, preview: { page, result: { ...result, answer }, front: true, runId: 'cc12ef4a' } } };
+  const html = shellHtml(D, done);
+  assert.match(html, /MSFT · NMS · REGULAR/);
+  assert.match(html, /463[.,]86 .*USD/);
+  assert.match(html, /Nasdaq Real Time Price/);
+  assert.match(html, /explorer\?run=cc12ef4a/);
+  const edited = type(done, 'qqq');
+  assert.doesNotMatch(shellHtml(D, edited), /Nasdaq Real Time Price|cc12ef4a/);
+  const next = submit(edited);
+  assert.equal(next.build.preview.page.given.symbol, 'QQQ');
+  assert.notEqual(next.build.preview.page, page);
+});
+
+test('missing-price: wrong, missing and refused answers never become a price', async () => {
+  const { D, ready, type, submit } = lookup();
+  for (const changed of [{ observedPrice: null }, { currency: '' }, { symbol: 'QQQ' }, { observedMarketTime: 0 }, { region: 'CA' }])
+    assert.throws(() => priceAnswer(given, { ...evidence, payload: { ...evidence.payload, ...changed } }));
+  for (const wrong of [null, {}, { ...evidence, contractId: 'other' }, { ...evidence, disposition: 'UNKNOWN' }])
+    assert.throws(() => priceAnswer(given, wrong));
+  for (const [disposition, expected] of [['NATIVE_MARKET_PRICE_TESTIMONY_REJECTED', 'NO_QUOTE'], ['EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE', 'UNAVAILABLE']]) {
+    const x = submit(type(ready, 'msft')), page = x.build.preview.page;
+    const answer = priceAnswer(given, { ...evidence, disposition });
+    assert.equal(answer.payload, undefined);
+    const result = await openBuildPage(page, documentOf(), undefined, async () => answer);
+    assert.equal(result.outcome, expected);
+    const done = { ...x, build: { ...x.build, preview: { page, result: { ...result, answer }, front: true } } };
+    const html = shellHtml(D, done);
+    assert.match(html, /role="alert"/);
+    assert.doesNotMatch(html, /Nasdaq Real Time Price/);
+    assert.ok(submit(type(done, 'msft')).build.preview.pending);
+  }
 });

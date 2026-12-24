@@ -51,6 +51,7 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
 import { buildPreview } from './build.js';
+import { pageAdmission, priceAnswer, priceFailure } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
@@ -1701,6 +1702,27 @@ function startPage(frame, run) {
   // The page object belongs to one Run press. A replacement, edit, close or
   // navigation retires its private port, including any pending acknowledgement.
   const watching = () => frame === previewFrame && fk?.S.resolution?.build?.preview?.page === run.key;
+  /** @type {any} */
+  let answer;
+  const invoke = async (/** @type {any} */ request) => {
+    if (!watching() || !fk?.S.resolution.build.preview.pending) return;
+    const page = run.page.build, admission = pageAdmission(page, request);
+    clearTimeout(timeout);
+    // Only the parent owns the signed-in transport. Keep the circuit on its
+    // call until the run stream exits and the matching output is available.
+    timeout = setTimeout(fail, 90000);
+    const receipt = await started(call, keptStream, admission, runId => {
+      if (!fk || !watching()) return;
+      const s = fk.S.resolution;
+      fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...s.build.preview, runId } } } };
+      drawFrontend();
+    });
+    if (!watching()) return;
+    answer = priceAnswer(page.given, receipt.output);
+    clearTimeout(timeout);
+    timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
+    channel.port1.postMessage({ answer });
+  };
   const advance = async (/** @type {any} */ progress) => {
     if (!fk || !watching()) return;
     clearTimeout(timeout);
@@ -1722,9 +1744,12 @@ function startPage(frame, run) {
     if (!fk || frame !== previewFrame || preview?.page !== run.key) return;
     clearTimeout(timeout);
     channel.port1.close();
-    const error = message?.unsupported ? 'unsupportedPreview' : message?.outcome ? null : 'failedPreview';
-    const result = error ? null : { ...message, given: preview.page.given };
-    fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error, trace: null } } } };
+    const lookup = preview.page.lookup;
+    const outcome = s.build.spec.outcomes.find((/** @type {any} */ o) => o.id === message?.outcome);
+    const valid = outcome && (!lookup || (answer && (outcome.classification === 'success') === !priceFailure(answer)));
+    const error = valid ? null : lookup ? 'quoteFailed' : message?.unsupported ? 'unsupportedPreview' : 'failedPreview';
+    const result = valid ? { ...message, given: preview.page.given, ...(lookup ? { answer } : {}) } : null;
+    fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error, trace: null, pending: false } } } };
     drawFrontend();
   };
   const fail = () => {
@@ -1738,6 +1763,7 @@ function startPage(frame, run) {
   };
   let timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
   channel.port1.onmessage = ({ data }) => {
+    if (run.page.build?.lookup && data?.call) return void invoke(data.call).catch(fail);
     if (run.page.build && data?.progress) return void advance(data.progress).catch(fail);
     if (run.page.build) return complete(data);
     if (!fk || frame !== previewFrame || !fk.S.ide || previewRun(fk.D, fk.S)?.key !== run.key) return;
@@ -1776,6 +1802,7 @@ function startPage(frame, run) {
 }
 function placePreview() {
   const D = fk?.D.resolution, preview = D && buildPreview(D, fk?.S.resolution);
+  if (preview?.page.lookup && !preview.pending) return removePreview();
   const box = /** @type {HTMLElement | null} */ (D ? root.querySelector('.sr-preview')
     : fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
   // Switching tabs or maximizing another window hides the same frame. A layout change never admits a new run.
@@ -2504,6 +2531,11 @@ if (FRONTEND) {
     node.addEventListener('keydown', e => {
       const el = /** @type {HTMLElement} */ (e.target);
       if (!fk?.D.resolution) return;
+      if (el.dataset.form === 'build-symbol' && e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        if (!e.repeat) projectPress('build:submit-page');
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); projectPress('explorer'); }
       else if (el.dataset.form === 'condition' && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); projectPress(e.key === 'Enter' ? 'ide:keep' : 'ide:cancel'); }
       else if (debugKey(e)) e.preventDefault();

@@ -42,6 +42,7 @@ import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
+import { priceFailure } from './page-provider.js';
 import { buildStart, buildPress, buildType, buildFiles, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData, workOf, worldOf, buildKernels } from './build.js';
 import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive, langWorks, langNeedOf, langDocs } from './language.js';
 import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows, proveEvidence, provePresent, proveActive, proveOpened, proveWorks } from './prove.js';
@@ -1720,6 +1721,31 @@ function dock(D, s, framed = false) {
   return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(D.shell.dock.label)}">${framed ? '' : head}${src}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
 
+/** The signed-in workspace owns both the submit control and the receipt.
+ * The result becomes visible only after the entry has selected its outcome.
+ * @param {any} W @param {any} preview */
+function pricePage(W, preview) {
+  const { pending, value, invalid, runId, error, result, page } = preview;
+  const provider = page.bindings[0].provider;
+  const failure = invalid ? 'quoteInvalid' : error ?? (result && priceFailure(result.answer));
+  let body = '';
+  if (failure) body = `<p role="alert">${esc(W[failure])}</p>`;
+  else if (pending) body = `<p role="status">${esc(preview.trace?.text ?? W.quoteWait)}</p><div class="sr-preview" hidden></div>`;
+  else if (result) {
+    const p = result.answer.payload;
+    const amount = new Intl.NumberFormat(undefined, { style: 'currency', currency: p.currency, maximumFractionDigits: 8 }).format(p.observedPrice);
+    const time = new Date(p.observedMarketTime * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'long' });
+    body = `<output aria-live="polite"><strong>${esc([p.symbol, p.exchange, p.marketState].filter(Boolean).join(' · '))}</strong>`
+      + `<b>${esc(amount)} <small>${esc(p.currency)}</small></b>`
+      + `<span>${esc(fill(W.quoteObserved, { time }))}</span><span>${esc(p.sourceAttribution)}</span></output>`;
+  }
+  const link = runId ? `<a href="/circuit/explorer?run=${encodeURIComponent(runId)}&amp;capability=${encodeURIComponent(provider)}&amp;namespace=sidefx%3Acapabilities" target="_blank" rel="noopener">${esc(W.quoteRun)} · ${esc(runId.slice(0, 8))}</a>` : '';
+  return `<section class="sr-quote"><h2>${esc(W.quoteTitle)}</h2><div>`
+    + `<label>${esc(W.quoteSymbol)}<input type="text" data-t="input:build-symbol" data-form="build-symbol" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(W.quotePrompt)}" value="${esc(value)}"${invalid ? ' aria-invalid="true"' : ''}${pending ? ' readonly' : ''}></label>`
+    + `<button type="button" data-t="build:submit-page"${pending ? ' disabled' : ''}>${esc(pending ? W.quoteWait : W.quoteAction)}</button></div>`
+    + `${body}<footer>${esc(provider)}${link}</footer></section>`;
+}
+
 /**
  * The Scenario run: the step as its scenario ran, in Gherkin, each clause with what the screen shows for it once the action lands, the
  * providers named where they act; before it lands, the scenario as its feature writes it. @param {any} D @param {any} s
@@ -1728,7 +1754,7 @@ function scenarioRun(D, s) {
   const preview = buildPreview(D, s);
   if (preview) {
     const W = D.surface.workspace.words, r = preview.result;
-    const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : preview.trace?.text ?? W.starting;
+    const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : preview.trace?.text ?? (preview.page.lookup && !preview.pending ? W.quotePrompt : W.starting);
     return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
   const b = s.at > 0 ? beatsOf(D.scenes[s.scene])[s.at - 1] : null, id = b?.serves?.scenario;
@@ -2105,8 +2131,8 @@ export function resolutionPage(D, s) {
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     const preview = buildPreview(D, s);
     if (preview) {
-      const body = preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
-      add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
+      const body = preview.page.lookup ? pricePage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
+      add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.lookup && !preview.pending ? W.quoteTitle : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
     }
     add('changes', { html: bw.changes });
     add('scenario', { html: scenarioRun(D, s) });

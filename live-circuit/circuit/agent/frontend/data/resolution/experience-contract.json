@@ -4689,6 +4689,7 @@
     "pause where a breakpoint stands and the kernel finds its condition true or refused on that frame’s scope (the given and every earlier answer), recording the value at each it runs on through; pause at the operation under the cursor, or on entry when no breakpoint is reached; run every fixture in turn",
     "capture what the user sees after each step, from the project’s own code: a UI project’s rendered page, a command-line project’s terminal with what it has written so far, and answer each pause with the screen as the steps before it left it, in debug-pause.v1",
     "each call is kept with its provider, kernel, request, answer and provenance, bound or controlled, and a project run takes only bound answers",
+    "a stock price page waits for Get price, calls resolve-equity-market-price-evidence with live-equity-price-request.v1 once per submission and shows only matching equity-market-price-evidence.v1 on the circuit’s success, clearing the observation on edit or failure",
     "the project’s interface runs in the kernel its binding names, a page on node-page in a sandboxed frame of its own and a command on node, and what it shows the user is run-output.v1",
     "for an edited working file it runs the content the working project names by digest, never the published copy",
     "Run opens the assembled entry on its bound kernel by digest, even after reopening the project, and renders a page in Live preview without running fixtures or using recorded answers",
