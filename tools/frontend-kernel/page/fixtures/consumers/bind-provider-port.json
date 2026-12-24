@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "bind-provider-port",
+  "about": "The binder on the circuit the Build scene leaves, its providers unbound: each bound by the port the catalogue declares for it, under the kernel its profile names, else the run's through the generic capability invocation. No command of it is written yet: the catalogue publishes no read of a capability's port by its id.",
+  "fixtures": [
+    {
+      "id": "binding-base",
+      "label": "Each provider is bound by the request and answer contracts its capability declares",
+      "clause": "/then/0",
+      "scene": "build",
+      "subject": "binding",
+      "change": {},
+      "expect": "BOUND",
+      "todo": "bind-provider-port has no command: no catalogue read answers a capability's port by its id (docs/coding-agent/bind-provider-port is unwritten)."
+    },
+    {
+      "id": "binding-profiled",
+      "label": "A provider its profile names a kernel for is bound under that kernel",
+      "clause": "/then/1",
+      "scene": "build",
+      "subject": "binding",
+      "change": { "profiles": { "read-code-into-circuit": "python" } },
+      "expect": "BOUND",
+      "todo": "bind-provider-port has no command: no catalogue read answers a capability's port by its id (docs/coding-agent/bind-provider-port is unwritten)."
+    },
+    {
+      "id": "binding-no-port",
+      "label": "A provider nothing declares a port for is never bound to a stand-in",
+      "clause": "/never/0",
+      "scene": "build",
+      "subject": "binding",
+      "change": { "ports": { "wording-model": null } },
+      "expect": "PORT_UNDECLARED",
+      "todo": "bind-provider-port has no command: no catalogue read answers a capability's port by its id (docs/coding-agent/bind-provider-port is unwritten)."
+    }
+  ]
+}

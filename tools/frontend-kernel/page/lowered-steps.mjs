@@ -52,15 +52,29 @@ export function portExpression(src, from = {}) {
  * given are read, by export name @param {string} [source] the module's text, where it isn't yet the file's @returns {Record<string, { source: any, expression: any }>}
  */
 export function loweredSteps(reader, path, from = {}, source = readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')) {
-  const out = reader.read({ file: attachmentOf({ name: path, path, source }), links: [], frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } });
+  const { steps, holes } = heldSteps(reader, path, from, source);
+  assert.deepEqual(holes, [], `${path} leaves holes`);
+  return /** @type {Record<string, { source: any, expression: any }>} */ (steps);
+}
+
+/**
+ * The steps a module states, each lowered where the reader left it no hole, and the holes it left, each with the export it stands in
+ * (`initialize` for a module's imports): a step a rule doesn't write yet is named, never patched. @param {any} reader linkedReader()
+ * @param {string} path @param {Record<string, Record<string, { from: string, path: string }>>} [from] @param {string} [source]
+ * @returns {{ steps: Record<string, { source: any, expression: any }>, holes: { step: string, line: number, node: string, text: string }[] }}
+ */
+export function heldSteps(reader, path, from = {}, source = readFileSync(new URL('../../../' + path, import.meta.url), 'utf8')) {
+  const out = reader.read({ file: attachmentOf({ name: path, path, source: source.replaceAll('\r\n', '\n') }), links: [], frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } });
   assert.equal(out.status, 'WRITTEN', `${path}: ${out.code}`);
-  assert.deepEqual(out.written.holes, [], `${path} leaves holes`);
+  const ports = Object.entries(out.written.app.ports), stepOf = (/** @type {string} */ id) => ports.find(([, p]) => /** @type {any} */ (p).source === id)?.[0] ?? id;
+  const holes = out.written.holes.map((/** @type {any} */ h) => ({ step: stepOf(h.source), line: h.line, node: h.node, text: h.text }));
   const steps = /** @type {Record<string, any>} */ ({});
-  for (const [name, port] of Object.entries(out.written.app.ports)) {
+  for (const [name, port] of ports) {
+    if (name === 'initialize' || holes.some((h) => h.step === name)) continue;
     const src = out.written.sources[/** @type {any} */ (port).source], expression = portExpression(src, from[name]);
     const foreign = [...opsOf(expression)].filter((op) => !KERNEL_OPS.has(op));
     assert.deepEqual(foreign, [], `${path} ${name} uses operators the kernels don't evaluate`);
     steps[name] = { source: src, expression };
   }
-  return steps;
+  return { steps, holes };
 }

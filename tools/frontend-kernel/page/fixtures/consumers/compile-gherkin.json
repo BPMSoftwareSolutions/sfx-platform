@@ -1,0 +1,72 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "compile-gherkin",
+  "about": "The Gherkin compiler as far as its command is written (docs/coding-agent/compile-gherkin): its leaf, the engine's featureOfGherkin and Gherkin's table rule, on the feature the Build scene ends on. Each change replaces a text on the first line holding it, or removes that line. It ends on COMPILED, the spec named by the digest of its canonical JSON, or FEATURE_REFUSED. The SEJ scaffold it writes from the spec is not written yet.",
+  "fixtures": [
+    {
+      "id": "gherkin-base",
+      "label": "The feature the Build scene ends on compiles: its input, outcomes and providers named",
+      "clause": "/then/0",
+      "scene": "build",
+      "subject": "gherkin",
+      "change": {},
+      "expect": "COMPILED"
+    },
+    {
+      "id": "gherkin-row-open",
+      "label": "A table row that isn't closed with its bar is refused",
+      "clause": "/then/0",
+      "scene": "build",
+      "subject": "gherkin",
+      "change": { "lines": { "$\"}     |": "$\"}" } },
+      "expect": "FEATURE_REFUSED"
+    },
+    {
+      "id": "gherkin-row-cells",
+      "label": "A table row with another count of cells than its table's is refused",
+      "clause": "/then/0",
+      "scene": "build",
+      "subject": "gherkin",
+      "change": { "lines": { "| string | The repository": "| string | extra | The repository" } },
+      "expect": "FEATURE_REFUSED"
+    },
+    {
+      "id": "gherkin-undeclared",
+      "label": "A scenario naming a provider no row declares is refused",
+      "clause": "/then/0",
+      "scene": "build",
+      "subject": "gherkin",
+      "change": { "lines": { "@providers:": "@providers:never-declared," } },
+      "expect": "FEATURE_REFUSED"
+    },
+    {
+      "id": "gherkin-no-input",
+      "label": "A feature that names no input yet doesn't compile",
+      "clause": "/then/0",
+      "scene": "build",
+      "subject": "gherkin",
+      "change": { "lines": { "Given the input": null } },
+      "expect": "FEATURE_REFUSED"
+    },
+    {
+      "id": "gherkin-same",
+      "label": "The same feature, a cell written with more space, compiles to the same spec, digest for digest",
+      "clause": "/then/5",
+      "scene": "build",
+      "subject": "gherkin",
+      "change": { "lines": { "| TRANSFORMED   | success ": "| TRANSFORMED   |   success " } },
+      "expect": "COMPILED",
+      "same": "/digest"
+    },
+    {
+      "id": "gherkin-scaffold",
+      "label": "Each time it compiles, its circuit is written in SEJ by rule, what the feature doesn't settle left open",
+      "clause": "/then/1",
+      "scene": "build",
+      "subject": "gherkin",
+      "change": { "lines": { "| TRANSFORMED   | success ": "| TRANSFORMED   | success  " } },
+      "expect": "COMPILED",
+      "todo": "compile-gherkin's SEJ scaffold is unwritten: tools/frontend-kernel/page/transformation-commands.mjs:28 lowers an object op's fields as an expression, so a form can't write {op:'path', path} as data; and its two kept documents need a nested read (docs/coding-agent/compile-gherkin)."
+    }
+  ]
+}

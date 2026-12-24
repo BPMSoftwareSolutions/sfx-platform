@@ -1,0 +1,62 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "assemble-software",
+  "about": "The assembler's command (docs/coding-agent/assemble-software) on the request the Build scene ends on: assemble-software-request.v1 with the scene's build request, its feature, its circuit with its bound ports and fixtures, a run of each fixture through its kernels and the coverage verifier's answer, project-store's own steps keeping the manifest. Each change is made to a fixture's run, to the coverage document or to what project-store answers, and every result is held to software-build-result.v1 and every manifest kept to software-manifest.v1 by the digest of its canonical JSON.",
+  "fixtures": [
+    {
+      "id": "assembly-base",
+      "label": "Every fixture reached its outcome and every input is covered on the same digests: BUILT, the manifest kept by its digest",
+      "clause": "/then/3",
+      "scene": "build",
+      "subject": "assembly",
+      "change": {},
+      "expect": "BUILT"
+    },
+    {
+      "id": "assembly-fixture-failed",
+      "label": "A fixture that reached another outcome leaves the project UNBUILT, naming it, and nothing is kept",
+      "clause": "/never/0",
+      "scene": "build",
+      "subject": "assembly",
+      "change": { "runs": { "choice-kept": { "outcome": "EXCEPTION" } } },
+      "expect": "UNBUILT"
+    },
+    {
+      "id": "assembly-fixture-unrun",
+      "label": "A fixture with no run on the circuit's digest leaves the project UNBUILT",
+      "clause": "/then/2",
+      "scene": "build",
+      "subject": "assembly",
+      "change": { "runs": { "steps-left-unplaced": null } },
+      "expect": "UNBUILT"
+    },
+    {
+      "id": "assembly-uncovered",
+      "label": "A circuit an input of which reaches no outcome is never assembled",
+      "clause": "/never/1",
+      "scene": "build",
+      "subject": "assembly",
+      "change": { "coverage": { "status": "UNCOVERED" } },
+      "expect": "UNBUILT"
+    },
+    {
+      "id": "assembly-unkept",
+      "label": "A manifest project-store refuses to keep is no pass: the assembler refuses, never BUILT",
+      "clause": "/never/3",
+      "scene": "build",
+      "subject": "assembly",
+      "change": { "store": { "status": "REFUSED", "code": "PROJECT_STORE_UNAVAILABLE" } },
+      "expect": "SOFTWARE_MANIFEST_UNKEPT"
+    },
+    {
+      "id": "assembly-by-rule",
+      "label": "The assembler asks nothing but project-store: no model is called, every digest worked out by rule",
+      "clause": "/never/4",
+      "scene": "build",
+      "subject": "assembly",
+      "change": { "runs": { "one-choice-open": { "outcome": "UNTRANSFORMED" } } },
+      "expect": "UNBUILT",
+      "asked": { "questions": 0 }
+    }
+  ]
+}

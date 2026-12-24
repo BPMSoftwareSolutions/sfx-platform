@@ -47,6 +47,11 @@ import WINDOWS from '../../../live-circuit/circuit/sej/contracts/windows.schema.
 import { hold as layoutHold, answer as layoutAnswer } from '../../../docs/coding-agent/keep-workspace-layout/form.mjs';
 import { storeEnvelope, arrangementOf } from '../../../docs/coding-agent/keep-workspace-layout/command.mjs';
 import { CALLER } from '../../../docs/coding-agent/project-store/command.mjs';
+import BUILD_RESULT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/software-build-result.v1.schema.json' with { type: 'json' };
+import BUILD_MANIFEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/software-manifest.v1.schema.json' with { type: 'json' };
+import { commandsOf as assemblerCommands, designRequest } from '../../../docs/coding-agent/assemble-software/command.mjs';
+import { runCommand, runLeaf } from '../../../docs/coding-agent/verify-circuit-coverage/leaf.mjs';
+import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherkin/parse.mjs';
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -583,8 +588,8 @@ const EDIT = { request: EDIT_REQUEST, projection: PROJECTION, draft: DRAFT, chan
 const beneath = (p, k) => `${p}/${k.split('.').map(t => t.replace(/~/g, '~0').replace(/\//g, '~1')).join('/')}`;
 /** Each node of a read draft by its pointer below the expression's own. @param {any} tree @returns {Map<string, any>} */
 const nodesOf = tree => { const out = new Map(); (function walk(n, p) { out.set(p, n); for (const [k, v] of Object.entries(n.args ?? {})) walk(v, beneath(p, k)); })(tree, ''); return out; };
-/** A range's node, or the step it calls, held in the SEJ: what a projection may write. @param {any} src @param {any} r */
-const heldBy = (src, r) => r.step ? src.steps.some(st => `/steps/${st.name}` === r.pointer && st.provider) : nodeAt(src, r.pointer) !== undefined;
+/** A range's node, or the step it stands on (every step takes a breakpoint), held in the SEJ: what a projection may write. @param {any} src @param {any} r */
+const heldBy = (src, r) => r.step ? src.steps.some(st => `/steps/${st.name}` === r.pointer) : nodeAt(src, r.pointer) !== undefined;
 /** The kernel's value of an SEJ expression on an input. @param {any} x @param {any} input */
 const kernelValue = (x, input) => { const k = preview(x, { input }); return 'value' in k ? k.value : null; };
 
@@ -628,7 +633,9 @@ async function langOf({ change }) {
     const broken = problems(doc, docs[kind]);
     if (broken.length) throw Error(kind.toUpperCase() + '_INVALID: ' + broken.join(', '));
   }
-  const src = worldOf(D, workOf(s.build))[s.build.spec.id], { projection: pr, draft, change: ch, verification: v, result } = docs ?? {};
+  // The circuit as the page reads it: over the project's own data where the scene works in another project than Build's (build.js projectData).
+  const P = s.build.project && D.projects?.[s.build.project] && D.build.project !== s.build.project ? { ...D, build: { ...D.build, ...D.projects[s.build.project] } } : D;
+  const src = worldOf(P, workOf(s.build))[s.build.spec.id], { projection: pr, draft, change: ch, verification: v, result } = docs ?? {};
   const profileOf = digest => Object.values(L.profiles).find(p => p.digest === digest) ?? null;
   if (pr) {
     const profile = profileOf(pr.profile), written = profile && projectCircuit(src, profile), first = p => pr.ranges.find(r => r.pointer === p);
@@ -656,7 +663,9 @@ async function langOf({ change }) {
     if (v.revision !== ch?.revision || v.change !== sha256(canonical(ch)) || !ch.after) throw Error('VERIFICATION_STALE');
     const profile = profileOf(v.profile), read = readExpression(draft.text, profile, src, ch.pointer), nodes = nodesOf(read.tree);
     for (const c of v.compared) {
-      const f = src.examples.find(x => x.label === c.fixture), input = f && { ...(f.given ?? {}), ...(f.answers ?? {}) };
+      // What the run read there, as the scenario runner kept it: the given, and each step's value on the run (a call's answer, else what it worked out).
+      const f = src.examples.find(x => x.label === c.fixture), run = docs.runs?.find(x => x.f.label === c.fixture)?.r;
+      const input = f && { ...(f.given ?? {}), ...Object.fromEntries((run?.steps ?? []).map(st => [st.name, st.calls?.[0]?.answer ?? st.value ?? null])) };
       if (!f || canonical(kernelValue(ch.after, input)) !== canonical(c.sej) || canonical(valueOf(read.tree, profile, input)) !== canonical(c.native)) throw Error('VERIFICATION_UNEVALUATED: ' + c.fixture);
       if (c.agree ? 'first' in c || canonical(c.native) !== canonical(c.sej) : !c.first) throw Error('VERIFICATION_INVALID: ' + c.fixture);
       if (!c.first) continue;
@@ -720,8 +729,71 @@ async function layoutOf({ scene, change }, questions) {
   return { answer: { ...applied, status: ends, reason: null } };
 }
 
+// ------------------------------------------------------------------ Build's assembler, Gherkin compiler and binder
+
+let assembler = null;
+/**
+ * The assembler as Build asks it (assemble-software): its command run as the kernel runs it, project-store's own steps and identity's
+ * procedures answering, on the request the design's Build sends where its scene ends (assemble-software-request.v1), each fixture's run
+ * patched by its fixture id as `runs` says (null: unrun), the coverage document as `coverage` says, and each project-store answer as
+ * `store` says. Every call it makes that isn't project-store's is a question asked. Its result holds to software-build-result.v1; a
+ * BUILT one names the manifest it kept, held to software-manifest.v1, by the digest of its canonical JSON and kept under that digest.
+ * It ends on BUILT or UNBUILT, or on the refusal the command answers.
+ */
+async function assemblyOf({ change }, questions) {
+  assembler ??= (await assemblerCommands())[0];
+  const base = designRequest();
+  const request = { ...base, runs: keyed(base.runs, change.runs, 'fixture'), coverage: change.coverage ? base.coverage.map(c => merge(c, change.coverage)) : base.coverage };
+  const kept = new Map();
+  let manifest = null;
+  const answer = runCommand(assembler, { principalId: CALLER, request }, dispatch => {
+    if (dispatch.executionTarget !== 'project-store') questions.push(canonical(dispatch));
+    const asked = dispatch.dispatchRequest.request;
+    if (asked) {
+      if (sha256(asked.text) !== asked.digest) throw Error('MANIFEST_DIGEST_MISMATCH');
+      manifest = JSON.parse(asked.text);
+    }
+    return merge(storeEnvelope(dispatch, kept).result, change.store);
+  });
+  if (!answer.contractId) throw Error(answer.code);
+  const broken = problems(BUILD_RESULT, answer);
+  if (broken.length) throw Error('SOFTWARE_BUILD_RESULT_INVALID: ' + broken.join(', '));
+  if (answer.status === BUILD_RESULT.properties.status.enum[0]) {
+    if (!manifest || problems(BUILD_MANIFEST, manifest).length) throw Error('SOFTWARE_MANIFEST_INVALID');
+    if (sha256(canonical(manifest)) !== answer.manifest) throw Error('MANIFEST_DIGEST_MISMATCH');
+  }
+  return { answer: { ...answer, reason: null } };
+}
+
+/**
+ * The Gherkin compiler as Build asks it (compile-gherkin), as far as its command is written: its leaf, gherkin.js, taking apart the
+ * feature the Build scene ends on, each line holding a text `lines` names having that text replaced (null removes the line). It ends on
+ * COMPILED, its spec named by the digest of its canonical JSON, or FEATURE_REFUSED at the line it names.
+ */
+async function gherkinOf({ change }) {
+  let lines = built.build.feature.split('\n');
+  for (const [at, by] of Object.entries(change.lines ?? {})) {
+    const i = lines.findIndex(l => l.includes(at));
+    if (i < 0) throw Error('NOT_FOUND: ' + at);
+    lines = by === null ? lines.filter((_, j) => j !== i) : lines.map((l, j) => j === i ? l.replace(at, by) : l);
+  }
+  const W = D.build.words, words = { rowOpen: W.rowOpen, rowCells: W.rowCells, undeclared: W.undeclared, noInput: W.noInput, noOutcomes: W.noOutcomes, noProviders: W.noProviders };
+  const got = runLeaf(gherkinLeaf(), { text: lines.join('\n'), words });
+  if (!got.spec) throw Error('FEATURE_REFUSED');
+  return { answer: { status: 'COMPILED', reason: null, line: null, digest: sha256(canonical(got.spec)) } };
+}
+
+/**
+ * The binder as Build asks it (bind-provider-port). No command of it is written yet: the catalogue publishes no read of a capability's
+ * port by its id, which the binder needs to bind by the contracts the capability declares.
+ */
+async function bindingOf() {
+  throw Error('BINDER_UNWRITTEN');
+}
+
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
-export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf };
+export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

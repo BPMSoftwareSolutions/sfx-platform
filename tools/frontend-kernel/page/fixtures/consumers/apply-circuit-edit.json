@@ -1,7 +1,7 @@
 {
   "$schema": "../../contracts/consumer-fixtures.schema.json",
   "consumer": "apply-circuit-edit",
-  "about": "The edit applier in the Edit scene (agent/js/language.js), on the engineer's decisions on drafts of the transformation agent's circuit. Every result is held to circuit-language-edit-result.v1 and its revision worked out again from the files the project keeps: the revision the decision started from, a new one only on APPLIED, the same one otherwise, and the project never assembled by the edit.",
+  "about": "The edit applier in the Edit scene, on the engineer's decisions on drafts of place-order. Every result is held to circuit-language-edit-result.v1: it names the revision the edit started from, changes it only on APPLIED to the revision the project's files now make, refuses with the check that failed, and never assembles the project.",
   "fixtures": [
     {
       "id": "apply-discarded",
@@ -9,27 +9,44 @@
       "clause": "/then/0",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "discard-change" },
+      "change": {
+        "beat": "discard-change"
+      },
       "expect": "UNCHANGED"
     },
     {
       "id": "apply-verified-change",
-      "label": "decide.open() != 0, verified on the current revision, applies as one SEJ edit: APPLIED with the new revision's digest",
+      "label": "request.quantity() > item.limit(), run and compared again on the current revision, applies as one SEJ edit: APPLIED with the new revision's digest",
       "clause": "/then/1",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "hold-failed-draft", "do": [{ "type": "input:lang-draft", "text": "decide.open() != 0" }, { "click": "lang:run" }, { "click": "lang:compare" }, { "click": "lang:accept" }] },
+      "change": {
+        "beat": "accept-change"
+      },
       "expect": "APPLIED"
     },
     {
       "id": "apply-failed-fixture",
-      "label": "A draft whose fixture failed and whose values disagree is REFUSED, with the fixture and the pointer",
+      "label": "The draft whose fixture failed and whose values disagree at the division is REFUSED, with the fixture and the pointer",
       "clause": "/then/2",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "hold-failed-draft" },
+      "change": {
+        "beat": "hold-failed-draft"
+      },
       "expect": "REFUSED",
       "reason": "FIXTURE"
+    },
+    {
+      "id": "apply-counts-handled",
+      "label": "The applied edit counts what it handled, read from its own record",
+      "clause": "/then/3",
+      "scene": "language",
+      "subject": "language",
+      "change": {
+        "beat": "accept-change"
+      },
+      "expect": "APPLIED"
     },
     {
       "id": "apply-stale-verification",
@@ -37,9 +54,27 @@
       "clause": "/never/0",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "refuse-stale" },
+      "change": {
+        "beat": "refuse-stale"
+      },
       "expect": "REFUSED",
       "reason": "STALE"
+    },
+    {
+      "id": "apply-never-runs",
+      "label": "A draft accepted before it runs is never run by the applier, and nothing is decided",
+      "clause": "/never/1",
+      "scene": "language",
+      "subject": "language",
+      "change": {
+        "beat": "review-change",
+        "do": [
+          {
+            "click": "lang:accept"
+          }
+        ]
+      },
+      "expect": "DRAFT_CHANGED"
     },
     {
       "id": "apply-never-assembles",
@@ -47,7 +82,9 @@
       "clause": "/never/2",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "accept-change" },
+      "change": {
+        "beat": "accept-change"
+      },
       "expect": "APPLIED"
     }
   ]

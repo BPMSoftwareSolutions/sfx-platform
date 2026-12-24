@@ -1,43 +1,68 @@
 {
   "$schema": "../../contracts/consumer-fixtures.schema.json",
   "consumer": "verify-expression-projection",
-  "about": "The projection verifier in the Edit scene, on drafts of EXCEPTION's condition in Java run on the circuit's three fixtures and compared. Every verification is held to expression-verification.v1: the change by digest on the change's revision, each value the kernel's on that fixture's input and Java's by the profile's own rules, a first difference the node both evaluations name with every part of it agreeing, and holding only when every fixture reached its outcome and every value agreed.",
+  "about": "The projection verifier in the Edit scene, on drafts of OVER_LIMIT's condition the engineer runs and compares in Java. Every verification is held to expression-verification.v1, names the change by digest on the change's revision, works each value out again by Java's rules and by the kernel, confirms each first difference, and holds only when every fixture reached its outcome and every value agreed.",
   "fixtures": [
     {
       "id": "verify-values-agree",
-      "label": "decide.open() % 2 > 0 is worked out by Java's rules and by the kernel on every fixture, and every value agrees",
+      "label": "request.quantity() > item.limit() is worked out by Java's rules and by the kernel on every fixture, and every value agrees",
       "clause": "/then/0",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "compare-values", "do": [{ "type": "input:lang-draft", "text": "decide.open() % 2 > 0" }, { "click": "lang:run" }, { "click": "lang:compare" }] },
+      "change": {
+        "beat": "compare-values",
+        "do": [
+          {
+            "type": "input:lang-draft",
+            "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()"
+          },
+          {
+            "click": "lang:run"
+          },
+          {
+            "click": "lang:compare"
+          }
+        ]
+      },
       "expect": "VERIFICATION_HOLDS"
     },
     {
       "id": "verify-first-difference",
-      "label": "decide.open() / 2.0 > 0 parts at the division on one choice open, named by its pointer with both values",
+      "label": "request.quantity() * 1.0 / item.limit() > 1 parts at the division, named by its pointer with both values",
       "clause": "/then/1",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "compare-values" },
+      "change": {
+        "beat": "compare-values"
+      },
       "expect": "VERIFICATION_FAILS"
     },
     {
       "id": "verify-missed-fixture",
-      "label": "decide.open() > 1 agrees on every value, and still doesn't hold: one choice open misses EXCEPTION",
+      "label": "request.quantity() > 20 agrees on every value, and still doesn't hold: Pens past the limit misses OVER_LIMIT",
       "clause": "/then/2",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "missed-outcome", "do": [{ "click": "lang:compare" }] },
+      "change": {
+        "beat": "missed-outcome",
+        "do": [
+          {
+            "click": "lang:compare"
+          }
+        ]
+      },
       "expect": "VERIFICATION_FAILS"
     },
     {
-      "id": "verify-holds",
-      "label": "decide.open() != 0 holds: every fixture reaches its outcome and every value agrees",
-      "clause": "/then/2",
+      "id": "verify-kernel-evaluates",
+      "label": "The verifier never evaluates SEJ itself: the division's SEJ value is the kernel's",
+      "clause": "/never/0",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "hold-failed-draft", "do": [{ "type": "input:lang-draft", "text": "decide.open() != 0" }, { "click": "lang:run" }, { "click": "lang:compare" }] },
-      "expect": "VERIFICATION_HOLDS"
+      "change": {
+        "beat": "compare-values"
+      },
+      "expect": "VERIFICATION_FAILS"
     },
     {
       "id": "verify-by-rule",
@@ -45,9 +70,13 @@
       "clause": "/never/1",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "compare-values", "do": [{ "type": "input:lang-draft", "text": "decide.open() % 2 > 0" }, { "click": "lang:run" }, { "click": "lang:compare" }] },
-      "expect": "VERIFICATION_HOLDS",
-      "asked": { "questions": 0 }
+      "change": {
+        "beat": "compare-values"
+      },
+      "expect": "VERIFICATION_FAILS",
+      "asked": {
+        "questions": 0
+      }
     },
     {
       "id": "verify-revision-moved",
@@ -55,7 +84,22 @@
       "clause": "/never/2",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "compare-values", "do": [{ "click": "ide:open:features/transformation-agent.feature" }, { "type": "input:build-feature", "after": "bringing it back.", "text": " An open choice is any count of them other than none." }] },
+      "change": {
+        "beat": "compare-values",
+        "do": [
+          {
+            "click": "ide:open:features/place-order.feature"
+          },
+          {
+            "type": "input:build-feature",
+            "after": "either way.",
+            "text": " Over the limit means more than the item’s per-order limit."
+          },
+          {
+            "click": "lang:front:java"
+          }
+        ]
+      },
       "expect": "DRAFT_CHANGED"
     }
   ]

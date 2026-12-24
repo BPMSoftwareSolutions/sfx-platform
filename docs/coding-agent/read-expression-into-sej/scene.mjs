@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { bundle } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { act, beatsOf, begin, seek } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
-import { worldOf, workOf } from '../../../live-circuit/circuit/agent/js/build.js';
+import { projectData, scenarioRunDoc, worldOf, workOf } from '../../../live-circuit/circuit/agent/js/build.js';
 import { langDocs } from '../../../live-circuit/circuit/agent/js/language.js';
 
 export const D = bundle();
@@ -19,39 +19,49 @@ export function servedProfile(digest) {
   return plain;
 }
 
-/** One consumer fixture's state. @param {any} f */
+/**
+ * One consumer fixture's state: the documents the page answers there, the circuit and the profile; and, where its last press was the
+ * engineer's decision, the documents as they stood when it was pressed, which the decision was made on (`decided`). @param {any} f
+ */
 export function stateOf(f) {
   const beats = beatsOf(D.scenes.language), k = f.change.beat ? beats.findIndex((b) => b.id === f.change.beat) + 1 : 1;
   if (!k) throw Error('NOT_FOUND: ' + f.change.beat);
-  let s = begin(D, seek(D, 'language', k - 1), k - 1);
-  for (const a of beats[k - 1].do) s = act(D, s, a);
+  let s = begin(D, seek(D, 'language', k - 1), k - 1), before = /** @type {any} */ (null), verified = null;
+  const play = (/** @type {any} */ a) => { before = langDocs(D, s); verified = before?.verification ?? verified; s = act(D, s, a); };
+  for (const a of beats[k - 1].do) play(a);
   s = { ...s, at: k };
-  for (const a of (f.change.do ?? []).flatMap((/** @type {any} */ a) => (typeof a === 'string' ? beats.find((b) => b.id === a)?.do ?? [] : [a]))) s = act(D, s, a);
-  const docs = langDocs(D, s), circuit = worldOf(D, workOf(s.build))[s.build.spec.id];
-  return { id: f.id, expect: f.expect, reason: f.reason ?? null, docs, circuit, profile: docs?.draft ? servedProfile(docs.draft.profile) : null };
+  if (f.change.extra) s = { ...s, build: { ...s.build, extra: [...(s.build.extra ?? []), ...Object.entries(f.change.extra).map(([to, sej]) => ({ source: s.build.spec.id, change: to, to: sej }))] } };
+  const actions = (f.change.do ?? []).flatMap((/** @type {any} */ a) => (typeof a === 'string' ? beats.find((b) => b.id === a)?.do ?? [] : [a]));
+  for (const a of actions) play(a);
+  const last = actions.at(-1) ?? beats[k - 1].do.at(-1), docs = langDocs(D, s), circuit = worldOf(projectData(D, s.build.project), workOf(s.build))[s.build.spec.id];
+  const decided = ['lang:accept', 'lang:discard'].includes(last?.click) ? before : null;
+  const runs = docs?.runs ? docs.runs.map((/** @type {any} */ x) => scenarioRunDoc(projectData(D, s.build.project), s.build, circuit, x.f, x.r)) : null;
+  return { id: f.id, expect: f.expect, reason: f.reason ?? null, docs, decided, verified, runs, circuit, profile: docs?.draft ? servedProfile(docs.draft.profile) : null };
 }
 
 /** Every state a consumer's fixtures name, by fixture id. @param {string} consumer */
 export const statesOf = (consumer) => fixtures(consumer).map(stateOf);
 
 /**
- * What a fixture's run read, as the scenario runner reported it: the given, and each step's value on the run (a call's answer, else what
- * the step worked out). @param {any} f the fixture @param {any} run its run on the candidate
- */
-const scopeOf = (f, run) => ({ ...(f.given ?? {}), ...Object.fromEntries((run?.steps ?? []).map((/** @type {any} */ st) => [st.name, st.calls?.[0]?.answer ?? st.value ?? null])) });
-
-/**
  * The commands' fixture states, as states.json keeps them: each consumer fixture's request to its command and what the page answered there.
- * A reader's request is the draft with its projection, circuit and profile; a verifier's is the draft, the change, the circuit, the profile,
- * what each fixture reached and what each run read, kept only where the page compared the change.
+ * Each request holds exactly the members its request contract settles (the owner's decision of 2026-12-23). A reader's is the draft and
+ * its projection; a verifier's the projection, the change and the scenario runner's runs of the candidate, kept only where the page
+ * compared the change; a projector's the circuit alone, a bare sej-source, kept where the page wrote a projection; an applier's the edit
+ * request, the change, the verification the decision names and the decision, kept where the engineer decided. Beside a reader's and a
+ * verifier's request is what project-store would hand it by digest once a member names it (`stored`): qualification material only.
  */
 export function keptStates() {
   const read = statesOf('read-expression-into-sej').filter((s) => s.docs?.change).map((s) => ({ consumer: 'read-expression-into-sej', id: s.id, expect: s.expect, reason: s.reason,
-    request: { draft: s.docs.draft, projection: s.docs.projection, circuit: s.circuit, profile: s.profile }, page: s.docs.change }));
+    request: { contractId: 'read-expression-into-sej-request.v1', draft: s.docs.draft, projection: s.docs.projection }, stored: { circuit: s.circuit }, page: s.docs.change }));
   const verify = statesOf('verify-expression-projection').filter((s) => s.docs?.verification).map((s) => ({ consumer: 'verify-expression-projection', id: s.id, expect: s.expect, reason: s.reason,
-    request: { draft: s.docs.draft, change: s.docs.change, circuit: s.circuit, profile: s.profile, runs: s.docs.verification.fixtures,
-      scopes: s.docs.runs.map((/** @type {any} */ x) => scopeOf(x.f, x.r)) }, page: s.docs.verification }));
-  return JSON.parse(JSON.stringify([...read, ...verify]));
+    request: { contractId: 'verify-expression-projection-request.v1', projection: s.docs.projection, change: s.docs.change, runs: s.runs },
+    stored: { draft: s.docs.draft, circuit: s.circuit }, page: s.docs.verification }));
+  const project = statesOf('project-sej-expression').filter((s) => s.docs?.projection).map((s) => ({ consumer: 'project-sej-expression', id: s.id, expect: s.expect, reason: s.reason,
+    request: s.circuit, page: s.docs.projection }));
+  const apply = statesOf('apply-circuit-edit').filter((s) => s.docs?.result && s.decided?.change).map((s) => ({ consumer: 'apply-circuit-edit', id: s.id, expect: s.expect, reason: s.reason,
+    request: { contractId: 'apply-circuit-edit-request.v1', request: s.decided.request, change: s.decided.change, verification: s.decided.verification ?? s.verified,
+      decision: s.docs.decision }, page: s.docs.result }));
+  return JSON.parse(JSON.stringify([...read, ...verify, ...project, ...apply]));
 }
 
 // node --import ./tools/frontend-kernel/register.mjs docs/coding-agent/read-expression-into-sej/scene.mjs   writes states.json beside it

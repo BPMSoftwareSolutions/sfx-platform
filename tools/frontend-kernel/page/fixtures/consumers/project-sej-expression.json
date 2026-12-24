@@ -1,11 +1,11 @@
 {
   "$schema": "../../contracts/consumer-fixtures.schema.json",
   "consumer": "project-sej-expression",
-  "about": "The language projector in the Edit scene, on the transformation agent's circuit as the Build scene left it, opened in Java. Each change plays the scene to a beat, accepts an SEJ edit or does what the engineer does after, and every projection is held to expression-projection.v1: on the working revision by digest, every range it maps holding a node of the SEJ, every step a call and every field and condition a range, every expression it writes read back by the same profile to the SEJ it came from unless a node of it is drawn opaque, and the same source written again from the same revision.",
+  "about": "The language projector in the Edit scene, writing place-order in Java and Python. Every projection is held to expression-projection.v1 and written again from the same SEJ: on the working revision, mapping every step to its call and every field and condition to its range, each read back by the same profile to the SEJ it came from, or drawn opaque where no form writes it.",
   "fixtures": [
     {
       "id": "projection-base",
-      "label": "Opened in Java, the circuit is written a call for each step, a line for each field it sends and for each outcome's condition",
+      "label": "Opened in Java, place-order is written a call for each step, a line for each field it sends and for each outcome's condition",
       "clause": "/then/0",
       "scene": "language",
       "subject": "language",
@@ -14,11 +14,17 @@
     },
     {
       "id": "projection-selected-field",
-      "label": "Selecting word's resolution field highlights the range the projection maps to its pointer",
+      "label": "Selecting order's totalCents field highlights the range the projection maps to its pointer",
       "clause": "/then/1",
       "scene": "language",
       "subject": "language",
-      "change": { "do": [{ "click": "lang:at:/steps/word/expression/fields/resolution" }] },
+      "change": {
+        "do": [
+          {
+            "click": "lang:at:/steps/order/expression/fields/totalCents"
+          }
+        ]
+      },
       "expect": "PROJECTED"
     },
     {
@@ -27,7 +33,22 @@
       "clause": "/then/2",
       "scene": "language",
       "subject": "language",
-      "change": { "extra": { "/steps/word/expression/fields/resolution": { "op": "lower-case", "value": { "op": "path", "path": "decide.resolution.digest" } } } },
+      "change": {
+        "extra": {
+          "/steps/order/expression/fields/totalCents": {
+            "op": "lower-case",
+            "value": {
+              "op": "literal",
+              "value": "MUG"
+            }
+          }
+        },
+        "do": [
+          {
+            "click": "lang:at:/steps/order/expression/fields/totalCents"
+          }
+        ]
+      },
       "expect": "PROJECTED",
       "reason": "OPAQUE"
     },
@@ -37,7 +58,16 @@
       "clause": "/then/3",
       "scene": "language",
       "subject": "language",
-      "change": { "do": [{ "click": "lang:open:python" }, { "click": "lang:front:java" }] },
+      "change": {
+        "do": [
+          {
+            "click": "lang:open:python"
+          },
+          {
+            "click": "lang:front:java"
+          }
+        ]
+      },
       "expect": "PROJECTED",
       "same": "/projection/source/digest"
     },
@@ -47,9 +77,17 @@
       "clause": "/never/0",
       "scene": "language",
       "subject": "language",
-      "change": { "do": [{ "click": "lang:open:python" }] },
+      "change": {
+        "do": [
+          {
+            "click": "lang:open:python"
+          }
+        ]
+      },
       "expect": "PROJECTED",
-      "asked": { "questions": 0 }
+      "asked": {
+        "questions": 0
+      }
     },
     {
       "id": "projection-after-apply",
@@ -57,7 +95,9 @@
       "clause": "/never/1",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "accept-change" },
+      "change": {
+        "beat": "accept-change"
+      },
       "expect": "APPLIED"
     },
     {
@@ -66,7 +106,9 @@
       "clause": "/never/2",
       "scene": "language",
       "subject": "language",
-      "change": { "beat": "refuse-stale" },
+      "change": {
+        "beat": "refuse-stale"
+      },
       "expect": "REFUSED",
       "reason": "STALE"
     }
