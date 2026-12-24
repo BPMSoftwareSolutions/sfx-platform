@@ -53,7 +53,7 @@ import * as resolution from './resolution-view.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
-import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej } from './ide.js';
+import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, startRequest } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
@@ -972,7 +972,7 @@ const born = new Map();
  */
 async function makeProject(again = null, sej = null) {
   const was = again ? born.get(again) : null, before = was?.record ?? null, reach = was ? was.reach ?? null : sej;
-  const page = fk, name = before?.name ?? String((reach ? page?.S.form.sejName : page?.S.form.projectName) ?? '').trim();
+  const page = fk, name = before?.name ?? String(page?.S.form.projectName ?? '').trim();
   if (!page || !name || page.D.making === true) return;
   const colors = W.look.projects.colors, color = before?.color ?? colors[(page.D.places?.projects.length ?? 0) % colors.length];
   page.D.making = true;
@@ -1111,6 +1111,8 @@ async function importGithub() {
       run: (/** @type {any} */ request) => started(call, keptStream, request, run => stage(labels.start, run)),
       progress: (/** @type {any} */ file) => stage(fill(labels.file, { ...file, commit: file.commit.slice(0,8) })),
     });
+    const named = String(form.projectName ?? '').trim();
+    if (named) snapshot.name = named;
     stage(fill(labels.create, { name: snapshot.name }));
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
@@ -2151,10 +2153,21 @@ function frontendAction(t, onBoard) {
     if (fk.D.github.open) root.querySelector('input[data-form="repoUrl"]')?.focus();
     return;
   }
-  if (t === 'project:new') { if (!fk.D.github?.busy) void makeProject(); return; }
-  // A new SEJ project: how its user reaches it chosen, then made as New project is, and opened in Build.
+  // New project (start-project.v1.feature): what it starts from, how new software's user reaches it, then Create, which makes what the
+  // form says: new software made as a project reached as chosen and opened in Build, a repository read into one, or an empty one.
+  if (t.startsWith('start:')) {
+    fk.S = { ...fk.S, form: { ...fk.S.form, start: t.slice(6) } };
+    drawFrontend();
+    if (t === 'start:repository') root.querySelector('input[data-form="repoUrl"]')?.focus();
+    return;
+  }
   if (t.startsWith('sej:reach:')) { fk.S = { ...fk.S, form: { ...fk.S.form, sejReach: t.slice(10) } }; return drawFrontend(); }
-  if (t === 'sej:new') { if (!fk.D.github?.busy) void makeProject(null, fk.S.form.sejReach ?? null); return; }
+  if (t === 'project:create') {
+    const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);
+    if (asked?.start === 'repository') return void importGithub();
+    if (asked) void makeProject(null, asked.interface);
+    return;
+  }
   if (t === 'add:files' || t === 'add:folder') return pickFiles(t === 'add:folder');
   if (t === 'keep:again') return keepAgain();
   if (fk.D.added) fk.D.added = null;
@@ -2240,8 +2253,10 @@ if (FRONTEND) {
       return;
     }
     if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
-    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','sejName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
+    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
+      // New project's Create lights, and says what it waits for, as its name or address is typed.
+      if (!fk.S.ide && fk.S.screen === 'ide' && (el.dataset.form === 'projectName' || el.dataset.form === 'repoUrl')) drawFrontend();
     }
   });
   root.addEventListener('change', (e) => {
@@ -2281,8 +2296,7 @@ if (FRONTEND) {
     if (el instanceof HTMLTextAreaElement && el.dataset.form === 'code' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); typed(el); }
     if (el instanceof HTMLInputElement && el.dataset.form === 'file' && e.key === 'Enter') { e.preventDefault(); frontendAction('new:go', false); }
     if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('github:run', false); }
-    if (el instanceof HTMLInputElement && el.dataset.form === 'projectName' && e.key === 'Enter') { e.preventDefault(); frontendAction('project:new', false); }
-    if (el instanceof HTMLInputElement && el.dataset.form === 'sejName' && e.key === 'Enter') { e.preventDefault(); frontendAction('sej:new', false); }
+    if (el instanceof HTMLInputElement && el.dataset.form === 'projectName' && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
   });
   root.addEventListener('change', e => {
     const el = e.target;
@@ -2355,6 +2369,9 @@ function drawProject(D, state) {
     shownSteps = JSON.stringify(steps);
     shell.update({ steps, subject: data.project.name });
   }
+  // The shell's list lights the project whose code is open, as Frontend kernel's screens do, so a list that folds folds beside it.
+  const list = listOf(S, W, { code: data.project.id }), json = JSON.stringify(list);
+  if (json !== shownList) { shownList = json; shell.list(list); }
   root.classList.add('sr-surface');
   morph(root, `<div class="wb-surface sr-surface sr-main" data-theme="${theme}">${frontend.viewHtml(D, state)}</div>`);
   root.removeAttribute('aria-busy');

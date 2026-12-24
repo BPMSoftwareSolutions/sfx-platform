@@ -10,7 +10,7 @@
 //   - A served press of a catalogue consumer sends what its row of the scene's feature takes, held to its flow contract; its answer is held
 //     to a contract the consumer produces, and a refusal is never a pass. The answer is the outcome: the page's prediction stands only where
 //     the answer is what it predicted, and a difference is shown apart.
-//   - A new SEJ project is offered beside New project and the GitHub import, in Build's own words, named and reached as the engineer chooses;
+//   - A new SEJ project is New project's New software (start-project.test.mjs holds the chooser, scenario by scenario);
 //     its manifest is Build's, never read as the Frontend kernel's declaration; it opens in Build with the served experience contract.
 // node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/live-build.test.mjs
 import assert from 'node:assert/strict';
@@ -24,7 +24,6 @@ import { servedOf, catalogued, requestOf, producedOf, answerHeld, foldAnswer, ro
 import { projectExperience, buildProjectOf, servedTo } from '../js/project-experience.js';
 import { initial, apply, beatsOf, begin, act, needOfPress, heldDocs, namedBuild, shellHtml } from '../js/resolution-view.js';
 import { buildFiles } from '../js/build.js';
-import { ideChoose, ideTargets } from '../js/ide.js';
 import { J } from '../../sej/js/data.js';
 import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
@@ -230,30 +229,6 @@ test('an answer is held to what its consumer produces, a refusal is never a pass
   assert.ok(!differed.marked && !differed.answers.at(-1).agrees, 'a prediction the answer differs from is not taken');
   const turn = differed.said.at(-1);
   assert.deepEqual(turn.evidence.map((/** @type {any} */ e) => [e.label, e.value]), [[D.surface.assembly.observed, other.value], [D.surface.assembly.expected, /** @type {any} */ (predicted).value]], 'shown apart');
-});
-
-test('the Project chooser offers a new SEJ project in Build\'s own words, named and reached as the engineer chooses', () => {
-  const FD = { ide: A.frontendIde, places: { code: null, projects: [] }, making: false, github: null, sejOffered: true };
-  const S = { screen: 'ide', ide: null, form: { sejName: 'Agent', sejReach: B.interfaces[2].id }, dock: false };
-  const html = ideChoose(FD, S);
-  for (const w of [B.words.newTitle, B.words.create, B.words.interface]) assert.ok(html.includes(w), `says ${w}`);
-  for (const i of B.interfaces) assert.ok(html.includes(`data-t="sej:reach:${i.id}"`) && html.includes(i.word), `offers ${i.word}`);
-  assert.match(html, /data-t="sej:new"/);
-  assert.match(html, /data-form="sejName"/);
-  assert.match(html, new RegExp(`data-t="sej:reach:${B.interfaces[2].id}"[^>]*aria-pressed="true"`));
-  const out = new Set();
-  ideTargets(FD, S, out);
-  for (const t of ['input:sej-name', 'sej:new', ...B.interfaces.map((/** @type {any} */ i) => `sej:reach:${i.id}`)]) assert.ok(out.has(t), `${t} is a target`);
-  const none = new Set();
-  ideTargets(FD, { ...S, form: { sejName: '' } }, none);
-  assert.ok(!none.has('sej:new'), 'nothing named, nothing reached: nothing to create');
-  const busy = ideChoose({ ...FD, making: true }, S);
-  assert.match(busy, /data-t="sej:new"[^>]*disabled/);
-  // Where Build can't draw a project of the engineer's own, no way in to it is offered.
-  const off = { ...FD, sejOffered: false }, closed = new Set();
-  assert.doesNotMatch(ideChoose(off, S), /sej:/);
-  ideTargets(off, S, closed);
-  assert.ok(![...closed].some((t) => t.startsWith('sej:')));
 });
 
 test('a live Build project draws in the one shell without the design\'s example', () => {

@@ -93,6 +93,15 @@
     "type": "string",
     "pattern": "^frontend/data/resolution/features/[a-z][a-z0-9.-]*\\.feature$"
    }
+  },
+  "interface": {
+   "type": "array",
+   "uniqueItems": true,
+   "description": "Project code's interface decisions outside its scenes, each a Gherkin feature written before it was built (docs/scenario-driven-architecture.md#how-it-is-held), served as text: what the page shows and does, scenario by scenario, for UX to evaluate in the Gherkin and on the screen.",
+   "items": {
+    "type": "string",
+    "pattern": "^frontend/data/interface/[a-z][a-z0-9.-]*\\.feature$"
+   }
   }
  }
 }

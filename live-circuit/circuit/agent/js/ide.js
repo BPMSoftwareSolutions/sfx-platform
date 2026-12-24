@@ -373,12 +373,13 @@ const hopsNow = (D, S) => { const c = here(D, S); return c.app ? hopsOf(D, c.P, 
 /** Every part the IDE draws a press on. @param {any} D @param {any} S @param {Set<string>} out */
 export function ideTargets(D, S, out) {
   const I = S.ide;
-  // With no project chosen, a new SEJ project is offered beside New project, where Build draws one: named, reached as one of Build's
-  // interfaces, then created.
-  if (!I && S.screen === 'ide' && D.places && D.sejOffered) {
-    out.add('input:sej-name');
-    for (const i of A.resolutionBuild.interfaces) out.add(`sej:reach:${i.id}`);
-    if (sejReady(D, S)) out.add('sej:new');
+  // With no project chosen, New project (start-project.v1.feature): its name, each start offered, how new software's user reaches it, and
+  // Create once it says what to make.
+  if (!I && S.screen === 'ide' && D.places) {
+    out.add('input:project-name');
+    for (const id of startsOf(D)) out.add(`start:${id}`);
+    if (startOf(D, S) === 'software') for (const i of A.resolutionBuild.interfaces) out.add(`sej:reach:${i.id}`);
+    if (startRequest(D, S) && D.making !== true && !D.github?.busy) out.add('project:create');
   }
   if (!I) return;
   out.add('view:ide');
@@ -961,23 +962,65 @@ export function ideChoose(D, S) {
   const body = L.code ? `<p class="ed-note">${icon('alert')}<span>${esc(fill(W.failed, { code: L.code }))}</span></p>`
     : !L.projects.length ? `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`
     : `<ul class="fk-tree">${L.projects.map((/** @type {any} */ p) => `<li class="fk-tf"><button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(W.open, { name: p.name }))}">${icon('cube')}<span>${esc(p.name)}</span></button></li>`).join('')}</ul>`;
-  const making = D.making === true ? `<p class="ed-note">${icon('stopwatch')}<span>${esc(W.creating)}</span></p>` : D.making ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
-  const make = `<div class="fk-newproj"><label><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(S.form.projectName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${D.making === true ? ' disabled' : ''}></label>${btn('project:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.made, D.github?.busy || D.making === true)}</div>${making}`;
   const waits = D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
-  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${githubHtml(D, S)}${make}${D.sejOffered ? newSejHtml(D, S) : ''}${body}</section></div>`;
+  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${newProjectHtml(D, S)}${body}</section></div>`;
 }
 
-/** Whether a new SEJ project can be created: reached as one of Build's interfaces, and nothing being made. Its name is read as it is
- * pressed, as New project's is: a press with none makes nothing. @param {any} D @param {any} S */
-const sejReady = (D, S) => A.resolutionBuild.interfaces.some((/** @type {any} */ i) => i.id === S.form?.sejReach) && D.making !== true && !D.github?.busy;
+/** The starts New project offers, in order (start-project.v1.feature): new software only where Build draws a project of the engineer's
+ * own, then a public GitHub repository, then empty. @param {any} D */
+const startsOf = (D) => ['software', 'repository', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
+/** The start chosen, where it is one New project offers. @param {any} D @param {any} S @returns {string | null} */
+const startOf = (D, S) => (startsOf(D).includes(S.form?.start) ? S.form.start : null);
 /**
- * A new SEJ project, in Build's own words (build-words.json): its name and how its user reaches it, then Create. Identity issues its id
- * (arrange-agent-conversation, as New project does), and it opens at its address in Build. @param {any} D @param {any} S
+ * What Create waits for, in New project's words (create-waits): what it starts from, a repository's address, a name, or how new
+ * software's user reaches it; null once New project says what to make. @param {any} D @param {any} S @returns {string | null}
  */
-function newSejHtml(D, S) {
-  const B = A.resolutionBuild, W = B.words, busy = D.making === true || !!D.github?.busy, reach = S.form?.sejReach ?? null;
-  const kinds = B.interfaces.map((/** @type {any} */ i) => `<button type="button" class="seg-b${reach === i.id ? ' on' : ''}" data-t="sej:reach:${esc(i.id)}" aria-pressed="${reach === i.id}" title="${esc(`${W.interface} · ${i.word}`)}"${busy ? ' disabled' : ''}>${icon(i.glyph)}<span>${esc(i.word)}</span></button>`).join('');
-  return `<div class="fk-newproj fk-newsej"><label><span>${esc(W.newTitle)}</span><input data-t="input:sej-name" data-form="sejName" value="${esc(S.form?.sejName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${busy ? ' disabled' : ''}></label><span class="seg" role="group" aria-label="${esc(W.interface)}"><span>${esc(W.interface)}</span>${kinds}</span>${btn('sej:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.createAbout, !sejReady(D, S))}</div>`;
+export function startWaits(D, S) {
+  const W = D.ide.projects.waits, f = S.form ?? {}, start = startOf(D, S);
+  if (!start) return W.start;
+  if (start === 'repository') return String(f.repoUrl ?? '').trim() ? null : W.repository;
+  if (!String(f.projectName ?? '').trim()) return W.name;
+  if (start === 'software' && !A.resolutionBuild.interfaces.some((/** @type {any} */ i) => i.id === f.sejReach)) return W.reach;
+  return null;
+}
+/**
+ * What Create asks, the feature's input (project-start-request.v1): the name typed (a repository's project, unnamed, is named after it),
+ * the start, how new software's user reaches it and the repository's address; null while Create waits. @param {any} D @param {any} S
+ */
+export function startRequest(D, S) {
+  if (startWaits(D, S) !== null) return null;
+  const f = S.form ?? {}, start = startOf(D, S);
+  return { name: String(f.projectName ?? '').trim() || null, start, interface: start === 'software' ? f.sejReach : null, repository: start === 'repository' ? String(f.repoUrl).trim() : null };
+}
+/**
+ * New project (start-project.v1.feature): its name, what it starts from, each start saying where it opens, what the start chosen needs
+ * (how new software's user reaches it, by Build's interfaces; a repository's address, its entry and the saved page it may reuse), and
+ * one Create, unlit while it says beside it what it waits for. What identity or the import says is said here, what was typed kept, and
+ * Create offered again after a refusal. @param {any} D @param {any} S
+ */
+function newProjectHtml(D, S) {
+  const W = D.ide.projects, G = D.ide.github, B = A.resolutionBuild, f = S.form ?? {}, start = startOf(D, S), gh = D.github ?? {};
+  const busy = D.making === true || !!gh.busy, off = busy ? ' disabled' : '', again = typeof D.making === 'string', waits = startWaits(D, S);
+  const name = `<label class="fk-ns-name"><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(f.projectName ?? '')}" placeholder="${esc(start === 'repository' ? W.named : W.name)}" aria-label="${esc(W.name)}"${off}></label>`;
+  const opts = startsOf(D).map((id) => {
+    const o = W.start[id], on = start === id;
+    return `<button type="button" class="fk-ns-o${on ? ' on' : ''}" data-t="start:${id}" role="radio" aria-checked="${on}" title="${esc(o.about)}"${off}>${icon(o.glyph)}<span class="fk-ns-w">${esc(o.word)}</span><small>${esc(o.opens)}</small></button>`;
+  }).join('');
+  const starts = `<div class="fk-ns-s" role="radiogroup" aria-label="${esc(W.starts)}"><span class="fk-ns-l">${esc(W.starts)}</span>${opts}</div>`;
+  const field = (/** @type {string} */ key, /** @type {string} */ label) =>
+    `<input type="${key === 'repoUrl' ? 'url' : 'text'}" autocomplete="off" spellcheck="false" data-form="${key}" value="${esc(f[key] ?? '')}" placeholder="${esc(label)}" aria-label="${esc(label)}"${off}>`;
+  const more = start === 'software'
+    ? `<div class="fk-ns-more"><span>${esc(W.reach)}</span><span class="seg" role="radiogroup" aria-label="${esc(W.reach)}">${B.interfaces.map((/** @type {any} */ i) => `<button type="button" class="seg-b${f.sejReach === i.id ? ' on' : ''}" data-t="sej:reach:${esc(i.id)}" role="radio" aria-checked="${f.sejReach === i.id}" title="${esc(`${W.reach} · ${i.word}`)}"${off}>${icon(i.glyph)}<span>${esc(i.word)}</span></button>`).join('')}</span></div>`
+    : start === 'repository'
+      ? `<div class="fk-ns-more fk-ns-repo">${field('repoUrl', G.label)}${field('repoEntry', G.entry)}<label class="fk-ns-reuse"><input type="checkbox" data-form="repoReuse"${f.repoReuse === false ? '' : ' checked'}${off}>${esc(G.reuse)}</label></div>`
+      : '';
+  const note = start ? `<p class="fk-ns-note">${esc(W.start[start].about)}</p>` : '';
+  const go = `<div class="fk-ns-go">${btn('project:create', `${icon('plus')}<span>${esc(again ? W.again : W.create)}</span>`, 'act primary', '', busy || waits !== null)}${waits ? `<small class="fk-waits">${esc(fill(W.waits.said, { what: waits }))}</small>` : ''}</div>`;
+  const making = D.making === true ? `<p class="ed-note" role="status">${icon('stopwatch')}<span>${esc(W.creating)}</span></p>`
+    : again ? `<p class="ed-note is-red" role="alert">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
+  const said = gh.error ? G[gh.error] ?? fill(G.failed, { code: gh.error }) : gh.message;
+  const read = said ? `<p class="fk-ns-said${gh.error ? ' is-error' : ''}" role="${gh.error ? 'alert' : 'status'}">${esc(said)}${gh.run ? ` <a href="/circuit/run-analysis?run=${encodeURIComponent(gh.run)}">${esc(G.run)}</a>` : ''}</p>` : '';
+  return `<section class="fk-newproj fk-ns" aria-label="${esc(W.new)}">${name}${starts}${more}${note}${go}${making}${read}</section>`;
 }
 
 /** A file of the project's code. @param {string} f */

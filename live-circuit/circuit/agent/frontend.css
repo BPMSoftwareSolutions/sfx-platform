@@ -610,6 +610,24 @@
   .fk-idtree:has(.fk-origin) { min-height: 160px; }
   .fk-origin { overflow-wrap: anywhere; }
   .fk-idchoose > .fk-newproj { padding: 10px 12px; border-bottom: 1px solid var(--line); margin: 0; } .fk-idchoose > .ed-note { margin: 8px 12px; }
+  /* New project (agent/frontend/data/interface/start-project.v1.feature): its name, what it starts from, each start saying where it opens,
+     what the start chosen needs, and one Create that says beside it what it waits for. */
+  .fk-idchoose > .fk-ns { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; }
+  .fk-ns-name > span { font-size: 14px; }
+  .fk-ns-s { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  .fk-ns-l { flex-basis: 100%; color: var(--ink2); font-size: 12px; font-weight: 600; }
+  .fk-ns-o { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; min-width: 190px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel); color: var(--ink); font: 13px Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+  .fk-ns-o > .ic { grid-row: span 2; width: 18px; height: 18px; color: var(--ink2); }
+  .fk-ns-o > .fk-ns-w { font-weight: 600; } .fk-ns-o > small { color: var(--ink3); font-size: 12px; }
+  .fk-ns-o:hover:not(:disabled) { border-color: var(--blue); }
+  .fk-ns-o.on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--panel)); box-shadow: inset 0 0 0 1px var(--blue); } .fk-ns-o.on > .ic { color: var(--blue); }
+  .fk-ns-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .fk-ns-more > span:first-child { color: var(--ink2); font-weight: 600; }
+  .fk-ns-repo input[type=url], .fk-ns-repo input[type=text] { font: 13px Inter, system-ui, sans-serif; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); }
+  .fk-ns-repo input[type=url] { min-width: 320px; } .fk-ns-reuse { display: flex; flex-basis: 100%; align-items: center; gap: 6px; color: var(--ink2); font-size: 12px; font-weight: 400; } .fk-ns-reuse input { min-width: 0; margin: 0; }
+  .fk-ns-note { margin: 0; color: var(--ink2); font-size: 12px; }
+  .fk-ns-go { display: flex; align-items: center; gap: 10px; } .fk-waits { color: var(--ink3); font-size: 12px; }
+  .fk-ns-said { margin: 0; color: var(--ink2); font-size: 12px; } .fk-ns-said.is-error { color: var(--red); } .fk-ns-said a { color: var(--blue); }
+  .fk-ns > .ed-note { margin: 0; }
   .fk-start { padding: 16px 18px; max-width: 720px; } .fk-start h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; } .fk-start > p { margin: 0 0 12px; color: var(--ink2); }
   .fk-start ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .fk-startstep { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
   .fk-startstep > i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 12px; background: color-mix(in srgb, var(--blue) 16%, var(--panel)); color: var(--blue); }

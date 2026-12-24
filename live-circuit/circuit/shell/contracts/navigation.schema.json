@@ -396,6 +396,41 @@
          "description": "The address query that names a group: /circuit/<place>?<key>=<id>."
         }
        }
+      },
+      "fold": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "tab",
+        "slide",
+        "pin",
+        "unpin",
+        "key"
+       ],
+       "description": "The list folds beside the work (shell/data/features/fold-place-list.v1.feature): open while nothing is chosen, folded to a tab on the rail's edge while an item or group is open, slid out beside the page when its tab is pressed, the page giving way, and folded again when another is chosen or the page is pressed. Pinned, it stays open; the pin is kept on the device under its key. A list without it stands open.",
+       "properties": {
+        "tab": {
+         "$ref": "#/$defs/label",
+         "description": "The folded list's tab on the rail's edge."
+        },
+        "slide": {
+         "$ref": "#/$defs/words",
+         "description": "What pressing the tab does."
+        },
+        "pin": {
+         "$ref": "#/$defs/label",
+         "description": "The list's pin, unpinned: keeps it open as items are opened."
+        },
+        "unpin": {
+         "$ref": "#/$defs/label",
+         "description": "The list's pin, pinned: lets it fold again while an item is open."
+        },
+        "key": {
+         "type": "string",
+         "pattern": "^sfx\\.[a-z.]+$",
+         "description": "Where the pin is kept on the device."
+        }
+       }
       }
      }
     }

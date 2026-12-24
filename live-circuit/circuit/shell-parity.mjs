@@ -67,6 +67,8 @@ export function expectedOf(nav, page, subject = page.subject) {
   for (const p of nav.places) f[`place-${p.id}`] = placeWords(p.group, p.label, p.glyph);
   for (const p of nav.places) for (const s of p.sections ?? []) f[`section-${s.id}`] = p.id === place.id ? `${s.label} · ${s.glyph}` : null;
   f.list = place.list ? `${place.list.label} · ${place.list.fresh.label} · ${place.list.fresh.glyph}` : null;
+  // A list that folds: its tab on the rail's edge and its pin, drawn whether it stands open, folded or slid out.
+  f.fold = place.list?.fold ? `tab ${place.list.fold.tab} · pin ${place.list.fold.pin}` : null;
   f.trail = `from ${place.label} · ${nav.trail.actions.map(a => cmd(a).label).join(', ')}`;
   f.switch = place.views ? `trail · ${place.views.items.map(v => v.label).join(', ')}` : null;
   f.strip = place.strip ? `${place.strip.label} · ${place.strip.controls.map(c => c.label).join(', ')}` : null;
@@ -94,6 +96,8 @@ export function observedOf(nav, { on, pal = [], out = [], title = null }) {
   for (const p of nav.places) for (const s of p.sections ?? []) { const a = sections.find(x => x['data-pp-section'] === s.id); f[`section-${s.id}`] = a ? `${a['data-pp-label']} · ${a['data-pp-glyph']}` : null; }
   const list = on.find(a => 'data-pp-list' in a), fresh = on.find(a => 'data-pp-list-fresh' in a);
   f.list = list && fresh ? `${list['data-pp-list']} · ${fresh['data-pp-label']} · ${fresh['data-pp-glyph']}` : null;
+  const tab = on.find(a => 'data-pp-list-tab' in a), pin = on.find(a => 'data-pp-list-pin' in a);
+  f.fold = tab && pin ? `tab ${tab['data-pp-list-tab']} · pin ${pin['data-pp-list-pin']}` : null;
   const steps = on.filter(a => a['data-pp-step']), acts = on.filter(a => a['data-pp-command'] && a['data-pp-where'] === 'trail');
   f.trail = steps.length ? `from ${steps[0]['data-pp-step']} · ${acts.map(a => a['data-pp-label']).join(', ')}` : null;
   const views = on.filter(a => a['data-pp-view']);

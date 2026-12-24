@@ -229,7 +229,7 @@
      "type": "string",
      "pattern": "^https://[^\\s]*\\{repo\\}[^\\s]*\\{commit\\}[^\\s]*\\{path\\}[^\\s]*\\{from\\}[^\\s]*\\{to\\}$",
      "maxLength": 300,
-     "description": "The permanent link to an imported file\u2019s lines at its commit, written from the import\u2019s repository, commit, path and first and last line (resolution-project.schema.json link)."
+     "description": "The permanent link to an imported file’s lines at its commit, written from the import’s repository, commit, path and first and last line (resolution-project.schema.json link)."
     },
     "GITHUB_URL": {
      "$ref": "#/$defs/words"
@@ -263,9 +263,14 @@
     "creating",
     "made",
     "refused",
-    "again"
+    "again",
+    "starts",
+    "start",
+    "reach",
+    "named",
+    "waits"
    ],
-   "description": "Project with no project chosen: the coding agent's own list of projects, each opened in Project.",
+   "description": "Project with no project chosen: the coding agent's own list of projects, each opened in Project, and one New project (frontend/data/interface/start-project.v1.feature): its name, what it starts from, where each start opens, and one Create that says what it waits for.",
    "properties": {
     "head": {
      "$ref": "#/$defs/words"
@@ -302,6 +307,134 @@
     },
     "again": {
      "$ref": "#/$defs/words"
+    },
+    "starts": {
+     "$ref": "#/$defs/words",
+     "description": "The choice of what a new project starts from."
+    },
+    "start": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "software",
+      "repository",
+      "empty"
+     ],
+     "description": "Each start, in the order offered: what it is called, its glyph, where it opens and what it is.",
+     "properties": {
+      "software": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "word",
+        "glyph",
+        "opens",
+        "about"
+       ],
+       "properties": {
+        "word": {
+         "$ref": "#/$defs/words"
+        },
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "opens": {
+         "$ref": "#/$defs/words"
+        },
+        "about": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      },
+      "repository": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "word",
+        "glyph",
+        "opens",
+        "about"
+       ],
+       "properties": {
+        "word": {
+         "$ref": "#/$defs/words"
+        },
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "opens": {
+         "$ref": "#/$defs/words"
+        },
+        "about": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      },
+      "empty": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "word",
+        "glyph",
+        "opens",
+        "about"
+       ],
+       "properties": {
+        "word": {
+         "$ref": "#/$defs/words"
+        },
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "opens": {
+         "$ref": "#/$defs/words"
+        },
+        "about": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      }
+     }
+    },
+    "reach": {
+     "$ref": "#/$defs/words",
+     "description": "How new software's user reaches it: the choice of Build's interfaces."
+    },
+    "named": {
+     "$ref": "#/$defs/words",
+     "description": "The name field's placeholder for a repository, named after it unless the engineer names it."
+    },
+    "waits": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "said",
+      "start",
+      "name",
+      "reach",
+      "repository"
+     ],
+     "description": "What Create waits for, said beside it while it is unlit.",
+     "properties": {
+      "said": {
+       "$ref": "#/$defs/words"
+      },
+      "start": {
+       "$ref": "#/$defs/words"
+      },
+      "name": {
+       "$ref": "#/$defs/words"
+      },
+      "reach": {
+       "$ref": "#/$defs/words"
+      },
+      "repository": {
+       "$ref": "#/$defs/words"
+      }
+     }
     }
    }
   },

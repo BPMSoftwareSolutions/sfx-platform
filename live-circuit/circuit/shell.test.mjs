@@ -14,6 +14,8 @@ import { CIRCUIT_FILES } from './web-assets.mjs';
 import { iconNames } from './console-data.js';
 import { OBSERVED, rulesOf, expectedOf } from './shell-parity.mjs';
 import { safeReturn } from './access-policy.mjs';
+import { featureOfGherkin } from './sej/js/feature.js';
+import { foldOf, folding, openOf } from './shell.js';
 
 const circuit = new URL('./', import.meta.url), home = new URL('./shell/', import.meta.url), consoleHome = new URL('./console/', import.meta.url);
 const read = async (file, at = home) => JSON.parse(await readFile(new URL(file, at), 'utf8'));
@@ -44,7 +46,7 @@ async function shellEntry(page, moduleName, ...sourceChecks) {
   for (const pattern of sourceChecks) assert.match(original, pattern, moduleName);
 }
 const registry = await read('registry.json'), consoleRegistry = await read('registry.json', consoleHome);
-const listed = ['registry.json', ...registry.documents.map(d => d.file), ...registry.contracts];
+const listed = ['registry.json', ...registry.documents.map(d => d.file), ...registry.contracts, ...(registry.features ?? [])];
 const filesIn = async dir => (await readdir(dir, { recursive: true, withFileTypes: true })).filter(e => e.isFile()).map(e => path.join(e.parentPath, e.name));
 const contractOf = file => registry.contracts.includes(file) ? read(file) : read(file, consoleHome);
 const loaded = await Promise.all(registry.documents.map(async d => ({ ...d, doc: await read(d.file) })));
@@ -56,6 +58,60 @@ test('the registry lists every file in the shell folder once, and the gateway se
   assert.deepEqual(new Set(onDisk), new Set(listed));
   assert.equal(new Set(listed).size, listed.length);
   for (const file of listed) assert.equal(CIRCUIT_FILES.get('/circuit/shell/' + file)?.[0], 'shell/' + file, file);
+});
+
+test("the shell's interface decisions are Gherkin features, written before they were built, registered and served as text", () => {
+  assert.ok(registry.features?.length, 'the shell keeps its interface decisions as features');
+  for (const file of registry.features) {
+    assert.deepEqual(CIRCUIT_FILES.get('/circuit/shell/' + file), ['shell/' + file, 'text/plain; charset=utf-8'], file);
+  }
+});
+
+const fold = (await Promise.all((registry.features ?? []).map(async file => featureOfGherkin(await readFile(new URL(file, home), 'utf8')).spec)))
+  .find(f => f?.id === 'fold-place-list.v1');
+
+test("the Coding agent's list stands open while nothing is chosen, and folds to its tab while one is open (list-open, fold-list)", () => {
+  assert.ok(fold, 'the fold feature parses');
+  assert.deepEqual(fold.scenarios.map(s => s.id), ['list-open', 'fold-list', 'slide-list', 'fold-list-again', 'pin-list']);
+  const nothing = { items: [], current: null, groups: { items: [{ id: 'p1', current: false }] } };
+  const project = { ...nothing, groups: { items: [{ id: 'p1', current: true }] } };
+  const conversation = { ...nothing, current: 'c1' };
+  assert.equal(openOf(nothing), null);
+  assert.equal(openOf(project), 'p1');
+  assert.equal(openOf(conversation), 'c1');
+  const kept = { slid: false, pinned: false };
+  assert.equal(foldOf(nothing, kept), 'open', 'list-open: nothing chosen, the list stands open');
+  assert.equal(foldOf(project, kept), 'folded', 'fold-list: a project open, the list folds to its tab');
+  assert.equal(foldOf(conversation, kept), 'folded', 'a conversation open, the list folds to its tab');
+});
+
+test('pressing the tab slides the list out beside the page, and choosing another item or pressing in the page folds it again (slide-list, fold-list-again)', () => {
+  const project = { current: null, groups: { items: [{ id: 'p1', current: true }] } }, conversation = { current: 'c1', groups: { items: [] } };
+  const slid = folding({ slid: false, pinned: false }, { tab: true });
+  assert.equal(foldOf(project, slid), 'slid', 'slide-list: the tab slides it out');
+  assert.equal(foldOf(project, folding(slid, { open: { was: 'p1', now: 'p1' } })), 'slid', 'the same item stays open: it stays out');
+  assert.equal(foldOf(conversation, folding(slid, { open: { was: 'p1', now: 'c1' } })), 'folded', 'fold-list-again: another item chosen, it folds back');
+  assert.equal(foldOf(project, folding(slid, { page: true })), 'folded', 'a press in the page folds it back');
+});
+
+test('pinned, the list stays open as items are opened until it is unpinned, the pin kept on this device (pin-list)', () => {
+  const project = { current: null, groups: { items: [{ id: 'p1', current: true }] } }, conversation = { current: 'c1', groups: { items: [] } };
+  const pinned = folding(folding({ slid: false, pinned: false }, { tab: true }), { pin: true });
+  assert.equal(foldOf(project, pinned), 'open');
+  const moved = folding(pinned, { open: { was: 'p1', now: 'c1' } });
+  assert.equal(foldOf(conversation, moved), 'open', 'another item opened, a pinned list stays open');
+  assert.equal(foldOf(conversation, folding(moved, { pin: true })), 'folded', 'unpinned, it folds to its tab');
+  const agent = nav.places.find(p => p.id === 'agent').list.fold;
+  assert.match(agent.key, /^sfx\.[a-z.]+$/, 'the pin is kept on the device under its own key');
+});
+
+test("only the Coding agent's list folds: it draws its tab and its pin, each marked for the parity check, and no other place's sections fold", () => {
+  assert.deepEqual(nav.places.filter(p => p.list?.fold).map(p => p.id), ['agent']);
+  const list = JSON.stringify(loaded.find(d => d.doc.id === 'pp-list').doc.parts), sections = JSON.stringify(loaded.find(d => d.doc.id === 'pp-sections').doc.parts);
+  assert.match(list, /"data-pp-list-fold":"@fold"/);
+  assert.match(list, /"data-pp-list-tab":"@tab"/);
+  assert.match(list, /"data-pp-list-pin":"@pin"/);
+  assert.doesNotMatch(sections, /data-pp-list-(fold|tab|pin)/);
 });
 
 test('the gateway serves the shell, its engine and its data module', () => {
@@ -99,10 +155,10 @@ test('the navigation and both shells break none of the rules no schema can say',
   assert.deepEqual(rulesOf(nav, shells), []);
 });
 
-test('the observed pages expect 251 cells in each app: 502, 7 pages × 2 apps', () => {
+test('the observed pages expect 252 cells in each app: 504, 7 pages × 2 apps', () => {
   const counts = OBSERVED.map(p => Object.values(expectedOf(nav, p)).filter(v => v !== null).length);
-  assert.deepEqual(counts, [37, 37, 36, 35, 36, 35, 35]);
-  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 502);
+  assert.deepEqual(counts, [37, 37, 36, 35, 37, 35, 35]);
+  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 504);
 });
 
 test("the bar marks each of its slots with the slot's name, never with what it holds now", () => {

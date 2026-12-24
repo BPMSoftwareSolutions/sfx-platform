@@ -81,6 +81,9 @@
   "contracts/registry.schema.json",
   "contracts/shell.schema.json"
  ],
+ "features": [
+  "data/features/fold-place-list.v1.feature"
+ ],
  "console": [
   "contracts/block.schema.json"
  ],

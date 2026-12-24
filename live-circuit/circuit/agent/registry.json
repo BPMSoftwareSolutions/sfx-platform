@@ -277,5 +277,8 @@
   "frontend/data/resolution/features/publish-repository.v1.feature",
   "frontend/data/resolution/features/transform-repository.v1.feature",
   "frontend/data/resolution/features/verify-repository.v1.feature"
+ ],
+ "interface": [
+  "frontend/data/interface/start-project.v1.feature"
  ]
 }

@@ -33,7 +33,7 @@ if (!token) throw new Error('No saved sfx login session: run sfx login first');
 
 // Where each fact is read in the page, as text.
 const WHERE = {
-  title: 'the window title', list: 'the list: data-pp-list, data-pp-list-fresh', bar: 'the shell bar: data-pp-bar', places: 'the rail: data-pp-place, data-pp-group',
+  title: 'the window title', list: 'the list: data-pp-list, data-pp-list-fresh', fold: 'the list\'s tab and pin: data-pp-list-tab, data-pp-list-pin', bar: 'the shell bar: data-pp-bar', places: 'the rail: data-pp-place, data-pp-group',
   current: 'the rail: the place with aria-current', trail: 'the trail: data-pp-step, and data-pp-command where trail',
   switch: 'the trail: data-pp-view', strip: 'the run strip: data-pp-strip, data-pp-control',
   theme: 'the bar: data-pp-command theme, data-pp-theme', account: 'the bar: data-pp-bar account, data-pp-command where account',

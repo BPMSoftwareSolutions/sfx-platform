@@ -1,0 +1,61 @@
+@capability:start-project.v1
+Feature: Start a project in Project code
+  As an engineer
+  I want one way to start a project, saying what it starts from
+  So that I know what I am making before I press Create, and where it opens.
+
+  With no project chosen, Project code shows the engineer's projects and one New project beside them: its name, what it starts from and one Create. It starts from new software the engineer builds, reached by a command line, a user interface, an API or an agent, and opens in Build, empty but for its manifest; from a public GitHub repository, read at its commit and named after it unless the engineer names it, and opens in Transform; or empty, and opens in Transform for code the engineer brings from a conversation. Each choice says where the project opens. Create stays unlit until the form says what to make, and says beside it what it waits for. Identity issues every project's id. A refusal is said in New project, what was typed is kept, and Make it again is offered.
+
+  Background:
+    Given the input project-start-request.v1
+      | field      | type   | what it is                                                                                 | schema                                                                  |
+      | name       | string | The project's name, as the engineer types it; null for a repository named after itself.     | {"type":["string","null"],"minLength":1,"maxLength":80}             |
+      | start      | string | What it starts from: new software, a public GitHub repository, or empty.                    | {"type":"string","enum":["software","repository","empty"]}              |
+      | interface  | string | How new software's user reaches it; null for any other start.                               | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}       |
+      | repository | string | The public GitHub repository's address, at a full commit if given; null for any other start. | {"type":["string","null"],"maxLength":300}                              |
+    When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
+    Then it ends at one of its outcomes in project-start-result.v1
+      | outcome | classification | what it means                                                                                                   | decided by |
+      | OPENED  | success        | Identity made the project and it opened where its start opens: Build or Transform.                               |            |
+      | REFUSED | failure        | The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again.       |            |
+    And it calls its providers
+      | step   | provider                      | kind       | takes                     | spec                          | what it is asked for                                                                       |
+      | form   | ide-js                        | module     | project-start-request.v1  | ide-js                        | Draw New project: its name, what it starts from, where each start opens, and Create with what it waits for. |
+      | make   | arrange-agent-conversation    | capability | project-start-request.v1  | arrange-agent-conversation    | Make the project, its id issued by identity.                                               |
+      | read   | read-public-source-repository | capability | project-start-request.v1  | read-public-source-repository | Read the public repository at its commit into the project, every file pinned by digest.     |
+
+  @scenario:one-way-in @providers:ide-js
+  Scenario: Project code offers one way to start a project
+    Given the engineer opens Project code with no project chosen
+    When the page draws the chooser
+    Then Project code shows the engineer's projects and one New project: its name, what it starts from, and Create
+
+  @scenario:start-software @providers:ide-js,arrange-agent-conversation
+  Scenario: New software opens in Build
+    Given the engineer has named a new project, chosen New software and how its user reaches it
+    When the engineer presses Create
+    Then identity makes the project, and it opens in Build, empty but for its manifest
+
+  @scenario:start-repository @providers:ide-js,read-public-source-repository,arrange-agent-conversation
+  Scenario: A GitHub repository opens in Transform
+    Given the engineer has chosen A GitHub repository and entered its address
+    When the engineer presses Create
+    Then the repository is read at its commit into a project named after it, and it opens in Transform
+
+  @scenario:start-empty @providers:ide-js,arrange-agent-conversation
+  Scenario: An empty project waits for code from a conversation
+    Given the engineer has named a new project and chosen Empty
+    When the engineer presses Create
+    Then identity makes the project, and it opens in Transform for code brought from a conversation
+
+  @scenario:create-waits @providers:ide-js
+  Scenario: Create says what it waits for
+    Given New project leaves its name, its start, how its user reaches it or a repository's address unsaid
+    When the engineer looks at Create
+    Then Create stays unlit and says beside it what it waits for
+
+  @scenario:start-refused @providers:ide-js,arrange-agent-conversation
+  Scenario: A refusal keeps what was typed
+    Given identity couldn't make the project
+    When its answer comes back
+    Then New project says why, keeps what was typed, and offers Make it again

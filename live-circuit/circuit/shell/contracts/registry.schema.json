@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The shell's own files (sfx-platform)",
- "description": "Every data document the one shell loads (each held at load to the contract its $schema names, its own or the console's), every contract of its own, the console contracts its block types are held to, and the icon sizes its blocks draw. Both apps load and serve exactly these, at /circuit/shell/<file>.",
+ "description": "Every data document the one shell loads (each held at load to the contract its $schema names, its own or the console's), every contract of its own, every interface decision written as a Gherkin feature before it was built, the console contracts its block types are held to, and the icon sizes its blocks draw. Both apps load and serve exactly these, at /circuit/shell/<file>.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -74,6 +74,15 @@
      },
      "description": "The class each icon size a block names draws with."
     }
+   }
+  },
+  "features": {
+   "type": "array",
+   "uniqueItems": true,
+   "description": "The shell's interface decisions, each a Gherkin feature written before it was built (docs/scenario-driven-architecture.md#how-it-is-held), served as text: what the shell shows and does, scenario by scenario, for UX to evaluate in the Gherkin and on the screen.",
+   "items": {
+    "type": "string",
+    "pattern": "^data/features/[a-z][a-z0-9.-]*\\.feature$"
    }
   }
  }

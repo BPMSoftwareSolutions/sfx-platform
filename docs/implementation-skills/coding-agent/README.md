@@ -473,6 +473,45 @@ window stands under the work. Each claim names its level.
 
     Both come from the `1e3cfd13` round; nothing here changes kernel drawing.
 
+### One New project, and a list that folds (December 24, 2026)
+
+The owner found two interface problems, and each fix was written first as a Gherkin feature for UX to evaluate
+([the rule](../../scenario-driven-architecture.md#how-it-is-held)). The owner chose the recommended design for each.
+
+- **One New project.** With no project chosen, Project code stacked three ways to start: a GitHub import,
+  **New project** (an empty project, which opens in Transform) and **New SEJ project** (which opens in Build). Their
+  words differed, nothing said how they differed, and one Create was lit with no name while the other stayed grey
+  without saying why.
+  [`start-project.v1.feature`](../../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature)
+  replaces them with one New project: its name, what it starts from (New software, A GitHub repository, or Empty),
+  where each opens, and one Create. Create stays unlit and says what it waits for. New software is offered only
+  where Build draws a project of the engineer's own (`sejOffered`). A repository's project is named after it unless
+  the engineer names it. Empty is for code brought from a conversation: Project code's Explorer writes no new file.
+  - **Built (rule, test):** `ide.js` `newProjectHtml`, `startWaits` and `startRequest`. What Create asks is the
+    feature's own input (`project-start-request.v1`), each field held to its schema. `page.js` dispatches Create by
+    the start. The agent registry's `interface` lists the feature, served as text. `start-project.test.mjs` holds
+    the six scenarios.
+  - **Walked (desktop and web, from this checkout, reads only):** with no project chosen, the three starts showed
+    and Create stood unlit, saying "Waits for what it starts from." New software waited for a name, then for how its
+    user reaches it, then lit. A GitHub repository waited for the address, then lit. Empty lit at once. Create was
+    never pressed, because it makes a real project. `start-refused` is held by the test alone.
+- **The Coding agent's list folds.**
+  [`fold-place-list.v1.feature`](../../../live-circuit/circuit/shell/data/features/fold-place-list.v1.feature)
+  (five scenarios): the list stands open while nothing is chosen, and folds to a tab on the rail's edge while a
+  project or conversation is open. Pressing the tab slides it out beside the page, covering nothing. Choosing
+  another item, or pressing in the page, folds it again. Pinned, it stays open, and the pin is kept on this device
+  (`sfx.list`). Only the coding agent's list folds.
+  - **Built (rule, test):** `shell.js` `openOf`, `foldOf` and `folding`, and the list block's tab and pin. The
+    navigation's `list.fold` holds the words. The shell registry's `features` lists the feature, served as text. The
+    shell suite holds the five scenarios. The parity check's new `fold` cell makes 252 cells per app.
+  - **Project code hands the shell its list.** Before this, a project's Project code left the list with nothing
+    current, so the list could not fold beside it. `page.js` `drawProject` now lights the project whose code is open,
+    as Frontend kernel's screens do.
+  - **Walked (desktop and web, from this checkout, reads only):** the list stood open with nothing chosen (216 px)
+    and folded to its tab (34 px) on a conversation. The tab slid it out, and choosing another conversation or
+    pressing in the page folded it again. Pinned, it stayed open on another project and after a reload. Unpinned, it
+    folded. On a project's Project code, the list folded. Both apps' parity recordings hold, 252 of 252 cells each.
+
 ## How to change it
 
 - **No SEJ code of the page's own.** Import every strip, reveal, spec, fixture run, kernel resolution, finding,

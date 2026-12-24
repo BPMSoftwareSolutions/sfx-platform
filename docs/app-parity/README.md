@@ -22,6 +22,13 @@ On 2026-12-10 Run analysis joined the shell as a place after Explorer, built to 
 On 2026-12-17 [SideFX Foundry](../foundry/README.md) joined after Coding agent. Its Estate view is the seventh
 observed page. The signed-in local gateway and desktop each held all 251 cells against staging.
 
+On 2026-12-24 the coding agent's list began to fold beside the work, written first as a Gherkin feature for UX to
+evaluate ([`fold-place-list.v1.feature`](../../live-circuit/circuit/shell/data/features/fold-place-list.v1.feature)).
+It stands open while nothing is chosen. It folds to a tab on the rail's edge while a project or conversation is open,
+and the page takes its width. Pressing the tab slides the list out beside the page, with nothing covered. Choosing
+another item, or pressing in the page, folds it again. Pinned, it stays open, and the pin is kept on the device. Only
+the coding agent's list folds. The list's tab and pin are a new cell, `fold`: 252 cells per app.
+
 ## What was built
 
 The design gave four steps. Each is done in both apps.
@@ -47,7 +54,7 @@ The design gave four steps. Each is done in both apps.
    [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's seven pages (Explorer, a run's
    experience, Maintenance's Ontology review, the API catalogue, the coding agent, Foundry and Run analysis) under the observed contract into [`observed/`](observed/). The check
    ([`shell-parity.test.mjs`](../../live-circuit/circuit/shell-parity.test.mjs)) holds each recording to what the
-   navigation and the blocks expect: 251 cells per app, 502 in all, the agent's dock among them (opened by the recorder
+   navigation and the blocks expect: 252 cells per app, 504 in all, the agent's dock and the list's fold among them (opened by the recorder
    with its keys, its name, its panel and the bar's Agent). The frontend image build and the desktop's
    offline verify fail when a cell does not hold.
 
@@ -58,6 +65,22 @@ Agent in the bar and the dock (2026-12-11) added twelve cells an app. The observ
 sidefx-web-staging is the frontend build this check holds, so it was first recorded from this checkout's web image at
 `f22a8a5`, on its own gateway against api-staging (16:50Z): 210 hold, 0 do not. That let `615b7d6` deploy, and the
 deployed app was recorded.
+
+The list's fold (2026-12-24) added one cell an app, `fold`, read from the list's tab and pin. Both apps were
+recorded from this checkout at `b49be70f` with the fold uncommitted, the web from its own image on its own gateway
+against api-staging:
+
+| App | Read | Cells |
+| --- | --- | --- |
+| Web | this checkout's web image at `b49be70f` (the fold uncommitted) on its gateway, against api-staging, 2026-12-24 15:31Z, signed in with the saved `sfx login` session, palette open, and signed out | 252 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `b49be70f` (the fold uncommitted), 2026-12-24 15:30Z, the same session, palette open, and signed out | 252 hold, 0 do not |
+
+Three desktop recordings before these found twelve cells not holding: on the experience and the five pages after
+it, the signed-out window drew no sign-in sheet. The same twelve failed with the shell as committed, so the fold did
+not cause them. Opened side by side by a probe that launches the two windows as the recorder does, all seven pages
+showed the sheet, and the recording made again held. The recordings of 2026-12-10 below found the same thing.
+
+Agent in the bar and the dock (2026-12-11) recorded:
 
 | App | Read | Cells |
 | --- | --- | --- |

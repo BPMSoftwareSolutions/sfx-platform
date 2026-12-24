@@ -13,7 +13,10 @@
 //   an adapter that answers false: its view hands the dock nothing. One that answers 'page' lays the agent out among its own windows
 //   (an IDE's workspace, whose Agent and Inspector the engineer docks, tabs, floats and hides): the dock stays open and the panel
 //   empty. redock(): the page's view changed while the dock is open, so the page is told null and asked again with a new body.
-//   list: a place's own list (the coding agent's conversations), drawn in the sections column from what the page read.
+//   list: a place's own list (the coding agent's conversations), drawn in the sections column from what the page read. A list that
+//   folds (navigation list.fold, shell/data/features/fold-place-list.v1.feature) stands open while nothing is chosen, folds to a tab on
+//   the rail's edge while an item or group is open, slides out beside the page when its tab is pressed and folds again when another is
+//   chosen or the page is pressed; pinned, it stays open. The shell keeps where it stands, and the pin on the device: foldOf, folding.
 //   reload(): what Reload does on the page (else the page loads again); signIn: false keeps the sheet closed on mount;
 //   signedIn(): what follows a sign-in (else the page loads again); changed({ session, release }): told after each draw.
 import { navigation as N, shells, blocks, sizes, panels as PANELS } from './shell-data.js';
@@ -28,6 +31,19 @@ const keysOf = c => c?.keys ? (mac ? c.keys.mac : c.keys.pc) : '';
 const set = { blocks, sizes, links: /^\/(?:healthz|download)$/ };
 const draw = (host, id, slots) => withBlocks(set, () => block(host, id, slots));
 export const addressOf = (place, section = place.section) => place.address.replace('{section}', section ?? '');
+// The item or group open on a place's list, as the page handed it: its open item, else its open group, else none.
+export const openOf = list => list?.current ?? list?.groups?.items?.find(g => g.current)?.id ?? null;
+// Where a list that folds stands (fold-place-list): open while pinned or while nothing is chosen, slid out beside the page once its tab
+// is pressed, else folded to its tab.
+export const foldOf = (list, fold) => (fold.pinned || openOf(list) === null ? 'open' : fold.slid ? 'slid' : 'folded');
+// What a press does to the fold: the tab slides the list out; a press in the page, or another item or group opened, folds it again; the
+// pin keeps it open, or lets it fold.
+export function folding(fold, { tab = false, page = false, pin = false, open = null }) {
+  if (pin) return { slid: false, pinned: !fold.pinned };
+  if (tab) return { ...fold, slid: true };
+  if (page || (open && open.was !== open.now)) return { ...fold, slid: false };
+  return fold;
+}
 
 // ------------------------------------------------------------------------------------------------ the client's carriers
 const bridge = globalThis.sidefx?.shell ? globalThis.sidefx : null;
@@ -137,11 +153,15 @@ export function mountShell(initial) {
     // A place's own list (navigation `list`): what the page read into it, the one open, and what the page said of its read.
     list: { items: [], current: null, said: '', ...initial.list },
     // The list's groups folded open or shut by hand, by ID: kept as the page hands the list again.
-    folds: {} };
+    folds: {},
+    // Where a list that folds stands beside the work: slid out by its tab, and pinned open on this device.
+    fold: { slid: false, pinned: false } };
   try { st.collapsed = localStorage.getItem('sfx.rail') === 'collapsed'; } catch {}
   // The dock stays open as the person moves between places, on this device.
   try { st.dock = localStorage.getItem('sfx.dock') === 'open' ? 'open' : 'closed'; } catch {}
   const place = () => places.get(st.place);
+  const F = place().list?.fold;
+  try { st.fold.pinned = !!F && localStorage.getItem(F.key) === 'pinned'; } catch {}
   const root = document.createElement('div');
   root.className = 'pp-app'; root.dataset.ppClient = client;
   draw(root, 'pp-shell', { layout: 'wide', bar: [], rail: [], sections: [{}], trail: [], page: [], dock: [], status: [], tabs: [{}], overlay: [{}] });
@@ -211,7 +231,8 @@ export function mountShell(initial) {
         'naming-cancel': N.cancel.label, 'naming-cancel-t': N.cancel.t, 'naming-cancel-do': json(N.cancel.do),
         'naming-create': N.create.label, 'naming-create-t': N.create.t, 'naming-create-do': json(N.create.do), 'naming-unready': N.create.ready ? '' : 'disabled' } : {}) } : {};
     const inGroup = G?.items.some(g => g.current);
-    return { label: L.label, place: p.label, glyph: p.glyph,
+    const F = L.fold, folds = F ? { fold: foldOf(st.list, st.fold), tab: F.tab, 'tab-about': F.slide, pin: F.pin, 'pin-label': st.fold.pinned ? F.unpin : F.pin, pinned: String(st.fold.pinned) } : {};
+    return { label: L.label, place: p.label, glyph: p.glyph, ...folds,
       fresh: L.fresh.label, 'fresh-href': at, 'fresh-glyph': L.fresh.glyph, 'fresh-about': L.fresh.about, 'fresh-current': st.list.current || inGroup ? '' : 'page',
       ...groups, items: st.list.items.map(row), said: st.list.said || '',
       ...(st.list.undo ? { undo: st.list.undo.label, 'undo-t': st.list.undo.t, 'undo-do': json(st.list.undo.do) } : {}),
@@ -411,6 +432,19 @@ export function mountShell(initial) {
     e.preventDefault(); e.stopPropagation();
     if (b && !b.disabled) listDo(JSON.parse(b.dataset.ppListDo));
   });
+  // The list's tab slides it out beside the page, its pin keeps it open (kept on this device), and a press in the page folds it again.
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-pp-list-tab], [data-pp-list-pin]'), F = place().list?.fold;
+    if (!b || !F || !hosts.sections.contains(b)) return;
+    e.preventDefault();
+    const pin = b.hasAttribute('data-pp-list-pin');
+    st.fold = folding(st.fold, pin ? { pin: true } : { tab: true });
+    if (pin) try { localStorage.setItem(F.key, st.fold.pinned ? 'pinned' : 'folds'); } catch {}
+    render();
+    // Slid out, the list takes the keyboard where it shows what is open.
+    if (!pin) (hosts.sections.querySelector('.pp-list [aria-current="page"]') ?? hosts.sections.querySelector('.pp-list-fresh'))?.focus();
+  });
+  hosts.page.addEventListener('pointerdown', () => { if (place().list?.fold && foldOf(st.list, st.fold) === 'slid') { st.fold = folding(st.fold, { page: true }); render(); } });
   root.addEventListener('click', e => {
     const t = e.target.closest('.pp-list-toggle'), g = t?.closest('[data-pp-list-group]')?.dataset.ppListGroup;
     if (g) st.folds[g] = !t.parentElement.open;
@@ -499,7 +533,7 @@ export function mountShell(initial) {
     root,
     update(next) { Object.assign(st, Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined))); render(); },
     // What a place's list holds, as the page read it: { items: [{ id, label, working, menu? }], groups?, current, said }.
-    list(next) { st.list = { ...st.list, ...next }; render(); },
+    list(next) { const was = openOf(st.list); st.list = { ...st.list, ...next }; st.fold = folding(st.fold, { open: { was, now: openOf(st.list) } }); render(); },
     status: say,
     command: run,
     signIn() { st.overlay = 'sheet'; render(); },

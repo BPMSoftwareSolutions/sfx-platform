@@ -35,6 +35,28 @@
     "fresh-current": {
       "kind": "value"
     },
+    "fold": {
+      "kind": "value",
+      "about": "Where the list stands (shell/data/features/fold-place-list.v1.feature): open, folded to its tab on the rail's edge, or slid out beside the page; absent, it stands open."
+    },
+    "tab": {
+      "kind": "text",
+      "about": "The folded list's tab, drawn on a list that folds; shown only while it is folded."
+    },
+    "tab-about": {
+      "kind": "text"
+    },
+    "pin": {
+      "kind": "text",
+      "about": "The pin's mark, the same in every state; absent, the list has no pin."
+    },
+    "pin-label": {
+      "kind": "text",
+      "about": "What pressing the pin does now: keep the list open, or let it fold."
+    },
+    "pinned": {
+      "kind": "value"
+    },
     "groups": {
       "kind": "text",
       "about": "The groups' heading; absent, the page reads none and no groups are drawn."
@@ -238,9 +260,32 @@
       "class": "pp-sections pp-list",
       "attrs": {
         "aria-label": "@label",
-        "data-pp-list": "@label"
+        "data-pp-list": "@label",
+        "data-pp-list-fold": "@fold"
       },
       "children": [
+        {
+          "tag": "button",
+          "class": "pp-list-tab",
+          "when": "@tab",
+          "attrs": {
+            "type": "button",
+            "data-pp-list-tab": "@tab",
+            "aria-label": "@tab",
+            "title": "@tab-about"
+          },
+          "children": [
+            {
+              "icon": "@glyph",
+              "size": "sm"
+            },
+            {
+              "tag": "span",
+              "class": "pp-list-tab-text",
+              "text": "@tab"
+            }
+          ]
+        },
         {
           "tag": "p",
           "class": "pp-sections-head",
@@ -252,6 +297,24 @@
             {
               "tag": "span",
               "text": "@place"
+            },
+            {
+              "tag": "button",
+              "class": "pp-list-pin",
+              "when": "@pin",
+              "attrs": {
+                "type": "button",
+                "data-pp-list-pin": "@pin",
+                "aria-label": "@pin-label",
+                "title": "@pin-label",
+                "aria-pressed": "@pinned"
+              },
+              "children": [
+                {
+                  "icon": "pin",
+                  "size": "sm"
+                }
+              ]
             }
           ]
         },

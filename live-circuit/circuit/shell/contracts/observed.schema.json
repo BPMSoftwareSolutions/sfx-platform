@@ -58,7 +58,7 @@
     "facts": {
      "type": "object",
      "propertyNames": {
-      "pattern": "^(title|bar|places|current|list|trail|switch|strip|dock|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$"
+      "pattern": "^(title|bar|places|current|list|fold|trail|switch|strip|dock|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$"
      },
      "additionalProperties": {
       "$ref": "#/$defs/fact"

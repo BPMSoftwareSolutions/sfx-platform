@@ -146,6 +146,13 @@
     "groups": {
      "glyph": "folder",
      "key": "project"
+    },
+    "fold": {
+     "tab": "Projects and conversations",
+     "slide": "Show your projects and conversations beside the page. Choosing one folds the list again.",
+     "pin": "Keep the list open",
+     "unpin": "Let the list fold while you work",
+     "key": "sfx.list"
     }
    }
   },

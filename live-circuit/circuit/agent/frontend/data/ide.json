@@ -65,7 +65,37 @@
   "creating": "Making the project…",
   "made": "It opens here at once.",
   "refused": "The project couldn't be made: {code}.",
-  "again": "Make it again"
+  "again": "Make it again",
+  "starts": "Starts from",
+  "start": {
+   "software": {
+    "word": "New software",
+    "glyph": "cube",
+    "opens": "Opens in Build",
+    "about": "Build software its user reaches by a command line, a user interface, an API or an agent."
+   },
+   "repository": {
+    "word": "A GitHub repository",
+    "glyph": "download",
+    "opens": "Opens in Transform",
+    "about": "Read a public repository at its commit into the project, every file pinned by its digest."
+   },
+   "empty": {
+    "word": "Empty",
+    "glyph": "folder",
+    "opens": "Opens in Transform",
+    "about": "Start with no code, and bring it from a conversation."
+   }
+  },
+  "reach": "Its user reaches it by",
+  "named": "Named after the repository",
+  "waits": {
+   "said": "Waits for {what}.",
+   "start": "what it starts from",
+   "name": "a name",
+   "reach": "how its user reaches it",
+   "repository": "the repository's address"
+  }
  },
  "start": {
   "head": "Start the project",

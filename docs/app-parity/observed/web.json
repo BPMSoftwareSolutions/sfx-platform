@@ -1,7 +1,7 @@
 {
  "$schema": "contracts/observed.schema.json",
  "client": "web",
- "read": "this checkout's web image at 5c7c8946 on its gateway at https://127.0.0.1:56221, against api-staging, 2026-12-19T16:34Z: signed in with the saved sfx login session, palette open, and signed out",
+ "read": "this checkout's web image at b49be70f (uncommitted) on its gateway at https://127.0.0.1:50231, against api-staging, 2026-12-24T15:31Z: signed in with the saved sfx login session, palette open, and signed out",
  "pages": {
   "explorer": {
    "address": "/circuit/explorer?capability=generate-executive-financial-report",
@@ -93,6 +93,10 @@
     "list": {
      "value": null,
      "where": "the list: data-pp-list, data-pp-list-fresh"
+    },
+    "fold": {
+     "value": null,
+     "where": "the list's tab and pin: data-pp-list-tab, data-pp-list-pin"
     },
     "trail": {
      "value": "from Explorer · Back, Forward, Reload, Copy link",
@@ -275,6 +279,10 @@
      "value": null,
      "where": "the list: data-pp-list, data-pp-list-fresh"
     },
+    "fold": {
+     "value": null,
+     "where": "the list's tab and pin: data-pp-list-tab, data-pp-list-pin"
+    },
     "trail": {
      "value": "from Explorer · Back, Forward, Reload, Copy link",
      "where": "the trail: data-pp-step, and data-pp-command where trail"
@@ -455,6 +463,10 @@
     "list": {
      "value": null,
      "where": "the list: data-pp-list, data-pp-list-fresh"
+    },
+    "fold": {
+     "value": null,
+     "where": "the list's tab and pin: data-pp-list-tab, data-pp-list-pin"
     },
     "trail": {
      "value": "from Maintenance · Back, Forward, Reload, Copy link",
@@ -637,6 +649,10 @@
      "value": null,
      "where": "the list: data-pp-list, data-pp-list-fresh"
     },
+    "fold": {
+     "value": null,
+     "where": "the list's tab and pin: data-pp-list-tab, data-pp-list-pin"
+    },
     "trail": {
      "value": "from API catalogue · Back, Forward, Reload, Copy link",
      "where": "the trail: data-pp-step, and data-pp-command where trail"
@@ -817,6 +833,10 @@
     "list": {
      "value": "Conversations · New conversation · compose",
      "where": "the list: data-pp-list, data-pp-list-fresh"
+    },
+    "fold": {
+     "value": "tab Projects and conversations · pin Keep the list open",
+     "where": "the list's tab and pin: data-pp-list-tab, data-pp-list-pin"
     },
     "trail": {
      "value": "from Coding agent · Back, Forward, Reload, Copy link",
@@ -999,6 +1019,10 @@
      "value": null,
      "where": "the list: data-pp-list, data-pp-list-fresh"
     },
+    "fold": {
+     "value": null,
+     "where": "the list's tab and pin: data-pp-list-tab, data-pp-list-pin"
+    },
     "trail": {
      "value": "from SideFX Foundry · Back, Forward, Reload, Copy link",
      "where": "the trail: data-pp-step, and data-pp-command where trail"
@@ -1179,6 +1203,10 @@
     "list": {
      "value": null,
      "where": "the list: data-pp-list, data-pp-list-fresh"
+    },
+    "fold": {
+     "value": null,
+     "where": "the list's tab and pin: data-pp-list-tab, data-pp-list-pin"
     },
     "trail": {
      "value": "from Run analysis · Back, Forward, Reload, Copy link",

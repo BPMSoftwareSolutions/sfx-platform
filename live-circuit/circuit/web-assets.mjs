@@ -66,6 +66,8 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/shell.css', ['shell.css', 'text/css; charset=utf-8']],
   ...['shell.js','shell-data.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
   ...shellFiles.map(file => ['/circuit/shell/' + file, ['shell/' + file, 'application/json; charset=utf-8']]),
+  // Its interface decisions, each the Gherkin feature written before it was built, read as text.
+  ...(shellRegistry.features ?? []).map(file => ['/circuit/shell/' + file, ['shell/' + file, 'text/plain; charset=utf-8']]),
   ...placeAddresses.map(address => [address, ['place.html', 'text/html; charset=utf-8']]),
   ['/circuit/place.js', ['place.js', 'text/javascript; charset=utf-8']],
   // The places' bodies under the place page's head (Projects, Providers, Build, Services), the same in both apps.
@@ -114,6 +116,8 @@ export const CIRCUIT_FILES = new Map([
   ...agentFiles.map(file => ['/circuit/agent/' + file, ['agent/' + file, 'application/json; charset=utf-8']]),
   // Each scene's canonical feature, the Gherkin its step captions are read from.
   ...agentRegistry.features.map(file => ['/circuit/agent/' + file, ['agent/' + file, 'text/plain; charset=utf-8']]),
+  // Its interface decisions outside the scenes, each the Gherkin feature written before it was built.
+  ...(agentRegistry.interface ?? []).map(file => ['/circuit/agent/' + file, ['agent/' + file, 'text/plain; charset=utf-8']]),
   ['/circuit/estate-foundry', ['estate-foundry.html', 'text/html; charset=utf-8']],
   ['/circuit/estate-foundry/foundry.css', ['estate-foundry/foundry.css', 'text/css; charset=utf-8']],
   ...['page', 'view', 'work', 'camera', 'sources'].map(name => ['/circuit/estate-foundry/js/' + name + '.js', ['estate-foundry/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
