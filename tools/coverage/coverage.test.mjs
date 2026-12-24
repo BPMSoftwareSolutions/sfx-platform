@@ -17,8 +17,9 @@ const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) &&
 const NAMED = {
   'foundry': 'sha256:f08dd2dc6e4f41de0b6a18d1258db1a785d896bec189d1047dae5ac58ba36a93',
   // The shared engine's, the coding agent's and the frontend kernel's maps are their plans' at the design commit repository transformation's
-  // adoption commit names (December 22): each design owes its experience contract, and the engine adopts the experience contract.
-  'sej-engine': 'sha256:8f6bfde39d6fcbea4ba30f7f6bbf66d64948c6fc618c0804a7de2cb720b15d41',
+  // adoption commit names (December 22): each design owes its experience contract, and the engine adopts the experience contract. The shared
+  // engine's is its plan's at c1530750 (the owner's pin of December 23), where its sej-edit and feature-spec contracts moved.
+  'sej-engine': 'sha256:77867acca49a4676bb68018e73f7d1cfcdc208c2676d9a0550343b6a310619eb',
   'api-catalogue-maintenance': 'sha256:685cb9bde42fed74079a714c74cad01d5e41c16e395896d0e33c8bb122776b46',
   'coding-agent': 'sha256:655241a1a08ec4219ac2ae95d75537357e896e06fcf657e9eee38a4c71e33625',
   'run-analysis': 'sha256:ecf957f6',
@@ -26,8 +27,8 @@ const NAMED = {
   'frontend-kernel': 'sha256:b9ca94a65c876fee72af9aa61c4cb27cb63d6182d34ad0f5e4eb49ec0f31f83b',
   // Formal verification's map is the one its plan names, at the design commit its adoption commit names.
   'formal-verification': 'sha256:2566d18220e7820f899574ab83b6023dbb7e8bae6274138b4f47a1f16c70705e',
-  // Repository transformation's plan uses the frontend kernel document for Project code.
-  'scenario-resolution': 'sha256:fb720b3d59934565c3cd8dc2ae7947165e6144fac453e04da89ebb2e670bb692',
+  // Repository transformation's plan uses the frontend kernel document for Project code; its map is its plan's at c1530750 (December 23).
+  'scenario-resolution': 'sha256:0e658304789c6a6fcd062eb766bbd17a690a49f5c77020090207cebc40ccc2d1',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';
