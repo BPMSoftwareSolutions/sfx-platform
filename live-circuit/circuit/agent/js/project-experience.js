@@ -25,10 +25,13 @@ import { navigation as N } from '../../shell-data.js';
 import { languageOf, valuesOf } from './syntax.js';
 import { problems, inlined } from '../../contract-check.js';
 import { proposalEdits, SCENARIOS } from './scenarios.js';
-import { ctx, scenarioSej } from './resolution-view.js';
-import { languageData } from './language.js';
+import { ctx, scenarioSej, heldDocs, needOfPress } from './resolution-view.js';
+import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
-import { servedOf } from './served.js';
+import { servedOf, rowOf } from './served.js';
+import { buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
+import { DECLARED } from './project.js';
+import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
 /** An import is a public GitHub repository at a full commit (github-project.js), so a pinned file's lines are reviewed at its permanent link. */
 const PERMALINK = A.frontendIde.github.permalink;
@@ -53,11 +56,106 @@ export function buildProjectOf(text) {
   if (m.contractId !== undefined && m.contractId !== A.resolutionBuild.contracts.manifest) return null;
   return A.resolutionBuild.interfaces.some((/** @type {any} */ i) => i.id === m.interface) ? { interface: m.interface } : null;
 }
+/** Build's manifest path (surface.json paths.manifest), which the Frontend kernel's declaration also takes. */
+const MANIFEST = A.resolutionSurface.workspace.paths.manifest;
+/** A project's files less one path. @param {Record<string, any>} files @param {string} path */
+const without = (files, path) => Object.fromEntries(Object.entries(files).filter(([p]) => p !== path));
+/**
+ * A project's files, as the page reads them: whether the file at Build's manifest path is Build's manifest (buildProjectOf), the files the
+ * Frontend kernel reads its declaration from (all but Build's manifest, which is never a declaration), and the project's code (the
+ * Frontend kernel's declaration left out, Build's manifest kept). Every place the page reads a project's files asks this, so a Build
+ * manifest is never read as a declaration, nor stripped from the code. @param {Record<string, any>} files
+ * @returns {{ build: { interface: string } | null, declared: Record<string, any>, code: Record<string, any> }}
+ */
+export function projectFilesOf(files) {
+  const build = buildProjectOf(files[MANIFEST]);
+  return { build, declared: build ? without(files, MANIFEST) : files, code: build ? files : without(files, DECLARED) };
+}
+/** Whether an edit changed the Frontend kernel's declaration, so the project is worked out again from it: never where the file at its path
+ * is Build's manifest. @param {Record<string, any> | null} was the files before @param {Record<string, any>} files the files after */
+export const redeclared = (was, files) => !!was && was[DECLARED] !== files[DECLARED] && !buildProjectOf(files[MANIFEST]);
+
+/** A flow contract by its id, with the contracts it names drawn in, or null where the platform holds none. @param {string} id */
+const flowContract = (id) => { const c = contracts.get(`frontend/contracts/flow/${id}.schema.json`); return c ? inlined(c, contracts.values()) : null; };
+/** How a port names a flow contract by reference ({ $ref: 'flow/<id>' }), as the design's ports name them. */
+const FLOW_REF = 'flow/';
+/** A port's contract as the binder reads it: a flow contract named by reference, drawn in; null where the platform holds no contract of
+ * that id; else as it is. @param {any} v */
+const portContract = (v) => (v && typeof v.$ref === 'string' ? (v.$ref.startsWith(FLOW_REF) ? flowContract(v.$ref.slice(FLOW_REF.length)) : null) : v ?? null);
+/**
+ * The port each capability the active catalogue lists declares, as the binder takes it (build.js D.ports): its request and answer contracts,
+ * by the input and output contract ids its published document names (api-catalogue publication.js verifiedActiveRead's commands), each
+ * drawn in from the platform's flow contract of that id, and as declared, each named by reference. A capability whose contracts the
+ * platform holds no flow contract for declares no port the binder can bind by, and stays unbound. @param {{ id: string, input: string, output: string }[]} commands
+ */
+export function portsOf(commands) {
+  return commands.flatMap((c) => {
+    const request = c.input ? flowContract(c.input) : null, answer = c.output ? flowContract(c.output) : null;
+    return request && answer ? [{ id: c.id, request, answer, declared: { id: c.id, request: { $ref: `${FLOW_REF}${c.input}` }, answer: { $ref: `${FLOW_REF}${c.output}` } } }] : [];
+  });
+}
+/**
+ * The ports a project kept when the binder bound them: each binding file it keeps (surface.json paths.bindings), its contracts drawn in where
+ * it names them by reference, so what was bound stays bound when the project reopens. @param {any} D @param {Record<string, string>} files
+ */
+export function keptPortsOf(D, files) {
+  const P = D.surface.workspace.paths;
+  return Object.entries(files).filter(([p, t]) => p.startsWith(`${P.bindings}/`) && typeof t === 'string').flatMap(([, t]) => {
+    let kept; try { kept = JSON.parse(t); } catch { return []; }
+    if (!kept || typeof kept.id !== 'string') return [];
+    const request = portContract(kept.request), answer = portContract(kept.answer);
+    if (!request || !answer) return [];
+    return [request === kept.request && answer === kept.answer ? kept : { id: kept.id, request, answer, declared: kept }];
+  });
+}
+/** The ports the binder binds by: those a project kept, then any other the catalogue declares. @param {any[]} kept @param {any[]} more */
+export const portsWith = (kept, more) => [...kept, ...more.filter((p) => !kept.some((k) => k.id === p.id))];
+/**
+ * A live Build project opened from the files it keeps: reopened where it was (reopenProject from its build-project document where it keeps
+ * one, else reopenBuild from its manifest, feature, SEJ, bindings and fixtures), its feature open in the editor, and Edit open where it holds a
+ * circuit, as a press would open it; the ports it kept bound again. A project that keeps nothing of Build's but its manifest opens named and
+ * reached as the engineer chose (named). Pure but for the ports it hands the data (D.ports). @param {any} D @param {any} s the scene's
+ * start @param {Record<string, string>} files @param {(s: any) => any} named the start, named and reached
+ */
+export function buildOpened(D, s, files, named) {
+  const P = D.surface.workspace.paths, own = Object.keys(files).filter((p) => p !== MANIFEST && files[p] != null);
+  if (!own.length) return named(s);
+  const kept = keptPortsOf(D, files);
+  if (kept.length) D.ports = portsWith(kept, D.ports ?? []);
+  const doc = P.project && files[P.project] ? JSON.parse(files[P.project]) : null, manifest = buildProjectOf(files[MANIFEST]) ? JSON.parse(files[MANIFEST]) : null;
+  const b = doc ? reopenProject(D, doc, manifest, files) : reopenBuild(D, files, D.project.id);
+  const opened = { ...s, build: { ...b, project: D.project.id } };
+  const x = b.feature != null ? buildPress(D, opened, `open:${buildFeaturePath(D, opened.build)}`) : opened;
+  const circuit = Object.keys(buildKeptFiles(D, x)).some((f) => f.startsWith(`${P.circuits}/`));
+  return circuit ? { ...x, lang: langStart() } : x;
+}
+/**
+ * What a press changed of what a live Build project keeps, for the page to keep as the project's edit lines: each file Build keeps now
+ * (build.js buildKeptFiles) whose text differs from what is kept (a kept edit line ends with LF, so a final LF alone changes nothing), and each
+ * file Build kept that it keeps no longer, dropped (null). Opened (nothing kept yet), nothing has changed: what it opened with, its code and
+ * the files Build keeps for it there, is what it keeps, so opening writes nothing. While its feature is refused, its SEJ stays as it last
+ * compiled, and so does what it keeps: a project reopens only from a feature that compiles, so nothing written in it is lost; what was
+ * written meanwhile is kept once the feature compiles again. Pure. @param {any} D @param {any} s
+ * @param {{ files: Record<string, string>, paths: string[] } | null} kept what is kept, and the paths Build keeps among it; null as it opens
+ * @returns {{ kept: { files: Record<string, string>, paths: string[] }, changed: Record<string, string | null> }}
+ */
+export function buildChanges(D, s, kept) {
+  const now = buildKeptFiles(D, s), line = (/** @type {string} */ t) => t.replace(/\n$/, '');
+  if (kept && s.build?.feature != null && compileOf(projectData(D, s.build.project), s.build.feature)?.refused) return { kept, changed: {} };
+  if (!kept) return { kept: { files: { ...D.code, ...now }, paths: Object.keys(now) }, changed: {} };
+  /** @type {Record<string, string | null>} */ const changed = {};
+  for (const [p, t] of Object.entries(now)) if (kept.files[p] == null || line(kept.files[p]) !== line(t)) changed[p] = t;
+  for (const p of kept.paths) if (!(p in now) && kept.files[p] != null) changed[p] = null;
+  const files = { ...kept.files };
+  for (const [p, t] of Object.entries(changed)) { if (t == null) delete files[p]; else files[p] = t; }
+  return { kept: { files, paths: [...new Set([...kept.paths, ...Object.keys(now)])].filter((p) => p in files) }, changed };
+}
 
 /**
  * What the page is served, worked out again from the active catalogue's ids (null while unread): each need served or missing what
- * (served.js). The platform's runtime serves nothing here: Build's runs call the shared engine's fixture run (build.js runOf), never the
- * scenario runner (kernel/js/run-scenario-circuit.js), so D.runs is empty. What Transform's ask and the Rules view wait on (D.waits) is not
+ * (served.js). The platform's runtime serves what the page runs itself (D.runs): a project made in Build runs its circuit on the frontend
+ * kernel through the shared engine's fixture run (build.js runOf, buildRunners), so its runs are served; any other project's are not. What
+ * Transform's ask and the Rules view wait on (D.waits) is not
  * this: the agent's ask has no send of the page's yet, and the Rules view draws the resolver's own source, which the page doesn't read, so
  * an id listed lifts neither. Transform's press reads the catalogue itself (transformTurn).
  * @param {any} D @param {Set<string> | null} active @returns {any} D, changed in place
@@ -121,20 +219,54 @@ export function projectExperience(p) {
     // The served experience contract: every scene's canonical feature, its providers and their consumer contracts.
     experience: A.resolutionExperience,
     // Every window of the workspace is laid out from the windows document; Build's words, stages and tiles are served, and its example isn't.
-    windows: A.resolutionWindows, build: A.resolutionBuild, language: editLanguage(),
+    // A project made in Build runs its circuit on the frontend kernel, node-page (kernel/data/kernel.json): the page's own run of the Node law, a
+    // real execution with only its providers' answers taken from the fixture or the engineer's input, so what it runs is served (D.runs).
+    windows: A.resolutionWindows, build: build ? { ...A.resolutionBuild, kernel: FK.kernel.id } : A.resolutionBuild, language: editLanguage(),
     // What Transform's ask and the Rules view wait on, until the page itself sends the ask and reads the resolver (servedTo): Transform on
     // the agent's turn (the experience contract's consumer of kind agent), the Rules view on the resolver the ruleset names.
-    agent: turn, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)), runs: [],
+    agent: turn, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)), runs: build ? buildRunners({ needs, experience: A.resolutionExperience }) : [],
     waits: { transform: needs.find((/** @type {any} */ n) => turn && n.by.includes(turn)) ?? null,
       [surface.views[1].id]: needs.find((/** @type {any} */ n) => n.by.includes(A.resolutionRuleset.capability)) ?? null },
     takes: { transform: takes },
     // It opens on its entry file, from the repository, with nothing done: no file at all where the project names none it holds.
     scenes: { [scene]: { id: scene, start: { view: surface.views[0].id, rev: rev.id, file: entry ? `${paths.repository}/${entry}` : '' }, chapters: [] },
-      ...(build ? { [build]: { id: build, start: { build: true, dock: true }, chapters: [] } } : {}) },
+      // Build's project is named by the id identity issued it under (build-project.v1 project).
+      ...(build ? { [build]: { id: build, start: { build: p.id, dock: true }, chapters: [] } } : {}) },
     start: build ?? scene,
     shell: { places: N.places, bar: N.bar, status: N.status, session: N.session, trail: N.trail, dock: N.dock, rail: N.rail },
   }, p.active ?? null);
 }
+
+/**
+ * The layout a press of the workspace's kept (the windows engine's save, sej/js/windows.js), as the layout keeper takes it and as it answers
+ * it: the arrangement handed on (the contract the keeper's row takes that the page's own layout module produces), and the layout kept (the
+ * contract the keeper produces), at the place cloud storage keeps it by its digest (build-words.json store). None where the press kept
+ * nothing. @param {any} D @param {any} s the state before the press @param {any} x the state after it @param {string} t the press
+ * @returns {any[]}
+ */
+export function layoutDocs(D, s, x, t) {
+  const kept = x?.lay?.saved?.find((/** @type {any} */ v) => !s.lay.saved.some((/** @type {any} */ w) => w.id === v.id)), need = needOfPress(D, s, t);
+  const N = need ? D.needs.find((/** @type {any} */ n) => n.id === need) : null;
+  if (!kept || !N) return [];
+  const own = new Set(D.experience.consumers.filter((/** @type {any} */ c) => c.kind === 'module').flatMap((/** @type {any} */ c) => c.produces));
+  const project = D.project.id, base = { project, mode: kept.mode, name: kept.name, key: kept.key };
+  return N.by.flatMap((/** @type {string} */ id) => {
+    const takes = (rowOf(D.experience, s.scene, id)?.row.takes ?? []).filter((/** @type {string} */ c) => own.has(c));
+    const produces = D.experience.consumers.find((/** @type {any} */ c) => c.id === id)?.produces ?? [];
+    return [...(takes.length === 1 ? [{ contractId: takes[0], ...base, arrangement: kept.arrangement }] : []),
+      ...produces.map((/** @type {string} */ contract) => ({ contractId: contract, ...base, digest: kept.digest, at: fill(D.build.store, { project, kind: contract, hex: kept.digest.replace(/^sha256:/, '') }), arrangement: kept.arrangement }))];
+  });
+}
+/** The runs an edit's check made, as their flow contract states a run (build.js editRunDocs), once the check has run them. @param {any} D @param {any} s */
+const editRuns = (D, s) => { const l = s.lang && s.build?.created ? langDocs(D, s) : null; return l?.runs && l.change?.edit ? editRunDocs(D, s, l.change.edit, l.runs) : []; };
+/**
+ * Every document the page holds at a press, for a served press to send (served.js requestOf) and to predict by (producedOf): what the scene
+ * holds (resolution-view heldDocs: Build's request, each file it keeps, each document of the edit), what Build holds beside them (the coverage
+ * verifier's answer for each circuit and each fixture run the page made), the runs the edit's check made, and the layout the press keeps.
+ * Held before the press for what it sends, after it for what the page's rule predicts. @param {any} D @param {any} s the state before the
+ * press @param {any} [x] the state after it @param {string} [t] the press @param {boolean} [after] the documents held after the press
+ */
+export const docsAt = (D, s, x = s, t = '', after = false) => { const at = after ? x : s; return [...heldDocs(D, at), ...buildHeld(D, at), ...editRuns(D, at), ...(t ? layoutDocs(D, s, x, t) : [])]; };
 
 /** All these steps must be present, in order, before asking the agent.
  * A command id alone also names the previous grouped proposal. */

@@ -10,12 +10,15 @@ import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
-import { unknown } from '../../contract-check.js';
+import { inlined, problems, unknown } from '../../contract-check.js';
+import { iconNames } from '../../console-data.js';
 import { fitFindings } from '../../sej/js/fit.js';
 import { recorder } from '../../../../tools/coverage/evidence.mjs';
 import { contracts, holds } from '../js/data.js';
 import { resolverOf } from '../js/resolution.js';
-import { bundle, checked, hold } from './resolution-design.mjs';
+import { buildProject } from '../js/build.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, pressesOf } from '../js/resolution-view.js';
+import { bundle, checked, hold, inputs } from './resolution-design.mjs';
 
 const AGENT = new URL('../', import.meta.url);
 const read = (/** @type {string} */ file) => readFileSync(new URL(file, AGENT), 'utf8');
@@ -65,7 +68,7 @@ test('Project code serves each resolution document, feature, contract and module
     assert.equal(CIRCUIT_FILES.get('/circuit/agent/' + file), undefined, file);
   }
   for (const file of own) assert.deepEqual(unknown(json(file)), [], file);
-  for (const name of ['resolution', 'resolution-view', 'resolution-camera', 'resolution-trials', 'project-files', 'editor']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${name}.js`)?.[0], `agent/js/${name}.js`, name);
+  for (const name of ['resolution', 'resolution-view', 'resolution-camera', 'resolution-trials', 'project-files', 'editor', 'language', 'prove']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${name}.js`)?.[0], `agent/js/${name}.js`, name);
   assert.equal(CIRCUIT_FILES.get('/circuit/sej/js/experience.js')?.[0], 'sej/js/experience.js', 'the engine\'s experience reader');
   assert.equal(CIRCUIT_FILES.get('/circuit/sej/js/visual.js')?.[0], 'sej/js/visual.js', 'the engine\'s step evidence');
   for (const [file] of CIRCUIT_FILES.values()) {
@@ -98,6 +101,59 @@ test('the kept evidence and every scenarios document and resolution record the r
   }
   for (const shared of ['sej-source', 'sej-edit', 'feature-spec', 'glyphs', 'experience-contract', 'consumer-contract']) assert.ok(/** @type {number} */ (checked.get(shared)) > 0, `no document held the shared ${shared}`);
   assert.ok(Object.keys(D.scenes).length > 0);
+});
+
+/** A scene played to its end, each target pressed or typed as its beat names it, one the screen does not draw passed over (the scene replay,
+ * resolution.test.mjs, names it). @param {string} id */
+function played(id) {
+  let s = initial(D, id);
+  for (const [k, b] of beatsOf(D.scenes[id]).entries()) {
+    s = begin(D, s, k);
+    for (const a of b.do) {
+      if (a.drag || a.key) { for (const p of pressesOf(D, s, a)) s = apply(D, s, p); continue; }
+      const t = a.click ?? a.type;
+      if (!t) continue;
+      if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
+      if (targets(D, s).has(t)) s = a.click ? apply(D, s, a.click) : typeIn(s, a.type, typedOf(D, s, a), D);
+    }
+  }
+  return s;
+}
+
+test('every build-project document holds the adopted build-project contract: each project kept, and the one Build writes for a live project', () => {
+  const contract = inlined(json('frontend/contracts/resolution-build-project.schema.json'), contracts.values());
+  const kept = Object.keys(inputs).filter((f) => /^data\/projects\/[^/]+\.json$/.test(f));
+  assert.ok(kept.length >= 2, 'the proof keeps its backend and its frontend as projects');
+  for (const f of kept) assert.deepEqual(problems(contract, JSON.parse(inputs[f])), [], f);
+  assert.ok(/** @type {number} */ (checked.get('build-project')) >= kept.length, 'the bundle holds no kept project');
+  // What Build keeps for a live project (build.js buildProject) at the end of every scene that builds one: the same contract, not loosened.
+  const scenes = Object.keys(D.scenes).filter((id) => D.scenes[id].from?.build || beatsOf(D.scenes[id]).some((b) => b.do.some((/** @type {any} */ a) => /^(build|prove):/.test(a.click ?? ''))));
+  assert.ok(scenes.length > 0, 'no scene builds a project');
+  /** @type {string[]} */ const found = [];
+  for (const id of scenes) { const s = played(id); if (s.build?.created) found.push(...problems(contract, buildProject(D, s)).map((p) => `${id} (${s.build.project ?? 'no project'}): ${p}`)); }
+  assert.deepEqual(found, []);
+});
+
+test('Prove draws every glyph by its role from the console\'s sprite, and names none of its example as a literal', () => {
+  const sprite = new Set(iconNames);
+  assert.deepEqual(Object.values(D.prove.glyphs).filter((g) => !sprite.has(/** @type {string} */ (g))), [], 'a glyph of the proof the console\'s sprite does not have');
+  assert.deepEqual(Object.values(D.windows.glyphs ?? {}).filter((g) => typeof g === 'string' && !sprite.has(g)), [], 'a window glyph the console\'s sprite does not have');
+  // The proof's example (its projects, their capabilities, outcomes, scenarios, providers and ports, the cases the plan admits and the
+  // verdict it reached), read from the data and never written in the modules that prove any software: the design check's rule.
+  const ids = new Set(/** @type {string[]} */ ([
+    ...Object.values(D.projects).flatMap((/** @type {any} */ P) => [P.project, P.name,
+      ...P.features.flatMap((/** @type {any} */ f) => [f.spec.id, f.spec.input.contract, f.spec.outcomeContract, ...f.spec.outcomes.map((/** @type {any} */ o) => o.id), ...f.spec.scenarios.map((/** @type {any} */ x) => x.id), ...f.spec.providers.map((/** @type {any} */ x) => x.id)]),
+      ...P.stages.flatMap((/** @type {any} */ st) => st.kept).filter((/** @type {any} */ e) => e.example).map((/** @type {any} */ e) => e.example.label), ...P.implementations.map((/** @type {any} */ x) => x.port)]),
+    ...D.prove.plan.admission.map((/** @type {any} */ a) => a.label), D.prove.proof.verdict,
+  ]).filter((v) => typeof v === 'string' && v.length >= 2));
+  /** @type {string[]} */ const found = [];
+  for (const f of ['js/prove.js', 'js/language.js', 'js/resolution-view.js', 'js/editor.js']) {
+    read(f).split('\n').forEach((l, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;
+      for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"|`([^`\\$]{2,80})`/g)) { const v = m[1] ?? m[2] ?? m[3]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }
+    });
+  }
+  assert.deepEqual(found, []);
 });
 
 test('every consumer downstream of the experience holds a consumer contract, on a path from its scene\'s input to its outcome', () => {

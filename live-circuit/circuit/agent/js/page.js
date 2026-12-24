@@ -51,14 +51,14 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
 import { keyPress } from '../../sej/js/windows.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, buildProjectOf } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
 import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
 /** Where a project made in Build keeps its manifest (surface.json paths.manifest): the same path the Frontend kernel's declaration takes, so
- * a project whose file there is Build's manifest (buildProjectOf) never has it read as a declaration, nor stripped from its code. */
+ * a project whose file there is Build's manifest (project-experience.js projectFilesOf) never has it read as a declaration, nor stripped. */
 const MANIFEST = W.resolutionSurface.workspace.paths.manifest;
 const KEY = 'conversation', PROJECT = 'project';
 // Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc|inspect): drawn with js/frontend.js in place of the
@@ -809,18 +809,18 @@ async function frontendRead() {
     // Project code's own address is the experience, for every project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay
     // plays, from what was read here and nothing else. Opening it admits nothing.
     if (id && fk.S.ide && D.projects[id]) {
-      const P = D.projects[id], code = { ...data.projectCode, ...fk.S.ide.files };
+      const P = D.projects[id];
       // A project made in Build keeps Build's manifest, which is never the Frontend kernel's declaration: it opens in Build, the manifest kept.
-      const build = buildProjectOf(code[MANIFEST]);
-      if (!build) delete code[DECLARED];
+      const { build, code } = projectFilesOf({ ...data.projectCode, ...fk.S.ide.files });
       // The import pins its files by digest: its commit names the revision only while every one of them stands.
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
       Object.assign(X, { repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
-      // Named and reached as the engineer chose when it was made: the presses Build's first beat makes, with their own name and interface.
-      if (build) state = resolution.namedBuild(X, state, P.name, build.interface);
+      // Reopened where it was from the files it keeps, its feature and SEJ included; one that keeps nothing of Build's but its manifest opens
+      // named and reached as the engineer chose when it was made: the presses Build's first beat makes, with their own name and interface.
+      if (build) state = buildOpened(X, state, code, (y) => resolution.namedBuild(X, y, P.name, build.interface));
       // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
       const lay = keptLayout();
       if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
@@ -917,8 +917,7 @@ async function projectRead(data, id, kernels, code) {
   data.plays = true;
   data.editsIn = c?.body.conversationId ?? null;
   // A project made in Build keeps Build's manifest where the Frontend kernel keeps its declaration: never read as one, never stripped.
-  const built = !!buildProjectOf(draft[MANIFEST]);
-  const declared = built ? Object.fromEntries(Object.entries(draft).filter(([path]) => path !== MANIFEST)) : draft;
+  const opened = projectFilesOf(draft), built = !!opened.build, declared = opened.declared;
   const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
   data.projectCode = Object.fromEntries(Object.entries(draft).filter(([path]) =>
@@ -953,7 +952,7 @@ function edits() {
   }
   if (wrote) void keepWritten(id);
   // Build's manifest, where a project made in Build keeps it, is never read as the declaration.
-  if (was && was[DECLARED] !== files[DECLARED] && !buildProjectOf(files[MANIFEST])) {
+  if (redeclared(was, files)) {
     const record = fk.D.places?.projects.find((/** @type {any} */ p) => p.projectId === id), P = fk.D.projects[id];
     if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
     // The fixtures it runs on are the ones it declares now; one no longer declared is not the run's.
@@ -1040,7 +1039,9 @@ async function keepWritten(id) {
   onWay.add(id);
   notKept = '';
   const K = W.frontendIde.tree.kept, said = () => { if (fk?.S.ide?.project !== id) return; fk.D.keeping = keepingOf(id); drawFrontend(); };
-  let into = fk?.S.ide?.project === id ? fk.D.editsIn ?? null : null;
+  // A project's own address keeps its data in the resolution's place: the conversation it keeps edits in is that data's.
+  const held = () => fk?.D.resolution ?? fk?.D;
+  let into = fk?.S.ide?.project === id ? held().editsIn ?? null : null;
   await born.get(id)?.answered;
   // A project that couldn't be made keeps nothing: it stays on this device until it is made again.
   while (!born.get(id)?.code) {
@@ -1055,7 +1056,7 @@ async function keepWritten(id) {
     const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }))), out = r.output;
     if (out?.status !== 'KEPT') { notKept = out?.detail ?? out?.code ?? r.code ?? 'NOT_KEPT'; break; }
     into ??= out.conversationId;
-    if (fk?.S.ide?.project === id) fk.D.editsIn ??= into;
+    if (fk?.S.ide?.project === id) held().editsIn ??= into;
     // Written again since, the later text is still to keep.
     const left = unkeptOf(id);
     for (const [file, was] of some) if (left[file] === was) delete left[file];
@@ -1601,7 +1602,10 @@ async function readServed(D, redraw = true) {
     const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
     const r = await call(INDEX);
     if (r.status !== 200) throw Error(failureOf(r).code);
-    active = new Set(catalogueIndex(r.body).commands.map((/** @type {any} */ c) => c.id));
+    const listed = catalogueIndex(r.body).commands;
+    active = new Set(listed.map((/** @type {any} */ c) => c.id));
+    // The route each listed command declares, as the index names it: the workspace's own presses send by it.
+    D.routes = new Map(listed.map((/** @type {any} */ c) => [c.id, c.route]));
   } catch (err) { code = codeOf(err); }
   const was = JSON.stringify([D.served, D.missing]);
   servedTo(D, active);
@@ -1621,6 +1625,12 @@ async function needPress(D, t, need) {
   const s = fk.S.resolution, N = D.needs.find((/** @type {any} */ n) => n.id === need);
   const settle = (/** @type {any} */ x) => { if (t.startsWith('lay:')) keepLayout(x.lay); showProject(D, x, x.view !== s.view); };
   const said = (/** @type {string[]} */ lacks) => settle(resolution.waitedOn(D, s, N, N.title, lacks));
+  // The binder binds each provider by the port its capability declares: read, on its press, from the active catalogue's published documents
+  // (a synchronous query: it admits nothing), over the ports the project already keeps. Unread, the press waits and says why.
+  if (D.served.includes(need) && t.startsWith('build:stage:')) {
+    try { await readPorts(D); } catch (err) { return current() && fk.S.resolution === s ? said([codeOf(err)]) : undefined; }
+    if (!current() || fk.S.resolution !== s) return;
+  }
   let x;
   try { x = resolution.apply(D, s, t); } catch (err) { return said([codeOf(err)]); }
   const by = D.served.includes(need) ? catalogued(D.experience, N, new Set(D.active ?? [])) : [];
@@ -1628,17 +1638,51 @@ async function needPress(D, t, need) {
   try {
     let y = x;
     for (const id of by) {
-      const r = requestOf(D.experience, s.scene, id, resolution.heldDocs(D, s));
+      const r = requestOf(D.experience, s.scene, id, docsAt(D, s, x, t));
       if (!('request' in r)) return said([id, r.code, ...r.lacks]);
-      const run = await projectCommands(D, call, keptStream).start(id, r.request);
+      // The workspace's own presses send by the route the index names for the command, the request as it stands; the rest are admitted as runs.
+      const route = t.startsWith('lay:') ? D.routes?.get(id) : null;
+      const run = route ? await routed(route, r.request) : await projectCommands(D, call, keptStream).start(id, r.request);
       if (!current() || fk.S.resolution !== s) return;
       const answer = answerHeld(D.experience, id, run);
-      y = foldAnswer(s, y, { need, by: id, answer, predicted: producedOf(D.experience, id, resolution.heldDocs(D, x)) },
+      y = foldAnswer(s, y, { need, by: id, answer, predicted: producedOf(D.experience, id, docsAt(D, s, x, t, true)) },
         (m) => mismatchOf(D.surface.assembly, D.glyphs, m));
       if (!y.answers.at(-1).agrees) break;
     }
     settle(y);
   } catch (err) { if (current() && fk.S.resolution === s) said([codeOf(err)]); }
+}
+/**
+ * The ports the active catalogue's published documents declare, read on the binder's press (api-catalogue publication.js ACTIVE, verified by
+ * digest) and handed the binder over the ports the project keeps (project-experience.js portsOf). @param {any} D
+ */
+async function readPorts(D) {
+  const { verifiedActiveRead, ACTIVE } = await import('../../api-catalogue/js/publication.js');
+  const r = await call(ACTIVE);
+  if (r.status !== 200) throw Error(failureOf(r).code);
+  const active = await verifiedActiveRead(r.body, new Date().toISOString());
+  D.ports = portsWith(D.ports ?? [], portsOf(active.commands));
+}
+/**
+ * A request sent by the route a command declares (the index's {method, path}, through the workspace adapter), its answer as a run's: the
+ * route names it, for a route's answer has no run. Anything but 200 is a refusal with its code, never a pass. @param {{ method: string, path: string }} route @param {any} request
+ */
+async function routed(route, request) {
+  const r = await call(`/workspace${route.path}`, { method: route.method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) });
+  return r.status === 200 ? { runId: `${route.method} ${route.path}`, output: r.body } : { code: r.code ?? `HTTP_${r.status}` };
+}
+/**
+ * What a live Build project keeps as the project's edit lines, after a press: every file Build keeps for it that the press changed
+ * (project-experience.js buildChanges: the build-project document and the files it names, the features, SEJ, bindings, fixtures and
+ * manifest), kept as any written file is (keepWritten), so a reload reopens it where it was. Opening it keeps nothing. @param {any} D @param {any} s
+ */
+function keepBuild(D, s) {
+  if (!s.build) return;
+  const { kept, changed } = buildChanges(D, s, D.keptBuild ?? null), id = D.project.id;
+  D.keptBuild = kept;
+  if (!Object.keys(changed).length) return;
+  setUnkept(id, { ...unkeptOf(id), ...changed });
+  void keepWritten(id);
 }
 /** @param {any} page */
 function runProjectPreview(page) {
@@ -2290,6 +2334,7 @@ export function showProject(data, state, push = false) {
   const S = { screen: 'ide', ide, conversation: null, dock: !!state.dock, resolution: state };
   ++frontendTurn;
   fk = { D: { resolution: data }, S };
+  keepBuild(data, state);
   if (shell.docked() !== S.dock) shell.command('agent');
   // A dock another view left open is asked again, so the project answers it with its workspace's window.
   else if (S.dock && (!dockBody || !dockInWorkspace)) shell.redock();

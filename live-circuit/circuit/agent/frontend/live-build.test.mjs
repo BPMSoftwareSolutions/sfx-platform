@@ -2,8 +2,9 @@
 // how a new SEJ project is made and opened in Build. From the contracts, never from what the page does today:
 //   - A need is served when every consumer in its `by` is (needs.json, the experience contract's consumer kinds): a capability or the agent
 //     while the active host catalogue lists it, a module by the page itself, the platform's runtime only where the page runs it, anything
-//     else only while the catalogue lists it. An unread catalogue lists nothing. Build's runs call the shared engine's fixture run, never the
-//     platform's scenario runner, so no Build press is served by it.
+//     else only while the catalogue lists it. An unread catalogue lists nothing. A Build project's runs are the page's own: each runs its
+//     circuit on the frontend kernel (node-page) through the shared engine's fixture run, a real execution with only its data mocked, so the
+//     platform's scenario runner serves its runs; no other project's.
 //   - In a project, a press that runs a provider waits on its need until it is served, naming the ids still missing; once served it runs as
 //     the replay does. Edit opens on a live Build project once a circuit exists, by the design's path: a part of the circuit, then a language.
 //   - A served press of a catalogue consumer sends what its row of the scene's feature takes, held to its flow contract; its answer is held
@@ -24,6 +25,8 @@ import { projectExperience, buildProjectOf, servedTo } from '../js/project-exper
 import { initial, apply, beatsOf, begin, act, needOfPress, heldDocs, namedBuild, shellHtml } from '../js/resolution-view.js';
 import { buildFiles } from '../js/build.js';
 import { ideChoose, ideTargets } from '../js/ide.js';
+import { J } from '../../sej/js/data.js';
+import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
 const D = bundle();
 const X0 = { id: 'p-1', name: 'Agent', glyph: 'cube', entry: null, code: {}, from: null };
@@ -57,12 +60,23 @@ test('a need is served only when every consumer in its by is served, and an unre
   if (by) assert.ok(servedOf({ needs: NEEDS, experience: XP, active: listable, runs: new Set([runner]) }).served.includes(by.id));
 });
 
-test('Build\'s runs go through the shared engine\'s fixture run, never the platform\'s scenario runner, so the page serves no Build press by it', () => {
+test('a Build project\'s runs are the page\'s own, on the frontend kernel through the shared engine\'s fixture run, so its runs are served and no other project\'s are', () => {
   const src = readFileSync(new URL('../js/build.js', import.meta.url), 'utf8');
   assert.match(src, /fixtureRunOf/);
   assert.doesNotMatch(src, /run-scenario-circuit|runScenarioCircuit|executeBound/);
-  const X = servedTo(projectExperience(X0), listable);
-  for (const n of NEEDS) if (n.by.some((/** @type {string} */ id) => kinds.get(id) === 'platform')) assert.ok(!X.served.includes(n.id), `${n.id} is served by a runtime the page doesn't run`);
+  // The runtime Build's feature names among its providers: the one that runs every fixture through its kernels.
+  const runner = XP.features.find((/** @type {any} */ f) => f.scene === BUILD).feature.providers.find((/** @type {any} */ p) => kinds.get(p.id) === 'platform').id;
+  const platform = (/** @type {any} */ n) => n.by.some((/** @type {string} */ id) => kinds.get(id) === 'platform');
+  // It runs on a kernel the shared engine keeps, the page's own run of the Node law (kernel/data/kernel.json), never a kernel its binding doesn't name.
+  const built = servedTo(projectExperience({ ...X0, build: { interface: B.interfaces[0].id } }), listable);
+  assert.equal(built.build.kernel, FK.kernel.id);
+  assert.ok(J.kernels.kernels.some((/** @type {any} */ k) => k.id === FK.kernel.id), 'the shared engine keeps the frontend kernel');
+  assert.deepEqual(built.runs, [runner]);
+  for (const n of NEEDS.filter(platform)) assert.equal(built.served.includes(n.id), n.by.every((/** @type {string} */ id) => id === runner || listable.has(id)), `${n.id}, a Build project's`);
+  assert.ok(built.served.includes(/** @type {any} */ (NEEDS.find((/** @type {any} */ n) => n.by.length === 1 && n.by[0] === runner)).id), 'Execute, Run fixtures and Debug are served');
+  const other = servedTo(projectExperience(X0), listable);
+  assert.deepEqual(other.runs, []);
+  for (const n of NEEDS.filter(platform)) assert.ok(!other.served.includes(n.id), `${n.id} is served by a runtime the page doesn't run for a project not made in Build`);
 });
 
 test('the live page reads the index into what it is served, and names what each need still misses', () => {
@@ -89,9 +103,11 @@ test('a Build project carries the served experience contract and opens in Build,
   const X = projectExperience({ ...X0, build: { interface: B.interfaces[0].id } });
   assert.equal(canonical(X.experience), canonical(XP));
   assert.equal(X.start, BUILD);
-  assert.deepEqual(X.scenes[BUILD].start, { build: true, dock: true });
+  // Its request names the project as identity issues it (the feature's software-build-request.v1 project), so Build starts on that id.
+  assert.deepEqual(X.scenes[BUILD].start, { build: X0.id, dock: true });
   const s = initial(X, X.start);
   assert.ok(s.build && s.dock, 'Build opens on a new project with the inspector');
+  assert.equal(s.build.project, X0.id);
   const T = projectExperience(X0);
   assert.equal(canonical(T.experience), canonical(XP));
   assert.notEqual(T.start, BUILD);

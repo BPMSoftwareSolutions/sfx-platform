@@ -451,6 +451,12 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (url.search) return Response.json({ error: 'SEJ_CONVERSION_QUERY_INVALID' }, { status: 400 });
     return forward('/sfx/v1/sej-conversions');
   }
+  // A window layout the engineer names, kept (keep-workspace-layout, docs/coding-agent/keep-workspace-layout/): the bare
+  // workspace-arrangement.v1 the page sends goes as it is; the command takes the principal from the caller, never from the body.
+  if (method === 'POST' && path === '/workspace/workspace-layouts') {
+    if (url.search) return Response.json({ error: 'WORKSPACE_LAYOUT_QUERY_INVALID' }, { status: 400 });
+    return forward('/sfx/v1/workspace-layouts');
+  }
   // Only operations with a declared path may leave the desktop.
   const prefix = '/workspace';
   const suffix = path.startsWith(prefix + '/') ? path.slice(prefix.length) : '';

@@ -24,9 +24,11 @@
  * from its document (reopenProject) or from the files it keeps (reopenBuild). Every word is frontend/data/resolution/build-words.json's, every glyph a role of its
  * glyphs.json; nothing the data holds is written here.
  *
- *   buildStart(project) · projectData(D, project) · buildProject(D, s) · reopenProject(D, doc, assembled) · buildKernels(D) · buildPress(D, s, id) · buildType(D, s, t, text) · buildFiles(D, s) · buildData(D, s) · buildCounts(key) · buildRequest(D, s)
+ *   buildStart(project) · projectData(D, project) · buildProject(D, s) · reopenProject(D, doc, assembled, files) · buildKernels(D) · buildPress(D, s, id) · buildType(D, s, t, text) · buildFiles(D, s) · buildData(D, s) · buildCounts(key) · buildRequest(D, s)
  *   buildManifest(D, s) · buildResult(D, s) · buildWindows(D, s, ui) · buildEvidence(D, s, ui) · coverageDoc(D, src, project) · worldOf(D, w) · completionsOf(src, step)
- *   compileOf(D, text) · syncOf(D, b) · groupOf(edit) · runOf(D, src, f) · offersOf(D, w, src) · buildFeaturePath(D, b) · reopenBuild(D, files)
+ *   compileOf(D, text) · syncOf(D, b) · groupOf(edit) · runOf(D, src, f) · offersOf(D, w, src) · buildFeaturePath(D, b) · reopenBuild(D, files, project)
+ *   buildProjectFiles(D, s) · buildKeptFiles(D, s): what the page keeps · buildRunners({ needs, experience }): the runtime the page serves
+ *   buildHeld(D, s) · scenarioRunDoc(D, b, src, f, r) · editRunDocs(D, s, edit, runs): what a served press sends and predicts by
  */
 import { applySejEdits, fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { specOfPart, featureOfGherkin, formatGherkin } from '../../sej/js/feature.js';
@@ -395,6 +397,64 @@ export function coverageDoc(D, src, project) {
   return { contractId: D.build.contracts.coverage, project, circuit: sha256(canonical(circuitOf(src))), reads: c.reads, tried: c.tried,
     gaps: c.gaps.map((g) => ({ input: g.input, conditions: g.conditions })), unbounded: c.unbounded, status: c.gaps.length || c.unbounded.length ? D.build.coverage.uncovered : D.build.coverage.covered };
 }
+/** A run as its flow contract names it (frontend/contracts/flow/), and how a fixture is named there. */
+const RUN = 'scenario-run.v1', FIXTURE_ID = /^[a-z][a-z0-9-]*$/;
+/**
+ * One run the page made, through the kernel its circuit runs on, as its flow contract states a run (scenario-run.v1): a fixture's, every
+ * provider answered by the fixture (controlled), named by the circuit, the fixture and its input; a visit for the circuit and one for each
+ * scenario it ran, each with the steps its kernel ran and each call it made, what it was asked and what it answered; the outcome it reached
+ * beside the one the fixture expects. The fixture is named where its label is a name the contract admits. Nothing in it is anything but
+ * what the run did. @param {any} D @param {any} b the project as it ran @param {any} src the circuit it ran @param {any} f the fixture @param {any} r its run
+ */
+export function scenarioRunDoc(D, b, src, f, r) {
+  const circuit = sha256(canonical(circuitOf(src))), inputRevision = sha256(canonical(f.given ?? {})), K = buildKernels(D).kernel;
+  const run = sha256(canonical({ circuit, fixture: f })), named = typeof f.label === 'string' && FIXTURE_ID.test(f.label) ? { fixture: f.label } : {};
+  const visits = /** @type {any[]} */ ([]);
+  const visit = (/** @type {string} */ id, /** @type {string} */ scenario, /** @type {any} */ x, /** @type {string | null} */ parent) => {
+    const kernel = x.kernel ?? K, ran = x.steps.filter((/** @type {any} */ st) => !st.skipped);
+    visits.push({ id, ...(parent ? { parent } : {}), scenario, kernel, answer: x.outcome ?? null, steps: ran.map((/** @type {any} */ st) => st.name),
+      calls: ran.flatMap((/** @type {any} */ st) => (st.calls ?? []).filter((/** @type {any} */ c) => c.request !== undefined).map((/** @type {any} */ c) =>
+        ({ provider: st.provider, kernel: st.resolution?.kernel ?? kernel, request: c.request, answer: c.answer ?? null, provenance: 'controlled' }))) });
+    ran.forEach((/** @type {any} */ st, /** @type {number} */ i) => { if (st.run) visit(`${id}/${i}`, st.scenario, st.run, id); });
+  };
+  visit(src.id, src.id, r, null);
+  return { contractId: RUN, run, invocation: run, mode: 'fixture', revision: workingRevision(D, b), circuit, ...named, inputRevision, visits,
+    outcome: r.outcome ?? null, expected: f.expect?.outcome ?? null,
+    events: visits.map((v, seq) => ({ seq, kind: 'visit', ...named, invocation: run, inputRevision, visit: v.id })) };
+}
+/**
+ * Each fixture run the page made of the circuit as it stands: a fixture its Run fixtures or Debug ran (the run it kept, build|run or
+ * build|debug, at this circuit), as its flow contract states a run. A run of a circuit since changed is not this circuit's. @param {any} D @param {any} s
+ */
+function madeRuns(D, s) {
+  const b = s.build, w = workOf(b), at = worldKey(D, w), kept = new Set(s.runs ?? []);
+  return sourcesOf(D, w).flatMap((src) => (src.examples ?? []).flatMap((/** @type {any} */ f) => {
+    const r = runOf(D, src, f), made = kept.has(`build|run|${at}|${f.label}|${r.holds ? 1 : 0}|${payloadsOf(r)}`) || kept.has(`build|debug|${at}|${f.label}|${payloadsOf(r)}`);
+    return made ? [scenarioRunDoc(D, b, src, f, r)] : [];
+  }));
+}
+/**
+ * What Build holds beside its files for a served press to send and to predict by: the coverage verifier's answer for each circuit
+ * (circuit-coverage.v1, sej/js/coverage.js coverageOf), worked out by rule, naming the project by the id identity issued it under where it
+ * has one, and each fixture run the page made of the circuit as it stands (scenario-run.v1). @param {any} D @param {any} s
+ * @returns {any[]}
+ */
+export function buildHeld(D, s) {
+  D = projectData(D, s.build?.project);
+  const b = s.build;
+  if (!b?.created) return [];
+  return [...sourcesOf(D, workOf(b)).map((src) => coverageDoc(D, src, b.project ?? b.name)), ...madeRuns(D, s)];
+}
+/**
+ * The runs an edit's check made (language.js langDocs runs: each fixture replayed on the circuit with the edit accepted), as their flow
+ * contract states a run: of that circuit, at the working revision the edit makes. @param {any} D @param {any} s @param {any} edit the edit
+ * checked @param {{ f: any, r: any }[]} runs
+ */
+export function editRunDocs(D, s, edit, runs) {
+  D = projectData(D, s.build?.project);
+  const b = { ...s.build, extra: [...(s.build.extra ?? []), edit] }, src = Object.values(worldOf(D, workOf(b)))[0];
+  return src ? runs.map(({ f, r }) => scenarioRunDoc(D, b, src, f, r)) : [];
+}
 /** The manifest the assembler would write for the project as it stands now. @param {any} D @param {any} b */
 function manifestNow(D, b) {
   const files = { ...filesOf(D, { ...b, assembled: false }) };
@@ -413,20 +473,23 @@ export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, 
  * manifest (the assembled one, what was built, where it was assembled), its feature compiled again, its providers bound again by their ports
  * where it keeps bindings, and every expression its circuit holds that the scaffold leaves otherwise: each one a completion gives, accepted
  * again under the stage that keeps it, each outcome's condition as written, each fixture in the order kept, and anything else as a change
- * accepted after. Pure: nothing runs, and nothing but the files is read. @param {any} D @param {Record<string, string | { text: string }>} files
+ * accepted after; named by the id identity issued the project under, where it has one, and read over what is kept beside Build for it
+ * (projectData). Pure: nothing runs, and nothing but the files is read. @param {any} D @param {Record<string, string | { text: string }>} files
+ * @param {string | null} [project] the project, by the id identity issued it under
  */
-export function reopenBuild(D, files) {
+export function reopenBuild(D, files, project = null) {
+  D = projectData(D, project);
   const P = D.surface.workspace.paths, text = (/** @type {string} */ p) => { const f = files[p]; return f == null ? null : typeof f === 'string' ? f : f.text; };
   const json = (/** @type {string} */ p) => { const t = text(p); return t == null ? null : JSON.parse(t); };
-  const manifest = json(P.manifest) ?? {}, paths = Object.keys(files), feature = paths.find((p) => p.startsWith(`${P.features}/`));
-  const b = { ...buildStart(), name: manifest.project ?? '', iface: manifest.interface ?? null, created: true, assembled: manifest.contractId === D.build.contracts.manifest ? manifest : false };
+  const manifest = json(P.manifest) ?? {}, paths = Object.keys(files), feature = paths.find((p) => p.startsWith(`${P.features}/`) && files[p] != null);
+  const b = { ...buildStart(project), name: manifest.project ?? '', iface: manifest.interface ?? null, created: true, assembled: manifest.contractId === D.build.contracts.manifest ? manifest : false, repaired: repairedIn(D, text) };
   if (!feature) return b;
   const typedText = /** @type {string} */ (text(feature)), spec = compileOf(D, typedText)?.spec ?? null;
   if (!spec) return { ...b, feature: typedText };
   const id = spec.id, kept = json(`${P.circuits}/${id}${P.sej}`);
-  const done = paths.some((p) => p.startsWith(`${P.bindings}/`)) ? stagesBy(D, 'press').map((/** @type {any} */ st) => st.id) : [];
+  const done = boundIn(D, files) ? stagesBy(D, 'press').map((/** @type {any} */ st) => st.id) : [];
   const typed = /** @type {Record<string, any>} */ ({}), extra = /** @type {any[]} */ ([]);
-  const base = worldOf(D, { spec, done, typed: {}, extra: [] })[id], F = stageFor(D, 'fields'), X = stageFor(D, 'fix'), C = stageFor(D, 'when'), E = stageFor(D, 'fixture');
+  const base = worldOf(D, { project, spec, done, typed: {}, extra: [] })[id], F = stageFor(D, 'fields'), X = stageFor(D, 'fix'), C = stageFor(D, 'when'), E = stageFor(D, 'fixture');
   const write = (/** @type {any} */ st, /** @type {string} */ k, /** @type {any} */ edit) => { done.push(groupKey(st.id, k)); typed[groupKey(st.id, k)] = edit; };
   for (const step of kept?.steps ?? []) {
     const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields ?? {};
@@ -447,12 +510,27 @@ export function reopenBuild(D, files) {
   return { ...b, feature: typedText, spec, done, typed, extra };
 }
 
+/** Whether the files a project keeps show its ports bound: a binding, or what is kept only once the binder has bound them (each port's
+ * implementation and the database they reach). @param {any} D @param {Record<string, any>} files */
+const boundIn = (D, files) => { const P = D.surface.workspace.paths; return Object.keys(files).some((p) => files[p] != null && [P.bindings, P.providers, P.database].some((d) => d && p.startsWith(`${d}/`))); };
+/** Whether the implementation the project repairs is kept as the engineer repaired it: its file, where the project keeps it, as written.
+ * @param {any} D @param {(path: string) => string | null} text */
+const repairedIn = (D, text) => {
+  const R = D.build.repair, x = R ? (D.build.implementations ?? []).find((/** @type {any} */ i) => i.path === R.file) : null;
+  return !!x && text(`${D.surface.workspace.paths.providers}/${x.path.split('/').at(-1)}`) === x.text;
+};
+/** Where the project keeps a stage's edits, where the served paths name a folder for them (surface.json paths.edits); else none, and the
+ * document holds the stage's edits in place. @param {any} D @param {any} st */
+const editsPath = (D, st) => (D.surface.workspace.paths.edits ? `${D.surface.workspace.paths.edits}/${st.id}${extOf(D, valuesOf(D.languages))}` : null);
 /**
- * The project as a build-project document, as the engineer has written it: its name, interface and glyph (its interface's), what its feature
- * is about, its canonical feature, the run's kernel and the kernel, or kernels, each provider it calls stands under, each of Build's stages
- * with the SEJ edits written in it in the order written (the binder's by rule, each completion accepted, each condition and fixture typed),
- * each port's implementation and the database where the project keeps them, and each change accepted after in a language. Kept by digest,
- * it reopens where it was (reopenProject). @param {any} D @param {any} s
+ * The project as a build-project document (frontend/contracts/resolution-build-project.schema.json), as the engineer has written it: the
+ * project by the id identity issued it under, its name, interface and glyph (its interface's), what it is about (its feature's own line, else
+ * the name the engineer gave it), its canonical feature by the path the project keeps it at, the run's kernel and the kernel, or kernels, each
+ * provider it calls stands under, each of Build's stages with the SEJ edits written in it in the order written (the binder's by rule, each
+ * completion accepted, each condition and fixture typed), named by the file the project keeps them in where the served paths name one, else
+ * held in place, and each port's implementation and the database where the project keeps them. A change accepted after in a language is the
+ * circuit's own, kept in its SEJ file, and read back from it (reopenProject). Kept with its files (buildProjectFiles), it reopens where it
+ * was. @param {any} D @param {any} s
  */
 export function buildProject(D, s) {
   D = projectData(D, s.build?.project);
@@ -460,33 +538,79 @@ export function buildProject(D, s) {
   const profiles = Object.fromEntries((src ? providersOf(src) : []).flatMap((p) => { const k = K.kernels.profiles[p]; return k ? [[p, k.kernels ?? k.kernel]] : []; }));
   const { project, implementations, database, repair } = D.build;
   return { project: b.project ?? project ?? null, name: b.name, glyph: D.build.interfaces.find((/** @type {any} */ i) => i.id === b.iface)?.glyph ?? null, interface: b.iface,
-    about: b.spec?.title ?? null, features: b.feature != null ? [{ path: buildFeaturePath(D, b), text: b.feature, spec: b.spec }] : [], kernel: K.kernel, profiles,
-    stages: D.build.stages.map((/** @type {any} */ st) => { const { edits, file, kept, ...rest } = st; return { ...rest, edits: w.stages[st.id] ?? [] }; }),
-    implementations: implementations ?? [], ...(database ? { database } : {}), ...(repair ? { repair } : {}), extra: w.extra };
+    about: b.spec?.title ?? (b.name || null), features: b.feature != null ? [buildFeaturePath(D, b)] : [], kernel: K.kernel, profiles,
+    stages: D.build.stages.map((/** @type {any} */ st) => { const { edits, file, kept, ...rest } = st; return { ...rest, edits: editsPath(D, st) ?? w.stages[st.id] ?? [] }; }),
+    // Each implementation, the database and the repair named by the files the project keeps them in, as the contract names them; their text
+    // is the files' own (filesOf), never the document's.
+    implementations: (implementations ?? []).map((/** @type {any} */ { port, kernel, path, language }) => ({ port, kernel, path, language })),
+    ...(database ? { database: { schema: database.schema ?? database.path, engine: database.engine } } : {}),
+    ...(repair ? { repair: typeof repair === 'string' ? repair : repair.path } : {}) };
 }
 /**
- * A Build project's state, read back from its build-project document: its feature compiled again (while the text is refused, as it last
- * compiled), the binder pressed where its stage bound
- * a port, each edit written in each stage under the key it was written under, and each change accepted after; assembled where the manifest
- * the assembler kept is given. Pure: nothing runs. @param {any} D @param {any} doc @param {any} [assembled] the kept manifest
+ * The files the build-project document names that Build's own files don't hold: each stage's edits, where the served paths name a folder for
+ * them, and the document itself, where they name a path for it (surface.json paths.project). Each its text by its path. @param {any} D @param {any} s
+ * @returns {Record<string, string>}
  */
-export function reopenProject(D, doc, assembled = false) {
-  const b = { ...buildStart(doc.project ?? null), name: doc.name ?? '', iface: doc.interface ?? null, created: true, assembled: assembled?.contractId === D.build.contracts.manifest ? assembled : false };
-  const f = doc.features?.[0];
-  if (!f) return b;
-  const spec = compileOf(projectData(D, b.project), f.text)?.spec ?? f.spec ?? null;
-  if (!spec) return { ...b, feature: f.text };
+export function buildProjectFiles(D, s) {
+  D = projectData(D, s.build?.project);
+  if (!s.build?.created) return {};
+  const P = D.surface.workspace.paths, w = writtenOf(D, workOf(s.build)), out = /** @type {Record<string, string>} */ ({});
+  for (const st of D.build.stages) { const at = editsPath(D, st); if (at) out[at] = `${JSON.stringify(w.stages[st.id] ?? [], null, 2)}\n`; }
+  if (P.project) out[P.project] = `${JSON.stringify(buildProject(D, s), null, 2)}\n`;
+  return out;
+}
+/**
+ * Every file a Build project keeps, each its text by its path: its features, each circuit, its ports and fixtures and its manifest
+ * (buildFiles), and its build-project document with the files only it names (buildProjectFiles). What the page keeps as the project's edit
+ * lines. @param {any} D @param {any} s @returns {Record<string, string>}
+ */
+export const buildKeptFiles = (D, s) => ({ ...Object.fromEntries(Object.values(buildFiles(D, s)).map((f) => [f.path, f.text])), ...buildProjectFiles(D, s) });
+/**
+ * Each change accepted after Build's stages, read back from the circuit the project keeps: every request field and outcome condition its
+ * SEJ file holds that the stages' edits leave otherwise. @param {any} D @param {any} base the circuit the stages' edits make @param {any} kept
+ * the circuit file @param {string} id
+ */
+function changesAfter(D, base, kept, id) {
+  const out = /** @type {any[]} */ ([]);
+  for (const step of kept?.steps ?? []) {
+    const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields ?? {};
+    for (const [f, v] of Object.entries(step.expression?.fields ?? {})) if (!(f in was) || canonical(was[f]) !== canonical(v)) out.push({ source: id, change: fieldAt(step.name, f), to: v });
+  }
+  for (const o of kept?.outcomes ?? []) {
+    const was = base?.outcomes.find((/** @type {any} */ x) => x.id === o.id)?.when;
+    if (canonical(was ?? null) !== canonical(o.when ?? null)) out.push({ source: id, change: whenAt(o.id), to: o.when });
+  }
+  return out;
+}
+/**
+ * A Build project's state, read back from its build-project document and the files it names: its feature compiled again from the file the
+ * document names (while the text is refused, as it last compiled), the binder pressed where its stage bound a port, each edit written in each
+ * stage under the key it was written under (from the file the document names, or held in place), and each change accepted after, read from
+ * the circuit file the project keeps (a document kept beside Build's words may hold them in place); assembled where the manifest the
+ * assembler kept is given. Pure: nothing runs. @param {any} D @param {any} doc @param {any} [assembled] the kept manifest
+ * @param {Record<string, string | { text: string }>} [files] the project's files, each its text by its path
+ */
+export function reopenProject(D, doc, assembled = false, files = {}) {
+  const text = (/** @type {any} */ p) => { const f = files[p]; return f == null ? null : typeof f === 'string' ? f : f.text; };
+  const Dp = projectData(D, doc.project ?? null);
+  const b = { ...buildStart(doc.project ?? null), name: doc.name ?? '', iface: doc.interface ?? null, created: true, assembled: assembled?.contractId === D.build.contracts.manifest ? assembled : false, repaired: repairedIn(Dp, text) };
+  const f = doc.features?.[0], typedText = typeof f === 'string' ? text(f) : f?.text ?? null;
+  if (typedText == null) return b;
+  const spec = compileOf(Dp, typedText)?.spec ?? (typeof f === 'string' ? null : f.spec) ?? null;
+  if (!spec) return { ...b, feature: typedText };
   const done = /** @type {string[]} */ ([]), typed = /** @type {Record<string, any>} */ ({});
   for (const st of doc.stages ?? []) {
-    const edits = st.edits ?? [];
-    if (st.how === 'press') { if (edits.length) done.push(st.id); continue; }
+    const edits = typeof st.edits === 'string' ? JSON.parse(text(st.edits) ?? '[]') : st.edits ?? [];
+    if (st.how === 'press') { if (edits.length || boundIn(Dp, files)) done.push(st.id); continue; }
     for (const e of edits) {
       const { source, ...edit } = e, k = groupKey(st.id, st.how === 'complete' ? e.change : e.change ? untok(groupOf(e)) : groupOf(e));
       if (!done.includes(k)) done.push(k);
       typed[k] = edit;
     }
   }
-  return { ...b, feature: f.text, spec, done, typed, extra: doc.extra ?? [] };
+  const P = Dp.surface.workspace.paths, kept = text(`${P.circuits}/${spec.id}${P.sej}`);
+  const extra = kept != null ? changesAfter(Dp, worldOf(Dp, { project: b.project, spec, done, typed, extra: [] })[spec.id], JSON.parse(kept), spec.id) : doc.extra ?? [];
+  return { ...b, feature: typedText, spec, done, typed, extra };
 }
 
 /**
@@ -545,6 +669,19 @@ const WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep',
 export const buildWorks = (id) => WORK.has(id.split(':')[0]);
 /** The need each press of Build's that runs a provider waits on in a project, until the catalogue serves it (data/resolution/needs.json). */
 const NEEDS = /** @type {Record<string, string>} */ ({ create: 'store', 'run-fixtures': 'execute', debug: 'execute', 'debug-all': 'execute', run: 'execute', assemble: 'assemble', cover: 'cover' });
+/** The presses of Build's that run the circuit: the fixtures, one fixture debugged, every fixture under a condition, the built software. */
+const RUNS = new Set(['run-fixtures', 'debug', 'debug-all', 'run']);
+/**
+ * What of the platform's own runtime the page runs for Build: each consumer the experience contract kinds as the platform's that a need of
+ * a press that runs the circuit names. The page runs each such run itself, on the kernel the project's run names (the frontend kernel,
+ * node-page, on a project's own address): a real execution through the shared engine's fixture run (runOf), with only its providers' answers
+ * taken from the fixture or the engineer's input. These are what servedOf's `runs` takes. @param {{ needs: any[], experience: any }} o
+ * @returns {string[]}
+ */
+export function buildRunners({ needs, experience }) {
+  const kinds = new Map(experience.consumers.map((/** @type {any} */ c) => [c.id, c.kind])), ran = new Set([...RUNS].map((cmd) => NEEDS[cmd]));
+  return [...new Set(needs.filter((n) => ran.has(n.id)).flatMap((n) => n.by).filter((/** @type {string} */ id) => kinds.get(id) === 'platform'))];
+}
 /**
  * The need a press of Build's waits on in a project until the catalogue serves its provider: the binder's stage (the one a press makes),
  * every run, the coverage verifier, assembly, and the new project's manifest kept by digest; none for the rest. Completions, conditions,

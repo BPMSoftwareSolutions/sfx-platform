@@ -6,8 +6,10 @@
 //   - A live project's own data (project-experience.js, with the served experience contract and a Build scene start) builds from an empty
 //     project to BUILT and runs, drawing at every step without throwing; and Edit opens on the circuit it built and applies a change.
 //   - A Build project's state rebuilds from its kept files (manifest, feature, SEJ, bindings, fixtures): reopened, it stands where it was.
-//   - A Build project is a build-project document (build-project.draft.schema.json): its stages' edits are what the engineer wrote, in the
-//     order written, and they make its SEJ; read back, it stands where it was; kept beside Build's words (projectData), it builds the same
+//   - A Build project is a build-project document (resolution-build-project.schema.json): it names its feature and each stage's edits by the
+//     files the project keeps them in (surface.json paths), its stages' edits are what the engineer wrote, in the order written, and they make
+//     its SEJ, each change accepted after read back from its SEJ file; read back from it and the files it keeps, it stands where it was; kept
+//     beside Build's words (projectData), it builds the same
 //     project; a provider named under several kernels is resolved by the first; each port's implementation and the database it reaches are
 //     kept once the binder has bound them, the repaired one as written until the engineer repairs it.
 // node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/build-live.test.mjs
@@ -18,9 +20,10 @@ import { applySejEdits } from '../../sej/js/from-sej.js';
 import { projectAt } from '../../sej/js/expression.js';
 import { initial, beatsOf, begin, act } from '../js/resolution-view.js';
 import { ideScreen, ideDock } from '../js/ide.js';
-import { worldOf, workOf, buildFiles, buildData, buildPress, buildType, buildResult, completionsOf, runOf, reopenBuild, buildProject, reopenProject, projectData, buildKernels, buildManifest } from '../js/build.js';
+import { worldOf, workOf, buildFiles, buildData, buildPress, buildType, buildResult, completionsOf, runOf, reopenBuild, buildProject, reopenProject, projectData, buildKernels, buildManifest, buildKeptFiles, buildFeaturePath } from '../js/build.js';
+import { featureOfGherkin } from '../../sej/js/feature.js';
 import { langStart, langPress, langType, langDocs } from '../js/language.js';
-import { projectExperience } from '../js/project-experience.js';
+import { projectExperience, buildChanges } from '../js/project-experience.js';
 import { W as A } from '../js/data.js';
 import { specificationOf } from '../js/syntax.js';
 import { bundle, keptBuild } from './resolution-design.mjs';
@@ -85,14 +88,25 @@ function track(R, s, a) {
   }
   return R;
 }
-/** The SEJ a build-project document's edits make: its feature's scaffold, each stage's edits in order, then each change accepted after. @param {any} doc */
-function madeBy(doc) {
+/** A stage's edits as a build-project document names them: the file the project keeps them in, read, or held in place. @param {any} st @param {Record<string, string>} files */
+const editsOf = (st, files) => (typeof st.edits === 'string' ? JSON.parse(files[st.edits]) : st.edits);
+/**
+ * The SEJ a build-project document's edits make: its feature, read from the file it names and compiled by the shared engine's compiler, as
+ * its scaffold, then each stage's edits in order. Each change accepted after is the circuit's own, kept in its SEJ file. @param {any} doc
+ * @param {Record<string, string>} files the files the project keeps, each its text by its path
+ */
+function madeBy(doc, files) {
   const f = doc.features[0];
   if (!f) return {};
-  let x = applySejEdits({}, [{ source: f.spec.id, feature: f.spec }]);
-  for (const st of doc.stages) if (st.edits.length) x = applySejEdits(x, st.edits);
-  return doc.extra.length ? applySejEdits(x, doc.extra) : x;
+  const spec = featureOfGherkin(files[f]).spec;
+  let x = applySejEdits({}, [{ source: spec.id, feature: spec }]);
+  for (const st of doc.stages) { const es = editsOf(st, files); if (es.length) x = applySejEdits(x, es); }
+  return x;
 }
+/** Whether a feature's text compiles, by the shared engine's compiler, to the spec the project holds. @param {string} text @param {any} spec */
+const featureOfGherkinHolds = (text, spec) => { try { return canonical(featureOfGherkin(text).spec) === canonical(spec); } catch { return false; } };
+/** The SEJ a project's stages make, without the changes accepted after them. @param {any} D @param {any} b */
+const staged = (D, b) => worldOf(D, { ...workOf(b), extra: [] });
 /** Every file by its path and digest. @param {Record<string, any>} files */
 const digests = (files) => Object.fromEntries(Object.values(files).map((f) => [f.path, f.digest]));
 
@@ -101,7 +115,9 @@ test('on the replay, every beat\'s rules derive what the design\'s stored edits 
   assert.ok(!('stages' in D.build && D.build.stages.some((/** @type {any} */ st) => 'edits' in st)), 'Build is handed no stage\'s stored edits');
   let s = initial(D, scene), R = { done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null) };
   /** @type {string[]} */ const failed = [];
-  let compared = 0;
+  let compared = 0, refused = 0;
+  // What the page keeps of the project after each press (buildChanges), and the state it was last kept at: a refused feature keeps nothing.
+  /** @type {any} */ let kept = null, last = s;
   for (const [k, b] of beatsOf(D.scenes[scene]).entries()) {
     s = begin(D, s, k);
     for (const a of b.do) { R = track(R, s, a); s = act(D, s, a); }
@@ -124,15 +140,22 @@ test('on the replay, every beat\'s rules derive what the design\'s stored edits 
     }
     // The project as a document: each stage's edits are the stored edits of that stage (the design's notes on them aside, which apply
     // nothing), and read back it stands where it was.
-    const doc = buildProject(D, s), bag = (/** @type {any[]} */ es) => es.map(({ note, ...e }) => canonical(e)).sort();
-    for (const st of doc.stages) if (canonical(bag(st.edits)) !== canonical(bag(ref.stages[st.id] ?? []))) failed.push(`${b.id}: the document's ${st.id} edits are not the stored edits of that stage`);
-    if (canonical(madeBy(doc)) !== canonical(mine)) failed.push(`${b.id}: the document's edits don't make its SEJ`);
-    const back = { ...s, build: reopenProject(D, doc, s.build.assembled) };
-    if (canonical(digests(buildFiles(D, back))) !== canonical(digests(buildFiles(D, s))) || canonical(buildProject(D, back)) !== canonical(doc) || buildResult(D, back).status !== buildResult(D, s).status) failed.push(`${b.id}: read back from its document, the project is not where it was`);
+    const doc = buildProject(D, s), files = buildKeptFiles(D, s), bag = (/** @type {any[]} */ es) => es.map(({ note, ...e }) => canonical(e)).sort();
+    for (const st of doc.stages) if (canonical(bag(editsOf(st, files))) !== canonical(bag(ref.stages[st.id] ?? []))) failed.push(`${b.id}: the document's ${st.id} edits are not the stored edits of that stage`);
+    // Over the feature as it last compiled, its edits make its SEJ: the one the page keeps, which is the one it holds while the feature compiles.
+    const changes = buildChanges(D, s, kept), still = s.build.feature != null && !featureOfGherkinHolds(s.build.feature, s.build.spec);
+    if (!still) last = s; else { refused++; if (Object.keys(changes.changed).length) failed.push(`${b.id}: a refused feature kept ${Object.keys(changes.changed).join(', ')}`); }
+    kept = changes.kept;
+    const keptDoc = JSON.parse(kept.files[D.surface.workspace.paths.project]);
+    if (canonical(madeBy(keptDoc, kept.files)) !== canonical(staged(D, s.build))) failed.push(`${b.id}: the document's edits don't make its SEJ`);
+    // Read back from what the page keeps, it stands where it was last kept.
+    const back = { ...s, build: reopenProject(D, keptDoc, last.build.assembled, kept.files) };
+    if (canonical(digests(buildFiles(D, back))) !== canonical(digests(buildFiles(D, last))) || canonical(buildProject(D, back)) !== canonical(buildProject(D, last)) || buildResult(D, back).status !== buildResult(D, last).status) failed.push(`${b.id}: read back from what the page keeps, the project is not where it was`);
     compared++;
   }
   assert.deepEqual(failed, []);
   assert.ok(compared >= beatsOf(D.scenes[scene]).length - 1, `${compared} beats compared`);
+  assert.ok(refused > 0, 'the replay refuses a feature, and keeps the project as it last compiled meanwhile');
   assert.ok(s.build.assembled && buildResult(D, s).status === D.build.outcomes.built, 'the replay ends BUILT');
 });
 
@@ -293,13 +316,14 @@ test('Edit opens on the live circuit Build built and applies a change only once 
 const keptFiles = (X, s) => Object.fromEntries(Object.values(buildFiles(X, s)).map((f) => [f.path, f.text]));
 /** A state reopened from its kept files stands where it was: the same files by digest, the same SEJ, the same outcome. @param {any} X @param {any} s @param {string} at */
 function reopens(X, s, at) {
-  const b = reopenBuild(X, keptFiles(X, s)), y = { ...s, build: b };
+  const b = reopenBuild(X, keptFiles(X, s), s.build.project), y = { ...s, build: b };
   assert.deepEqual(digests(buildFiles(X, y)), digests(buildFiles(X, s)), `${at}: the reopened project keeps other files`);
   assert.equal(canonical(worldOf(X, workOf(b))), canonical(worldOf(X, workOf(s.build))), `${at}: the reopened SEJ differs`);
   assert.equal(buildResult(X, y).status, buildResult(X, s).status, `${at}: the reopened project ends elsewhere`);
   assert.ok(b.created && b.name === s.build.name && b.iface === s.build.iface, `${at}: the reopened project lost its name or interface`);
-  // Its build-project document reads back the same way.
-  const doc = buildProject(X, s), z = { ...s, build: reopenProject(X, doc, s.build.assembled) };
+  // Its build-project document reads back the same way, with the files it names.
+  const doc = buildProject(X, s), z = { ...s, build: reopenProject(X, doc, s.build.assembled, buildKeptFiles(X, s)) };
+  assert.equal(canonical(worldOf(X, workOf(z.build))), canonical(worldOf(X, workOf(s.build))), `${at}: read back from its document, another SEJ`);
   assert.deepEqual(digests(buildFiles(X, z)), digests(buildFiles(X, s)), `${at}: read back from its document, other files`);
   assert.equal(canonical(buildProject(X, z)), canonical(doc), `${at}: read back from its document, another document`);
 }
@@ -328,19 +352,20 @@ test('a Build project reopens from its kept files where it was: on the way, buil
 // ------------------------------------------------------------------ a build-project document
 
 test('a live Build project is a build-project document: its edits make its SEJ, it reads back where it was, and kept beside Build it builds the same', () => {
-  const { X, s } = built(), doc = buildProject(X, s);
+  const { X, s } = built(), doc = buildProject(X, s), kept = buildKeptFiles(X, s), P = X.surface.workspace.paths;
   assert.equal(doc.name, s.build.name);
   assert.equal(doc.interface, s.build.iface);
   assert.equal(doc.about, s.build.spec.title, 'what it is about is its feature\'s own line');
-  assert.equal(doc.features.length, 1);
-  assert.equal(doc.features[0].text, s.build.feature, 'its canonical feature as the engineer wrote it');
+  assert.deepEqual(doc.features, [buildFeaturePath(X, s.build)], 'its canonical feature, by the path the project keeps it at');
+  assert.equal(kept[doc.features[0]], s.build.feature, 'kept as the engineer wrote it');
+  assert.equal(kept[P.project], `${JSON.stringify(doc, null, 2)}\n`, 'the document is kept where the served paths name it');
   assert.deepEqual(doc.stages.map((/** @type {any} */ st) => st.id), X.build.stages.map((/** @type {any} */ st) => st.id), 'every stage of Build\'s, in order');
-  assert.ok(doc.stages.every((/** @type {any} */ st) => Array.isArray(st.edits)), 'each stage holds its edits');
-  assert.ok(doc.stages.find((/** @type {any} */ st) => st.how === 'press').edits.length === PORTS.length, 'the binder\'s edits bind each port');
-  assert.equal(canonical(madeBy(doc)), canonical(worldOf(X, workOf(s.build))), 'its edits make its SEJ');
+  assert.ok(doc.stages.every((/** @type {any} */ st) => typeof st.edits === 'string' && st.edits.startsWith(`${P.edits}/`) && Array.isArray(editsOf(st, kept))), 'each stage names the file its edits are kept in');
+  assert.ok(editsOf(doc.stages.find((/** @type {any} */ st) => st.how === 'press'), kept).length === PORTS.length, 'the binder\'s edits bind each port');
+  assert.equal(canonical(madeBy(doc, kept)), canonical(worldOf(X, workOf(s.build))), 'its edits make its SEJ');
   assert.ok(!/transformation|tiny-svg/.test(JSON.stringify(doc)), 'nothing of the design\'s example is in it');
-  // Read back from the document, with the manifest the assembler kept: where it was.
-  const back = { ...s, build: reopenProject(X, doc, buildManifest(X, s)) };
+  // Read back from the document and the files it names, with the manifest the assembler kept: where it was.
+  const back = { ...s, build: reopenProject(X, doc, buildManifest(X, s), kept) };
   assert.deepEqual(digests(buildFiles(X, back)), digests(buildFiles(X, s)), 'read back, it keeps the same files');
   assert.equal(buildResult(X, back).status, X.build.outcomes.built, 'read back, it is still BUILT');
   assert.equal(canonical(buildProject(X, back)), canonical(doc), 'read back, it is the same document');
