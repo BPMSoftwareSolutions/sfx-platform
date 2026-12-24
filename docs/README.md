@@ -80,6 +80,17 @@ Not current behavior until an owner implements and verifies them:
 
 Investigations, incidents, releases and requests. Each describes what was true on its date.
 
+- [What Transform can build on, building an agent with Build, and how usable SEJ is, 2026-12-23](analysis/agent-capability-research-2026-12-23.md).
+  A read-only research round run by agents, at platform commit `f2cff7c7`.
+  - Transform can reuse a live agent turn, but its own commands aren't published. A first real turn is 9 to 11
+    generations away.
+  - Building an agent with Build rates 1 of 5 today. No press reaches a live capability, and a build with no
+    fixtures counts as BUILT.
+  - SEJ rates 2 of 5, and SEJ with code 1.5 of 5. Conversion goes one way, and a converted circuit is ten times its
+    code's bytes.
+  - `read-code-into-circuit` sends a whole file to a model without redaction.
+  - It also measures how the research agents performed and names the deterministic tools that would do their
+    repeated work.
 - [Validating the Build round, 2026-12-23](coding-agent/build-round-validation-2026-12-23.md). A read-only check of
   one session's report on platform commits `51dae2e1` and `d4cdcff7` against the repositories, sfx-website, the SDA
   language kernels and sfx-api.
