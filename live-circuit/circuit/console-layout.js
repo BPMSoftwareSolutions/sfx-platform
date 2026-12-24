@@ -2,7 +2,7 @@
 import {V,C,iconNames,contracts} from './console-data.js';
 import { estateGrid } from './sej/js/estate-grid.js';
 // The runtime kernels and the profiles that designate them, the shared engine's (sej/data/kernels.json), and each kernel's language mark.
-import { KERNELS as KS, KERNEL_MARKS as ART, kernelOfProvider } from './sej/js/kernels.js';
+import { KERNELS as KS, KERNEL_MARKS as ART, kernelOfProvider, kernelsOfProvider } from './sej/js/kernels.js';
 export function layoutEngine(W=V.words) {
 const CW=C.words;
 /** A words template filled from values. @param {string} t @param {Record<string, unknown>} o */
@@ -1334,10 +1334,13 @@ function kernelsOver(A, provs, side, at, lo, hi, key, kernels = KS, kernel = nul
   /** @type {Map<string, { k: any, ps: any[] }>} */
   const groups = new Map();
   for (const p of provs) {
-    const r = kernelOfProvider(kernels, /** @type {string} */ (p.pid), kernel);
-    if (!r) throw new Error(`${p.pid}: no runtime kernel runs it`);
-    if (!groups.has(r.kernel)) groups.set(r.kernel, { k: kernels.kernels.find((/** @type {any} */ x) => x.id === r.kernel), ps: [] });
-    /** @type {any} */ (groups.get(r.kernel)).ps.push({ ...p, through: r.through });
+    // A provider bound under several kernels stands under each (kernelsOfProvider); any other under the one its profile or the run names.
+    const rs = kernelsOfProvider(kernels, /** @type {string} */ (p.pid), kernel);
+    if (!rs.length) throw new Error(`${p.pid}: no runtime kernel runs it`);
+    for (const r of rs) {
+      if (!groups.has(r.kernel)) groups.set(r.kernel, { k: kernels.kernels.find((/** @type {any} */ x) => x.id === r.kernel), ps: [] });
+      /** @type {any} */ (groups.get(r.kernel)).ps.push({ ...p, through: r.through });
+    }
     d.kernels.of.set(p.node.id, p.pid);
   }
   const mid = (/** @type {number[]} */ b) => (up ? b[0] + b[2] / 2 : b[1] + b[3] / 2);
@@ -1853,13 +1856,15 @@ export function stepOf(t, scenes) {
 
 /**
  * Every provider in a drawing stands under exactly one runtime kernel, wired up to it, and it is the kernel kernelOfProvider names for it
- * (the shared plan's decision 11). Throws on the first that does not. @param {string} id @param {string} view @param {any} d
+ * (the shared plan's decision 11); a provider bound under several kernels stands under each its profile names, one wire to each
+ * (kernelsOfProvider). Throws on the first that does not. @param {string} id @param {string} view @param {any} d @param {any} [kernels]
  */
-export function kernelsHeld(id, view, d) {
+export function kernelsHeld(id, view, d, kernels = KS) {
   for (const n of d.nodes.filter((/** @type {any} */ x) => x.part === 'provider')) {
-    const pid = d.kernels?.of.get(n.id), want = pid === undefined ? null : kernelOfProvider(KS, pid, null)?.kernel;
+    const pid = d.kernels?.of.get(n.id), want = pid === undefined ? [] : kernelsOfProvider(kernels, pid, null).map((r) => r.kernel);
     const ups = [...d.wires, ...(d.routes ?? [])].filter((/** @type {any} */ w) => w.from === n.id && d.nodes.some((/** @type {any} */ x) => x.id === w.to && x.part === 'kernel'));
-    if (!want || ups.length !== 1 || d.kernels.is.get(ups[0].to) !== want) throw new Error(`${id} ${view}: provider ${n.label} is wired to ${ups.length} runtime kernels (${ups.map((/** @type {any} */ w) => w.to).join(', ') || 'none'}), and must be to exactly one, ${want ?? 'the one its profile or the run designates'}`);
+    const got = ups.map((/** @type {any} */ w) => d.kernels.is.get(w.to));
+    if (!want.length || got.length !== want.length || want.some((k) => !got.includes(k))) throw new Error(`${id} ${view}: provider ${n.label} is wired to ${ups.length} runtime kernels (${ups.map((/** @type {any} */ w) => w.to).join(', ') || 'none'}), and must be to ${want.length > 1 ? `each of ${want.join(', ')}` : `exactly one, ${want[0] ?? 'the one its profile or the run designates'}`}`);
   }
 }
 

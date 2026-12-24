@@ -22,7 +22,7 @@
  *   proveStart() · provePress(D, s, id) · proveType(D, s, t, text) · proveData(D, s) · proveCounts(key) · proveWindows(D, s, ui)
  *   proveEvidence(D, s, ui) · provePresent(D, s) · proveActive(D, s) · proveOpened(D, s, y, id) · proveWorks(id)
  */
-import { worldOf, workOf, runOf, projectData, compileOf, buildKernels, groupOf } from './build.js';
+import { worldOf, workOf, runOf, projectData, compileOf, buildKernels, editPart } from './build.js';
 import { fixtureRunOf } from '../../sej/js/from-sej.js';
 import { canonical } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
@@ -112,9 +112,6 @@ function backendCase(D, s, c) {
 
 // ------------------------------------------------------------------ the presses
 
-/** The part of the circuit an edit writes, its key within its stage: the step, outcome, case or provider it names, else the part it changes,
- * else what kind of edit it is. @param {any} e */
-const editPart = (e) => e.step?.name ?? e.outcome?.id ?? e.example?.label ?? e.provider?.id ?? (e.change ? groupOf(e) : Object.keys(e).find((k) => k !== 'note') ?? '');
 /**
  * The backend with what the engineer wrote pasted in: every step of the project that isn't a press, its change kept to show. Build's circuit
  * is what was written (build.js writtenOf), never the data's stages by themselves, so each edit the project keeps for those stages is typed

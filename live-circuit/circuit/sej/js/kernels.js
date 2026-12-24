@@ -5,6 +5,8 @@
  *
  *   kernelOfProvider(KS, provider, run?)   the kernel its profile names, else the run's kernel (given, else the first the host keeps), which
  *                                          invokes it through the generic capability invocation → { kernel, through } (null with no kernels)
+ *   kernelsOfProvider(KS, provider, run?)  every kernel it stands under: each its profile names in `kernels` that the host keeps (a provider
+ *                                          bound under several kernels, the first resolving it), else the one kernelOfProvider names → [{ kernel, through }]
  *   kernelsOf(ports?, K?)                  the kernels a circuit is drawn with: sej/data/kernels.json, and for every provider whose port declares
  *                                          an entry in a language, a profile naming that language's kernel (its first entry's)
  *   kernelPicSvg(k, x, y, size)            a kernel's language mark in a drawing (sej/data/art.json), on its plate; else its glyph's place
@@ -42,6 +44,20 @@ export function kernelOfProvider(KS, id, run) {
   if (has(own)) return { kernel: own, through: 'profile' };
   const r = has(run) ? run : KS?.kernels?.[0]?.id;
   return r ? { kernel: r, through: 'generic-capability-invocation' } : null;
+}
+
+/**
+ * Every kernel a provider stands under: a profile that names several (`kernels`, a provider bound under each) stands it under every one the
+ * host keeps, in the profile's order; any other stands it under the one kernelOfProvider names.
+ * @param {{ kernels?: any[], profiles?: Record<string, any> } | null | undefined} KS @param {string} id @param {string | null} [run]
+ * @returns {{ kernel: string, through: 'profile' | 'generic-capability-invocation' }[]}
+ */
+export function kernelsOfProvider(KS, id, run) {
+  const named = KS?.profiles?.[id]?.kernels;
+  const held = Array.isArray(named) ? [...new Set(named)].filter((k) => (KS?.kernels ?? []).some((/** @type {any} */ x) => x.id === k)) : [];
+  if (held.length > 1) return held.map((kernel) => ({ kernel, through: /** @type {'profile'} */ ('profile') }));
+  const one = kernelOfProvider(KS, id, run);
+  return one ? [one] : [];
 }
 
 /** @param {any[]} [ports] the providers' ports, each with its provider and its entries @param {any} [K] sej/data/kernels.json */

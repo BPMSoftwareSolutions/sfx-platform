@@ -100,6 +100,13 @@ export function buildKernels(D) {
 }
 /** The group an edit writes: the step or outcome its pointer names, the outcome a fixture reaches, the provider a port binds. @param {any} e @returns {string} */
 export const groupOf = (e) => (e.change ? e.change.split('/')[2] : e.example ? e.example.expect?.outcome ?? e.example.label : e.provider?.id ?? '');
+/** The part of the circuit a whole edit writes, its key within its stage (as Prove pastes a project's stages, prove.js pasted): the step,
+ * outcome, case or provider it names, else the part it changes, else what kind of edit it is. @param {any} e @returns {string} */
+export const editPart = (e) => e.step?.name ?? e.outcome?.id ?? e.example?.label ?? e.provider?.id ?? (e.change ? groupOf(e) : Object.keys(e).find((k) => k !== 'note' && k !== 'source') ?? '');
+/** What kind of part a whole edit writes, and which: a step, an outcome, the answer or a case. @param {any} e */
+const wholePart = (e) => (e.step ? `step:${e.step.name}` : e.outcome ? `outcome:${e.outcome.id}` : e.answer ? 'answer' : e.example ? `example:${e.example.label}` : null);
+/** Whether a project's own stages keep whole steps, outcomes or its answer (Prove's project, pasted under each part). @param {any} D */
+const writesWhole = (D) => D.build.stages.some((/** @type {any} */ st) => st.how !== 'press' && (st.edits ?? []).some((/** @type {any} */ e) => e.step || e.outcome || e.answer));
 const groupKey = (/** @type {string} */ stage, /** @type {string} */ group) => `${stage}:${group}`;
 /** A step of the served stages', by its id. @param {any} D @param {string} id */
 const stageOf = (D, id) => D.build.stages.find((/** @type {any} */ x) => x.id === id) ?? null;
@@ -491,6 +498,9 @@ export function reopenBuild(D, files, project = null) {
   const typed = /** @type {Record<string, any>} */ ({}), extra = /** @type {any[]} */ ([]);
   const base = worldOf(D, { project, spec, done, typed: {}, extra: [] })[id], F = stageFor(D, 'fields'), X = stageFor(D, 'fix'), C = stageFor(D, 'when'), E = stageFor(D, 'fixture');
   const write = (/** @type {any} */ st, /** @type {string} */ k, /** @type {any} */ edit) => { done.push(groupKey(st.id, k)); typed[groupKey(st.id, k)] = edit; };
+  // A project whose own stages keep whole steps, outcomes or its answer (Prove's, pasted under each part) reads back the same way.
+  if (writesWhole(D))
+    return { ...b, feature: typedText, spec, ...wholeReopened(D, base, kept, json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? [], done), extra: [] };
   for (const step of kept?.steps ?? []) {
     const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields ?? {};
     for (const [f, v] of Object.entries(step.expression?.fields ?? {})) {
@@ -508,6 +518,36 @@ export function reopenBuild(D, files, project = null) {
   }
   for (const x of json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? []) if (E) write(E, groupOf({ example: x }), { example: x });
   return { ...b, feature: typedText, spec, done, typed, extra };
+}
+
+/**
+ * A project whose own stages keep whole parts, read back as Prove pastes it (prove.js pasted): every stage but a press taken, and each part the
+ * kept circuit holds that the scaffold leaves otherwise written whole under the stage that keeps it, by its part (editPart), in the circuit's
+ * order: the project's own edit where it writes that part as kept, else the part as kept (a step the scaffold lacks stands before the next
+ * one it has); then each case, in the order kept. @param {any} D @param {any} base the circuit the scaffold and binder make @param {any} kept
+ * the circuit file @param {any[]} cases the fixtures file @param {string[]} pressed the presses taken
+ */
+function wholeReopened(D, base, kept, cases, pressed) {
+  const stages = D.build.stages.filter((/** @type {any} */ st) => st.how !== 'press'), own = new Map();
+  for (const st of stages) for (const { source: _s, ...e } of st.edits ?? []) { const k = wholePart(e); if (k) own.set(k, { st, e }); }
+  const W = stages.find((/** @type {any} */ st) => (st.edits ?? []).some((/** @type {any} */ e) => e.step || e.outcome || e.answer)), E = stageFor(D, 'fixture') ?? W;
+  const done = [...pressed, ...stages.map((/** @type {any} */ st) => st.id)], typed = /** @type {Record<string, any>} */ ({});
+  const put = (/** @type {any} */ edit, /** @type {any} */ st) => {
+    const o = own.get(wholePart(edit)), same = !!o && canonical({ ...o.e, note: null, before: null }) === canonical({ ...edit, note: null, before: null }), at = (same ? o.st : st), k = groupKey(at.id, editPart(edit));
+    if (!done.includes(k)) done.push(k);
+    typed[k] = same ? o.e : edit;
+  };
+  const had = new Set((base?.steps ?? []).map((/** @type {any} */ x) => x.name)), steps = kept?.steps ?? [];
+  steps.forEach((/** @type {any} */ step, /** @type {number} */ i) => {
+    const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name);
+    if (was && canonical(was) === canonical(step)) return;
+    const next = was ? null : steps.slice(i + 1).find((/** @type {any} */ x) => had.has(x.name))?.name;
+    put({ step, ...(next ? { before: next } : {}) }, W);
+  });
+  for (const o of kept?.outcomes ?? []) { const was = base?.outcomes.find((/** @type {any} */ x) => x.id === o.id); if (!was || canonical(was) !== canonical(o)) put({ outcome: o }, W); }
+  if (kept?.answer !== undefined && canonical(kept.answer) !== canonical(base?.answer ?? null)) put({ answer: kept.answer }, W);
+  for (const x of cases) put({ example: x }, E);
+  return { done, typed };
 }
 
 /** Whether the files a project keeps show its ports bound: a binding, or what is kept only once the binder has bound them (each port's
@@ -598,12 +638,13 @@ export function reopenProject(D, doc, assembled = false, files = {}) {
   if (typedText == null) return b;
   const spec = compileOf(Dp, typedText)?.spec ?? (typeof f === 'string' ? null : f.spec) ?? null;
   if (!spec) return { ...b, feature: typedText };
-  const done = /** @type {string[]} */ ([]), typed = /** @type {Record<string, any>} */ ({});
+  // A project whose stages keep whole parts keeps each under its part (editPart), every stage but a press taken, as Prove pastes it.
+  const whole = writesWhole(Dp), done = /** @type {string[]} */ (whole ? (doc.stages ?? []).filter((/** @type {any} */ st) => st.how !== 'press').map((/** @type {any} */ st) => st.id) : []), typed = /** @type {Record<string, any>} */ ({});
   for (const st of doc.stages ?? []) {
     const edits = typeof st.edits === 'string' ? JSON.parse(text(st.edits) ?? '[]') : st.edits ?? [];
     if (st.how === 'press') { if (edits.length || boundIn(Dp, files)) done.push(st.id); continue; }
     for (const e of edits) {
-      const { source, ...edit } = e, k = groupKey(st.id, st.how === 'complete' ? e.change : e.change ? untok(groupOf(e)) : groupOf(e));
+      const { source, ...edit } = e, k = groupKey(st.id, whole && !e.change ? editPart(edit) : st.how === 'complete' ? e.change : e.change ? untok(groupOf(e)) : groupOf(e));
       if (!done.includes(k)) done.push(k);
       typed[k] = edit;
     }
