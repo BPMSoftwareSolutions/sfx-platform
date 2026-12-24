@@ -194,6 +194,27 @@ test('an operator that refuses a value says the kind it needed, and the input th
   assert.equal(verifyFixture(b.view, kept(b, r)).state, 'success');
 });
 
+test('an answer the steps compare with one of the circuit\'s own inputs is given that input\'s value, only where nothing else succeeds', async () => {
+  // current() holds while the page the module keeps open is still the page it captured (agent/js/page.js importGithub and drawingPress
+  // write their closures so). Only an answer to `take open` that is that captured page reaches 'here'.
+  const CODE = "let open = null;\nexport function start(page) {\n  open = page;\n  const current = () => { if (open OP page) throw Error('LEFT'); return 'here'; };\n  return current;\n}\n";
+  // The conversion stands where the list offers a file to convert, so its board reads it as the page controller it is.
+  const toy = async (/** @type {string} */ op) => ({ ...(await converted('toy.js', CODE.replace('OP', op))), path: 'circuit-runtime.js' });
+  const still = await toy('!=='), b = board('circuit-toy-current', () => null, still), r = /** @type {any} */ (fromWritten(b.view, b.context));
+  assert.ok(still.probes?.includes('match-comparisons') && still.entries);
+  assert.ok(r.drafts, JSON.stringify(r.stop));
+  const { given, answers, expect } = r.drafts[0].fixture;
+  assert.deepEqual(answers['take-1'], { value: { item: given.captures.page } });
+  assert.deepEqual(expect, { outcome: 'RETURNED', response: { failed: false, value: 'here' } });
+  assert.equal(verifyFixture(b.view, kept(b, r)).state, 'success');
+  // A profile without the probe proposes no such agreement.
+  assert.equal(/** @type {any} */ (fromWritten(b.view, { ...b.context, reading: { ...b.context.reading, probes: [] } })).why, 'unreached');
+  // The near match: where the answer must differ from the page it captured, the first answer the page makes already does, and is kept.
+  const left = await toy('==='), n = board('circuit-toy-current', () => null, left), m = /** @type {any} */ (fromWritten(n.view, n.context));
+  assert.notDeepEqual(m.drafts[0].fixture.answers['take-1'], { value: { item: m.drafts[0].fixture.given.captures.page } });
+  assert.equal(verifyFixture(n.view, kept(n, m)).state, 'success');
+});
+
 test('where no choice reaches a success, it says which step stopped it and why', async () => {
   // A date is read by its parts: no value the steps compare it with is one, so nothing the structure makes reaches the end.
   const when = await converted('run-analysis/js/when.js'), b = board('circuit-run-analysis-js-when-add-days', () => null, { ...when, path: 'when.js' }), r = /** @type {any} */ (fromWritten(b.view, b.context));

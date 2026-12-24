@@ -261,10 +261,20 @@ export function readsByName(source) {
 
 /** Match answers across lets, optional reads and comparisons. Only
  * propose inputs. The kernel still evaluates every step and outcome.
- * @param {any} source @param {string[]} probes */
-function pageExamples(source,probes) {
+ * Given the circuit's input, propose instead the examples in which an
+ * answer compared with a value of that input (a captured page, an id)
+ * holds that same value, or none where no comparison reads the input.
+ * @param {any} source @param {string[]} probes @param {any} [input] */
+function pageExamples(source,probes,input) {
   const steps=new Map(source.steps.map((/** @type {any} */ s)=>[s.name,s]));
-  const hints=/** @type {Record<string,any>} */ ({}), zero={};
+  const hints=/** @type {Record<string,any>} */ ({}), zero={}, agreed=/** @type {Record<string,any>} */ ({});
+  const given=new Set((source.given??[]).map((/** @type {any} */ g)=>g.name));
+  /** The input's value at a path that starts at one of the circuit's inputs. @param {any} expr */
+  const inputAt=(expr)=>{
+    if (!input || expr?.op!=='path' || (expr.from && expr.from!=='input') || typeof expr.path!=='string') return undefined;
+    const [head,...rest]=expr.path.split('.');
+    return given.has(head) ? rest.reduce((/** @type {any} */ v,k)=>v?.[k],input[head]) : undefined;
+  };
   /** @param {any} expr @returns {string} */
   function origin(expr,depth=0) {
     if (depth>10 || !expr) return '';
@@ -290,7 +300,12 @@ function pageExamples(source,probes) {
     else if (a || b) {
       const literal=literalOf(a ? eq.right : eq.left)?.v;
       if (['string','number','boolean'].includes(typeof literal)) hints[a||b]=literal;
+      else { const v=inputAt(a ? eq.right : eq.left); if (v!==undefined) agreed[a||b]=v; }
     }
+  }
+  if (input) {
+    for (const k of Object.keys(hints)) delete agreed[k];
+    return Object.keys(agreed).length ? [{...hints,...agreed},{...zero,...hints,...agreed}] : [];
   }
   return Object.keys(hints).length || source.outcomes.length>1 ? [hints,{...zero,...hints},zero] : [];
 }
@@ -496,22 +511,27 @@ export function fromWritten(view, context, o = {}) {
   // Ask the written comparisons which provider values must agree. Try a
   // coordinated example before enumerating unrelated answers individually.
   const probes = page && context.reading?.probes;
-  if (probes?.length) {
-    const proposed = pageExamples(source,probes);
+  const probeInput = probes?.length ? Object.fromEntries([...given.keys()].map(name=>[name,whole(name,new Map())])) : {};
+  /** The first coordinated example that reaches a declared success. @param {any[]} proposed @param {number} before the choices already tried */
+  const probe = (proposed, before) => {
     for (const answers of proposed) {
-      const input=Object.fromEntries([...given.keys()].map(name=>[name,whole(name,new Map())]));
+      const input=structuredClone(probeInput);
       const reply=answered(view,{given:input,answers},'controller',new Map());
       if (reply.stuck) continue;
       const fixture={given:input,answers:reply.answers};
       const run=fixtureRunOf(source,{...fixture,expect:null},{world,kernel,kernels});
       if (!run.caught && ends.some((/** @type {any} */ e)=>e.id===run.outcome) &&
           !unsuccessful(run.result) && (!empty(run.result) || run.result?.failed===false && source.outcomes.length>1)) {
-        const count=Object.keys(fixture.answers).length;
+        const count=Object.keys(fixture.answers).length, n=before+proposed.indexOf(answers)+1;
         return {drafts:[{fixture:{...fixture,expect:{outcome:run.outcome,response:run.result},fromStructure:'structure'},
-          end:run.outcome,tried:proposed.indexOf(answers)+1}],tried:proposed.indexOf(answers)+1,input:'structure',
-          ruled:count-reply.missing.length,calls:count};
+          end:run.outcome,tried:n}],tried:n,input:'structure',ruled:count-reply.missing.length,calls:count};
       }
     }
+    return null;
+  };
+  if (probes?.length) {
+    const found = probe(pageExamples(source,probes),0);
+    if (found) return found;
   }
   let tried = 0, stop = /** @type {any} */ (null), best = /** @type {any} */ (null), from = bases[0], after = Infinity;
   for (from of bases) {
@@ -537,6 +557,12 @@ export function fromWritten(view, context, o = {}) {
       if (i === d.length) { tried += 1; break; }
     }
     if (best) break;
+  }
+  // Where nothing above reached a success, an answer the steps compare with one of the circuit's own inputs (the page a closure captured, the
+  // id it was opened for) is given that input's value. Tried last, so every circuit reached before keeps the fixture it had.
+  if (!best && probes?.length && probes.includes('match-comparisons')) {
+    const found = probe(pageExamples(source,probes,probeInput),tried);
+    if (found) return found;
   }
   const ruled = best ? Object.keys(best.fixture.answers).filter((s) => !byStructure.has(s)).length : 0;
   return best ? { drafts: [best], tried: best.tried, input: best.fixture.fromStructure, ruled, calls: Object.keys(best.fixture.answers).length - ruled } : { why: 'unreached', tried, stop, input: from?.from, ruled, calls: byStructure.size };
