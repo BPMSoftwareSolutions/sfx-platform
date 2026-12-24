@@ -550,9 +550,18 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published, 
     }
     low = Math.max(low, by);
   });
-  let y = low + 10;
-  band.forEach(({ show, at }, i) => { const next = band[i + 1]?.at; value(show, '', m + S.track.inset - r, y, width - 2 * (m + S.track.inset - r), 66, next != null && at != null ? { values: 'hidden;visible;hidden', keyTimes: `0;${kt(at)};${kt(next)}` } : from(at)); });
-  if (band.length) y += 66;
+  let y = low + 10, bandH = band.length ? 66 : 0;
+  const bx = m + S.track.inset - r, bw = width - 2 * bx;
+  band.forEach(({ show, at }, i) => {
+    const next = band[i + 1]?.at, shown = next != null && at != null ? { values: 'hidden;visible;hidden', keyTimes: `0;${kt(at)};${kt(next)}` } : from(at);
+    if (show.as !== 'facts') { value(show, '', bx, y, bw, 66, shown); return; }
+    // A panel of facts names no value of its own: each fact is a value at its own pointer, in rows as a card's panel lays them.
+    const { rows, cw } = factsOf(show, bw), g = S.panel.factGap;
+    let fy = y;
+    for (const row of rows) { const at0 = D.values.length; for (const { show: f, at: c, n } of row.items) value(f, '', bx + c * (cw + g), fy, n * cw + (n - 1) * g, row.h, shown); fy += even(at0, row.h) + g; }
+    bandH = Math.max(bandH, fy - y - g);
+  });
+  y += bandH;
   y += S.card.top;
   const firstTop = y;
   // Every capability a step hands the work to, as its own card; a tile or nothing (folded) for the rest. A capability whose

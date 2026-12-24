@@ -15,7 +15,10 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { experienceExport, verifyExport } from './experience-export.js';
+import { experienceExport, verifyExport, playbackOf } from './experience-export.js';
+import { timelineOf } from './experience-timeline.js';
+import { runStage } from './experience-stage.js';
+import { valuesOf } from './experience-values.js';
 import { RUNS, pageReads, maybe } from './experience-kept.mjs';
 import { K } from './experience-data.js';
 import { sheets } from './experience-print.js';
@@ -96,3 +99,22 @@ for (const R of RUNS) {
     assert.equal(await exitOf(changed), 2);
   });
 }
+
+// A run whose own capability is the executive financial report (run 8de5b103 on staging, 2026-12-24) lays the report's
+// steps on the run's own track. The kept run 321bffd5 holds that report as a nested execution; standing it as the run's
+// root lays the same track from kept evidence. Its Company step holds a panel of facts: every fact is a value at its own
+// pointer, as a card's panel lays it, and the stage names no value it cannot read (stage.schema.json: a pointer or a chart).
+test('run 321bffd5 re-rooted at its executive report: every fact of a root panel is a value at its own pointer', async () => {
+  const reads = await pageReads(RUNS[0]), built = timelineOf(reads.records), T = built.timeline;
+  const report = T.executions.find(x => x.capability === 'generate-executive-financial-report');
+  const under = new Set([report.key]);
+  for (let grew = true; grew;) { grew = false; for (const x of T.executions) if (!under.has(x.key) && under.has(x.parent)) { under.add(x.key); grew = true; } }
+  const timeline = { ...T, executions: T.executions.filter(x => under.has(x.key)).map(x => (x.key === report.key ? { ...x, parent: null } : x)) };
+  const { M } = playbackOf({ built, circuits: reads.circuits, output: reads.output, at: '2026-12-24T00:00:00.000Z' });
+  const stage = runStage(M, timeline, { running: false, elapsed: 0 });
+  assert.deepEqual(Object.entries(stage.pointers).filter(([, ref]) => !ref.pointer && !ref.chart).map(([id]) => id), [], 'Every value is read at a pointer or drawn as a chart');
+  const facts = M.experiences.get(report.capability).steps.flatMap(s => s.shows ?? []).find(v => v.label === 'Company profile').facts;
+  const laid = stage.values.map(v => v.label);
+  for (const f of facts) assert.ok(laid.includes(f.label), `The fact "${f.label}" is laid as its own value`);
+  assert.doesNotThrow(() => valuesOf(stage, { output: reads.output, built: { ...built, timeline }, at: '2026-12-24T00:00:00.000Z' }));
+});
