@@ -408,6 +408,31 @@
     "next": 1
    }
   },
+  "preview": {
+   "word": "Live preview",
+   "home": "documents",
+   "arrangement": {
+    "root": {
+     "id": "main",
+     "split": "across",
+     "parts": [
+      { "share": 0.16, "node": { "id": "left", "group": [], "on": null } },
+      { "share": 0.44, "node": { "id": "preview", "group": ["application"], "on": "application" } },
+      { "share": 0.4, "node": { "id": "documents", "group": ["page"], "on": "page" } },
+      { "share": 0.24, "node": { "id": "right", "group": [], "on": null } }
+     ]
+    },
+    "floating": [],
+    "auto": [
+     { "window": "explorer", "edge": "left" },
+     { "window": "agent", "edge": "right" }
+    ],
+    "hidden": [],
+    "was": { "explorer": "left", "agent": "right" },
+    "maxed": null,
+    "next": 1
+   }
+  },
   "assembly": {
    "word": "Assembly",
    "home": "documents",

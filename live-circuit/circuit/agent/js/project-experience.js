@@ -362,7 +362,7 @@ export function transformationOf(base, s, run) {
   const world = { id, modules, sources, digest, n: revision.n, label: revision.label };
   const worded = output.questions.some((/** @type {any} */ q) => q.role === 'word');
   const data = { ...base, imported: base, transforming: false, project: { ...base.project, revisions: [{ id, n: revision.n, label: revision.label }] },
-    review: { ...base.review, revision: id, origins: originsOf(base, modules) }, answered: { world, worded, rows: /** @type {any[]} */ ([]) },
+    review: { ...base.review, revision: id, origins: originsOf(base, modules) }, answered: { world, worded, status: turn.status, rows: /** @type {any[]} */ ([]) },
     ruleset: { ...base.ruleset, digest: resolution.rules }, obligations, inference,
     wording: { scenarios: Object.fromEntries(document.scenarios.map((/** @type {any} */ sc) => [sc.obligation, { label: sc.label }])) } };
   const R = ctx(data), rd = R.reading(id);

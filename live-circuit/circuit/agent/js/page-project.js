@@ -1,5 +1,5 @@
 // The IDE links catalogue answers. It never parses or evaluates an attachment.
-import { canonical } from '../../sej/js/declaration.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { checkDecision } from './qualification.js';
 import { projectRequest, accepts } from '../../kernel/js/page-policy.js';
 import { languageOf } from './syntax.js';
@@ -92,11 +92,57 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
   }
   const inventory = { files: entries.length, read: entries.length - unread.length, holes, complete: !unread.length, entries };
   const modules = [...done].map(([path, written]) => ({ path, written }));
+  // Only the index is combined for the board. The frame receives the original module boundaries.
+  return { written: { sources, trace, app: { ports, views: [] }, original: { imports }, holes: [] },
+    readings, page: { entry, modules, ...pageHost(kernel, controllerDigest), authority }, inventory, unread, unlinked };
+}
+
+function pageHost(kernel, controllerDigest) {
   const embody = kernel.hosts.find(h => h.id === 'embody');
   const contracts = { embody: { request: projectRequest, answer: embody.answer } };
   const profiles = { embody: { kernel: kernel.kernel.id, profile: kernel.kernel.id + '/embody',
     entry: 'kernel/js/controller.js#embody', digest: controllerDigest } };
-  // Only the index is combined for the board. The frame receives the original module boundaries.
-  return { written: { sources, trace, app: { ports, views: [] }, original: { imports }, holes: [] },
-    readings, page: { entry, modules, profiles, contracts, authority }, inventory, unread, unlinked };
+  return { profiles, contracts };
+}
+
+export const PAGE_LINKS = 'scenarios/page.json';
+
+// Keep the reader's module boundaries, never a second copy of executable SEJ.
+// The digest covers the *complete* original page, including every source and the host.
+export function pageLinks(page) {
+  const { entry, authority } = page;
+  const modules = page.modules.map(({ path, written: { n, app, original, controller } }) =>
+    ({ path, n, app, original, controller }));
+  return { contractId: 'project-page-links.v1', entry, authority, modules, digest: sha256(canonical(page)) };
+}
+
+export function linkedPage(D, controllerDigest) {
+  const links = JSON.parse(D.pageText), { entry, authority } = links, world = D.answered.world;
+  const seen = new Set(), loaded = new Map();
+  if (links.contractId !== 'project-page-links.v1' || entry !== D.project.from.entry ||
+      links.modules.at(-1)?.path !== entry) throw Error('PAGE_ENTRY');
+  const modules = links.modules.map(({ path, n, app, original, controller }) => {
+    const m = world.modules.find(x => x.path === path);
+    if (!m || loaded.has(path) || m.digest !== sha256(D.code[path]) || !controller.module ||
+        controller.loads.length || original.async || original.call !== m.start || n !== authority.revision ||
+        canonical(original.out) !== canonical(m.out) || canonical(controller.bindings) !== canonical(m.imports))
+      throw Error('PAGE_MODULE');
+    for (const b of m.imports) if (loaded.get(b.path) !== b.digest) throw Error('PAGE_LINK');
+    const sources = {};
+    for (const [port, { source }] of Object.entries(app.ports)) {
+      const src = world.sources[source], row = controller.entries[port];
+      if (!src || seen.has(source) || source !== src.id || !Object.hasOwn(m.lines, source) ||
+          !row || row.async || row.generator) throw Error('PAGE_SOURCE');
+      for (const step of src.steps) if (step.provider &&
+          (step.provider !== 'embody' || !accepts(step.expression?.fields))) throw Error('PAGE_OPERATION');
+      seen.add(source);
+      sources[source] = src;
+    }
+    if (!Object.hasOwn(app.ports, original.call)) throw Error('PAGE_ENTRY');
+    loaded.set(path, m.digest);
+    return { path, written: { n, app, original, controller, sources } };
+  });
+  const page = { entry, modules, ...pageHost(D.pageKernel, controllerDigest), authority };
+  if (sha256(canonical(page)) !== links.digest) throw Error('STALE_PAGE');
+  return page;
 }

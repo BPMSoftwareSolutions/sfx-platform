@@ -962,6 +962,11 @@
       "beforeRun",
       "noScreen",
       "runPage",
+      "stopPage",
+      "liveCircuit",
+      "pageMismatch",
+      "pageReady",
+      "pageVisits",
       "preview",
       "pageInput",
       "pageEvent",
@@ -1394,6 +1399,11 @@
        "type": "string",
        "minLength": 1
       },
+      "stopPage": { "type": "string", "minLength": 1 },
+      "liveCircuit": { "type": "string", "minLength": 1 },
+      "pageMismatch": { "type": "string", "minLength": 1 },
+      "pageReady": { "type": "string", "minLength": 1 },
+      "pageVisits": { "type": "string", "minLength": 1 },
       "preview": {
        "type": "string",
        "minLength": 1

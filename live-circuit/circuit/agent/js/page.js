@@ -46,7 +46,7 @@ import { readConversion, repairGroups, runBatch, statusOf } from './remaining.js
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture, DECLARED } from './project.js';
-import { readPageProject } from './page-project.js';
+import { readPageProject, linkedPage, PAGE_LINKS } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
@@ -822,6 +822,7 @@ async function frontendRead() {
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
       Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
+      if (data.pageText) Object.assign(X, { pageText: data.pageText, pageKernel: data.kernel });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
       // Reopened where it was from the files it keeps, its feature and SEJ included; one that keeps nothing of Build's but its manifest opens
@@ -921,6 +922,7 @@ async function projectRead(data, id, kernels, code) {
   data.snapshot = { base: files, files: draft };
   // An imported repository cannot grant itself a provider binding.
   data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
+  data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
   data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;
   if (!edits.length && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
@@ -1861,6 +1863,11 @@ function startPage(frame, run) {
   };
   const fail = () => {
     if (run.page.build) return complete(null);
+    if (run.live) {
+      if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
+      run.live.error = 'failedPreview';
+      return drawFrontend();
+    }
     // A look that stopped shows nothing; the revision's own preview opens again after.
     if (run.look) return;
     if (!fk || frame !== previewFrame || fk.S.ide?.run?.error) return;
@@ -1869,7 +1876,28 @@ function startPage(frame, run) {
     drawFrontend();
   };
   let timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
+  let repaint = false;
   channel.port1.onmessage = ({ data }) => {
+    if (run.live) {
+      if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live || run.live.error) return;
+      if (data?.failed) return fail();
+      if (data?.opened) clearTimeout(timeout);
+      if (!Array.isArray(data?.visits)) return;
+      resolution.observePreview(run.live, data.visits);
+      // Drain every event but paint only the monitor, at most once per frame.
+      // Never detach the page holding pointer capture during a gesture.
+      if (!repaint) requestAnimationFrame(() => {
+        repaint = false;
+        if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
+        const monitor = root.querySelector('.sr-page-monitor');
+        if (monitor) {
+          morph(monitor, resolution.pageMonitor(fk.D.resolution, run.live));
+          projectCam?.frame();
+        }
+      });
+      repaint = true;
+      return;
+    }
     if (run.page.build?.form && data?.call) return void invoke(data.call).catch(fail);
     if (run.page.build && data?.progress) return void advance(data.progress).catch(fail);
     if (run.page.build) return complete(data);
@@ -1908,7 +1936,8 @@ function startPage(frame, run) {
   frame.src = run.page.build ? '/circuit/kernel/project.html?build' : '/circuit/kernel/project.html';
 }
 function placePreview() {
-  const D = fk?.D.resolution, preview = D && buildPreview(D, fk?.S.resolution);
+  const D = fk?.D.resolution, live = fk?.S.resolution?.livePage, preview = live ?? (D && buildPreview(D, fk?.S.resolution));
+  if (live && !live.page) return removePreview();
   if (preview?.page.form && !preview.pending) return removePreview();
   const box = /** @type {HTMLElement | null} */ (D ? root.querySelector('.sr-preview')
     : fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
@@ -1918,7 +1947,8 @@ function placePreview() {
     watchPane('preview', null);
     return;
   }
-  const run = D ? (preview && !preview.error ? { page: { build: preview.page }, key: preview.page } : null)
+  const run = live && !live.error ? { page: { ...live.page, tracePage: true }, key: live.page, live }
+    : D ? (preview && !preview.error ? { page: { build: preview.page }, key: preview.page } : null)
     : box && fk ? previewRun(fk.D, fk.S) : null;
   watchPane('preview', run ? box : null);
   if (!box || !run) return removePreview();
@@ -2566,9 +2596,24 @@ function keptLayout() {
 }
 /** @param {any} lay */
 function keepLayout(lay) { try { localStorage.setItem(LAYOUT, JSON.stringify({ modes: lay.modes, saved: lay.saved })); } catch { /* the device keeps nothing more */ } }
+/** @param {any} D @param {any} s */
+async function openLinkedPage(D, s) {
+  if (!resolution.canPreview(D, s)) return;
+  let live;
+  try { live = resolution.startPreview(D, s); }
+  catch { return showProject(D, { ...s, livePage: { error: 'pageMismatch' } }); }
+  showProject(D, { ...s, livePage: live });
+  try {
+    const digest = await shaOf(await servedText('/circuit/kernel/js/controller.js'));
+    if (fk?.S.resolution?.livePage !== live) return;
+    live.page = linkedPage(D, digest);
+  } catch { live.error = 'pageMismatch'; }
+  if (fk?.S.resolution?.livePage === live) drawFrontend();
+}
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t === 'page:run') return void openLinkedPage(D, s);
   if (t === 'page-files' && D.takes && s.build?.iface === 'ui' && !s.build.created) {
     const picker = document.createElement('input');
     picker.type = 'file';

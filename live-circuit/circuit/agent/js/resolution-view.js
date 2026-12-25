@@ -178,6 +178,10 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
+  if (s.livePage && !/^(lay:|cam:|explorer$|agent$|ide:folder:)/.test(t)) {
+    const closed = { ...s, livePage: null };
+    return t === 'page:stop' ? closed : apply(D, closed, t);
+  }
   const x = t.startsWith('lay:') ? applied(D, s, t) : peeked(D, s, t, applied(D, s, t));
   if (!x.build?.preview) return x;
   if (!buildPreview(D, x) || /^build:(run-fixtures|drive|debug|debug-all)(:|$)/.test(pressedAs(D, s, t)))
@@ -1201,6 +1205,70 @@ function chipDrawing(D, s, sc) {
 }
 
 
+/** Only an unchanged, linked transformation can be opened in the page kernel.
+ * @param {any} D @param {any} s */
+export function canPreview(D, s) {
+  return !!D.pageText && D.answered?.status === 'TRANSFORMED' && s.rev === D.answered.world.id &&
+    s.resolved.includes(s.rev) && !s.ide.enabled && !s.build && !s.livePage &&
+    !D.verbRun?.pending && !Object.keys(s.ide.edits).length;
+}
+
+/** Index the same content bindings as the assembly, once per Run.
+ * @param {any} D @param {any} s @returns {any} */
+export function startPreview(D, s) {
+  if (!canPreview(D, s)) throw Error('STALE_PAGE');
+  const routes = new Map(), R = ctx(D);
+  for (const sc of R.document(s).scenarios) for (const op of sc.operations) for (const a of op.at) {
+    const steps = R.rangeOf(D.answered.world.sources[a.circuit], a);
+    if (!steps) throw Error('STALE_PAGE');
+    if (!routes.has(a.circuit)) routes.set(a.circuit, []);
+    routes.get(a.circuit).push({ sc, op, steps: new Set(steps.map((/** @type {any} */ st) => st.name)) });
+  }
+  return { routes, count: 0, hits: new Map() };
+}
+
+/** The last completion is the outer call. Shared helpers alone cannot name
+ * the scenario. Count observed calls, never infer a fixture or a verdict.
+ * @param {any} live @param {any[]} visits */
+export function observePreview(live, visits) {
+  const hits = [];
+  for (const v of visits) {
+    for (const r of live.routes.get(v.source) ?? []) {
+      if (v.steps.some((/** @type {string} */ step) => r.steps.has(step))) hits.push(r);
+    }
+  }
+  const outer = visits.at(-1);
+  if (!outer) return;
+  live.count += visits.length;
+  live.last = outer;
+  const owners = new Set(hits.filter(r => live.routes.get(outer.source)?.includes(r)).map(r => r.sc));
+  const sc = owners.size === 1 ? [...owners][0] : null;
+  if (live.sc !== sc) { live.sc = sc; live.hits.clear(); }
+  for (const r of hits) if (sc === r.sc) {
+    live.active = r.op;
+    live.hits.set(r.op, (live.hits.get(r.op) ?? 0) + 1);
+  }
+}
+
+/** @param {any} D @param {any} live */
+export function pageMonitor(D, live) {
+  const W = D.surface.workspace.words, { sc, last, hits, active } = live;
+  if (live.error) return '';
+  if (!last) return `<p class="ed-note sr-win-note">${esc(W.pageReady)}</p>`;
+  const info = `<div class="sr-page-report"><b>${esc(last.source)}</b><span>${esc(last.outcome)}</span><span>${esc(fill(W.pageVisits, { n: live.count }))}</span></div>`;
+  if (!sc) return info;
+  const src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels);
+  const lights = new Map([['event', true]]);
+  for (const op of hits.keys()) lights.set('operation:' + op.id, true);
+  const current = 'operation:' + active.id;
+  const svg = circuitSvg(D, src, K, { mini: true, lights, sel: current, cursor: { t: current } });
+  const steps = sc.operations.map((/** @type {any} */ op) =>
+    `<span class="${op === active ? 'active' : hits.has(op) ? 'seen' : ''}">${esc(op.label)}${hits.has(op) ? ' ×' + hits.get(op) : ''}</span>`).join('');
+  return pane('sr-asml', cbar(sc.label, `<strong>${esc(sc.label)}</strong>`, camBar(D)),
+    canvas('live-' + src.id, c.lay.w, c.lay.h, svg, sc.label),
+    `<div class="sr-page-steps">${steps}</div>${info}`);
+}
+
 // ------------------------------------------------------------------ the shell
 
 /** @param {any} D */
@@ -1236,12 +1304,14 @@ function viewbar(D, s) {
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
   // Build is a new project of its own: none of the transformed project's views stand over it.
   const windows = menuButton(D.windows, s.lay, { icon });
+  if (s.livePage) return `<div class="viewbar">${sidebar}${windows}${btn('page:stop', icon(GL.close) + esc(W.stopPage), 'tb sr-go')}<span class="hint">${esc(D.project.name)} · ${esc(short(D.answered.world.digest))}</span></div>`;
+  const launch = canPreview(D, s) ? btn('page:run', icon(GL.execute) + esc(W.runPage), 'tb sr-go') : '';
   const page = D.takes && s.build?.assembled?.entry?.kind === 'page';
   const run = page && buildData(D, s)?.built
     ? btn('build:run', icon(GL.execute) + esc(W.runPage), 'tb sr-go')
     : page ? `<span class="hint">${esc(W.stalePreview)}</span>` : '';
   if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
-  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div>${repeat}${debug}${providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${command}</div>`;
+  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div>${launch}${repeat}${debug}${providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${command}</div>`;
 }
 
 /** What the project's state counts, as the status line under the view: each item worked out from the resolution, and pressed, its record. @param {any} D @param {any} s */
@@ -2068,13 +2138,14 @@ function explorerState(D,s) {
 // ------------------------------------------------------------------ the windows, laid out by the workspace
 
 /** The workspace's mode the state is in: building, editing code, or the assembly and rules. Each keeps an arrangement of its own. @param {any} D @param {any} s */
-export function modeOf(D, s) { return s.build ? 'build' : s.ide.enabled ? 'code' : 'assembly'; }
+export function modeOf(D, s) { return s.livePage ? 'preview' : s.build ? 'build' : s.ide.enabled ? 'code' : 'assembly'; }
 /** Is the application's output beside the editor: the run of the entry file, unedited, on its own fixture. @param {any} D @param {any} s */
 const outputShown = (D, s) => s.ide.enabled && !s.build && s.executed.includes(s.rev) && !!s.run && !Object.keys(s.ide.edits).length &&
   s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture === s.run) && !s.ide.frames.length && !s.ide.message;
 /** Every window the state draws, by id: one for each file open. @param {any} D @param {any} s @returns {string[]} */
 export function presentOf(D, s) {
   const mode = modeOf(D, s), out = s.ide.hidden ? [] : ['explorer'];
+  if (mode === 'preview') return [...out, 'application', 'page', ...(s.dock ? ['agent'] : [])];
   if (mode === 'assembly') return [...out, 'page', 'scenario', ...(s.dock ? ['agent'] : [])];
   const files = mode === 'build' ? buildFiles(D, s) : projectFiles(D, workspaceApi(D, s));
   const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
@@ -2087,7 +2158,7 @@ export function drawnOf(D, s, id) {
   return presentOf(D, s).includes(id) && !a.hidden.includes(id) && (a.maxed ? a.maxed === id : true) && (a.auto.some((/** @type {any} */ f) => f.window === id) ? s.lay.peek === id : true) && (!group || group.on === id);
 }
 /** The window the engineer works in: the language view worked in, else the file open, else the mode's page. @param {any} D @param {any} s */
-export function activeWindowOf(D, s) { return modeOf(D, s) === 'assembly' ? 'page' : buildPreview(D, s)?.front ? 'application' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
+export function activeWindowOf(D, s) { return s.livePage ? 'application' : modeOf(D, s) === 'assembly' ? 'page' : buildPreview(D, s)?.front ? 'application' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
 /** The arrangement the state's mode stands in, every window drawn placed. @param {any} D @param {any} s */
 export const arrangedOf = (D, s) => settled(D.windows, s.lay, modeOf(D, s), presentOf(D, s), activeWindowOf(D, s));
 
@@ -2187,7 +2258,16 @@ export function resolutionPage(D, s) {
   const mode = modeOf(D, s), I = { icon }, wins = /** @type {any[]} */ ([]);
   const W = D.surface.workspace.words, win = (/** @type {string} */ id) => D.windows.windows.find((/** @type {any} */ x) => x.id === id);
   const add = (/** @type {string} */ id, /** @type {any} */ o) => wins.push({ id, title: win(id.split(':')[0]).word, glyph: win(id.split(':')[0]).glyph, ...o });
-  if (s.build) {
+  if (s.livePage) {
+    const live = s.livePage;
+    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, s.ide, projectFiles(D, workspaceApi(D, s)), { framed: true }) });
+    add('application', { title: W.preview, sub: D.project.from.entry, close: 'page:stop',
+      html: live.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[live.error])}</p>` :
+        live.page ? '<div class="sr-preview"></div>' : `<p role="status">${esc(W.pageWait)}</p>` });
+    add('page', { title: W.liveCircuit, sub: live.page?.profiles.embody.kernel,
+      html: `<div class="sr-page-monitor">${pageMonitor(D, live)}</div>` });
+    if (s.dock) add('agent', { html: dock(D, s, true) });
+  } else if (s.build) {
     // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,
     // what the last step changed in the SEJ, and the inspector.
     const B = projectData(D, s.build.project).build, files = buildFiles(D, s);

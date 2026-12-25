@@ -61,7 +61,7 @@ const reader = await linkedReader(), controller = await readFile(resolve(CIRCUIT
 const readCode = files => readPageProject({ entry: D.project.from.entry, files, attach: (path, source) => attachmentOf({ path, name: path, source }),
   invoke: async request => ({ output: reader.read(request), runId: 'local-' + request.file.path }), contract: sejProblems,
   kernel: mine('data/kernel.json'), languages: LANGUAGES.languages, controllerDigest: sha256(controller.replaceAll('\r\n', '\n')) });
-const readAll = await readCode(D.code);
+export const readAll = await readCode(D.code);
 for (const m of D.taken[first.taken.file].modules) {
   assert.equal(canonical(readAll.page.modules.find(x => x.path === m.path)?.written.sources), canonical(m.written.sources), m.path);
 }

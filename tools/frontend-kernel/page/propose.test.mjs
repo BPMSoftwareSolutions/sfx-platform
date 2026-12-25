@@ -3,6 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { mine } from '../compose.mjs';
+import { readAll } from './consumer-bases.mjs';
+import { linkedPage, pageLinks } from '../../../live-circuit/circuit/agent/js/page-project.js';
+import { startPreview, observePreview, canPreview, pageMonitor } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { ctx, initial, spansOf, standsOf, scenarioSej, apply, shellHtml, targets, acceptVerification, proofOf } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
@@ -431,6 +435,44 @@ test('navigation, absent provider bindings and superseded turns never write', as
 const pinned = (/** @type {number} */ changed) => ({ repo: D.project.from.repo, commit: D.project.from.commit,
   sources: Object.keys(D.code).map((path, i) => ({ path, digest: sha256(i < changed ? 'changed' : D.code[path]) })) });
 const transformed = await transformRun(transformRequest);
+test('Run joins the transformed SEJ to the reader’s page and lights only reached operations until Stop', async () => {
+  // Transform the page's own import closure, with the retained owner decision.
+  const files = Object.fromEntries(Object.keys(D.code).filter(path => !readAll.page.modules.some(m => m.path === path)).map(path => [path, null]));
+  const { answer, handed, code } = await subjects.turn({ scene: 'transform', change: { files, state: { accepted: verified.accepted } } }, []);
+  assert.equal(answer.status, 'TRANSFORMED');
+  const base = projectExperience({ id: D.project.id, name: D.project.name, glyph: D.project.glyph, entry: D.project.from.entry, code });
+  const output = JSON.parse(JSON.stringify({ ...handed, ...answer }));
+  const { data, state } = transformationOf(base, initial(base, base.start), { runId: randomUUID(), output });
+  const page = readAll.page, links = pageLinks(page), host = page.profiles.embody.digest;
+  assert.equal(canPreview(data, state), false);
+  data.pageText = JSON.stringify(links);
+  data.pageKernel = mine('data/kernel.json');
+  assert.ok(links.modules.every(m => !('sources' in m)));
+  assert.match(shellHtml(data, state), /data-t="page:run"/);
+  assert.doesNotMatch(shellHtml(data, state), /class="sr-preview"/);
+  assert.equal(canPreview(data, { ...state, ide: { ...state.ide, edits: { stale: '' } } }), false);
+  assert.throws(() => linkedPage(data, sha256('different controller')), /STALE_PAGE/);
+  assert.throws(() => linkedPage({ ...data, pageText: JSON.stringify({ ...links, entry: 'other' }) }, host), /PAGE_ENTRY/);
+  const livePage = startPreview(data, state);
+  livePage.page = linkedPage(data, host);
+  assert.deepEqual(livePage.page, page);
+  const running = { ...state, livePage };
+  assert.match(shellHtml(data, running), /class="sr-preview"/);
+  const visit = source => ({ source, steps: data.answered.world.sources[source].steps.map(x => x.name), outcome: 'RETURNED' });
+  observePreview(livePage, [{ ...visit('src-main-drag'), steps: [] }]);
+  assert.doesNotMatch(pageMonitor(data, livePage), /aria-current="step"/);
+  for (const port of ['start', 'drag', 'drag', 'finish']) observePreview(livePage, [visit('src-main-' + port)]);
+  const html = pageMonitor(data, livePage);
+  assert.match(html, /aria-current="step"/);
+  assert.match(html, /Follow ×2/);
+  assert.match(html, /Drop ×1/);
+  assert.equal(livePage.hits.size, 3);
+  const closed = apply(data, running, 'page:stop');
+  assert.equal(closed.livePage, null);
+  assert.equal(startPreview(data, closed).count, 0);
+  assert.deepEqual(closed.verified, state.verified);
+});
+
 test('Project code counts the estate rows for this assembly even when its local observations are empty', async () => {
   const { base, s } = opened();
   const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });

@@ -188,9 +188,17 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
       }
       // Only report the outermost completed circuit. Live objects and arguments stay here.
       let report, queued = false, moving = false, previous, requested = false;
+      const visits = [];
       const completed = [];
       for (const name of pageEvents) window.addEventListener(name, () => { moving = name === 'pointermove'; }, true);
       const drawing = await openPage(event.data, window, (source, run) => {
+        // Project code follows nested callbacks as well as the outer call.
+        // Send only identifiers of steps that ran. Values stay in the frame.
+        if (event.data.tracePage) {
+          if (!visits.length) queueMicrotask(() => channel.postMessage({ visits: visits.splice(0) }));
+          visits.push({ source, outcome: run.outcome, steps: run.steps.filter(s => !s.skipped).map(s => s.name) });
+          return;
+        }
         report = { source, outcome: run.outcome, requested };
         completed.push({ source, outcome: run.outcome });
         if (completed.length > 256) completed.shift();
