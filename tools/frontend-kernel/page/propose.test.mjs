@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
-import { ctx, initial, spansOf, standsOf, scenarioSej, apply, shellHtml, targets } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { ctx, initial, spansOf, standsOf, scenarioSej, apply, shellHtml, targets, acceptVerification, proofOf } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { fill } from '../../../live-circuit/circuit/sej/js/model.js';
 import { projectExperience, projectCommands, transformTurn, transformationOf, savedTransformation, proposalSteps } from '../../../live-circuit/circuit/agent/js/project-experience.js';
 import { foldEdits } from '../../../live-circuit/circuit/agent/js/ide.js';
@@ -20,7 +20,7 @@ import schema from '../../../live-circuit/circuit/agent/frontend/contracts/propo
 import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
 import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
 // The kept design project's starting states, shared with the consumer fixtures (consumer-fixtures.test.mjs).
-import { D, R, rev, current, request, scopes, replies, reply, alternatives, services, options, off, on, verified, check, fixtureServices,
+import { D, R, rev, current, request, scopes, replies, reply, alternatives, services, options, off, on, verified, check, verifyRequest, fixtureServices,
   publicationRequest, broken, repair, scenario, debugRequest, reproduce, reviewedFix, transformRequest, agent, approvedDebug, subjects } from './consumer-bases.mjs';
 import agentFixtures from './fixtures/consumers/transformation-agent.json' with { type: 'json' };
 
@@ -431,6 +431,39 @@ test('navigation, absent provider bindings and superseded turns never write', as
 const pinned = (/** @type {number} */ changed) => ({ repo: D.project.from.repo, commit: D.project.from.commit,
   sources: Object.keys(D.code).map((path, i) => ({ path, digest: sha256(i < changed ? 'changed' : D.code[path]) })) });
 const transformed = await transformRun(transformRequest);
+test('Project code counts the estate rows for this assembly even when its local observations are empty', async () => {
+  const { base, s } = opened();
+  const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });
+  const doc = ctx(data).document(state), { revision, scenarios, working } = verifyRequest(doc, data, state);
+  const result = await check(D, verified);
+  const cases = result.cases.filter(c => doc.scenarios.some(sc => sc.id === c.scenario)).reverse();
+  const answer = { ...result, revision, scenarios, working, cases };
+  const seen = { ...state, verified: [state.rev] };
+  assert.ok(cases.length > 1);
+  assert.equal(proofOf(data, seen).held, 0);
+  for (const key of ['revision', 'scenarios', 'working'])
+    assert.throws(() => acceptVerification(data, state, { ...answer, [key]: sha256('different') }), /STALE_REVISION/);
+  for (const bad of [cases.slice(1), [...cases, cases[0]], [cases[1], ...cases.slice(1)],
+    ...['kernel', 'expected', 'observed', 'scenario'].map(k => [{ ...cases[0], [k]: 'wrong' }, ...cases.slice(1)])])
+    assert.throws(() => acceptVerification(data, state, { ...answer, cases: bad }), /WRONG_VERIFICATION_CASE/);
+  assert.equal(data.verification, undefined);
+  acceptVerification(data, state, answer);
+  assert.equal(data.verification, digest(answer));
+  const proof = proofOf(data, seen);
+  assert.equal(proof.held, cases.length);
+  assert.equal(proof.cases, cases.length);
+  assert.ok(shellHtml(data, seen).includes(`Fixtures hold · ${cases.length} of ${cases.length}`));
+  assert.equal(proofOf(data, { ...seen, ide: { ...seen.ide, edits: { 'changed.sej.json': '{}' } } }), null);
+  assert.equal(proofOf(data, { ...seen, resolved: [] }), null);
+  const failed = { ...cases[0], observed: null, holds: false, reason: 'CASE_MISSED' };
+  acceptVerification(data, seen, { ...answer, status: 'UNVERIFIED', cases: [failed, ...cases.slice(1)] });
+  assert.equal(data.verification, null);
+  const html = shellHtml(data, seen);
+  assert.ok(html.includes(`Fixtures hold · ${cases.length - 1} of ${cases.length}`));
+  assert.ok(!html.includes('data-t="publish"'));
+  assert.equal(proofOf(data, seen).runs.find(r => r.scenario === failed.scenario && r.case === failed.case).outcome, null);
+});
+
 for (const [label, from, opens] of [['a pinned import', pinned(0), true], ['a pinned file changed', pinned(1), false], ['no import', null, false]]) {
   test(`the source review opens a part at its imported lines only while the import stands: ${label}`, () => {
     const base = projectExperience({ id: D.project.id, name: D.project.name, glyph: D.project.glyph, entry: D.project.from.entry, code: D.code, from });

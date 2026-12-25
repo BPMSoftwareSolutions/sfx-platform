@@ -40,7 +40,7 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
-import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText } from './project-files.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, workingProjectOf } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
 import { formInput } from './page-provider.js';
@@ -562,6 +562,43 @@ export function targets(D, s) {
 
 // ------------------------------------------------------------------ what the agent verified, and what was published
 
+/** @param {any} declaration @param {string} variant */
+const expectedOutcome = (declaration, variant) =>
+  declaration.contracts.variants.find((/** @type {any} */ v) => v.id === variant)?.outcome;
+
+/** Join the estate answer to the current assembly before replacing its evidence.
+ * A case name is unique only within its scenario. The declared variant names
+ * the contract outcome, which can have a different spelling.
+ * @param {any} D @param {any} s @param {any} result */
+export function acceptVerification(D, s, result) {
+  const doc = docOf(D, s);
+  if (!doc || Object.keys(s.ide.edits).length || result.revision !== doc.revision ||
+      result.scenarios !== sha256(canonical(doc)) || result.working !== workingProjectOf(D, workspaceApi(D, s), s.ide)?.digest)
+    throw Error('STALE_REVISION');
+  const key = (/** @type {string} */ id, /** @type {string} */ name) => JSON.stringify([id, name]);
+  const rows = new Map();
+  for (const row of result.cases) rows.set(key(row.scenario, row.case), row);
+  const runs = [];
+  for (const sc of doc.scenarios) {
+    const declaration = declOf(D, sc.obligation), kernel = chipKernels(D, sc).kernel;
+    for (const f of sc.fixtures) {
+      const id = key(sc.id, f.case), row = rows.get(id);
+      const expect = expectedOutcome(declaration, f.expect);
+      if (!row || row.kernel !== kernel || row.expected !== expect || (row.holds && row.observed !== expect))
+        throw Error('WRONG_VERIFICATION_CASE');
+      rows.delete(id);
+      runs.push({ ...row, obligation: sc.obligation, expect, outcome: row.observed, recorded: true });
+    }
+  }
+  if (rows.size || !runs.length || runs.length !== result.cases.length) throw Error('WRONG_VERIFICATION_CASE');
+  const held = runs.filter(r => r.holds).length;
+  const verified = result.status === 'VERIFIED';
+  if (verified && (held !== runs.length || result.rules.some((/** @type {any} */ r) => !r.holds) ||
+      result.handoffs.some((/** @type {any} */ r) => !r.holds))) throw Error('WRONG_VERIFICATION_RESULT');
+  D.estateProof = { doc, proof: { revision: result.revision, runs, held, cases: runs.length, rules: result.rules, handoffs: result.handoffs } };
+  D.verification = verified ? sha256(canonical(result)) : null;
+}
+
 /** Proofs worked out once per state that can change them. @type {WeakMap<any, Map<string, any>>} */
 const proofs = new WeakMap();
 /**
@@ -571,6 +608,9 @@ const proofs = new WeakMap();
 export function proofOf(D, s) {
   const doc = docOf(D, s);
   if (!doc) return null;
+  // The resolver memoizes the document by all resolution inputs. Navigation
+  // keeps that identity, while a new assembly or a working edit invalidates it.
+  if (D.estateProof) return D.estateProof.doc === doc && !Object.keys(s.ide.edits).length ? D.estateProof.proof : null;
   if (!proofs.has(D)) proofs.set(D, new Map());
   const m = /** @type {Map<string, any>} */ (proofs.get(D)), key = JSON.stringify([s.rev, s.inScope, s.supplied, s.members, s.accepted, s.observed]);
   if (!m.has(key)) {
@@ -626,7 +666,10 @@ function verbOf(D, s) {
   if (!s.resolved.includes(s.rev)) return 'transform';
   if (resOf(D, s).some((/** @type {any} */ r) => !D.ruleset.resolved.includes(r.disposition))) return null;
   if (!s.verified.includes(s.rev)) return 'verify';
-  if (D.takes && D.verification) return !s.published.includes(s.rev) ? 'publish' : 'execute';
+  if (D.takes && D.answered) {
+    if (!D.verification || !proofOf(D, s)) return 'verify';
+    return !s.published.includes(s.rev) ? 'publish' : 'execute';
+  }
   const p = proofOf(D, s);
   if (!s.published.includes(s.rev)) return p && p.held === p.cases ? 'publish' : null;
   return !s.executed.includes(s.rev) && D.assembly.runs.traces.some((/** @type {any} */ x) => ctx(D).trace(s, x.test)) ? 'execute' : null;
@@ -976,8 +1019,8 @@ function caseRunOf(D, s, sc, c, selected = /** @type {any} */ (null), edited = /
     const at = R.evidenceAt(s), o = at ? R.observations(at)?.[sc.actions[0]]?.[c] ?? null : null;
     for (const st of src.steps) if (st.provider) answers[st.name] = { [X.change]: o?.change ?? null };
   }
-  const v = d.contracts.variants.find((/** @type {any} */ x) => x.id === d.evidence.cases.find((/** @type {any} */ k) => k.case === c)?.variant);
-  return { ...fixtureRunOf(src, { label: c, given: edited?.given ?? trial?.record?.input ?? {}, answers, expect: v ? { outcome: v.outcome } : null }, { world: {}, kernels: K.kernels, kernel: K.kernel }), visit, recorded: !!visit };
+  const outcome = expectedOutcome(d, d.evidence.cases.find((/** @type {any} */ k) => k.case === c)?.variant);
+  return { ...fixtureRunOf(src, { label: c, given: edited?.given ?? trial?.record?.input ?? {}, answers, expect: outcome ? { outcome } : null }, { world: {}, kernels: K.kernels, kernel: K.kernel }), visit, recorded: !!visit };
 }
 
 /**
@@ -1519,10 +1562,16 @@ const pane = (cls, bars, body, status) => `<div class="sr-page sr-win sr-ide"><s
  * and never counts the lack of a verification as a counterexample, so none is lit before Verify answers. @param {any} D @param {any} s @param {any} sc
  */
 function chipFixtures(D, s, sc) {
-  const held = !D.answered || s.verified.includes(s.rev);
+  if (D.answered) {
+    const proof = s.verified.includes(s.rev) ? proofOf(D, s) : null;
+    return sc.fixtures.map((/** @type {any} */ f) => {
+      const row = proof?.runs.find((/** @type {any} */ r) => r.scenario === sc.id && r.case === f.case);
+      return { id: f.case, label: caseOf(D, f.case)?.label ?? f.case, outcome: row?.expect ?? expectedOutcome(declOf(D, sc.obligation), f.expect), holds: !!row?.holds, ran: !!row };
+    });
+  }
   return declOf(D, sc.obligation).evidence.cases.map((/** @type {any} */ k) => {
     const x = caseRunOf(D, s, sc, k.case);
-    const ran = held && (s.verified.includes(s.rev) || s.run === k.case || s.runs.includes(`case|${s.rev}|${sc.obligation}|${k.case}`) || s.runs.includes(`trace|${s.rev}|${k.case}`));
+    const ran = s.verified.includes(s.rev) || s.run === k.case || s.runs.includes(`case|${s.rev}|${sc.obligation}|${k.case}`) || s.runs.includes(`trace|${s.rev}|${k.case}`);
     return { id: k.case, label: caseOf(D, k.case)?.label ?? k.case, outcome: x.expect?.outcome ?? null, holds: !!x.holds, ran };
   });
 }

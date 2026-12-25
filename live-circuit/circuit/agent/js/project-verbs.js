@@ -108,7 +108,8 @@ export async function runProjectVerb(D, verb, request, io) {
         || result.project !== D.project.id) throw Error(result.code ?? 'WRONG_TRANSFORMATION');
   } else {
     checkFlow(answers, result);
-    if (result.status !== success) throw Error(result.status);
+    // A negative Verify answer still carries the individual fixture results.
+    if (result.status !== success && !(verb === 'verify' && result.status === 'UNVERIFIED')) throw Error(result.status);
     if (verb === 'build' && (canonical(result.features.map((/** @type {any} */ f) => f.digest)) !== canonical(request.features) ||
         !result.manifest || !result.features.every((/** @type {any} */ f) => f.held))) throw Error('WRONG_BUILD_RESULT');
     if (verb === 'execute' && result.revision !== D.answered?.world.digest) throw Error('WRONG_EXECUTION_REVISION');

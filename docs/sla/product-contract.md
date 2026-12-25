@@ -51,6 +51,8 @@ Build, Transform, Verify, Publish, Execute and Debug are consumer roles. A proje
 
 An explicit press admits one estate run and follows its own events. Opening or reloading a project admits none. The engineer can run Transform again from Assembly. Keep the last verified result until its replacement passes the project checks and its edit is acknowledged. Saving project documents is a separate operation. The API catalogue supplies transport and storage independently of the project's choice of provider.
 
+For Verify, Project code draws Fixtures hold and the scenario evidence from the same `scenario-verification.v1` answer. Match the revision, scenarios and working manifest to the displayed assembly. Each declared scenario and case pair must have exactly one result for its bound kernel and expected outcome. Count a case only when it holds and its observed outcome matches. Rendering a result runs no fixtures. Only a complete VERIFIED answer supplies the verification digest for Publish.
+
 ## Architecture components and vocabulary
 
 The product has five architecture components. There are no others.

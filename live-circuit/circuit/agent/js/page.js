@@ -52,7 +52,7 @@ import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
-import { canonical, sha256 } from '../../sej/js/declaration.js';
+import { canonical } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
@@ -1657,8 +1657,8 @@ async function projectVerb(D, verb) {
     const run = await invoke(verb === 'build' ? { ...buildRequest(D, s), project: D.project.id } : null);
     if (!run || !current()) return;
     const next = state();
+    if (verb === 'verify') resolution.acceptVerification(D, next, run.output);
     live.phase = run.output.status;
-    if (verb === 'verify') D.verification = sha256(canonical(run.output));
     const key = { verify: 'verified', publish: 'published', execute: 'executed' }[verb];
     if (key) showProject(D, { ...next, [key]: [...new Set([...next[key], s.rev])] });
     if (verb === 'build') {

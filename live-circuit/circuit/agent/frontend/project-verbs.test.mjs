@@ -16,7 +16,7 @@ const requests = {
     evidence: { kind: 'fixture', id: 'case', input: {}, answers: {}, expected: 'READY', observed: { outcome: null, effects: [] } } }
 };
 
-function fixture(verb, provider = 'alternate-' + verb) {
+function fixture(verb, provider = 'alternate-' + verb, answer = null) {
   const b = { provider, definitionDigest: 'd'.repeat(64), inputContract: provider + '-request.v1', resultContract: provider + '-result.v1' };
   const file = { contractId: 'project-providers.v1', project, sourceRevision: revision, verbs: { [verb]: b } };
   const D = { project: { id: project, revisions: [{ id: revision }] }, answered: { world: { digest: revision } },
@@ -32,11 +32,27 @@ function fixture(verb, provider = 'alternate-' + verb) {
       return { status: 202, body: { runId } };
     }
     assert.equal(path, '/workspace/runs/' + runId + '/output');
-    return { status: 200, body: { contractId: b.resultContract, output: { contractId: 'repository-transformation-result.v1',
+    return { status: 200, body: { contractId: b.resultContract, output: answer ?? { contractId: 'repository-transformation-result.v1',
       project, repository: 'org/repo', commit: 'f'.repeat(40), status: 'TRANSFORMED' } } };
   }, stream: async (path, on) => on('run.exited', { payload: { state: 'completed' } }) };
   return { b, D, file, port, scenario, calls, io, run: () => runProjectVerb(D, verb, requests[verb], io) };
 }
+
+test('Verify delivers both case dispositions only for the requested project documents', async () => {
+  for (const holds of [true, false]) {
+    const answer = { ...requests.verify, contractId: 'scenario-verification.v1', status: holds ? 'VERIFIED' : 'UNVERIFIED',
+      cases: [{ scenario: 'restore', case: 'empty', kernel: 'node', expected: 'READY', observed: holds ? 'READY' : null,
+        holds, input: {}, answers: {}, effects: [] }], rules: [], handoffs: [],
+      handled: { compared: 0, placed: 0, checked: 0, traced: 0, proved: Number(holds), stored: 0 } };
+    const x = fixture('verify', 'independent-check', answer);
+    assert.deepEqual((await x.run()).output, answer);
+    assert.equal(x.calls.length, 1);
+    for (const key of ['working', 'scenarios', 'revision']) {
+      const stale = fixture('verify', 'independent-check', { ...answer, [key]: sha256('other') });
+      await assert.rejects(stale.run(), /WRONG_PROVIDER_RESULT/);
+    }
+  }
+});
 
 test('all six roles resolve the selected estate input at the press and reject an unrelated result', async () => {
   assert.equal(projectVerbOf('build:assemble'), 'build');
