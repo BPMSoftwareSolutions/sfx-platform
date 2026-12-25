@@ -1547,6 +1547,32 @@
   .ed-flow .ic { width: 11px; }
   .ed-flow .ed-button { padding: 0 6px; min-height: 22px; }
   .ed-flow .ed-button.on { color: var(--blue); }
+  .ed-shortcuts {
+    position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+    width: min(306px, calc(100vw - 14px)); max-height: calc(100dvh - 16px);
+    padding: 5px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line2);
+    border-radius: 9px; box-shadow: 0 12px 36px #0005, 0 2px 6px #0003;
+    font: 13px/1.35 system-ui, sans-serif; text-align: left;
+  }
+  .ed-shortcuts strong { display: block; color: var(--blue); padding: 6px 10px 8px; font: 600 12px/1.4 var(--ed-font, monospace); }
+  .ed-shortcuts hr { margin: 4px 5px; border: 0; border-top: 1px solid var(--line); }
+  .ed-shortcuts button {
+    display: grid; width: 100%; grid-template-columns: 16px minmax(0,1fr) auto; align-items: center; gap: 9px;
+    border: 0; border-radius: 5px; background: none; color: inherit; text-align: left; cursor: pointer;
+    padding: 7px 10px; font: inherit;
+  }
+  .ed-shortcuts :is(strong, span) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-shortcuts .ic { width: 15px; height: 15px; color: var(--ink2); }
+  .ed-shortcuts kbd { font: 11px var(--ed-font, monospace); color: var(--ink2); }
+  .ed-shortcuts button:disabled { opacity: .56; cursor: default; }
+  .ed-shortcuts button:enabled:is(:hover, :focus-visible) { outline: none; background: color-mix(in srgb, var(--blue) 18%, var(--panel)); }
+  .ed-shortcuts button:focus-visible { box-shadow: inset 0 0 0 1px var(--blue); }
+  .sr-bcode .ed-line:focus-visible { outline: 1px solid var(--blue); }
+  .sr-bcode .ed-paint { pointer-events: auto; }
+  .ed-code .ed-gutter .ed-bp { left: 1px; width: 18px; height: 18px; top: calc(50% - 9px); border: 3px solid transparent; background-clip: padding-box; }
+  .ed-code .ed-gutter .ed-bp:not(.on) { background-color: color-mix(in srgb, var(--ink3) 25%, transparent); }
+  .ed-code .ed-gutter .ed-bp:not(.on):hover { background-color: color-mix(in srgb, var(--red) 65%, transparent); }
   .ed-panes { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
   .ed-pane + .ed-pane { border-left: 1px solid var(--line2); }
   .ed-crumb { gap: 12px; padding: 0 14px; font-size: 12px; color: var(--ink3); min-height: 30px; }

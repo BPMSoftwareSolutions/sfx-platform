@@ -39,6 +39,9 @@ export function openWorkspace(D, file) {
 const SESSION = { cursor: null, queue: [], results: [], skipped: [], hit: null, from: null };
 
 const trees = new WeakMap();
+/** @param {any} file @param {any} ide @param {string} [label] */
+export const selectedFixture = (file, ide, label) => file.cases.find((/** @type {any} */ c) => c.id === ide.fixture)?.id ??
+  file.cases.find((/** @type {any} */ c) => c.label === label)?.id ?? file.cases[0]?.id;
 /** Build once per immutable revision and set of declarations.
  * @param {any} D @param {any} api */
 export function projectFiles(D, api) {
@@ -128,27 +131,36 @@ export function bufferOf(D, files, ide, path) {
 const member = (path, key) => /^[\w-]+$/.test(key) ? (path ? path + '.' : '') + key : path + '[' + JSON.stringify(key) + ']';
 /** @type {WeakMap<object, Record<string,Site>>} */
 const sites = new WeakMap();
+// Object spans distinguish two steps on a compact line and keep the last
+// operation from claiming an outcome, a blank line or the rest of the file.
+/** @type {WeakMap<object, {ranges:Map<string, number[]>, reads:Map<string, Site[]>}>} */
+const locationsOf = new WeakMap();
 /** @param {any} file @returns {Record<string,Site>} */
 export function circuitSites(file) {
   const cached = sites.get(file);
   if (cached) return cached;
   const found = Object.create(null), text = /** @type {string} */ (file.text);
-  const stack = /** @type {{path:string, property:string, array:boolean, index:number}[]} */ ([]);
+  const stack = /** @type {any[]} */ ([]), ranges = new Map(), reads = new Map();
   let line = 0, start = 0, newline = text.indexOf('\n');
   for (const token of text.matchAll(/"(?:\\.|[^"\\])*"(\s*:)?|[{}\[\],]/g)) {
     const [raw, colon] = token;
     const parent = stack.at(-1);
     if (raw === '[' || raw === '{') {
       const path = parent?.array ? parent.path + '[' + parent.index + ']' : parent?.property ?? '';
-      stack.push({ path, property: '', array: raw === '[', index: 0 });
+      const value = parent ? parent.value?.[parent.array ? parent.index : parent.key] : file.value;
+      const literal = parent?.literal || (parent?.value?.op === 'literal' && parent.key === 'value');
+      stack.push({ path, property: '', array: raw === '[', index: 0, value, literal, start: token.index });
       continue;
     }
-    if (raw === ']' || raw === '}') { stack.pop(); continue; }
+    if (raw === ']' || raw === '}') {
+      const group = stack.pop();
+      if (group && !group.array) ranges.set(group.path, [group.start, token.index + 1]);
+      continue;
+    }
     if (raw === ',' && parent?.array) parent.index++;
-    // A binding's configuration is the deepest record that owns a link.
-    if (!colon || !parent || stack.length > 6) continue;
+    if (!colon || !parent) continue;
     const literal = raw.slice(0, -colon.length);
-    const property = parent.property = member(parent.path, JSON.parse(literal));
+    const property = parent.property = member(parent.path, parent.key = JSON.parse(literal));
     const offset = token.index;
     while (newline !== -1 && newline < offset) {
       line++;
@@ -156,8 +168,18 @@ export function circuitSites(file) {
       newline = text.indexOf('\n', start);
     }
     const from = offset - start;
-    found[property] = { property, line, offset, from, to: from + literal.length };
+    const site = found[property] = { property, line, offset, from, to: from + literal.length };
+    // Only read paths in expressions share the input/step namespace. A
+    // provider payload can itself contain a literal copy of an SEJ program.
+    const x = parent.value;
+    if (!parent.literal && parent.key === 'path' && x?.op === 'path' && (!x.from || x.from === 'input') &&
+        typeof x.path === 'string' && /^(steps\[|answer\b|outcomes\[\d+\]\.when\b)/.test(property)) {
+      const root = x.path.split(/[.\[]/, 1)[0];
+      if (!reads.has(root)) reads.set(root, []);
+      reads.get(root).push(site);
+    }
   }
+  locationsOf.set(file, { ranges, reads });
   sites.set(file, found);
   return found;
 }
@@ -268,11 +290,54 @@ export function stepLines(file) {
     return at ? [[st.name, at.line]] : [];
   }));
 }
-/** The step a line of a circuit file belongs to: the last step whose name stands at or above it. @param {any} file @param {number} line */
+/** @param {any} file @param {number} offset */
+function ownerAt(file, offset) {
+  circuitSites(file);
+  const index = locationsOf.get(file);
+  if (index) for (const [path, [start, end]] of index.ranges) {
+    if (start <= offset && offset < end && /^(steps|given|outcomes)\[\d+\]$/.test(path)) return path;
+  }
+  return '';
+}
+
+/** @param {any} file @param {number} line */
 export function stepAtLine(file, line) {
-  let found = null;
-  for (const [name, at] of Object.entries(stepLines(file))) if (at <= line) found = name;
-  return found;
+  if (file.error || !file.value?.steps || line < 0) return null;
+  const rows = file.text.split('\n'), row = rows[line];
+  if (!row?.trim()) return null;
+  const start = rows.slice(0, line).reduce((/** @type {number} */ n, /** @type {string} */ r) => n + r.length + 1, 0);
+  const key = ownerAt(file, start + row.search(/\S/));
+  return key.startsWith('steps[') ? file.value.steps[Number(key.slice(6, -1))]?.name ?? null : null;
+}
+
+/** Resolve a pointer in the actual working text. The expression being
+ * executed and the value it reads can have different definitions.
+ * @param {any} D @param {any} file @param {number} offset @param {number} [scenario] */
+export function editorTarget(D, file, offset, scenario = 0) {
+  if (!file?.value || file.error || offset < 0 || offset > file.text.length) return null;
+  const { links } = sejOutline(D, file, scenario), src = file.value;
+  const entries = Object.values(circuitSites(file)), index = locationsOf.get(file);
+  const bol = file.text.lastIndexOf('\n', offset - 1) + 1;
+  const tail = file.text.indexOf('\n', offset), eol = tail < 0 ? file.text.length : tail;
+  const row = file.text.slice(bol, eol);
+  if (!row.trim()) return null;
+  const pos = Math.min(eol - 1, Math.max(offset, bol + row.search(/\S/)));
+  const owner = ownerAt(file, pos), i = Number(owner.split('[')[1]?.slice(0, -1));
+  const step = owner.startsWith('steps[') ? src.steps[i]?.name : null;
+  const key = entries.findLast(k => k.offset <= pos && k.offset >= bol);
+  const at = key?.property;
+  const direct = [...links.values()].find(link => link.uses.some((/** @type {Site} */ x) => x.property === at));
+  const part = direct?.part ?? (step ? 'operation:' + step : owner.startsWith('given[') ? 'field:' + src.given[i]?.name :
+    owner.startsWith('outcomes[') ? 'variant:' + src.outcomes[i]?.id : null);
+  const component = links.get(part);
+  if (!component) return null;
+  let definition = component;
+  if (index && key) for (const [name, sites] of index.reads) {
+    if (sites.includes(key)) definition = links.get('operation:' + name) ?? links.get('field:' + name) ?? component;
+  }
+  const references = definition.part.startsWith('provider:') ? definition.uses :
+    /^(field|operation):/.test(definition.part) ? index?.reads.get(definition.label) ?? [] : [];
+  return { component, definition, references, step, scenario, offset };
 }
 
 /** What the application shows where execution stands: the screen after the last step run, or before the run. @param {any} ide */
@@ -403,8 +468,10 @@ const stepAnswer = (step) => step.skipped ? null : step.kind === 'value' ? step.
 function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   const W = D.surface.workspace.words, files = projectFiles(D, api);
   if (file.error) throw Error(file.error);
-  const trace = api.trace(id), key = file.sc.id;
-  const capture = visit ? null : api.capture(key, id);
+  const fixture = file.program ? file.cases.find((/** @type {any} */ f) => f.id === id) : api.fixture(id);
+  if (!fixture) throw Error(W.invalid);
+  const trace = file.program ? null : api.trace(id), key = file.sc?.id ?? file.value.id;
+  const capture = visit || file.program ? null : api.capture(key, id);
   const start = visit ? before : capture && api.screen(capture.before);
   const here = visit ?? trace?.visits.find((/** @type {any} */ v) => v.sc.id === key);
   const children = trace?.visits.filter((/** @type {any} */ v) => here && v.parent === here.id) ?? [];
@@ -421,9 +488,8 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   }
   const returned = Object.fromEntries([...nested].map(([op, x]) => [op, x.outcome]));
   const given = capture?.given ?? {};
-  const run = api.run(file.sc, id, file.value, here, returned, given);
+  const run = file.program ? api.buildRun(file, fixture.example) : api.run(file.sc, id, file.value, here, returned, given);
   if (run.caught || !run.outcome) throw Error([W.invalid,run.caught?.step,run.caught?.errors?.[0]?.message].filter(Boolean).join(' · '));
-  const fixture = api.fixture(id);
   let scope = { ...run.given };
   const events = [];
   for (const step of run.steps) {
@@ -439,11 +505,12 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   const holds = (here ? run.outcome===here.variant.outcome : run.holds) && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
     && child.holds && child.outcome === child.expected);
   return { path:file.path, id, fixture:fixture.label, input:fixture.given, given:run.given, kernel:run.kernel, index:0, events, before:start,
+    ...(file.program ? { program:file.program } : {}),
     revision:file.digest, digest:file.digest.slice(7,19), expected:here?.variant.outcome ?? run.expect?.outcome, outcome:run.outcome, holds };
 }
 
 /** A run of a fixture from the root, named by the working project it ran on. @param {any} D @param {any} api @param {any} ide @param {any} file @param {string} id */
-const rootFrame = (D, api, ide, file, id) => ({ ...frameFor(D, api, ide, file, id), working: workingProjectOf(D, api, ide)?.digest });
+const rootFrame = (D, api, ide, file, id) => ({ ...frameFor(D, api, ide, file, id), working: file.program ? file.digest : workingProjectOf(D, api, ide)?.digest });
 
 /** @param {any} ide @param {any[]} frames @param {any} last */
 function pausedAt(ide, frames, last) {
@@ -561,8 +628,8 @@ function start(D, api, ide, file, ids) {
 export function workspaceAction(D, s, api, target) {
   const [command,...items] = target.split(':'), arg = items.join(':'), files = projectFiles(D, api);
   const P = D.surface.workspace.paths, W = D.surface.workspace.words;
-  const ide = s.ide, file = bufferOf(D, files, ide, ide.enabled ? ide.file : ide.tracked);
-  const change = (/** @type {any} */ part) => ({ ...s, ide: { ...ide, enabled:true, ...part } });
+  const ide = s.ide, file = bufferOf(D, files, ide, s.build || ide.enabled ? ide.file : ide.tracked);
+  const change = (/** @type {any} */ part) => ({ ...s, ide: { ...ide, enabled:s.build ? ide.enabled : true, ...part } });
   const toggle = (/** @type {string[]} */ list, /** @type {string} */ x) => list.includes(x) ? list.filter(k=>k!==x) : [...list,x];
   switch(command) {
     case 'explorer': {
@@ -571,7 +638,10 @@ export function workspaceAction(D, s, api, target) {
         ? [...new Set([...ide.expanded,dir])] : ide.expanded;
       return {...s,ide:{...ide,hidden:!ide.hidden,expanded}};
     }
-    case 'open': return change(arg===ide.file && !ide.enabled ? {compare:false} : selectFile(ide, files[arg]));
+    case 'open': {
+      if (ide.frames.length && files[arg]) return change({ file: arg, tabs: [...new Set([...ide.tabs,arg])], compare:false, suggestions:[] });
+      return change(arg===ide.file && !ide.enabled ? {compare:false} : selectFile(ide, files[arg]));
+    }
     case 'folder': return {...s,ide:{...ide,expanded:toggle(ide.expanded,arg)}};
     case 'close': {
       const tabs = ide.tabs.filter((/** @type {string} */ t)=>t!==arg);
@@ -612,7 +682,7 @@ export function workspaceAction(D, s, api, target) {
     case 'run':
     case 'debug':
     case 'every': {
-      const ids = command === 'every' ? file.cases.map((/** @type {any} */ c) => c.id) : [ide.fixture ?? file.cases[0].id];
+      const ids = command === 'every' ? file.cases.map((/** @type {any} */ c) => c.id) : [selectedFixture(file, ide, s.build?.fixture)];
       try {
         for (const path of Object.keys(ide.edits)) {
           const edited = bufferOf(D,files,ide,path);
@@ -635,11 +705,16 @@ export function workspaceAction(D, s, api, target) {
     case 'resume': case 'to-cursor': return !ide.frames.length ? s : change(walk(D, api, { ...ide, from: ide.focus, cursor: command === 'resume' ? null : ide.cursor }, bufferOf(D,files,ide,ide.root), ide.frames, false));
     case 'stop': return change({frames:[],focus:'',result:null,last:null,...SESSION});
     case 'cursor': return change({cursor: arg});
-    case 'caret': return change({cursor: stepAtLine(file, Number(arg)) ?? ide.cursor});
+    case 'until': {
+      const frame = ide.frames.at(-1);
+      if (!frame || frame.path !== file.path || !frame.events.slice(frame.index + 1).some((/** @type {any} */ e) => e.name === arg)) return s;
+      return workspaceAction(D, change({ cursor: arg }), api, 'to-cursor');
+    }
+    case 'caret': return change({cursor: stepAtLine(file, Number(arg))});
     case 'point': {
       // A breakpoint is the editor's: set or cleared on a step of the open file, never written into the SEJ or its digest.
       const step = arg.startsWith('@') ? stepAtLine(file, Number(arg.slice(1))) : arg;
-      if (!step) return s;
+      if (!step || !Object.hasOwn(stepLines(file), step)) return s;
       const mine = { ...(ide.points[file.path] ?? {}) };
       if (mine[step]) delete mine[step]; else mine[step] = {};
       const points = { ...ide.points, [file.path]: mine };

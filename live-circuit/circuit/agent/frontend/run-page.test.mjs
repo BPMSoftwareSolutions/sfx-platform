@@ -4,7 +4,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges, assemblePageFiles } from '../js/project-experience.js';
 import { providerOf, pageResult, pageAnswer, pageAdmission } from '../js/page-provider.js';
-import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf } from '../js/resolution-view.js';
+import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf, editorShortcuts } from '../js/resolution-view.js';
 import { reopenBuild, reopenProject, buildProject } from '../js/build.js';
 import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -115,6 +115,51 @@ test('open-project: the first drawing and the file drawing have the same source 
     assert.equal(buildData(D, fromStart).ran, false);
   }
   assert.match(first, /data-t="build:part:fixture:/);
+});
+
+test('editor-shortcuts: navigate, debug a saved build and inspect a different component without moving the pause', () => {
+  const { D,s } = reopen(), before = buildKeptFiles(D,s), file = 'circuits/morning.sej.json';
+  const opened = apply(D,s,'ide:open:' + file), text = before[file];
+  const actions = (state, offset) => editorShortcuts(D,state,file,offset).commands;
+  const pick = (state,offset,label) => {
+    const command = actions(state,offset).find(c => c.label === label);
+    assert.ok(command?.action,label);
+    return apply(D,state,command.action);
+  };
+  const show = text.indexOf('"show"'), region = text.indexOf('"region"'), outcome = text.indexOf('"GREETED"');
+  assert.ok(show > 0 && region > 0 && outcome > 0);
+  assert.ok(actions(opened,show).some(c=>c.action==='ide:point:show' && c.key==='F9'));
+  const fromDrawing = editorShortcuts(D,opened,'',-1,'operation:show');
+  assert.equal(fromDrawing.path,file);
+  assert.equal(fromDrawing.commands.find(c=>c.key==='F9').action,'ide:point:show');
+  assert.ok(!actions(opened,outcome).some(c=>c.key==='F9'));
+  const armed = pick(opened,show,'Set breakpoint');
+  assert.deepEqual(armed.ide.points[file],{show:{}});
+  assert.match(shellHtml(D,armed),/Remove breakpoint · show/);
+  assert.equal(armed.ide.frames.length,0);
+  const paused = pick(armed,show,'Debug file');
+  assert.equal(paused.ide.hit?.step,'show',paused.ide.message);
+  assert.match(shellHtml(D,paused),/ide:resume/);
+  const graph = pick(paused,region,'Go to circuit component');
+  assert.equal(graph.ide.source.part,'field:region');
+  assert.equal(graph.ide.diagram,file);
+  assert.equal(graph.ide.frames,paused.ide.frames);
+  assert.match(shellHtml(D,graph), /aria-current="step"[^>]*data-t="ide:source:operation:show"/);
+  const back = apply(D,graph,'ide:source:field:region');
+  assert.equal(back.ide.source.site.property,'given[0].name');
+  const resumed = pick(back,show,'Continue');
+  assert.equal(resumed.ide.result.holds,true);
+  assert.equal(apply(D,resumed,'build:run-fixtures').ide.result,null);
+  const clear = pick(resumed,show,'Remove breakpoint');
+  assert.deepEqual(clear.ide.points,opened.ide.points);
+  assert.deepEqual(buildKeptFiles(D,clear),before);
+  const ref = text.indexOf('"show.drawn"');
+  assert.ok(ref > 0);
+  const definition = pick(clear,ref,'Go to definition');
+  assert.equal(definition.ide.source.site.property,'steps[0].name');
+  const refs = pick(definition,show,'Go to references');
+  assert.equal(refs.ide.source.uses.length,2);
+  assert.match(apply(D,refs,'ide:use:next').ide.source.site.property,/outcomes\[1\]/);
 });
 
 test('recompile-project: local operations and whole expressions survive both reopen paths and subsequent feature edits', () => {

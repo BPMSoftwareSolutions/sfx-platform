@@ -57,6 +57,57 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And Run fixture and Debug every fixture use the same recorded data
     And missing fixture data tells me to press Verify
 
+  @scenario:editor-shortcuts @providers:sej-editor,ide-js
+  Scenario: See what I can do with the code under my pointer
+    Given I am reading SEJ JSON with the caret on another line
+    When I right-click a name, an expression or its line number
+    Then a menu beside my pointer names the component and shows its shortcuts
+    And Shift+F10 opens the same menu at the caret
+    And Escape closes it without changing my text, selection, breakpoint or run
+
+  @scenario:toggle-breakpoint @providers:sej-editor
+  Scenario: Stop at the operation I am investigating
+    Given I am inside an operation in a built or transformed circuit
+    When I choose Set breakpoint
+    Then a red dot appears beside the operation name
+    And I can click the dot or choose Remove breakpoint to clear it
+    And F9 toggles the same breakpoint
+    And setting a breakpoint leaves my file unchanged and starts no run
+    And a line outside an operation offers no breakpoint
+
+  @scenario:find-definition @providers:sej-editor
+  Scenario: Find the value an expression reads
+    Given a path reads an input or the result of an earlier operation
+    When I choose Go to definition
+    Then SEJ JSON highlights the declaration that supplies the value
+    And I can open the called circuit when the operation has a local binding
+
+  @scenario:find-references @providers:sej-editor
+  Scenario: See what depends on a change before making it
+    Given I am looking at a declaration or one of its uses
+    When I choose Go to references
+    Then I see the lines that refer to it in the current file
+    And I can visit each reference with Next use and Previous use
+    And matching words in descriptions and literal data are excluded
+    And I see No references when nothing reads it
+
+  @scenario:highlight-component @providers:sej-editor,ide-js
+  Scenario: See where this line belongs in the circuit
+    Given I am reading an input, operation, provider or outcome in SEJ JSON
+    When I choose Go to circuit component
+    Then Circuit opens in the same tab with that component highlighted
+    And the running preview and any paused step stay where they are
+    And selecting the component takes me back to its declaration
+
+  @scenario:debug-shortcuts @providers:sej-editor,run-scenario-circuit
+  Scenario: Follow a fixture without leaving the editor
+    Given I have chosen a fixture and set a breakpoint
+    When I choose Debug file
+    Then I see the paused step and the values available there
+    And I can right-click a later operation and choose Run to cursor
+    And I can step, continue or stop from the same menu
+    And an earlier breakpoint still stops the run
+
   @scenario:open-source @providers:sej-editor
   Scenario: Open a project before it has circuits
     Given the project has no circuit

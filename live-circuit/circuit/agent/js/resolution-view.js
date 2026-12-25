@@ -40,8 +40,9 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
-import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, fileSource, sejOutline, workingProjectOf } from './project-files.js';
-import { editorHtml, explorerHtml } from './editor.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, fileSource, sejOutline, workingProjectOf, editorTarget } from './project-files.js';
+import { editorHtml, explorerHtml, debugActions, consoleHtml, pointsHtml } from './editor.js';
+import { runOf as buildFixtureRun } from './build.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
 import { formInput } from './page-provider.js';
 import { buildStart, buildPress, buildType, buildFiles, buildEditorFiles, buildCircuitPath, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData, workOf, worldOf, buildKernels } from './build.js';
@@ -178,13 +179,24 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
-  const next = applyTarget(D, s, t);
+  const next = checkedSession(D, applyTarget(D, s, t), t);
   // Document tabs use editor and preview commands instead of lay:tab.
   // Keep their selection in their own group before another group takes focus.
-  if (next === s || !/^(ide:(open:|source:|locate:|circuit$|json$)|build:(open:|part:|preview$|run$|revise-fixture:|debug:))/.test(t)) return next;
+  if (next === s || !/^(ide:(open:|jump:|source:|locate:|circuit$|json$)|build:(open:|part:|preview$|run$|revise-fixture:|debug:))/.test(t)) return next;
   const mode = modeOf(D, next);
   const lay = { ...next.lay, modes: { ...next.lay.modes, [mode]: arrangedOf(D, next) } };
   return { ...next, lay };
+}
+
+/** A change to the executable or its fixtures invalidates the old frame.
+ * Browsing another tab never invalidates a pause. @param {any} D @param {any} s @param {string} [press] */
+function checkedSession(D, s, press = '') {
+  const session = s.ide.frames[0] ?? s.ide.result;
+  if (!s.build || !session?.program) return s;
+  const file = buildEditorFiles(D,s)[session.path];
+  const replacing = /^build:(run|run-fixtures|drive|debug|debug-all|submit-page|part:fixtures?)(:|$)/.test(press);
+  if (!replacing && file?.program === session.program) return s;
+  return { ...s, ide: { ...s.ide, frames: [], result: null, results: [], queue: [], hit: null, cursor: null, last: null, message: '' } };
 }
 
 /** @param {any} D @param {any} s @param {string} t */
@@ -206,6 +218,22 @@ function applyTarget(D, s, t) {
     return t === 'page:stop' ? closed : apply(D, closed, t);
   }
   // File views change no project, dock, preview, fixture or debugger state.
+  if (t.startsWith('ide:jump:')) {
+    const [, , action, offset, use] = t.split(':');
+    const file = bufferOf(D, projectFiles(D, workspaceApi(D, s)), s.ide, s.ide.file);
+    if (!file) return s;
+    const target = editorTarget(D, file, Number(offset), fileSource(s.ide, file)?.scenario);
+    if (!target) return s;
+    const diagram = action === 'component', link = diagram ? target.component : target.definition;
+    const uses = action === 'references' ? target.references : link.uses;
+    const index = Number(use ?? 0), site = uses[index];
+    if (!site || (diagram && !drawableFile(D, s, file))) return s;
+    const source = { ...link, file: file.path, digest: file.digest, scenario: target.scenario, uses, site, index };
+    const preview = s.build?.preview;
+    return { ...s, ...(preview?.front ? { build: { ...s.build, preview: { ...preview, front: false } } } : {}),
+      ide: { ...s.ide, source, diagram: diagram ? file.path : null,
+      focus: s.ide.frames.length ? s.ide.focus : site.step ?? '', highlight: null, suggestions: [] } };
+  }
   const buildPart = s.build && !s.lang?.active && !s.prove && t.startsWith('build:part:') && pressedAs(D, s, t) === t;
   if (buildPart || t === 'ide:json' || t === 'ide:circuit' || /^ide:(source|use|locate):/.test(t)) {
     const outline = /^ide:locate:([^:]+):(?:(\d+)\/)?(.+)$/.exec(t);
@@ -321,7 +349,7 @@ function press(D, s, t) {
   // Only the replay may walk from a press to a result without the command's
   // answer. In a project, inspecting a returned assembly cannot grant a run.
   if (D.takes && (WORK.has(kind) || kind === 'integrate' ||
-      (!s.ide.enabled && (t === 'ide:run' || t === 'ide:debug' || t === 'ide:every')) ||
+      (!s.build && !s.ide.enabled && (t === 'ide:run' || t === 'ide:debug' || t === 'ide:every')) ||
       (kind === 'worded' && !D.answered?.worded))) {
     const verb = kind === 'ide' ? (id === 'every' ? 'debug' : id) : kind;
     const key = verb === 'worded' ? 'models' : verb === 'choose' ? 'retain' : verb === 'fixtures' ? 'verify' :
@@ -354,14 +382,16 @@ function press(D, s, t) {
     case 'lang': return langPress(D, s, id);
     case 'prove': { const y = provePress(D, s, id); return y.build && y !== s && /^(cell|proj|case|part|back|admission|diff|strip):/.test(id) ? { ...y, build: { ...y.build, sel: null, focus: null } } : y; }
     case 'ide': {
-      if (D.takes && ['run', 'debug', 'every'].includes(id)) {
+      if (!s.build && D.takes && ['run', 'debug', 'every'].includes(id)) {
         const api = workspaceApi(D, s), file = projectFiles(D, api)[s.ide.file];
         if (!file?.sc || !file.cases.length || !D.estateProof || D.estateProof.doc !== api.doc)
           return { ...s, ide: { ...s.ide, message: D.surface.workspace.words.verifyFile, frames: [], result: null } };
       }
       if (s.build && id.startsWith('open:')) { const y = buildPress(D, s, id); return y.lang ? { ...y, lang: { ...y.lang, active: false } } : y; }
       if (s.build && id.startsWith('close:')) return buildPress(D, s, `shut:${id.slice(6)}`);
-      const y = workspaceAction(D,s,workspaceApi(D,s),id);
+      const api = workspaceApi(D,s);
+      if (s.build && ['run','debug','every'].includes(id) && !api.files?.[s.ide.file]?.cases?.length) return s;
+      const y = workspaceAction(D,s,api,id);
       if (id==='run' && y.ide.result && s.executed.includes(s.rev) && y.ide.file===D.surface.workspace.entry) {
         return {...y,run:y.ide.result.id,trial:null,batch:null,playback:null,outputView:null};
       }
@@ -539,7 +569,7 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
     // The beat's visual shows once what its last action types has landed: all of it, where it goes.
     const x = buildType(D, s, t, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
     const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
-    return { ...x, showing: !!landed };
+    return checkedSession(D, { ...x, showing: !!landed });
   }
   if (t === 'input:prove-feature' && s.prove) {
     // As Build's fields: the beat's visual shows once what its last action types has landed.
@@ -618,6 +648,59 @@ export function viaOf(D, s, t) {
   const present = presentOf(D, s);
   for (const f of arrangedOf(D, s).auto) if (f.window !== s.lay.peek && present.includes(f.window) && targets(D, { ...s, lay: { ...s.lay, peek: f.window } }).has(t)) return `lay:peek:${f.window}`;
   return null;
+}
+
+/** Context actions are ordinary editor presses. Opening this list never
+ * selects a tab, moves a paused frame or initiates a run.
+ * @param {any} D @param {any} s @param {string} path @param {number} offset @param {string} [part] */
+export function editorShortcuts(D, s, path, offset, part) {
+  if (!path && s.build && part) path = buildCircuitPath(D,s);
+  const files = projectFiles(D,workspaceApi(D,s)), ide = s.ide, W = D.surface.workspace.words;
+  const file = bufferOf(D, files, ide, path);
+  if (!file?.value || file.error || !path.endsWith(D.surface.workspace.paths.sej) || file.kind === 'binding') return null;
+  const scenario = fileSource(ide, file)?.scenario ?? 0;
+  if (part) {
+    const link = fileCircuit(D, s, file).links.get(part);
+    if (!link?.uses.length) return null;
+    offset = link.uses[0].offset;
+  }
+  const target = editorTarget(D, file, offset, scenario);
+  if (!target) return null;
+  const { component, definition, references, step } = target, frame = ide.frames.at(-1);
+  const commands = /** @type {Array<{label:string,action:string,key:string,glyph:string,group:string}>} */ ([]);
+  const item = (/** @type {string} */ label, /** @type {string} */ action, /** @type {string} */ glyph, key='', group='navigate') =>
+    commands.push({ label, action, key, glyph, group });
+  const jump = (/** @type {string} */ what) => 'ide:jump:' + what + ':' + offset;
+  item(W.goDefinition, jump('definition'), GL.code, 'F12');
+  item(references.length ? W.goReferences : W.noReferences, references.length ? jump('references') : '', GL.call, 'Shift+F12');
+  if (!part && drawableFile(D,s,file)) item(W.goComponent,jump('component'),GL.circuit);
+  const edge = file.calls?.find((/** @type {any} */ call) => call.operation === step);
+  if (!frame && edge?.target && files[edge.target]) item(W.openCalled, 'ide:follow:' + step, GL.files);
+  const canDebug = (file.sc || file.program) && (!frame || path === frame.path);
+  // A provider shared by several operations has no single breakpoint.
+  if (step && canDebug && (!part || part.startsWith('operation:') || component.uses.length === 1)) {
+    const on = !!ide.points[path]?.[step];
+    item(on ? W.removeBreakpoint : W.setBreakpoint, 'ide:point:' + step, GL.breakpoint, 'F9', 'point');
+    item(W.editCondition, 'ide:condition:' + step, GL.condition, '', 'point');
+    if (frame?.path === path && frame.events.slice(frame.index + 1).some((/** @type {any} */ e) => e.name === step))
+      item(W.toCursor, 'ide:until:' + step, GL.cursor, W.cursorKey, 'point');
+  }
+  if (frame) {
+    item(W.resume,'ide:resume',GL.run,'F5','debug');
+    item(W.over,'ide:over',GL.cursor,'F10','debug');
+    item(W.into,'ide:into',GL.call,'F11','debug');
+    if (ide.frames.length > 1) item(W.out,'ide:out',GL.back,'Shift+F11','debug');
+    item(W.stop,'ide:stop',GL.stop,'Shift+F5','debug');
+  } else if (canDebug && file.cases?.length && !s.build?.writing) {
+    item(W.run,'ide:run',GL.run,'','debug');
+    item(W.debug,'ide:debug',GL.debug,'F5','debug');
+    if (file.cases.length > 1) item(W.every,'ide:every',GL.fixture,'','debug');
+  }
+  const rows = file.text.split('\n');
+  const uses = references.map((/** @type {any} */ site, /** @type {number} */ n) => ({
+    label: W.line + ' ' + (site.line + 1) + ' · ' + rows[site.line].trim(), action: jump('references') + ':' + n, glyph: GL.code, key: '', group:'uses'
+  }));
+  return { path, digest: file.digest, label: definition.label, step, commands, uses };
 }
 
 /** Every target the screen draws now, read from the page itself. @param {any} D @param {any} s */
@@ -949,8 +1032,8 @@ function fileViews(D, s, file, code, activity) {
   if (graph) {
     const src = file.value, { lay } = fileCircuit(D, s, file);
     const paused = s.ide.frames.at(-1), session = paused ?? s.ide.result;
-    if (file.sc && session?.path === file.path && session.revision === file.digest) {
-      const K = chipKernels(D, file.sc);
+    if ((file.sc || file.kind === 'circuit') && session?.path === file.path && session.revision === file.digest) {
+      const K = file.sc ? chipKernels(D, file.sc) : buildKernels(projectData(D, s.build.project));
       const steps = session.events.slice(0, paused ? paused.index + 1 : undefined);
       const run = { steps, given: session.given, outcome: paused ? null : session.outcome };
       const cursor = paused ? { t: 'operation:' + paused.events[paused.index].name } : null;
@@ -2432,7 +2515,11 @@ function page(D, s) {
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
   const R = ctx(D);
-  if (s.build) return { files: buildEditorFiles(D, s), doc: null, world: { label: s.build.name, digest: '' }, issue: null, span: () => null };
+  if (s.build) {
+    const B = projectData(D, s.build.project);
+    return { files: buildEditorFiles(D, s), doc: null, world: { label: s.build.name, digest: '' }, issue: null, span: () => null,
+      buildRun: (/** @type {any} */ file, /** @type {any} */ fixture) => buildFixtureRun(B, file.program, fixture) };
+  }
   const doc = docOf(D, s);
   // The verified assembly supplies controlled inputs. Only the kernel
   // running the current buffer can supply the result of a file session.
@@ -2638,7 +2725,7 @@ export function resolutionPage(D, s) {
     // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,
     // what the last step changed in the SEJ, and the inspector.
     const B = projectData(D, s.build.project).build, files = buildEditorFiles(D, s);
-    const ui = { btn, cmd, cbar, lens, guide, canvas, fileViews, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gain: gainCmd(D, s),
+    const ui = { btn, cmd, cbar, lens, guide, canvas, fileViews, debugActions, consoleHtml, pointsHtml, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gain: gainCmd(D, s),
       circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => {
         const c = laid(D, src, K.kernel, K.kernels, o?.driven ? true : null), P = D.surface.workspace.paths;
         const file = o?.prefix === 'build:part:' && !s.lang?.active && !s.prove && files[P.circuits + '/' + src.id + P.sej];

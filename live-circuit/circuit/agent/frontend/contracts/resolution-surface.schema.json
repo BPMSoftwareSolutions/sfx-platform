@@ -936,6 +936,7 @@
       "expected",
       "scope",
       "breakpoint",
+      "setBreakpoint", "goDefinition", "goReferences", "noReferences", "goComponent", "openCalled",
       "pending",
       "more",
       "ready",
@@ -1262,6 +1263,12 @@
        "type": "string",
        "minLength": 1
       },
+      "setBreakpoint": { "type": "string", "minLength": 1 },
+      "goDefinition": { "type": "string", "minLength": 1 },
+      "goReferences": { "type": "string", "minLength": 1 },
+      "noReferences": { "type": "string", "minLength": 1 },
+      "goComponent": { "type": "string", "minLength": 1 },
+      "openCalled": { "type": "string", "minLength": 1 },
       "breakpoint": {
        "type": "string",
        "minLength": 1

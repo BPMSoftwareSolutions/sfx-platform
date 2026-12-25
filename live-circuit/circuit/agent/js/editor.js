@@ -2,7 +2,7 @@
 import { icon } from '../../workbench/js/lens.js';
 import { linesOf, valuesOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
-import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf, fileSource, sejOutline } from './project-files.js';
+import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf, fileSource, sejOutline, selectedFixture } from './project-files.js';
 
 /** @param {any} x */
 const esc = x => String(x ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -161,7 +161,7 @@ const shown=(v)=>Array.isArray(v)?`[${v.length}]`:JSON.stringify(v??null);
 const brief=(v)=>v && typeof v==='object' && !Array.isArray(v)?`{${Object.entries(v).map(([k,x])=>`${k}: ${shown(x)}`).join(', ')}}`:typeof v==='string'?v:shown(v);
 
 /** @param {any} D @param {any} ide @param {any} file */
-function consoleHtml(D,ide,file) {
+export function consoleHtml(D,ide,file) {
   const W=D.surface.workspace.words;
   const frame=ide.frames.at(-1), result=ide.result;
   if (file.error || ide.message) return `<div class="ed-message" role="status">${esc(file.error || ide.message)}</div>`;
@@ -189,7 +189,7 @@ function consoleHtml(D,ide,file) {
 
 /** Every breakpoint the editor holds, by file and step, each condition shown in colour, each editable and removable; and the condition being
  * written, checked by rule as it is typed. @param {any} D @param {any} ide @param {any} files */
-function pointsHtml(D,ide,files) {
+export function pointsHtml(D,ide,files) {
   const W=D.surface.workspace.words;
   const all=pointsOf(ide);
   if (!all.length && !ide.editing) return '';
@@ -219,15 +219,12 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   const handle=(/** @type {string} */ cmd,/** @type {string} */ text, key='', glyph='')=>button(cmd,(glyph?icon(glyph):'')+'<span>'+esc(text)+'</span>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'ed-action',text);
   let actions='';
   if (passive) actions='';
-  else if (frame) actions=handle('resume',W.resume,'F5',GL.run)+handle('over',W.over,'F10')+handle('into',W.into,'F11')+
-    (ide.frames.length>1?handle('out',W.out,'⇧F11'):'')+(ide.cursor?handle('to-cursor',W.toCursor,W.cursorKey,GL.cursor):'')+handle('stop',W.stop,'⇧F5',GL.stop);
+  else if (frame) actions=debugActions(D,s,f);
   else if(f.editable){
     actions=handle('suggest',W.suggest,W.help,GL.agent);
     if(dirty)actions+=(!f.error && ide.saved[f.path]!==f.digest?handle('save',W.save,'',GL.saveFile):'')+handle('revert',W.revert);
     if(f.sc && !f.error){
-      const id=ide.fixture??f.cases[0]?.id;
-      actions+=`<select aria-label="${esc(W.fixture)}" data-editor-fixture>${f.cases.map((/** @type {any} */ c)=>`<option value="${esc(c.id)}"${c.id===id?' selected':''}>${esc(c.label)}</option>`).join('')}</select>`;
-      actions+=handle('run',W.run,'',GL.run)+handle('debug',W.debug,'F5',GL.debug)+(f.cases.length>1?handle('every',W.every,'',GL.fixture):'');
+      actions+=debugActions(D,s,f);
       if(api.span(f.sc,ide.focus))actions+=handle('compare',W.compare,'',GL.compare);
     }
     if(api.issue?.proposed && !api.issue.applied && f.sc)actions+=handle('binding',W.binding,'',GL.call);
@@ -258,4 +255,112 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
        <span>${esc(api.world.label)} · ${esc(f.digest.slice(7,19))}</span>
        ${manifest||passive||ide.diagram===f.path?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(ide.diagram===f.path&&!passive?W.circuitView:f.language.toUpperCase())}</span></footer>
     </div></div>`;
+}
+
+/** @param {any} D @param {any} s @param {any} f */
+export function debugActions(D,s,f) {
+  const W = D.surface.workspace.words, ide = s.ide;
+  const handle = (/** @type {string} */ cmd, /** @type {string} */ label, key='', glyph='') =>
+    button(cmd,(glyph?icon(glyph):'')+'<span>'+esc(label)+'</span>'+(key?'<kbd>'+esc(key)+'</kbd>':''),'ed-action',label);
+  if (ide.frames.length) return handle('resume',W.resume,'F5',GL.run)+handle('over',W.over,'F10')+handle('into',W.into,'F11')+
+    (ide.frames.length>1?handle('out',W.out,'⇧F11'):'')+(ide.cursor?handle('to-cursor',W.toCursor,W.cursorKey,GL.cursor):'')+handle('stop',W.stop,'⇧F5',GL.stop);
+  if (!f.cases?.length) return '';
+  const id = selectedFixture(f,ide,s.build?.fixture);
+  return `<select aria-label="${esc(W.fixture)}" data-editor-fixture>${f.cases.map((/** @type {any} */ c)=>`<option value="${esc(c.id)}"${c.id===id?' selected':''}>${esc(c.label)}</option>`).join('')}</select>`+
+    handle('run',W.run,'',GL.run)+handle('debug',W.debug,'F5',GL.debug)+(f.cases.length>1?handle('every',W.every,'',GL.fixture):'');
+}
+
+/** Convert a point on the painted SEJ to an offset in the unwrapped
+ * buffer. A textarea's caret can still be on another line on right-click.
+ * @param {HTMLElement} code @param {MouseEvent | KeyboardEvent} e */
+export function editorPoint(code, e) {
+  const paint = code.querySelector('.ed-paint'), rows = paint?.children;
+  if (!rows?.length) return null;
+  const input = code.querySelector('textarea'), first = rows[0].getBoundingClientRect();
+  if (!first.height) return null;
+  const mouse = e instanceof MouseEvent && e.button === 2;
+  const target = /** @type {Element} */ (e.target);
+  const gutter = target.closest('.ed-gutter span');
+  const selected = target.closest('.ed-line') ?? (!input && code.contains(getSelection()?.anchorNode ?? null) ?
+    getSelection()?.anchorNode?.parentElement?.closest('.ed-line') : null);
+  const caret = input?.value.slice(0, input.selectionStart);
+  const line = gutter ? Array.prototype.indexOf.call(gutter.parentElement?.children,gutter)
+    : mouse ? Math.floor((e.clientY - first.top) / first.height) : selected ? Array.prototype.indexOf.call(rows,selected)
+    : caret != null ? caret.split('\n').length - 1 : Number(code.dataset.line ?? 0);
+  const row = rows[line];
+  if (!row) return null;
+  const rect = row.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(row);
+  const text = row.textContent ?? '', width = range.getBoundingClientRect().width / (text.length || 1);
+  const col = mouse && !gutter && width ? Math.max(0,Math.floor((e.clientX - rect.left) / width))
+    : !mouse && !gutter && caret != null ? caret.length - caret.lastIndexOf('\n') - 1 : 0;
+  const start = input ? input.value.split('\n').slice(0,line).reduce((n,l) => n + l.length + 1,0) : Number(row.getAttribute('data-start'));
+  return { offset: start + Math.min(text.length,col), x: mouse ? e.clientX : rect.left + col * width, y: mouse ? e.clientY : rect.bottom };
+}
+
+/** @param {any} items */
+export function shortcutsHtml(items) {
+  return items.map((/** @type {any} */ item, /** @type {number} */ i) =>
+    (i && item.group !== items[i-1].group ? '<hr role="separator">' : '') +
+    `<button type="button" role="menuitem" tabindex="-1" data-index="${i}" aria-label="${esc(item.label)}"${item.action ? '' : ' disabled'}>${icon(item.glyph)}<span>${esc(item.label)}</span><kbd>${esc(item.key)}</kbd></button>`).join('');
+}
+
+/** One transient menu for all editor windows, mounted outside the
+ * document panes so an overflow boundary cannot crop it.
+ * @param {HTMLElement} host @param {any} model @param {{x:number,y:number}} at
+ * @param {(action:string)=>void} choose @param {boolean} [references] */
+export function shortcutPopup(host, model, at, choose, references=false) {
+  const menu = document.createElement('div'), title = document.createElement('strong');
+  const focus = /** @type {HTMLElement | null} */ (document.activeElement);
+  const life = new AbortController(), options = { signal: life.signal };
+  menu.className = 'ed-shortcuts';
+  menu.setAttribute('role','menu');
+  menu.setAttribute('aria-label', model.label);
+  menu.popover = 'manual';
+  host.append(menu);
+  menu.showPopover();
+  const close = (restore=true) => {
+    if (life.signal.aborted) return;
+    life.abort();
+    menu.remove();
+    if (restore && focus?.isConnected) focus.focus({preventScroll:true});
+  };
+  const buttons = () => Array.from(menu.querySelectorAll('button:enabled')).map(b => /** @type {HTMLButtonElement} */ (b));
+  function draw() {
+    const items = references ? model.uses : model.commands;
+    menu.innerHTML = shortcutsHtml(items);
+    title.textContent = [model.step, model.label !== model.step && model.label].filter(Boolean).join(' · ');
+    menu.prepend(title);
+    menu.style.left = Math.max(6, Math.min(at.x, innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(6, Math.min(at.y, innerHeight - menu.offsetHeight - 8)) + 'px';
+    buttons()[0]?.focus({preventScroll:true});
+  }
+  function activate(/** @type {any} */ item) {
+    if (!item?.action) return;
+    if (!references && item.action.startsWith('ide:jump:references:')) { references = true; draw(); return; }
+    close();
+    choose(item.action);
+  }
+  menu.addEventListener('click', e => {
+    e.stopPropagation();
+    const key = /** @type {HTMLElement} */ (e.target).closest('button')?.dataset.index;
+    if (key !== undefined) activate((references ? model.uses : model.commands)[Number(key)]);
+  });
+  menu.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter' || e.key === ' ') return;
+    e.preventDefault();
+    if (e.key === 'Escape' || e.key === 'Tab') return close();
+    if (e.key === 'ArrowLeft' && references) { references = false; draw(); return; }
+    const list = buttons(), i = list.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
+    if (e.key === 'Home' || e.key === 'End') list[e.key === 'Home' ? 0 : list.length - 1]?.focus();
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
+    else activate(model.commands.find((/** @type {any} */ x) => x.key === (e.ctrlKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + e.key));
+  });
+  document.addEventListener('pointerdown', e => { if (!menu.contains(/** @type {Node} */ (e.target))) close(false); }, { ...options, capture:true });
+  window.addEventListener('resize', () => close(), options);
+  window.addEventListener('blur', () => close(false), options);
+  draw();
+  return close;
 }

@@ -46,6 +46,10 @@ This form covers a single direct estate call with scalar inputs and a structured
 
 ## Check a project revision
 
+Right-click an operation, its expression or its line number in SEJ JSON. Choose **Set breakpoint** or click the gutter dot. **F9** does the same at the caret. Choose **Debug file** to pause on the selected fixture, then **Run to cursor** on a later operation. An earlier breakpoint still takes precedence. **Shift+F10** opens the menu from the keyboard and **Escape** dismisses it.
+
+Use **Go to definition** on a path to see the value it reads. **Go to references** lists the uses in that file. Choose a line, then move between uses. **Go to circuit component** highlights the owner of the line in the same editor tab. These actions preserve a paused run. The [editor feature](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature) defines each interaction.
+
 In a saved Build, run the fixtures from Circuit view. Scenario run shows each result and the total. Open the fixtures file in Explorer and choose **Edit fixture** to revise an input, provider answer or expectation. A feature change leaves stale expectations visible. Debug the mismatch, keep the corrected case and check the entire set before assembling again.
 
 For a transformed project, press **Verify** to load the fixture inputs and provider answers for this revision. Select a circuit in Explorer, choose a fixture, toggle a breakpoint in the gutter and press **Debug file**. Follow the same pause in Circuit or SEJ JSON. Check stepping, continue and Debug every fixture. The editor runs the current file against the recorded data. This does not call the repair agent or count as a new verification.

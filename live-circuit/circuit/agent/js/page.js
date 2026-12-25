@@ -49,7 +49,7 @@ import { projectFrom, draftKey, openedFixture, DECLARED } from './project.js';
 import { readPageProject, linkedPage, PAGE_LINKS } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
-import { syncEditorScroll } from './editor.js';
+import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
@@ -2559,6 +2559,7 @@ function frameProject() {
 /** A resolved project and its view state. Only the caller supplies the data.
  * @param {any} data @param {any} state @param {boolean} push */
 export function showProject(data, state, push = false) {
+  dismissShortcuts?.(false);
   const ide = { project: data.project.id, view: state.view };
   const S = { screen: 'ide', ide, conversation: null, dock: !!state.dock, resolution: state };
   ++frontendTurn;
@@ -2658,7 +2659,8 @@ function projectPress(t) {
     const body = root.querySelector('.sr-hit-body');
     if (body) body.scrollTop = 0;
   }
-  if (x !== s && (x.ide.source && x.ide.source !== s.ide.source || /^(ide:line:|part:operation:)/.test(t))) revealEditorStep();
+  if (x !== s && !x.ide.diagram && (x.ide.source && x.ide.source !== s.ide.source || /^(ide:line:|part:operation:)/.test(t) ||
+      (x.ide.frames.length && x.ide.frames !== s.ide.frames))) revealEditorStep();
   if (x.playback && !x.playback.paused) {
     function advance() {
       if (fk?.D.resolution !== D || !fk.S.resolution.playback || fk.S.resolution.playback.paused) return;
@@ -2701,12 +2703,13 @@ function updateEditorLine() {
 }
 // Only a deliberate jump moves the caret. A view switch or redraw never does.
 function revealEditorStep() {
-  const key = /** @type {HTMLElement | null} */ (root.querySelector('.ed-buffer:not([inert]) .ed-key'));
+  const key = /** @type {HTMLElement | null} */ (root.querySelector('.ed-buffer:not([inert]) .ed-key') ?? root.querySelector('.ed-buffer:not([inert]) .sr-bcode .ed-line.ed-pc'));
   const built = /** @type {HTMLElement | null} */ (key?.closest('.sr-bcode'));
   if (key && built) {
     const paint = /** @type {HTMLElement} */ (key.closest('.ed-paint'));
     built.scrollTop += key.getBoundingClientRect().top - built.getBoundingClientRect().top - built.clientHeight / 3;
     paint.scrollLeft = Math.max(0, key.offsetLeft - paint.clientWidth / 4);
+    /** @type {HTMLElement | null} */ (key.closest('.ed-line'))?.focus({preventScroll:true});
     return;
   }
   const input = activeEditor(), row = input?.previousElementSibling?.querySelector('.ed-line.ed-here');
@@ -2727,18 +2730,56 @@ function revealEditorStep() {
  */
 function debugKey(e) {
   const s = fk.S.resolution, el = /** @type {HTMLElement} */ (e.target);
-  if (!s?.ide.enabled || el.tagName === 'INPUT' || el.tagName === 'SELECT' || (el.tagName === 'TEXTAREA' && !el.closest('.ed-code'))) return false;
+  if (e.shiftKey && e.key === 'F10') return false;
+  if ((!s?.ide.enabled && !s?.build) || el.tagName === 'INPUT' || el.tagName === 'SELECT' || (el.tagName === 'TEXTAREA' && !el.closest('.ed-code'))) return false;
   const input = activeEditor(), ctrl = e.ctrlKey || e.metaKey, paused = s.ide.frames.length;
-  const key = e.key === 'F5' ? (e.shiftKey ? 'stop' : paused ? 'resume' : 'debug') : e.key === 'F9' && input ? 'point:@' + caretLine(input) :
+  const key = e.key === 'F5' ? (e.shiftKey ? 'stop' : paused ? 'resume' : 'debug') :
     e.key === 'F10' ? (ctrl ? 'to-cursor' : 'over') : e.key === 'F11' ? (e.shiftKey ? 'out' : 'into') : '';
   if (!key) return false;
-  // Run to cursor takes the caret's step as the cursor first.
-  if (key === 'to-cursor' && input && paused) { projectPress('ide:caret:' + caretLine(input)); projectPress('ide:to-cursor'); return true; }
-  if (!key.startsWith('point:@') && !resolution.targets(fk.D.resolution, s).has('ide:' + key)) return false;
+  // Editor shortcuts have already resolved the precise text position.
+  if (key === 'to-cursor' && input && paused) return false;
+  if (!resolution.targets(fk.D.resolution, s).has('ide:' + key)) return false;
   projectPress('ide:' + key);
   return true;
 }
+/** @type {((restore?:boolean)=>void) | undefined} */
+let dismissShortcuts;
+/** @param {MouseEvent | KeyboardEvent} e */
+function editorShortcut(e) {
+  const D = fk?.D.resolution, s = fk?.S.resolution, target = /** @type {HTMLElement} */ (e.target);
+  if (!D || !s || s.livePage || e.defaultPrevented || e.altKey) return;
+  const key = e instanceof KeyboardEvent ? (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + e.key : '';
+  if (key && !['Shift+F10','ContextMenu','F9','F12','Shift+F12','Ctrl+F10'].includes(key)) return;
+  const view = target.closest('.ed-views');
+  const code = /** @type {HTMLElement | null} */ (view?.querySelector('.ed-code[data-path]'));
+  const chip = target.closest('.ed-views [data-t^="ide:source:"], .sr-bcircuit [data-t^="build:part:"]');
+  const part = chip?.getAttribute('data-t')?.replace(/^(ide:source|build:part):/,'');
+  if (part?.startsWith('fixture') || (!chip && !code?.contains(target))) return;
+  const rect = chip?.getBoundingClientRect();
+  const point = rect ? { offset: -1, x: e instanceof MouseEvent ? e.clientX : rect.left, y: e instanceof MouseEvent ? e.clientY : rect.bottom } : code && editorPoint(code,e);
+  if (!point) return;
+  const menu = resolution.editorShortcuts(D,s,code?.dataset.path ?? '',point.offset,part);
+  if (!menu) return;
+  const path = menu.path;
+  e.preventDefault();
+  e.stopPropagation();
+  const choose = (/** @type {string} */ action) => {
+    if (fk?.D.resolution !== D || fk.S.resolution !== s) return;
+    if (path !== s.ide.file) projectPress('ide:open:' + path);
+    if (fk.S.resolution.ide.file === path) projectPress(action);
+  };
+  if (key && key !== 'Shift+F10' && key !== 'ContextMenu' && key !== 'Shift+F12') {
+    const action = menu.commands.find(x => x.key === key)?.action;
+    if (action && !e.repeat) choose(action);
+    return;
+  }
+  if (key === 'Shift+F12' && !menu.uses.length) return;
+  dismissShortcuts?.(false);
+  dismissShortcuts = shortcutPopup(root.querySelector('.sr-main') ?? root,menu,point,choose,key === 'Shift+F12');
+}
 if (FRONTEND) {
+  root.addEventListener('contextmenu', editorShortcut);
+  root.addEventListener('keydown', editorShortcut, true);
   for (const node of [root, dockSurface]) {
     node.addEventListener('input', e => {
       const el = /** @type {HTMLInputElement} */ (e.target);

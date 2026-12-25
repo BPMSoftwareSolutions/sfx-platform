@@ -4,13 +4,15 @@ import { readFileSync } from 'node:fs';
 import { featureOfGherkin } from '../../sej/js/feature.js';
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
 import { syncEditorScroll } from '../js/editor.js';
-import { circuitSites, stepLines } from '../js/project-files.js';
+import { circuitSites, stepLines, stepAtLine, editorTarget } from '../js/project-files.js';
 
 const file = 'frontend/data/interface/view-project-file.v1.feature';
 test('the shared editor publishes its view and navigation scenarios', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
   const { spec } = featureOfGherkin(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
-  assert.deepEqual(spec.scenarios.map(s => s.id), ['open-project', 'recompile-project', 'revise-fixture', 'debug-file', 'open-source', 'inspect-declaration', 'scroll-file', 'view-circuit', 'return-json', 'locate-operation', 'locate-component', 'follow-uses', 'explore-sej', 'invalid-file']);
+  assert.deepEqual(spec.scenarios.map(s => s.id), ['open-project', 'recompile-project', 'revise-fixture', 'debug-file',
+    'editor-shortcuts', 'toggle-breakpoint', 'find-definition', 'find-references', 'highlight-component', 'debug-shortcuts',
+    'open-source', 'inspect-declaration', 'scroll-file', 'view-circuit', 'return-json', 'locate-operation', 'locate-component', 'follow-uses', 'explore-sej', 'invalid-file']);
 });
 
 test('circuitSites follows escaped properties and skips nested lookalikes even on compact lines', () => {
@@ -23,6 +25,25 @@ test('circuitSites follows escaped properties and skips nested lookalikes even o
   assert.equal(sites['steps[0].name'].offset, text.indexOf('"na\\u006de"'));
   assert.equal(sites['steps[0].provider'].offset, text.indexOf('"provider"'));
   assert.deepEqual(stepLines(buffer), { same: 1, later: 2 });
+});
+
+test('find-references: skip literals and match the step containing the pointer on compact lines', () => {
+  const text = `{
+  "given":[{"name":"stock"}],
+  "steps":[{"name":"quote","expression":{"op":"path","path":"stock"}},{"name":"second","expression":{"op":"literal","value":{"op":"path","path":"stock"}}}],
+  "outcomes":[{"id":"OK","when":{"op":"path","path":"quote.price"}}]
+}`;
+  const file = { text,value:JSON.parse(text) }, D = { surface:{workspace:{words:{}}} };
+  const on = token => editorTarget(D,file,text.indexOf(token));
+  assert.equal(on('"stock"').references.length,1);
+  assert.equal(on('"quote"').references.length,1);
+  assert.equal(on('"quote.price"').definition.part,'operation:quote');
+  assert.equal(on('"quote.price"').component.part,'variant:OK');
+  assert.equal(on('"literal"').step,'second');
+  assert.equal(on('"second"').references.length,0);
+  assert.equal(stepAtLine(file,3),null);
+  assert.equal(stepAtLine(file,4),null);
+  assert.equal(editorTarget(D,{...file,error:'invalid'},text.indexOf('"quote"')),null);
 });
 
 test('scroll-file: each viewport tracks both axes and reserves its scrollbar space even on the final line', () => {

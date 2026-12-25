@@ -46,7 +46,7 @@ import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHt
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { linesOf, editOf, specificationOf, valuesOf } from './syntax.js';
-import { fileSource } from './project-files.js';
+import { fileSource, stepLines } from './project-files.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 /** A language's file extension, its profile's first (data/languages), as project-files.js names a feature's and a fixture set's files. @param {any} D @param {string} language */
@@ -436,6 +436,13 @@ export function buildEditorFiles(D, s) {
   const cached = editorSets.get(files);
   if (cached && cached.code === D.code) return cached.out;
   const out = { ...files }, P = D.surface.workspace.paths;
+  // Keep the debugger's fixture choices out of the manifest and saved files.
+  for (const program of sourcesOf(projectData(D, s.build.project), workOf(s.build))) {
+    const path = P.circuits + '/' + program.id + P.sej;
+    const cases = (program.examples ?? []).map((/** @type {any} */ example) =>
+      ({ id: example.label, label: example.label, given: example.given, example }));
+    out[path] = { ...files[path], cases, program };
+  }
   for (const [path, text] of Object.entries(D.code ?? {})) {
     if (Object.hasOwn(files, path) || !path.endsWith(P.sej) || typeof text !== 'string') continue;
     let value = null;
@@ -1168,14 +1175,17 @@ function groupLines(source) {
 
 /**
  * The project editor's code: line numbers, the painted text, each open expression marked with what writes it, a breakpoint on the
- * condition's step, the step paused at and the lines being written. @param {any} D @param {any} f @param {any} b @param {any[]} offers @param {any} site
+ * condition's step, the step paused at and the lines being written. @param {any} D @param {any} f @param {any} b @param {any[]} offers @param {any} site @param {any} ide
  */
-function codeHtml(D, f, b, offers, site) {
+function codeHtml(D, f, b, offers, site, ide) {
   const W = D.build.words, lines = linesOf(D.languages, f.language, f.text, site), source = f.text.split('\n'), circuit = f.kind === 'circuit';
   const groups = circuit ? groupLines(source) : {}, lineOf = (/** @type {string} */ g) => groups[g]?.[0] ?? -1, w = workOf(b);
   const src = sourcesOf(D, w)[0], dbg = b.debug && src ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : null;
   const step = breakAt(src, b), at = circuit && step ? lineOf(step) : -1;
-  const pc = circuit ? (dbg?.caught ? lineOf(dbg.caught.step) : b.pauses ? at : -1) : -1;
+  const rows = stepLines(f), names = new Map(Object.entries(rows).map(([name, line]) => [line, name]));
+  const frame = ide.frames.at(-1);
+  const pc = frame?.path === f.path && frame.revision === f.digest ? rows[frame.events[frame.index].name] :
+    circuit ? (dbg?.caught ? lineOf(dbg.caught.step) : b.pauses ? at : -1) : -1;
   const here = site ? [site.line, site.line] : circuit && b.writing ? (b.writing.condition ? [at, at] : groups[b.writing.group] ?? null) : null;
   const open = (/** @type {number} */ i) => circuit && /^\s*"value": null,?$/.test(source[i]);
   // Each open expression marked; its group's first one carries what writes it.
@@ -1185,12 +1195,24 @@ function codeHtml(D, f, b, offers, site) {
     for (let i = a; i >= 0 && i <= z; i++) if (open(i)) { const t = fill(o.how === 'complete' ? W.complete : W.write, o); fix[i] = `<button type="button" class="ed-fix" data-t="build:edit:${esc(o.stage)}:${esc(o.group)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; break; }
   }
   const label = `${b.condition ? W.removeCondition : W.setCondition} · ${step}`;
-  const mark = (/** @type {number} */ i) => (i === at ? `<button type="button" class="ed-bp${b.condition ? ' on cond' : ''}" data-t="build:condition" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${!!b.condition}"></button>` : '') + (fix[i] ?? '');
+  const mark = (/** @type {number} */ i) => {
+    const name = names.get(i), words = D.surface.workspace.words;
+    if (f.program && name) {
+      const on = !!ide.points[f.path]?.[name], title = (on ? words.removeBreakpoint : words.breakpoint) + ' · ' + name;
+      return `<button type="button" class="ed-bp${on ? ' on' : ''}" data-t="ide:point:${esc(name)}" title="${esc(title)}" aria-label="${esc(title)}" aria-pressed="${on}"></button>` + (fix[i] ?? '');
+    }
+    return (i === at ? `<button type="button" class="ed-bp${b.condition ? ' on cond' : ''}" data-t="build:condition" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${!!b.condition}"></button>` : '') + (fix[i] ?? '');
+  };
   const cls = (/** @type {number} */ i) => [i === pc ? 'ed-pc' : '', here && i >= here[0] && i <= here[1] ? 'ed-here' : '', open(i) ? 'ed-open' : ''].filter(Boolean).join(' ');
   // A generated port's lines each name the rules that wrote them.
   const rule = new Map((f.kind === 'provider' ? f.value?.credits ?? [] : []).map((/** @type {any} */ c) => [c.line - 1, c.rules.join(' · ')]));
   const numbers = lines.map((_, i) => `<span class="${cls(i)}"${rule.get(i) ? ` title="${esc(rule.get(i))}" data-rule="${esc(rule.get(i))}"` : ''}>${mark(i)}${i + 1}</span>`).join('');
-  const body = lines.map((l, i) => `<div class="ed-line ${cls(i)}">${l || ' '}</div>`).join('');
+  let start = 0;
+  const body = lines.map((l, i) => {
+    const at = start;
+    start += source[i].length + 1;
+    return `<div class="ed-line ${cls(i)}" data-start="${at}"${f.value?.steps ? ' tabindex="-1"' : ''}>${l || ' '}</div>`;
+  }).join('');
   return `<div class="ed-code sr-bcode" data-path="${esc(f.path)}"><div class="ed-gutter">${numbers}</div><div class="ed-text"><pre class="ed-paint">${body}</pre></div></div>`;
 }
 
@@ -1335,11 +1357,18 @@ export function buildWindows(D, s, ui) {
     if (!f) return null;
     const pane = f.kind === 'feature'
       ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${editOf(D.languages, specificationOf(D.languages), b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
-      : codeHtml(D, f, b, offers, fileSource(s.ide, f)?.site);
+      : codeHtml(D, f, b, offers, fileSource(s.ide, f)?.site, s.ide);
     const observed = src && f.kind === 'circuit' && f.path === P.circuits + '/' + src.id + P.sej &&
       (!preview || preview.page.entry.circuit === f.digest);
     const editor = f.path.endsWith(P.sej) ? ui.fileViews(D, s, f, pane, observed ? activity : undefined) : pane;
-    return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${editor}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
+    const active = f.program && f.path === s.ide.file && !b.writing;
+    const actions = active && ui.debugActions(D,s,f);
+    const session = s.ide.frames.at(-1) ?? s.ide.result;
+    const status = active && (s.ide.message || (session?.path === f.path && session.revision === f.digest)) ? ui.consoleHtml(D,s.ide,f) : '';
+    const points = active ? ui.pointsHtml(D,s.ide,files) : '';
+    const condition = active && f.path === buildCircuitPath(D,s) && !d.built ? C('build:condition', GL.condition, b.condition ? W.removeCondition : W.setCondition, W.condition, !!b.condition) : '';
+    const tools = actions || condition ? '<div class="ed-actions">' + (actions || '') + condition + '</div>' : '';
+    return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${tools}${editor}${points}${status || belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
   };
   const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${bar}${drawing}</section></div>`;
   return { circuit, title: fill(W.circuitTitle, d), file, changes: strip || `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
