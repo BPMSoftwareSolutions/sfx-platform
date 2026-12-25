@@ -51,7 +51,7 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress } from './build.js';
-import { PROVIDERS, bindingOf, projectVerbs, runProjectVerb } from './project-verbs.js';
+import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
@@ -838,7 +838,11 @@ async function frontendRead() {
         });
         if (turn !== frontendTurn) return;
         // What the page is served is read once its panes stand, and again just before a press would wait.
-        if (saved) { showProject(saved.data, saved.state); return void readServed(saved.data); }
+        if (saved) {
+          showProject(saved.data, saved.state);
+          void restoreProvider(saved.data, saved.receipt);
+          return void readServed(saved.data);
+        }
       } catch (error) {
         if (turn !== frontendTurn) return;
         state = resolution.waitedOn(X, state, X.turn, '', [String(error instanceof Error ? error.message : error)]);
@@ -1553,6 +1557,16 @@ async function drawingPress(action) {
     if (current()) drawFrontend();
   }
 }
+/** Derive the run link from the actual admission, even after rebinding.
+ * This optional read never blocks opening a saved Assembly.
+ * @param {any} D @param {{id:string, outcome:string}} receipt */
+async function restoreProvider(D, receipt) {
+  const run = await fetched('/workspace/runs/' + encodeURIComponent(receipt.id)).catch(() => null);
+  if (fk?.D.resolution !== D || D.verbRun || run?.state !== 'completed' || run.runId !== receipt.id || !run.capability?.subject) return;
+  D.verbRun = { verb: 'transform', id: receipt.id, provider: run.capability.subject, phase: receipt.outcome, pending: false };
+  drawFrontend();
+}
+
 /** The snapshot includes project-only metadata, even though the executable
  * source digest excludes it. Never save over a different imported revision.
  * @param {any} D */
@@ -2575,8 +2589,8 @@ function projectPress(t) {
   if (t === 'agent') return void shell.command('agent');
   // Only an explicit project command admits a bound provider. Local Build
   // compilation and previews remain independent of external invocations.
-  if (D.takes && projectVerbs.includes(t)) return void projectVerb(D, t);
-  if (D.takes && t === 'build:assemble' && D.providerText) return void projectVerb(D, 'build');
+  const verb = D.takes && projectVerbOf(t);
+  if (verb) return void projectVerb(D, verb);
   // A press of Build's, a language view's or the layout keeper's that runs a provider outside the page waits on what serves it, or runs.
   const need = D.takes ? resolution.needOfPress(D, s, t) : null;
   if (need) return void needPress(D, t, need);

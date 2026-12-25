@@ -513,7 +513,8 @@ export async function savedTransformation(D, state, files, read) {
   if (!files?.[inferenceFile] || !files[SCENARIOS]) return null;
   const ref = JSON.parse(files[inferenceFile]).agent;
   if (typeof ref?.run !== 'string' || !runKey.test(ref.run) || ref.inputRevision !== D.project.revisions[0].id) return null;
-  const result = transformationOf(D, state, { runId: ref.run, output: await read(ref.run) });
+  const output = await read(ref.run);
+  const result = transformationOf(D, state, { runId: ref.run, output });
   if (result.files.some(e => files[e.file] !== e.text)) throw Error('SAVED_TRANSFORMATION_MISMATCH');
-  return result;
+  return { ...result, receipt: { id: ref.run, outcome: output.status } };
 }

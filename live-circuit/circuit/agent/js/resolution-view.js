@@ -1164,7 +1164,7 @@ function chipDrawing(D, s, sc) {
 function providerStatus(D) {
   const live = D.verbRun;
   if (!live) return '';
-  const run = live.id ? `<a target="_blank" rel="noopener" href="/circuit/explorer?run=${encodeURIComponent(live.id)}&amp;capability=${encodeURIComponent(live.provider)}&amp;namespace=sidefx%3Acapabilities&amp;at=observe">Live circuit · ${esc(live.id.slice(0, 8))}</a>` : '';
+  const run = live.id ? `<a target="_blank" rel="noopener" href="/circuit/explorer?run=${encodeURIComponent(live.id)}&amp;capability=${encodeURIComponent(live.provider)}&amp;namespace=sidefx%3Acapabilities&amp;at=observe&amp;look=estate">Live circuit · ${esc(live.id.slice(0, 8))}</a>` : '';
   const action = D.surface.verbs[live.verb]?.label ?? live.verb;
   const name = live.provider ?? action;
   const message = live.error ?? live.phase;

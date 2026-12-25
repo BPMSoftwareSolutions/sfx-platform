@@ -18,7 +18,11 @@ const roles = {
   execute: ['scenario-run-request.v1', 'scenario-execution-result.v1', 'EXECUTED'],
   debug: ['scenario-debug-request.v1', 'scenario-debug-result.v1', 'FIX_VERIFIED']
 };
-export const projectVerbs = Object.keys(roles);
+const projectVerbs = Object.keys(roles);
+/** Classify the press before checking for a binding. No missing binding can
+ * redirect an estate role to an API catalogue command.
+ * @param {string} action */
+export const projectVerbOf = action => action === 'build:assemble' ? 'build' : projectVerbs.includes(action) ? action : null;
 const digest = /^sha256:[0-9a-f]{64}$/;
 /** @param {any} obj @param {string[]} keys */
 const closed = (obj, keys) => !!obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).every(k => keys.includes(k));

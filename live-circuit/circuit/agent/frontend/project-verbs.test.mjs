@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs';
-import { bindingOf, runProjectVerb, projectVerbs } from '../js/project-verbs.js';
+import { bindingOf, runProjectVerb, projectVerbOf } from '../js/project-verbs.js';
 import { sha256 } from '../../sej/js/declaration.js';
 
 const project = '12345678-0000-4567-bbbb-123456789abc', revision = sha256('source'), runId = '11111111-1111-4111-8111-111111111111';
@@ -39,8 +39,12 @@ function fixture(verb, provider = 'alternate-' + verb) {
 }
 
 test('all six roles resolve the selected estate input at the press and reject an unrelated result', async () => {
-  assert.deepEqual(projectVerbs, Object.keys(requests));
-  for (const verb of projectVerbs) {
+  assert.equal(projectVerbOf('build:assemble'), 'build');
+  assert.equal(projectVerbOf('build:run-fixtures'), null);
+  assert.equal(projectVerbOf('ide:open:project.json'), null);
+  for (const verb of Object.keys(requests)) {
+    assert.equal(projectVerbOf(verb), verb);
+    assert.throws(() => bindingOf({}, verb), /PROVIDER_NOT_BOUND/);
     const x = fixture(verb);
     assert.equal(bindingOf(x.D, verb).provider, x.b.provider);
     assert.equal(x.calls.length, 0);

@@ -355,6 +355,9 @@ test('the real turn supplies the same board, chips, source and editor after the 
   assert.equal(apply(worded.data, worded.state, 'worded').worded, false);
   const reload = () => savedTransformation(base, s, files, async key => { assert.equal(key, runId); return run.output; });
   const restored = await reload();
+  assert.deepEqual(restored.receipt, { id: runId, outcome: run.output.status });
+  const history = shellHtml({ ...restored.data, verbRun: { id: runId, provider: 'reader', phase: run.output.status, verb: 'transform' } }, restored.state);
+  assert.ok(history.includes('run=' + runId + '&amp;capability=reader&amp;namespace=sidefx%3Acapabilities&amp;at=observe&amp;look=estate'));
   for (const {data, state} of [transformed, restored]) {
     const world = ctx(data);
     assert.equal(world.world(state.rev).digest, request.revision);
