@@ -1511,6 +1511,17 @@
   .ed-folder small { margin-left: auto; color: var(--ink3); font: 11px var(--ed-font); }
   .ed-folder.expanded .ic { transform: rotate(90deg); }
   .ed-explorer .ed-file { padding-left: 32px; }
+  .ed-branch { display: flex; align-items: center; }
+  .ed-branch > .ed-button.ed-disclose { flex: none; width: auto; padding: 0 4px; color: var(--ink3); }
+  .ed-disclose[aria-expanded="true"] .ic { transform: rotate(90deg); }
+  .ed-branch > .ed-button:is(.ed-symbol,.ed-file) { padding-left: 4px; min-width: 0; }
+  .ed-outline { margin-left: 16px; border-left: 1px solid var(--line2); }
+  .ed-outline .ed-symbol { font-size: 12px; padding-left: 12px; color: var(--ink2); gap: 6px; }
+  .ed-symbol span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-symbol small { margin-left: auto; color: var(--ink3); font: 11px var(--ed-font); }
+  .ed-symbol .ic, .ed-outline .ed-local { color: var(--blue); }
+  .ed-outline .ed-local { padding-left: 20px; }
+  .ed-outline .ed-symbol.on { background: var(--ed-selected); color: var(--ink); }
   .ed-file span, .ed-entry span, .ed-entry code { overflow: hidden; text-overflow: ellipsis; }
   .ed-links { margin-left: 39px; border-left: 1px solid var(--line2); }
   .ed-links .ed-link { font-size: 12px; min-height: 24px; color: var(--blue); padding-left: 5px; gap: 3px; }
@@ -1553,6 +1564,16 @@
   .ed-views .seg-b:focus-visible { outline: 1px solid var(--blue); }
   .ed-views .seg-b:disabled { opacity: .5; cursor: not-allowed; }
   .ed-views .ed-crumb > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ed-views .ed-site { color: var(--ink); }
+  .ed-views .ed-crumb code { color: var(--blue); font: 12px var(--ed-font); }
+  .ed-uses span { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .ed-uses .seg-b:first-child .ic { transform: rotate(180deg); }
+  .ed-key { background: color-mix(in srgb, var(--blue) 23%, transparent); color: inherit; border-radius: 3px; box-shadow: inset 0 -1px var(--blue); }
+  .ed-views .sr-canvas [data-t] { cursor: pointer; }
+  .ed-views .sr-canvas .cm-w[data-t] { pointer-events: all; }
+  .ed-views .sr-canvas .cm-w[data-t]:is(:hover,:focus-visible) { text-decoration: underline; }
+  .ed-views .cm-wires path[data-t] { pointer-events: stroke; }
+  .ed-views .cm-wires path[data-t]:hover { stroke: var(--ink); stroke-width: 5px; }
   .ed-views .sr-cam { margin: 0; flex: none; }
   .ed-views > .ed-buffer, .ed-views > .sr-canvas { grid-area: 2 / 1; min-height: 0; min-width: 0; }
   .ed-buffer { display: flex; flex-direction: column; }

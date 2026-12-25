@@ -79,7 +79,7 @@ function drawing(cap, view, runs) {
     wire(path, cls, from, to, card, cut) { d.wires.push({ d: path, class: `cm-wire ${cls}`, ...(from && to ? { from, to } : {}), ...(card ? { card } : {}), ...(cut ? { cut: true } : {}) }); },
     /** A point wires meet that is no node (a junction, a bus, a panel's edge, a chip's pin), named for the dot's route; to, a pin's card it leads to. @param {string} id @param {string} part @param {string} [card] @param {string} [to] */
     anchor(id, part, card, to) { d.anchors.push({ id, part, ...(card ? { card } : {}), ...(to ? { to } : {}) }); },
-    word(/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ text, /** @type {number} */ size, /** @type {string} */ cls) { d.words.push({ x: r1(x), y: r1(y), text, size, class: `cm-w ${cls}` }); },
+    word(/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ text, /** @type {number} */ size, /** @type {string} */ cls, section = '') { d.words.push({ x: r1(x), y: r1(y), text, size, class: `cm-w ${cls}`, ...(section ? { section } : {}) }); },
     /**
      * A node: its parts, then what it says on hover or focus, then where it opens (at, n) if anywhere.
      * part, steps and reached say what the node is on the dot's route: its kind of part, the run's steps it takes part in (absent: every step), and whether the last run ended there;
@@ -980,9 +980,9 @@ function wideView(cap, runs, kernels = KS, kernel = null) {
   A.frame([tx, wy, gw, laneBottom - wy], `cm-f-lane ${A.tone('then')}`);
   A.frame([wx + 14, wy + G.lane2.top, ww - 28, G.lane2.height], `cm-f-band ${A.tone('lane')}`, 14);
   A.frame([gx, obsTop, width - 2 * gx, G.observe.height], `cm-f-band ${A.tone('observe')}${cap.project ? ' cm-f-observation' : ''}`);
-  A.word(gx + 16, wy + 34, W.given, T.head, `cm-w-head ${A.tone('given')}`);
-  A.word(wx + 18, wy + 34, W.when, T.head, `cm-w-head ${A.tone('when')}`);
-  A.word(tx + 16, wy + 34, W.then, T.head, `cm-w-head ${A.tone('then')}`);
+  A.word(gx + 16, wy + 34, W.given, T.head, `cm-w-head ${A.tone('given')}`, 'given');
+  A.word(wx + 18, wy + 34, W.when, T.head, `cm-w-head ${A.tone('when')}`, 'event');
+  A.word(tx + 16, wy + 34, W.then, T.head, `cm-w-head ${A.tone('then')}`, 'then');
   A.word(gx + 18, obsTop + 34, W.observe, T.head, `cm-w-head ${A.tone('observe')}`);
   for (let r = 1; r < pages; r++) A.wire(`M${r1(pageX(r))} ${r1(wy + CL.top - 12)}V${r1(laneBottom - 8)}`, `cm-dashed ${A.tone('lane')}`);
 
@@ -1907,7 +1907,8 @@ export function projectChip(doc, { kernels = KS, kernel = null } = {}) {
     const kind = { authority: 'authority', 'open-circuit': 'event', boundary: 'capability', call: 'slot', outcome: 'variant' }[node.part ?? node.id] ?? node.part;
     const t = name ? `${kind}:${name}` : kind === 'variant' ? 'then' : kind;
     const runs = provider && kernelOfProvider(kernels, provider, kernel);
-    return { node, kind, key: name, t, x, y, w, h, ...runs };
+    const page = node.id === `page-${i + 1}` ? { pageSteps: operations.slice(i * V.page, (i + 1) * V.page).map(o => o.name) } : {};
+    return { node, kind, key: name, t, x, y, w, h, ...runs, ...page };
   });
   const by = new Map(parts.map(p => [p.node.id, p.t]));
   return { drawing, observation, parts, w: drawing.width, h: drawing.height,

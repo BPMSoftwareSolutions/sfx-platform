@@ -2,7 +2,7 @@
 Feature: Read a project file as SEJ JSON or as a circuit
   As an engineer
   I want to switch views in the same editor tab
-  So that I can trace an operation back to the file I am working on.
+  So that I can trace any circuit component back to the file I am working on.
 
   Background:
     Given the input project-file.v1
@@ -44,6 +44,29 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Given the editor shows the transformed circuit
     When the engineer selects an operation
     Then SEJ JSON opens at that step
+
+  @scenario:locate-component @providers:sej-editor,ide-js
+  Scenario: Find a circuit component in the current file
+    Given the editor shows a built or transformed circuit
+    When the engineer selects a component
+    Then SEJ JSON highlights its declaration in the current file
+    And a derived component shows the path to the declaration it comes from
+    And Circuit keeps the component selected
+
+  @scenario:follow-uses @providers:sej-editor,ide-js
+  Scenario: Visit every use of a shared component
+    Given several steps use the selected component
+    When the engineer chooses Next use or Previous use
+    Then SEJ JSON highlights that use and shows its position among the uses
+    And the selected fixture and the paused run stay in place
+
+  @scenario:explore-sej @providers:sej-editor,ide-js
+  Scenario: Reach all SEJ from Explorer
+    Given the project has SEJ files
+    When the engineer expands a file in Explorer
+    Then Explorer shows its Input, Event, Providers and Outcomes
+    And each selection opens its declaration in the file
+    And each local provider file opens by its project path
 
   @scenario:invalid-file @providers:sej-editor
   Scenario: Correct an invalid edit

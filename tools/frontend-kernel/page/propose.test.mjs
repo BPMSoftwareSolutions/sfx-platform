@@ -8,6 +8,7 @@ import { readAll } from './consumer-bases.mjs';
 import { linkedPage, pageLinks } from '../../../live-circuit/circuit/agent/js/page-project.js';
 import { startPreview, observePreview, canPreview, pageMonitor, workspaceApi, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { projectFiles } from '../../../live-circuit/circuit/agent/js/project-files.js';
+import { explorerHtml } from '../../../live-circuit/circuit/agent/js/editor.js';
 import { inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { ctx, initial, spansOf, standsOf, scenarioSej, apply, shellHtml, targets, acceptVerification, proofOf } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
@@ -436,6 +437,30 @@ test('navigation, absent provider bindings and superseded turns never write', as
 const pinned = (/** @type {number} */ changed) => ({ repo: D.project.from.repo, commit: D.project.from.commit,
   sources: Object.keys(D.code).map((path, i) => ({ path, digest: sha256(i < changed ? 'changed' : D.code[path]) })) });
 const transformed = await transformRun(transformRequest);
+test('explore-sej: every transformed circuit and supporting file opens from Explorer at its own source', () => {
+  const { base, s } = opened();
+  const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });
+  const files = projectFiles(data, workspaceApi(data, state));
+  const paths = Object.keys(files).filter(path => path.endsWith('.sej.json'));
+  const expanded = [...new Set(paths.flatMap(path => [path.split('/')[0], path, path + '#legend-provider']))];
+  const sidebar = { ...state, ide: { ...state.ide, expanded, hidden: false } };
+  const tree = explorerHtml(data, sidebar.ide, files);
+  assert.ok(paths.some(path => files[path].kind === 'binding'));
+  assert.ok(tree.includes('Open file · bindings/src-main-start.sej.json'));
+  for (const path of paths) {
+    assert.ok(tree.includes('data-t="ide:open:' + path + '"'), path);
+    for (const part of ['given', 'event', 'legend-provider', 'then']) {
+      const target = 'ide:locate:' + encodeURIComponent(path) + ':' + part;
+      assert.ok(tree.includes('data-t="' + target + '"'), target);
+      const hit = apply(data, sidebar, target);
+      assert.equal(hit.ide.file, path);
+      assert.equal(hit.ide.source.part, part);
+      assert.equal(hit.ide.source.digest, files[path].digest);
+      assert.equal(hit.runs, sidebar.runs);
+      assert.equal(hit.ide.edits, sidebar.ide.edits);
+    }
+  }
+});
 test('view-circuit, return-json, locate-operation and invalid-file use the open working file and admit no run', () => {
   const { base, s } = opened();
   const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });
@@ -464,6 +489,47 @@ test('view-circuit, return-json, locate-operation and invalid-file use the open 
   const line = edited.split('\n').findIndex(l => l.includes('"name": "' + step + '"'));
   assert.ok(line > 0 && shellHtml(data, located).includes('data-line="' + line + '" data-position="' + step + '"'));
   assert.equal(apply(data, graph, 'ide:source:operation:missing'), graph);
+  const targets = [...new Set([...html.matchAll(/data-t="ide:source:([^"]+)"/g)].map(m => m[1]))];
+  const source = part => {
+    assert.ok(targets.includes(part), part + ' missing from ' + targets.join(', '));
+    const jump = apply(data, graph, 'ide:source:' + part);
+    assert.equal(jump.ide.diagram, null, part);
+    assert.equal(jump.ide.file, file.path);
+    assert.equal(jump.ide.fixture, selected.ide.fixture);
+    assert.equal(jump.ide.edits, selected.ide.edits);
+    assert.equal(jump.runs, selected.runs);
+    const { site } = jump.ide.source;
+    assert.equal(edited.split('\n')[site.line].slice(site.from, site.to), JSON.stringify(site.property.split('.').at(-1)));
+    return jump;
+  };
+  for (const part of targets) source(part);
+  for (const [part, expected] of Object.entries({
+    capability:'id', given:'given', 'field:pointer':'given[1].name', event:'intent', authority:'steps',
+    'slot:drag-item-light':'steps[1].provider', 'operation:light':'steps[1].name', observe:'steps[5].name',
+    then:'outcomes', 'variant:grouped':'outcomes[1].id', 'outcome-3':'outcomes', 'open-circuit':'steps',
+    'legend-given':'given', 'legend-when':'steps', 'legend-then':'outcomes', 'legend-observe':'steps[5].name'
+  })) assert.equal(source(part).ide.source.site.property, expected, part);
+  for (const part of ['provider:embody', 'legend-provider', targets.find(t => t.startsWith('kernel:'))]) {
+    let jump = source(part);
+    assert.equal(jump.ide.source.uses.length, 6);
+    assert.equal(apply(data, jump, 'ide:use:previous'), jump);
+    for (let i = 0; i < 6; i++) {
+      assert.equal(jump.ide.source.site.property, 'steps[' + i + '].provider');
+      assert.equal(jump.ide.focus, file.value.steps[i].name);
+      if (i < 5) jump = apply(data, jump, 'ide:use:next');
+    }
+    assert.equal(apply(data, jump, 'ide:use:next'), jump);
+    assert.equal(apply(data, jump, 'ide:use:previous').ide.source.index, 4);
+    assert.ok(shellHtml(data, jump).includes('aria-label="Previous use"'));
+    assert.ok(!apply(data, jump, 'ide:line:pick').ide.source);
+  }
+  const dense = JSON.stringify(file.value);
+  const compact = apply(data, typeIn(selected, 'input:sej', dense, data), 'ide:circuit');
+  const pointed = apply(data, compact, 'ide:source:field:pointer');
+  assert.equal(pointed.ide.source.site.line, 0);
+  assert.equal(pointed.ide.source.site.offset, dense.indexOf('"name":"pointer"'));
+  assert.ok(shellHtml(data, pointed).includes('<mark class="ed-key">'));
+  assert.ok(!typeIn(pointed, 'input:sej', edited, data).ide.source);
   const invalid = typeIn(selected, 'input:sej', edited + '}', data);
   assert.ok(shellHtml(data, invalid).includes('data-t="ide:circuit" disabled'));
   assert.equal(apply(data, invalid, 'ide:circuit'), invalid);

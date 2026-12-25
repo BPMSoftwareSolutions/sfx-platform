@@ -114,12 +114,99 @@ export function bufferOf(D, files, ide, path) {
   return { ...f, value, text, digest: sha256(text), error };
 }
 
+/** Index the original, already validated JSON. Only root properties and direct
+ * members of circuit records can own a component. Strings, nested expressions
+ * and schemas can contain the very same names as those declarations.
+ * @typedef {{ property:string, line:number, offset:number, from:number, to:number }} Site */
+/** @type {WeakMap<object, Record<string,Site>>} */
+const sites = new WeakMap();
+/** @param {any} file @returns {Record<string,Site>} */
+export function circuitSites(file) {
+  const cached = sites.get(file);
+  if (cached) return cached;
+  const found = Object.create(null), text = /** @type {string} */ (file.text);
+  let depth = 0, section = '', index = 0, line = 0, start = 0, newline = text.indexOf('\n');
+  for (const token of text.matchAll(/"(?:\\.|[^"\\])*"(\s*:)?|[{}\[\],]/g)) {
+    const [raw, colon] = token;
+    if (raw === '[' || raw === '{') { depth++; continue; }
+    if (raw === ']' || raw === '}') { depth--; continue; }
+    if (raw === ',' && depth === 2) index++;
+    if (!colon || !(depth === 1 || (depth === 3 && section))) continue;
+    const literal = raw.slice(0, -colon.length), key = JSON.parse(literal);
+    if (depth === 1) {
+      section = ['steps', 'given', 'outcomes'].includes(key) ? key : '';
+      index = 0;
+      if (!/^\w+$/.test(key)) continue;
+    }
+    const property = depth === 1 ? key : section + '[' + index + '].' + key;
+    const offset = token.index;
+    while (newline !== -1 && newline < offset) {
+      line++;
+      start = newline + 1;
+      newline = text.indexOf('\n', start);
+    }
+    const from = offset - start;
+    found[property] = { property, line, offset, from, to: from + literal.length };
+  }
+  sites.set(file, found);
+  return found;
+}
+
+/** A location is meaningful only in the exact buffer that supplied it.
+ * @param {any} ide @param {any} file */
+export function fileSource(ide, file) {
+  const at = ide.source;
+  return at && ide.file === file.path && at.file === file.path && at.digest === file.digest ? at : null;
+}
+
+/** The file tree and the drawing share one index. Keep the owning file and
+ * its character positions, never a second document for a port or a field.
+ * @param {any} D @param {any} file */
+export function sejOutline(D, file) {
+  const links = new Map(), sections = /** @type {any[]} */ ([]), W = D.surface.workspace.words;
+  let src = file.value;
+  if (!src) { try { src = JSON.parse(file.text); } catch { return { links, sections }; } }
+  const locations = circuitSites(file);
+  const add = (/** @type {string} */ part, /** @type {string} */ label, /** @type {any[]} */ uses) => {
+    const link = { part, label, uses: uses.filter(Boolean) };
+    if (link.uses.length) links.set(part, link);
+    return link;
+  };
+  const group = (/** @type {string} */ part, /** @type {string} */ label, /** @type {any[]} */ sites, /** @type {any[]} */ items) => {
+    const link = add(part, label, sites);
+    if (link.uses.length) sections.push({ ...link, items: items.filter(x => x.uses.length) });
+  };
+  const records = (/** @type {any} */ list) => /** @type {any[]} */ (Array.isArray(list) ? list : []);
+  const inputs = records(src?.given).map((x,i) => add('field:' + x?.name, x?.name, [locations['given[' + i + '].name']]));
+  const outcomes = records(src?.outcomes).map((x,i) => add('variant:' + x?.id, x?.id, [locations['outcomes[' + i + '].id']]));
+  const providers = new Map(), calls = /** @type {any[]} */ ([]);
+  const steps = records(src?.steps).map((x,i) => {
+    const step = x?.name, prefix = 'steps[' + i + '].';
+    const at = locations[prefix + 'name'], provider = x?.provider || x?.runs;
+    const site = locations[prefix + (x?.provider ? 'provider' : 'runs')];
+    if (provider && site) {
+      const call = { ...site, step };
+      calls.push(call);
+      if (!providers.has(provider)) providers.set(provider, add('provider:' + provider, provider, [call]));
+      else providers.get(provider).uses.push(call);
+    }
+    return add('operation:' + step, step, [at && { ...at, step }]);
+  });
+  group('given', W.inputSection, [locations.given], inputs);
+  group('event', W.eventSection, [locations.intent ?? locations.id ?? locations.steps], steps);
+  group('legend-provider', W.providersSection, calls.length ? calls : [locations.steps], [...providers.values()]);
+  group('then', W.outcomesSection, [locations.outcomes], outcomes);
+  return { links, sections };
+}
+
 /** Each step of a circuit file by the line its name stands on. @param {any} file @returns {Record<string, number>} */
 export function stepLines(file) {
   if (!file?.value?.steps || !Array.isArray(file.value.steps) || file.error) return {};
-  const lines = file.text.split('\n'), start = lines.findIndex((/** @type {string} */ l) => /^\s*"steps"\s*:/.test(l));
-  if (start < 0) return {};
-  return Object.fromEntries(file.value.steps.map((/** @type {any} */ st) => [st.name, lines.findIndex((/** @type {string} */ l, /** @type {number} */ i) => i > start && l.includes('"name": "' + st.name + '"'))]).filter(([, at]) => at >= 0));
+  const locations = circuitSites(file);
+  return Object.fromEntries(file.value.steps.flatMap((/** @type {any} */ st, /** @type {number} */ i) => {
+    const at = locations['steps[' + i + '].name'];
+    return at ? [[st.name, at.line]] : [];
+  }));
 }
 /** The step a line of a circuit file belongs to: the last step whose name stands at or above it. @param {any} file @param {number} line */
 export function stepAtLine(file, line) {
@@ -213,7 +300,7 @@ export function selectFile(ide, f, focus = '') {
 /** @param {any} s @param {string} text */
 export function editBuffer(s, text) {
   const ide = s.ide;
-  return { ...s, showing: false, ide: { ...ide, edits: { ...ide.edits, [ide.file]: text },
+  return { ...s, showing: false, ide: { ...ide, source: null, edits: { ...ide.edits, [ide.file]: text },
     result: null, last: null, frames: [], highlight:null, suggestions: [], message: '', ...SESSION } };
 }
 

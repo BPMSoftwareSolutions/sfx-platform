@@ -93,6 +93,21 @@ const element = localName => ({
 });
 const documentOf = () => ({ body: element('body'), createElement: element });
 
+test('explore-sej: extra project files are visible in Explorer without becoming build outputs', () => {
+  const path = 'providers/local/morning.sej.json';
+  const { D, s } = reopen({ ...files, [path]: files['circuits/morning.sej.json'] });
+  const before = buildKeptFiles(D, s);
+  const opened = apply(D, s, 'ide:open:' + path);
+  const tree = apply(D, opened, 'ide:folder:' + path);
+  const cmd = 'ide:locate:' + encodeURIComponent(path) + ':then';
+  const html = shellHtml(D, tree);
+  assert.ok(html.includes('data-t="' + cmd + '"'));
+  const at = apply(D, tree, cmd);
+  assert.equal(at.ide.source.site.property, 'outcomes');
+  assert.ok(shellHtml(D, at).includes('<mark class="ed-key">'));
+  assert.equal(Object.hasOwn(before, path), false);
+  assert.deepEqual(buildKeptFiles(D, at), before);
+});
 test('view-circuit: a built file switches in place without executing or changing the saved Build', () => {
   const { D, s } = reopen();
   const file = Object.values(buildFiles(D, s)).find(f => f.kind === 'circuit');
@@ -103,6 +118,18 @@ test('view-circuit: a built file switches in place without executing or changing
   assert.equal(graph.build, editor.build);
   assert.equal(graph.ide.tabs, editor.ide.tabs);
   assert.equal(shellHtml(D, apply(D, graph, 'ide:json')), shellHtml(D, editor));
+  const targets = new Set([...shellHtml(D, graph).matchAll(/data-t="ide:source:([^"]+)"/g)].map(m => m[1]));
+  for (const name of ['given','field:region','event','slot:morning-show','provider:embody','operation:show','then','variant:GREETED','observe'])
+    assert.ok(targets.has(name), name + ' missing from ' + [...targets].join(', '));
+  for (const part of targets) {
+    const located = apply(D, graph, 'ide:source:' + part);
+    assert.equal(located.ide.diagram, null, part);
+    assert.equal(located.build, editor.build);
+    assert.ok(located.ide.source.site, part);
+  }
+  const provider = apply(D, graph, 'ide:source:provider:embody');
+  assert.equal(provider.ide.source.site.property, 'steps[0].provider');
+  assert.ok(shellHtml(D, provider).includes('<mark class="ed-key">'));
   const feature = apply(D, graph, 'ide:open:features/morning.feature');
   assert.doesNotMatch(shellHtml(D, feature), /data-t="ide:circuit"/);
 });

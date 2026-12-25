@@ -46,6 +46,7 @@ import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHt
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { linesOf, editOf, specificationOf, valuesOf } from './syntax.js';
+import { fileSource } from './project-files.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 /** A language's file extension, its profile's first (data/languages), as project-files.js names a feature's and a fixture set's files. @param {any} D @param {string} language */
@@ -411,6 +412,25 @@ function filesOf(D, b) {
 }
 /** @param {any} D @param {any} s */
 export const buildFiles = (D, s) => (s.build?.created ? filesOf(projectData(D, s.build.project), s.build) : {});
+const editorSets = new WeakMap();
+/** Also show SEJ that the project keeps outside this build. Reading these
+ * files must not enroll them in assembly, persistence or a run.
+ * @param {any} D @param {any} s */
+export function buildEditorFiles(D, s) {
+  const files = buildFiles(D, s);
+  if (!s.build?.created || !D.takes) return files;
+  const cached = editorSets.get(files);
+  if (cached && cached.code === D.code) return cached.out;
+  const out = { ...files }, P = D.surface.workspace.paths;
+  for (const [path, text] of Object.entries(D.code ?? {})) {
+    if (Object.hasOwn(files, path) || !path.endsWith(P.sej) || typeof text !== 'string') continue;
+    let value = null;
+    try { value = JSON.parse(text); } catch { /* keep the file readable as received */ }
+    out[path] = { path, name: path.split('/').at(-1), kind: 'sej', language: 'json', text, value, digest: sha256(text) };
+  }
+  editorSets.set(files, { code: D.code, out });
+  return out;
+}
 /** The working revision, by digest: every file the project keeps but its manifest, each by its path and digest. @param {any} D @param {any} b */
 export const workingRevision = (D, b) => sha256(canonical(Object.values(filesOf(projectData(D, b.project), b)).filter((f) => f.path !== D.surface.workspace.paths.manifest).map((f) => [f.path, f.digest])));
 /** The feature files' digests, as the engineer wrote them. @param {any} D @param {any} b @returns {string[]} */
@@ -1075,15 +1095,15 @@ function groupLines(source) {
 
 /**
  * The project editor's code: line numbers, the painted text, each open expression marked with what writes it, a breakpoint on the
- * condition's step, the step paused at and the lines being written. @param {any} D @param {any} f @param {any} b @param {any[]} offers
+ * condition's step, the step paused at and the lines being written. @param {any} D @param {any} f @param {any} b @param {any[]} offers @param {any} site
  */
-function codeHtml(D, f, b, offers) {
-  const W = D.build.words, lines = linesOf(D.languages, f.language, f.text), source = f.text.split('\n'), circuit = f.kind === 'circuit';
+function codeHtml(D, f, b, offers, site) {
+  const W = D.build.words, lines = linesOf(D.languages, f.language, f.text, site), source = f.text.split('\n'), circuit = f.kind === 'circuit';
   const groups = circuit ? groupLines(source) : {}, lineOf = (/** @type {string} */ g) => groups[g]?.[0] ?? -1, w = workOf(b);
   const src = sourcesOf(D, w)[0], dbg = b.debug && src ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : null;
   const step = breakAt(src, b), at = circuit && step ? lineOf(step) : -1;
   const pc = circuit ? (dbg?.caught ? lineOf(dbg.caught.step) : b.pauses ? at : -1) : -1;
-  const here = circuit && b.writing ? (b.writing.condition ? [at, at] : groups[b.writing.group] ?? null) : null;
+  const here = site ? [site.line, site.line] : circuit && b.writing ? (b.writing.condition ? [at, at] : groups[b.writing.group] ?? null) : null;
   const open = (/** @type {number} */ i) => circuit && /^\s*"value": null,?$/.test(source[i]);
   // Each open expression marked; its group's first one carries what writes it.
   const fix = /** @type {Record<number, string>} */ ({});
@@ -1189,7 +1209,7 @@ export function buildWindows(D, s, ui) {
     const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${ui.cbar(W.newTitle, ui.cmd('build:create', GL.create, W.create, W.createAbout) + fromFiles)}${body}${help}</section></div>`;
     return { circuit, title: W.newTitle, file: () => null, changes: `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };
   }
-  const P = D.surface.workspace.paths, files = buildFiles(D, s), w = workOf(b), src = sourcesOf(D, w)[0] ?? null, K = buildKernels(D), offers = offersOf(D, w, src);
+  const P = D.surface.workspace.paths, files = buildEditorFiles(D, s), w = workOf(b), src = sourcesOf(D, w)[0] ?? null, K = buildKernels(D), offers = offersOf(D, w, src);
   // What the last step changed in the SEJ, before and after: circuit maintenance's shared strip.
   let strip = '';
   if (b.edit && src) {
@@ -1227,8 +1247,8 @@ export function buildWindows(D, s, ui) {
     if (!f) return null;
     const pane = f.kind === 'feature'
       ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${editOf(D.languages, specificationOf(D.languages), b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
-      : codeHtml(D, f, b, offers);
-    const editor = f.kind === 'circuit' ? ui.fileViews(D, s, f, pane) : pane;
+      : codeHtml(D, f, b, offers, fileSource(s.ide, f)?.site);
+    const editor = f.path.endsWith(P.sej) ? ui.fileViews(D, s, f, pane) : pane;
     return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${editor}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
   };
   const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${bar}${drawing}</section></div>`;

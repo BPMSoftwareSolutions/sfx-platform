@@ -2596,7 +2596,7 @@ function drawProject(D, state) {
   }
   updateEditorLine();
   placePreview();
-  const tracked = root.querySelector('#project-explorer .ed-file.on');
+  const tracked = root.querySelector('#project-explorer .ed-symbol.on') ?? root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
   requestAnimationFrame(() => projectCam?.frame());
 }
@@ -2658,7 +2658,7 @@ function projectPress(t) {
     const body = root.querySelector('.sr-hit-body');
     if (body) body.scrollTop = 0;
   }
-  if (t.startsWith('ide:source:') || t.startsWith('ide:line:') || t.startsWith('part:operation:')) revealEditorStep();
+  if (x !== s && /^(ide:(source|use|line|locate):|part:operation:)/.test(t)) revealEditorStep();
   if (x.playback && !x.playback.paused) {
     function advance() {
       if (fk?.D.resolution !== D || !fk.S.resolution.playback || fk.S.resolution.playback.paused) return;
@@ -2701,13 +2701,21 @@ function updateEditorLine() {
 }
 // Only a deliberate jump moves the caret. A view switch or redraw never does.
 function revealEditorStep() {
+  const key = /** @type {HTMLElement | null} */ (root.querySelector('.ed-buffer:not([inert]) .ed-key'));
+  const built = /** @type {HTMLElement | null} */ (key?.closest('.sr-bcode'));
+  if (key && built) {
+    const paint = /** @type {HTMLElement} */ (key.closest('.ed-paint'));
+    built.scrollTop += key.getBoundingClientRect().top - built.getBoundingClientRect().top - built.clientHeight / 3;
+    paint.scrollLeft = Math.max(0, key.offsetLeft - paint.clientWidth / 4);
+    return;
+  }
   const input = activeEditor(), row = input?.previousElementSibling?.querySelector('.ed-line.ed-here');
   if (!input || !row) return;
-  const line = Number(input.closest('.ed-code')?.getAttribute('data-line'));
-  const start = input.value.split('\n').slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+  const code = input.closest('.ed-code'), line = Number(code?.getAttribute('data-line'));
+  const start = key ? Number(code?.getAttribute('data-offset')) : input.value.split('\n').slice(0, line).reduce((n, l) => n + l.length + 1, 0);
   input.focus({ preventScroll: true });
   input.setSelectionRange(start, start);
-  input.scrollLeft = 0;
+  input.scrollLeft = key ? Math.max(0, key.offsetLeft - input.clientWidth / 4) : 0;
   input.scrollTop = /** @type {HTMLElement} */ (row).offsetTop - input.clientHeight / 3;
   syncEditorScroll(input);
   updateEditorLine();

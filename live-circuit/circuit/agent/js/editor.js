@@ -2,7 +2,7 @@
 import { icon } from '../../workbench/js/lens.js';
 import { linesOf, valuesOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
-import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf } from './project-files.js';
+import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf, fileSource, sejOutline } from './project-files.js';
 
 /** @param {any} x */
 const esc = x => String(x ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -20,10 +20,43 @@ export function explorerHtml(D, ide, files, o = {}) {
   if (!ide.enabled) ide = {...ide, file:ide.tracked};
   const {words:W,paths:P}=D.surface.workspace;
   const active=files[ide.file];
-  const item=(/** @type {any} */ f)=>{
+  const disclosure = (/** @type {string} */ id, /** @type {string} */ name) =>
+    `<button type="button" class="ed-button ed-disclose" data-t="ide:folder:${esc(id)}" aria-expanded="${ide.expanded.includes(id)}" aria-label="${esc(name)}" title="${esc(name)}">${icon(GL.trail)}</button>`;
+  const outline = (/** @type {any} */ f) => {
+    if (f.error) return '<p>' + esc(f.error) + '</p>';
+    const at = fileSource(ide, f), path = f.path, { sections } = sejOutline(D, f);
+    const jump = (/** @type {any} */ entry, /** @type {string} */ glyph, count = 0) =>
+      button('locate:' + encodeURIComponent(path) + ':' + entry.part,
+        icon(glyph) + '<span>' + esc(entry.label) + '</span>' + (count ? '<small>' + count + '</small>' : ''),
+        'ed-symbol' + (at?.part === entry.part ? ' on' : ''), entry.label + ' · ' + path);
+    const local = (/** @type {any} */ provider) => {
+      const ids = new Set([provider.label]);
+      for (const step of Array.isArray(f.value?.steps) ? f.value.steps : []) {
+        if (step?.provider !== provider.label) continue;
+        const ranges = step.expression?.fields?.at?.value;
+        if (Array.isArray(ranges)) for (const range of ranges) if (range?.circuit) ids.add(range.circuit);
+      }
+      return Object.values(files).filter(x => x.path !== path && ids.has(x.value?.id) &&
+        (x.path.endsWith(P.sej) || x.kind === 'binding')).map(x =>
+        button('open:' + x.path, icon(GL.call) + '<span>' + esc(x.path) + '</span>', 'ed-symbol ed-local', W.open + ' · ' + x.path)).join('');
+    };
+    return '<div class="ed-outline">' + sections.map(section => {
+      const { part, label, items } = section, id = path + '#' + part;
+      const providers = part === 'legend-provider';
+      const glyph = providers ? GL.member : part === 'given' ? GL.serves : part === 'event' ? GL.circuit : GL.ok;
+      const children = ide.expanded.includes(id) ? items.map((/** @type {any} */ x) =>
+        jump(x, providers ? GL.member : GL.code, x.uses.length > 1 ? x.uses.length : 0) + (providers ? local(x) : '')).join('') : '';
+      return '<div class="ed-branch">' + (items.length ? disclosure(id, W.outline + ' · ' + label + ' · ' + path) : '')
+        + jump(section, glyph, items.length) + '</div>' + (children ? '<div class="ed-outline">' + children + '</div>' : '');
+    }).join('') + '</div>';
+  };
+  const item=(/** @type {any} */ f, display='')=>{
     const on=f.path===ide.file;
-    const label=f.kind === 'import' ? f.name : basename(f.path);
-    const line=button('open:'+f.path, badge(D,f)+'<span>'+esc(label)+'</span>'+(ide.edits[f.path]!=null?' ●':''),'ed-file'+(on?(ide.enabled?' seg-b on':' on'):''),f.path);
+    const label=f.kind === 'import' ? f.name : display || basename(f.path);
+    const open=button('open:'+f.path, badge(D,f)+'<span>'+esc(label)+'</span>'+(ide.edits[f.path]!=null?' ●':''),'ed-file'+(on?(ide.enabled?' seg-b on':' on'):''),f.path);
+    const line = f.path.endsWith(P.sej)
+      ? '<div class="ed-branch">' + disclosure(f.path, W.outline + ' · ' + f.path) + open + '</div>'
+        + (ide.expanded.includes(f.path) ? outline(bufferOf(D, files, ide, f.path)) : '') : open;
     const links=on && f.calls?.length ? f.calls.map((/** @type {any} */ e)=>e.target ?
       button('follow:'+e.operation, icon(GL.trail)+esc(e.operation)+' → '+esc(basename(e.target).replace(P.sej,'')), 'ed-link',e.target) : '').join('') : '';
     const callers=on && f.sc ? Object.values(files).filter(k=>k.calls?.some((/** @type {any} */ e)=>e.target===f.path)).map(k=>
@@ -33,13 +66,16 @@ export function explorerHtml(D, ide, files, o = {}) {
   const group=(/** @type {string} */ dir, title=dir)=>{
     const expanded=ide.expanded.includes(dir), entries=Object.values(files).filter(f=>f.path.startsWith(dir+'/')).sort((a,b)=>Number(!!a.origin?.origin)-Number(!!b.origin?.origin));
     return button('folder:'+dir,icon(GL.trail)+esc(title)+'<small>'+entries.length+'</small>','ed-folder'+(expanded?' expanded':''))+
-      (expanded?entries.map((f,i)=>(f.origin?.origin && !entries[i-1]?.origin?.origin?'<div class="ed-sub">'+esc(W.runtime)+'</div>':'')+item(f)).join(''):'');
+      (expanded?entries.map((f,i)=>(f.origin?.origin && !entries[i-1]?.origin?.origin?'<div class="ed-sub">'+esc(W.runtime)+'</div>':'')+item(f,f.path.slice(dir.length+1))).join(''):'');
   };
+  const folders = [P.features,P.circuits,P.fixtures,P.bindings];
+  const extra = new Set(Object.keys(files).filter(p => p.includes('/') && !p.startsWith(P.repository+'/')).map(p => p.split('/')[0]));
+  const roots = Object.values(files).filter(f => !f.path.includes('/') && f.path.endsWith(P.sej));
   return `<aside id="project-explorer" class="ed-layout ed-explorer" aria-label="${esc(W.explorer)}">
     ${o.framed ? '' : `<header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>`}
     <div class="ed-tree">${Object.values(files).some(f=>f.path.startsWith(P.repository+'/')) ? group(P.repository,W.imported) : ''}
       <h3>${esc(o.title ?? W.project)}</h3>
-      ${files[P.manifest]? item(files[P.manifest])+[P.features,P.circuits,P.fixtures,P.bindings].map(x=>group(x)).join('')+[P.providers,P.database].filter(x=>x && Object.values(files).some(f=>f.path.startsWith(x+'/'))).map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? W.pending)+'</p>'}
+      ${files[P.manifest]? item(files[P.manifest])+roots.map(f=>item(f)).join('')+[...new Set([...folders,...extra])].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? W.pending)+'</p>'}
     </div>
     ${active?.feature?'<footer>'+button('open:'+active.feature,icon(GL.serves)+esc(basename(active.feature)),'',active.feature)+'</footer>':''}
   </aside>`;
@@ -68,12 +104,13 @@ export function syncEditorScroll(input) {
 function code(D,f,ide,span=null) {
   const W=D.surface.workspace.words;
   const text=f.text, first=f.origin?.origin?.first ?? 1;
-  const lines=linesOf(D.languages, f.language,text);
+  const site = !span && fileSource(ide, f)?.site;
+  const lines=linesOf(D.languages, f.language,text,site);
   const step = ide.focus || (f.sc && !f.error ? f.value.steps[0]?.name : '');
   const at=span?{}:stepLines(f);
   const line=span ? span.lines[0]-first : at[step] ?? -1;
   const selected=ide.suggestions[0], point=selected? text.slice(0,selected.start).split('\n').length-1 : -1;
-  const pos=point>=0 ? point : ide.highlight ?? line;
+  const pos=point>=0 ? point : site?.line ?? ide.highlight ?? line;
   const active=(/** @type {number} */ i)=>span ? i+first>=span.lines[0] && i+first<=span.lines[1] : pos===i;
   // A breakpoint can stand on each step's line of a circuit file; the paused step and the cursor are marked beside it.
   const onLine=Object.fromEntries(Object.entries(at).map(([k,v])=>[v,k])), points=ide.points[f.path]??{};
@@ -89,7 +126,7 @@ function code(D,f,ide,span=null) {
   const readonly=!f.editable || ide.frames.length;
   const options=selected? `<div class="ed-complete" role="listbox" aria-label="${esc(W.suggest)}">
       ${ide.suggestions.map((/** @type {any} */ o,/** @type {number} */ i)=>button('accept:'+i, icon(GL.code)+'<b>'+esc(o.value)+'</b><small>'+esc(o.from)+'</small>',i===ide.pick?'picked':'')).join('')}</div>`:'';
-  return `<div class="ed-code" data-path="${esc(f.path)}" data-line="${pos}" data-position="${esc(ide.focus)}">
+  return `<div class="ed-code" data-path="${esc(f.path)}" data-line="${pos}" data-position="${esc(ide.focus)}"${site ? ` data-offset="${site.offset}"` : ''}>
     <div class="ed-gutter">${numbers}</div>
     <div class="ed-text"><pre class="ed-paint" aria-hidden="true">${body}</pre>
     <textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${esc(f.path)}" data-t="input:sej" ${readonly?'readonly':''}>${esc(text)}</textarea>${options}</div>
@@ -101,12 +138,14 @@ function flow(D,ide,f,api) {
   if (!f.value?.steps || !Array.isArray(f.value.steps) || f.error) return '';
   const W=D.surface.workspace.words;
   const frame=ide.frames.at(-1);
+  const source = fileSource(ide, f);
+  const current = source ? source.site.step : ide.focus || (f.sc && f.value.steps[0]?.name);
   const parts=f.value.steps.map((/** @type {any} */ step)=>{
     const t=step.name, op=f.sc?.operations.find((/** @type {any} */ x)=>x.id===t);
     const part=!ide.frames.length && op && api.issue && api.spec.obligation===f.sc.obligation;
     const reached=frame?.events.slice(0,frame.index).some((/** @type {any} */ e)=>e.name===t);
     const label=op?.label??t, point=ide.points[f.path]?.[t];
-    const cls=(t===(ide.focus || (f.sc && f.value.steps[0]?.name))?' on seg-b':reached?' done':'')+(point?' has-bp':'')+(t===ide.cursor?' at-cursor':'');
+    const cls=(t===current?' on seg-b':reached?' done':'')+(point?' has-bp':'')+(t===ide.cursor?' at-cursor':'');
     const press=frame && frame.path===f.path ? 'ide:cursor:' : part ? 'part:operation:' : 'ide:line:';
     return `<button class="ed-button${cls}" data-t="${press}${esc(t)}" title="${esc(t)} · ${esc(step.provider??'')}${point?' · '+esc(W.breakpoint):''}">${point?icon(point.condition?GL.condition:GL.breakpoint):''}${esc(label)}</button>`;
   });
@@ -194,7 +233,7 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   const history = diagnostic && compact ? '<details class="ed-history"><summary>'+esc(api.issue.status)+' · '+esc(api.issue.operation)+' · '+esc(api.issue.path)+' L'+esc(api.issue.line)+'</summary>'+diagnostic+'</details>' : diagnostic;
   const filePane = (/** @type {any} */ file, /** @type {any} */ range=null) => {
     const text = code(D,file,passive?{...ide,suggestions:[],focus:'',highlight:null,cursor:null}:ide,range);
-    if (file.sc && o.fileViews) return `<div class="ed-pane">${o.fileViews(D,s,file,text)}</div>`;
+    if (!range && file.path.endsWith(P.sej) && o.fileViews) return `<div class="ed-pane">${o.fileViews(D,s,file,text)}</div>`;
     return `<div class="ed-pane">
     <div class="ed-crumb">${range?'<a title="'+esc(range.link)+'" target="_blank" rel="noopener" href="'+esc(range.link)+'">'+esc(file.path.split('/').join('  /  '))+'</a>':esc(file.path.split('/').join('  /  '))}<small>${range?esc(range.lines.join('–')):esc(file.digest.slice(7,19))}</small></div>
     ${text}</div>`;

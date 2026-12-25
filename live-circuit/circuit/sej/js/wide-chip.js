@@ -3,14 +3,14 @@
 import { KERNEL_MARKS } from './kernels.js';
 import { esc as escapeText } from './draw.js';
 
-export function wideChipSvg({ drawing: d, parts, observation }, { mini, outcome, sel, related, lights, cursor, prefix = 'part:', esc = escapeText } = {}) {
+export function wideChipSvg({ drawing: d, parts, observation }, { mini, outcome, sel, related, lights, cursor, navigate, prefix = 'part:', esc = escapeText } = {}) {
   const shape = s => {
     const attrs = `class="${esc(s.class)}"`;
     if (s.points) return `<polygon ${attrs} points="${s.points}"/>`;
     if (s.r != null) return `<circle ${attrs} cx="${s.cx}" cy="${s.cy}" r="${s.r}"/>`;
     return `<rect ${attrs} x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx}"/>`;
   };
-  const word = w => `<text x="${w.x}" y="${w.y}" class="${esc(w.class)}" font-size="${w.size}">${esc(w.text === observation.idle && outcome ? outcome : w.text)}</text>`;
+  const word = w => `<text x="${w.x}" y="${w.y}" class="${esc(w.class)}" font-size="${w.size}"${navigate ? target(w.section, w.text) : ''}>${esc(w.text === observation.idle && outcome ? outcome : w.text)}</text>`;
   const glyph = g => `<use href="#i-${esc(g.name)}" x="${g.x}" y="${g.y}" width="${g.size}" height="${g.size}" class="${esc(g.class)}"/>`;
   const mark = m => KERNEL_MARKS[m.asset] ? `<image href="${esc(KERNEL_MARKS[m.asset])}" x="${m.x}" y="${m.y}" width="${m.size}" height="${m.size}"/>` : '';
 
@@ -18,15 +18,19 @@ export function wideChipSvg({ drawing: d, parts, observation }, { mini, outcome,
   const state = (t, kind) => t === sel ? ' is-sel' : related?.has(t) ? ' is-rel' : lights?.has(t) ? ` is-lit${kind === 'fixture' || kind === 'fixtures' ? ` ${lights.get(t)}` : ''}` : '';
   const target = (t, label) => mini || !t ? '' : ` data-t="${esc(prefix + t)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
   // Follow the wire between the actual parts, including the return trip.
-  const at = cursor && new Map(parts.map(p => [p.node.id, p.t]));
+  const at = (cursor || navigate) && new Map(parts.map(p => [p.node.id, p.t]));
   const flow = w => {
-    if (!at || !w.from || !cursor.from) return '';
+    if (!at || !w.from || !cursor?.from) return '';
     const from = cursor.from === 'event' ? 'given' : cursor.from;
     if (at.get(w.from) === from && at.get(w.to) === cursor.t) return ' is-flowing';
     if (at.get(w.to) === from && at.get(w.from) === cursor.t) return ' is-flowing is-reversed';
     return '';
   };
-  const wires = d.wires.map(w => `<path class="${esc(w.class)}${flow(w)}" d="${w.d}"${w.from ? ` data-from="${esc(w.from)}" data-to="${esc(w.to)}"` : ''}/>`);
+  const wires = d.wires.map(w => {
+    // A wire is a pointer shortcut to its destination, already in the tab order.
+    const to = navigate && !mini && at.get(w.to);
+    return `<path class="${esc(w.class)}${flow(w)}" d="${w.d}"${w.from ? ` data-from="${esc(w.from)}" data-to="${esc(w.to)}"` : ''}${to ? ` data-t="${esc(prefix + to)}"` : ''}/>`;
+  });
   const active = cursor && parts.find(p => p.t === cursor.t)?.node;
   const nodes = parts.map(({ node: n, t, kind, key, through }) => {
     const binding = kind === 'provider' ? ` data-sej-provider="${esc(key)}" data-through="${esc(through)}"`

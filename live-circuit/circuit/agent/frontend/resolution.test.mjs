@@ -477,6 +477,13 @@ test('the SEJ project in the editor: every scenario its own file, followed in Ex
   // The Explorer folds to its edge as the view changes; slid out, as a person presses its tab, it still holds the tracked file.
   assert.ok(shellHtml(D, apply(D, apply(D, restoredSidebar, 'view:' + D.surface.views[1].id), 'lay:peek:explorer')).includes('ed-file on" title="' + edge.target + '"'), 'Rules keeps the tracked file');
   const paused = apply(D, opened, 'ide:debug'), enter = apply(D, apply(D, paused, 'explorer'), 'ide:into'), back = apply(D, enter, 'explorer');
+  const at = apply(D, paused, 'ide:locate:' + encodeURIComponent(file.path) + ':legend-provider');
+  const nextUse = apply(D, at, 'ide:use:next');
+  assert.ok(paused.ide.frames.length && nextUse.ide.source.index === 1);
+  assert.equal(nextUse.ide.frames, paused.ide.frames);
+  assert.equal(nextUse.ide.focus, paused.ide.focus);
+  assert.equal(nextUse.ide.fixture, paused.ide.fixture);
+  assert.equal(nextUse.ide.source.site.property, 'steps[1].provider');
   assert.ok(enter.ide.frames.length === 2 && back.ide.frames === enter.ide.frames && back.ide.file === edge.target && !back.ide.hidden && back.ide.tabs.includes(file.path), 'Explorer keeps the tabs and the paused frame across a call');
   const baseline = apply(D, opened, 'ide:run'), changed = JSON.parse(file.text), original = baseline.ide.result;
   const other = changed.outcomes.find((/** @type {any} */ o) => o.id !== original.outcome);

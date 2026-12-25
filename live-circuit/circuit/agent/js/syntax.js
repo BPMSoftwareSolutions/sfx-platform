@@ -30,8 +30,11 @@ const esc = (/** @type {any} */ s) => String(s).replace(/&/g, '&amp;').replace(/
 const compiled = new WeakMap();
 
 /** Paint a file in one pass so multiline tokens keep their colour on each numbered line.
- * @param {any} L @param {string} language @param {string} text */
-export const linesOf = (L, language, text) => tokensOf(L, language, text).map(tokens => spans(tokens));
+ * @param {any} L @param {string} language @param {string} text
+ * @param {{line:number,from:number,to:number}} [site] */
+export const linesOf = (L, language, text, site) => tokensOf(L, language, text).map((tokens, i) => site?.line === i
+  ? spans(tokens, 0, site.from) + '<mark class="ed-key">' + spans(tokens, site.from, site.to) + '</mark>' + spans(tokens, site.to)
+  : spans(tokens));
 /**
  * Each line of a text in colour, cut where the caller marks a range on it: for each line, its colour from one offset to another, read as
  * the whole text reads, so a part of a line drawn apart (a button over an expression) keeps the colours it has in place.
