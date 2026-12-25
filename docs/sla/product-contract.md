@@ -45,6 +45,12 @@ A new SEJ project is data. Its canonical feature defines its inputs, event, prov
 - The platform projects only the declared answer fields. The SEJ circuit selects its outcome. The page presents only the matching result and the run identity. Edits clear prior answers. A late response cannot populate a different page.
 - Qualify the same unchanged consumer with independent project declarations and adverse cases. Keep project-specific cases in tests and the projects themselves. A regression that introduces application-specific dispatch, fields or copy in a shared client requires extraction.
 
+### Project code verb providers
+
+Build, Transform, Verify, Publish, Execute and Debug are consumer roles. A project binds a role to a provider in `scenarios/providers.json`, outside the source revision. The estate owns the executable declaration. Each press checks the project, revision, capability, operations digest, resolved input contract and terminal result contract. A missing or stale binding grants no provider call. A project cannot choose a route or an admission operation. Local editing, compilation and fixture checks remain available independently of a remote provider.
+
+An explicit press admits one estate run and follows its own events. Opening or reloading a project admits none. The engineer can run Transform again from Assembly. Keep the last verified result until its replacement passes the project checks and its edit is acknowledged. Saving project documents is a separate operation. The API catalogue supplies transport and storage independently of the project's choice of provider.
+
 ## Architecture components and vocabulary
 
 The product has five architecture components. There are no others.

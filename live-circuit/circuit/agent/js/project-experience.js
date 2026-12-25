@@ -325,8 +325,7 @@ const editRuns = (D, s) => { const l = s.lang && s.build?.created ? langDocs(D, 
  */
 export const docsAt = (D, s, x = s, t = '', after = false) => { const at = after ? x : s; return [...heldDocs(D, at), ...buildHeld(D, at), ...editRuns(D, at), ...(t ? layoutDocs(D, s, x, t) : [])]; };
 
-/** All these steps must be present, in order, before asking the agent.
- * A command id alone also names the previous grouped proposal. */
+/** The eight proposal stages, for qualification of the proposal declaration. */
 export const proposalSteps = ['derive', 'observe', 'bind', 'resolve', 'infer', 'account', 'word', 'answer'];
 const inferenceFile = 'scenarios/inference.json';
 const runKey = /^[a-zA-Z0-9-]{1,120}$/;
@@ -362,7 +361,7 @@ export function transformationOf(base, s, run) {
         !Object.hasOwn(sources, m.prefix + '-' + m.start) || !linesHold(m, sources))) throw Error('INVALID_READING');
   const world = { id, modules, sources, digest, n: revision.n, label: revision.label };
   const worded = output.questions.some((/** @type {any} */ q) => q.role === 'word');
-  const data = { ...base, transforming: false, project: { ...base.project, revisions: [{ id, n: revision.n, label: revision.label }] },
+  const data = { ...base, imported: base, transforming: false, project: { ...base.project, revisions: [{ id, n: revision.n, label: revision.label }] },
     review: { ...base.review, revision: id, origins: originsOf(base, modules) }, answered: { world, worded, rows: /** @type {any[]} */ ([]) },
     ruleset: { ...base.ruleset, digest: resolution.rules }, obligations, inference,
     wording: { scenarios: Object.fromEntries(document.scenarios.map((/** @type {any} */ sc) => [sc.obligation, { label: sc.label }])) } };
@@ -485,8 +484,8 @@ export function transformRequestOf(D) {
   return request;
 }
 
-/** A transform starts only from the explicit command. Recheck ownership
- * after every await, including the catalogue read and the single edit.
+/** Transform starts only from the explicit command. Resolve its estate
+ * binding on every press. Recheck ownership before the single edit.
  * @param {any} D @param {any} io */
 export async function transformTurn(D, io) {
   if (D.transforming || !io.current()) return null;
@@ -494,15 +493,8 @@ export async function transformTurn(D, io) {
   const current = () => io.current() && D.project.revisions[0].id === revision;
   D.transforming = true;
   try {
-    const selected = await io.catalogue();
-    if (!current()) return null;
-    const missing = D.takes.transform.filter((/** @type {string} */ id) => !selected.ids.has(id));
-    if (missing.length) return { missing };
-    const steps = await selected.proposal();
-    if (!current()) return null;
-    if (canonical(steps) !== canonical(proposalSteps)) return { missing: [D.ruleset.command] };
-    const run = await io.start(D.agent, transformRequestOf(D));
-    if (!current()) return null;
+    const run = await io.invoke(transformRequestOf(D));
+    if (!current() || !run) return null;
     const result = transformationOf(D, io.state(), run);
     const changes = result.files.map(({ file, text }) => ({ file, write: text.replace(/\n$/, '').split('\n') }));
     const receipt = await io.keep(changes);

@@ -271,7 +271,7 @@ function pricesRoute(given) {
   return '/sfx/v1/gcp/prices?' + p;
 }
 
-export async function declaredWorkspaceResponse(url, method, forward, identity) {
+export async function declaredWorkspaceResponse(url, method, forward, identity, body) {
   const path = url.pathname;
   if (method === 'GET') {
     if (path === '/workspace/session') {
@@ -439,6 +439,18 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
         return Response.json({ error: error.code }, { status: error.status });
       }
     }
+  }
+  // The project-store command uses POST even for a digest read. Never proxy a
+  // write, a principal, extra fields or ambiguous JSON through this adapter.
+  if (method === 'POST' && path === '/workspace/project-documents') {
+    let query;
+    try { query = JSON.parse(String(body)); } catch { /* refused below */ }
+    if (url.search || query?.operation !== 'read' || Object.keys(query).length !== 4 ||
+        ![query.project, query.kind, query.digest].every(x => typeof x === 'string') ||
+        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(query.project) ||
+        !/^[a-z][a-z0-9-]{0,99}$/.test(query.kind) || !/^sha256:[0-9a-f]{64}$/.test(query.digest) ||
+        JSON.stringify(query) !== String(body)) return Response.json({ error: 'PROJECT_DOCUMENT_READ_INVALID' }, { status: 400 });
+    return forward('/sfx/v1/project-documents');
   }
   // One private collection. The catalogue binds its owner from the session.
   if (path === '/workspace/fixture-drafts' && (method === 'GET' || method === 'POST')) {

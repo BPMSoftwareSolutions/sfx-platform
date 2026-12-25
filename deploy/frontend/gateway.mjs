@@ -170,10 +170,9 @@ export function gateway({ origin, assets, request = fetch }) {
         if (!token) return json(res, 401, { error: 'SIGN_IN_REQUIRED' });
         const supplied = {};
         for (const key of ['idempotency-key', 'last-event-id', 'accept']) if (req.headers[key]) supplied[key] = req.headers[key];
-        // Only run admissions, conversions and the caller's fixture drafts forward JSON bodies.
-        const body = method === 'POST' && [prefix + '/runs', prefix + '/sej-conversions', prefix + '/fixture-drafts'].includes(path) ? await readBody(req, 16 * 1024 * 1024) : undefined;
+        const body = method === 'POST' && [prefix + '/runs', prefix + '/sej-conversions', prefix + '/fixture-drafts', prefix + '/project-documents'].includes(path) ? await readBody(req, 16 * 1024 * 1024) : undefined;
         const forward = route => call(route, method, body, token, supplied);
-        const response = await declaredWorkspaceResponse(url, method, forward);
+        const response = await declaredWorkspaceResponse(url, method, forward, undefined, body);
         return await sendResponse(req, res, response);
       }
       if (!['GET', 'HEAD'].includes(method)) return json(res, 405, { error: 'METHOD_NOT_ALLOWED' });

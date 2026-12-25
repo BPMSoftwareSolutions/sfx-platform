@@ -26,6 +26,7 @@
  *
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s) · gainOf(D, s)
  */
+import { bindingOf as verbBinding } from './project-verbs.js';
 import { checkedDefault, resolverOf } from './resolution.js';
 import { fact, visualFindings, visualGherkin } from '../../sej/js/visual.js';
 import { fill } from '../../sej/js/model.js';
@@ -625,6 +626,7 @@ function verbOf(D, s) {
   if (!s.resolved.includes(s.rev)) return 'transform';
   if (resOf(D, s).some((/** @type {any} */ r) => !D.ruleset.resolved.includes(r.disposition))) return null;
   if (!s.verified.includes(s.rev)) return 'verify';
+  if (D.takes && D.verification) return !s.published.includes(s.rev) ? 'publish' : 'execute';
   const p = proofOf(D, s);
   if (!s.published.includes(s.rev)) return p && p.held === p.cases ? 'publish' : null;
   return !s.executed.includes(s.rev) && D.assembly.runs.traces.some((/** @type {any} */ x) => ctx(D).trace(s, x.test)) ? 'execute' : null;
@@ -1158,6 +1160,19 @@ function chipDrawing(D, s, sc) {
 
 // ------------------------------------------------------------------ the shell
 
+/** @param {any} D */
+function providerStatus(D) {
+  const live = D.verbRun;
+  if (!live) return '';
+  const run = live.id ? `<a target="_blank" rel="noopener" href="/circuit/explorer?run=${encodeURIComponent(live.id)}&amp;capability=${encodeURIComponent(live.provider)}&amp;namespace=sidefx%3Acapabilities&amp;at=observe">Live circuit · ${esc(live.id.slice(0, 8))}</a>` : '';
+  const action = D.surface.verbs[live.verb]?.label ?? live.verb;
+  const name = live.provider ?? action;
+  const message = live.error ?? live.phase;
+  const op = live.pending && live.operation ? ' · ' + live.operation : '';
+  return `<div class="sr-provider" role="${live.error ? 'alert' : 'status'}"><strong>${esc(name)}</strong><span title="${esc(message + op)}">${esc(message + op)}</span>${run}</div>`;
+}
+
+
 /** @param {any} D @param {any} s */
 function viewbar(D, s) {
 
@@ -1165,7 +1180,16 @@ function viewbar(D, s) {
   const W = D.surface.workspace.words;
   const toggle = (s.ide.hidden ? W.expandExplorer : W.collapseExplorer)+' · '+W.sidebarKey;
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
+  const repeat = D.takes && D.answered && !Object.keys(s.ide.edits).length && !D.verbRun?.pending
+    ? btn('transform', icon(GL.transform) + esc(D.surface.verbs.transform.label), 'tb sr-go', D.surface.verbs.transform.about) : '';
   const command = s.ide.enabled ? verbBtn(D,s) : '';
+  let debug = '';
+  if (repeat && verbOf(D, s) !== 'debug') {
+    try {
+      const provider = verbBinding(D, 'debug').provider;
+      debug = btn('debug', icon(GL.debug) + esc(D.surface.verbs.debug.label), 'tb', D.surface.verbs.debug.about + ' · ' + provider);
+    } catch { /* No bound failing case. */ }
+  }
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
   // Build is a new project of its own: none of the transformed project's views stand over it.
   const windows = menuButton(D.windows, s.lay, { icon });
@@ -1173,8 +1197,8 @@ function viewbar(D, s) {
   const run = page && buildData(D, s)?.built
     ? btn('build:run', icon(GL.execute) + esc(W.runPage), 'tb sr-go')
     : page ? `<span class="hint">${esc(W.stalePreview)}</span>` : '';
-  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
-  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div><span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${command}</div>`;
+  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
+  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div>${repeat}${debug}${providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${command}</div>`;
 }
 
 /** What the project's state counts, as the status line under the view: each item worked out from the resolution, and pressed, its record. @param {any} D @param {any} s */
@@ -2159,6 +2183,12 @@ export function resolutionPage(D, s) {
     add('page', { html: page(D, s), title: v.label, glyph: v.glyph });
     add('scenario', { html: scenarioRun(D, s) });
     if (s.dock) add('agent', { html: dock(D, s, true) });
+  }
+  // Keep the project's arrangement. The shared run renderer supplies the
+  // same circuit as the coding agent, in the active work pane.
+  const host = wins.find(w => w.id === (s.build ? 'circuit' : 'page'));
+  if (host && D.verbRun?.pending && D.verbRun.svg) {
+    host.html = `<div class="ca-circuit wb-surface sr-live-provider">${String(D.verbRun.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>`;
   }
   const html = windowsHtml(D.windows, s.lay, mode, wins, { ...I, active: activeWindowOf(D, s) });
   return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${viewbar(D,s)}<main class="stage sr-stage sr-arranged">${html}</main></div>`;

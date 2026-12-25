@@ -306,7 +306,6 @@ function opened() {
 
 test('the real turn supplies the same board, chips, source and editor after the three edits are reloaded', async () => {
   const { base, s } = opened(), calls = [], runId = randomUUID();
-  const catalogue = async () => ({ ids: new Set(base.takes.transform), proposal: async () => form.steps });
   const read = () => ({ ...options, request });
   let files, run;
   const outputs = new Map(), conversationId = randomUUID(), saveId = randomUUID(), streams = [];
@@ -343,7 +342,8 @@ test('the real turn supplies the same board, chips, source and editor after the 
     streams.push(id);
     on('run.exited', { cursor: 1, payload: { state: 'completed' } });
   }
-  const io = { catalogue, current: () => true, state: () => s, ...projectCommands(base, call, stream) };
+  const transport = projectCommands(base, call, stream);
+  const io = { current: () => true, state: () => s, keep: transport.keep, invoke: input => transport.start(base.agent, input) };
   assert.deepEqual(proposalSteps, form.steps);
   const transformed = await transformTurn(base, io);
   assert.deepEqual(calls, [base.agent, 'send-agent-message']);
@@ -362,7 +362,8 @@ test('the real turn supplies the same board, chips, source and editor after the 
     assert.deepEqual(world.record(state), off.output.resolution);
     const html = shellHtml(data, state);
     assert.match(html, /sr-asm/);
-    assert.doesNotMatch(html, /data-t="transform"/);
+    // A completed turn can be run again without erasing the Assembly.
+    assert.equal(html.match(/data-t="transform"/g)?.length, 1);
     const [choice] = run.output.output.choices;
     assert.equal(state.worded, false);
     const pending = apply(data, state, 'trigger:' + choice.action);
@@ -398,33 +399,25 @@ test('the real turn supplies the same board, chips, source and editor after the 
   assert.throws(() => transformationOf(base, s, { ...run, runId: '../other' }), /NOT_TRANSFORMED/);
   assert.throws(() => transformationOf(base, s, { ...run, output: { ...run.output, inputRevision: sha256('late') } }), /STALE_REVISION/);
   for (const receipt of [{ status: 'REFUSED' }, { status: 'KEPT', projectId: 'other' }, { status: 'KEPT', conversationId: null }]) {
-    await assert.rejects(transformTurn(base, { ...io, start: () => run,
+    await assert.rejects(transformTurn(base, { ...io, invoke: () => run,
       keep: () => ({ command: 'send-agent-message', conversationId, ...receipt }) }), /NOT_KEPT/);
     assert.equal(base.transforming, false);
     assert.equal(base.answered, undefined);
   }
 });
 
-test('navigation, incomplete catalogues, the old proposal and superseded turns never write', async () => {
+test('navigation, absent provider bindings and superseded turns never write', async () => {
   const { base, s } = opened();
   assert.ok(shellHtml(base, s).includes('data-t="transform"'));
   assert.match(shellHtml(base, apply(base, s, 'view:rules')), /resolver/);
-  const ids = new Set(base.takes.transform);
-  const io = { current: () => true, state: () => s, start: assert.fail, keep: assert.fail };
-  for (const missing of ids) {
-    const part = new Set(ids);
-    part.delete(missing);
-    assert.deepEqual(await transformTurn(base, { ...io, catalogue: () => ({ids: part}) }), {missing: [missing]});
-  }
-  const old = () => ({ids, proposal: () => ['derive', 'ask', 'answer']});
-  assert.deepEqual(await transformTurn(base, { ...io, catalogue: old }), {missing: [form.id]});
+  const io = { current: () => true, state: () => s, invoke: assert.fail, keep: assert.fail };
+  await assert.rejects(transformTurn(base, { ...io, invoke: () => { throw Error('PROVIDER_NOT_BOUND'); } }), /PROVIDER_NOT_BOUND/);
   let current = true;
-  const catalogue = () => ({ids, proposal: () => form.steps});
-  const pending = transformTurn(base, { ...io, catalogue, start: () => ({code: 'RUN_FAILED'}) });
-  assert.equal(await transformTurn(base, { ...io, catalogue: assert.fail }), null);
+  const pending = transformTurn(base, { ...io, invoke: () => ({code: 'RUN_FAILED'}) });
+  assert.equal(await transformTurn(base, io), null);
   await assert.rejects(pending, /RUN_FAILED/);
-  const late = await transformTurn(base, { ...io, catalogue, current: () => current,
-    start: async () => { current = false; return {}; } });
+  const late = await transformTurn(base, { ...io, current: () => current,
+    invoke: async () => { current = false; return {}; } });
   assert.equal(late, null);
   assert.equal(base.transforming, false);
 });

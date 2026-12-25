@@ -50,7 +50,9 @@ import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
-import { buildPreview } from './build.js';
+import { buildPreview, buildRequest, buildPress } from './build.js';
+import { PROVIDERS, bindingOf, projectVerbs, runProjectVerb } from './project-verbs.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
@@ -325,6 +327,10 @@ async function readOutput(as, run) {
 
 /** Maintenance's engine and words, loaded once the person first opens a run's circuits. @type {Promise<any> | null} */
 let engine = null;
+function circuitEngine() {
+  return engine ??= Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'), emblemsRead()])
+    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), shared: reads.declarationReads(), W: data.W, emblems }));
+}
 let signedOut = false;
 /** @type {string[]} */
 let visible = [];
@@ -356,10 +362,8 @@ async function readCircuits(run) {
   const mine = ++asks;
   circuitAsks.set(run, mine);
   S = circuitReading(S, run); draw();
-  engine ??= Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'), emblemsRead()])
-    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), shared: reads.declarationReads(), W: data.W, emblems }));
   try {
-    const e = await engine;
+    const e = await circuitEngine();
     if (circuitAsks.get(run) !== mine) return;
     if (!caches.has(run)) caches.set(run, e.circuitCache());
     const cache = caches.get(run), current = () => circuitAsks.get(run) === mine && !!S.circuits[run];
@@ -817,7 +821,7 @@ async function frontendRead() {
       // The import pins its files by digest: its commit names the revision only while every one of them stands.
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
-      Object.assign(X, { repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
+      Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
       // Reopened where it was from the files it keeps, its feature and SEJ included; one that keeps nothing of Build's but its manifest opens
@@ -910,6 +914,9 @@ async function projectRead(data, id, kernels, code) {
   data.drawingFiles = drawingFiles(draft);
   // So are its scenarios (docs/frontend-kernel/project-scenarios.md): the IDE reads them against the revision it shows.
   data.repository = record.repository?.repo ?? null;
+  data.snapshot = { base: files, files: draft };
+  // An imported repository cannot grant itself a provider binding.
+  data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
   data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;
   if (!edits.length && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
@@ -1546,37 +1553,111 @@ async function drawingPress(action) {
     if (current()) drawFrontend();
   }
 }
-/** On Transform only. The index can establish absence. Check the actual
- * selected proposal before admitting an agent turn. @param {any} D */
-async function transformProject(D) {
-  const current = () => fk?.D.resolution === D;
-  const needs = (/** @type {string[]} */ lacks) => {
-    if (current()) showProject(D, resolution.waitedOn(D, fk.S.resolution, D.turn, D.surface.verbs.transform.asks, lacks));
+/** The snapshot includes project-only metadata, even though the executable
+ * source digest excludes it. Never save over a different imported revision.
+ * @param {any} D */
+async function checkSnapshot(D) {
+  const body = await fetched('/workspace/agent-projects/' + encodeURIComponent(D.project.id));
+  if (body.projectId !== D.project.id || body.conversationId !== D.editsIn ||
+      canonical(foldEdits(D.snapshot.base, body.changes)) !== canonical(D.snapshot.files)) throw Error('PROJECT_CHANGED_RELOAD');
+}
+
+/** A live drawing uses the same engine, cache and event stream as a conversation.
+ * Every redraw is driven by events from the admitted run, without polling.
+ * @param {any} live @param {()=>boolean} current */
+function projectStream(live, current) {
+  const events = /** @type {any[]} */ ([]);
+  let scheduled = false, cursor = 0, generation = 0;
+  /** @type {any} */ let cache;
+  async function render() {
+    scheduled = false;
+    if (!current() || !live.pending) return;
+    const turn = ++generation;
+    try {
+      const e = await circuitEngine();
+      const read = e.read.forTurn(() => current() && live.pending ? 0 : -1);
+      await e.runCircuits(read, live.id, e.W, { project: true, shared: e.shared, emblems: e.emblems,
+        events: events.slice(), cache: cache ??= e.circuitCache(), wait: false, explore: W.surface.circuit.explore,
+        drawn: (/** @type {any} */ drawing) => {
+          if (!current() || !live.pending || generation !== turn || !drawing?.svg) return;
+          live.svg = drawing.svg;
+          drawFrontend();
+        } });
+    } catch { /* The run link and live operation remain available independently of the drawing. */ }
+  }
+  return (/** @type {string} */ path, /** @type {any} */ on, /** @type {AbortSignal} */ signal) =>
+    runStream(path, (kind, event, id) => {
+      on(kind, event, id);
+      if (!current() || !event || event.cursor <= cursor || !Number.isSafeInteger(event.cursor)) return;
+      cursor = event.cursor;
+      events.push(event);
+      const cell = event.payload?.cellId;
+      if (typeof cell === 'string' && cell.startsWith('cell:mechanic:')) live.operation = cell.slice(14);
+      if (!scheduled) { scheduled = true; setTimeout(() => { if (current() && live.pending) { drawFrontend(); void render(); } }, LOOK.circuit.live); }
+    }, signal);
+}
+
+/** @param {any} D @param {string} verb */
+async function projectVerb(D, verb) {
+  if (D.verbRun?.pending) return;
+  const state = () => fk.S.resolution, s = state(), base = D.imported ?? D;
+  const live = D.verbRun = { verb, pending: true, phase: 'Checking provider' };
+  const current = () => fk?.D.resolution === D && D.verbRun === live && state().rev === s.rev;
+  const show = (/** @type {string} */ phase) => { live.phase = phase; if (current()) drawFrontend(); };
+  const invoke = async (/** @type {any} */ request) => {
+    const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
+      call, current, stream: projectStream(live, current),
+      admitted: (/** @type {string} */ id) => { live.id = id; show('Running'); }
+    });
+    if (run) live.outcome = run.output.status;
+    return run;
   };
   try {
-    const result = await transformTurn(D, {
-      current, state: () => fk.S.resolution, ...projectCommands(D, call, keptStream),
-      async catalogue() {
-        const { catalogueIndex, INDEX, ACTIVE, verifiedActiveRead } = await import('../../api-catalogue/js/publication.js');
-        const response = await call(INDEX);
-        if (response.status !== 200) throw Error(response.code ?? failureOf(response).code);
-        const index = catalogueIndex(response.body);
-        return { ids: new Set(index.commands.map((/** @type {any} */ c) => c.id)), async proposal() {
-          const { stepsOf } = await import('../../api-catalogue/js/declaration.js');
-          const selected = await call(ACTIVE);
-          if (selected.status !== 200) throw Error(failureOf(selected).code);
-          const active = await verifiedActiveRead(selected.body, new Date().toISOString());
-          if (active.catalogDigest !== index.catalogDigest || active.manifest.generation !== index.manifest.generation) throw Error('CATALOGUE_CHANGED');
-          const command = active.originals.get(D.ruleset.command);
-          return command ? stepsOf(command.document)?.map((/** @type {any} */ step) => step.name) ?? [] : [];
-        } };
-      }
-    });
-    if (!result || !current()) return;
-    if (result.missing) return needs(result.missing);
-    showProject(result.data, result.state);
+    live.provider = bindingOf(D, verb).provider;
+    show('Checking revision');
+    if (Object.keys(s.ide.edits).length) throw Error('UNSAVED_EDITS');
+    await checkSnapshot(D);
+    if (!current()) return;
+    show('Resolving provider');
+    if (verb === 'transform') {
+      const result = await transformTurn(base, {
+        current, invoke, state: () => ({ ...state(), verified: [], published: [], executed: [], chip: null, trigger: null, run: null }),
+        async keep(/** @type {any[]} */ edits) {
+          show('Saving Assembly');
+          await checkSnapshot(D);
+          if (!current()) return null;
+          return projectCommands(D, call, keptStream).keep(edits);
+        }
+      });
+      if (!result || !current()) return;
+      const files = Object.fromEntries(result.files.map((/** @type {any} */ f) => [f.file, f.text]));
+      base.snapshot.files = { ...base.snapshot.files, ...files };
+      base.editsIn = result.data.editsIn;
+      live.pending = false;
+      live.phase = live.outcome;
+      delete live.svg;
+      result.data.verbRun = live;
+      showProject(result.data, result.state);
+      return;
+    }
+    const run = await invoke(verb === 'build' ? { ...buildRequest(D, s), project: D.project.id } : null);
+    if (!run || !current()) return;
+    const next = state();
+    live.phase = run.output.status;
+    if (verb === 'verify') D.verification = sha256(canonical(run.output));
+    const key = { verify: 'verified', publish: 'published', execute: 'executed' }[verb];
+    if (key) showProject(D, { ...next, [key]: [...new Set([...next[key], s.rev])] });
+    if (verb === 'build') {
+      const assembled = buildPress(D, next, 'assemble');
+      if (!assembled.build?.assembled) throw Error('BUILD_NOT_ASSEMBLED');
+      showProject(D, assembled);
+    }
   } catch (err) {
-    needs([String(err instanceof Error ? err.message : err)]);
+    live.error = codeOf(err);
+  } finally {
+    live.pending = false;
+    delete live.svg;
+    if (current()) drawFrontend();
   }
 }
 /** @param {unknown} err */
@@ -2492,8 +2573,10 @@ function projectPress(t) {
     return picker.click();
   }
   if (t === 'agent') return void shell.command('agent');
-  // A project's own address presses Transform for real: the catalogue is read, and what Transform waits on is named. A replay plays the scene.
-  if (D.takes && t === 'transform') return void transformProject(D);
+  // Only an explicit project command admits a bound provider. Local Build
+  // compilation and previews remain independent of external invocations.
+  if (D.takes && projectVerbs.includes(t)) return void projectVerb(D, t);
+  if (D.takes && t === 'build:assemble' && D.providerText) return void projectVerb(D, 'build');
   // A press of Build's, a language view's or the layout keeper's that runs a provider outside the page waits on what serves it, or runs.
   const need = D.takes ? resolution.needOfPress(D, s, t) : null;
   if (need) return void needPress(D, t, need);

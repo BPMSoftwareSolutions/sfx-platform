@@ -120,7 +120,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       try {
         const { desktopEpoch: _epoch, ...remoteInit } = init;
         const forward = path => request(c.endpoint + path, { ...remoteInit, signal });
-        const response = await declaredWorkspaceResponse(new URL(url), init.method ?? 'GET', forward, verified.identity);
+        const response = await declaredWorkspaceResponse(new URL(url), init.method ?? 'GET', forward, verified.identity, init.body);
         if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
         if (response.status === 401) invalidate('SESSION_CHECK_REQUIRED', true);
         // Keep streaming responses abortable until consumed or cancelled.

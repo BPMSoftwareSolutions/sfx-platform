@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs';
+import { bindingOf, runProjectVerb, projectVerbs } from '../js/project-verbs.js';
+import { sha256 } from '../../sej/js/declaration.js';
+
+const project = '12345678-0000-4567-bbbb-123456789abc', revision = sha256('source'), runId = '11111111-1111-4111-8111-111111111111';
+const requests = {
+  build: { contractId: 'software-build-request.v1', project, interface: 'ui', features: [revision] },
+  transform: { contractId: 'repository-transformation-request.v1', repository: 'org/repo', revision: 'f'.repeat(40) },
+  verify: { contractId: 'scenario-verification-request.v1', revision, scenarios: revision, working: revision },
+  publish: { contractId: 'scenario-publication-request.v1', revision, verification: revision,
+    authorization: { pattern: revision, by: 'operator', at: '2026-12-25T09:00:00.000Z' } },
+  execute: { contractId: 'scenario-run-request.v1', circuit: revision, mode: 'project', input: {}, inputRevision: revision },
+  debug: { contractId: 'scenario-debug-request.v1', revision, circuit: revision,
+    evidence: { kind: 'fixture', id: 'case', input: {}, answers: {}, expected: 'READY', observed: { outcome: null, effects: [] } } }
+};
+
+function fixture(verb, provider = 'alternate-' + verb) {
+  const b = { provider, definitionDigest: 'd'.repeat(64), inputContract: provider + '-request.v1', resultContract: provider + '-result.v1' };
+  const file = { contractId: 'project-providers.v1', project, sourceRevision: revision, verbs: { [verb]: b } };
+  const D = { project: { id: project, revisions: [{ id: revision }] }, answered: { world: { digest: revision } },
+    verification: revision, get providerText() { return JSON.stringify(file); } };
+  const input = { contract: b.inputContract, state: 'RESOLVED', schema: { type: 'object', required: ['contractId','payload'] } };
+  const scenario = { authority: { state: 'RESOLVED' }, inputs: [input], outcomes: [{ contract: b.resultContract, terminal: true }] };
+  const port = { contractId: 'capability-operations.v1', capabilityId: provider, digest: b.definitionDigest, scenarios: [scenario] };
+  const calls = [];
+  const io = { current: () => true, call: async (path, options) => {
+    if (path === '/workspace/circuits/' + provider + '/operations') return { status: 200, body: port };
+    if (path === '/workspace/runs') {
+      calls.push(JSON.parse(options.body));
+      return { status: 202, body: { runId } };
+    }
+    assert.equal(path, '/workspace/runs/' + runId + '/output');
+    return { status: 200, body: { contractId: b.resultContract, output: { contractId: 'repository-transformation-result.v1',
+      project, repository: 'org/repo', commit: 'f'.repeat(40), status: 'TRANSFORMED' } } };
+  }, stream: async (path, on) => on('run.exited', { payload: { state: 'completed' } }) };
+  return { b, D, file, port, scenario, calls, io, run: () => runProjectVerb(D, verb, requests[verb], io) };
+}
+
+test('all six roles resolve the selected estate input at the press and reject an unrelated result', async () => {
+  assert.deepEqual(projectVerbs, Object.keys(requests));
+  for (const verb of projectVerbs) {
+    const x = fixture(verb);
+    assert.equal(bindingOf(x.D, verb).provider, x.b.provider);
+    assert.equal(x.calls.length, 0);
+    if (verb === 'transform') assert.equal((await x.run()).runId, runId);
+    else await assert.rejects(x.run(), /INVALID_PROJECT_CONTRACT/);
+    assert.deepEqual(x.calls, [{ subject: x.b.provider, namespace: 'sidefx:capabilities', object: 'capability', operation: 'observe',
+      input: { contractId: x.b.inputContract, payload: requests[verb] } }]);
+  }
+  const other = fixture('transform', 'independent-repository-reader');
+  await other.run();
+  assert.equal(other.calls[0].subject, 'independent-repository-reader');
+});
+
+test('no admission on a stale, ambiguous, incompatible or missing declaration, a foreign document or navigation', async () => {
+  for (const breakIt of [
+    x => { delete x.file.verbs.transform; }, x => { x.b.route = '/other'; },
+    x => { x.file.project = 'different'; }, x => { x.file.sourceRevision = sha256('changed'); },
+    x => { x.port.capabilityId = 'other'; }, x => { x.port.digest = 'c'.repeat(64); },
+    x => { x.scenario.authority.state = 'MISSING'; }, x => { x.scenario.inputs.push(x.scenario.inputs[0]); },
+    x => { x.scenario.outcomes[0].terminal = false; }, x => { x.scenario.inputs[0].schema.required.push('extra'); },
+    x => { x.b.documents = { reading: { project: 'other' } }; }
+  ]) {
+    const x = fixture('transform');
+    breakIt(x);
+    await assert.rejects(x.run());
+    assert.deepEqual(x.calls, []);
+  }
+  const x = fixture('transform');
+  x.io.current = () => false;
+  assert.equal(await x.run(), null);
+  assert.deepEqual(x.calls, []);
+});
+
+test('project-store adapter permits only exact document reads and never forwards a principal or a write', async () => {
+  const url = new URL('https://test.invalid/workspace/project-documents');
+  const read = { operation: 'read', project, kind: 'observations', digest: revision };
+  const forwarded = [];
+  const post = body => declaredWorkspaceResponse(url, 'POST', route => { forwarded.push(route); return Response.json({}); }, undefined, body);
+  assert.equal((await post(Buffer.from(JSON.stringify(read)))).status, 200);
+  for (const f of [{ operation: 'keep' }, { principalId: 'other' }, { kind: '../x' }, { project: null }, { digest: 'bad' }])
+    assert.equal((await post(JSON.stringify({ ...read, ...f }))).status, 400);
+  assert.equal((await post('{"operation":"keep",' + JSON.stringify(read).slice(1))).status, 400);
+  assert.deepEqual(forwarded, ['/sfx/v1/project-documents']);
+});

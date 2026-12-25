@@ -44,6 +44,23 @@ Reopen the project, press **Run**, review the provider and request, then submit 
 
 This form covers a single direct estate call with scalar inputs and a structured scalar result. The existing view provider still draws declarative pages. A new mechanic must meet [change admission](../../sla/change-admission.md) before extending the shared vocabulary. To check independence, run `node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/run-page.test.mjs`. The test builds independent projects, changes the provider and vocabulary, checks shipped assets, and exercises refusals.
 
+## Bind a Project code verb
+
+Use a Project code edit to keep `scenarios/providers.json`. The file belongs to project metadata and does not change the imported source digest. A file in a repository alone grants no binding. Set `contractId` to `project-providers.v1`, `project` to the current project ID and `sourceRevision` to the SHA-256 digest of the canonical project code, including the `sha256:` prefix. Under `verbs`, supply the roles the project uses.
+
+Each role names a `provider`, its `definitionDigest` (the 64 hex digits in the published operations read), its `inputContract` and its terminal `resultContract`. Review the selected revision before replacing a pin. A press rechecks the project and resolved estate declaration. The outer estate result may carry the experience answer in `output`. The inner answer must satisfy the verb's own contract.
+
+| Role | Request source | Experience answer |
+| --- | --- | --- |
+| build | Assemble uses the project's current feature digests and interface | software-build-result.v1 |
+| transform | The standing import supplies repository and commit. An optional `documents` object names `reading` and `evidence`, each by `kind` and `digest` in project-store. | repository-transformation-result.v1 |
+| verify | `request` holds scenario-verification-request.v1 | scenario-verification.v1 |
+| publish | `request` holds scenario-publication-request.v1 and must reference the successful verification | published-scenarios.v1 |
+| execute | `request` holds scenario-run-request.v1 | scenario-execution-result.v1 |
+| debug | `request` holds scenario-debug-request.v1 for a failing case | scenario-debug-result.v1 |
+
+Opening the project only restores saved evidence. On Transform, watch the operation and circuit in Assembly. The live circuit link opens the same run in Explorer. A refused or stale result leaves the saved Assembly available. A successful turn keeps all three scenario files in one edit. Reopening them must recover the same retained answer without another admission.
+
 ## Where the source is
 
 - **The page:** `live-circuit/circuit/agent.html`, its look `agent.css`, and `live-circuit/circuit/agent/`. That folder

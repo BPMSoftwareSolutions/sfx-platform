@@ -1148,6 +1148,13 @@
   .sr-form-page footer { display: grid; gap: 6px; color: #506480; font-size: 12px; }
   .sr-form-page footer a { color: #1554ad; }
   .sr-preview-frame { position: fixed; z-index: 5; border: 0; background: white; }
+  .sr-app .sr-provider { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; white-space: nowrap; }
+  .sr-provider span { min-width: 6em; overflow: hidden; text-overflow: ellipsis; }
+  .sr-provider strong, .sr-provider a { flex: none; color: var(--blue); }
+  .sr-provider[role="alert"] span { color: var(--red); }
+  .sr-app .sr-live-provider { flex: 1; min-height: 0; align-self: stretch; max-height: none; overflow: auto; }
+  .sr-live-provider > svg { display: block; width: 100%; height: 100%; }
+  .viewbar .sr-go[data-t="transform"],
   .viewbar .sr-go[data-t="build:run"] { flex: none; gap: 6px; background: var(--blue); color: var(--bg); font-weight: 600; }
   .viewbar .sr-go[data-t="build:run"]:hover { filter: brightness(1.12); }
   .wl-body > .sr-win-note { flex: none; margin: 12px; }

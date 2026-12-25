@@ -73,16 +73,22 @@ export function formInput(page, values = {}) {
 // revision on each submission, never a schema or authority sent by the frame.
 /** @param {any} page @param {(path:string)=>Promise<any>} read */
 export async function providerOf(page, read) {
-  const { provider } = page.bindings[0];
+  return (await estatePort({ ...page.form, provider: page.bindings[0].provider }, read)).input;
+}
+
+/** Forms and project verbs select the same unique, resolved estate input.
+ * @param {any} binding @param {(path:string)=>Promise<any>} read */
+export async function estatePort(binding, read) {
+  const { provider, definitionDigest, inputContract } = binding;
   const r = await read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
   const d = r.body, matches = d?.scenarios?.flatMap((/** @type {any} */ s) => s.authority?.state === 'RESOLVED'
-    ? s.inputs.filter((/** @type {any} */ i) => i.contract === page.form.inputContract) : []) ?? [];
-  const [input] = matches;
+    ? s.inputs.filter((/** @type {any} */ i) => i.contract === inputContract).map((/** @type {any} */ input) => ({ input, scenario: s })) : []) ?? [];
+  const input = matches[0]?.input;
   if (r.status !== 200 || d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider
-    || d.digest !== page.form.definitionDigest || matches.length !== 1
-    || input?.state !== 'RESOLVED' || !input.schema || input.contract !== page.form.inputContract)
+    || d.digest !== definitionDigest || matches.length !== 1
+    || input?.state !== 'RESOLVED' || !input.schema || input.contract !== inputContract)
     throw Error('Unverified provider declaration');
-  return input;
+  return matches[0];
 }
 
 const used = new WeakSet();
