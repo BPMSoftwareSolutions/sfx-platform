@@ -1150,6 +1150,19 @@
   .sr-preview-frame { position: fixed; z-index: 5; border: 0; background: white; }
   .sr-page-monitor { display: flex; flex: 1; min-height: 0; min-width: 0; flex-direction: column; }
   .sr-page-monitor .sr-page { flex: 1; min-height: 0; }
+  .sr-page-monitor .sr-cbar { flex-wrap: wrap; gap: 6px; }
+  .sr-page-monitor .seg-b { font-size: 12px; padding: 5px 9px; white-space: nowrap; }
+  .sr-page-monitor .sr-cbar strong { margin-inline: 5px; }
+  .sr-page-monitor .sr-page-summary { flex: none; }
+  .sr-page-monitor .sr-page-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 7px 12px; font-size: 12px; color: var(--ink2); }
+  .sr-page-legend span::before { content: ""; display: inline-block; width: 22px; border-top: 2px dashed currentColor; margin-right: 6px; vertical-align: middle; }
+  .sr-page-monitor .sr-asm .chip-name { font-size: 27px; }
+  .sr-page-monitor .sr-wire .inv.sr-prop { stroke-width: 4px; stroke-dasharray: 14 9; }
+  .sr-page-monitor .sr-page-steps strong { color: var(--ink); }
+  .sr-page-monitor .sr-asm .chip.on .chip-box { stroke: var(--green); stroke-width: 7px; fill: color-mix(in srgb, var(--green) 10%, var(--bg2)); }
+  .sr-page-monitor .sr-asm .chip.on .sr-visit rect { fill: var(--green); }
+  .sr-page-monitor .sr-asm .chip.on .sr-visit text { fill: var(--bg); font-size: 16px; }
+  .sr-page-monitor .sr-asm .chip.on .chip-name { fill: var(--green); }
   .sr-page-report, .sr-page-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; color: var(--dim); border-top: 1px solid var(--line); font-size: 12px; font-variant-numeric: tabular-nums; }
   .sr-page-report b { color: var(--ink); overflow-wrap: anywhere; }
   .sr-page-report span:last-child { margin-left: auto; }

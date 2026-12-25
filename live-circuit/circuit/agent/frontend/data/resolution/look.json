@@ -93,6 +93,7 @@
   "pad": 40,
   "title": 62,
   "width": 3000,
+  "previewWidth": 1500,
   "gutter": 110,
   "lane": 26,
   "lanes": 4,

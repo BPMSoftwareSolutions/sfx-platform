@@ -95,7 +95,7 @@ const documentOf = () => ({ body: element('body'), createElement: element });
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'watch-interactions', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'watch-interactions', 'watch-assembly', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);

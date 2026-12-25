@@ -179,7 +179,14 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
   if (s.livePage && !/^(lay:|cam:|explorer$|agent$|ide:folder:)/.test(t)) {
-    const closed = { ...s, livePage: null };
+    // Viewing the graph or inspecting a chip never replaces the live page.
+    if (t === 'page:all' || t === 'page:follow') return { ...s, pageView: t, inspecting: null };
+    if (t.startsWith('page:inspect:')) {
+      const id = t.slice('page:inspect:'.length);
+      const sc = s.livePage.assembly?.doc.scenarios.find((/** @type {any} */ x) => x.obligation === id);
+      return sc ? { ...s, pageView: 'page:inspect', inspecting: sc } : s;
+    }
+    const closed = { ...s, livePage: null, pageView: null, inspecting: null };
     return t === 'page:stop' ? closed : apply(D, closed, t);
   }
   const x = t.startsWith('lay:') ? applied(D, s, t) : peeked(D, s, t, applied(D, s, t));
@@ -1082,7 +1089,7 @@ export function savedDrawing(D, chips, s) {
 function chipSvg(L, c) {
   const out = [`<g class="chip sr-chip end-${c.end}${c.on ? ' on' : ''}"${c.t ? ` data-t="${esc(c.t)}" tabindex="0" role="button"` : ''} aria-label="${esc(c.title)}"><title>${esc(c.title)}</title>`];
   out.push(`<rect class="chip-box" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="12"/>`, use(c.glyph, c.x + 12, c.y + 9, 18));
-  out.push(`<text class="chip-name" x="${c.x + 40}" y="${c.y + 23}">${esc(cut(c.title, c.w - (c.go ? 190 : 60), 14))}</text>`);
+  out.push(`<text class="chip-name" x="${c.x + 40}" y="${c.y + 23}">${esc(cut(c.title, c.w - (c.go ? 190 : 60), c.titleSize ?? 14))}</text>`);
   if (c.go) out.push(`<text class="chip-go" x="${c.x + c.w - 12}" y="${c.y + 22}" text-anchor="end">${esc(c.go)}</text>`);
   out.push(`<svg x="${c.x + L.chip.inset}" y="${c.y + L.chip.head}" width="${c.w - L.chip.inset * 2}" height="${L.chip.body}" viewBox="0 0 ${c.lay.w} ${c.lay.h}" preserveAspectRatio="xMidYMid meet">${c.inner.replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>\s*$/, '</g>')}</svg>`);
   out.push(`<text class="chip-end" x="${c.x + 14}" y="${c.y + L.chip.head + L.chip.body + 18}">${esc(cut(c.foot, c.w - 28, 12.5))}</text>`);
@@ -1124,7 +1131,11 @@ function chipSc(D, s) {
  * product; a run's visits an overlay on the same topology; and the unresolved boundary beneath, never an edge. @param {any} D @param {any} s @param {any} A
  */
 function assemblyBoard(D, s, A) {
-  const L = D.look.assembly, W = D.surface.assembly, full = traceOf(D, s), event = s.playback?.event;
+  // A live page has its own observations. A previously selected trial must
+  // never supply either the chip lights or the wires in this view.
+  const live = s.livePage, words = D.surface.workspace.words;
+  const grid = D.look.assembly, L = live ? { ...grid, width: grid.previewWidth ?? grid.width, title: 0 } : grid;
+  const W = D.surface.assembly, full = live ? null : traceOf(D, s), event = live ? null : s.playback?.event;
   const tr = event && !event.complete ? { ...full, visits: full.visits.slice(0, event.count) } : full;
   // The order the estate draws: the chips that call nothing and nothing calls, then each caller before what it calls.
   const by = new Map(A.doc.scenarios.map((/** @type {any} */ x) => [x.obligation, x])), order = /** @type {string[]} */ ([]);
@@ -1137,22 +1148,32 @@ function assemblyBoard(D, s, A) {
     const sc = by.get(id), src = scenarioSej(D, sc), K = chipKernels(D, sc), mine = tr?.visits.filter((/** @type {any} */ v) => v.obligation === id) ?? [];
     const run = mine.length && (!event || event.complete || mine[0].parent) ? caseRunOf(D, s, sc, s.run, mine.at(-1)) : null;
     const foot = mine.length && !run ? s.trial.label : mine.length ? fill(W.runEnd, { result: mine.map((/** @type {any} */ v) => v.result).join(', '), n: mine.length }) : sc.trigger ? fill(W.memberEnd, { kind: sc.trigger.kind, action: sc.trigger.action }) : fill(W.chipEnd, { identity: sc.identity, actions: sc.actions.join(', ') });
-    return { id, sc, K, lay: laid(D, src, K.kernel, K.kernels).lay, t: `chip:${id}`, title: chipName(D, s, sc), glyph: sc.trigger ? GL.member : declOf(D, id).glyph, go: W.open, end: endOf(D, sc, run), foot: s.drafted.includes(id) ? W.drafted + ' · ' + foot : foot, n: `${id} · ${sc.stands.join(', ') || sc.basis}`, inner: circuitSvg(D, src, K, { mini: true, outcome: run?.outcome, lights: lightsFor(D, src, K, run) }), badge: mine.length ? fill(W.visited, { n: mine.length }) : '' };
+    const seen = live?.traces.get(id), active = live?.sc === sc;
+    const inner = seen ? observedChip(D, live, seen, active)
+      : circuitSvg(D, src, K, { mini: true, outcome: run?.outcome, lights: lightsFor(D, src, K, run) });
+    return { id, sc, K, lay: laid(D, src, K.kernel, K.kernels).lay, t: live ? `page:inspect:${id}` : `chip:${id}`,
+      title: chipName(D, s, sc), glyph: sc.trigger ? GL.member : declOf(D, id).glyph, go: live ? '' : W.open,
+      titleSize: live ? 27 : 14, end: endOf(D, sc, run),
+      foot: seen ? `${seen.active.label} · ${seen.last.outcome}` : s.drafted.includes(id) ? W.drafted + ' · ' + foot : foot,
+      n: `${id} · ${sc.stands.join(', ') || sc.basis}`, inner,
+      badge: active ? words.liveBadge : mine.length ? fill(W.visited, { n: mine.length }) : '' };
   });
   const g = projectAssembly(L, items, A.edges);
   const title = fill(W.board, { chips: items.length, calls: A.edges.filter((/** @type {any} */ e) => e.held).length });
-  const out = [`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(title)}</text>`, `<text class="est-s" x="${L.pad}" y="${L.pad + 38}">${esc(tr ? `${W.runs} · ${caseOf(D, s.run)?.label ?? s.run}` : `${W.proposedCall} · ${W.observedCall}`)}</text>`];
+  const subtitle = tr ? `${W.runs} · ${caseOf(D, s.run)?.label ?? s.run}` : `${W.proposedCall} · ${W.observedCall}`;
+  const out = live ? [] : [`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(title)}</text>`, `<text class="est-s" x="${L.pad}" y="${L.pad + 38}">${esc(subtitle)}</text>`];
   // The calls: one arrow for each operation that calls another chip, from a pin over that operation; a run's visits light the ones it took.
   for (const { e, p, q, sx, gy, gx, ty } of g.calls) {
     const vs = tr ? tr.visits.filter((/** @type {any} */ v) => v.obligation === e.to && v.via === e.op && tr.visits.some((/** @type {any} */ u) => u.id === v.parent && u.obligation === e.from)) : [];
     const cls = vs.length ? `sr-obs end-${endOf(D, q.sc, { outcome: vs.at(-1).variant?.outcome ?? null })}` : tr ? 'sr-prop sr-idle' : 'sr-prop';
     const d = `M${sx},${p.y} V${gy} H${gx} V${ty} H${q.x - 2}`, label = fill(W.call, { op: e.label, input: e.input, product: e.product });
-    out.push(`<g class="sr-wire${event && !event.complete && vs.includes(tr.visits.at(-1)) ? ' sr-flow' : ''}" data-t="wire:${esc(e.from)}|${esc(e.op)}" tabindex="0" role="button" aria-label="${esc(label)}"><title>${esc(label)}</title><path class="sr-hit" d="${d}"/><path class="inv ${cls}" d="${d}" marker-end="url(#sr-arrow)"/><circle class="pin ${cls}" cx="${sx}" cy="${p.y}" r="4.5"/>`);
+    const target = live ? `page:inspect:${e.to}` : `wire:${e.from}|${e.op}`;
+    out.push(`<g class="sr-wire${event && !event.complete && vs.includes(tr.visits.at(-1)) ? ' sr-flow' : ''}" data-t="${esc(target)}" tabindex="0" role="button" aria-label="${esc(label)}"><title>${esc(label)}</title><path class="sr-hit" d="${d}"/><path class="inv ${cls}" d="${d}" marker-end="url(#sr-arrow)"/><circle class="pin ${cls}" cx="${sx}" cy="${p.y}" r="4.5"/>`);
     out.push(`<text class="sr-wire-t" x="${Math.min(sx, gx) + 8}" y="${gy - 6}">${esc(cut(label, Math.max(160, Math.abs(gx - sx) - 16), 12))}</text>`);
     if (vs.length) out.push(`<g class="sr-visit"><rect x="${gx - 24}" y="${ty - 30}" width="48" height="22" rx="11"/><text x="${gx}" y="${ty - 14}" text-anchor="middle">${esc(fill(W.visited, { n: vs.length }))}</text></g>`);
     out.push('</g>');
   }
-  for (const c of items) out.push(chipSvg(L, { ...c, on: s.chip === c.id || (!!event && tr.visits.at(-1)?.obligation === c.id) }));
+  for (const c of items) out.push(chipSvg(L, { ...c, on: live ? live.sc === c.sc : s.chip === c.id || (!!event && tr.visits.at(-1)?.obligation === c.id) }));
   // The unresolved boundary: what the resolution left open, drawn as a band of its own, every pill pressable, none of it an edge.
   const B = L.band, pills = [
     ...A.open.map((/** @type {any} */ x) => ({ t: `trigger:${x.action}`, glyph: dispo(D, x.disposition)?.glyph ?? GL.unknown, text: `${x.action} · ${x.disposition}`, tone: toneOf(D, x.disposition) })),
@@ -1169,7 +1190,7 @@ function assemblyBoard(D, s, A) {
     x += w + B.gap;
   }
   const W2 = Math.max(g.W, L.pad * 2 + 400), H = y + (pills.length ? B.h : 0) + L.pad;
-  return { svg: `<svg class="estate sr-asm" viewBox="0 0 ${W2} ${H}" width="${W2}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">${ARROW}${out.join('')}</svg>`, w: W2, h: H };
+  return { svg: `<svg class="estate sr-asm" viewBox="0 0 ${W2} ${H}" width="${W2}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="${live ? 'group' : 'img'}" aria-label="${esc(title)}">${ARROW}${out.join('')}</svg>`, w: W2, h: H, title };
 }
 
 /**
@@ -1217,14 +1238,14 @@ export function canPreview(D, s) {
  * @param {any} D @param {any} s @returns {any} */
 export function startPreview(D, s) {
   if (!canPreview(D, s)) throw Error('STALE_PAGE');
-  const routes = new Map(), R = ctx(D);
-  for (const sc of R.document(s).scenarios) for (const op of sc.operations) for (const a of op.at) {
+  const routes = new Map(), R = ctx(D), assembly = R.assembly(s);
+  for (const sc of assembly.doc.scenarios) for (const op of sc.operations) for (const a of op.at) {
     const steps = R.rangeOf(D.answered.world.sources[a.circuit], a);
     if (!steps) throw Error('STALE_PAGE');
     if (!routes.has(a.circuit)) routes.set(a.circuit, []);
     routes.get(a.circuit).push({ sc, op, steps: new Set(steps.map((/** @type {any} */ st) => st.name)) });
   }
-  return { routes, count: 0, hits: new Map() };
+  return { routes, assembly, count: 0, traces: new Map(), drawing: 0 };
 }
 
 /** The last completion is the outer call. Shared helpers alone cannot name
@@ -1240,23 +1261,30 @@ export function observePreview(live, visits) {
   const outer = visits.at(-1);
   if (!outer) return;
   live.count += visits.length;
-  live.last = outer;
   const owners = new Set(hits.filter(r => live.routes.get(outer.source)?.includes(r)).map(r => r.sc));
   const sc = owners.size === 1 ? [...owners][0] : null;
-  if (live.sc !== sc) { live.sc = sc; live.hits.clear(); }
+  // Keep each scenario's observations for this Run only. A burst of pointer
+  // events on the same path changes counts, not the drawing of the estate.
+  if (live.sc !== sc || live.last?.source !== outer.source || live.last?.outcome !== outer.outcome) live.drawing++;
+  live.last = outer;
+  live.sc = sc;
+  if (!sc) return;
+  const trace = live.traces.get(sc.obligation) ?? { sc, hits: new Map(), count: 0 };
+  const before = trace.active, size = trace.hits.size;
+  trace.last = outer;
+  trace.count += visits.length;
   for (const r of hits) if (sc === r.sc) {
-    live.active = r.op;
-    live.hits.set(r.op, (live.hits.get(r.op) ?? 0) + 1);
+    trace.active = r.op;
+    trace.hits.set(r.op, (trace.hits.get(r.op) ?? 0) + 1);
   }
+  if (before !== trace.active || size !== trace.hits.size) live.drawing++;
+  live.traces.set(sc.obligation, trace);
 }
 
-/** @param {any} D @param {any} live */
-export function pageMonitor(D, live) {
-  const W = D.surface.workspace.words, { sc, last, hits, active } = live;
-  if (live.error) return '';
-  if (!last) return `<p class="ed-note sr-win-note">${esc(W.pageReady)}</p>`;
-  const info = `<div class="sr-page-report"><b>${esc(last.source)}</b><span>${esc(last.outcome)}</span><span>${esc(fill(W.pageVisits, { n: live.count }))}</span></div>`;
-  if (!sc) return info;
+/** One observation projected into the same chip at both scales.
+ * @param {any} D @param {any} live @param {any} trace @param {boolean} current */
+function observedChip(D, live, trace, current) {
+  const { sc, last, hits, active } = trace;
   const src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels);
   const lights = new Map([['event', true], ['observe', true], ['kernel:' + live.page.profiles.embody.kernel, true]]);
   for (const op of hits.keys()) {
@@ -1264,16 +1292,48 @@ export function pageMonitor(D, live) {
     const row = c.doc.operations.find((/** @type {any} */ x) => x.name === op.id);
     if (row?.port) lights.set('slot:' + row.port, true);
   }
-  const current = 'operation:' + active.id;
+  const sel = current ? 'operation:' + active.id : null;
   // A callback returned in the page. Show its observation without claiming
   // the outcome of an integrated scenario or a fixture.
-  const observation = [W.preview, last.source, last.outcome].join(' · ');
-  const svg = circuitSvg(D, src, K, { mini: true, lights, sel: current, cursor: { t: current }, outcome: observation });
-  const steps = sc.operations.map((/** @type {any} */ op) =>
-    `<span class="${op === active ? 'active' : hits.has(op) ? 'seen' : ''}">${esc(op.label)}${hits.has(op) ? ' ×' + hits.get(op) : ''}</span>`).join('');
-  return pane('sr-asml', cbar(sc.label, `<strong>${esc(sc.label)}</strong>`, camBar(D)),
-    canvas('live-' + src.id, c.lay.w, c.lay.h, svg, sc.label),
-    `<div class="sr-page-steps">${steps}</div>${info}`);
+  const observation = [D.surface.workspace.words.preview, last.source, last.outcome].join(' · ');
+  return circuitSvg(D, src, K, { mini: true, lights, sel, cursor: sel ? { t: sel } : null, outcome: observation });
+}
+
+/** @param {any} D @param {any} s */
+export function pageSummary(D, s) {
+  const W = D.surface.workspace.words, live = s.livePage, sc = s.inspecting ?? live.sc;
+  const trace = live.traces.get(sc?.obligation);
+  if (s.inspecting && !trace) return `<p class="ed-note sr-win-note">${esc(W.noVisits)}</p>`;
+  const { last, count } = s.inspecting ? trace : live;
+  if (!last) return `<p class="ed-note sr-win-note">${esc(W.pageReady)}</p>`;
+  const steps = trace ? sc.operations.map((/** @type {any} */ op) =>
+    `<span class="${op === trace.active && sc === live.sc ? 'active' : trace.hits.has(op) ? 'seen' : ''}">${esc(op.label)}${trace.hits.has(op) ? ' ×' + trace.hits.get(op) : ''}</span>`).join('') : '';
+  return (steps ? `<div class="sr-page-steps"><strong>${esc(chipName(D, s, sc))}</strong>${steps}</div>` : '') +
+    `<div class="sr-page-report"><b>${esc(last.source)}</b><span>${esc(last.outcome)}</span><span>${esc(fill(W.pageVisits, { n: count }))}</span></div>`;
+}
+
+/** @param {any} D @param {any} s */
+export function pageMonitor(D, s) {
+  const W = D.surface.workspace.words, live = s.livePage, sc = s.inspecting ?? live.sc;
+  if (live.error) return '';
+  const all = s.pageView === 'page:all';
+  const choice = (/** @type {string} */ t, /** @type {string} */ label, /** @type {boolean} */ selected) =>
+    `<button type="button" class="seg-b${selected ? ' on' : ''}" aria-pressed="${selected}" data-t="${t}">${esc(label)}</button>`;
+  const controls = `<div class="seg">${choice('page:follow', W.activeCircuit, !all && !s.inspecting)}${choice('page:all', W.integratedCircuits, all)}</div>`;
+  let body = '';
+  if (all) {
+    const b = assemblyBoard(D, s, live.assembly);
+    body = `<div class="sr-page-legend"><strong>${esc(b.title)}</strong><span>${esc(W.declaredLinks)}</span></div>` +
+      canvas('live-assembly-' + s.rev, b.w, b.h, b.svg, W.integratedCircuits);
+  } else if (sc) {
+    const trace = live.traces.get(sc.obligation), src = scenarioSej(D, sc), K = chipKernels(D, sc);
+    const c = laid(D, src, K.kernel, K.kernels);
+    const svg = trace ? observedChip(D, live, trace, live.sc === sc) : circuitSvg(D, src, K, { mini: true });
+    body = canvas('live-' + src.id, c.lay.w, c.lay.h, svg, chipName(D, s, sc));
+  }
+  const pin = s.inspecting ? `<strong>${esc(chipName(D, s, s.inspecting))}</strong>` : '';
+  return pane(all ? 'sr-asml sr-integrated' : 'sr-asml', cbar(W.liveCircuit, controls + pin, camBar(D)),
+    body, `<div class="sr-page-summary">${pageSummary(D, s)}</div>`);
 }
 
 // ------------------------------------------------------------------ the shell
@@ -2272,7 +2332,7 @@ export function resolutionPage(D, s) {
       html: live.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[live.error])}</p>` :
         live.page ? '<div class="sr-preview"></div>' : `<p role="status">${esc(W.pageWait)}</p>` });
     add('page', { title: W.liveCircuit, sub: live.page?.profiles.embody.kernel,
-      html: `<div class="sr-page-monitor">${pageMonitor(D, live)}</div>` });
+      html: `<div class="sr-page-monitor">${pageMonitor(D, s)}</div>` });
     if (s.dock) add('agent', { html: dock(D, s, true) });
   } else if (s.build) {
     // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,

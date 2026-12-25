@@ -53,6 +53,15 @@ Feature: Run a saved page in Project code
     And the observation shows the last callback and its result
     And Stop returns me to Assembly
 
+  @scenario:watch-assembly @providers:ide-js,invocation-join
+  Scenario: Watch all the integrated circuits while using the page
+    Given the transformed page is running in Live preview
+    When I select Integrated circuits
+    Then I see every scenario and its declared calls
+    And the active circuit lights up as I use the page
+    And I can open a circuit and return to Integrated circuits without restarting the page
+    And Active circuit follows the next interaction
+
   @scenario:build-page-files @providers:ide-js,run-scenario-circuit
   Scenario: Build a new page from declarations
     Given I have a new user interface project

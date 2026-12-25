@@ -1876,7 +1876,7 @@ function startPage(frame, run) {
     drawFrontend();
   };
   let timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
-  let repaint = false;
+  let repaint = false, drawn = -1;
   channel.port1.onmessage = ({ data }) => {
     if (run.live) {
       if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live || run.live.error) return;
@@ -1891,8 +1891,14 @@ function startPage(frame, run) {
         if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
         const monitor = root.querySelector('.sr-page-monitor');
         if (monitor) {
-          morph(monitor, resolution.pageMonitor(fk.D.resolution, run.live));
-          projectCam?.frame();
+          const summary = monitor.querySelector('.sr-page-summary');
+          if (drawn === run.live.drawing && summary) {
+            morph(summary, resolution.pageSummary(fk.D.resolution, fk.S.resolution));
+          } else {
+            morph(monitor, resolution.pageMonitor(fk.D.resolution, fk.S.resolution));
+            drawn = run.live.drawing;
+            projectCam?.frame();
+          }
         }
       });
       repaint = true;
