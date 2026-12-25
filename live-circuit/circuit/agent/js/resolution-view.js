@@ -1258,10 +1258,17 @@ export function pageMonitor(D, live) {
   const info = `<div class="sr-page-report"><b>${esc(last.source)}</b><span>${esc(last.outcome)}</span><span>${esc(fill(W.pageVisits, { n: live.count }))}</span></div>`;
   if (!sc) return info;
   const src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels);
-  const lights = new Map([['event', true]]);
-  for (const op of hits.keys()) lights.set('operation:' + op.id, true);
+  const lights = new Map([['event', true], ['observe', true], ['kernel:' + live.page.profiles.embody.kernel, true]]);
+  for (const op of hits.keys()) {
+    lights.set('operation:' + op.id, true);
+    const row = c.doc.operations.find((/** @type {any} */ x) => x.name === op.id);
+    if (row?.port) lights.set('slot:' + row.port, true);
+  }
   const current = 'operation:' + active.id;
-  const svg = circuitSvg(D, src, K, { mini: true, lights, sel: current, cursor: { t: current } });
+  // A callback returned in the page. Show its observation without claiming
+  // the outcome of an integrated scenario or a fixture.
+  const observation = [W.preview, last.source, last.outcome].join(' · ');
+  const svg = circuitSvg(D, src, K, { mini: true, lights, sel: current, cursor: { t: current }, outcome: observation });
   const steps = sc.operations.map((/** @type {any} */ op) =>
     `<span class="${op === active ? 'active' : hits.has(op) ? 'seen' : ''}">${esc(op.label)}${hits.has(op) ? ' ×' + hits.get(op) : ''}</span>`).join('');
   return pane('sr-asml', cbar(sc.label, `<strong>${esc(sc.label)}</strong>`, camBar(D)),

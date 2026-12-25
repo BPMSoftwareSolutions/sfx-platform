@@ -435,7 +435,7 @@ test('navigation, absent provider bindings and superseded turns never write', as
 const pinned = (/** @type {number} */ changed) => ({ repo: D.project.from.repo, commit: D.project.from.commit,
   sources: Object.keys(D.code).map((path, i) => ({ path, digest: sha256(i < changed ? 'changed' : D.code[path]) })) });
 const transformed = await transformRun(transformRequest);
-test('Run joins the transformed SEJ to the reader’s page and lights only reached operations until Stop', async () => {
+test('watch-interactions: Run joins the transformed SEJ to the reader’s page and lights only reached operations until Stop', async () => {
   // Transform the page's own import closure, with the retained owner decision.
   const files = Object.fromEntries(Object.keys(D.code).filter(path => !readAll.page.modules.some(m => m.path === path)).map(path => [path, null]));
   const { answer, handed, code } = await subjects.turn({ scene: 'transform', change: { files, state: { accepted: verified.accepted } } }, []);
@@ -464,9 +464,15 @@ test('Run joins the transformed SEJ to the reader’s page and lights only reach
   for (const port of ['start', 'drag', 'drag', 'finish']) observePreview(livePage, [visit('src-main-' + port)]);
   const html = pageMonitor(data, livePage);
   assert.match(html, /aria-current="step"/);
+  assert.match(html, /Live preview · src-main-finish · RETURNED/);
+  assert.doesNotMatch(html, /Unobserved/);
   assert.match(html, /Follow ×2/);
   assert.match(html, /Drop ×1/);
   assert.equal(livePage.hits.size, 3);
+  const modified = structuredClone(data.answered.world.sources);
+  modified['src-main-drag'].intent += ' edited';
+  const changed = { ...data, answered: { ...data.answered, world: { ...data.answered.world, sources: modified } } };
+  assert.throws(() => linkedPage(changed, host), /STALE_PAGE/);
   const closed = apply(data, running, 'page:stop');
   assert.equal(closed.livePage, null);
   assert.equal(startPreview(data, closed).count, 0);

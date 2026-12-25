@@ -4,7 +4,7 @@ Feature: Run a saved page in Project code
   I want to open my built project and press Run
   So that I can use the application without running the fixtures again.
 
-  Build's Run opens the saved page entry in Live preview. Opening a project checks the manifest without starting the application. A page can draw a view or ask for input to its bound estate capability. Fixtures keep their own results.
+  Run opens the saved page entry in Live preview. Opening a project checks the manifest without starting the application. A built page can draw a view or ask for input to its bound estate capability. A transformed page links its current SEJ to the saved module boundaries and runs on the frontend kernel. Fixtures keep their own results.
 
   Background:
     Given the input software-manifest.v1
@@ -44,6 +44,14 @@ Feature: Run a saved page in Project code
     Then Circuit view lights the input and each call as the page runs
     And Scenario run names the current step and provider
     And the circuit lights the outcome when the kernel returns it
+
+  @scenario:watch-interactions @providers:ide-js,invocation-join
+  Scenario: Watch the live circuit while using a transformed page
+    Given the saved page links match the transformed SEJ
+    When I press Run and interact with Live preview
+    Then Live circuit lights the operations I reach and counts repeated calls
+    And the observation shows the last callback and its result
+    And Stop returns me to Assembly
 
   @scenario:build-page-files @providers:ide-js,run-scenario-circuit
   Scenario: Build a new page from declarations
