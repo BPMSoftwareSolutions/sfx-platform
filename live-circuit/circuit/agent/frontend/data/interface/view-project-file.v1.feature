@@ -52,6 +52,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then SEJ JSON highlights its declaration in the current file
     And a derived component shows the path to the declaration it comes from
     And Circuit keeps the component selected
+    And the whole circuit stays in view until the engineer pans or zooms
 
   @scenario:follow-uses @providers:sej-editor,ide-js
   Scenario: Visit every use of a shared component

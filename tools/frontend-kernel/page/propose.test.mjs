@@ -488,6 +488,9 @@ test('view-circuit, return-json, locate-operation and invalid-file use the open 
   assert.equal(located.ide.focus, step);
   const line = edited.split('\n').findIndex(l => l.includes('"name": "' + step + '"'));
   assert.ok(line > 0 && shellHtml(data, located).includes('data-line="' + line + '" data-position="' + step + '"'));
+  const returned = shellHtml(data, apply(data, located, 'ide:circuit'));
+  assert.ok(returned.includes('class="ed-views lens"'));
+  assert.ok(returned.includes('data-focus="operation:' + step + '"'));
   assert.equal(apply(data, graph, 'ide:source:operation:missing'), graph);
   const targets = [...new Set([...html.matchAll(/data-t="ide:source:([^"]+)"/g)].map(m => m[1]))];
   const source = part => {
