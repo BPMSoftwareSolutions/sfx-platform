@@ -13,7 +13,7 @@ import { CIRCUIT_FILES } from '../../web-assets.mjs';
 import { sha256 } from '../../sej/js/declaration.js';
 import { editorShortcuts } from '../js/resolution-view.js';
 import { bufferOf, editBuffer } from '../js/project-files.js';
-import { compareProposal, repairEdit, recordedDebugInput } from '../js/estate-project.js';
+import { compareProposal, repairEdit, recordedDebugInput, rerunRepair } from '../js/estate-project.js';
 
 // Retained Maintenance reads. No account, provider call or network required.
 const kept = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-12/estate-reads/reads.json.gz', import.meta.url)))).answers;
@@ -119,6 +119,28 @@ test('repair-provider preserves the published file, bars structural edits and co
   assert.deepEqual(JSON.parse(recordedDebugInput(probe,given)),{given,answers:{}});
   assert.equal(recordedDebugInput(probe,{request:'wrong'}),null);
   assert.equal(result.original,'INVALID');
+});
+
+test('save-repair and rerun-repair tie the local result to the saved source, input and expected success', async () => {
+  const D = await open(), file = D.estateProject.files[path];
+  const input = recordedDebugInput(file,{ source:'estate' });
+  assert.ok(input);
+  const expected = file.value.outcomes.find(o => o.classification === 'success').id;
+  assert.throws(() => rerunRepair(file,file.text+' ',input,expected),/Save this repair/);
+  assert.throws(() => rerunRepair(file,file.text,null,expected),/No verified input/);
+  assert.throws(() => rerunRepair(file,file.text,input,'NOT_A_SUCCESS'),/expected success/);
+  // The captured circuit requires a real answer for plan. A missing answer can never count as a pass.
+  let result;
+  try { result = rerunRepair(file,file.text,input,expected); }
+  catch (error) { assert.match(error.message,/plan|answer/i); }
+  if (result) assert.equal(result.passed,false);
+  D.repair = { path, input, evidence:'Recorded input verified', data:D };
+  const state = { ...initial(D,D.start), ide:{ ...openWorkspace(D,path), repairPath:path, saved:{[path]:file.digest} } };
+  assert.match(shellHtml(D,state),/Rerun repair/);
+  state.ide.repairResult = {digest:file.digest,operations:[],passed:false};
+  const edit = editBuffer(state,file.text+' ');
+  assert.equal(edit.ide.repairResult,null);
+  assert.doesNotMatch(shellHtml(D,edit),/Rerun repair/);
 });
 
 test('reopen-estate isolates a stale pin and keeps every operation from the other declaration', async () => {

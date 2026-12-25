@@ -265,6 +265,13 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
     actions += '<span class="ed-note">' + esc(link.issue ? 'Compile blocked · ' + link.issue : 'Feature revision ' + link.revision) + '</span>';
   }
   const local = f.estate && !frame && !passive && selectedFixture(f, ide) === 'input';
+  const repair = !passive && !frame && D.repair?.path === f.path ? D.repair : null;
+  const saved = repair?.input && !f.error && ide.saved[f.path] === f.digest;
+  const result = saved && ide.repairResult?.digest === f.digest ? ide.repairResult : null;
+  const successes = saved ? f.program.source.outcomes.filter((/** @type {any} */ o) => o.classification === 'success') : [];
+  const expected = successes.length > 1 ? `<select data-repair-outcome aria-label="Expected success">
+    <option value="">Expected success</option>${successes.map((/** @type {any} */ o) =>
+      `<option value="${esc(o.id)}"${ide.repairExpected === o.id ? ' selected' : ''}>${esc(o.id)}</option>`).join('')}</select>` : '';
   const providers = local ? f.value.steps.filter((/** @type {any} */ step) => step.provider).map((/** @type {any} */ step) => step.name) : [];
   const input = local ? `<details class="ed-estate-input" open><summary>My debug input · ${esc(f.program.doc.given.contract)} · ${f.cases.length - 1} saved fixtures</summary>
     <small>Use test data only. Nothing leaves this session.${providers.length ? ' Supply answers by step name · ' + esc(providers.join(', ')) : ''}</small>
@@ -280,8 +287,12 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
     <div class="ed-main">${o.tabs===false?'':`<div class="ed-tabs">${tabs}</div>`}
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
-      ${!passive && !frame && D.repair?.path === f.path && D.repair.evidence ? `<div class="ed-actions">${esc(D.repair.evidence)}
-        ${D.repair.input && ide.estateInputs?.[f.path] !== D.repair.input ? button('recorded-input','Use recorded input','ed-action') : ''}</div>` : ''}
+      ${repair?.evidence ? `<div class="ed-actions">${esc(repair.evidence)}
+        ${repair.input && ide.estateInputs?.[f.path] !== repair.input ? button('recorded-input','Use recorded input','ed-action') : ''}
+        ${saved ? expected + button('rerun-repair','Rerun repair','ed-action') : ''}</div>` : ''}
+      ${result ? `<div class="ed-actions" role="status"><strong class="${result.passed?'ed-pass':'ed-fail'}">Local repair · ${esc(result.passed ? W.match : W.different)}</strong>
+        <span>${esc(repair.original)} → ${esc(result.actual)} · Expected ${esc(result.expected)}</span>
+        <span>${esc(result.operations.join(' → '))} · ${esc(result.kernel)} · ${esc(result.digest.slice(7,19))}</span></div>` : ''}
       ${!passive && ide.comparison?.digest === f.digest ? `<div class="ed-actions" role="status">Local expression · ${ide.comparison.size} characters · Published ${esc(ide.comparison.original)} → Draft ${esc(ide.comparison.draft)}</div>` : ''}
       ${!passive && f.estate && f.error ? `<p role="alert" class="ed-note">${esc(f.error)}</p>` : ''}
       ${!passive && f.estate && D.repairError ? `<p role="alert" class="ed-note">${esc(D.repairError)}</p>` : ''}

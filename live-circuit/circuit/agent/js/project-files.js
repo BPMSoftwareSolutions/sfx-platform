@@ -458,7 +458,7 @@ export function selectFile(ide, f, focus = '') {
 export function editBuffer(s, text) {
   const ide = s.ide;
   return { ...s, showing: false, ide: { ...ide, source: null, edits: { ...ide.edits, [ide.file]: text },
-    result: null, last: null, frames: [], highlight:null, suggestions: [], message: '', ...SESSION } };
+    result: null, repairResult:null, last: null, frames: [], highlight:null, suggestions: [], message: '', ...SESSION } };
 }
 
 /** IntelliSense uses the selected binding, the actual provider and the schema

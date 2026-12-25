@@ -55,7 +55,7 @@ import { buildPreview, buildRequest, buildPress, canonicalBuild } from './build.
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
 import { transformRequestOf } from './project-experience.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput } from './estate-project.js';
+import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
@@ -2912,7 +2912,7 @@ async function openRepair(D, s) {
     const given = live.recorded && proposal ? {request:proposal} : !row.parent && row.name === live.provider ? live.input : null;
     const input = recordedDebugInput(file,given);
     if (input) evidence = 'Recorded input verified · Run ' + live.id.slice(0,8);
-    const data = { ...D, estateProject: workspace, verbRun: null, repair: { data: D, state: s, step, proposal, evidence, index, input, path:file.path } };
+    const data = { ...D, estateProject: workspace, verbRun: null, repair: { data: D, state: s, step, proposal, evidence, index, input, path:file.path, original:row.reason || row.status } };
     const P = D.surface.workspace.paths;
     const ide = restoreRepair(data,{ ...openWorkspace(data,file.path), expanded: [P.features,P.circuits] },file);
     const state = resolution.apply(data, { ...s, ide }, 'ide:locate:' + encodeURIComponent(file.path) + ':operation:' + step);
@@ -2935,6 +2935,16 @@ function projectPress(t) {
   }
   if (D.estateProject && t === 'ide:repair') return showProject(D,{ ...s, ide: restoreRepair(D,s.ide,D.estateProject.files[s.ide.file]) });
   if (D.estateProject && t === 'ide:save-repair') return void saveRepair(D,s);
+  if (t === 'ide:rerun-repair' && D.repair?.input && D.repair.path === s.ide.file) {
+    const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
+    const expected = s.ide.repairExpected ?? '';
+    const saved = (D.imported ?? D).snapshot?.files?.[file.repair];
+    D.repairError = '';
+    let repairResult = null;
+    try { repairResult = rerunRepair(file,saved,D.repair.input,expected); }
+    catch (err) { D.repairError = codeOf(err); }
+    return showProject(D,{ ...s, ide:{ ...s.ide, repairResult } });
+  }
   if (t === 'ide:recorded-input' && D.repair?.input && D.repair.path === s.ide.file) {
     const next = resolution.apply(D,s,'ide:fixture:input');
     const ide = { ...next.ide, estateInputs:{ ...next.ide.estateInputs, [s.ide.file]:D.repair.input } };
@@ -3261,6 +3271,11 @@ if (FRONTEND) {
   root.addEventListener('change', e => {
     const el = /** @type {HTMLSelectElement} */ (e.target);
     if (fk?.D.resolution && el.hasAttribute('data-editor-fixture')) projectPress('ide:fixture:' + el.value);
+    if (fk?.D.resolution?.repair && el.hasAttribute('data-repair-outcome')) {
+      const s = fk.S.resolution;
+      fk.D.resolution.repairError = '';
+      showProject(fk.D.resolution,{ ...s, ide:{ ...s.ide, repairExpected:el.value, repairResult:null } });
+    }
     if (fk?.S.resolution?.inspection && el.hasAttribute('data-hit-step')) projectPress('page:step:' + el.value);
   });
 }

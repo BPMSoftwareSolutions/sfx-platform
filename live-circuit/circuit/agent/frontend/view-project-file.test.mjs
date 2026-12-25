@@ -12,7 +12,7 @@ test('the shared editor publishes its view and navigation scenarios', () => {
   const { spec } = featureOfGherkin(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
   assert.deepEqual(spec.scenarios.map(s => s.id), ['open-project', 'recompile-project', 'revise-fixture', 'debug-file',
     'editor-shortcuts', 'toggle-breakpoint', 'find-definition', 'find-references', 'highlight-component', 'debug-shortcuts',
-    'open-source', 'inspect-declaration', 'scroll-file', 'view-circuit', 'return-json', 'locate-operation', 'locate-component', 'follow-uses', 'explore-sej', 'gherkin-source', 'canonical-feature', 'bind-transform-provider', 'step-live-provider', 'debug-prior-run', 'repair-provider', 'debug-estate', 'inspect-platform-provider', 'inspect-failure', 'invalid-file']);
+    'open-source', 'inspect-declaration', 'scroll-file', 'view-circuit', 'return-json', 'locate-operation', 'locate-component', 'follow-uses', 'explore-sej', 'gherkin-source', 'canonical-feature', 'bind-transform-provider', 'step-live-provider', 'debug-prior-run', 'repair-provider', 'save-repair', 'rerun-repair', 'confirm-estate-repair', 'debug-estate', 'inspect-platform-provider', 'inspect-failure', 'invalid-file']);
 });
 
 test('circuitSites follows escaped properties and skips nested lookalikes even on compact lines', () => {

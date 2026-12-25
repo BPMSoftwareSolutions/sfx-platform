@@ -228,9 +228,40 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then I see the current declaration at that operation with its feature and fixtures
     And I can edit the expression and debug the draft without repeating the original command
     And Compare proposal checks both expressions on the same project input
-    And Save repair draft keeps the changed source with its original revision in this project
     And Back to trace takes me to the same call
     And no shared revision changes until I explicitly publish a qualified repair
+
+  @scenario:save-repair @providers:sej-editor,ide-js
+  Scenario: Save my repair and pick up where the capability failed
+    Given I opened the first failure in Run history
+    And I changed the failing operation in Repair provider
+    When I choose Save repair draft
+    Then I see Draft saved in project after Project code reads back my changes
+    And reopening the same failure restores my saved SEJ at that operation
+    And the original run and the shared capability are unchanged
+    And if the provider changed I keep my edits and see why the save stopped
+
+  @scenario:rerun-repair @providers:sej-editor,run-scenario-circuit
+  Scenario: Rerun the saved capability on the input that failed
+    Given I have a saved repair and verified input from the failed call
+    When I choose Rerun repair
+    Then Project code runs the entire repaired scenario locally on that input
+    And I see the original failure beside the new outcome and the saved revision
+    And I see Passed only when the repaired capability reaches the expected success
+    And a missing input, unanswered call or unexpected result cannot pass
+    And I can step from a new failure into the operation that caused it
+    And changing the draft clears the result
+
+  @scenario:confirm-estate-repair @providers:ide-js,run-scenario-circuit
+  Scenario: Confirm the published repair on a fresh estate run
+    Given the qualified repair is active in the estate
+    And I have the original failed run open in Project code
+    When I choose to rerun the capability on its verified input
+    Then I see a new run ID and the revision that actually ran
+    And the original failure stays beside the new result
+    And I see Passed only for the repaired revision and the expected successful outcome
+    And I can rerun the original caller to check the whole workflow separately
+    And I stay in Project code throughout
 
   @scenario:debug-estate @providers:sej-editor,ide-js
   Scenario: Debug a pinned estate scenario

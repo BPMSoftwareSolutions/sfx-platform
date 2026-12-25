@@ -271,6 +271,25 @@ export function recordedDebugInput(file, given) {
   return JSON.stringify({given,answers:{}},null,2);
 }
 
+/** Verify a saved scenario against an independently selected success. This result
+ * is local to the repair and never enters the project's fixture or publication ledger.
+ * @param {any} file @param {string} saved @param {string} input @param {string} expected */
+export function rerunRepair(file, saved, input, expected) {
+  if (!saved || file.error || sha256(saved) !== file.digest || sha256(file.text) !== file.digest ||
+      canonical(JSON.parse(saved)) !== canonical(file.value)) throw Error('Save this repair before running it');
+  if (!input) throw Error('No verified input for this operation');
+  const {given} = JSON.parse(input);
+  if (!recordedDebugInput(file,given)) throw Error('The recorded input does not match this declaration');
+  const successes = file.program.source.outcomes.filter((/** @type {any} */ o) => o.classification === 'success');
+  const outcome = expected || (successes.length === 1 ? successes[0].id : '');
+  if (!successes.some((/** @type {any} */ o) => o.id === outcome)) throw Error('Choose the expected success');
+  const run = debugEstate(file,{ label:'Saved repair', given, answers:{}, expect:{outcome} });
+  const code = run.caught?.errors?.[0]?.message;
+  const actual = run.outcome || (/^[A-Z][A-Z0-9_]{2,95}$/.test(code) ? code : run.detail || 'No outcome');
+  return { digest:file.digest, expected:outcome, actual, passed:run.holds && run.outcome === outcome,
+    kernel:run.kernel, operations:run.steps.filter((/** @type {any} */ s) => !s.skipped).map((/** @type {any} */ s) => s.name) };
+}
+
 /** Compare only a standalone root expression, using the local project input that supplied the proposal.
  * Never invoke a provider, count a fixture, expose a result body or apply an edit here.
  * @param {any} file @param {string} operation @param {any} proposal */
