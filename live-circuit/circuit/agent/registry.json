@@ -281,6 +281,7 @@
  ],
  "interface": [
   "frontend/data/interface/start-project.v1.feature",
-  "frontend/data/interface/run-page.v1.feature"
+  "frontend/data/interface/run-page.v1.feature",
+  "frontend/data/interface/view-project-file.v1.feature"
  ]
 }

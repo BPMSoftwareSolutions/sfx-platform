@@ -18,7 +18,9 @@
    "type": "string"
   },
   "player": {
-   "type": "object"
+   "type": "object",
+   "required": ["previewHits"],
+   "properties": { "previewHits": { "type": "integer", "minimum": 1, "maximum": 1024 } }
   },
   "camera": {
    "type": "object",

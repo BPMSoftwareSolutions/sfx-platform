@@ -93,9 +93,23 @@ const element = localName => ({
 });
 const documentOf = () => ({ body: element('body'), createElement: element });
 
+test('view-circuit: a built file switches in place without executing or changing the saved Build', () => {
+  const { D, s } = reopen();
+  const file = Object.values(buildFiles(D, s)).find(f => f.kind === 'circuit');
+  const editor = apply(D, s, 'ide:open:' + file.path);
+  assert.match(shellHtml(D, editor), /aria-pressed="true" data-t="ide:json"/);
+  const graph = apply(D, editor, 'ide:circuit');
+  assert.match(shellHtml(D, graph), new RegExp('data-drawing="editor-' + file.digest + '"'));
+  assert.equal(graph.build, editor.build);
+  assert.equal(graph.ide.tabs, editor.ide.tabs);
+  assert.equal(shellHtml(D, apply(D, graph, 'ide:json')), shellHtml(D, editor));
+  const feature = apply(D, graph, 'ide:open:features/morning.feature');
+  assert.doesNotMatch(shellHtml(D, feature), /data-t="ide:circuit"/);
+});
+
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'watch-interactions', 'watch-assembly', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);

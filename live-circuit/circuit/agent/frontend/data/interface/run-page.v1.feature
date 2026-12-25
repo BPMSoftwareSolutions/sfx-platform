@@ -23,6 +23,7 @@ Feature: Run a saved page in Project code
       | open    | ide-js               | module   | software-manifest.v1 | ide-js               | Check the files and show Run for a current build. |
       | run     | run-scenario-circuit | platform | software-manifest.v1 | run-scenario-circuit | Run the entry on its own input.                   |
       | display | invocation-join      | module   | run-output.v1        | invocation-join      | Show the page and the outcome beside the circuit. |
+      | inspect | sej-editor           | module   | run-output.v1        | sej-editor           | Show the selected definition and source lines.    |
 
   @scenario:reopen-page @providers:ide-js
   Scenario: Open a saved page
@@ -61,6 +62,22 @@ Feature: Run a saved page in Project code
     And the active circuit lights up as I use the page
     And I can open a circuit and return to Integrated circuits without restarting the page
     And Active circuit follows the next interaction
+
+  @scenario:inspect-live @providers:ide-js,invocation-join,sej-editor
+  Scenario: Inspect an operation without stopping Live preview
+    Given a circuit is open in Live circuit
+    When I select a part or an operation count
+    Then I see its SEJ JSON and can open Original source where the revision proves the lines
+    And an observed operation shows its callback, result and reached steps
+    And my selection stays in place while I use the application
+
+  @scenario:step-live @providers:ide-js,invocation-join
+  Scenario: Step through recent hits in a circuit
+    Given I am inspecting an observed operation
+    When I choose Previous hit or Next hit
+    Then I see the adjacent recorded hit in this circuit
+    And Latest hit catches up with the running application
+    And Active circuit resumes following the application without replaying any input
 
   @scenario:build-page-files @providers:ide-js,run-scenario-circuit
   Scenario: Build a new page from declarations

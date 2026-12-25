@@ -49,6 +49,7 @@ import { projectFrom, draftKey, openedFixture, DECLARED } from './project.js';
 import { readPageProject, linkedPage, PAGE_LINKS } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
+import { syncEditorScroll } from './editor.js';
 import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
@@ -1895,7 +1896,7 @@ function startPage(frame, run) {
           if (drawn === run.live.drawing && summary) {
             morph(summary, resolution.pageSummary(fk.D.resolution, fk.S.resolution));
           } else {
-            morph(monitor, resolution.pageMonitor(fk.D.resolution, fk.S.resolution));
+            morph(monitor, resolution.pageMonitor(fk.D.resolution, fk.S.resolution, true));
             drawn = run.live.drawing;
             projectCam?.frame();
           }
@@ -2589,6 +2590,11 @@ function drawProject(D, state) {
   morph(root, `<div class="wb-surface sr-surface sr-main" data-theme="${theme}">${frontend.viewHtml(D, state)}<div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   frameProject();
+  for (const input of root.querySelectorAll('.ed-code textarea')) {
+    editorSize.observe(input);
+    syncEditorScroll(/** @type {HTMLTextAreaElement} */ (input));
+  }
+  updateEditorLine();
   placePreview();
   const tracked = root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
@@ -2648,6 +2654,11 @@ function projectPress(t) {
   if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
   const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
   showProject(D, x, x.view !== s.view);
+  if (x.inspection && x.inspection !== s.inspection) {
+    const body = root.querySelector('.sr-hit-body');
+    if (body) body.scrollTop = 0;
+  }
+  if (t.startsWith('ide:source:operation:') || t.startsWith('ide:line:') || t.startsWith('part:operation:')) revealEditorStep();
   if (x.playback && !x.playback.paused) {
     function advance() {
       if (fk?.D.resolution !== D || !fk.S.resolution.playback || fk.S.resolution.playback.paused) return;
@@ -2680,6 +2691,27 @@ function pressProject(e) {
 }
 /** The line the caret stands on in the code. @param {HTMLTextAreaElement} code */
 const caretLine = (code) => code.value.slice(0, code.selectionStart).split('\n').length - 1;
+const editorSize = new ResizeObserver(entries => {
+  for (const { target } of entries) if (target instanceof HTMLTextAreaElement) syncEditorScroll(target);
+});
+const activeEditor = () => /** @type {HTMLTextAreaElement | null} */ (root.querySelector('.ed-layout:not(.passive) .ed-pane:first-child .ed-code textarea:not([inert] *)'));
+function updateEditorLine() {
+  const input = activeEditor(), label = input?.closest('.ed-main')?.querySelector('[data-editor-line]');
+  if (input && label) label.textContent = W.resolutionSurface.workspace.words.line + ' ' + (caretLine(input) + 1);
+}
+// Only a deliberate jump moves the caret. A view switch or redraw never does.
+function revealEditorStep() {
+  const input = activeEditor(), row = input?.previousElementSibling?.querySelector('.ed-line.ed-here');
+  if (!input || !row) return;
+  const line = Number(input.closest('.ed-code')?.getAttribute('data-line'));
+  const start = input.value.split('\n').slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+  input.focus({ preventScroll: true });
+  input.setSelectionRange(start, start);
+  input.scrollLeft = 0;
+  input.scrollTop = /** @type {HTMLElement} */ (row).offsetTop - input.clientHeight / 3;
+  syncEditorScroll(input);
+  updateEditorLine();
+}
 /**
  * The debugger's keys in the project editor, as an IDE has them: F5 debugs, or continues while paused (with Shift, stops); F9 sets or clears
  * the breakpoint on the caret's step; F10 steps over (with Ctrl, runs to the caret's step); F11 steps into (with Shift, out). A key acts only
@@ -2688,7 +2720,7 @@ const caretLine = (code) => code.value.slice(0, code.selectionStart).split('\n')
 function debugKey(e) {
   const s = fk.S.resolution, el = /** @type {HTMLElement} */ (e.target);
   if (!s?.ide.enabled || el.tagName === 'INPUT' || el.tagName === 'SELECT' || (el.tagName === 'TEXTAREA' && !el.closest('.ed-code'))) return false;
-  const input = /** @type {HTMLTextAreaElement | null} */ (root.querySelector('.ed-code textarea')), ctrl = e.ctrlKey || e.metaKey, paused = s.ide.frames.length;
+  const input = activeEditor(), ctrl = e.ctrlKey || e.metaKey, paused = s.ide.frames.length;
   const key = e.key === 'F5' ? (e.shiftKey ? 'stop' : paused ? 'resume' : 'debug') : e.key === 'F9' && input ? 'point:@' + caretLine(input) :
     e.key === 'F10' ? (ctrl ? 'to-cursor' : 'over') : e.key === 'F11' ? (e.shiftKey ? 'out' : 'into') : '';
   if (!key) return false;
@@ -2708,6 +2740,11 @@ if (FRONTEND) {
     node.addEventListener('keydown', e => {
       const el = /** @type {HTMLElement} */ (e.target);
       if (!fk?.D.resolution) return;
+      if (e.key === 'Escape' && fk.S.resolution.inspection && el.closest('.sr-page-monitor')) {
+        e.preventDefault();
+        projectPress('page:back');
+        return;
+      }
       if (el.dataset.form?.startsWith('build-field:') && e.key === 'Enter' && !e.isComposing) {
         e.preventDefault();
         if (!e.repeat) projectPress('build:submit-page');
@@ -2807,11 +2844,25 @@ if (FRONTEND) {
     if (lay && (el.tagName !== 'INPUT' || lay === 'lay:cancel')) { ev.preventDefault(); hand(lay); return; }
     if (el.dataset?.form === 'lay-name' && ev.key === 'Enter') { ev.preventDefault(); hand('lay:save'); }
   });
-  // A condition's colours scroll with the field it is typed into.
+  // Element scroll events do not bubble. Capture the scroll where it happened.
   root.addEventListener('scroll', e => {
     const el = e.target;
+    if (el instanceof HTMLTextAreaElement && el.closest('.ed-code')) syncEditorScroll(el);
     if (el instanceof HTMLInputElement && el.dataset.form === 'condition' && el.previousElementSibling) el.previousElementSibling.scrollLeft = el.scrollLeft;
   }, true);
+  root.addEventListener('selectionchange', e => {
+    if (e.target instanceof HTMLTextAreaElement && e.target.closest('.ed-code')) updateEditorLine();
+  }, true);
+  root.addEventListener('wheel', e => {
+    if (e.ctrlKey || e.metaKey || !(e.target instanceof Element)) return;
+    const gutter = e.target.closest('.ed-gutter');
+    const input = gutter?.nextElementSibling?.querySelector('textarea');
+    if (!input) return;
+    e.preventDefault();
+    const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(input).lineHeight)
+      : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? input.clientHeight : 1;
+    input.scrollBy(e.deltaX * unit, e.deltaY * unit);
+  }, { passive: false });
   root.addEventListener('change', e => {
     const el = /** @type {HTMLSelectElement} */ (e.target);
     if (fk?.D.resolution && el.hasAttribute('data-editor-fixture')) projectPress('ide:fixture:' + el.value);

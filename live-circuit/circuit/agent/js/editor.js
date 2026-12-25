@@ -45,21 +45,38 @@ export function explorerHtml(D, ide, files, o = {}) {
   </aside>`;
 }
 
+/** Native scrolling belongs to the textarea. Its two painted siblings have no
+ * scrollbars, so match the usable viewport before copying the offsets at the
+ * last line or column. Each pane, including a comparison, owns its layers.
+ * @param {HTMLTextAreaElement} input */
+export function syncEditorScroll(input) {
+  const text = input.parentElement, paint = /** @type {HTMLElement} */ (input.previousElementSibling);
+  const gutter = /** @type {HTMLElement} */ (text?.previousElementSibling);
+  if (!paint?.classList.contains('ed-paint') || !gutter?.classList.contains('ed-gutter')) return;
+  const { clientWidth, clientHeight, scrollTop, scrollLeft } = input;
+  if (!clientWidth || !clientHeight) return;
+  const width = clientWidth + 'px', height = clientHeight + 'px';
+  if (paint.style.width !== width) paint.style.width = width;
+  if (paint.style.height !== height) paint.style.height = gutter.style.height = height;
+  paint.scrollLeft = scrollLeft;
+  paint.scrollTop = gutter.scrollTop = scrollTop;
+}
+
 /** Line numbers and highlighted code scroll together. The real textarea keeps
  * native selection, clipboard, caret and undo when the shell is morphed.
  * @param {any} D @param {any} f @param {any} ide @param {any} [span] */
 function code(D,f,ide,span=null) {
   const W=D.surface.workspace.words;
   const text=f.text, first=f.origin?.origin?.first ?? 1;
-  const lines=linesOf(D.languages, f.language,text), source=text.split('\n');
-  const start=source.findIndex((/** @type {string} */ l)=>/^\s*"steps"\s*:/.test(l));
+  const lines=linesOf(D.languages, f.language,text);
   const step = ide.focus || (f.sc && !f.error ? f.value.steps[0]?.name : '');
-  const line=span ? span.lines[0]-first : step && start!==-1 ? source.findIndex((/** @type {string} */ l,/** @type {number} */ i)=>i>start && l.includes('"name": "'+step+'"')) : -1;
+  const at=span?{}:stepLines(f);
+  const line=span ? span.lines[0]-first : at[step] ?? -1;
   const selected=ide.suggestions[0], point=selected? text.slice(0,selected.start).split('\n').length-1 : -1;
   const pos=point>=0 ? point : ide.highlight ?? line;
   const active=(/** @type {number} */ i)=>span ? i+first>=span.lines[0] && i+first<=span.lines[1] : pos===i;
   // A breakpoint can stand on each step's line of a circuit file; the paused step and the cursor are marked beside it.
-  const at=span?{}:stepLines(f), onLine=Object.fromEntries(Object.entries(at).map(([k,v])=>[v,k])), points=ide.points[f.path]??{};
+  const onLine=Object.fromEntries(Object.entries(at).map(([k,v])=>[v,k])), points=ide.points[f.path]??{};
   const top=ide.frames.at(-1), paused=top?.path===f.path ? top.events[top.index]?.name : null;
   const mark=(/** @type {number} */ i)=>{
     const t=onLine[i];
@@ -149,7 +166,7 @@ function pointsHtml(D,ide,files) {
 
 /** The project editor on one file: the open one, or o.path, a window of its own in the workspace, whose tabs are the workspace's (o.tabs
  * false). A window on a file other than the open one is passive: its code, editable, and nothing that acts on the open file.
- * @param {any} D @param {any} s @param {any} api @param {string} diagnostic @param {{ path?: string, tabs?: boolean }} [o] */
+ * @param {any} D @param {any} s @param {any} api @param {string} diagnostic @param {{ path?: string, tabs?: boolean, fileViews?: Function }} [o] */
 export function editorHtml(D,s,api,diagnostic,o={}) {
   const ide=s.ide, files=projectFiles(D,api), passive=!!o.path && o.path!==ide.file, f=bufferOf(D,files,ide,o.path ?? ide.file);
   const {words:W,paths:P}=D.surface.workspace;
@@ -175,9 +192,13 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   }
   const compact = frame || (f.kind==='binding' && !api.issue?.applied) || api.issue?.checked;
   const history = diagnostic && compact ? '<details class="ed-history"><summary>'+esc(api.issue.status)+' · '+esc(api.issue.operation)+' · '+esc(api.issue.path)+' L'+esc(api.issue.line)+'</summary>'+diagnostic+'</details>' : diagnostic;
-  const filePane = (/** @type {any} */ file, /** @type {any} */ range=null) => `<div class="ed-pane">
+  const filePane = (/** @type {any} */ file, /** @type {any} */ range=null) => {
+    const text = code(D,file,passive?{...ide,suggestions:[],focus:'',highlight:null,cursor:null}:ide,range);
+    if (file.sc && o.fileViews) return `<div class="ed-pane">${o.fileViews(D,s,file,text)}</div>`;
+    return `<div class="ed-pane">
     <div class="ed-crumb">${range?'<a title="'+esc(range.link)+'" target="_blank" rel="noopener" href="'+esc(range.link)+'">'+esc(file.path.split('/').join('  /  '))+'</a>':esc(file.path.split('/').join('  /  '))}<small>${range?esc(range.lines.join('–')):esc(file.digest.slice(7,19))}</small></div>
-    ${code(D,file,passive?{...ide,suggestions:[],focus:'',highlight:null,cursor:null}:ide,range)}</div>`;
+    ${text}</div>`;
+  };
   const span=ide.compare && ide.span;
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>

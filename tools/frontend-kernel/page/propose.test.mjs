@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { mine } from '../compose.mjs';
 import { readAll } from './consumer-bases.mjs';
 import { linkedPage, pageLinks } from '../../../live-circuit/circuit/agent/js/page-project.js';
-import { startPreview, observePreview, canPreview, pageMonitor } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { startPreview, observePreview, canPreview, pageMonitor, workspaceApi, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { projectFiles } from '../../../live-circuit/circuit/agent/js/project-files.js';
 import { inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { ctx, initial, spansOf, standsOf, scenarioSej, apply, shellHtml, targets, acceptVerification, proofOf } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
@@ -435,6 +436,40 @@ test('navigation, absent provider bindings and superseded turns never write', as
 const pinned = (/** @type {number} */ changed) => ({ repo: D.project.from.repo, commit: D.project.from.commit,
   sources: Object.keys(D.code).map((path, i) => ({ path, digest: sha256(i < changed ? 'changed' : D.code[path]) })) });
 const transformed = await transformRun(transformRequest);
+test('view-circuit, return-json, locate-operation and invalid-file use the open working file and admit no run', () => {
+  const { base, s } = opened();
+  const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });
+  const files = projectFiles(data, workspaceApi(data, state));
+  const file = files['circuits/drag-item.sej.json'];
+  const editor = apply(data, state, 'ide:open:' + file.path);
+  const edited = file.text.replace(file.value.intent, 'Follow the current working file');
+  const working = typeIn(editor, 'input:sej', edited, data);
+  const selected = apply(data, working, 'ide:fixture:' + file.cases.at(-1).id);
+  const original = shellHtml(data, selected);
+  assert.ok(original.includes('aria-pressed="true" data-t="ide:json"'));
+  const graph = apply(data, selected, 'ide:circuit'), html = shellHtml(data, graph);
+  assert.ok(html.includes('data-drawing="editor-' + sha256(edited) + '"'));
+  assert.ok(html.includes('aria-label="Follow the current working file"'));
+  assert.ok(html.includes('aria-pressed="true" data-t="ide:circuit"'));
+  assert.ok(html.includes('class="ed-buffer" inert'));
+  for (const step of file.value.steps) assert.ok(html.includes('data-t="ide:source:operation:' + step.name + '"'));
+  assert.equal(graph.ide.tabs, selected.ide.tabs);
+  assert.equal(graph.ide.fixture, selected.ide.fixture);
+  assert.equal(graph.ide.edits, selected.ide.edits);
+  assert.equal(graph.runs, selected.runs);
+  assert.equal(shellHtml(data, apply(data, graph, 'ide:json')), original);
+  const step = file.value.steps.at(-1).name;
+  const located = apply(data, graph, 'ide:source:operation:' + step);
+  assert.equal(located.ide.focus, step);
+  const line = edited.split('\n').findIndex(l => l.includes('"name": "' + step + '"'));
+  assert.ok(line > 0 && shellHtml(data, located).includes('data-line="' + line + '" data-position="' + step + '"'));
+  assert.equal(apply(data, graph, 'ide:source:operation:missing'), graph);
+  const invalid = typeIn(selected, 'input:sej', edited + '}', data);
+  assert.ok(shellHtml(data, invalid).includes('data-t="ide:circuit" disabled'));
+  assert.equal(apply(data, invalid, 'ide:circuit'), invalid);
+  assert.doesNotMatch(shellHtml(data, apply(data, graph, 'ide:open:' + file.feature)), /data-t="ide:circuit"/);
+});
+
 test('watch-interactions: Run joins the transformed SEJ to the reader’s page and lights only reached operations until Stop', async () => {
   // Transform the page's own import closure, with the retained owner decision.
   const files = Object.fromEntries(Object.keys(D.code).filter(path => !readAll.page.modules.some(m => m.path === path)).map(path => [path, null]));
@@ -469,6 +504,22 @@ test('watch-interactions: Run joins the transformed SEJ to the reader’s page a
   assert.match(html, /Follow ×2/);
   assert.match(html, /Drop ×1/);
   assert.equal(livePage.traces.get(livePage.sc.obligation).hits.size, 3);
+  const target = 'page:part:' + encodeURIComponent(livePage.sc.obligation) + ':operation:';
+  const follow = livePage.sc.operations.find(op => op.label === 'Follow');
+  assert.ok(html.includes('data-t="' + target + follow.id + '" tabindex="0"'));
+  const inspect = apply(data, running, target + follow.id);
+  assert.equal(inspect.livePage, livePage);
+  assert.equal(inspect.inspection.recent[inspect.inspection.index].source, 'src-main-drag');
+  assert.match(pageMonitor(data, inspect), /src-main-drag · RETURNED/);
+  assert.match(pageMonitor(data, inspect), /class="sej-out"/);
+  const original = apply(data, inspect, 'page:source');
+  assert.match(pageMonitor(data, original), /data-original="operation:|class="ed-note"/);
+  const drop = apply(data, inspect, 'page:next');
+  assert.equal(drop.inspection.recent[drop.inspection.index].source, 'src-main-finish');
+  assert.equal(apply(data, drop, 'page:next'), drop);
+  assert.equal(apply(data, drop, 'page:prev').inspection.part, inspect.inspection.part);
+  assert.equal(apply(data, inspect, 'page:back').inspecting, null);
+  assert.equal(apply(data, inspect, target + 'missing'), inspect);
   const modified = structuredClone(data.answered.world.sources);
   modified['src-main-drag'].intent += ' edited';
   const changed = { ...data, answered: { ...data.answered, world: { ...data.answered.world, sources: modified } } };
@@ -488,6 +539,10 @@ test('watch-interactions: Run joins the transformed SEJ to the reader’s page a
   const pinned = apply(data, graph, 'page:inspect:' + drag.obligation);
   observePreview(livePage, [visit('src-main-nudge')]);
   assert.notEqual(livePage.sc, drag);
+  assert.equal(inspect.inspecting, drag);
+  assert.match(pageMonitor(data, inspect), /src-main-drag · RETURNED/);
+  assert.doesNotMatch(pageMonitor(data, inspect), /src-main-nudge/);
+  assert.equal(apply(data, inspect, 'page:follow').inspection, null);
   assert.equal(pinned.livePage.page, livePage.page);
   assert.match(pageMonitor(data, pinned), /src-main-finish · RETURNED/);
   assert.doesNotMatch(pageMonitor(data, pinned), /src-main-nudge|aria-current="step"/);
@@ -504,6 +559,13 @@ test('watch-interactions: Run joins the transformed SEJ to the reader’s page a
   observePreview(livePage, [visit('src-main-drag')]);
   assert.equal(livePage.drawing, version);
   assert.match(pageMonitor(data, graph), /Follow ×4/);
+  const held = inspect.inspection.recent.slice();
+  for (let i = 0; i < livePage.limit; i++) observePreview(livePage, [visit('src-main-drag')]);
+  assert.deepEqual(inspect.inspection.recent, held);
+  const latest = apply(data, inspect, 'page:latest');
+  assert.equal(latest.inspection.recent.length, data.look.player.previewHits);
+  assert.ok(latest.inspection.recent.at(-1).n > held.at(-1).n);
+  assert.equal(apply(data, latest, 'page:stop').inspection, null);
   assert.equal(apply(data, returned, 'page:stop').livePage, null);
   const closed = apply(data, running, 'page:stop');
   assert.equal(closed.livePage, null);

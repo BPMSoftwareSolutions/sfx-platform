@@ -40,7 +40,7 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
-import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, workingProjectOf } from './project-files.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, stepLines, workingProjectOf } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
 import { formInput } from './page-provider.js';
@@ -180,14 +180,24 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 export function apply(D, s, t) {
   if (s.livePage && !/^(lay:|cam:|explorer$|agent$|ide:folder:)/.test(t)) {
     // Viewing the graph or inspecting a chip never replaces the live page.
-    if (t === 'page:all' || t === 'page:follow') return { ...s, pageView: t, inspecting: null };
+    if (t === 'page:all' || t === 'page:follow') return { ...s, pageView: t, inspecting: null, inspection: null };
     if (t.startsWith('page:inspect:')) {
       const id = t.slice('page:inspect:'.length);
       const sc = s.livePage.assembly?.doc.scenarios.find((/** @type {any} */ x) => x.obligation === id);
-      return sc ? { ...s, pageView: 'page:inspect', inspecting: sc } : s;
+      return sc ? { ...s, pageView: 'page:inspect', inspecting: sc, inspection: null } : s;
     }
-    const closed = { ...s, livePage: null, pageView: null, inspecting: null };
+    if (t.startsWith('page:') && t !== 'page:stop') return inspectPreview(D, s, t);
+    const closed = { ...s, livePage: null, pageView: null, inspecting: null, inspection: null };
     return t === 'page:stop' ? closed : apply(D, closed, t);
+  }
+  // File views change no project, dock, preview, fixture or debugger state.
+  if (t === 'ide:json' || t === 'ide:circuit' || t.startsWith('ide:source:operation:')) {
+    const ide = s.ide, file = bufferOf(D, projectFiles(D, workspaceApi(D, s)), ide, ide.file);
+    if (!file || file.error || !(file.sc || file.kind === 'circuit')) return s;
+    const step = t.startsWith('ide:source:operation:') ? t.slice('ide:source:operation:'.length) : '';
+    if (step && (!file.sc || ide.diagram !== file.path || !Object.hasOwn(stepLines(file), step))) return s;
+    return { ...s, ide: { ...ide, diagram: t === 'ide:circuit' ? file.path : null,
+      ...(step ? { focus: step, highlight: null, suggestions: [] } : {}) } };
   }
   const x = t.startsWith('lay:') ? applied(D, s, t) : peeked(D, s, t, applied(D, s, t));
   if (!x.build?.preview) return x;
@@ -810,6 +820,31 @@ function circuitSvg(D, src, K, o = {}) {
   const c = laid(D, src, K.kernel, K.kernels, o.fixtures ?? (o.driven ? true : null));
   return wideChipSvg(c.lay, { ...o, esc });
 }
+
+/** Both editors keep the same code element mounted beneath the drawing. The
+ * drawing reads this buffer, including unsaved edits, without running it.
+ * @param {any} D @param {any} s @param {any} file @param {string} code */
+function fileViews(D, s, file, code) {
+  const W = D.surface.workspace.words, current = s.ide.file === file.path;
+  const graph = current && !file.error && s.ide.diagram === file.path;
+  const choice = (/** @type {string} */ action, /** @type {string} */ glyph, /** @type {string} */ label, /** @type {boolean} */ on, disabled = false) =>
+    `<button type="button" class="seg-b${on ? ' on' : ''}" aria-pressed="${on}" data-t="ide:${action}"${disabled ? ' disabled' : ''}>${icon(glyph)}${esc(label)}</button>`;
+  const toggle = current ? `<div class="seg" role="group" aria-label="${esc(W.fileView)}">${choice('json', GL.code, W.sejJson, !graph)}${choice('circuit', GL.assembly, W.circuitView, graph, !!file.error)}</div>` : '';
+  let drawing = '';
+  if (graph) {
+    const src = file.value, K = file.sc ? chipKernels(D, file.sc) : buildKernels(projectData(D, s.build.project));
+    const { lay } = laid(D, src, K.kernel, K.kernels);
+    // Offer source navigation only for operations with an actual editor line.
+    const lines = file.sc ? stepLines(file) : {};
+    const parts = lay.parts.map((/** @type {any} */ p) => p.kind === 'operation' && Object.hasOwn(lines, p.key) ? p : { ...p, t: null });
+    const sel = file.sc && s.ide.focus ? 'operation:' + s.ide.focus : null;
+    const svg = wideChipSvg({ ...lay, parts }, { mini: !file.sc, prefix: 'ide:source:', sel, esc });
+    drawing = canvas('editor-' + file.digest, lay.w, lay.h, svg, src.intent || src.id, sel ?? '');
+  }
+  return `<section class="ed-views${graph ? ' lens' : ''}">
+    <div class="ed-crumb">${toggle}<span title="${esc(file.path)}">${esc(file.path.split('/').join('  /  '))}</span><small>${esc(file.digest.slice(7, 19))}</small>${graph ? camBar(D) : ''}</div>
+    <div class="ed-buffer"${graph ? ' inert' : ''}>${code}</div>${drawing}</section>`;
+}
 /** The part a tie's end names: the part itself, else the first of its kind. @param {any} lay @param {string} end */
 const partAt = (lay, end) => lay.parts.find((/** @type {any} */ p) => p.t === end) ?? lay.parts.find((/** @type {any} */ p) => p.t?.startsWith(`${end}:`)) ?? lay.parts.find((/** @type {any} */ p) => p.t === 'then');
 
@@ -1245,7 +1280,7 @@ export function startPreview(D, s) {
     if (!routes.has(a.circuit)) routes.set(a.circuit, []);
     routes.get(a.circuit).push({ sc, op, steps: new Set(steps.map((/** @type {any} */ st) => st.name)) });
   }
-  return { routes, assembly, count: 0, traces: new Map(), drawing: 0 };
+  return { routes, assembly, count: 0, traces: new Map(), drawing: 0, limit: D.look.player.previewHits };
 }
 
 /** The last completion is the outer call. Shared helpers alone cannot name
@@ -1254,14 +1289,17 @@ export function startPreview(D, s) {
 export function observePreview(live, visits) {
   const hits = [];
   for (const v of visits) {
+    const matched = [];
     for (const r of live.routes.get(v.source) ?? []) {
-      if (v.steps.some((/** @type {string} */ step) => r.steps.has(step))) hits.push(r);
+      const steps = v.steps.filter((/** @type {string} */ step) => r.steps.has(step));
+      if (steps.length) matched.push({ r, source: v.source, outcome: v.outcome, steps, first: v.steps.indexOf(steps[0]) });
     }
+    hits.push(...matched.sort((a, b) => a.first - b.first));
   }
   const outer = visits.at(-1);
   if (!outer) return;
   live.count += visits.length;
-  const owners = new Set(hits.filter(r => live.routes.get(outer.source)?.includes(r)).map(r => r.sc));
+  const owners = new Set(hits.filter(({ r }) => live.routes.get(outer.source)?.includes(r)).map(({ r }) => r.sc));
   const sc = owners.size === 1 ? [...owners][0] : null;
   // Keep each scenario's observations for this Run only. A burst of pointer
   // events on the same path changes counts, not the drawing of the estate.
@@ -1269,21 +1307,57 @@ export function observePreview(live, visits) {
   live.last = outer;
   live.sc = sc;
   if (!sc) return;
-  const trace = live.traces.get(sc.obligation) ?? { sc, hits: new Map(), count: 0 };
+  const trace = live.traces.get(sc.obligation) ?? { sc, hits: new Map(), count: 0, recent: [], sequence: 0, latest: new Map() };
   const before = trace.active, size = trace.hits.size;
   trace.last = outer;
   trace.count += visits.length;
-  for (const r of hits) if (sc === r.sc) {
+  for (const { r, source, outcome, steps } of hits) if (sc === r.sc) {
     trace.active = r.op;
     trace.hits.set(r.op, (trace.hits.get(r.op) ?? 0) + 1);
+    const hit = { n: ++trace.sequence, part: 'operation:' + r.op.id, source, outcome, steps };
+    trace.recent.push(hit);
+    trace.latest.set(hit.part, hit);
   }
+  if (trace.recent.length > live.limit) trace.recent.splice(0, trace.recent.length - live.limit);
   if (before !== trace.active || size !== trace.hits.size) live.drawing++;
   live.traces.set(sc.obligation, trace);
 }
 
+/** A snapshot of the visible circuit's hit history. Continue receiving callbacks
+ * on the same preview while the person walks the captured hits.
+ * @param {any} D @param {any} s @param {string} t */
+function inspectPreview(D, s, t) {
+  const sc = s.inspecting ?? s.livePage.sc, held = s.inspection;
+  if (!sc) return s;
+  const trace = s.livePage.traces.get(sc.obligation);
+  const prefix = partPrefix(sc);
+  if (t.startsWith(prefix) || t === 'page:latest') {
+    const part = t === 'page:latest' ? trace?.recent.at(-1)?.part : t.slice(prefix.length);
+    if (!part) return s;
+    const src = scenarioSej(D, sc), K = chipKernels(D, sc);
+    const { lay } = laid(D, src, K.kernel, K.kernels);
+    if (part !== 'observe' && !lay.parts.some((/** @type {any} */ p) => p.t === part)) return s;
+    const hit = trace?.latest.get(part);
+    // A rarely used operation can predate the recent window. Keep that one
+    // observation on its own, without suggesting the intervening hits exist.
+    const recent = hit && !trace.recent.includes(hit) ? [hit] : trace?.recent.slice() ?? [];
+    return { ...s, pageView: 'page:inspect', inspecting: sc, inspection: {
+      part, recent, index: hit ? recent.indexOf(hit) : -1, original: false, returnTo: held?.returnTo ?? s.pageView ?? 'page:follow'
+    } };
+  }
+  if (!held) return s;
+  if (t === 'page:back') return { ...s, inspection: null, pageView: held.returnTo, inspecting: held.returnTo === 'page:inspect' ? sc : null };
+  if (t === 'page:source' || t === 'page:sej') return { ...s, inspection: { ...held, original: t === 'page:source' } };
+  if (held.index < 0 || (t !== 'page:prev' && t !== 'page:next')) return s;
+  const index = held.index + (t === 'page:prev' ? -1 : 1), hit = held.recent[index];
+  return hit ? { ...s, inspection: { ...held, part: hit.part, index } } : s;
+}
+/** @param {any} sc */
+const partPrefix = sc => 'page:part:' + encodeURIComponent(sc.obligation) + ':';
+
 /** One observation projected into the same chip at both scales.
- * @param {any} D @param {any} live @param {any} trace @param {boolean} current */
-function observedChip(D, live, trace, current) {
+ * @param {any} D @param {any} live @param {any} trace @param {boolean} current @param {any} [options] */
+function observedChip(D, live, trace, current, options = { mini: true }) {
   const { sc, last, hits, active } = trace;
   const src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels);
   const lights = new Map([['event', true], ['observe', true], ['kernel:' + live.page.profiles.embody.kernel, true]]);
@@ -1296,7 +1370,7 @@ function observedChip(D, live, trace, current) {
   // A callback returned in the page. Show its observation without claiming
   // the outcome of an integrated scenario or a fixture.
   const observation = [D.surface.workspace.words.preview, last.source, last.outcome].join(' · ');
-  return circuitSvg(D, src, K, { mini: true, lights, sel, cursor: sel ? { t: sel } : null, outcome: observation });
+  return circuitSvg(D, src, K, { ...options, lights, sel, cursor: sel ? { t: sel } : null, outcome: observation });
 }
 
 /** @param {any} D @param {any} s */
@@ -1306,20 +1380,55 @@ export function pageSummary(D, s) {
   if (s.inspecting && !trace) return `<p class="ed-note sr-win-note">${esc(W.noVisits)}</p>`;
   const { last, count } = s.inspecting ? trace : live;
   if (!last) return `<p class="ed-note sr-win-note">${esc(W.pageReady)}</p>`;
-  const steps = trace ? sc.operations.map((/** @type {any} */ op) =>
-    `<span class="${op === trace.active && sc === live.sc ? 'active' : trace.hits.has(op) ? 'seen' : ''}">${esc(op.label)}${trace.hits.has(op) ? ' ×' + trace.hits.get(op) : ''}</span>`).join('') : '';
+  const steps = trace ? sc.operations.map((/** @type {any} */ op) => {
+    const part = 'operation:' + op.id;
+    return `<button type="button" data-t="${esc(partPrefix(sc) + part)}" aria-pressed="${s.inspection?.part === part}" class="${op === trace.active && sc === live.sc ? 'active' : trace.hits.has(op) ? 'seen' : ''}">${esc(op.label)}${trace.hits.has(op) ? ' ×' + trace.hits.get(op) : ''}</button>`;
+  }).join('') : '';
   return (steps ? `<div class="sr-page-steps"><strong>${esc(chipName(D, s, sc))}</strong>${steps}</div>` : '') +
     `<div class="sr-page-report"><b>${esc(last.source)}</b><span>${esc(last.outcome)}</span><span>${esc(fill(W.pageVisits, { n: count }))}</span></div>`;
 }
 
-/** @param {any} D @param {any} s */
-export function pageMonitor(D, s) {
+/** Assembly and live inspection read the same declaration for a selected part.
+ * @param {any} D @param {any} sc @param {string} part */
+function partDetails(D, sc, part) {
+  const src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels);
+  const [kind, ...rest] = part.split(':'), key = rest.join(':');
+  const st = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === key || `${x.name}-request` === key) : null;
+  const sej = st ?? (kind === 'variant' ? src.outcomes.find((/** @type {any} */ o) => o.id === key) : kind === 'field' ? src.given.find((/** @type {any} */ g) => g.name === key) : revealOfDoc(c.doc, part)?.expression ?? (kind === 'then' ? src.outcomes : kind === 'given' ? src.given : null)) ?? null;
+  const p = c.lay.parts.find((/** @type {any} */ x) => x.t === part), realized = p?.kind === 'provider' || p?.kind === 'kernel' ? { [p.kind]: p.key, kernel: p.kernel ?? p.key, through: p.through ?? null } : null;
+  return { src, kind, key, st, sej, realized, label: p?.node.label ?? c.lay.observation.label };
+}
+
+/** @param {any} D @param {any} s @param {any} sc */
+function previewInspector(D, s, sc) {
+  const W = D.surface.workspace.words, { part, original, recent, index } = s.inspection, hit = recent[index];
+  const { src, st, sej, realized, label } = partDetails(D, sc, part);
+  const op = sc.operations.find((/** @type {any} */ x) => part === 'operation:' + x.id);
+  const turn = (/** @type {string} */ action, /** @type {string} */ text, disabled = false) =>
+    `<button type="button" class="tb" data-t="page:${action}"${disabled ? ' disabled' : ''}>${esc(text)}</button>`;
+  const evidence = hit ? `<div class="sr-hit-report"><b>${esc(fill(W.hitNumber, { n: hit.n }))}</b>
+    <code>${esc(hit.source)} · ${esc(hit.outcome)}</code><span>${esc(hit.steps.join(' → '))}</span></div>` :
+    op ? `<p class="ed-note">${esc(W.unobserved)}</p>` : '';
+  const content = original ? sourceHtml(D, { ...s, review: { scenario: sc, component: part }, sel: 'part:' + part }) :
+    json(D, sej ?? realized ?? (part === 'observe' && src.steps.find((/** @type {any} */ step) => step.name === D.ruleset.scenario.observe) || src));
+  const title = op?.label ?? st?.name ?? label;
+  return `<section class="sr-live-detail"><header>
+    <strong>${esc(title)}</strong>
+    <div class="seg">${viewChoice('page:sej', W.sejJson, !original)}${viewChoice('page:source', W.originalSource, original)}</div>
+    ${turn('prev', W.previousHit, index <= 0)}${turn('next', W.nextHit, index < 0 || index === recent.length - 1)}${turn('latest', W.latestHit)}
+    ${btn('page:back', icon(GL.close), 'tb icon-only', W.back)}</header>
+    <div class="sr-hit-body" tabindex="0">${evidence}${content}</div></section>`;
+}
+/** @param {string} t @param {string} label @param {boolean} selected */
+const viewChoice = (t, label, selected) =>
+  `<button type="button" class="seg-b${selected ? ' on' : ''}" aria-pressed="${selected}" data-t="${t}">${esc(label)}</button>`;
+
+/** @param {any} D @param {any} s @param {boolean} [refresh] */
+export function pageMonitor(D, s, refresh = false) {
   const W = D.surface.workspace.words, live = s.livePage, sc = s.inspecting ?? live.sc;
   if (live.error) return '';
   const all = s.pageView === 'page:all';
-  const choice = (/** @type {string} */ t, /** @type {string} */ label, /** @type {boolean} */ selected) =>
-    `<button type="button" class="seg-b${selected ? ' on' : ''}" aria-pressed="${selected}" data-t="${t}">${esc(label)}</button>`;
-  const controls = `<div class="seg">${choice('page:follow', W.activeCircuit, !all && !s.inspecting)}${choice('page:all', W.integratedCircuits, all)}</div>`;
+  const controls = `<div class="seg">${viewChoice('page:follow', W.activeCircuit, !all && !s.inspecting)}${viewChoice('page:all', W.integratedCircuits, all)}</div>`;
   let body = '';
   if (all) {
     const b = assemblyBoard(D, s, live.assembly);
@@ -1328,8 +1437,12 @@ export function pageMonitor(D, s) {
   } else if (sc) {
     const trace = live.traces.get(sc.obligation), src = scenarioSej(D, sc), K = chipKernels(D, sc);
     const c = laid(D, src, K.kernel, K.kernels);
-    const svg = trace ? observedChip(D, live, trace, live.sc === sc) : circuitSvg(D, src, K, { mini: true });
+    const options = { prefix: partPrefix(sc), related: s.inspection ? new Set([s.inspection.part]) : null };
+    const svg = trace ? observedChip(D, live, trace, live.sc === sc, options) : circuitSvg(D, src, K, options);
     body = canvas('live-' + src.id, c.lay.w, c.lay.h, svg, chipName(D, s, sc));
+    // Live updates leave the snapshot, open source ranges and scroll position alone.
+    if (s.inspection) body += refresh ? '<section class="sr-live-detail" data-preserve-children></section>' : previewInspector(D, s, sc);
+    else body += `<span class="sr-part-hint">${esc(W.inspectPart)}</span>`;
   }
   const pin = s.inspecting ? `<strong>${esc(chipName(D, s, s.inspecting))}</strong>` : '';
   return pane(all ? 'sr-asml sr-integrated' : 'sr-asml', cbar(W.liveCircuit, controls + pin, camBar(D)),
@@ -2110,10 +2223,7 @@ function evidenceHtml(D, s) {
     return wrap(`${head(u?.glyph ?? GL.unassigned, fill(W.kind, { kind: D.surface.kinds[k], n: x?.steps ?? 0 }), u?.says ?? '')}${block(E.kind, x?.circuits ?? [], 'scenarios.json /unassigned')}${proc(E.processes.kind)}`);
   }
   if (s.sel?.startsWith('part:') && sc) {
-    const src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels), part = s.sel.slice(5), [kind, ...rest] = part.split(':'), key = rest.join(':');
-    const st = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === key || `${x.name}-request` === key) : null;
-    const sej = st ?? (kind === 'variant' ? src.outcomes.find((/** @type {any} */ o) => o.id === key) : kind === 'field' ? src.given.find((/** @type {any} */ g) => g.name === key) : revealOfDoc(c.doc, part)?.expression ?? (kind === 'then' ? src.outcomes : kind === 'given' ? src.given : null)) ?? null;
-    const p = c.lay.parts.find((/** @type {any} */ x) => x.t === part), realized = p?.kind === 'provider' || p?.kind === 'kernel' ? { [p.kind]: p.key, kernel: p.kernel ?? p.key, through: p.through ?? null } : null;
+    const part = s.sel.slice(5), { src, kind, key, st, sej, realized } = partDetails(D, sc, part);
     const bound = st?.expression?.fields?.at?.value ?? null;
     const check = bound ? bound.map((/** @type {any} */ a) => { const b = R.boundOf(s.rev, s.rev, a); return { ...a, content: b.content, holds: b.holds }; }) : null;
     const spans = spansOf(D, s, sc, part);
@@ -2338,7 +2448,7 @@ export function resolutionPage(D, s) {
     // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,
     // what the last step changed in the SEJ, and the inspector.
     const B = projectData(D, s.build.project).build, files = buildFiles(D, s);
-    const ui = { btn, cmd, cbar, lens, guide, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gain: gainCmd(D, s),
+    const ui = { btn, cmd, cbar, lens, guide, canvas, fileViews, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gain: gainCmd(D, s),
       circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels, o?.driven ? true : null); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };
     ui.acts = langActs(D, s, ui);
@@ -2366,7 +2476,7 @@ export function resolutionPage(D, s) {
     for (const p of s.ide.tabs) {
       if (!files[p]) continue;
       const f = bufferOf(D, files, s.ide, p), dirty = s.ide.edits[p] != null && s.ide.saved[p] !== f.digest;
-      add(`file:${p}`, { html: editorHtml(D, s, api, p === s.ide.file ? diagnosticHtml(D, s) : '', { path: p, tabs: false }), title: `${p.split('/').at(-1)}${dirty ? ' ●' : ''}`, sub: f.digest.slice(7, 19), press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined });
+      add(`file:${p}`, { html: editorHtml(D, s, api, p === s.ide.file ? diagnosticHtml(D, s) : '', { path: p, tabs: false, fileViews }), title: `${p.split('/').at(-1)}${dirty ? ' ●' : ''}`, sub: f.digest.slice(7, 19), press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined });
     }
     if (outputShown(D, s)) add('application', { html: besideOutput(D, s, '', true).side, title: D.project.name });
     else if (s.ide.frames.length) add('application', { html: besideScreen(D, s, '', true).side, title: W.application });

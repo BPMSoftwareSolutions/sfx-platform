@@ -1228,7 +1228,8 @@ export function buildWindows(D, s, ui) {
     const pane = f.kind === 'feature'
       ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${editOf(D.languages, specificationOf(D.languages), b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
       : codeHtml(D, f, b, offers);
-    return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${pane}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
+    const editor = f.kind === 'circuit' ? ui.fileViews(D, s, f, pane) : pane;
+    return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${editor}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
   };
   const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${bar}${drawing}</section></div>`;
   return { circuit, title: fill(W.circuitTitle, d), file, changes: strip || `<p class="ed-note sr-win-note">${icon(GL.edit)}<span>${esc(W.noChanges)}</span></p>` };

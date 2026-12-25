@@ -1166,9 +1166,25 @@
   .sr-page-report, .sr-page-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; color: var(--dim); border-top: 1px solid var(--line); font-size: 12px; font-variant-numeric: tabular-nums; }
   .sr-page-report b { color: var(--ink); overflow-wrap: anywhere; }
   .sr-page-report span:last-child { margin-left: auto; }
-  .sr-page-steps span { padding: 4px 7px; border-radius: 5px; }
+  .sr-page-steps button { padding: 4px 7px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink2); font: inherit; border-radius: 5px; cursor: pointer; }
+  .sr-page-steps button:is(:hover,:focus-visible,[aria-pressed="true"]) { outline: 2px solid var(--blue); outline-offset: 1px; }
   .sr-page-steps .seen { color: var(--green); }
   .sr-page-steps .active { background: var(--blue); color: var(--bg); font-weight: 700; }
+  .sr-part-hint { color: var(--ink3); font-size: 12px; padding: 6px 12px; }
+  .sr-page-monitor .sr-canvas .cm-n.is-rel .cm-s { stroke: var(--blue); fill: color-mix(in srgb, var(--blue) 24%, var(--bg2)); }
+  .sr-page-monitor .sr-win.sr-ide > .lens:has(.sr-live-detail) > .sr-canvas { min-height: 90px; flex-basis: 0; }
+  .sr-live-detail { flex: 0 1 38%; min-height: 100px; resize: vertical; display: flex; flex-direction: column; overflow: auto; border-top: 1px solid var(--line2); }
+  .sr-live-detail[style] { flex-basis: auto; }
+  .sr-live-detail > header, .sr-hit-report { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; font-size: 12px; padding: 6px 12px; }
+  .sr-live-detail > header { background: var(--panel); border-bottom: 1px solid var(--line); }
+  .sr-live-detail strong { margin-right: auto; overflow-wrap: anywhere; }
+  .sr-live-detail .tb { font-size: 12px; }
+  .sr-live-detail .tb:disabled { opacity: .4; }
+  .sr-hit-body { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; padding: 0 12px; }
+  .sr-hit-report { color: var(--ink2); padding-inline: 0; overflow-wrap: anywhere; }
+  .sr-hit-report b { color: var(--blue); }
+  .sr-hit-report span { font-family: var(--mono, monospace); color: var(--ink3); }
+  .sr-hit-body .sej-out { margin: 0; border: 0; padding: 8px 0; max-height: none; overflow: auto; background: none; }
   .sr-page-monitor .sr-canvas .cm-n.is-sel .cm-s { stroke: var(--green); fill: color-mix(in srgb, var(--green) 24%, var(--bg2)); }
   .sr-app .sr-provider { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; white-space: nowrap; }
   .sr-provider span { min-width: 6em; overflow: hidden; text-overflow: ellipsis; }
@@ -1524,6 +1540,24 @@
   .ed-pane + .ed-pane { border-left: 1px solid var(--line2); }
   .ed-crumb { gap: 12px; padding: 0 14px; font-size: 12px; color: var(--ink3); min-height: 30px; }
   .ed-crumb small { margin-left: auto; font: 11px var(--ed-font); }
+  /* Reserve the same viewport for both views. The textarea stays mounted so a
+     round trip preserves native selection, undo history and both scroll axes. */
+  .ed-views, .ed-views.lens {
+    display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr); flex: 1 1 40%; min-height: 0;
+    margin: 0; padding: 0; gap: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  .ed-views > .ed-crumb { min-height: 39px; padding: 3px 10px; gap: 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .ed-views .seg { flex: none; padding: 2px; border-radius: 7px; }
+  .ed-views .seg-b { font-size: 12px; border-radius: 5px; padding: 4px 9px; gap: 6px; }
+  .ed-views .seg-b .ic { width: 14px; height: 14px; color: currentColor; }
+  .ed-views .seg-b:focus-visible { outline: 1px solid var(--blue); }
+  .ed-views .seg-b:disabled { opacity: .5; cursor: not-allowed; }
+  .ed-views .ed-crumb > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ed-views .sr-cam { margin: 0; flex: none; }
+  .ed-views > .ed-buffer, .ed-views > .sr-canvas { grid-area: 2 / 1; min-height: 0; min-width: 0; }
+  .ed-buffer { display: flex; flex-direction: column; }
+  .ed-buffer[inert] { visibility: hidden; }
+  .ed-views > .sr-canvas { height: 100%; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; }
   .ed-code { flex: 1; min-height: 0; display: grid; grid-template-columns: 52px minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
   .ed-text { position: relative; overflow: hidden; min-height: 0; }
   .ed-text textarea, .ed-paint, .ed-gutter {
@@ -1532,7 +1566,7 @@
     padding: 8px 0 30px; margin: 0; overflow: hidden; background: transparent;
   }
   .ed-text textarea, .ed-paint { position: absolute; inset: 0; width: 100%; }
-  .ed-text textarea { height: 100%; }
+  .ed-text textarea { height: 100%; overscroll-behavior: contain; }
   .ed-text textarea { overflow: auto; resize: none; outline: 0; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--ink); }
   .ed-text textarea::selection { background: color-mix(in srgb, var(--blue) 35%, transparent); }
   .ed-gutter { user-select: none; font-size: 12px; color: var(--ink3); text-align: right; }
@@ -1682,7 +1716,7 @@
   .sr-bfield input[aria-invalid="true"] { border-color: var(--red); }
   .sr-bfield .seg { flex-wrap: wrap; }
   .sr-project .sr-result-title > span { flex: 1 1 12ch; min-width: 0; color: var(--ink2); overflow-wrap: anywhere; }
-  .sr-output > .sr-bcode { position: relative; flex: 1 1 40%; min-height: 0; overflow: hidden auto; grid-template-rows: auto; background: var(--bg); border-top: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+  :is(.sr-output, .ed-buffer) > .sr-bcode { position: relative; flex: 1 1 40%; min-height: 0; overflow: hidden auto; grid-template-rows: auto; background: var(--bg); border-top: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
   .sr-bcode .ed-text { overflow: visible; min-width: 0; }
   .sr-bcode .ed-gutter { overflow: visible; padding-bottom: 8px; }
   .sr-bcode .ed-paint { position: static; width: auto; padding-bottom: 8px; overflow: auto hidden; scrollbar-width: thin; }
