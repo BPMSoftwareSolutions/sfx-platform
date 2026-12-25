@@ -77,7 +77,11 @@ export function projectFiles(D, api) {
     const bindings = Object.values(files).filter(f=>f.kind==='binding').sort((a,b)=>a.path.localeCompare(b.path));
     const digests = [...new Set([...ordered, ...bindings])]
       .map(f => ({ path: f.path, digest: f.digest, ...(f.sc ? { feature: f.feature, fixtures: f.tests, calls: f.calls } : {}) }));
-    entry(P.manifest, { kind: 'manifest', value: { project: D.project.name, revision: api.world.digest, files: digests } });
+    // The shell can rename a project or append the short commit to its label.
+    // A pinned import takes its executable manifest name from the repository.
+    const origin = D.project.from;
+    const project = origin.commit && origin.repo ? origin.repo.split('/').at(-1) : D.project.name;
+    entry(P.manifest, { kind: 'manifest', value: { project, revision: api.world.digest, files: digests } });
   }
   trees.set(key, files);
   return files;

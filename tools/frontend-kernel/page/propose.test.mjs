@@ -435,6 +435,10 @@ test('Project code counts the estate rows for this assembly even when its local 
   const { base, s } = opened();
   const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });
   const doc = ctx(data).document(state), { revision, scenarios, working } = verifyRequest(doc, data, state);
+  const labelled = projectExperience({ id: D.project.id, name: D.project.name + ' · ' + D.project.from.commit.slice(0, 8),
+    glyph: D.project.glyph, entry: D.project.from.entry, code: D.code, from: pinned(0) });
+  const reopened = transformationOf(labelled, initial(labelled, labelled.start), { runId: randomUUID(), output: transformed });
+  assert.equal(verifyRequest(ctx(reopened.data).document(reopened.state), reopened.data, reopened.state).working, working);
   const result = await check(D, verified);
   const cases = result.cases.filter(c => doc.scenarios.some(sc => sc.id === c.scenario)).reverse();
   const answer = { ...result, revision, scenarios, working, cases };
