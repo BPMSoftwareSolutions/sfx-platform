@@ -112,6 +112,18 @@
   },
   "boxes": [
     {
+      "box": ".ed-estate-input",
+      "holds": "frame",
+      "as": "block",
+      "about": "Debug input and its schema scroll above the current circuit."
+    },
+    {
+      "box": ".ed-shortcuts",
+      "holds": "frame",
+      "as": "block",
+      "about": "The editor menu scrolls within the available viewport."
+    },
+    {
       "box": ".act",
       "holds": "line",
       "about": "A button of an action: its label on one line, the row it stands in wrapping instead."

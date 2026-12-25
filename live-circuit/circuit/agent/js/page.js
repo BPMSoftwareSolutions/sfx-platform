@@ -1102,8 +1102,6 @@ function keepAgain() {
   if (born.get(id)?.code) return void makeProject(id);
   void keepWritten(id);
 }
-// Import is a single explicit action. On navigation, stop before admitting
-// further work. Opening a saved project never replays the GitHub requests.
 /** @param {string} path */
 async function estateRead(path) {
   const response = await call(path);
@@ -1152,6 +1150,8 @@ async function createEstate(asked) {
   }
 }
 
+// Import is a single explicit action. On navigation, stop before admitting
+// further work. Opening a saved project never replays the GitHub requests.
 async function importGithub() {
   const page = fk;
   if (!page || page.D.github?.busy || page.D.making === true || page.D.reading) return;

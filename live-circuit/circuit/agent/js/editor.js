@@ -248,8 +248,9 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
   const estate = D.estateProject;
   const local = f.estate && !frame && !passive && selectedFixture(f, ide) === 'input';
+  const providers = local ? f.value.steps.filter((/** @type {any} */ step) => step.provider).map((/** @type {any} */ step) => step.name) : [];
   const input = local ? `<details class="ed-estate-input" open><summary>My debug input · ${esc(f.program.doc.given.contract)} · ${f.cases.length - 1} saved fixtures</summary>
-    <small>Use test data only. Supply provider answers by step name. Nothing leaves this session.</small>
+    <small>Use test data only. Nothing leaves this session.${providers.length ? ' Supply answers by step name · ' + esc(providers.join(', ')) : ''}</small>
     <textarea data-estate-input="${esc(f.path)}" aria-label="My debug input" spellcheck="false" autocomplete="off">${esc(ide.estateInputs?.[f.path] ?? debugInput(f))}</textarea>
     <details><summary>Input schema</summary><pre>${esc(JSON.stringify(f.program.inputSchema, null, 2))}</pre></details></details>` : '';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
@@ -262,6 +263,8 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
     <div class="ed-main">${o.tabs===false?'':`<div class="ed-tabs">${tabs}</div>`}
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
       ${input}
+      ${!passive && f.port ? `<div class="ed-actions">Debug through a caller · ${f.callers?.length ? f.callers.map((/** @type {any} */ c) =>
+        button('locate:' + encodeURIComponent(c.path) + ':operation:' + c.step, esc(c.path + ' → ' + c.step), 'ed-action')).join('') : 'No caller in this project'}</div>` : ''}
       ${passive?'':history}
       ${passive?'':`<div class="ed-path">${flow(D,ide,f,api)}</div>`}
       <div class="ed-panes">${manifest||filePane(f)}${passive?'':comparison}</div>

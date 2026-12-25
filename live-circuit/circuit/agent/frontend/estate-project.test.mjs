@@ -24,12 +24,16 @@ const snapshot = estateSnapshot(request);
 const project = () => projectExperience({ id: '12345678-0000-4567-bbbb-123456789abc', name: request.name, glyph: 'folder', code: {}, from: null, entry: null });
 const path = 'circuits/' + capabilityId + '.sej.json';
 
-async function open() {
+async function open(port) {
   const D = project();
-  D.estateProject = estateWorkspace(D, snapshot.files[ESTATE_FILE]);
+  const projectFiles = port ? estateSnapshot({ ...request, capabilities: [...request.capabilities, port] }) : snapshot;
+  D.estateProject = estateWorkspace(D, projectFiles.files[ESTATE_FILE]);
   const reads = [];
   await loadEstate(D, D.estateProject, async p => {
     reads.push(p);
+    if (port && p === '/workspace/declarations/' + port.definitionDigest)
+      return { contractId: 'agent-declaration.v1', id: port.capabilityId, namespace: port.namespaceId, digest: port.definitionDigest,
+        kind: 'CAPABILITY', revision: 1, declaration: { semantics: { authority: {} } } };
     if (p.startsWith('/workspace/fixture-circuits?')) throw Error('Individual reads');
     if (p.includes('/' + other.capabilityId + '/')) return { ...deck, identity: { ...deck.identity, capabilityId: other.capabilityId } };
     if (p.includes('/scenario?')) return deck;
@@ -37,7 +41,7 @@ async function open() {
     if (p.endsWith('/fixtures')) return { contractId: 'capability-fixtures.v1', capabilityId, model: ops.model, fixtures: [] };
     throw Error('Unavailable');
   }, () => true);
-  assert.ok(reads.length && reads.every(p => /^\/workspace\/(fixture-circuits\?|circuits\/)/.test(p)));
+  assert.ok(reads.length && reads.every(p => /^\/workspace\/(fixture-circuits\?|circuits\/|declarations\/)/.test(p)));
   return D;
 }
 
@@ -98,6 +102,20 @@ test('debug-estate steps to an unanswered provider and keeps its actual failing 
   assert.match(shellHtml(D,s), /Missing provider answer/);
   press('ide:json');
   assert.ok(s.ide.points[path]['plan-request']);
+});
+
+test('inspect-platform-provider opens the exact operation at a caller, without inventing a provider body', async () => {
+  const D = await open({ namespaceId: 'sidefx:platform-capabilities', capabilityId: 'generic-capability-invocation.v1',
+    definitionDigest: 'sha256:' + '2'.repeat(64), rootScenarioId: null });
+  const port = Object.values(D.estateProject.files).find(f => f.port);
+  assert.ok(port.callers.some(c => c.path === path && c.step === 'plan'));
+  assert.equal(port.program, undefined);
+  const s = { ...initial(D, D.start), ide: openWorkspace(D, port.path) };
+  const link = 'ide:locate:' + encodeURIComponent(path) + ':operation:plan';
+  assert.ok(targets(D, s).has(link));
+  const next = apply(D, s, link);
+  assert.equal(next.ide.file, path);
+  assert.equal(next.ide.focus, 'plan');
 });
 
 test('inspect-failure differentiates binding checks from an admitted provider and omits private requests', () => {

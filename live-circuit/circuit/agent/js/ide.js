@@ -1004,7 +1004,7 @@ function estateChooser(D, f, off) {
   const rows = results.map((/** @type {any} */ c) => {
     const { capabilityId, definitionDigest, namespaceId } = c.pin;
     return `<label><input type="checkbox" data-estate-key="${esc(c.key)}"${selected.includes(c) ? ' checked' : ''}${off}>
-      <span><b>${esc(capabilityId)}</b> ${esc(c.name)}<small>${esc(namespaceId)} · ${esc(definitionDigest.slice(7, 19))}</small></span></label>`;
+      <span><b>${esc(capabilityId)}</b> ${c.name === capabilityId ? '' : esc(c.name)}<small>${esc(namespaceId)} · ${esc(definitionDigest.slice(7, 19))}${c.pin.rootScenarioId ? '' : ' · Debug through a caller'}</small></span></label>`;
   }).join('');
   return `<div class="fk-estate"><div class="fk-ns-more"><input type="search" data-form="estateSearch" placeholder="Search estate capabilities" aria-label="Search estate capabilities" value="${esc(f.estateSearch ?? '')}"${off}>
     <small role="status">${results.length} of ${all.length} · ${selected.length} selected</small></div>

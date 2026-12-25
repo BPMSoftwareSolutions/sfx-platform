@@ -71,7 +71,18 @@ export async function loadEstate(D, state, read, current) {
   async function readMember(pin) {
     const { capabilityId: capability, namespaceId: namespace, rootScenarioId: root } = pin;
     const path = '/workspace/circuits/' + encodeURIComponent(capability) + '/';
-    if (!root) throw Error('No declared root scenario to debug');
+    if (!root) {
+      // A platform port has no SEJ body. Its stepping boundary is the operation that calls it.
+      const result = await read('/workspace/declarations/' + pin.definitionDigest);
+      if (result?.contractId !== 'agent-declaration.v1' || result.digest !== pin.definitionDigest ||
+          result.id !== capability || result.namespace !== namespace || result.kind !== 'CAPABILITY')
+        throw Error('Provider declaration unavailable or changed');
+      const { authority, status, projectionTarget } = result.declaration.semantics;
+      add(D, state, paths.bindings + '/' + encodeURIComponent(namespace) + '/' + capability + '.json',
+        { kind: 'binding', port: true, value: { id: capability, namespace, definitionDigest: result.digest,
+          revision: result.revision, name: authority?.name, userStory: authority?.userStory, status, projectionTarget } });
+      return;
+    }
     const board = async (/** @type {string} */ scenario) => {
       const decks = await batch([{ capability, namespace, scenario }]);
       const deck = decks?.[0] ?? await read(path + 'scenario?' + new URLSearchParams({ namespaceId: namespace, scenarioId: scenario }));
@@ -134,7 +145,13 @@ export async function loadEstate(D, state, read, current) {
     }
   }));
   if (!current()) return;
-  for (const file of Object.values(state.files)) for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
+  const files = Object.values(state.files);
+  for (const file of files) {
+    for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
+    if (file.port) file.callers = files.filter(f => f.estate).flatMap(f =>
+      f.value.steps.filter((/** @type {any} */ step) => step.provider === file.value.id)
+        .map((/** @type {any} */ step) => ({ path: f.path, step: step.name })));
+  }
   const manifest = state.files[paths.manifest];
   manifest.value.files = Object.values(state.files).filter(f => f !== manifest).sort((a,b) => a.path.localeCompare(b.path))
     .map(({ path, digest }) => ({ path, digest }));
@@ -144,11 +161,15 @@ export async function loadEstate(D, state, read, current) {
 /** Inputs and controlled port answers live only in this editor session. @param {any} file */
 export function debugInput(file) {
   const { doc, inputSchema } = file.program;
-  const given = Object.fromEntries(Object.entries(inputSchema?.properties ?? {}).filter(([key]) =>
-    inputSchema.required?.includes(key) || key === 'contractId').map(([key, schema]) => {
-      const field = /** @type {any} */ (schema);
-      return [key, field.const ?? (key === 'contractId' ? doc.given.contract : field.type === 'object' ? {} : null)];
-    }));
+  /** @param {any} schema @param {boolean} root @returns {any} */
+  function fields(schema, root) {
+    if (schema && Object.hasOwn(schema, 'const')) return schema.const;
+    if (!root && schema?.type !== 'object' && !schema?.properties) return null;
+    return Object.fromEntries(Object.keys(schema?.properties ?? {}).filter(key =>
+      schema.required?.includes(key) || (root && key === 'contractId')).map(key => [key,
+      root && key === 'contractId' ? doc.given.contract : fields(schema.properties[key], false)]));
+  }
+  const given = fields(inputSchema, true);
   return JSON.stringify({ given, answers: {} }, null, 2);
 }
 /** @param {any} file @param {any} fixture @param {string} [input] */

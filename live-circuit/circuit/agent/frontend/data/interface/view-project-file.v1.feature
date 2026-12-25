@@ -183,6 +183,13 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a missing provider answer stops at the operation that needs it
     And my input and provider answers stay in this session
 
+  @scenario:inspect-platform-provider @providers:sej-editor,ide-js
+  Scenario: Debug a platform provider at its call site
+    Given an estate provider has no scenario of its own
+    When I open its binding in the project
+    Then I see its pinned declaration and the operations in this project that call it
+    And I can open a caller to set a breakpoint on that operation
+
   @scenario:inspect-failure @providers:ide-js
   Scenario: Understand why a project command stopped
     Given a project command failed
