@@ -64,6 +64,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then a menu beside my pointer names the component and shows its shortcuts
     And Shift+F10 opens the same menu at the caret
     And Escape closes it without changing my text, selection, breakpoint or run
+    And my caret and scroll position stay where they were before the right-click
 
   @scenario:toggle-breakpoint @providers:sej-editor
   Scenario: Stop at the operation I am investigating
@@ -107,6 +108,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I can right-click a later operation and choose Run to cursor
     And I can step, continue or stop from the same menu
     And an earlier breakpoint still stops the run
+    And Circuit view and Scenario run show the same pause and final outcome as the file
 
   @scenario:open-source @providers:sej-editor
   Scenario: Open a project before it has circuits

@@ -2744,6 +2744,10 @@ function debugKey(e) {
 }
 /** @type {((restore?:boolean)=>void) | undefined} */
 let dismissShortcuts;
+// Native right-click can move a textarea's selection before contextmenu
+// arrives. Save it at pointer-down and restore it only for our own menu.
+/** @type {{input: HTMLTextAreaElement, start:number, end:number, direction:'forward'|'backward'|'none', top:number, left:number} | null} */
+let beforeContext = null;
 /** @param {MouseEvent | KeyboardEvent} e */
 function editorShortcut(e) {
   const D = fk?.D.resolution, s = fk?.S.resolution, target = /** @type {HTMLElement} */ (e.target);
@@ -2763,6 +2767,14 @@ function editorShortcut(e) {
   const path = menu.path;
   e.preventDefault();
   e.stopPropagation();
+  if (e instanceof MouseEvent && beforeContext?.input === target) {
+    const {input,start,end,direction,top,left} = beforeContext;
+    beforeContext = null;
+    input.setSelectionRange(start,end,direction);
+    input.scrollTop = top;
+    input.scrollLeft = left;
+    syncEditorScroll(input);
+  }
   const choose = (/** @type {string} */ action) => {
     if (fk?.D.resolution !== D || fk.S.resolution !== s) return;
     if (path !== s.ide.file) projectPress('ide:open:' + path);
@@ -2778,6 +2790,12 @@ function editorShortcut(e) {
   dismissShortcuts = shortcutPopup(root.querySelector('.sr-main') ?? root,menu,point,choose,key === 'Shift+F12');
 }
 if (FRONTEND) {
+  root.addEventListener('pointerdown', e => {
+    const input = e.target;
+    beforeContext = e.button === 2 && input instanceof HTMLTextAreaElement && input.closest('.ed-views')
+      ? {input, start:input.selectionStart, end:input.selectionEnd, direction:input.selectionDirection,
+        top:input.scrollTop, left:input.scrollLeft} : null;
+  },true);
   root.addEventListener('contextmenu', editorShortcut);
   root.addEventListener('keydown', editorShortcut, true);
   for (const node of [root, dockSurface]) {

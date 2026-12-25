@@ -194,7 +194,7 @@ function checkedSession(D, s, press = '') {
   const session = s.ide.frames[0] ?? s.ide.result;
   if (!s.build || !session?.program) return s;
   const file = buildEditorFiles(D,s)[session.path];
-  const replacing = /^build:(run|run-fixtures|drive|debug|debug-all|submit-page|part:fixtures?)(:|$)/.test(press);
+  const replacing = press.startsWith('input:build-field:') || /^build:(run|run-fixtures|drive|debug|debug-all|submit-page|part:fixtures?)(:|$)/.test(press);
   if (!replacing && file?.program === session.program) return s;
   return { ...s, ide: { ...s.ide, frames: [], result: null, results: [], queue: [], hit: null, cursor: null, last: null, message: '' } };
 }
@@ -569,7 +569,7 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
     // The beat's visual shows once what its last action types has landed: all of it, where it goes.
     const x = buildType(D, s, t, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
     const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
-    return checkedSession(D, { ...x, showing: !!landed });
+    return checkedSession(D, { ...x, showing: !!landed }, t);
   }
   if (t === 'input:prove-feature' && s.prove) {
     // As Build's fields: the beat's visual shows once what its last action types has landed.
@@ -1017,6 +1017,22 @@ function sourceTrail(W, at) {
   return `<span class="ed-site" title="${esc(label)}">${esc(label)}</span><code>${esc(site.property)}</code>${controls}`;
 }
 
+/** Both the file and the separate drawing follow the exact same working
+ * revision. Only the already visited part of the trace may light up.
+ * @param {any} D @param {any} s @param {any} file */
+function sessionActivity(D, s, file) {
+  const paused = s.ide.frames.at(-1), session = paused ?? s.ide.result;
+  if (!session || session.path !== file.path || session.revision !== file.digest) return null;
+  const src = file.value, K = file.sc ? chipKernels(D, file.sc) : buildKernels(projectData(D, s.build.project));
+  const steps = session.events.slice(0, paused ? paused.index + 1 : undefined);
+  const run = { steps, given: session.given, outcome: paused ? null : session.outcome };
+  const cursor = paused ? { t: 'operation:' + paused.events[paused.index].name } : null;
+  const upTo = cursor ? routeOf({ circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] },
+    { ...D.cm, kernels: K.kernels }, src.id, litOf(run, src, K.kernel), { kernel: K.kernel }).findIndex(x => x.t === cursor.t) : null;
+  return { lights: lightsFor(D, src, K, { ...run, upTo }), cursor,
+    outcome: paused ? D.surface.workspace.words.paused + ' · ' + paused.events[paused.index].name : session.outcome };
+}
+
 /** Both editors keep the same code element mounted beneath the drawing. The
  * drawing reads this buffer, including unsaved edits, without running it.
  * @param {any} D @param {any} s @param {any} file @param {string} code @param {any} [activity] */
@@ -1031,17 +1047,7 @@ function fileViews(D, s, file, code, activity) {
   let drawing = '';
   if (graph) {
     const src = file.value, { lay } = fileCircuit(D, s, file);
-    const paused = s.ide.frames.at(-1), session = paused ?? s.ide.result;
-    if ((file.sc || file.kind === 'circuit') && session?.path === file.path && session.revision === file.digest) {
-      const K = file.sc ? chipKernels(D, file.sc) : buildKernels(projectData(D, s.build.project));
-      const steps = session.events.slice(0, paused ? paused.index + 1 : undefined);
-      const run = { steps, given: session.given, outcome: paused ? null : session.outcome };
-      const cursor = paused ? { t: 'operation:' + paused.events[paused.index].name } : null;
-      const upTo = cursor ? routeOf({ circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] },
-        { ...D.cm, kernels: K.kernels }, src.id, litOf(run, src, K.kernel), { kernel: K.kernel }).findIndex(x => x.t === cursor.t) : null;
-      activity = { lights: lightsFor(D, src, K, { ...run, upTo }), cursor,
-        outcome: paused ? W.paused + ' · ' + paused.events[paused.index].name : session.outcome };
-    }
+    activity = sessionActivity(D,s,file) ?? activity;
     const sel = at?.part ?? (file.sc && s.ide.focus ? 'operation:' + s.ide.focus : null);
     const svg = wideChipSvg(lay, { ...activity, navigate: true, prefix: 'ide:source:', sel, esc });
     const scenario = src.scenarios?.[at?.scenario ?? 0];
@@ -2319,6 +2325,12 @@ function formPage(W, preview) {
  * providers named where they act; before it lands, the scenario as its feature writes it. @param {any} D @param {any} s
  */
 function scenarioRun(D, s) {
+  if (D.takes && (s.ide.enabled || s.build)) {
+    const frame = s.ide.frames.at(-1), result = s.ide.result;
+    const status = s.ide.message || (frame ? [frame.fixture, D.surface.workspace.words.paused, frame.events[frame.index].name].join(' · ')
+      : result ? [result.fixture, result.kernel, result.outcome].join(' · ') : '');
+    if (status) return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
+  }
   const preview = buildPreview(D, s);
   if (preview) {
     const W = D.surface.workspace.words, r = preview.result;
@@ -2328,12 +2340,6 @@ function scenarioRun(D, s) {
   if (D.takes && s.build?.ran) {
     const d = buildData(D, s), title = fill(D.surface.workspace.words.fixtureCount, d);
     return `<div class="sr-scen"><p class="ed-note" role="status">${esc(title)}</p>${d.results.map((/** @type {string[]} */ [label, result]) => `<p class="ed-note">${esc(label)} · ${esc(result)}</p>`).join('')}</div>`;
-  }
-  if (D.takes && !s.build && s.ide.enabled) {
-    const frame = s.ide.frames.at(-1), result = s.ide.result;
-    const status = s.ide.message || (frame ? [frame.fixture, D.surface.workspace.words.paused, frame.events[frame.index].name].join(' · ')
-      : result ? [result.fixture, result.kernel, result.outcome].join(' · ') : '');
-    if (status) return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
   const b = s.at > 0 ? beatsOf(D.scenes[s.scene])[s.at - 1] : null, id = b?.serves?.scenario;
   const x = D.experience.features.map((/** @type {any} */ f) => f.feature).flatMap((/** @type {any} */ f) => f.scenarios).find((/** @type {any} */ y) => y.id === id);
@@ -2730,7 +2736,8 @@ export function resolutionPage(D, s) {
         const c = laid(D, src, K.kernel, K.kernels, o?.driven ? true : null), P = D.surface.workspace.paths;
         const file = o?.prefix === 'build:part:' && !s.lang?.active && !s.prove && files[P.circuits + '/' + src.id + P.sej];
         const lay = file ? fileCircuit(D, s, file, c).lay : c.lay;
-        return { svg: wideChipSvg(lay, { ...o, navigate: !!file, esc }), w: lay.w, h: lay.h };
+        const session = file ? sessionActivity(D,s,file) : null;
+        return { svg: wideChipSvg(lay, { ...o, ...session, navigate: !!file, esc }), w: lay.w, h: lay.h };
       },
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };
     ui.acts = langActs(D, s, ui);

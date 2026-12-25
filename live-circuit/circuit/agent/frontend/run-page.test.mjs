@@ -140,6 +140,10 @@ test('editor-shortcuts: navigate, debug a saved build and inspect a different co
   const paused = pick(armed,show,'Debug file');
   assert.equal(paused.ide.hit?.step,'show',paused.ide.message);
   assert.match(shellHtml(D,paused),/ide:resume/);
+  const watching = apply(D,paused,'lay:tab:circuit');
+  assert.match(shellHtml(D,watching),/aria-current="step"[^>]*data-t="build:part:operation:show"/);
+  assert.match(shellHtml(D,watching),/Paused · show/);
+  assert.doesNotMatch(shellHtml(D,watching),/No step has run yet/);
   const graph = pick(paused,region,'Go to circuit component');
   assert.equal(graph.ide.source.part,'field:region');
   assert.equal(graph.ide.diagram,file);
@@ -149,6 +153,9 @@ test('editor-shortcuts: navigate, debug a saved build and inspect a different co
   assert.equal(back.ide.source.site.property,'given[0].name');
   const resumed = pick(back,show,'Continue');
   assert.equal(resumed.ide.result.holds,true);
+  const completed = shellHtml(D,apply(D,resumed,'lay:tab:circuit'));
+  assert.match(completed,/<g class="[^"]*is-lit[^"]*"[^>]*data-t="build:part:variant:GREETED"/);
+  assert.match(completed,/node-page · GREETED/);
   assert.equal(apply(D,resumed,'build:run-fixtures').ide.result,null);
   const clear = pick(resumed,show,'Remove breakpoint');
   assert.deepEqual(clear.ide.points,opened.ide.points);
