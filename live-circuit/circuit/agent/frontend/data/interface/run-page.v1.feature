@@ -46,6 +46,15 @@ Feature: Run a saved page in Project code
     And Scenario run names the current step and provider
     And the circuit lights the outcome when the kernel returns it
 
+  @scenario:arrange-live @providers:ide-js,invocation-join
+  Scenario: Watch the same run from the file and the circuit window
+    Given Live preview and the project circuit are open
+    When the engineer arranges the windows or selects a tab
+    Then the chosen tab comes to the front
+    And Circuit and Circuit view show the calls and outcome of the same run
+    And the application keeps its input and result without a new provider call
+    And a different circuit shows no activity from that run
+
   @scenario:watch-interactions @providers:ide-js,invocation-join
   Scenario: Watch the live circuit while using a transformed page
     Given the saved page links match the transformed SEJ

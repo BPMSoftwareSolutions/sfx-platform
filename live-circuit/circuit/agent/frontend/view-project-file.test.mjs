@@ -10,7 +10,7 @@ const file = 'frontend/data/interface/view-project-file.v1.feature';
 test('the shared editor publishes its view and navigation scenarios', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
   const { spec } = featureOfGherkin(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
-  assert.deepEqual(spec.scenarios.map(s => s.id), ['open-project', 'open-source', 'inspect-declaration', 'scroll-file', 'view-circuit', 'return-json', 'locate-operation', 'locate-component', 'follow-uses', 'explore-sej', 'invalid-file']);
+  assert.deepEqual(spec.scenarios.map(s => s.id), ['open-project', 'recompile-project', 'open-source', 'inspect-declaration', 'scroll-file', 'view-circuit', 'return-json', 'locate-operation', 'locate-component', 'follow-uses', 'explore-sej', 'invalid-file']);
 });
 
 test('circuitSites follows escaped properties and skips nested lookalikes even on compact lines', () => {

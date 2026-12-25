@@ -548,16 +548,21 @@ The owner found two interface problems, and each fix was written first as a Gher
 ### Qualify the shared Project code editor
 
 Every project follows [view-project-file.v1](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).
-Keep the editor, Explorer and source links independent of project identity. Check the saved SEJ against
-the opening drawing as well as the file drawing. A feature can reproduce only part of a saved circuit.
-In that case identify the difference and keep inspection separate from the executable build.
+Keep the editor, Explorer and source links independent of project identity. Compare every saved operation
+with the result of recompiling, including local operations, full expressions and the order of calls.
+Check the executable circuit and the file that Build would save. A display of the original alone cannot
+establish that the compiler kept the operations.
 
 With the staging CLI signed in, run
 `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/project-ux.mjs`.
 It reads the visible project list and edit history, checks the saved Build files in memory and follows
 source links without admitting runs or writes. Also open each project in the signed-in client.
 Check the imported files and retained transformations there. An empty project explains its state.
-The file and drawing checks do not establish execution or behavioral equivalence.
+For [run-page.v1](../../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature),
+start a page and keep Live preview open. While a provider call is pending and after it returns, check
+Circuit and Circuit view against Scenario run. Float, resize, dock and select each tab. Check that the
+same receipt and result remain, and that the next input clears them. The file and drawing checks alone
+do not establish execution or behavioral equivalence.
 
 ## How to change it
 

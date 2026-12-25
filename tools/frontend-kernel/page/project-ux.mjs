@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { sessionStore } from '../../../clients/api/session-store.mjs';
 import { privateRequest } from '../../../clients/api/auth.mjs';
 import { foldEdits } from '../../../live-circuit/circuit/agent/js/ide.js';
-import { buildKeptFiles } from '../../../live-circuit/circuit/agent/js/build.js';
+import { buildFiles, buildKeptFiles, buildType, worldOf, workOf } from '../../../live-circuit/circuit/agent/js/build.js';
 import { projectExperience, projectFilesOf, buildOpened } from '../../../live-circuit/circuit/agent/js/project-experience.js';
 import { initial, apply, shellHtml, namedBuild, workspaceApi } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 
@@ -17,7 +17,7 @@ const read = async path => (await privateRequest(endpoint, '/sfx/v1/' + path, to
 const targets = (html, prefix) => [...new Set([...html.matchAll(/data-t="([^"]+)"/g)]
   .map(m => m[1].replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&'))
   .filter(t => t.startsWith(prefix)))];
-const totals = { projects: 0, builds: 0, files: 0, selections: 0, failed: 0 };
+const totals = { projects: 0, builds: 0, files: 0, operations: 0, selections: 0, failed: 0 };
 
 function inspect({ projectId: id, name }, saved) {
   const { code, build } = projectFilesOf(saved);
@@ -38,6 +38,20 @@ function inspect({ projectId: id, name }, saved) {
     return next;
   };
   if (circuit?.path.endsWith(P.sej)) {
+    const expected = JSON.parse(code[circuit.path]);
+    // Exercise a real recompile in memory. A source-only fallback in the
+    // editor would mask missing operations, so compare the executable world
+    // and the bytes Build would keep, both before and after the edit.
+    const edited = buildType(D, s, 'build-feature', s.build.feature.replace(/^(\s*Feature:.*)$/m, '$1 (review)'));
+    assert.notEqual(edited.build.spec.title, s.build.spec.title, circuit.path);
+    for (const state of [s, edited]) {
+      const actual = worldOf(D, workOf(state.build))[expected.id];
+      assert.deepEqual(actual.steps, expected.steps, circuit.path);
+      assert.deepEqual(buildFiles(D, state)[circuit.path].value.steps, expected.steps, circuit.path);
+      assert.deepEqual(JSON.parse(buildKeptFiles(D, state)[circuit.path]).steps, expected.steps, circuit.path);
+    }
+    totals.operations += expected.steps.length;
+    console.log(name, expected.steps.map(step => step.name).join(' → '));
     const parts = targets(first, 'build:part:').filter(t => !/^build:part:fixture(s$|:)/.test(t));
     assert.ok(parts.includes('build:part:given'));
     assert.ok(first.includes('aria-pressed="true" data-t="ide:json"'));

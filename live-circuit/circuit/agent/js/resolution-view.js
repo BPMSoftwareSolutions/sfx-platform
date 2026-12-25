@@ -178,6 +178,10 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
+  // Layout gestures preserve an explicit tab selection. A new editor or
+  // application command takes focus back from the selected tool window.
+  if (s.windowTab && /^(ide:(?!folder:)|build:|lang:|prove:|page:stop|lay:(reset|apply|hide):?)/.test(t))
+    s = { ...s, windowTab: null };
   if (s.livePage && !/^(lay:|cam:|explorer$|agent$|ide:folder:)/.test(t)) {
     // Viewing the graph or inspecting a chip never replaces the live page.
     if (t === 'page:all' || t === 'page:follow') return { ...s, pageView: t, inspecting: null, inspection: null };
@@ -217,7 +221,9 @@ export function apply(D, s, t) {
       : outline && (s.ide.file !== path || !s.ide.enabled) ? apply(D, s, 'ide:open:' + path) : s;
     const ide = opened.ide;
     const source = { ...link, file: file.path, digest: file.digest, scenario, index, site };
-    return { ...opened, ide: { ...ide, diagram: null, source, focus: ide.frames.length ? ide.focus : site.step ?? '',
+    const preview = opened.build?.preview;
+    return { ...opened, ...(preview?.front ? { build: { ...opened.build, preview: { ...preview, front: false } } } : {}),
+      ide: { ...ide, diagram: null, source, focus: ide.frames.length ? ide.focus : site.step ?? '',
       highlight: null, suggestions: [] } };
   }
   const x = t.startsWith('lay:') ? applied(D, s, t) : peeked(D, s, t, applied(D, s, t));
@@ -913,8 +919,8 @@ function sourceTrail(W, at) {
 
 /** Both editors keep the same code element mounted beneath the drawing. The
  * drawing reads this buffer, including unsaved edits, without running it.
- * @param {any} D @param {any} s @param {any} file @param {string} code */
-function fileViews(D, s, file, code) {
+ * @param {any} D @param {any} s @param {any} file @param {string} code @param {any} [activity] */
+function fileViews(D, s, file, code, activity) {
   const W = D.surface.workspace.words, current = s.ide.file === file.path;
   const drawable = current && drawableFile(D, s, file);
   const graph = drawable && !file.error && s.ide.diagram === file.path;
@@ -926,13 +932,12 @@ function fileViews(D, s, file, code) {
   if (graph) {
     const src = file.value, { lay } = fileCircuit(D, s, file);
     const sel = at?.part ?? (file.sc && s.ide.focus ? 'operation:' + s.ide.focus : null);
-    const svg = wideChipSvg(lay, { navigate: true, prefix: 'ide:source:', sel, esc });
+    const svg = wideChipSvg(lay, { ...activity, navigate: true, prefix: 'ide:source:', sel, esc });
     const scenario = src.scenarios?.[at?.scenario ?? 0];
     drawing = canvas('editor-' + file.digest + (scenario ? '-' + scenario.scenarioId : ''), lay.w, lay.h, svg, scenario?.scenarioId || src.intent || src.id || src.capabilityId, sel ?? '');
   }
   return `<section class="ed-views${graph ? ' lens' : ''}">
     <div class="ed-crumb">${toggle}${graph ? '' : sourceTrail(W, at)}<span title="${esc(file.path)}">${esc(file.path.split('/').join('  /  '))}</span><small>${esc(file.digest.slice(7, 19))}</small>${graph ? camBar(D) : ''}</div>
-    ${file.saved ? '<div class="ed-crumb" role="status">' + esc(W.savedCircuit) + '</div>' : ''}
     <div class="ed-buffer"${graph ? ' inert' : ''}>${code}</div>${drawing}</section>`;
 }
 /** The part a tie's end names: the part itself, else the first of its kind. @param {any} lay @param {string} end */
@@ -2468,7 +2473,11 @@ export function drawnOf(D, s, id) {
   return presentOf(D, s).includes(id) && !a.hidden.includes(id) && (a.maxed ? a.maxed === id : true) && (a.auto.some((/** @type {any} */ f) => f.window === id) ? s.lay.peek === id : true) && (!group || group.on === id);
 }
 /** The window the engineer works in: the language view worked in, else the file open, else the mode's page. @param {any} D @param {any} s */
-export function activeWindowOf(D, s) { return s.livePage ? 'application' : modeOf(D, s) === 'assembly' ? 'page' : buildPreview(D, s)?.front ? 'application' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null); }
+export function activeWindowOf(D, s) {
+  if (s.windowTab && presentOf(D, s).includes(s.windowTab)) return s.windowTab;
+  const floating = s.lay.modes[modeOf(D, s)]?.floating.some((/** @type {any} */ f) => f.window === 'application');
+  return s.livePage ? 'application' : modeOf(D, s) === 'assembly' ? 'page' : buildPreview(D, s)?.front && !floating ? 'application' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null);
+}
 /** The arrangement the state's mode stands in, every window drawn placed. @param {any} D @param {any} s */
 export const arrangedOf = (D, s) => settled(D.windows, s.lay, modeOf(D, s), presentOf(D, s), activeWindowOf(D, s));
 
@@ -2491,6 +2500,7 @@ function layPress(D, s, t) {
   }
   const lay = pressWindows(L, s.lay, mode, t, { present, active });
   if (!lay) throw new Error(`no target ${t}`);
+  if (verb === 'tab' && present.includes(id)) return { ...s, lay, windowTab: id };
   const a0 = settled(L, s.lay, mode, present, active), a1 = settled(L, lay, mode, present, active);
   const moved = placedOf(L, a0, a1, present), stored = lay.saved.length - s.lay.saved.length;
   if (!moved.length && !stored) return { ...s, lay };
@@ -2585,9 +2595,7 @@ export function resolutionPage(D, s) {
       circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => {
         const c = laid(D, src, K.kernel, K.kernels, o?.driven ? true : null), P = D.surface.workspace.paths;
         const file = o?.prefix === 'build:part:' && !s.lang?.active && !s.prove && files[P.circuits + '/' + src.id + P.sej];
-        const lay = file?.saved ? (drawableFile(D, s, file) ? fileCircuit(D, s, file).lay : null)
-          : file ? fileCircuit(D, s, file, c).lay : c.lay;
-        if (!lay) return { svg: '<p role="alert">' + esc(W.noCircuit) + '</p>', w: c.lay.w, h: c.lay.h };
+        const lay = file ? fileCircuit(D, s, file, c).lay : c.lay;
         return { svg: wideChipSvg(lay, { ...o, navigate: !!file, esc }), w: lay.w, h: lay.h };
       },
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };

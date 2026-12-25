@@ -188,8 +188,14 @@ function writtenOf(D, w) {
       const edits = st.how === 'press' ? (w.done.includes(st.id) ? bindingsOf(D, x[id]) : []) : writtenIn(w, st, id).filter((e) => fits(x[id], e));
       if (edits.length) { x = applySejEdits(x, edits); stages[st.id] = edits; }
     }
-    const extra = (w.extra ?? []).filter((/** @type {any} */ e) => fits(x[e.source], e));
-    if (extra.length) x = applySejEdits(x, extra);
+    // A later expression edit may target a local operation restored by an
+    // earlier edit. Check it against the circuit that exists at that point.
+    const extra = [];
+    for (const e of w.extra ?? []) {
+      if (!fits(x[e.source], e)) continue;
+      x = applySejEdits(x, [e]);
+      extra.push(e);
+    }
     m.set(key, { world: x, stages, extra });
   }
   return m.get(key);
@@ -362,11 +368,12 @@ export function compileOf(D, text) {
  */
 export function syncOf(D, b) {
   D = projectData(D, b.project);
-  const src = sourcesOf(D, workOf(b))[0] ?? null, spec = b.spec, c = compileOf(D, b.feature);
+  const src = sourcesOf(D, workOf(b))[0] ?? null, spec = b.spec, c = b.conflict ?? compileOf(D, b.feature);
   if (!spec || !src) return { compiled: false, refused: !!c?.refused, drift: [], open: 0 };
   const rows = spec.providers.map((/** @type {any} */ p) => p.step), steps = src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.name);
   const ids = spec.outcomes.map((/** @type {any} */ o) => o.id), outs = src.outcomes.map((/** @type {any} */ o) => o.id);
   const drift = [...rows.filter((/** @type {string} */ r) => !steps.includes(r)), ...steps.filter((/** @type {string} */ x) => !rows.includes(x)), ...ids.filter((/** @type {string} */ o) => !outs.includes(o)), ...outs.filter((/** @type {string} */ o) => !ids.includes(o))];
+  for (const step of src.steps) if (step.provider && spec.providers.some((/** @type {any} */ p) => p.step === step.name && p.id !== step.provider)) drift.push(step.name);
   return { compiled: true, refused: !!c?.refused, drift, open: openIn(circuitOf(src)) };
 }
 /** SEJ as typed: its value, or why it isn't one yet. @param {string} text */
@@ -426,20 +433,15 @@ export function buildEditorFiles(D, s) {
   const files = buildFiles(D, s);
   if (!s.build?.created || !D.takes) return files;
   const cached = editorSets.get(files);
-  const b = s.build;
-  const opened = b.writing || b.ran || b.debug || b.executed || b.preview ? null : b.openedAs;
-  if (cached && cached.code === D.code && cached.opened === opened) return cached.out;
+  if (cached && cached.code === D.code) return cached.out;
   const out = { ...files }, P = D.surface.workspace.paths;
   for (const [path, text] of Object.entries(D.code ?? {})) {
-    if (!path.endsWith(P.sej) || typeof text !== 'string') continue;
-    const generated = files[path];
-    if (generated && opened?.[path] !== generated.digest) continue;
+    if (Object.hasOwn(files, path) || !path.endsWith(P.sej) || typeof text !== 'string') continue;
     let value = null;
     try { value = JSON.parse(text); } catch { /* keep the file readable as received */ }
-    out[path] = { path, name: path.split('/').at(-1), kind: 'sej', language: 'json', text, value, digest: sha256(text),
-      saved: !!generated && canonical(value) !== canonical(generated.value) };
+    out[path] = { path, name: path.split('/').at(-1), kind: 'sej', language: 'json', text, value, digest: sha256(text) };
   }
-  editorSets.set(files, { code: D.code, opened, out });
+  editorSets.set(files, { code: D.code, out });
   return out;
 }
 /** The working revision, by digest: every file the project keeps but its manifest, each by its path and digest. @param {any} D @param {any} b */
@@ -598,7 +600,8 @@ export function reopenBuild(D, files, project = null) {
   if (writesWhole(D))
     return { ...b, feature: typedText, spec, ...wholeReopened(D, base, kept, json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? [], done), extra: [] };
   for (const step of kept?.steps ?? []) {
-    const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields ?? {};
+    const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields;
+    if (!was) continue;
     for (const [f, v] of Object.entries(step.expression?.fields ?? {})) {
       if (f in was && canonical(was[f]) === canonical(v)) continue;
       const at = fieldAt(step.name, f), c = completionsOf(base, step.name).find((x) => x.field === f), st = !(f in was) ? X : unwritten(was[f]) ? F : null;
@@ -615,7 +618,27 @@ export function reopenBuild(D, files, project = null) {
   const cases = json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? [];
   if (E?.how === 'generate' && cases.length) done.push(E.id);
   for (const x of cases) if (E) write(E, E.how === 'generate' ? x.label : groupOf({ example: x }), { example: x });
-  return { ...b, feature: typedText, spec, done, typed, extra };
+  return restoreOperations(D, { ...b, feature: typedText, spec, done, typed, extra }, kept);
+}
+
+/** Feature rows scaffold calls. The saved circuit also owns local operations,
+ * complete request expressions, guards and iteration. Replay the parts that
+ * the normal stage edits did not reproduce as whole, named SEJ edits. A
+ * local step belongs before the next surviving call, or at the end.
+ * @param {any} D @param {any} b @param {any} kept */
+function restoreOperations(D, b, kept) {
+  if (!kept?.steps?.length) return b;
+  const source = b.spec.id, steps = worldOf(D, workOf(b))[source].steps;
+  const byName = new Map(steps.map((/** @type {any} */ step) => [step.name, step]));
+  const edits = [];
+  let before;
+  for (const step of [...kept.steps].reverse()) {
+    const was = byName.get(step.name);
+    if (!was || canonical(was) !== canonical(step))
+      edits.unshift({ source, step, ...(!was && before ? { before } : {}) });
+    if (was) before = step.name;
+  }
+  return edits.length ? { ...b, extra: [...b.extra, ...edits] } : b;
 }
 
 /**
@@ -715,7 +738,8 @@ export const buildKeptFiles = (D, s) => ({ ...Object.fromEntries(Object.values(b
 function changesAfter(D, base, kept, id) {
   const out = /** @type {any[]} */ ([]);
   for (const step of kept?.steps ?? []) {
-    const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields ?? {};
+    const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields;
+    if (!was) continue;
     for (const [f, v] of Object.entries(step.expression?.fields ?? {})) if (!(f in was) || canonical(was[f]) !== canonical(v)) out.push({ source: id, change: fieldAt(step.name, f), to: v });
   }
   for (const o of kept?.outcomes ?? []) {
@@ -752,8 +776,9 @@ export function reopenProject(D, doc, assembled = false, files = {}) {
     }
   }
   const P = Dp.surface.workspace.paths, kept = text(`${P.circuits}/${spec.id}${P.sej}`);
-  const extra = kept != null ? changesAfter(Dp, worldOf(Dp, { project: b.project, spec, done, typed, extra: [] })[spec.id], JSON.parse(kept), spec.id) : doc.extra ?? [];
-  return { ...b, feature: typedText, spec, done, typed, extra };
+  const saved = kept != null ? JSON.parse(kept) : null;
+  const extra = saved ? changesAfter(Dp, worldOf(Dp, { project: b.project, spec, done, typed, extra: [] })[spec.id], saved, spec.id) : doc.extra ?? [];
+  return restoreOperations(Dp, { ...b, feature: typedText, spec, done, typed, extra }, saved);
 }
 
 /**
@@ -948,13 +973,13 @@ export function buildPress(D, s, id) {
     }
     // The feature laid out as its spec writes it, every table's columns aligned: its meaning, and so its SEJ, unchanged.
     case 'format': {
-      if (b.feature == null || compileOf(D, b.feature)?.refused) return s;
+      if (b.conflict || b.feature == null || compileOf(D, b.feature)?.refused) return s;
       const text = formatGherkin(b.feature);
       return text === b.feature ? s : { ...s, form: { ...s.form, 'build-feature': text }, build: { ...b, feature: text } };
     }
     case 'assemble': {
       // A refused feature never assembles: the build kept stays what was built.
-      if (b.feature != null && compileOf(D, b.feature)?.refused) return s;
+      if (b.conflict || b.feature != null && compileOf(D, b.feature)?.refused) return s;
       const manifest = manifestNow(D, b), n = manifest.files.length;
       return set({ assembled: manifest, stale: false, preview: null, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
     }
@@ -1010,9 +1035,21 @@ export function buildType(D, s, t, text) {
     // The line the engineer is typing on: where the text first differs from what it was.
     const was = b.feature ?? '', n = Math.min(was.length, text.length);
     let at = 0; while (at < n && was[at] === text[at]) at++;
-    const c = compileOf(D, text), typed = { ...b, preview: null, feature: text, line: text.slice(0, at).split('\n').length };
+    const c = compileOf(D, text), typed = { ...b, conflict: null, preview: null, feature: text, line: text.slice(0, at).split('\n').length };
     if (!c?.spec || (b.spec && canonical(c.spec) === canonical(b.spec))) return { ...s, form, build: typed };
-    const from = workOf(b), to = { ...from, spec: c.spec }, before = sourcesOf(D, from)[0], after = sourcesOf(D, to)[0];
+    const from = workOf(b), before = sourcesOf(D, from)[0];
+    const extra = from.extra.map((/** @type {any} */ e) => e.source === b.spec?.id ? { ...e, source: c.spec.id } : e);
+    const to = { ...from, spec: c.spec, extra }, after = sourcesOf(D, to)[0];
+    // A parseable intermediate keystroke can still delete a provider row or
+    // give its name to another call. Never save such a partial revision.
+    const changed = before?.steps.find((/** @type {any} */ step) => {
+      const next = after.steps.find((/** @type {any} */ x) => x.name === step.name);
+      const row = c.spec.providers.find((/** @type {any} */ p) => p.step === step.name);
+      return !next || next.provider !== step.provider || row?.id !== step.provider;
+    });
+    if (changed) return { ...s, form, build: { ...typed, conflict: {
+      refused: fill(D.surface.workspace.words.operationConflict, { step: changed.name }), line: typed.line } } };
+    typed.extra = extra;
     const size = (/** @type {any} */ x) => (x ? x.steps.length + x.outcomes.length : 0), ports = (after?.providers?.length ?? 0) - (before?.providers?.length ?? 0);
     const keys = [`build|${COMPILE}|${short(sha256(canonical(c.spec)))}|${Math.max(0, size(after) - size(before))}|${Math.max(0, ports)}`, ...(b.ran ? fixtureKeys(D, to) : []), ...(b.covered ? coverKeys(D, to) : [])];
     // The feature file takes the name of the capability it now declares: every tab open on it follows.
@@ -1034,7 +1071,7 @@ export function buildData(D, s) {
   const b = s.build;
   if (!b) return null;
   const W = D.build.words, P = D.surface.workspace.paths, files = buildFiles(D, s), w = workOf(b), src = sourcesOf(D, w)[0] ?? null;
-  const iface = D.build.interfaces.find((/** @type {any} */ i) => i.id === b.iface), K = buildKernels(D), typed = compileOf(D, b.feature), spec = b.spec, sync = syncOf(D, b);
+  const iface = D.build.interfaces.find((/** @type {any} */ i) => i.id === b.iface), K = buildKernels(D), typed = b.conflict ?? compileOf(D, b.feature), spec = b.spec, sync = syncOf(D, b);
   const rs = src && b.ran ? (src.examples ?? []).map((/** @type {any} */ f) => runOf(D, src, f)) : [];
   const held = rs.filter((/** @type {any} */ r) => r.holds).length, total = (src?.examples ?? []).length;
   const dbg = b.debug && src ? runOf(D, src, src.examples.find((/** @type {any} */ f) => f.label === b.debug)) : null, at = dbg?.caught ? dbg.steps.find((/** @type {any} */ x) => x.name === dbg.caught.step) : null;
@@ -1235,7 +1272,10 @@ export function buildWindows(D, s, ui) {
   for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
   if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
   const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview ? (preview.error ? D.surface.workspace.words[preview.error] : preview.page.form && !preview.pending ? D.surface.workspace.words.pageReady : D.surface.workspace.words.starting) : null);
-  const drawing = src ? (() => { const c = ui.circuit(src, K, { sel: b.sel ? b.sel : null, lights, outcome, cursor: preview?.trace, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
+  // Both views read the same observation. A different file, even a copy of
+  // the same SEJ in the project, has no claim on this run.
+  const activity = { lights, outcome: outcome ?? lit?.outcome, cursor: preview?.trace };
+  const drawing = src ? (() => { const c = ui.circuit(src, K, { ...activity, sel: b.sel || null, prefix: 'build:part:', driven: true }); return ui.canvas(`build-${worldKey(D, w)}-${b.fixture}-${b.debug}-${b.executed}`, c.w, c.h, c.svg, fill(W.circuitTitle, d), b.sel ?? ''); })()
     : `<p class="ed-note">${icon(GL.build)}<span>${esc(b.feature != null ? W.ready : W.empty)}</span></p>`;
   // The toolbar: each provider's action where it applies, a press of the engineer's (no request goes to a model). The fixtures run from
   // the circuit; the one in focus there, when caught, is debugged from here; the views each language writes the circuit in come after.
@@ -1259,7 +1299,9 @@ export function buildWindows(D, s, ui) {
     const pane = f.kind === 'feature'
       ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${editOf(D.languages, specificationOf(D.languages), b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
       : codeHtml(D, f, b, offers, fileSource(s.ide, f)?.site);
-    const editor = f.path.endsWith(P.sej) ? ui.fileViews(D, s, f, pane) : pane;
+    const observed = src && f.kind === 'circuit' && f.path === P.circuits + '/' + src.id + P.sej &&
+      (!preview || preview.page.entry.circuit === f.digest);
+    const editor = f.path.endsWith(P.sej) ? ui.fileViews(D, s, f, pane, observed ? activity : undefined) : pane;
     return { html: `<section class="sr-output sr-project" aria-label="${esc(`${W.editor} · ${f.path}`)}">${editor}${belowHtml(D, s, d, f, ui)}</section>`, title: f.name, sub: short(f.digest) };
   };
   const circuit = `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${bar}${drawing}</section></div>`;
@@ -1272,9 +1314,7 @@ export function buildEvidence(D, s, ui) {
   const b = s.build, W = D.build.words, E = D.build.evidence, w = workOf(b), src = sourcesOf(D, w)[0] ?? null, files = buildFiles(D, s), P = D.surface.workspace.paths;
   if (b.sel && src) {
     // A part revealed: the piece of the canonical feature it comes from beside the SEJ it became, linked.
-    const file = buildEditorFiles(D, s)[buildCircuitPath(D, s)];
-    const shown = file?.saved ? file.value : src;
-    const doc = circuitDocOfSej(shown), part = b.sel, r = revealOfDoc(doc, part), st = shown.steps.find((/** @type {any} */ x) => `operation:${x.name}` === part);
+    const doc = circuitDocOfSej(src), part = b.sel, r = revealOfDoc(doc, part), st = src.steps.find((/** @type {any} */ x) => `operation:${x.name}` === part);
     const sej = ui.block(E.sej, st ?? r?.expression ?? null, `${src.id}${st ? ` /steps/${st.name}` : ''}`);
     const reveal = linkedRevealHtmlOf(specOfPart(b.spec, part, { requestSuffix: D.cm.sej.derives.requestSuffix }), sej, { D: D.cm, W: D.cm.panels.feature, paint: ui.paint, icon });
     return ui.wrap(`${ui.head(GL.edit, part.split(':').slice(1).join(':') || part, `${src.id} · ${part}`)}${unlinked(reveal)}${ui.proc(E.processes.part)}`);

@@ -708,7 +708,7 @@
    "fileView": "File view",
    "emptyProject": "This project has no files yet.",
    "noCircuit": "Circuit unavailable for this declaration.",
-   "savedCircuit": "Showing saved SEJ. Build compiles a different circuit from the feature.",
+   "operationConflict": "Compiling this feature would remove or replace the operation {step}. The previous circuit is still open.",
    "previousUse": "Previous use",
    "nextUse": "Next use",
    "outline": "SEJ outline",

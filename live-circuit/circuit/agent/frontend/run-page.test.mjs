@@ -4,7 +4,8 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges, assemblePageFiles } from '../js/project-experience.js';
 import { providerOf, pageResult, pageAnswer, pageAdmission } from '../js/page-provider.js';
-import { initial, namedBuild, apply, shellHtml, previewFrames } from '../js/resolution-view.js';
+import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf } from '../js/resolution-view.js';
+import { reopenBuild, reopenProject, buildProject } from '../js/build.js';
 import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
@@ -116,19 +117,33 @@ test('open-project: the first drawing and the file drawing have the same source 
   assert.match(first, /data-t="build:part:fixture:/);
 });
 
-test('open-project: a step the feature cannot reconstruct remains visible in the saved file and the first drawing', () => {
+test('recompile-project: local operations and whole expressions survive both reopen paths and subsequent feature edits', () => {
   const path = 'circuits/morning.sej.json';
   const saved = JSON.parse(files[path]);
-  saved.steps.push({ ...saved.steps[0], name: 'additional' });
+  const call = saved.steps[0], expression = { op: 'let', bindings: {}, body: call.expression };
+  saved.steps = [{ name: 'prepare', expression }, { name: 'check', expression },
+    { ...call, expression }, { name: 'finish', expression }, { name: 'answer', expression }];
   const code = { ...files, [path]: JSON.stringify(saved, null, 2) };
   const { D, s } = reopen(code);
   const first = shellHtml(D, s);
-  assert.ok(first.includes(D.surface.workspace.words.savedCircuit));
-  assert.ok(first.includes('data-t="build:part:operation:additional"'));
-  const next = apply(D, s, 'build:part:operation:additional');
-  assert.equal(next.ide.source.site.property, 'steps[1].name');
+  assert.ok(first.includes('data-t="build:part:operation:answer"'));
+  const next = apply(D, s, 'build:part:operation:answer');
+  assert.equal(next.ide.source.site.property, 'steps[4].name');
   assert.ok(shellHtml(D, next).includes('<mark class="ed-key">'));
-  assert.equal(buildFiles(D, next)[path].value.steps.length, 1);
+  assert.deepEqual(buildFiles(D, next)[path].value.steps, saved.steps);
+  const kept = buildKeptFiles(D, next);
+  for (const b of [reopenBuild(D, kept), reopenProject(D, buildProject(D, next), false, kept)]) {
+    const edited = buildType(D, { ...next, build: b }, 'build-feature', b.feature.replace('Show Good morning!', 'Show the greeting'));
+    assert.notEqual(edited.build.spec.title, b.spec.title);
+    assert.equal(buildData(D, edited).sync.inSync, true);
+    assert.deepEqual(worldOf(D, workOf(edited.build)).morning.steps, saved.steps);
+    assert.deepEqual(JSON.parse(buildKeptFiles(D, edited)[path]).steps, saved.steps);
+    const changed = buildType(D, edited, 'build-feature', edited.build.feature.replace(/\bshow\b/g, 'present'));
+    assert.ok(buildData(D, changed).refused.says.includes('show'));
+    assert.deepEqual(buildFiles(D, changed)[path].value.steps, saved.steps);
+    assert.deepEqual(buildChanges(D, changed, buildChanges(D, edited, null).kept).changed, {});
+    assert.equal(apply(D, changed, 'build:assemble').build.assembled, changed.build.assembled);
+  }
   assert.deepEqual(buildChanges(D, next, buildChanges(D, s, null).kept).changed, {});
   assert.equal(buildData(D, next).ran, false);
 });
@@ -236,7 +251,7 @@ test('view-circuit: a built file switches in place without executing or changing
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);
@@ -303,6 +318,39 @@ test('watch-page: the active call precedes the draw and its return precedes the 
   assert.doesNotMatch(html, /aria-current="step"|is-flowing/);
   assert.equal(buildData(D, done).held, 0);
   assert.deepEqual(previewFrames(D, done, { phase: 'input' }), []);
+});
+
+test('arrange-live: dock, float, resize and switch tabs without losing the application or lighting a copy', async () => {
+  const copy = 'rules/copy.sej.json', path = 'circuits/morning.sej.json';
+  const { D, s } = reopen({ ...files, [copy]: files[path] });
+  let x = apply(D, apply(D, s, 'ide:circuit'), 'build:run');
+  const page = x.build.preview.page;
+  const result = await openBuildPage(page, documentOf());
+  x = { ...x, build: { ...x.build, preview: { page, result, front: true } } };
+  const go = action => {
+    x = apply(D, x, action);
+    assert.equal(x.build.preview.page, page, action);
+    assert.equal(x.build.preview.result, result, action);
+  };
+  go('lay:float:application');
+  go('lay:place:application:0.1:0.12:0.44:0.69');
+  assert.equal(arrangedOf(D, x).floating.find(f => f.window === 'application').box.w, 0.44);
+  go('lay:tabbed:circuit');
+  go('lay:tab:circuit');
+  assert.ok(drawnOf(D, x, 'circuit') && drawnOf(D, x, 'application'));
+  assert.match(shellHtml(D, x), /<g class="[^"]*is-lit[^"]*"[^>]*data-t="build:part:variant:GREETED"/);
+  go('ide:open:' + path);
+  assert.ok(drawnOf(D, x, 'file:' + path) && drawnOf(D, x, 'application'));
+  assert.match(shellHtml(D, x), /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:variant:GREETED"/);
+  go('ide:open:' + copy);
+  go('ide:circuit');
+  assert.doesNotMatch(shellHtml(D, x), /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:/);
+  go('lay:dock:application');
+  assert.ok(!arrangedOf(D, x).floating.some(f => f.window === 'application'));
+  go('build:preview');
+  assert.ok(drawnOf(D, x, 'application'));
+  go('lay:reset');
+  assert.ok(drawnOf(D, x, 'circuit'));
 });
 
 test('changed-page: changed or missing bytes and a refused edit cannot run the previous revision', async () => {
@@ -432,6 +480,9 @@ test('show-result: the circuit lights its actual call before an answer and admit
   const result = await openBuildPage(page, documentOf(), observe, async call => {
     assert.equal(x.build.preview.trace.t, 'kernel:node-page');
     const active = shellHtml(D, x);
+    const diagram = shellHtml(D, apply(D, apply(D, x, 'ide:circuit'), 'lay:float:application'));
+    assert.match(diagram, /aria-current="step"[^>]*data-t="ide:source:kernel:/);
+    assert.doesNotMatch(diagram, /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:variant:/);
     assert.match(active, /aria-current="step"/);
     assert.match(active, /Calling resolve-equity-market-price-evidence/);
     assert.doesNotMatch(active, /<g class="[^"]*is-lit[^"]*"[^>]*data-t="build:part:variant:/);
@@ -456,6 +507,9 @@ test('show-result: the circuit lights its actual call before an answer and admit
   assert.match(html, /463[.,]86 USD/);
   assert.match(html, /Nasdaq Real Time Price/);
   assert.match(html, /explorer\?run=cc12ef4a/);
+  const shown = apply(D, apply(D, done, 'ide:circuit'), 'lay:float:application');
+  assert.match(shellHtml(D, shown), /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:variant:PRICE_SHOWN"/);
+  assert.doesNotMatch(shellHtml(D, type(shown, 'symbol', 'qqq')), /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:/);
   const edited = type(done, 'symbol', 'qqq');
   assert.doesNotMatch(shellHtml(D, edited), /Nasdaq Real Time Price|cc12ef4a/);
   assert.equal(submit(edited).build.preview.page.given.symbol, 'QQQ');

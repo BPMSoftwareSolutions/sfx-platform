@@ -25,10 +25,18 @@ Feature: Read a project file as SEJ JSON or as a circuit
     When the engineer opens the project
     Then Explorer offers every SEJ file in the project
     And a saved build opens its SEJ JSON beside the circuit with its feature in another tab
-    And a difference between saved SEJ and the compiled feature is visible with the saved file
+    And the saved operations are present in the compiled circuit
     And the first circuit supports the same source navigation as Circuit
     And a field with more than one allowed type keeps its declared types
     And opening the project runs no fixture
+
+  @scenario:recompile-project @providers:sej-editor,ide-js
+  Scenario: Keep every operation when the feature compiles again
+    Given a saved circuit has provider calls and local operations
+    When the engineer reopens the project or edits its feature
+    Then each operation keeps its name, expression and place among the calls
+    And an incompatible edit names the affected operation and keeps the last compiled circuit
+    And the editor shows the same circuit that Build uses
 
   @scenario:open-source @providers:sej-editor
   Scenario: Open a project before it has circuits

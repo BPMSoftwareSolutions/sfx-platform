@@ -1576,9 +1576,6 @@
   :is(.ed-views, .sr-bcircuit) .cm-wires path[data-t]:hover { stroke: var(--ink); stroke-width: 5px; }
   .ed-views .sr-cam { margin: 0; flex: none; }
   .ed-views > .ed-buffer, .ed-views > .sr-canvas { grid-area: 2 / 1; min-height: 0; min-width: 0; }
-  .ed-views:has(> .ed-crumb[role="status"]) { grid-template-rows: auto auto minmax(0,1fr); }
-  .ed-views > .ed-crumb[role="status"] { color: var(--ink); white-space: normal; }
-  .ed-views:has(> .ed-crumb[role="status"]) > :is(.ed-buffer, .sr-canvas) { grid-row: 3; }
   .ed-buffer { display: flex; flex-direction: column; }
   .ed-buffer[inert] { visibility: hidden; }
   .ed-views > .sr-canvas { height: 100%; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; }
