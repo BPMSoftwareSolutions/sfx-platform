@@ -127,7 +127,7 @@ function code(D,f,ide,span=null) {
   };
   const numbers=lines.map((_,i)=>`<span class="${[active(i)?'ed-here':'',onLine[i]&&onLine[i]===paused?'ed-pc':'',onLine[i]&&onLine[i]===ide.cursor?'ed-cursor':''].filter(Boolean).join(' ')}">${mark(i)}${first+i}</span>`).join('');
   const body=lines.map((l,i)=>`<div class="ed-line${active(i)?' ed-here':''}${onLine[i]&&onLine[i]===paused?' ed-pc':''}">${l||' '}</div>`).join('');
-  const readonly=!f.editable || ide.frames.length;
+  const readonly=!(f.editable || (f.estate && ide.repairPath === f.path)) || ide.frames.length;
   const options=selected? `<div class="ed-complete" role="listbox" aria-label="${esc(W.suggest)}">
       ${ide.suggestions.map((/** @type {any} */ o,/** @type {number} */ i)=>button('accept:'+i, icon(GL.code)+'<b>'+esc(o.value)+'</b><small>'+esc(o.from)+'</small>',i===ide.pick?'picked':'')).join('')}</div>`:'';
   return `<div class="ed-code" data-path="${esc(f.path)}" data-line="${pos}" data-position="${esc(ide.focus)}"${site ? ` data-offset="${site.offset}"` : ''}>
@@ -247,6 +247,17 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   const span=ide.compare && ide.span;
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
   const estate = D.estateProject;
+  if (f.estate && !passive && !frame) {
+    if (ide.repairPath !== f.path && f.value?.steps?.some((/** @type {any} */ step) => step.expression && !step.provider))
+      actions += button('repair','Edit repair','ed-action');
+    if (ide.repairPath === f.path) {
+      actions += '<span>' + (ide.saved[f.path] === f.digest ? 'Draft saved in project' : 'Local repair draft') + '</span>';
+      if (dirty) actions += button('revert','Revert','ed-action');
+      if (dirty && !f.error && f.digest !== ide.saved[f.path]) actions += D.savingRepair ? 'Saving…' : button('save-repair','Save repair draft','ed-action');
+      if (D.repair?.proposal && f.program.inputSchema?.properties?.request && D.repair.step === f.program.source.steps[0]?.name)
+        actions += button('compare-proposal','Compare proposal','ed-action');
+    }
+  }
   if (f.canonical && !frame && !passive) {
     const link = f.canonical, feature = f.kind === 'feature';
     const other = feature ? link.circuitPath : link.featurePath;
@@ -269,6 +280,9 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
     <div class="ed-main">${o.tabs===false?'':`<div class="ed-tabs">${tabs}</div>`}
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
+      ${!passive && ide.comparison?.digest === f.digest ? `<div class="ed-actions" role="status">Local expression · ${ide.comparison.size} characters · Published ${esc(ide.comparison.original)} → Draft ${esc(ide.comparison.draft)}</div>` : ''}
+      ${!passive && f.estate && f.error ? `<p role="alert" class="ed-note">${esc(f.error)}</p>` : ''}
+      ${!passive && f.estate && D.repairError ? `<p role="alert" class="ed-note">${esc(D.repairError)}</p>` : ''}
       ${input}
       ${!passive && f.port ? `<div class="ed-actions">Debug through a caller · ${f.callers?.length ? f.callers.map((/** @type {any} */ c) =>
         button('locate:' + encodeURIComponent(c.path) + ':operation:' + c.step, esc(c.path + ' → ' + c.step), 'ed-action')).join('') : 'No caller in this project'}</div>` : ''}
@@ -277,7 +291,7 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
       <div class="ed-panes">${manifest||filePane(f)}${passive?'':comparison}</div>
       ${passive?'':pointsHtml(D,ide,files)}
       ${passive?'':consoleHtml(D,ide,f)}
-      <footer><span>${esc(frame?W.paused:dirty?W.working:f.editable?W.editable:W.readOnly)}</span>
+      <footer><span>${esc(frame?W.paused:dirty?W.working:f.editable||ide.repairPath===f.path?W.editable:W.readOnly)}</span>
        ${ide.caller?'<span>'+esc(W.caller)+' '+esc(basename(ide.caller))+' · '+esc(ide.via)+'</span>':''}
        <span>${esc(api.world.label)} · ${esc(f.digest.slice(7,19))}</span>
        ${manifest||passive||ide.diagram===f.path?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(ide.diagram===f.path&&!passive?W.circuitView:f.language.toUpperCase())}</span></footer>

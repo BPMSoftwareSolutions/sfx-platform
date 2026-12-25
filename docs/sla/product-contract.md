@@ -41,6 +41,8 @@ Each imported estate capability with scenarios carries the estate's canonical Gh
 
 Transform binds a reviewed estate revision to the current source revision. The live debugger follows observed calls by execution identity, including repeated calls to one provider. Stepping holds the observation cursor while the estate continues. A stopped command retains its trace for inspection.
 
+Repair opens the selected operation on the current estate revision. A draft is local until explicitly saved to the project, keyed by its original declaration and scenario. Comparing one expression on the proposal is diagnostic evidence only. It grants no fixture, build, publication or activation credit. A repair must preserve every unrelated operation. A stale canonical feature or an unproved outcome blocks publication.
+
 A new SEJ project is data. Its canonical feature defines its inputs, event, provider calls and outcome decisions. Its consumer bindings define request and answer schemas. The project's own files hold forms, labels, defaults, presentation choices and correlations. A new application using these mechanics must require zero changes to client, API host or runtime kernel code, shipped data, routes or registries. This includes adding a provider with a different identity, input contract, result vocabulary or presentation. An implementation change to extend a mechanic counts under [change admission](change-admission.md).
 
 - Build compiles the feature and binds declared ports by rule. Assemble requires passing fixtures and coverage. Each binding and its page declaration is a manifest member by digest. Reopening validates saved bytes and starts no run.

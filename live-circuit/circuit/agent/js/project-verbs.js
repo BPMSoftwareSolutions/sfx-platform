@@ -35,14 +35,16 @@ export function verbFailure(D, live) {
   let binding;
   try { binding = bindingOf(D, verb); } catch { /* Never display an unvalidated provider name. */ }
   const rows = [
-    ['Check', phase], ['Admission', live.id ? 'Provider run ' + live.id : live.admitting ? 'No confirmed run ID' : 'Stopped before provider admission'],
+    ['Check', phase], ['Admission', live.id ? 'Provider run ' + live.id : live.admitting ? 'Admission unconfirmed' : 'Stopped before provider admission'],
     ['Project', source.id], ['Source revision', source.revisions[0].id],
     ['Binding', PROVIDERS + ' → verbs.' + verb], ['Command input', input], ['Required result', result],
   ];
   if (binding) rows.push(['Provider', binding.provider], ['Declaration', 'sha256:' + binding.definitionDigest],
     ['Provider contracts', binding.inputContract + ' → ' + binding.resultContract]);
+  if (live.id && live.failed) rows.push(['First failed operation', live.failed.operation], ['Failure', live.failed.reason]);
   if (live.id && live.operation) rows.push(['Last observed operation', live.operation]);
-  const action = binding ? 'Inspect this revision in Project code → Estate capabilities.'
+  const action = live.failed ? 'Choose First failure, then Repair provider to work on the current declaration here.'
+    : binding ? 'Inspect this revision in Project code → Estate capabilities.'
     : 'Supply a reviewed binding for this project and revision before retrying.';
   return { rows, reason, action };
 }
@@ -180,6 +182,7 @@ async function candidateInput(D, binding, request, io) {
   const proposal = proposalRequestOf({ project, requestId: crypto.randomUUID(), entry, files: D.code,
     revision: { digest: scenarioRevision(sources), app, sources } });
   if (problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), proposal).length) throw Error('INVALID_PROPOSAL');
+  io.proposal?.(proposal);
   const reading = { ...request, request: proposal, inputRevision, inventory: proposal.files.length,
     unread: proposal.files.filter(f => !paths.has(f.path)).map(f => f.path), feature: a.feature, candidate: refs.compiled };
   return { repository, revision, reading: JSON.stringify(reading), evidence: JSON.stringify({ request: proposal, admitted: false,
@@ -218,14 +221,19 @@ export async function runProjectVerb(D, verb, request, io) {
   if (!scenario.outcomes?.some((/** @type {any} */ o) => o.terminal && o.contract === b.resultContract)
     || validate(input.schema, admission.input).length) throw Error('PROVIDER_CONTRACT_MISMATCH');
   if (!io.current()) return null;
+  let invalid = '';
   const call = async (/** @type {string} */ path, /** @type {any} */ init) => {
     const r = await io.call(path, init);
-    if (path.endsWith('/output') && r.status === 200 && r.body?.contractId !== b.resultContract) throw Error('WRONG_PROVIDER_RESULT');
+    // A refused result without the required envelope is terminal. Throwing inside
+    // the transport retry loop would turn the refusal into a missing response.
+    if (path.endsWith('/output') && r.status === 200 && r.body?.contractId !== b.resultContract)
+      invalid = verb === 'transform' && r.body?.status === 'UNTRANSFORMED' ? 'UNTRANSFORMED' : 'WRONG_PROVIDER_RESULT';
     return r;
   };
   io.stage?.('Requesting admission');
   const run = await started(call, io.stream, admission, io.admitted);
   if (!io.current()) return null;
+  if (invalid) throw Error(invalid);
   if (!run.runId || !run.output) throw Error(run.code ?? 'RUN_FAILED');
   io.stage?.('Checking provider result');
   const result = run.output;

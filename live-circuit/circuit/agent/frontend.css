@@ -1220,6 +1220,7 @@
   .sr-steps button { display: block; width: 100%; padding: 9px 14px; background: var(--bg); color: inherit; text-align: left; border: 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   .sr-steps button:hover, .sr-steps button[aria-current="true"] { background: color-mix(in srgb, var(--blue) 18%, var(--bg)); }
   .sr-steps button[aria-current="true"] { box-shadow: inset 3px 0 var(--blue); }
+  .sr-steps button strong { color: var(--red); font-size: 12px; }
   .sr-app .sr-trace .sr-live-provider { flex: 2; min-width: 0; }
   .viewbar .sr-go[data-t="transform"],
   .viewbar .sr-go[data-t="build:run"] { flex: none; gap: 6px; background: var(--blue); color: var(--bg); font-weight: 600; }

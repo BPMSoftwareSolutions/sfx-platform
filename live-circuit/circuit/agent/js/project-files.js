@@ -139,6 +139,13 @@ export function bufferOf(D, files, ide, path) {
   try {
     value = JSON.parse(text);
     const base = f.value;
+    if (f.estate) {
+      const steps = base.steps.map((/** @type {any} */ step, /** @type {number} */ i) =>
+        step.expression && !step.provider && value?.steps?.[i]?.expression?.op
+          ? { ...step, expression: value.steps[i].expression } : step);
+      if (canonical({ ...base, steps }) !== canonical(value)) error = 'Only local expressions can change in this repair draft.';
+      return { ...f, value: error ? base : value, text, digest: sha256(text), error };
+    }
     if (value?.id !== base.id || !Array.isArray(value.given) || !Array.isArray(value.steps) || !Array.isArray(value.outcomes) ||
         value.steps.length !== base.steps.length || value.steps.some((/** @type {any} */ step, /** @type {number} */ i) => !step || step.name !== base.steps[i].name || !step.expression) ||
         JSON.stringify(value.given) !== JSON.stringify(base.given) ||
@@ -146,7 +153,7 @@ export function bufferOf(D, files, ide, path) {
     else if (value.steps.some((/** @type {any} */ step, /** @type {number} */ i) =>
         step.provider !== base.steps[i].provider || step.expression.fields?.invokes?.value !== base.steps[i].expression?.fields?.invokes?.value)) error = W.unbound;
   } catch (e) { error = String(e); }
-  return { ...f, value, text, digest: sha256(text), error };
+  return { ...f, value: f.estate && error ? f.value : value, text, digest: sha256(text), error };
 }
 
 /** Index the original JSON by exact path, including nested contract fields

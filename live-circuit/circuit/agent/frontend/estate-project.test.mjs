@@ -12,6 +12,8 @@ import { estateChoices, estateSnapshot, estateWorkspace, loadEstate, debugEstate
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
 import { sha256 } from '../../sej/js/declaration.js';
 import { editorShortcuts } from '../js/resolution-view.js';
+import { bufferOf, editBuffer } from '../js/project-files.js';
+import { compareProposal, repairEdit } from '../js/estate-project.js';
 
 // Retained Maintenance reads. No account, provider call or network required.
 const kept = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-12/estate-reads/reads.json.gz', import.meta.url)))).answers;
@@ -87,6 +89,32 @@ test('canonical paths retain exact Gherkin through an estate revision change wit
   assert.match(menu.commands[0].label,/circuit only/);
   assert.equal(apply(D,s,menu.commands[0].action).ide.file,path);
   assert.match(shellHtml(D,s),/Open circuit/);
+});
+
+test('repair-provider preserves the published file, bars structural edits and compares a local expression independently', async () => {
+  const D = await open(), files = D.estateProject.files, file = files[path];
+  const state = { ide:{...openWorkspace(D,path),repairPath:path} };
+  const buffer = text => bufferOf(D,files,editBuffer(state,text).ide,path);
+  assert.ok(buffer('{').error);
+  assert.ok(buffer(JSON.stringify({...file.value,steps:[]})).error);
+  assert.equal(buffer(file.text).error,'');
+  const step = file.value.steps.find(s=>s.expression && !s.provider);
+  assert.ok(step);
+  const draft = structuredClone(file.value);
+  draft.steps.find(s=>s.name===step.name).expression = { op:'path', path:'request.sej.sources', from:'root' };
+  const f = buffer(JSON.stringify(draft));
+  assert.equal(f.error,'');
+  assert.notDeepEqual(f.value,file.value);
+  assert.deepEqual(file.program.source,file.value);
+  await assert.rejects(repairEdit(f,async()=>({...ops,digest:'0'.repeat(64)})),/Provider changed/);
+  const edit = await repairEdit(f,async()=>ops);
+  assert.ok(edit.file.includes(file.estate.definitionDigest.slice(7)));
+  assert.deepEqual(JSON.parse(foldEdits({},[edit])[edit.file]),draft);
+  const probe = { ...f, value:{steps:[draft.steps.find(s=>s.name===step.name)]},
+    program:{source:{steps:[{...step,expression:{op:'refuse',code:'INVALID'}}]}, inputSchema:{type:'object',properties:{request:{type:'object'}}}} };
+  const result = compareProposal(probe,step.name,{sej:{sources:[1,2]}});
+  assert.equal(result.draft,'2 items');
+  assert.equal(result.original,'INVALID');
 });
 
 test('reopen-estate isolates a stale pin and keeps every operation from the other declaration', async () => {

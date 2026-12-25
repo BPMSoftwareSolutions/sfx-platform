@@ -53,6 +53,27 @@ test('step-live-provider follows actual nesting and holds its cursor while new e
   assert.equal(t.rows.length,7);
 });
 
+test('a refused Transform stays UNTRANSFORMED without a result envelope and cannot be applied', async () => {
+  const x = fixture('transform'), read = x.io.call;
+  let outputs = 0;
+  x.io.call = async (path,init) => {
+    if (!path.endsWith('/output')) return read(path,init);
+    outputs++;
+    return {status:200,body:{status:'UNTRANSFORMED',code:null}};
+  };
+  await assert.rejects(x.run(),/UNTRANSFORMED/);
+  assert.equal(outputs,1);
+});
+
+test('first failure uses the earliest observed operation code and never copies arbitrary provider messages', () => {
+  const live = {provider:'parent',trace:traceOf()};
+  for (const [cursor,message] of [[1,'PROPOSAL_REQUEST_INVALID'],[2,'private text']])
+    observeProvider(live,{cursor,kind:'observation',payload:{rootExecutionId:'a',cellId:'cell:mechanic:parent.read', disposition:'failed',outcomeShape:{payload:{message}}}});
+  assert.equal(live.failed.reason,'PROPOSAL_REQUEST_INVALID');
+  assert.equal(live.failed.index,0);
+  assert.ok(!JSON.stringify(live.trace.rows).includes('private text'));
+});
+
 function fixture(verb, provider = 'alternate-' + verb, answer = null) {
   const b = { provider, definitionDigest: 'd'.repeat(64), inputContract: provider + '-request.v1', resultContract: provider + '-result.v1' };
   const file = { contractId: 'project-providers.v1', project, sourceRevision: revision, verbs: { [verb]: b } };

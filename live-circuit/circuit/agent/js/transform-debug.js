@@ -32,10 +32,11 @@ export function observeProvider(live, event) {
   t.after = event.cursor;
   if (event.kind === 'run.exited') { t.ended = true; t.wait = ''; return; }
   if (!root) return;
-  let operation, type, status;
+  let operation, type, status, reason;
   if (event.kind === 'nested-capability-invocation.v1' && p.kind === 'admission') {
     const parent = t.roots.get(p.parentRootExecutionId);
-    t.roots.set(root, { name: p.capabilityId, parent: p.parentRootExecutionId, stack: [...(parent?.stack ?? [live.provider]), p.capabilityId] });
+    t.roots.set(root, { name: p.capabilityId, namespace: p.namespaceId, scenario: p.scenarioId,
+      parent: p.parentRootExecutionId, stack: [...(parent?.stack ?? [live.provider]), p.capabilityId] });
     type = 'Call';
     operation = p.invokingCellId?.replace(/^cell:mechanic:/, '');
     status = 'Admitted';
@@ -44,13 +45,18 @@ export function observeProvider(live, event) {
     operation = p.cellId.slice('cell:mechanic:'.length);
     status = p.disposition;
     live.operation = operation;
+    if (status === 'failed') {
+      const payload = p.outcomeShape?.payload;
+      reason = [payload?.message, payload?.code].find(s => typeof s === 'string' && /^[A-Z][A-Z0-9_]{2,95}$/.test(s)) ?? 'Operation failed';
+      live.failed ??= { operation, reason, index: t.rows.length };
+    }
   } else if (event.kind === 'execution-outcome-returned.v1') {
     type = 'Return';
     operation = p.outcomeVariant;
     status = p.disposition;
   } else return;
-  if (!t.roots.has(root)) t.roots.set(root, { name: live.provider, parent: null, stack: [live.provider] });
-  t.rows.push({ ...t.roots.get(root), root, type, operation, status, cursor: event.cursor, duration: p.durationMilliseconds });
+  if (!t.roots.has(root)) t.roots.set(root, { name: live.provider, namespace: 'sidefx:capabilities', parent: null, stack: [live.provider] });
+  t.rows.push({ ...t.roots.get(root), root, type, operation, status, reason, cursor: event.cursor, duration: p.durationMilliseconds });
   if (t.follow || t.index < 0) t.index = t.rows.length - 1;
   else if (t.wait) stepTrace(t, t.wait);
 }
@@ -84,13 +90,15 @@ export function providerPanel(D, esc) {
   return `<section class="sr-trace" aria-label="Provider trace">
     <header><strong>${esc(status)} · ${t.index + 1} / ${t.rows.length}</strong>
       ${btn('start','First') + btn('into','Step into') + btn('over','Step over') + btn('out','Step out')}
+      ${live.failed ? btn(String(live.failed.index),'First failure') : ''}
       ${live.pending ? t.follow ? btn('hold','Hold') : btn('live','Follow live') : btn('live','Last')}
+      ${!live.pending && selected?.type === 'Step' ? btn('repair','Repair provider') : ''}
       ${btn('hide','Close trace')}</header>
     <div class="sr-call">${t.notice ? `<p role="status">${esc(t.notice)}</p>` : ''}${selected ? `<strong>${esc(selected.stack.join(' → '))}</strong>
-      <div>${esc([selected.type,selected.operation,selected.status,Number.isFinite(selected.duration) ? selected.duration.toFixed(1) + ' ms' : ''].filter(Boolean).join(' · '))}</div>` : 'Waiting for operation evidence'}
-      ${live.error ? `<p role="alert">${esc(live.error)}</p>` : ''}</div>
+      <div>${esc([selected.type,selected.operation,selected.status,selected.reason,Number.isFinite(selected.duration) ? selected.duration.toFixed(1) + ' ms' : ''].filter(Boolean).join(' · '))}</div>` : 'Waiting for operation evidence'}
+      ${live.error ? `<p role="alert">${esc([live.error,live.failed?.operation,live.failed?.reason].filter(Boolean).join(' · '))}</p>` : ''}</div>
     <div class="sr-trace-body"><div class="sr-steps">${t.rows.map((/** @type {any} */ r, /** @type {number} */ i) =>
-      `<button type="button" data-t="trace:${i}" aria-current="${i === t.index}"><small>${i+1} · ${r.type} · ${esc(r.name)}</small><br>${esc(r.operation || r.status)}</button>`).join('')}</div>
+      `<button type="button" data-t="trace:${i}" aria-current="${i === t.index}"><small>${i+1} · ${r.type} · ${esc(r.name)}</small><br>${esc(r.operation || r.status)}${r.reason ? `<br><strong>${esc(r.reason)}</strong>` : ''}</button>`).join('')}</div>
       ${live.svg ? `<div class="ca-circuit wb-surface sr-live-provider" aria-label="Estate circuit">${String(live.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>` : ''}
     </div></section>`;
 }

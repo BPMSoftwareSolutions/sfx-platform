@@ -55,9 +55,9 @@ import { buildPreview, buildRequest, buildPress, canonicalBuild } from './build.
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
 import { transformRequestOf } from './project-experience.js';
 import { observeProvider, stepTrace, traceOf } from './transform-debug.js';
-import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature } from './estate-project.js';
-import { openWorkspace } from './project-files.js';
-import { canonical } from '../../sej/js/declaration.js';
+import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit } from './estate-project.js';
+import { openWorkspace, bufferOf } from './project-files.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
@@ -1760,6 +1760,7 @@ async function projectVerb(D, verb) {
   const invoke = async (/** @type {any} */ request) => {
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
       call, current, stream: projectStream(live, current),
+      proposal: (/** @type {any} */ request) => { live.proposal = request; },
       stage: (/** @type {string} */ phase) => { if (phase === 'Requesting admission') live.admitting = true; show(phase); },
       admitted: (/** @type {string} */ id) => { live.id = id; if (verb === 'transform') live.trace = traceOf(); show('Running'); }
     });
@@ -1813,6 +1814,7 @@ async function projectVerb(D, verb) {
     if (live.trace) {
       live.trace.ended = true;
       live.trace.wait = '';
+      if (live.trace.follow && live.failed) stepTrace(live.trace, String(live.failed.index));
       void live.render?.();
     } else delete live.svg;
     if (current()) drawFrontend();
@@ -2763,6 +2765,8 @@ function drawProject(D, state) {
   placePreview();
   const tracked = root.querySelector('#project-explorer .ed-symbol.on') ?? root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
+  const activeRow = root.querySelector('.sr-steps button[aria-current=true]');
+  if (activeRow) activeRow.scrollIntoView({ block:'nearest', inline:'nearest' });
   requestAnimationFrame(() => projectCam?.frame());
 }
 
@@ -2787,9 +2791,83 @@ async function openLinkedPage(D, s) {
   } catch { live.error = 'pageMismatch'; }
   if (fk?.S.resolution?.livePage === live) drawFrontend();
 }
+/** @param {any} D @param {any} ide @param {any} file */
+function restoreRepair(D,ide,file) {
+  const text = D.snapshot?.files?.[file.repair];
+  if (!text) return { ...ide, repairPath:file.path, diagram:null };
+  const edits = { ...ide.edits, [file.path]:ide.edits[file.path] ?? text };
+  return { ...ide, repairPath:file.path, edits, diagram:null, saved:{ ...ide.saved, [file.path]:sha256(text) } };
+}
+
+/** @param {any} D @param {any} s */
+async function saveRepair(D,s) {
+  if (D.savingRepair) return;
+  const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
+  if (!file.estate || file.path !== s.ide.repairPath) return;
+  const base = D.imported ?? D;
+  const here = () => fk?.D.resolution === D;
+  D.savingRepair = true;
+  D.repairError = '';
+  drawFrontend();
+  try {
+    const edit = await repairEdit(file,estateRead);
+    await checkSnapshot(base);
+    if (!here() || fk.S.resolution !== s) throw Error('Draft changed. Review it before saving.');
+    const receipt = await projectCommands(base,call,keptStream).keep([edit]);
+    if (receipt?.status !== 'KEPT' || receipt.command !== 'send-agent-message' || receipt.conversationId !== base.editsIn) throw Error('NOT_KEPT');
+    const body = await estateRead('/workspace/agent-projects/' + encodeURIComponent(base.project.id));
+    const files = foldEdits(base.snapshot.files,[edit]);
+    if (body.projectId !== base.project.id || body.conversationId !== base.editsIn ||
+        canonical(foldEdits(base.snapshot.base,body.changes)) !== canonical(files)) throw Error('PROJECT_CHANGED_RELOAD');
+    base.snapshot.files = files;
+    if (here()) {
+      const next = fk.S.resolution;
+      showProject(D,{ ...next, ide:{ ...next.ide, saved:{ ...next.ide.saved, [file.path]:file.digest } } });
+    }
+  } catch (err) { D.repairError = codeOf(err); }
+  finally { D.savingRepair = false; if (here()) drawFrontend(); }
+}
+
+/** @param {any} D @param {any} s */
+async function openRepair(D, s) {
+  const live = D.verbRun, trace = live.trace, index = trace.index, row = trace.rows[index];
+  if (live.pending || row?.type !== 'Step' || trace.opening) return;
+  if (live.draft?.index === index) return showProject(live.draft.data, live.draft.state);
+  const current = () => fk?.D.resolution === D && D.verbRun === live && trace.index === index && trace.visible;
+  trace.opening = true;
+  trace.notice = 'Reading the current provider revision…';
+  drawFrontend();
+  try {
+    const { workspace, file, step } = await repairWorkspace(D, row, estateRead, current);
+    if (!current()) return;
+    const data = { ...D, estateProject: workspace, verbRun: null, repair: { data: D, state: s, step, proposal: live.proposal, index } };
+    const P = D.surface.workspace.paths;
+    const ide = restoreRepair(data,{ ...openWorkspace(data,file.path), expanded: [P.features,P.circuits] },file);
+    const state = resolution.apply(data, { ...s, ide }, 'ide:locate:' + encodeURIComponent(file.path) + ':operation:' + step);
+    trace.notice = '';
+    showProject(data,state);
+  } catch (err) { if (current()) { trace.notice = codeOf(err); drawFrontend(); } }
+  finally { trace.opening = false; }
+}
+
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t === 'trace:repair') return void openRepair(D,s);
+  if (t === 'repair:back' && D.repair) {
+    const { data, state, index } = D.repair;
+    data.verbRun.draft = { data: D, state: s, index };
+    return showProject(data, { ...state, lay:s.lay });
+  }
+  if (D.estateProject && t === 'ide:repair') return showProject(D,{ ...s, ide: restoreRepair(D,s.ide,D.estateProject.files[s.ide.file]) });
+  if (D.estateProject && t === 'ide:save-repair') return void saveRepair(D,s);
+  if (D.repair && t === 'ide:compare-proposal') {
+    const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
+    try {
+      const comparison = compareProposal(file,D.repair.step,D.repair.proposal);
+      return showProject(D,{ ...s, ide:{ ...s.ide, comparison, message:'' } });
+    } catch (err) { return showProject(D,{ ...s, ide:{ ...s.ide, comparison:null, message:codeOf(err) } }); }
+  }
   if (t.startsWith('provider:')) return void editBinding(D, t.slice(9));
   if (t.startsWith('trace:') && D.verbRun?.trace) {
     stepTrace(D.verbRun.trace, t.slice(6));
@@ -2963,7 +3041,7 @@ function editorShortcut(e) {
 if (FRONTEND) {
   root.addEventListener('pointerdown', e => {
     const input = e.target;
-    beforeContext = e.button === 2 && input instanceof HTMLTextAreaElement && input.closest('.ed-views')
+    beforeContext = e.button === 2 && input instanceof HTMLTextAreaElement && input.closest('.ed-code, .sr-bfeature')
       ? {input, start:input.selectionStart, end:input.selectionEnd, direction:input.selectionDirection,
         top:input.scrollTop, left:input.scrollLeft} : null;
   },true);

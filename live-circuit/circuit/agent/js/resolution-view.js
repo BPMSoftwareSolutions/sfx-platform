@@ -1754,7 +1754,8 @@ function viewbar(D, s) {
   const W = D.surface.workspace.words;
   const toggle = (s.ide.hidden ? W.expandExplorer : W.collapseExplorer)+' · '+W.sidebarKey;
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
-  if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}<strong>${esc(D.project.name)}</strong>
+  if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.repair ?
+    btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
   const repeat = D.takes && D.answered && !Object.keys(s.ide.edits).length && !D.verbRun?.pending
     ? btn('transform', icon(GL.transform) + esc(D.surface.verbs.transform.label), 'tb sr-go', D.surface.verbs.transform.about) : '';

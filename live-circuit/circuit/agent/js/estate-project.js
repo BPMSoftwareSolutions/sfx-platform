@@ -3,7 +3,7 @@
 // The same pinned boards as Explorer supply its SEJ and its fixture semantics.
 import { capabilityDocument } from '../../console-documents.js';
 import { fixtureContext } from '../../console-view.js';
-import { sha256 } from '../../sej/js/declaration.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { fixtureCircuits, declarationsOf } from '../../sej/js/fixture-circuits.js';
 import { estateExamples, resolveTransformations, verifyFixture } from '../../sej/js/inspection.js';
 import { fixtureRunOf } from '../../sej/js/from-sej.js';
@@ -11,6 +11,7 @@ import { validate } from '../../sej/js/schema.js';
 import { sourceText } from './project-files.js';
 import { valuesOf, specificationOf } from './syntax.js';
 import { compileOf } from './build.js';
+import { evaluate } from '../../sej/js/sej.js';
 
 export const ESTATE_FILE = 'scenarios/estate.json';
 const contractId = 'estate-project.v1';
@@ -83,6 +84,7 @@ export function estateWorkspace(D, text) {
 /** @param {any} D @param {any} state @param {(path:string)=>Promise<any>} read @param {()=>boolean} current */
 export async function loadEstate(D, state, read, current) {
   const batch = fixtureCircuits(read), paths = D.surface.workspace.paths;
+  const json = D.languages[valuesOf(D.languages)].extensions[0];
   /** @param {any} pin */
   async function readMember(pin) {
     const { capabilityId: capability, namespaceId: namespace, rootScenarioId: root } = pin;
@@ -97,12 +99,12 @@ export async function loadEstate(D, state, read, current) {
           result.id !== capability || result.namespace !== namespace || result.kind !== 'CAPABILITY')
         throw Error('Provider declaration unavailable or changed');
       const { authority, status, projectionTarget } = result.declaration.semantics;
-      add(D, state, paths.bindings + '/' + encodeURIComponent(namespace) + '/' + capability + '.json',
+      add(D, state, paths.bindings + '/' + encodeURIComponent(namespace) + '/' + capability + json,
         { kind: 'binding', port: true, value: { id: capability, namespace, definitionDigest: result.digest,
           revision: result.revision, name: authority?.name, userStory: authority?.userStory, status, projectionTarget } });
       return;
     }
-    const featurePath = paths.features + '/' + stem + '.feature';
+    const featurePath = paths.features + '/' + stem + D.languages[specificationOf(D.languages)].extensions[0];
     const link = { featurePath: '', circuitPath: paths.circuits + '/' + stem + paths.sej,
       issue: 'Scenario revision unavailable', revision: '' };
     state.blocked++;
@@ -142,11 +144,13 @@ export async function loadEstate(D, state, read, current) {
         const value = world[sc.id] = view.source;
         const examples = view.examples.map((/** @type {any} */ example, /** @type {number} */ n) =>
           ({ id: 'fixture-' + n, label: example.label, given: example.given, example }));
-        const tests = paths.fixtures + '/' + dir(sc.id) + '.json';
+        const tests = paths.fixtures + '/' + dir(sc.id) + json;
         add(D, state, tests, { kind: 'cases', value: view.examples, forCircuit: circuit(sc.id) });
         const calls = value.steps.filter((/** @type {any} */ s) => s.runs).map((/** @type {any} */ s) =>
           ({ operation: s.name, target: circuit(s.runs) }));
-        add(D, state, circuit(sc.id), { kind: 'circuit', value, tests, calls, canonical: link,
+        const repair = 'scenarios/repairs/' + encodeURIComponent(namespace) + '/' + capability + '/' +
+          pin.definitionDigest.slice(7) + '/' + encodeURIComponent(sc.id) + paths.sej;
+        add(D, state, circuit(sc.id), { kind: 'circuit', value, tests, calls, canonical: link, scenario: sc.id, repair,
           program: { ...view, world, kernels: D.cm.kernels }, estate: pin,
           cases: [...examples, { id: 'input', label: 'My debug input', example: null }] });
         if (view.missing) state.notes.push(prefix + sc.id + ' · ' + view.missing);
@@ -209,7 +213,9 @@ export function debugInput(file) {
 }
 /** @param {any} file @param {any} fixture @param {string} [input] */
 export function debugEstate(file, fixture, input) {
-  const view = file.program;
+  if (file.error) throw Error(file.error);
+  const view = file.value === file.program.source ? file.program :
+    { ...file.program, source: file.value, world: { ...file.program.world, [file.scenario]: file.value } };
   if (fixture) {
     const result = verifyFixture(view, fixture);
     if (!result.run) throw Error(result.reason);
@@ -226,4 +232,52 @@ export function debugEstate(file, fixture, input) {
   const run = fixtureRunOf(view.source, { label: 'My debug input', given: draft.given, answers: draft.answers },
     { world: view.world, kernels: view.kernels });
   return { ...run, trial: true, holds: false };
+}
+
+/** Open today's declaration at the selected operation, retaining the original run independently.
+ * @param {any} D @param {any} row @param {(path:string)=>Promise<any>} read @param {()=>boolean} current */
+export async function repairWorkspace(D, row, read, current) {
+  const choice = estateChoices(await read('/workspace/circuits')).find((/** @type {any} */ c) =>
+    c.pin.capabilityId === row.name && c.pin.namespaceId === row.namespace);
+  if (!choice?.pin.rootScenarioId || !current()) throw Error('Provider revision unavailable');
+  const workspace = estateWorkspace(D, estateSnapshot({ capabilities: [choice.pin] }).files[ESTATE_FILE]);
+  await loadEstate(D, workspace, read, current);
+  const scenario = row.scenario ?? choice.pin.rootScenarioId;
+  const file = Object.values(workspace.files).find(f => f.scenario === scenario);
+  const step = file?.value.steps.find((/** @type {any} */ s) => scenario + '.' + s.name === row.operation);
+  if (!step) throw Error('This operation is unavailable on the current declaration');
+  return { workspace, file, step: step.name };
+}
+
+/** Only a changed, expression-only buffer can be saved. Re-read the estate immediately before keeping it.
+ * @param {any} file @param {(path:string)=>Promise<any>} read */
+export async function repairEdit(file, read) {
+  if (file.error || !file.repair || canonical(file.program.source) === canonical(file.value)) throw Error('No valid repair changes');
+  const ops = await read('/workspace/circuits/' + encodeURIComponent(file.estate.capabilityId) + '/operations');
+  if (ops?.capabilityId !== file.estate.capabilityId || 'sha256:' + ops.digest !== file.estate.definitionDigest ||
+      !ops.scenarios?.some((/** @type {any} */ sc) => sc.id === file.scenario &&
+        String(sc.versionPk) === String(file.program.revision) && sc.digest === file.program.pin.version.definitionDigest))
+    throw Error('Provider changed. Reopen the current declaration before saving.');
+  return { file:file.repair, write:file.text.replace(/\n$/, '').split('\n') };
+}
+
+/** Compare only a standalone root expression, using the local project input that supplied the proposal.
+ * Never invoke a provider, count a fixture, expose a result body or apply an edit here.
+ * @param {any} file @param {string} operation @param {any} proposal */
+export function compareProposal(file, operation, proposal) {
+  const base = file.program.source.steps[0], draft = file.value?.steps?.[0];
+  if (!proposal || file.error || !base?.expression || base.provider || base.name !== operation || draft?.name !== operation ||
+      !file.program.inputSchema?.properties?.request || validate(file.program.inputSchema, { request: proposal }).length)
+    throw Error('Use My debug input to test this operation in its circuit.');
+  const inspect = (/** @type {any} */ expression) => {
+    try {
+      const root = { request: proposal }, value = evaluate(expression, { root, input: root });
+      return Array.isArray(value) ? value.length + ' items' : value == null ? 'No value' : 'Returned ' + typeof value;
+    } catch (e) {
+      const code = /** @type {any} */ (e)?.code;
+      return /^[A-Z][A-Z0-9_]{2,95}$/.test(code) ? code : 'Evaluation failed';
+    }
+  };
+  const original = inspect(base.expression);
+  return { digest:file.digest, original, draft:inspect(draft.expression), size:JSON.stringify(proposal).length };
 }

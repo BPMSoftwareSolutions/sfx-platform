@@ -206,6 +206,18 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I can step over a call or step out to the caller
     And holding my place lets the estate continue running
     And I can inspect the same trace after the command stops
+    And First failure selects the failed operation and shows its failure code
+
+  @scenario:repair-provider @providers:sej-editor,ide-js
+  Scenario: Repair the provider at the failing call
+    Given I have selected an estate operation in the trace
+    When I choose Repair provider
+    Then I see the current declaration at that operation with its feature and fixtures
+    And I can edit the expression and debug the draft without repeating the original command
+    And Compare proposal checks both expressions on the same project input
+    And Save repair draft keeps the changed source with its original revision in this project
+    And Back to trace takes me to the same call
+    And no shared revision changes until I explicitly publish a qualified repair
 
   @scenario:debug-estate @providers:sej-editor,ide-js
   Scenario: Debug a pinned estate scenario
