@@ -9,6 +9,13 @@ Start at the [shared documentation index](docs/README.md). Follow the
 in every harness. Link new and moved documents and their evidence in the same change.
 Stage the files and run `node docs/check-discovery.mjs` before delivery.
 
+Every repair starts with [canonical Gherkin in Project code](docs/sla/product-contract.md#canonical-gherkin-starts-every-repair).
+Open the owning scenario and preserve the failing case before editing the implementation.
+Build reusable repair providers as SEJ projects there. Keep [every Transform checkpoint
+independently resumable](docs/sla/product-contract.md#deterministic-transform-checkpoints).
+Verify the [repair and resumption evidence](docs/sla/authoring-sla.md#repair-and-resumption-evidence)
+before claiming success. No repair or resume may depend on a private script or scratch folder.
+
 Follow [Contract-driven development in SideFX](docs/implementation-skills/contract-driven/README.md)
 for capability, evaluation and product changes in any harness. Read the relevant
 surface guide and the governing SLA. Start with the canonical spec, governing schema,

@@ -1,5 +1,9 @@
 # Product contracts and platform SLO tracking
 
+The product contract governs [canonical Gherkin for every repair](product-contract.md#canonical-gherkin-starts-every-repair)
+and [deterministic Transform checkpoints](product-contract.md#deterministic-transform-checkpoints).
+The authoring SLA defines the [required evidence](authoring-sla.md#repair-and-resumption-evidence).
+
 | File | Purpose |
 | --- | --- |
 | [Outcome contracts determine success](agent-loop-verifications/2026-11-09-outcome-contract-success/README.md) | Dated evidence for the 2026-11-09 owner decision: the MSFT capability returned its declared success outcome before an unauthorized 0.8 confidence gate stopped delivery; all 453 capability documents declare an outcome contract (450 decidable); the declaration alone judged 509 of 594 working-network calls; 61 returns in 8 capabilities do not name their declared contract. Inspectable SQL, offline analyzer and outputs. |

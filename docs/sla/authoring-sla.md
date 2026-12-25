@@ -1,6 +1,6 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.9, effective 2026-12-09.
+**Status:** governing authoring contract, version 1.10, effective 2026-12-25.
 **Ownership:** the estate database owns the declarations; the identity database owns identity, runs and
 evidence. Each of the five architecture components is accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
@@ -78,6 +78,8 @@ that every current revision or document digest was the one installed by the hist
 | Invariant | Required predicate | Evidence and next evidence-producing action |
 | --- | --- | --- |
 | Canonical identity | Request, feature, scenario, capability, workflow, flight and evidence remain linked by identity/revision | E10 proves selected feature/version/scenario references; E02 supplies the same capability's contracts; E01 links its draft/promise/plan/build. E08 separately proves specification-bound design stages. Reuse these mechanisms and recover each candidate's exact references. |
+| Repair begins in Project code | Select or restore the [canonical Gherkin](product-contract.md#canonical-gherkin-starts-every-repair) before any repair edit. Bind the regression to the scenario that defines success. | [Repair evidence](#repair-and-resumption-evidence) must connect the feature revision, failing case, saved change and original caller. |
+| Deterministic Transform resumption | Each [checkpoint](product-contract.md#deterministic-transform-checkpoints) preserves all inputs, intermediate results, decisions and the exact remaining work. | [Resumption evidence](#repair-and-resumption-evidence) must demonstrate an independent reopen and continuation without repeated effects or lost operations. |
 | Fixed promise | Scope and acceptance criteria are retained before execution; failure cannot silently narrow them | E01 retains two build obligations; E04 retains all three original obligations although only one closed. |
 | Bounded responsibility | Every scenario expresses Input → Event → Outcome, admissible conditions and its contribution to the promise | E02 supplies actual scenario/contracts; E08 separates feature, scenario, provider and topology design. |
 | Contracted execution | Operations have typed inputs/outcomes, resolved bindings, authority, revisions and declared effects | E03 supplies the admitted payload/writer; E01 records execution and independent readbacks. |
@@ -93,6 +95,27 @@ that every current revision or document digest was the one installed by the hist
 These are governing requirements grounded in observed mechanisms, not a claim of universal
 measured conformance. Remaining verification stays actionable and cannot become a blocker merely
 because it is listed here. Preserve exact historical expectations and revisions when reusing proof.
+
+### Repair and resumption evidence
+
+Keep these checks with the owning project's canonical scenarios and fixtures.
+Record the revision, expected behavior, observed result and run or readback identity
+for each check. The requirements apply even when a different agent or harness
+continues the work.
+
+| Check | Evidence required |
+| --- | --- |
+| Start a repair | Show the selected feature and scenario revision before the first repair edit. A missing or mismatched feature permits diagnosis and restoration only. A correct feature keeps its digest. A changed promise carries the approved feature revision. |
+| Prove the same case | Show the failure before the edit and the expected success after reopening the saved revision on the same verified input. Compare affected consumers and fixture expectations. Keep local results, activation readback and fresh caller evidence distinct. |
+| Resume independently | Interrupt after a completed stage and again partway through a stage. Reopen each checkpoint in a clean session with only authorized project and evidence reads. Before pressing Transform, confirm zero new runs and the same next operation. |
+| Compare with uninterrupted work | With identical pinned inputs and decisions, compare the ordered operation identities, SEJ and feature digests, decisions, remaining items, outcomes and effects. Count each original operation once, including shared uses and traceable replacements. New run IDs and timestamps remain distinct. |
+| Reject incomplete recovery | Remove access to a prepared source, alter a dependency digest and omit a provider receipt in separate cases. Each case identifies the affected work, preserves the previous checkpoint and grants no completion credit for the missing evidence. |
+| Resume after a repair | Change one dependency. Show that only its affected work runs again. Reuse independent verified results and decisions. A lost acknowledgment or competing save requires readback before retry. No confirmed effect occurs twice. |
+
+The [mp3-editor run comparison](../transform-agent/mp3-editor/evidence.md)
+illustrates the gap. Both runs preserved the same candidate and reported 6,894
+unassigned operations. Equal summaries alone cannot establish that another session
+can recover every prepared module and continue from the next operation.
 
 ## Boundary ownership and forward handoffs
 

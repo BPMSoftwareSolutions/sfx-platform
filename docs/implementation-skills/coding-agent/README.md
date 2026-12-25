@@ -3,8 +3,11 @@
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its rows
 *The coding agent* and *One shell*.
 
-For Project code repairs, start with the [Transform Agent guide](../../transform-agent/README.md).
-It separates the observed mp3-editor failure from the proposed SEJ projects and acceptance cases.
+Start every repair with the [owning scenario in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
+For Transform, follow the [checkpoint contract](../../sla/product-contract.md#deterministic-transform-checkpoints)
+and [test resumption](../../sla/authoring-sla.md#repair-and-resumption-evidence).
+The [Transform Agent guide](../../transform-agent/README.md) separates the observed
+mp3-editor failure from the proposed SEJ projects and acceptance cases.
 
 The coding agent is a place of the one shell, *Coding agent*, at `/circuit/agent` (a new conversation),
 `/circuit/agent?conversation=<id>` and `/circuit/agent?project=<id>` (a project's page). It is the same in the

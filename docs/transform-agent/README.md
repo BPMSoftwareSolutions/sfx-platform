@@ -2,6 +2,20 @@
 
 [Documentation index](../README.md) · [Project code contract](../sla/product-contract.md#project-code-independence) · [Coding agent guide](../implementation-skills/coding-agent/README.md)
 
+## Before editing or resuming
+
+Start every repair with [canonical Gherkin in Project code](../sla/product-contract.md#canonical-gherkin-starts-every-repair).
+The draft cases below guide authoring. Open the owning project's actual feature,
+scope the failing case to its scenario and preserve that evidence before editing.
+
+Apply the [checkpoint contract](../sla/product-contract.md#deterministic-transform-checkpoints)
+and [resumption checks](../sla/authoring-sla.md#repair-and-resumption-evidence).
+For example, the [candidate index](mp3-editor/candidate.json) records matching
+original and prepared digests for `js/state.js` and `js/helpers.js`. One verified
+copy of each can serve both roles. For a changed module such as `js/audio.js`,
+retain both versions and the mapping between them. A missing prepared version
+requires targeted recovery. Keep every unrelated verified operation.
+
 ## Why mp3-editor stopped
 
 The [staging investigation recorded on 2026-12-25](mp3-editor/README.md) compared the saved

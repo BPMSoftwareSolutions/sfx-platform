@@ -63,6 +63,12 @@ work even if activation fails. Lexical filename order is not execution order:
 
 ## Repair is part of the original workload
 
+Start every repair from [canonical Gherkin in Project code](product-contract.md#canonical-gherkin-starts-every-repair).
+Retain the scenario and its failing input with the original workload. For Transform,
+keep [resumable checkpoints](product-contract.md#deterministic-transform-checkpoints)
+and prove [independent continuation](authoring-sla.md#repair-and-resumption-evidence).
+Historical packets below describe earlier work and grant no exception to these rules.
+
 The [single-selection amendment](../../tools/estate-engineering/single-selection/README.md)
 retains sources, activates the coupled controller/workflow change, then reads it
 back. It preserves earlier completed installation and request evidence. Its source

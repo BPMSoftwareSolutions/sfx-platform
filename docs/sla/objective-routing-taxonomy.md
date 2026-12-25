@@ -88,6 +88,13 @@ inherited ones. Explicitly mark irrelevant variants as not applicable with a rea
 | OR-05 Repair/recover | Evidenced defect or interrupted work → repaired/reused contribution and resumed original request | Identify exact failed predicate/revision; preserve prior work; no duplicate uncertain effect; known validation failures retry deterministically within budget; exact revision readback; no false blocker | OV-02–06; failure class, retry/reconciliation state, affected unit/revision, bounded diagnosis or source correction | Deterministic retry/reuse when evidence suffices; bounded inference for unknown diagnosis/design; forward revision for a change. [E1] proves failed recovery; [E3, E4] prove retention and local repair mechanisms. |
 | OR-06 Render/deliver/publish | Retained content + requested audience → resolvable artifact and online delivery evidence | Exact content/artifact identity, media/profile contract, private/public authority, deliverability and readback; generation alone cannot close delivery | OV-02–07; source content, format/profile, declared styling, audience, destination and revisions | Existing renderer/publication workflows; model only for bounded content/design variation. Retain source/output digests, delivery handle, audience authorization and online readback. [E3] records the unresolved historical HTML obligation. |
 
+Under OR-05, every repair begins with the [owning scenario's canonical Gherkin
+in Project code](product-contract.md#canonical-gherkin-starts-every-repair).
+Under OI-09, every Transform checkpoint carries [everything required for deterministic
+resumption](product-contract.md#deterministic-transform-checkpoints). Changing the
+agent, harness or machine preserves both obligations. Apply the [authoring checks](authoring-sla.md#repair-and-resumption-evidence)
+to the original request.
+
 Recovery and waiting are states/obligations, not universal authoring detours. A
 missing quote, an ungrounded candidate and an expired API session are different
 conditions with different owners and legal transitions. Classify from evidence.

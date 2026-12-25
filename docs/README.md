@@ -4,6 +4,10 @@ Every engineer, agent and harness starts here. Browse the [Gherkin features](fea
 [implementation guides](implementation-skills/README.md), [evidence by subject](evidence/README.md)
 or [Transform Agent repair and evidence](transform-agent/README.md).
 
+For repairs, start with [canonical Gherkin in Project code](sla/product-contract.md#canonical-gherkin-starts-every-repair).
+For interrupted transformations, see [deterministic checkpoints](sla/product-contract.md#deterministic-transform-checkpoints)
+and [how to prove a repair and resume](sla/authoring-sla.md#repair-and-resumption-evidence).
+
 The [documentation discoverability invariant](sla/product-contract.md#documentation-discoverability)
 requires a path from this index to each document. Add a relative Markdown link here
 or in a guide reachable from here. Link each page individually. Supporting files

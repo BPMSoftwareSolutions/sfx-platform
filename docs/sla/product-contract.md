@@ -1,6 +1,6 @@
 # Product boundary and lifecycle contract
 
-**Status:** governing specification, version 1.7, effective 2026-11-08.
+**Status:** governing specification, version 1.8, effective 2026-12-25.
 **Ownership:** each component owns and enforces its obligations below. The estate owns the
 feature and request lifecycles. This document does not claim estate registration or completed
 enforcement in operation merely because the specification is present in Git.
@@ -61,6 +61,10 @@ document or a missing evidence reference leaves the change incomplete.
 
 ## Project code independence
 
+Two foundational invariants apply to every project, engineer, agent and harness.
+[Every repair starts with canonical Gherkin in Project code](#canonical-gherkin-starts-every-repair).
+[Every Transform checkpoint supports deterministic resumption](#deterministic-transform-checkpoints).
+
 Each imported estate capability with scenarios carries the estate's canonical Gherkin into Project code. Keep the source bytes, digest and scenario revisions alongside the selected declaration. Explorer links the feature and its circuits in both directions. A missing, invalid or mismatched feature is an explicit compile failure. A saved spec, an executable declaration and a passing fixture cannot replace the feature. Debugging an existing declaration remains available and grants no build credit. A platform port without a scenario is inspected at its caller.
 
 Transform binds a reviewed estate revision to the current source revision. The live debugger follows observed calls by execution identity, including repeated calls to one provider. Stepping holds the observation cursor while the estate continues. A stopped command retains its trace for inspection.
@@ -98,6 +102,77 @@ Build, Transform, Verify, Publish, Execute and Debug are consumer roles. A proje
 An explicit press admits one estate run and follows its own events. Opening or reloading a project admits none. The engineer can run Transform again from Assembly. Keep the last verified result until its replacement passes the project checks and its edit is acknowledged. Saving project documents is a separate operation. The API catalogue supplies transport and storage independently of the project's choice of provider.
 
 For Verify, Project code draws Fixtures hold and the scenario evidence from the same `scenario-verification.v1` answer. Match the revision, scenarios and working manifest to the displayed assembly. A pinned import uses the repository name in its working manifest so that a display label cannot change its digest. Each declared scenario and case pair must have exactly one result for its bound kernel and expected outcome. Count a case only when it holds and its observed outcome matches. Rendering a result runs no fixtures. Only a complete VERIFIED answer supplies the verification digest for Publish.
+
+## Canonical Gherkin starts every repair
+
+Open the owning project in **Project code** and select its canonical `.feature`
+and scenario before changing an operation, binding, fixture, provider or rule.
+This includes repairs to Transform itself and to the capabilities that repair it.
+For a port without its own scenario, start at the calling scenario.
+Reading a failure and stepping through recorded evidence remain available during
+diagnosis, even when the feature is missing.
+
+1. **Establish the promise.** Match the feature bytes, digest and scenario revision
+   to the selected declaration. Import or restore missing Gherkin first. Keep a
+   correct scenario unchanged. If the feature omits or misstates the intended behavior,
+   establish the approved Given, When and Then in Project code first. Preserve the
+   previous revision and explain the change. Never weaken the promise to fit a failure.
+2. **Reproduce the failure.** Link the actual input, expected observable outcome
+   and failed operation to that scenario. Keep the failing case as a regression
+   fixture. Record which facts came from a retained run and which came from an
+   independently reproduced case. Only verified original input can prove a replay.
+3. **Repair through the project.** Compile the canonical feature by rule, bind
+   declared ports and preserve unrelated operations and fixtures. Build reusable
+   repair capabilities as `.sej.json` projects in Project code. A repository script,
+   scratch file, chat answer or draft scenario cannot stand in for the project or
+   supply a required step outside the IDE.
+4. **Prove the repair.** Save and read back the revision. Rerun the failing case,
+   the affected consumers and their regression cases. For an estate repair, qualify,
+   publish and activate separately under the applicable authority. Check the selected
+   revision, then prove both the capability and the original caller on fresh runs.
+
+## Deterministic Transform checkpoints
+
+An authorized engineer or agent must be able to reopen **any saved checkpoint**
+in a fresh Project code session on another machine, recover the same verified work
+and identify the same next operation. No prior conversation, local files, cache,
+repository branch tip or repeated model decision may be required.
+
+Retain completed operations and their receipts as the work advances. Save at every
+stage boundary and when work stops for a failure, interruption or unresolved choice.
+Keep the last acknowledged checkpoint usable if the next save fails.
+
+| Required material | What must survive |
+| --- | --- |
+| Exact inputs | Project, repository, commit, entry, original and prepared source bytes, assets, generated modules and the ordered changes between revisions. Identical bytes can share one stored object. |
+| Executable revision | Canonical features, schemas, fixtures, generated SEJ, module graph, imports, exports, bindings, target profile and the exact compiler, mapping, provider and dependency revisions. |
+| Intermediate state | Each stage's inputs, outputs and working state, including partial results, ordered events and any time, randomness or external values that affected the work. |
+| Decisions and evidence | Recorded provider requests and answers, model proposals, independent decisions, human choices, run IDs, parent and child call IDs, observations, verified results and effect receipts. |
+| Accounting and continuation | Original source ranges and operation identities, replacements and their evidence, each rejected or unassigned item and reason, completed and pending work, dependency order and the first unfinished operation or terminal result. |
+
+Retain the material itself or immutable references that resolve to the exact
+bytes for the checkpoint's lifetime. A digest checks content. It cannot recover
+missing content. Keep project documents through `project-store` and run evidence
+in the identity database. Respect the estate's declaration ownership and check
+current access on every read. Keep protected inputs with their authorized owner
+and secrets by reference only.
+
+Link each save to its predecessor and expected project revision. Advance the
+checkpoint only after a conditional save and independent readback verify the
+revision and its referenced material. Preserve the last verified assembly separately.
+Opening the project starts no run.
+
+On an explicit Transform, validate the checkpoint and current dependencies.
+Reuse every valid result. Resume the first unfinished operation. If a revision
+changed, repeat only the invalidated work and its affected dependants.
+Reconcile uncertain effects before any retry.
+If a required record is absent, stale, inaccessible or corrupt, name the exact
+item and affected work. Preserve valid progress and recover the missing material
+before continuing the affected operation. Never silently restart, substitute a
+newer input, repeat a committed effect or count unresolved work as complete.
+
+The [authoring acceptance checks](authoring-sla.md#repair-and-resumption-evidence)
+define the evidence required to claim either invariant holds.
 
 ## Architecture components and vocabulary
 

@@ -35,6 +35,16 @@ permissions the operator provides. Keep one guide for the sequence across harnes
 
 ## Before the first edit
 
+For every repair, first open the [canonical Gherkin in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
+Reuse the owning scenario when it already states the promise. Restore missing Gherkin
+or establish an approved change in the project before touching its implementation.
+An agent without IDE access can inspect evidence and report the next step. It cannot
+replace this authoring path with a local implementation.
+
+For Transform, [retain a checkpoint](../../sla/product-contract.md#deterministic-transform-checkpoints)
+before handing work to another session. Apply the [independent resume checks](../../sla/authoring-sla.md#repair-and-resumption-evidence)
+before claiming the handoff works.
+
 1. Turn the request into an observable success in the canonical feature spec. Name the
    caller, input contract, expected public result, success variant, child obligations,
    failure behavior and what must survive a reload. Write down what would disprove success.
@@ -46,8 +56,8 @@ permissions the operator provides. Keep one guide for the sequence across harnes
    Follow the [live-app inspection guide](../live-app-inspection/SKILL.md).
    Read the actual controls after each transition. Keep the operation observable and explain
    what is being checked, any material failure and the next action. A harness without
-   interactive control can prepare and test code. Record exactly which live checks remain
-   unverified until a harness with control performs them.
+   interactive control can check retained evidence and run independent comparisons.
+   Record exactly which live checks remain unverified until a harness with control performs them.
 4. For a defect, reproduce it on the supplied run before creating another run. Record
    capability, namespace, scenario revision, run ID, event cursor, observed and expected
    outcomes and the first failing operation. For a new feature, choose the closest real
