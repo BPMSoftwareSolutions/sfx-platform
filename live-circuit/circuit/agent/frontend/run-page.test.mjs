@@ -349,6 +349,15 @@ test('arrange-live: dock, float, resize and switch tabs without losing the appli
   assert.ok(!arrangedOf(D, x).floating.some(f => f.window === 'application'));
   go('build:preview');
   assert.ok(drawnOf(D, x, 'application'));
+  go('lay:tabbed:application');
+  go('lay:group:application:across');
+  go('lay:tab:circuit');
+  go('ide:open:' + path);
+  go('ide:circuit');
+  assert.ok(drawnOf(D, x, 'file:' + path) && drawnOf(D, x, 'application'));
+  go('build:preview');
+  assert.ok(drawnOf(D, x, 'file:' + path) && drawnOf(D, x, 'application'), 'preview focus leaves the adjacent file tab in front');
+  assert.match(shellHtml(D, x), /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:variant:GREETED"/);
   go('lay:reset');
   assert.ok(drawnOf(D, x, 'circuit'));
 });
@@ -414,6 +423,95 @@ async function buildPage(bundle, read = async () => operations(bundle)) {
   return { ...saved, ready, type, submit, kept };
 }
 const lookup = await buildPage(stock);
+
+test('build-page-files: revise the UI, input, outcome and fixtures, reject a stale expectation and run the rebuilt entry', async () => {
+  const original = structuredClone(lookup.kept);
+  const revision = structuredClone(stock), { binding, fixtures } = revision;
+  const form = binding.page;
+  form.title = 'Market observation';
+  form.action = 'Read quote';
+  form.fields[0].label = 'Ticker';
+  revision.feature = revision.feature.replaceAll('Get price', form.action).replaceAll('PRICE_SHOWN', 'QUOTE_READY');
+  form.results[0].outcome = 'QUOTE_READY';
+  for (const f of fixtures) {
+    f.given.symbol = 'AAPL';
+    if (f.answers.quote.payload) f.answers.quote.payload.symbol = f.given.symbol;
+  }
+  // Changing only the feature cannot qualify the previous expectation.
+  const draft = buildType(lookup.D, lookup.ready, 'input:build-feature', revision.feature);
+  assert.equal(draft.build.preview, null);
+  const failed = buildPress(lookup.D, draft, 'run-fixtures');
+  assert.equal(buildData(lookup.D, failed).held, fixtures.length - 1);
+  assert.equal(failed.build.fixture, fixtures[0].label);
+  assert.equal(buildData(lookup.D, failed).total, fixtures.length);
+  assert.equal(buildPress(lookup.D, failed, 'assemble'), failed);
+  assert.equal(buildData(lookup.D, failed).built, false);
+  assert.doesNotMatch(shellHtml(lookup.D, failed), /data-t="build:assemble"/);
+  const debugging = buildPress(lookup.D, failed, 'debug:' + failed.build.fixture);
+  assert.equal(debugging.build.debug, fixtures[0].label);
+  assert.match(shellHtml(lookup.D, debugging), /Expected PRICE_SHOWN · Reached QUOTE_READY/);
+  assert.ok(shellHtml(lookup.D, debugging).includes('data-t="build:revise-fixture:' + failed.build.fixture + '"'));
+  await assert.rejects(buildPage(revision), /Unproved page/);
+  fixtures[0].expect.outcome = 'QUOTE_READY';
+  const writing = apply(lookup.D, debugging, 'build:revise-fixture:' + failed.build.fixture);
+  assert.equal(writing.ide.file, 'fixtures/stock-price.json');
+  assert.deepEqual(JSON.parse(writing.build.writing.text), stock.fixtures[0]);
+  const keep = fixture => apply(lookup.D, buildType(lookup.D, writing, 'build-sej', JSON.stringify(fixture)), 'build:keep');
+  const refused = keep(stock.fixtures[0]);
+  assert.ok(refused.build.writing.error);
+  assert.deepEqual(buildKeptFiles(lookup.D, refused), buildKeptFiles(lookup.D, failed));
+  const corrected = keep(fixtures[0]);
+  assert.equal(buildData(lookup.D, corrected).held, fixtures.length);
+  const cases = JSON.parse(buildKeptFiles(lookup.D, corrected)[writing.ide.file]);
+  assert.deepEqual(cases, [fixtures[0], ...stock.fixtures.slice(1)]);
+  const restored = reopen(buildKeptFiles(lookup.D, corrected));
+  assert.deepEqual(JSON.parse(buildKeptFiles(restored.D, restored.s)[writing.ide.file]), cases);
+  const { ready, D, type, submit, kept } = await buildPage(revision);
+  const html = shellHtml(D, ready);
+  for (const label of [form.title, form.action, form.fields[0].label]) assert.ok(html.includes(label), label);
+  assert.notEqual(ready.build.preview.page.entry.circuit, lookup.ready.build.preview.page.entry.circuit);
+  assert.deepEqual(JSON.parse(kept['fixtures/stock-price.json']), fixtures);
+  assert.deepEqual(lookup.kept, original);
+  let state = apply(D, apply(D, ready, 'ide:circuit'), 'lay:float:application');
+  const seen = [];
+  for (const f of fixtures) {
+    const typed = type(state, 'symbol', ' aapl ');
+    assert.ok(!typed.build.preview.result);
+    state = submit(typed);
+    const { page } = state.build.preview;
+    const port = await providerOf(page, async () => operations(revision));
+    let answer;
+    const result = await openBuildPage(page, documentOf(), undefined, async call => {
+      assert.deepEqual(pageAdmission(page, call, port).input.payload, f.given);
+      answer = pageAnswer(page, f.answers[call.name]);
+      return answer;
+    });
+    const outcome = state.build.spec.outcomes.find(o => o.id === result.outcome);
+    const view = pageResult(page, outcome, answer);
+    state = { ...state, build: { ...state.build, preview: { page, result: { ...result, ...view }, front: true } } };
+    const rendered = shellHtml(D, state);
+    assert.deepEqual([...rendered.matchAll(/<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:variant:([^"]+)"/g)].map(m => m[1]), [f.expect.outcome]);
+    assert.equal(rendered.includes('Nasdaq Real Time Price'), outcome.classification === 'success');
+    seen.push(result.outcome);
+  }
+  assert.deepEqual(seen, ['QUOTE_READY', 'NO_QUOTE', 'UNAVAILABLE']);
+});
+
+test('arrange-live: typing and submitting leave the selected file and preview side by side', () => {
+  const { D, ready, type, submit } = lookup;
+  const path = ready.ide.file;
+  let x = ready;
+  for (const cmd of ['lay:tabbed:circuit', 'lay:tabbed:application', 'lay:group:application:across',
+    'lay:tab:circuit', 'ide:open:' + path, 'ide:circuit']) x = apply(D, x, cmd);
+  const typed = type(x, 'symbol', 'msft'), pending = submit(typed);
+  for (const state of [x, typed, pending]) {
+    assert.ok(drawnOf(D, state, 'file:' + path) && drawnOf(D, state, 'application'));
+    assert.ok(!drawnOf(D, state, 'circuit'));
+    assert.equal(state.ide.diagram, path);
+  }
+  assert.equal(pending.build.preview.pending, true);
+  assert.equal(pending.build.preview.page.given.symbol, 'MSFT');
+});
 
 test('build-page-files: independent projects compile, bind, qualify and reopen under the same unchanged consumer', async () => {
   const other = await buildPage(address);

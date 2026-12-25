@@ -178,6 +178,17 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
+  const next = applyTarget(D, s, t);
+  // Document tabs use editor and preview commands instead of lay:tab.
+  // Keep their selection in their own group before another group takes focus.
+  if (next === s || !/^(ide:(open:|source:|locate:|circuit$|json$)|build:(open:|part:|preview$|run$|revise-fixture:|debug:))/.test(t)) return next;
+  const mode = modeOf(D, next);
+  const lay = { ...next.lay, modes: { ...next.lay.modes, [mode]: arrangedOf(D, next) } };
+  return { ...next, lay };
+}
+
+/** @param {any} D @param {any} s @param {string} t */
+function applyTarget(D, s, t) {
   // Layout gestures preserve an explicit tab selection. A new editor or
   // application command takes focus back from the selected tool window.
   if (s.windowTab && /^(ide:(?!folder:)|build:|lang:|prove:|page:stop|lay:(reset|apply|hide):?)/.test(t))
@@ -241,7 +252,7 @@ export function apply(D, s, t) {
     const peek = a.auto.some((/** @type {any} */ f) => f.window === 'application') ? 'application' : null;
     return { ...x, lay: { ...lay, peek, menu: null } };
   }
-  if (/^(ide:open:|build:open:|lang:|lay:tab:)/.test(t))
+  if (/^(ide:open:|build:open:|build:revise-fixture:|lang:|lay:tab:)/.test(t))
     return { ...x, build: { ...x.build, preview: { ...x.build.preview, front: false } } };
   return x;
 }
@@ -309,7 +320,8 @@ function press(D, s, t) {
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
   // Only the replay may walk from a press to a result without the command's
   // answer. In a project, inspecting a returned assembly cannot grant a run.
-  if (D.takes && (WORK.has(kind) || kind === 'integrate' || t === 'ide:run' || t === 'ide:debug' || t === 'ide:every' ||
+  if (D.takes && (WORK.has(kind) || kind === 'integrate' ||
+      (!s.ide.enabled && (t === 'ide:run' || t === 'ide:debug' || t === 'ide:every')) ||
       (kind === 'worded' && !D.answered?.worded))) {
     const verb = kind === 'ide' ? (id === 'every' ? 'debug' : id) : kind;
     const key = verb === 'worded' ? 'models' : verb === 'choose' ? 'retain' : verb === 'fixtures' ? 'verify' :
@@ -342,6 +354,11 @@ function press(D, s, t) {
     case 'lang': return langPress(D, s, id);
     case 'prove': { const y = provePress(D, s, id); return y.build && y !== s && /^(cell|proj|case|part|back|admission|diff|strip):/.test(id) ? { ...y, build: { ...y.build, sel: null, focus: null } } : y; }
     case 'ide': {
+      if (D.takes && ['run', 'debug', 'every'].includes(id)) {
+        const api = workspaceApi(D, s), file = projectFiles(D, api)[s.ide.file];
+        if (!file?.sc || !file.cases.length || !D.estateProof || D.estateProof.doc !== api.doc)
+          return { ...s, ide: { ...s.ide, message: D.surface.workspace.words.verifyFile, frames: [], result: null } };
+      }
       if (s.build && id.startsWith('open:')) { const y = buildPress(D, s, id); return y.lang ? { ...y, lang: { ...y.lang, active: false } } : y; }
       if (s.build && id.startsWith('close:')) return buildPress(D, s, `shut:${id.slice(6)}`);
       const y = workspaceAction(D,s,workspaceApi(D,s),id);
@@ -931,6 +948,17 @@ function fileViews(D, s, file, code, activity) {
   let drawing = '';
   if (graph) {
     const src = file.value, { lay } = fileCircuit(D, s, file);
+    const paused = s.ide.frames.at(-1), session = paused ?? s.ide.result;
+    if (file.sc && session?.path === file.path && session.revision === file.digest) {
+      const K = chipKernels(D, file.sc);
+      const steps = session.events.slice(0, paused ? paused.index + 1 : undefined);
+      const run = { steps, given: session.given, outcome: paused ? null : session.outcome };
+      const cursor = paused ? { t: 'operation:' + paused.events[paused.index].name } : null;
+      const upTo = cursor ? routeOf({ circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] },
+        { ...D.cm, kernels: K.kernels }, src.id, litOf(run, src, K.kernel), { kernel: K.kernel }).findIndex(x => x.t === cursor.t) : null;
+      activity = { lights: lightsFor(D, src, K, { ...run, upTo }), cursor,
+        outcome: paused ? W.paused + ' · ' + paused.events[paused.index].name : session.outcome };
+    }
     const sel = at?.part ?? (file.sc && s.ide.focus ? 'operation:' + s.ide.focus : null);
     const svg = wideChipSvg(lay, { ...activity, navigate: true, prefix: 'ide:source:', sel, esc });
     const scenario = src.scenarios?.[at?.scenario ?? 0];
@@ -1916,7 +1944,7 @@ const factShown = (v) => Array.isArray(v) ? String(v.length) : typeof v === 'str
 export function besideScreen(D, s, editor, apart = false) {
   const W = D.surface.workspace.words, O = D.output.words, ide = s.ide, top = ide.frames.at(-1), screen = screenAt(ide);
   const done = top.index > 0 ? top.events[top.index - 1].name : null;
-  const expand = btn('output:zoom', icon(s.enlarged ? GL.close : GL.enlarge), 'tb', s.enlarged ? O.shrink : O.expand);
+  const expand = apart ? '' : btn('output:zoom', icon(s.enlarged ? GL.close : GL.enlarge), 'tb', s.enlarged ? O.shrink : O.expand);
   const body = !screen ? `<p class="ed-note">${esc(W.noScreen)}</p>` : screen.image ? `<figure class="sr-application"><img alt="${esc(screen.description)}" src="${esc(screen.image)}"></figure>` : terminalHtml(screen, O);
   const facts = screen?.facts ? `<div class="sr-output-foot">${screen.annotation ? `<strong>${esc(screen.annotation)}</strong>` : ''}${Object.entries(screen.facts).map(([k, v]) => `<span>${esc(k)} <b>${esc(factShown(v))}</b></span>`).join('')}</div>` : '';
   const side = `<section class="sr-output" data-output="${screen?.image ? 'ui' : screen ? 'cli' : 'none'}" data-screen="${esc(screen?.ref ?? '')}" data-step="${esc(done ?? '')}" aria-label="${esc(W.application)}">
@@ -2214,6 +2242,16 @@ function scenarioRun(D, s) {
     const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : preview.trace?.text ?? (preview.page.form && !preview.pending ? W.pageReady : W.starting);
     return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
+  if (D.takes && s.build?.ran) {
+    const d = buildData(D, s), title = fill(D.surface.workspace.words.fixtureCount, d);
+    return `<div class="sr-scen"><p class="ed-note" role="status">${esc(title)}</p>${d.results.map((/** @type {string[]} */ [label, result]) => `<p class="ed-note">${esc(label)} · ${esc(result)}</p>`).join('')}</div>`;
+  }
+  if (D.takes && !s.build && s.ide.enabled) {
+    const frame = s.ide.frames.at(-1), result = s.ide.result;
+    const status = s.ide.message || (frame ? [frame.fixture, D.surface.workspace.words.paused, frame.events[frame.index].name].join(' · ')
+      : result ? [result.fixture, result.kernel, result.outcome].join(' · ') : '');
+    if (status) return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
+  }
   const b = s.at > 0 ? beatsOf(D.scenes[s.scene])[s.at - 1] : null, id = b?.serves?.scenario;
   const x = D.experience.features.map((/** @type {any} */ f) => f.feature).flatMap((/** @type {any} */ f) => f.scenarios).find((/** @type {any} */ y) => y.id === id);
   if (!b || !x) return `<div class="sr-scen"><p class="ed-note">${esc(D.surface.workspace.words.noStep)}</p></div>`;
@@ -2395,8 +2433,13 @@ function page(D, s) {
 export function workspaceApi(D, s) {
   const R = ctx(D);
   if (s.build) return { files: buildEditorFiles(D, s), doc: null, world: { label: s.build.name, digest: '' }, issue: null, span: () => null };
+  const doc = docOf(D, s);
+  // The verified assembly supplies controlled inputs. Only the kernel
+  // running the current buffer can supply the result of a file session.
+  const recorded = (/** @type {string} */ circuit, /** @type {string} */ id) =>
+    D.estateProof?.doc === doc && D.estateProof?.proof.runs.find((/** @type {any} */ row) => row.scenario === circuit && row.case === id);
   return {
-    doc: docOf(D, s), world: R.world(s.rev), issue: issueOf(D, s), spec:s.issue?.spec,
+    doc, world: R.world(s.rev), issue: issueOf(D, s), spec:s.issue?.spec,
     declaration: (/** @type {any} */ sc) => declOf(D, sc.obligation),
     fixture: (/** @type {string} */ id) => caseOf(D, id),
     sej: (/** @type {any} */ sc) => scenarioSej(D, sc),
@@ -2406,8 +2449,12 @@ export function workspaceApi(D, s) {
       const span = op && spansOf(D,s,sc,'operation:'+op.id)[0];
       return span && { ...span, operation:op.label, step:op.id };
     },
-    run: (/** @type {any} */ sc, /** @type {string} */ id, /** @type {any} */ source, /** @type {any} */ visit, /** @type {any} */ returns, /** @type {any} */ given) =>
-      caseRunOf(D,{...s,trial:null},sc,id,visit,{source,returns,given}),
+    run: (/** @type {any} */ sc, /** @type {string} */ id, /** @type {any} */ source, /** @type {any} */ visit, /** @type {any} */ returns, /** @type {any} */ given) => {
+      if (!D.takes) return caseRunOf(D,{...s,trial:null},sc,id,visit,{source,returns,given});
+      const row = recorded(sc.id, id);
+      if (!row?.input || !row.answers) throw Error(D.surface.workspace.words.verifyFile);
+      return fixtureRunOf(source, { label: id, given: row.input, answers: row.answers, expect: { outcome: row.expected } }, chipKernels(D, sc));
+    },
     // What the user sees after each step: the capture of this circuit and case at this revision's own SEJ digest, and nothing else.
     capture: (/** @type {string} */ circuit, /** @type {string} */ kase) => D.screens?.captures.find((/** @type {any} */ c) => c.digest === R.world(s.rev).digest && c.circuit === circuit && c.case === kase) ?? null,
     screen: (/** @type {string} */ ref) => D.screens?.frames[ref] ? { ref, ...D.screens.frames[ref] } : null,

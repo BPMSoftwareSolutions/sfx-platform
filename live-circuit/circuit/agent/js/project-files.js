@@ -424,7 +424,7 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   const run = api.run(file.sc, id, file.value, here, returned, given);
   if (run.caught || !run.outcome) throw Error([W.invalid,run.caught?.step,run.caught?.errors?.[0]?.message].filter(Boolean).join(' · '));
   const fixture = api.fixture(id);
-  let scope = { ...given };
+  let scope = { ...run.given };
   const events = [];
   for (const step of run.steps) {
     if (!step.skipped) {
@@ -438,8 +438,8 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   }
   const holds = (here ? run.outcome===here.variant.outcome : run.holds) && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
     && child.holds && child.outcome === child.expected);
-  return { path:file.path, id, fixture:fixture.label, input:fixture.given, given, kernel:run.kernel, index:0, events, before:start,
-    digest:file.digest.slice(7,19), expected:here?.variant.outcome ?? run.expect?.outcome, outcome:run.outcome, holds };
+  return { path:file.path, id, fixture:fixture.label, input:fixture.given, given:run.given, kernel:run.kernel, index:0, events, before:start,
+    revision:file.digest, digest:file.digest.slice(7,19), expected:here?.variant.outcome ?? run.expect?.outcome, outcome:run.outcome, holds };
 }
 
 /** A run of a fixture from the root, named by the working project it ran on. @param {any} D @param {any} api @param {any} ide @param {any} file @param {string} id */
@@ -552,7 +552,7 @@ function walk(D, api, ide, file, frames, entered) {
  * holds a breakpoint, on entry. @param {any} D @param {any} api @param {any} ide @param {any} file @param {string[]} ids */
 function start(D, api, ide, file, ids) {
   const runs = ids.map((id) => rootFrame(D, api, ide, file, id));
-  const x = { ...ide, ...SESSION, editing: null, queue: ids.slice(1) };
+  const x = { ...ide, ...SESSION, message: '', editing: null, queue: ids.slice(1) };
   if (!runs.some((r) => reached(r).some((p) => Object.keys(x.points[p] ?? {}).length))) return { ...pausedAt(x, [runs[0]], null), queue: x.queue };
   return walk(D, api, x, file, [runs[0]], true);
 }

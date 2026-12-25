@@ -44,6 +44,12 @@ Reopen the project, press **Run**, review the provider and request, then submit 
 
 This form covers a single direct estate call with scalar inputs and a structured scalar result. The existing view provider still draws declarative pages. A new mechanic must meet [change admission](../../sla/change-admission.md) before extending the shared vocabulary. To check independence, run `node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/run-page.test.mjs`. The test builds independent projects, changes the provider and vocabulary, checks shipped assets, and exercises refusals.
 
+## Check a project revision
+
+In a saved Build, run the fixtures from Circuit view. Scenario run shows each result and the total. Open the fixtures file in Explorer and choose **Edit fixture** to revise an input, provider answer or expectation. A feature change leaves stale expectations visible. Debug the mismatch, keep the corrected case and check the entire set before assembling again.
+
+For a transformed project, press **Verify** to load the fixture inputs and provider answers for this revision. Select a circuit in Explorer, choose a fixture, toggle a breakpoint in the gutter and press **Debug file**. Follow the same pause in Circuit or SEJ JSON. Check stepping, continue and Debug every fixture. The editor runs the current file against the recorded data. This does not call the repair agent or count as a new verification.
+
 ## Bind a Project code verb
 
 Use a Project code edit to keep `scenarios/providers.json`. The file belongs to project metadata and does not change the imported source digest. A file in a repository alone grants no binding. Set `contractId` to `project-providers.v1`, `project` to the current project ID and `sourceRevision` to the SHA-256 digest of the canonical project code, including the `sha256:` prefix. Under `verbs`, supply the roles the project uses.

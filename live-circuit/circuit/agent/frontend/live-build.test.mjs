@@ -170,7 +170,12 @@ test('Edit opens on a live Build project once a circuit exists, by the design\'s
   assert.ok(was, 'Build leaves a circuit');
   // The design's path into Edit: a part of the circuit pressed, then a language opened.
   const path = beatsOf(D.scenes[EDIT])[0].do.map((/** @type {any} */ a) => a.click).filter(Boolean);
-  const open = path.find((/** @type {string} */ t) => t.startsWith('lang:')), part = path.find((/** @type {string} */ t) => t.startsWith('build:'));
+  // Edit and Build can open different projects. Select the equivalent part
+  // of the circuit Build actually made, by its own outcome identity.
+  const open = path.find((/** @type {string} */ t) => t.startsWith('lang:'));
+  const circuit = Object.values(buildFiles(on, s)).find(f => f.kind === 'circuit');
+  const part = 'build:part:variant:' + circuit.value.outcomes[0].id;
+  assert.ok(shellHtml(on, s).includes('data-t="' + part + '"'));
   // Where Build ends, nothing selected, as the design's Edit starts from it.
   const x = apply(on, { ...s, build: { ...s.build, sel: null, focus: null } }, part);
   assert.ok(x.lang, `${part} on a built circuit opens Edit`);

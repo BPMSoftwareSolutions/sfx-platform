@@ -437,6 +437,53 @@ test('navigation, absent provider bindings and superseded turns never write', as
 const pinned = (/** @type {number} */ changed) => ({ repo: D.project.from.repo, commit: D.project.from.commit,
   sources: Object.keys(D.code).map((path, i) => ({ path, digest: sha256(i < changed ? 'changed' : D.code[path]) })) });
 const transformed = await transformRun(transformRequest);
+test('debug-file: run, stop and step a saved project file under its recorded fixture', async () => {
+  const { base, s } = opened();
+  const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });
+  const api = workspaceApi(data, state), file = projectFiles(data, api)['circuits/drag-item.sej.json'];
+  const result = await check(D, verified);
+  const { revision, scenarios, working } = verifyRequest(api.doc, data, state);
+  const cases = result.cases.filter(c => api.doc.scenarios.some(sc => sc.id === c.scenario));
+  const before = apply(data, apply(data, state, 'ide:open:' + file.path), 'ide:debug');
+  assert.ok(before.ide.message.includes('Verify'));
+  assert.equal(before.ide.frames.length, 0);
+  acceptVerification(data, state, { ...result, revision, scenarios, working, cases });
+  const openedFile = apply(data, state, 'ide:open:' + file.path);
+  const armed = apply(data, openedFile, 'ide:point:' + file.value.steps[1].name);
+  const paused = apply(data, armed, 'ide:debug');
+  assert.equal(paused.ide.frames.length, 1, paused.ide.message);
+  assert.equal(paused.ide.hit.step, file.value.steps[1].name);
+  assert.ok(shellHtml(data, paused).includes('ide:over'));
+  const graph = shellHtml(data, apply(data, paused, 'ide:circuit'));
+  assert.match(graph, /aria-current="step"[^>]*data-t="ide:source:operation:light"/);
+  assert.doesNotMatch(graph, /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:variant:/);
+  const next = apply(data, paused, 'ide:over');
+  assert.equal(next.ide.focus, file.value.steps[2].name);
+  const done = apply(data, next, 'ide:resume');
+  assert.ok(done.ide.result.holds);
+  assert.match(shellHtml(data, apply(data, done, 'ide:circuit')), /<g class="[^"]*is-lit[^"]*"[^>]*data-t="ide:source:variant:dragged"/);
+  let all = apply(data, armed, 'ide:every');
+  for (const f of file.cases) {
+    assert.equal(all.ide.hit.fixture, f.id);
+    all = apply(data, all, 'ide:resume');
+  }
+  assert.ok(all.ide.results.every(r => r.holds));
+  assert.equal(all.ide.results.length, file.cases.length);
+  for (const f of Object.values(projectFiles(data, api)).filter(f => f.sc)) {
+    const at = apply(data, state, 'ide:open:' + f.path);
+    for (const row of f.cases) {
+      const ran = apply(data, apply(data, at, 'ide:fixture:' + row.id), 'ide:run');
+      assert.equal(ran.ide.result?.holds, true, [f.path, row.id, ran.ide.message].join(' '));
+      assert.equal(ran.ide.result.id, row.id);
+    }
+  }
+  const changed = structuredClone(file.value);
+  changed.steps.at(-1).expression.fields[data.ruleset.scenario.change] = { op: 'literal', value: 'unknown' };
+  const edited = typeIn(openedFile, 'input:sej', JSON.stringify(changed), data);
+  const miss = apply(data, edited, 'ide:run');
+  assert.ok(!miss.ide.result?.holds && miss.ide.message);
+  assert.equal(proofOf(data, edited), null);
+});
 test('explore-sej: every transformed circuit and supporting file opens from Explorer at its own source', () => {
   const { base, s } = opened();
   const { data, state } = transformationOf(base, s, { runId: randomUUID(), output: transformed });

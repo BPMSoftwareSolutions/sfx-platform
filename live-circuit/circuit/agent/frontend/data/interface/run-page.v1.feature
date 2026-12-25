@@ -51,6 +51,7 @@ Feature: Run a saved page in Project code
     Given Live preview and the project circuit are open
     When the engineer arranges the windows or selects a tab
     Then the chosen tab comes to the front
+    And each other window group keeps its selected tab while I use Live preview
     And Circuit and Circuit view show the calls and outcome of the same run
     And the application keeps its input and result without a new provider call
     And a different circuit shows no activity from that run

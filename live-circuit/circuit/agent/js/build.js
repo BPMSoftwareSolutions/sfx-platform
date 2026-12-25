@@ -139,11 +139,12 @@ const whenAt = (outcome) => `/outcomes/${tok(outcome)}/when`;
 /** What the engineer's steps have written over the feature as it last compiled (each edit by its key, in the order written), and each change
  * accepted after (an expression edited in its language), the key a world is kept under. @param {any} b */
 export const workOf = (b) => ({ project: b.project ?? null, spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [] });
-/** Whether an edit has its place in a circuit: the step or outcome it writes, the provider a step calls, the outcome a fixture reaches. @param {any} src @param {any} e */
+/** Whether an edit has its place in a circuit. A fixture is independent evidence.
+ * Keep even a stale expectation so the runner can report the mismatch. @param {any} src @param {any} e */
 function fits(src, e) {
   if (!src) return false;
   if (e.provider) return src.steps.some((/** @type {any} */ x) => x.provider === e.provider.id);
-  if (e.example) return src.outcomes.some((/** @type {any} */ o) => o.id === e.example.expect?.outcome);
+  if (e.example) return true;
   const [, part, at] = String(e.change).split('/'), id = untok(at);
   return part === 'steps' ? src.steps.some((/** @type {any} */ x) => x.name === id) : part === 'outcomes' ? src.outcomes.some((/** @type {any} */ o) => o.id === id) : true;
 }
@@ -770,7 +771,7 @@ export function reopenProject(D, doc, assembled = false, files = {}) {
     const edits = typeof st.edits === 'string' ? JSON.parse(text(st.edits) ?? '[]') : st.edits ?? [];
     if (st.how === 'press') { if (edits.length || boundIn(Dp, files)) done.push(st.id); continue; }
     for (const e of edits) {
-      const { source, ...edit } = e, k = groupKey(st.id, whole && !e.change ? editPart(edit) : st.how === 'complete' ? e.change : e.change ? untok(groupOf(e)) : groupOf(e));
+      const { source, ...edit } = e, k = groupKey(st.id, (whole && !e.change) || (st.how === 'generate' && e.example) ? editPart(edit) : st.how === 'complete' ? e.change : e.change ? untok(groupOf(e)) : groupOf(e));
       if (!done.includes(k)) done.push(k);
       typed[k] = edit;
     }
@@ -893,6 +894,15 @@ export function buildPress(D, s, id) {
       if (!st || st.how !== 'press' || b.done.includes(st.id) || !src) return s;
       return applied({ done: [...b.done, st.id] }, st.id, '', `build|edits|${st.id}|0|${bindingsOf(D, src).length}`, '');
     }
+    case 'revise-fixture': {
+      const stage = stageFor(D, 'fixture')?.id;
+      const key = b.done.find((/** @type {string} */ k) => k.startsWith(stage + ':') && b.typed[k]?.example?.label === arg);
+      if (!stage || !src || !key) return s;
+      const text = JSON.stringify(b.typed[key].example, null, 2);
+      const writing = { stage, group: arg, kind: 'fixture', revising: key, text, error: '' };
+      return set({ writing, sel: null, debug: null, pauses: null, focus: null },
+        { ...open(`${P.fixtures}/${src.id}${extOf(D, valuesOf(D.languages))}`), form: { ...s.form, 'build-sej': text } });
+    }
     case 'edit': {
       // A group opened for writing: its completions (the repair where a contract caught it), or a field for its SEJ.
       const [stage, ...g] = arg.split(':'), group = g.join(':'), st = stageOf(D, stage);
@@ -939,6 +949,14 @@ export function buildPress(D, s, id) {
       // What the engineer typed, at the place it writes: the outcome's condition, or a fixture reaching the outcome.
       const v = sejOf(wr.text);
       if (v.error) return set({ writing: { ...wr, error: v.error } });
+      if (wr.revising) {
+        const f = v.value, object = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
+        if (f?.label !== wr.group || !object(f.given) || (f.answers !== undefined && !object(f.answers)) ||
+            !src.outcomes.some((/** @type {any} */ o) => o.id === f.expect?.outcome))
+          return set({ writing: { ...wr, error: D.surface.workspace.words.invalidFixture } });
+        return applied({ typed: { ...b.typed, [wr.revising]: { ...b.typed[wr.revising], example: f } } },
+          wr.stage, wr.group, `build|edits|${wr.revising}|1|0`, '');
+      }
       const edit = wr.kind === 'fixture' ? { example: v.value } : { change: whenAt(wr.group), to: v.value };
       return applied({ done: [...b.done.filter((/** @type {string} */ x) => x !== k), k], typed: { ...b.typed, [k]: edit } }, wr.stage, wr.group, `build|edits|${k}:${b.done.length}|0|0`, '');
     }
@@ -978,8 +996,11 @@ export function buildPress(D, s, id) {
       return text === b.feature ? s : { ...s, form: { ...s.form, 'build-feature': text }, build: { ...b, feature: text } };
     }
     case 'assemble': {
-      // A refused feature never assembles: the build kept stays what was built.
-      if (b.conflict || b.feature != null && compileOf(D, b.feature)?.refused) return s;
+      // The same check protects a direct press and a late agent response.
+      // A failed fixture cannot replace the last good manifest.
+      if (!src || b.conflict || b.feature != null && compileOf(D, b.feature)?.refused ||
+          b.ran !== worldKey(D, w) || !src.examples?.length ||
+          src.examples.some((/** @type {any} */ f) => !runOf(D, src, f).holds) || coverageOf(src).gaps.length) return s;
       const manifest = manifestNow(D, b), n = manifest.files.length;
       return set({ assembled: manifest, stale: false, preview: null, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
     }
@@ -1065,6 +1086,10 @@ export function buildType(D, s, t, text) {
 
 // ------------------------------------------------------------------ what the screens read
 
+/** @param {any} D @param {any} run */
+const fixtureVerdict = (D, run) => run.holds ? run.outcome : run.caught ? fill(D.build.words.caught, run.caught)
+  : fill(D.surface.workspace.words.fixtureMismatch, { expected: run.expect?.outcome ?? D.build.words.none, actual: run.outcome ?? D.build.words.none });
+
 /** @param {any} D @param {any} s */
 export function buildData(D, s) {
   D = projectData(D, s.build?.project);
@@ -1105,7 +1130,7 @@ export function buildData(D, s) {
     part: b.sel ? b.sel.split(':').slice(1).join(':') || b.sel : null,
     sel: step ? { step: step.name, provider: step.provider ?? null, asks: row?.says ?? null, kernel: step.provider ? kernelOfProvider(K.kernels, step.provider, K.kernel)?.kernel : K.kernel } : null,
     fixtures: (src?.examples ?? []).map((/** @type {any} */ f) => [f.label, f.expect?.outcome ?? W.none]), total, held, ran: !!b.ran,
-    caught: rs.filter((/** @type {any} */ r) => r.caught).length, results: rs.map((/** @type {any} */ r) => [r.label, r.holds ? r.outcome : fill(W.caught, r.caught)]),
+    caught: rs.filter((/** @type {any} */ r) => r.caught).length, results: rs.map((/** @type {any} */ r) => [r.label, fixtureVerdict(D, r)]),
     debug: at ? { fixture: dbg.label, step: dbg.caught.step, side: dbg.caught.side, error: dbg.caught.errors.map((/** @type {any} */ e) => e.message).join('; '), provider: at.provider, fields: Object.keys(at.calls?.[0]?.request ?? {}).length } : null,
     condition: b.condition ? { step: b.condition.step, text: JSON.stringify(b.condition.when), reads: pathsRead(b.condition.when).join(', ') } : null,
     pauses: pauses ? { paused: pauses.filter((x) => x.p.holds).length, total: pauses.length, rows: pauses.map(({ f, p }) => [f.label, p.holds ? fill(W.paused, { step: b.condition.step }) : W.passed]) } : null,
@@ -1195,13 +1220,13 @@ function generationHtml(D, b, src, d, ui) {
 /** SEJ being typed: a field in colour as it is typed, what it reads or why it isn't SEJ yet, and Keep once it is. @param {any} D @param {any} b @param {any} ui */
 function typingHtml(D, b, ui) {
   const W = D.build.words, wr = b.writing, st = wr.condition ? null : stageOf(D, wr.stage), at = wr.condition ? breakAt(sourcesOf(D, workOf(b))[0] ?? null, b) : null;
-  const title = wr.condition ? `${W.condition} · ${at}` : fill(W.writing, { stage: st.word, group: wr.group });
+  const title = wr.condition ? `${W.condition} · ${at}` : wr.revising ? fill(D.surface.workspace.words.reviseFixture, { label: wr.group }) : fill(W.writing, { stage: st.word, group: wr.group });
   const v = wr.text.trim() ? sejOf(wr.text) : null;
-  const note = !v ? W.sejHint : v.error ? fill(W.notSej, { says: v.error }) : wr.condition ? fill(W.reads, { reads: pathsRead(v.value).join(', ') || W.none }) : W.sejReady;
+  const note = wr.error || (!v ? W.sejHint : v.error ? fill(W.notSej, { says: v.error }) : wr.condition ? fill(W.reads, { reads: pathsRead(v.value).join(', ') || W.none }) : W.sejReady);
   return `<section class="sr-bdebug sr-bwrite" data-writing="${esc(wr.condition ? at : wr.group)}"><header>${icon(wr.condition ? GL.condition : GL.edit)}<b>${esc(title)}</b>${ui.btn('build:cancel', icon(GL.close), 'tb icon-only', W.cancel)}</header>`
     + editOf(D.languages, 'json', wr.text, `data-t="input:build-sej" data-form="build-sej" aria-label="${esc(title)}" placeholder="${esc(W.sejHint)}"`)
-    + `<p class="sr-q"${v?.error ? ' role="alert"' : ''}>${icon(v?.error ? GL.counterexample : wr.condition ? GL.condition : GL.code)}<span>${esc(note)}</span></p>`
-    + (v && !v.error ? `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.keep)}</span>`, 'act primary', W.keepAbout)}</div>` : '') + '</section>';
+    + `<p class="sr-q"${v?.error || wr.error ? ' role="alert"' : ''}>${icon(v?.error || wr.error ? GL.counterexample : wr.condition ? GL.condition : GL.code)}<span>${esc(note)}</span></p>`
+    + (v && !v.error && !wr.error ? `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.keep)}</span>`, 'act primary', W.keepAbout)}</div>` : '') + '</section>';
 }
 
 /**
@@ -1210,6 +1235,16 @@ function typingHtml(D, b, ui) {
  */
 function belowHtml(D, s, d, f, ui) {
   const W = D.build.words, b = s.build, w = workOf(b), src = sourcesOf(D, w)[0];
+  const editFixture = (/** @type {any} */ fixture) => {
+    const title = fill(D.surface.workspace.words.reviseFixture, fixture);
+    return ui.btn('build:revise-fixture:' + fixture.label, icon(GL.edit) + esc(title), 'act', title);
+  };
+  if (b.writing?.revising) return f.path === s.ide.file && f.kind === 'fixtures' ? typingHtml(D, b, ui) : '';
+  if (b.debug && !d.debug && src && f.kind === 'circuit') {
+    const fixture = src.examples.find((/** @type {any} */ x) => x.label === b.debug);
+    const run = runOf(D, src, fixture);
+    return `<section class="sr-bdebug"><header>${icon(GL.debug)}<b>${esc(b.debug)}</b>${ui.btn('build:stop', icon(GL.stop), 'tb icon-only', W.stop)}</header><p class="sr-brefused" role="alert">${esc(fixtureVerdict(D, run))}</p><div class="sr-bacts">${editFixture(fixture)}</div></section>`;
+  }
   if (d.debug) {
     const r = runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)), st = r.steps.find((/** @type {any} */ x) => x.name === r.caught.step), c = st.calls?.[0], fx = fixOf(D, src, r.caught);
     const writing = b.writing?.how === 'complete' && b.writing.group === r.caught.step ? completionsHtml(D, b, src, ui) : fx ? `<div class="sr-bacts">${ui.btn(`build:edit:${fx.id}:${r.caught.step}`, `${icon(GL.fix)}<span>${esc(W.fix)}</span>`, 'act primary', W.fixAbout)}</div>` : '';
@@ -1226,6 +1261,8 @@ function belowHtml(D, s, d, f, ui) {
       + `<div class="sr-ev"><p class="sr-q">${icon(GL.condition)}${esc(W.when)}</p>${ui.json(C.when)}</div>`
       + items.map(({ x, p }) => `<div class="sr-ev"><p class="sr-q">${icon(p.holds ? GL.pause : GL.ok)}<b>${esc(x.label)}</b> · ${esc(p.holds ? fill(W.paused, C) : W.passed)}</p>${p.holds ? ui.json(Object.fromEntries(Object.entries(p.scope).filter(([k]) => !(k in (x.given ?? {}))))) : ''}</div>`).join('') + '</section>';
   }
+  if (f.kind === 'fixtures' && f.value?.length)
+    return `<section class="sr-bdebug"><div class="sr-bacts">${f.value.map(editFixture).join('')}</div></section>`;
   if (d.run && b.executed && f.kind === 'manifest') {
     const r = softwareRunOf(D, src, b);
     return `<section class="sr-bdebug" data-run="${esc(d.run.outcome)}"><header>${icon(GL.run)}<b>${esc(W.user)}</b><small>${esc(d.run.input)}</small></header><p class="sr-q">${icon(d.run.holds ? GL.ok : GL.counterexample)}<b>${esc(d.run.outcome)}</b> · ${esc(d.run.says)}</p>${ui.json(r.result)}</section>`;
@@ -1328,7 +1365,7 @@ export function buildEvidence(D, s, ui) {
   if (b.focus === 'fixture' && b.fixture && src && b.ran) {
     const r = runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.fixture));
     const html = fixtureHtmlOf(r, { D: D.cm, W: D.cm.panels.fixture, paint: ui.paint, icon, kernels: D.cm.kernels.kernels });
-    return ui.wrap(`${ui.head(r.holds ? GL.ok : GL.counterexample, r.label, r.holds ? r.outcome : fill(W.caught, r.caught))}${unlinked(html)}${ui.proc(E.processes.fixture)}`);
+    return ui.wrap(`${ui.head(r.holds ? GL.ok : GL.counterexample, r.label, fixtureVerdict(D, r))}${unlinked(html)}${ui.proc(E.processes.fixture)}`);
   }
   if (b.focus === 'run' && b.executed && src) {
     const r = softwareRunOf(D, src, b);

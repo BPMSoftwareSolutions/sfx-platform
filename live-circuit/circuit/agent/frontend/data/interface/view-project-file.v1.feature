@@ -18,6 +18,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
       | step | provider   | kind   | takes           | spec       | what it is asked for                           |
       | read | sej-editor | module | project-file.v1 | sej-editor | Keep the text, selection and scroll position.   |
       | draw | ide-js     | module | project-file.v1 | ide-js     | Draw the current circuit in the same tab.       |
+      | run  | run-scenario-circuit | platform | project-file.v1 | run-scenario-circuit | Run the working file with the selected fixture. |
 
   @scenario:open-project @providers:sej-editor,ide-js
   Scenario: Open any project in Project code
@@ -37,6 +38,24 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then each operation keeps its name, expression and place among the calls
     And an incompatible edit names the affected operation and keeps the last compiled circuit
     And the editor shows the same circuit that Build uses
+
+  @scenario:revise-fixture @providers:sej-editor,ide-js
+  Scenario: Correct a fixture after changing the feature
+    Given a fixture expects an outcome the circuit no longer reaches
+    When I run the fixtures
+    Then the failed fixture stays in the project
+    And Debug shows the expected and reached outcomes
+    And I can choose Edit fixture to update its input, answers or expected outcome
+    And Keep checks the revised fixture with the other cases before assembly
+
+  @scenario:debug-file @providers:sej-editor,run-scenario-circuit
+  Scenario: Step through a transformed file
+    Given Verify returned the fixture input and provider answers for this revision
+    When I set a breakpoint and press Debug file
+    Then the editor pauses at the breakpoint and Circuit shows my progress
+    And I can step through the file or continue to the outcome
+    And Run fixture and Debug every fixture use the same recorded data
+    And missing fixture data tells me to press Verify
 
   @scenario:open-source @providers:sej-editor
   Scenario: Open a project before it has circuits
