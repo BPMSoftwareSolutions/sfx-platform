@@ -4,19 +4,20 @@ Feature: Start a project in Project code
   I want one way to start a project, saying what it starts from
   So that I know what I am making before I press Create, and where it opens.
 
-  With no project chosen, Project code shows the engineer's projects and one New project beside them: its name, what it starts from and one Create. It starts from new software the engineer builds, reached by a command line, a user interface, an API or an agent, and opens in Build, empty but for its manifest; from a public GitHub repository, read at its commit and named after it unless the engineer names it, and opens in Transform; or empty, and opens in Transform for code the engineer brings from a conversation. Each choice says where the project opens. Create stays unlit until the form says what to make, and says beside it what it waits for. Identity issues every project's id. A refusal is said in New project, what was typed is kept, and Make it again is offered.
+  Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities opens the selected revisions together in the debugger. Create says what it waits for. Identity issues the project ID. If creation fails I can see why and try again with my choices intact.
 
   Background:
     Given the input project-start-request.v1
       | field      | type   | what it is                                                                                 | schema                                                                  |
       | name       | string | The project's name, as the engineer types it; null for a repository named after itself.     | {"type":["string","null"],"minLength":1,"maxLength":80}             |
-      | start      | string | What it starts from: new software, a public GitHub repository, or empty.                    | {"type":"string","enum":["software","repository","empty"]}              |
+      | start      | string | What the engineer chose in Starts from.                                                    | {"type":"string","enum":["software","repository","estate","empty"]}     |
+      | capabilities | array | The estate declarations selected together, empty for other starts.                        | {"type":"array","uniqueItems":true,"items":{"type":"object","required":["capabilityId","namespaceId","definitionDigest"]}} |
       | interface  | string | How new software's user reaches it; null for any other start.                               | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}       |
       | repository | string | The public GitHub repository's address, at a full commit if given; null for any other start. | {"type":["string","null"],"maxLength":300}                              |
     When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
     Then it ends at one of its outcomes in project-start-result.v1
       | outcome | classification | what it means                                                                                                   | decided by |
-      | OPENED  | success        | Identity made the project and it opened where its start opens: Build or Transform.                               |            |
+      | OPENED  | success        | Identity made the project and it opened in Build, Transform or the debugger.                                    |            |
       | REFUSED | failure        | The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again.       |            |
     And it calls its providers
       | step   | provider                      | kind       | takes                     | spec                          | what it is asked for                                                                       |
@@ -41,6 +42,20 @@ Feature: Start a project in Project code
     Given the engineer has chosen A GitHub repository and entered its address
     When the engineer presses Create
     Then the repository is read at its commit into a project named after it, and it opens in Transform
+
+  @scenario:start-estate @providers:ide-js,arrange-agent-conversation
+  Scenario: Open several estate capabilities in one project
+    Given I choose Estate capabilities and name my project
+    When I search, select one or more declarations and press Create
+    Then Project code keeps the selected identities and revisions together
+    And Explorer opens their circuits and fixtures without running them
+
+  @scenario:reopen-estate @providers:ide-js
+  Scenario: Keep a project on the revisions I chose
+    Given a selected estate declaration changed or cannot be read
+    When I reopen the project
+    Then Explorer identifies the affected capability and the missing revision
+    And I can still debug the other declarations
 
   @scenario:start-empty @providers:ide-js,arrange-agent-conversation
   Scenario: An empty project waits for code from a conversation

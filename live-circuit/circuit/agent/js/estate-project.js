@@ -1,0 +1,173 @@
+// @ts-check
+// A project keeps membership, never copied provider bodies, fixture answers or a verdict.
+// The same pinned boards as Explorer supply its SEJ and its fixture semantics.
+import { capabilityDocument } from '../../console-documents.js';
+import { fixtureContext } from '../../console-view.js';
+import { sha256 } from '../../sej/js/declaration.js';
+import { fixtureCircuits, declarationsOf } from '../../sej/js/fixture-circuits.js';
+import { estateExamples, resolveTransformations, verifyFixture } from '../../sej/js/inspection.js';
+import { fixtureRunOf } from '../../sej/js/from-sej.js';
+import { validate } from '../../sej/js/schema.js';
+import { sourceText } from './project-files.js';
+import { valuesOf, specificationOf } from './syntax.js';
+
+export const ESTATE_FILE = 'scenarios/estate.json';
+const contractId = 'estate-project.v1';
+const keyOf = (/** @type {any} */ p) => p.namespaceId + '/' + p.capabilityId;
+const safe = (/** @type {any} */ s) => typeof s === 'string' && /^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,399}$/.test(s);
+/** @param {any} p */
+function member(p) {
+  if (!safe(p?.capabilityId) || !safe(p.namespaceId) || !/^sha256:[0-9a-f]{64}$/.test(p.definitionDigest) ||
+      !(p.rootScenarioId === null || safe(p.rootScenarioId))) throw Error('INVALID_ESTATE_IDENTITY');
+  const { namespaceId, capabilityId, definitionDigest, rootScenarioId } = p;
+  return { namespaceId, capabilityId, definitionDigest, rootScenarioId };
+}
+/** @param {any} catalog */
+export function estateChoices(catalog) {
+  if (catalog?.contractId !== 'circuit-catalog.v1' || !Array.isArray(catalog.capabilities)) throw Error('INVALID_ESTATE_CATALOG');
+  return catalog.capabilities.map((/** @type {any} */ row) => {
+    const pin = member({ ...row, rootScenarioId: row.declaredRootScenarioId ?? null });
+    const search = [pin.capabilityId, row.name, row.promise, row.userStory, pin.namespaceId].join(' ').toLowerCase();
+    return { pin, search, name: row.name ?? '', key: keyOf(pin) + '/' + pin.definitionDigest };
+  }).sort((/** @type {any} */ a, /** @type {any} */ b) => a.pin.capabilityId.localeCompare(b.pin.capabilityId));
+}
+/** @param {any} request */
+function members(request) {
+  const pins = request.capabilities.map(member);
+  if (!pins.length || new Set(pins.map(keyOf)).size !== pins.length) throw Error('INVALID_ESTATE_PROJECT');
+  return pins;
+}
+/** @param {any} request */
+export function estateSnapshot(request) {
+  const capabilities = members(request);
+  return { name: request.name, message: 'Open estate capabilities in Project code',
+    files: { [ESTATE_FILE]: JSON.stringify({ contractId, capabilities }, null, 2) + '\n' } };
+}
+
+/** @param {any} D @param {any} workspace @param {string} path @param {any} attrs */
+function add(D, workspace, path, attrs) {
+  const text = attrs.text ?? sourceText(attrs.value);
+  if (Object.hasOwn(workspace.files, path)) throw Error('AMBIGUOUS_ESTATE_FILE');
+  workspace.files[path] = { path, name: path.split('/').at(-1), language: valuesOf(D.languages), ...attrs, text, digest: sha256(text) };
+}
+/** @param {any} D @param {string} text */
+export function estateWorkspace(D, text) {
+  const state = { files: /** @type {Record<string,any>} */ ({}), pins: /** @type {any[]} */ ([]),
+    notes: /** @type {string[]} */ ([]), digest: sha256(text), loading: false };
+  try {
+    const data = JSON.parse(text);
+    if (data.contractId !== contractId) throw Error();
+    state.pins = members(data);
+    state.loading = true;
+  } catch { state.notes.push('Invalid estate project membership in ' + ESTATE_FILE); }
+  add(D, state, D.surface.workspace.paths.manifest, { kind: 'manifest', value: { capabilities: state.pins, files: [] }, text });
+  return state;
+}
+
+/** @param {any} D @param {any} state @param {(path:string)=>Promise<any>} read @param {()=>boolean} current */
+export async function loadEstate(D, state, read, current) {
+  const batch = fixtureCircuits(read), paths = D.surface.workspace.paths;
+  /** @param {any} pin */
+  async function readMember(pin) {
+    const { capabilityId: capability, namespaceId: namespace, rootScenarioId: root } = pin;
+    const path = '/workspace/circuits/' + encodeURIComponent(capability) + '/';
+    if (!root) throw Error('No declared root scenario to debug');
+    const board = async (/** @type {string} */ scenario) => {
+      const decks = await batch([{ capability, namespace, scenario }]);
+      const deck = decks?.[0] ?? await read(path + 'scenario?' + new URLSearchParams({ namespaceId: namespace, scenarioId: scenario }));
+      const identity = deck?.identity;
+      if (identity?.capabilityId !== capability || identity.namespaceId !== namespace || deck.scenarioId !== scenario ||
+          'sha256:' + identity.definitionDigest !== pin.definitionDigest || identity.rootScenarioId !== root)
+        throw Error('Revision unavailable or changed');
+      return deck;
+    };
+    const first = await board(root);
+    const [fixtures, raw] = declarationsOf(first.identity) ?? await Promise.all([read(path + 'fixtures'), read(path + 'operations')]);
+    const ops = await resolveTransformations(first.identity, raw, read).catch(() => raw);
+    if (!current()) return;
+    const stem = state.pins.some((/** @type {any} */ p) => p !== pin && p.capabilityId === capability)
+      ? encodeURIComponent(namespace) + '/' + capability : capability;
+    const prefix = stem + ' · ' + pin.definitionDigest.slice(7, 19) + ' · ';
+    const dir = (/** @type {string} */ id) => stem + (id === root ? '' : '/' + encodeURIComponent(id));
+    const circuit = (/** @type {string} */ id) => paths.circuits + '/' + dir(id) + paths.sej;
+    const world = Object.create(null);
+    const owned = first.scenarios.filter((/** @type {any} */ sc) => sc.owned);
+    for (const sc of owned) {
+      if (!current()) return;
+      try {
+        if (!safe(sc.id)) throw Error('Invalid scenario identity');
+        const deck = sc.id === root ? first : await board(sc.id);
+        const context = fixtureContext(capabilityDocument([deck]).document);
+        const view = estateExamples(context, context.pin, fixtures, ops);
+        if (!view.source || !view.source.steps.length) throw Error(view.notice || 'No executable operations');
+        const value = world[sc.id] = view.source;
+        const examples = view.examples.map((/** @type {any} */ example, /** @type {number} */ n) =>
+          ({ id: 'fixture-' + n, label: example.label, given: example.given, example }));
+        const tests = paths.fixtures + '/' + dir(sc.id) + '.json';
+        add(D, state, tests, { kind: 'cases', value: view.examples, forCircuit: circuit(sc.id) });
+        const calls = value.steps.filter((/** @type {any} */ s) => s.runs).map((/** @type {any} */ s) =>
+          ({ operation: s.name, target: circuit(s.runs) }));
+        add(D, state, circuit(sc.id), { kind: 'circuit', value, tests, calls,
+          program: { ...view, world, kernels: D.cm.kernels }, estate: pin,
+          cases: [...examples, { id: 'input', label: 'My debug input', example: null }] });
+        if (view.missing) state.notes.push(prefix + sc.id + ' · ' + view.missing);
+      } catch (err) { state.notes.push(prefix + sc.id + ' · ' + (err instanceof Error ? err.message : 'Scenario unavailable')); }
+    }
+    if (!owned.length) throw Error('No owned scenario');
+    // A feature has its own digest. A matching name alone cannot associate it with these operations.
+    const feature = await read(path + 'feature').catch(() => null);
+    if (feature?.contractId === 'capability-feature.v1' && feature.capabilityId === capability && feature.model === ops.model &&
+        typeof feature.text === 'string' && feature.text && owned.every((/** @type {any} */ sc) =>
+          feature.scenarios?.some((/** @type {any} */ f) => f.scenarioId === sc.id && String(f.scenarioVersionPk) === String(sc.versionPk)) &&
+          ops.scenarios.find((/** @type {any} */ s) => s.id === sc.id)?.outcomes.every((/** @type {any} */ o) => !o.contract || feature.text.includes(o.contract))))
+      add(D, state, paths.features + '/' + stem + '.feature', { kind: 'feature', language: specificationOf(D.languages), text: feature.text });
+    else state.notes.push(prefix + 'No matching feature for this revision and its outcome contracts');
+  }
+  // Bound concurrent reads without limiting project membership. Isolate failures by capability.
+  const queue = state.pins.values();
+  await Promise.all(Array.from({ length: Math.min(4, state.pins.length) }, async () => {
+    for (const pin of queue) {
+      if (!current()) return;
+      try { await readMember(pin); }
+      catch (err) { state.notes.push(pin.capabilityId + ' · ' + pin.definitionDigest.slice(7, 19) + ' · ' +
+        (err instanceof Error ? err.message : 'Estate read failed')); }
+    }
+  }));
+  if (!current()) return;
+  for (const file of Object.values(state.files)) for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
+  const manifest = state.files[paths.manifest];
+  manifest.value.files = Object.values(state.files).filter(f => f !== manifest).sort((a,b) => a.path.localeCompare(b.path))
+    .map(({ path, digest }) => ({ path, digest }));
+  state.loading = false;
+}
+
+/** Inputs and controlled port answers live only in this editor session. @param {any} file */
+export function debugInput(file) {
+  const { doc, inputSchema } = file.program;
+  const given = Object.fromEntries(Object.entries(inputSchema?.properties ?? {}).filter(([key]) =>
+    inputSchema.required?.includes(key) || key === 'contractId').map(([key, schema]) => {
+      const field = /** @type {any} */ (schema);
+      return [key, field.const ?? (key === 'contractId' ? doc.given.contract : field.type === 'object' ? {} : null)];
+    }));
+  return JSON.stringify({ given, answers: {} }, null, 2);
+}
+/** @param {any} file @param {any} fixture @param {string} [input] */
+export function debugEstate(file, fixture, input) {
+  const view = file.program;
+  if (fixture) {
+    const result = verifyFixture(view, fixture);
+    if (!result.run) throw Error(result.reason);
+    return { ...result.run, holds: result.state === 'success', detail: result.reason || result.cause };
+  }
+  let draft;
+  try { draft = JSON.parse(input ?? debugInput(file)); } catch { throw Error('Check the JSON in My debug input'); }
+  const object = (/** @type {any} */ x) => x && typeof x === 'object' && !Array.isArray(x);
+  if (!object(draft?.given) || !object(draft.answers)) throw Error('Provide given and answers as JSON objects');
+  if (!view.inputSchema) throw Error('No input schema for this revision');
+  if (draft.given.contractId !== undefined && draft.given.contractId !== view.doc.given.contract) throw Error('Expected ' + view.doc.given.contract);
+  const errors = validate(view.inputSchema, draft.given);
+  if (errors.length) throw Error([view.doc.given.contract, errors[0].at, errors[0].message].filter(Boolean).join(' · '));
+  const run = fixtureRunOf(view.source, { label: 'My debug input', given: draft.given, answers: draft.answers },
+    { world: view.world, kernels: view.kernels });
+  return { ...run, trial: true, holds: false };
+}

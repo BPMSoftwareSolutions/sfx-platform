@@ -26,7 +26,8 @@
  *
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s) · gainOf(D, s)
  */
-import { bindingOf as verbBinding } from './project-verbs.js';
+import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
+import { debugEstate } from './estate-project.js';
 import { checkedDefault, resolverOf } from './resolution.js';
 import { fact, visualFindings, visualGherkin } from '../../sej/js/visual.js';
 import { fill } from '../../sej/js/model.js';
@@ -382,7 +383,7 @@ function press(D, s, t) {
     case 'lang': return langPress(D, s, id);
     case 'prove': { const y = provePress(D, s, id); return y.build && y !== s && /^(cell|proj|case|part|back|admission|diff|strip):/.test(id) ? { ...y, build: { ...y.build, sel: null, focus: null } } : y; }
     case 'ide': {
-      if (!s.build && D.takes && ['run', 'debug', 'every'].includes(id)) {
+      if (!s.build && !D.estateProject && D.takes && ['run', 'debug', 'every'].includes(id)) {
         const api = workspaceApi(D, s), file = projectFiles(D, api)[s.ide.file];
         if (!file?.sc || !file.cases.length || !D.estateProof || D.estateProof.doc !== api.doc)
           return { ...s, ide: { ...s.ide, message: D.surface.workspace.words.verifyFile, frames: [], result: null } };
@@ -390,7 +391,7 @@ function press(D, s, t) {
       if (s.build && id.startsWith('open:')) { const y = buildPress(D, s, id); return y.lang ? { ...y, lang: { ...y.lang, active: false } } : y; }
       if (s.build && id.startsWith('close:')) return buildPress(D, s, `shut:${id.slice(6)}`);
       const api = workspaceApi(D,s);
-      if (s.build && ['run','debug','every'].includes(id) && !api.files?.[s.ide.file]?.cases?.length) return s;
+      if ((s.build || D.estateProject) && ['run','debug','every'].includes(id) && !api.files?.[s.ide.file]?.cases?.length) return s;
       const y = workspaceAction(D,s,api,id);
       if (id==='run' && y.ide.result && s.executed.includes(s.rev) && y.ide.file===D.surface.workspace.entry) {
         return {...y,run:y.ide.result.id,trial:null,batch:null,playback:null,outputView:null};
@@ -694,7 +695,7 @@ export function editorShortcuts(D, s, path, offset, part) {
   } else if (canDebug && file.cases?.length && !s.build?.writing) {
     item(W.run,'ide:run',GL.run,'','debug');
     item(W.debug,'ide:debug',GL.debug,'F5','debug');
-    if (file.cases.length > 1) item(W.every,'ide:every',GL.fixture,'','debug');
+    if (file.cases.length > (file.estate ? 2 : 1)) item(W.every,'ide:every',GL.fixture,'','debug');
   }
   const rows = file.text.split('\n');
   const uses = references.map((/** @type {any} */ site, /** @type {number} */ n) => ({
@@ -1023,9 +1024,11 @@ function sourceTrail(W, at) {
 function sessionActivity(D, s, file) {
   const paused = s.ide.frames.at(-1), session = paused ?? s.ide.result;
   if (!session || session.path !== file.path || session.revision !== file.digest) return null;
-  const src = file.value, K = file.sc ? chipKernels(D, file.sc) : buildKernels(projectData(D, s.build.project));
+  const src = file.value, K = file.estate ? { kernel: session.kernel, kernels: D.cm.kernels }
+    : file.sc ? chipKernels(D, file.sc) : buildKernels(projectData(D, s.build.project));
   const steps = session.events.slice(0, paused ? paused.index + 1 : undefined);
-  const run = { steps, given: session.given, outcome: paused ? null : session.outcome };
+  const fault = steps.find((/** @type {any} */ event) => event.fault);
+  const run = { steps, given: session.given, outcome: paused ? null : session.outcome, caught: fault ? { step: fault.name } : null };
   const cursor = paused ? { t: 'operation:' + paused.events[paused.index].name } : null;
   const upTo = cursor ? routeOf({ circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] },
     { ...D.cm, kernels: K.kernels }, src.id, litOf(run, src, K.kernel), { kernel: K.kernel }).findIndex(x => x.t === cursor.t) : null;
@@ -1708,7 +1711,12 @@ function providerStatus(D) {
   const name = live.provider ?? action;
   const message = live.error ?? live.phase;
   const op = live.pending && live.operation ? ' · ' + live.operation : '';
-  return `<div class="sr-provider" role="${live.error ? 'alert' : 'status'}"><strong>${esc(name)}</strong><span title="${esc(message + op)}">${esc(message + op)}</span>${run}</div>`;
+  const info = live.error ? verbFailure(D, live) : null;
+  const inspect = info ? `<button class="tb" type="button" popovertarget="verb-failure">Inspect failure</button>
+    <section id="verb-failure" popover aria-label="Inspect failure"><button type="button" class="tb" popovertarget="verb-failure" popovertargetaction="hide">Close</button>
+    <h3>${esc(action)} · ${esc(message)}</h3><p>${esc(info.reason)}</p>
+    <dl>${info.rows.map(([key,value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join('')}</dl><p>${esc(info.action)}</p>${run}</section>` : '';
+  return `<div class="sr-provider" role="${live.error ? 'alert' : 'status'}"><strong>${esc(name)}</strong><span title="${esc(message + op)}">${esc(message + op)}</span>${inspect}${run}</div>`;
 }
 
 
@@ -1719,6 +1727,8 @@ function viewbar(D, s) {
   const W = D.surface.workspace.words;
   const toggle = (s.ide.hidden ? W.expandExplorer : W.collapseExplorer)+' · '+W.sidebarKey;
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
+  if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}<strong>${esc(D.project.name)}</strong>
+    <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
   const repeat = D.takes && D.answered && !Object.keys(s.ide.edits).length && !D.verbRun?.pending
     ? btn('transform', icon(GL.transform) + esc(D.surface.verbs.transform.label), 'tb sr-go', D.surface.verbs.transform.about) : '';
   const command = s.ide.enabled ? verbBtn(D,s) : '';
@@ -2328,7 +2338,8 @@ function scenarioRun(D, s) {
   if (D.takes && (s.ide.enabled || s.build)) {
     const frame = s.ide.frames.at(-1), result = s.ide.result;
     const status = s.ide.message || (frame ? [frame.fixture, D.surface.workspace.words.paused, frame.events[frame.index].name].join(' · ')
-      : result ? [result.fixture, result.kernel, result.outcome].join(' · ') : '');
+      : result ? [result.fixture, result.kernel, result.detail || result.outcome].join(' · ') : '');
+    if (D.estateProject && !status) return '<div class="sr-scen"><p class="ed-note">Open a circuit to debug a fixture or enter your own input. Provider answers are local to this session.</p></div>';
     if (status) return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
   const preview = buildPreview(D, s);
@@ -2520,6 +2531,9 @@ function page(D, s) {
 /** Use the same sources, bindings and fixture kernels as the assembly.
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
+  if (D.estateProject) return { files: D.estateProject.files, doc: null, issue: null, span: () => null,
+    world: { label: D.project.name, digest: D.estateProject.digest },
+    buildRun: (/** @type {any} */ file, /** @type {any} */ fixture) => debugEstate(file, fixture, s.ide.estateInputs?.[file.path]) };
   const R = ctx(D);
   if (s.build) {
     const B = projectData(D, s.build.project);
@@ -2761,14 +2775,14 @@ export function resolutionPage(D, s) {
   } else if (s.ide.enabled) {
     // Editing code: the Explorer, a project editor for each file open, the application beside the step that ran, and the agent.
     const api = workspaceApi(D, s), files = projectFiles(D, api);
-    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, { ...s.ide, tracked: explorerPath(D, s) }, files, { framed: true }) });
+    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, { ...s.ide, tracked: explorerPath(D, s) }, files, { framed: true, title: D.estateProject ? 'Estate capabilities' : undefined }) });
     for (const p of s.ide.tabs) {
       if (!files[p]) continue;
       const f = bufferOf(D, files, s.ide, p), dirty = s.ide.edits[p] != null && s.ide.saved[p] !== f.digest;
       add(`file:${p}`, { html: editorHtml(D, s, api, p === s.ide.file ? diagnosticHtml(D, s) : '', { path: p, tabs: false, fileViews }), title: `${p.split('/').at(-1)}${dirty ? ' ●' : ''}`, sub: f.digest.slice(7, 19), press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined });
     }
     if (outputShown(D, s)) add('application', { html: besideOutput(D, s, '', true).side, title: D.project.name });
-    else if (s.ide.frames.length) add('application', { html: besideScreen(D, s, '', true).side, title: W.application });
+    else if (s.ide.frames.length && !D.estateProject) add('application', { html: besideScreen(D, s, '', true).side, title: W.application });
     add('scenario', { html: scenarioRun(D, s) });
     if (s.dock) add('agent', { html: dock(D, s, true) });
   } else {

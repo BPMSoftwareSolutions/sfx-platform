@@ -968,7 +968,9 @@ export function ideChoose(D, S) {
 
 /** The starts New project offers, in order (start-project.v1.feature): new software only where Build draws a project of the engineer's
  * own, then a public GitHub repository, then empty. @param {any} D */
-const startsOf = (D) => ['software', 'repository', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
+const startsOf = (D) => ['software', 'repository', 'estate', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
+/** @param {any} D @param {any} form */
+const picked = (D, form) => (D.estateChoices ?? []).filter((/** @type {any} */ c) => form.estateKeys?.includes(c.key));
 /** The start chosen, where it is one New project offers. @param {any} D @param {any} S @returns {string | null} */
 const startOf = (D, S) => (startsOf(D).includes(S.form?.start) ? S.form.start : null);
 /**
@@ -980,6 +982,7 @@ export function startWaits(D, S) {
   if (!start) return W.start;
   if (start === 'repository') return String(f.repoUrl ?? '').trim() ? null : W.repository;
   if (!String(f.projectName ?? '').trim()) return W.name;
+  if (start === 'estate' && !picked(D, f).length) return W.estate;
   if (start === 'software' && !A.resolutionBuild.interfaces.some((/** @type {any} */ i) => i.id === f.sejReach)) return W.reach;
   return null;
 }
@@ -990,7 +993,23 @@ export function startWaits(D, S) {
 export function startRequest(D, S) {
   if (startWaits(D, S) !== null) return null;
   const f = S.form ?? {}, start = startOf(D, S);
-  return { name: String(f.projectName ?? '').trim() || null, start, interface: start === 'software' ? f.sejReach : null, repository: start === 'repository' ? String(f.repoUrl).trim() : null };
+  const capabilities = start === 'estate' ? picked(D, f).map((/** @type {any} */ c) => c.pin) : [];
+  return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : null, repository: start === 'repository' ? String(f.repoUrl).trim() : null };
+}
+/** @param {any} D @param {any} f @param {string} off */
+function estateChooser(D, f, off) {
+  const words = String(f.estateSearch ?? '').toLowerCase().trim().split(/\s+/);
+  const all = D.estateChoices ?? [], selected = picked(D, f);
+  const results = all.filter((/** @type {any} */ c) => words.every(word => c.search.includes(word)));
+  const rows = results.map((/** @type {any} */ c) => {
+    const { capabilityId, definitionDigest, namespaceId } = c.pin;
+    return `<label><input type="checkbox" data-estate-key="${esc(c.key)}"${selected.includes(c) ? ' checked' : ''}${off}>
+      <span><b>${esc(capabilityId)}</b> ${esc(c.name)}<small>${esc(namespaceId)} · ${esc(definitionDigest.slice(7, 19))}</small></span></label>`;
+  }).join('');
+  return `<div class="fk-estate"><div class="fk-ns-more"><input type="search" data-form="estateSearch" placeholder="Search estate capabilities" aria-label="Search estate capabilities" value="${esc(f.estateSearch ?? '')}"${off}>
+    <small role="status">${results.length} of ${all.length} · ${selected.length} selected</small></div>
+    <div class="fk-estate-list">${rows || esc(D.estateError || (D.estateChoices ? 'No matching capabilities' : 'Reading estate…'))}</div>
+    ${selected.length ? `<small>${esc(selected.map((/** @type {any} */ c) => c.pin.capabilityId).join(', '))}</small>` : ''}</div>`;
 }
 /**
  * New project (start-project.v1.feature): its name, what it starts from, each start saying where it opens, what the start chosen needs
@@ -1009,7 +1028,7 @@ function newProjectHtml(D, S) {
   const starts = `<div class="fk-ns-s" role="radiogroup" aria-label="${esc(W.starts)}"><span class="fk-ns-l">${esc(W.starts)}</span>${opts}</div>`;
   const field = (/** @type {string} */ key, /** @type {string} */ label) =>
     `<input type="${key === 'repoUrl' ? 'url' : 'text'}" autocomplete="off" spellcheck="false" data-form="${key}" value="${esc(f[key] ?? '')}" placeholder="${esc(label)}" aria-label="${esc(label)}"${off}>`;
-  const more = start === 'software'
+  const more = start === 'estate' ? estateChooser(D, f, off) : start === 'software'
     ? `<div class="fk-ns-more"><span>${esc(W.reach)}</span><span class="seg" role="radiogroup" aria-label="${esc(W.reach)}">${B.interfaces.map((/** @type {any} */ i) => `<button type="button" class="seg-b${f.sejReach === i.id ? ' on' : ''}" data-t="sej:reach:${esc(i.id)}" role="radio" aria-checked="${f.sejReach === i.id}" title="${esc(`${W.reach} · ${i.word}`)}"${off}>${icon(i.glyph)}<span>${esc(i.word)}</span></button>`).join('')}</span></div>`
     : start === 'repository'
       ? `<div class="fk-ns-more fk-ns-repo">${field('repoUrl', G.label)}${field('repoEntry', G.entry)}<label class="fk-ns-reuse"><input type="checkbox" data-form="repoReuse"${f.repoReuse === false ? '' : ' checked'}${off}>${esc(G.reuse)}</label></div>`

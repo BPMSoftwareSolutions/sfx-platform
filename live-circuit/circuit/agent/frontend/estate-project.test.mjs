@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { W } from '../js/data.js';
+import { ideChoose, startRequest, startWaits, foldEdits } from '../js/ide.js';
+import { saveSnapshot } from '../js/github-project.js';
+import { projectExperience } from '../js/project-experience.js';
+import { openWorkspace } from '../js/project-files.js';
+import { initial, apply, shellHtml, targets } from '../js/resolution-view.js';
+import { estateChoices, estateSnapshot, estateWorkspace, loadEstate, debugEstate, ESTATE_FILE } from '../js/estate-project.js';
+import { CIRCUIT_FILES } from '../../web-assets.mjs';
+
+// Retained Maintenance reads. No account, provider call or network required.
+const kept = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-12/estate-reads/reads.json.gz', import.meta.url)))).answers;
+const capabilityId = 'analyze-provider-bindings';
+const answer = kind => kept.find(r => r.path.startsWith('/circuits/' + capabilityId + '/' + kind))?.body;
+const deck = answer('scenario'), ops = answer('operations'), { namespaceId } = deck.identity;
+const row = { capabilityId, namespaceId, declaredRootScenarioId: deck.scenarioId, definitionDigest: 'sha256:' + ops.digest, circuitAvailable: false };
+const other = { ...row, capabilityId: 'request-capability-from-objective-v3', definitionDigest: 'sha256:' + '1'.repeat(64) };
+const choices = estateChoices({ contractId: 'circuit-catalog.v1', capabilities: [row, other] });
+const request = { name: 'Investigate', capabilities: choices.map(c => c.pin) };
+const snapshot = estateSnapshot(request);
+const project = () => projectExperience({ id: '12345678-0000-4567-bbbb-123456789abc', name: request.name, glyph: 'folder', code: {}, from: null, entry: null });
+const path = 'circuits/' + capabilityId + '.sej.json';
+
+async function open() {
+  const D = project();
+  D.estateProject = estateWorkspace(D, snapshot.files[ESTATE_FILE]);
+  const reads = [];
+  await loadEstate(D, D.estateProject, async p => {
+    reads.push(p);
+    if (p.startsWith('/workspace/fixture-circuits?')) throw Error('Individual reads');
+    if (p.includes('/' + other.capabilityId + '/')) return { ...deck, identity: { ...deck.identity, capabilityId: other.capabilityId } };
+    if (p.includes('/scenario?')) return deck;
+    if (p.endsWith('/operations')) return ops;
+    if (p.endsWith('/fixtures')) return { contractId: 'capability-fixtures.v1', capabilityId, model: ops.model, fixtures: [] };
+    throw Error('Unavailable');
+  }, () => true);
+  assert.ok(reads.length && reads.every(p => /^\/workspace\/(fixture-circuits\?|circuits\/)/.test(p)));
+  return D;
+}
+
+test('start-estate selects across searches and persists only the selected revision identities', async () => {
+  assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/estate-project.js'));
+  const D = { ide: W.frontendIde, places: { projects: [] }, estateChoices: choices };
+  const S = { form: { start: 'estate', projectName: request.name, estateSearch: 'request' } };
+  assert.ok(startWaits(D, S));
+  S.form.estateKeys = choices.map(c => c.key);
+  const html = ideChoose(D, S);
+  assert.match(html, /2 selected/);
+  assert.equal(html.match(/data-estate-key=/g)?.length, 1);
+  assert.deepEqual(startRequest(D, S).capabilities, request.capabilities);
+  assert.throws(() => estateSnapshot({ capabilities: [choices[0].pin, choices[0].pin] }));
+  assert.throws(() => estateSnapshot({ capabilities: [{ ...choices[0].pin, capabilityId: '..' }] }));
+  assert.ok(!snapshot.files[ESTATE_FILE].includes('answers'));
+  const calls = [];
+  await saveSnapshot(snapshot, { color: 'blue', current() {}, progress() {}, async run(req) {
+    calls.push(req);
+    const command = calls.length === 1 ? 'arrange-agent-conversation' : 'send-agent-message';
+    return { runId: 'id', output: { status: 'KEPT', command, project: { name: request.name } } };
+  } });
+  assert.equal(calls.length, 2);
+  const edit = calls[1].input.edit;
+  assert.deepEqual(foldEdits({}, edit), snapshot.files);
+});
+
+test('reopen-estate isolates a stale pin and keeps every operation from the other declaration', async () => {
+  const D = await open(), state = D.estateProject;
+  assert.ok(state.notes.some(n => n.includes(other.capabilityId) && n.includes('changed')));
+  assert.deepEqual(state.files[path].value.steps.map(o => o.name),
+    ops.scenarios[0].authority.operations.map(o => o.operationId.replace(capabilityId + '.', '')));
+  assert.equal(state.files[path].editable, undefined);
+  assert.deepEqual(state.files[path].program.examples, []);
+  assert.throws(() => debugEstate(state.files[path], null, '{'), /JSON/);
+  assert.throws(() => debugEstate(state.files[path], null, '{"given":{},"answers":{}}'), /source/);
+});
+
+test('debug-estate steps to an unanswered provider and keeps its actual failing operation in both views', async () => {
+  const D = await open();
+  let s = { ...initial(D, D.start), ide: openWorkspace(D, D.surface.workspace.paths.manifest) };
+  const press = t => { assert.ok(targets(D, s).has(t), t); s = apply(D, s, t); };
+  assert.doesNotMatch(shellHtml(D,s), /data-t="transform"/);
+  press('ide:open:' + path);
+  assert.match(shellHtml(D,s), /My debug input/);
+  s.ide.estateInputs = { [path]: JSON.stringify({ given: { source: 'estate' }, answers: {} }) };
+  press('ide:point:plan-request');
+  press('ide:debug');
+  assert.equal(s.ide.focus, 'plan-request', s.ide.message);
+  press('ide:circuit');
+  assert.match(shellHtml(D, s), /ide:source:operation:plan-request/);
+  press('ide:over');
+  assert.equal(s.ide.focus, 'plan');
+  assert.match(shellHtml(D,s), /plan · Missing provider answer/);
+  press('ide:resume');
+  assert.equal(s.ide.result.holds, false);
+  assert.equal(s.ide.result.outcome, null);
+  assert.match(shellHtml(D,s), /Missing provider answer/);
+  press('ide:json');
+  assert.ok(s.ide.points[path]['plan-request']);
+});
+
+test('inspect-failure differentiates binding checks from an admitted provider and omits private requests', () => {
+  const D = project(), s = initial(D, D.start);
+  D.verbRun = { verb: 'transform', error: 'PROVIDER_NOT_BOUND', phase: 'Checking provider' };
+  const html = shellHtml(D, s);
+  assert.match(html, /Inspect failure/);
+  assert.match(html, /Stopped before provider admission/);
+  assert.match(html, /scenarios\/providers.json → verbs.transform/);
+  assert.match(html, /no provider file/);
+  D.providerText = JSON.stringify({ contractId: 'project-providers.v1', project: D.project.id, sourceRevision: D.project.revisions[0].id, verbs: {} });
+  assert.match(shellHtml(D,s), /no binding for transform/);
+  D.verbRun = { ...D.verbRun, phase: 'Running', error: 'RUN_FAILED', id: 'observed', provider: 'provider', request: 'private-request', operation: 'read' };
+  const after = shellHtml(D,s);
+  assert.match(after, /Provider run observed/);
+  assert.match(after, /Last observed operation/);
+  assert.doesNotMatch(after, /private-request|Stopped before provider admission/);
+});

@@ -175,6 +175,21 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And each selection opens its declaration in the file
     And each local provider file opens by its project path
 
+  @scenario:debug-estate @providers:sej-editor,ide-js
+  Scenario: Debug a pinned estate scenario
+    Given I open a circuit from Estate capabilities
+    When I set a breakpoint and press Debug file with a saved fixture or my own debug input
+    Then I can step through its operations and inspect the values
+    And a missing provider answer stops at the operation that needs it
+    And my input and provider answers stay in this session
+
+  @scenario:inspect-failure @providers:ide-js
+  Scenario: Understand why a project command stopped
+    Given a project command failed
+    When I choose Inspect failure
+    Then I see the failed check, the project revision and the provider binding it requires
+    And I can tell whether the provider started and open its live circuit if it did
+
   @scenario:invalid-file @providers:sej-editor
   Scenario: Correct an invalid edit
     Given the working file has an error

@@ -1,5 +1,6 @@
 // @ts-check
 import { icon } from '../../workbench/js/lens.js';
+import { debugInput } from './estate-project.js';
 import { linesOf, valuesOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf, fileSource, sejOutline, selectedFixture } from './project-files.js';
@@ -168,13 +169,13 @@ export function consoleHtml(D,ide,file) {
   if (!frame && !result) return '';
   const ev=frame?.events[frame.index], last=ide.last;
   const row=(/** @type {string} */ key,/** @type {string} */ value,cls='')=>`<div${cls?` class="${cls}"`:''}><span>${esc(key)}</span> <code>${esc(value)}</code></div>`;
-  const results=ide.results.length?`<strong>${icon(GL.fixture)}${esc(W.fixtures)}</strong>${ide.results.map((/** @type {any} */ r)=>row(r.label,`${r.outcome}${r.holds?'':' ≠ '+r.expected}`,r.holds?'ed-pass':'ed-fail')).join('')}`:'';
+  const results=ide.results.length?`<strong>${icon(GL.fixture)}${esc(W.fixtures)}</strong>${ide.results.map((/** @type {any} */ r)=>row(r.label,`${r.outcome}${r.holds || r.trial?'':' ≠ '+r.expected}`,r.trial?'':r.holds?'ed-pass':'ed-fail')).join('')}`:'';
   const skipped=ide.skipped.length?`<strong>${icon(GL.condition)}${esc(W.passed)}</strong>${ide.skipped.map((/** @type {any} */ k)=>row(k.label,`${k.step} · ${W.condition} ${JSON.stringify(k.value)}`)).join('')}`:'';
   if (frame) {
     const hit=ide.hit?`<div class="ed-hit">${icon(ide.hit.condition?GL.condition:GL.breakpoint)}<b>${esc(W.hit)} · ${esc(ide.hit.step)}</b>${ide.hit.condition?`<code>${esc(W.condition)} ${esc(ide.hit.refused??JSON.stringify(ide.hit.value))}</code>`:''}</div>`:'';
     const vars=Object.entries(ev.scope??{}).map(([k,v])=>row(k,shown(v))).join('');
     // Two columns: where it is (the stack and the scope), and what it runs (the fixture, the call, what it passed and what ended).
-    return `<section class="ed-inspect">${hit}<div><strong>${esc(W.stack)}</strong>
+    return `<section class="ed-inspect">${hit}${ev.fault ? '<strong class="ed-fail" role="alert">' + esc(ev.fault) + '</strong>' : ''}<div><strong>${esc(W.stack)}</strong>
     ${[...ide.frames].reverse().map((/** @type {any} */ x)=>row(basename(x.path),x.events[x.index].name)).join('')}
     <strong>${esc(W.variables)}</strong>${vars||`<em>${esc(W.noVariables)}</em>`}</div>
     <div><strong>${esc(frame.fixture)} · ${esc(frame.kernel)}${ide.queue.length||ide.results.length?` · ${ide.results.length+1} ${esc(W.of)} ${ide.results.length+1+ide.queue.length}`:''}</strong>
@@ -182,6 +183,10 @@ export function consoleHtml(D,ide,file) {
     ${row(W.provider,ev.provider)}
     ${row(W.request,brief(ev.input ?? frame.input))}${skipped}${results}</div></section>`;
   }
+  if (result.trial || result.detail) return `<section class="ed-result" role="status"><strong>${esc(result.fixture)}</strong>
+    <b class="${result.detail ? 'ed-fail' : ''}">${esc(result.detail || result.outcome)}</b>
+    <code>${esc(result.kernel)} · ${esc(result.digest)}</code></section>
+    ${result.response != null ? '<section class="ed-inspect"><code>' + esc(JSON.stringify(result.response)) + '</code></section>' : ''}`;
   return `<section class="ed-result" role="status"><strong>${esc(W.scope)} ${ide.runNumber??1} · ${esc(result.fixture)}</strong>
     <b class="${result.holds?'ed-pass':'ed-fail'}">${esc(result.holds ? W.match : W.different)} · ${esc(result.outcome)}</b>
     <code>${esc(result.kernel)} · ${esc(result.digest)}</code></section>${skipped||results?`<section class="ed-inspect"><div>${skipped}</div><div>${results}</div></section>`:''}`;
@@ -220,6 +225,7 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   let actions='';
   if (passive) actions='';
   else if (frame) actions=debugActions(D,s,f);
+  else if (f.estate) actions=debugActions(D,s,f);
   else if(f.editable){
     actions=handle('suggest',W.suggest,W.help,GL.agent);
     if(dirty)actions+=(!f.error && ide.saved[f.path]!==f.digest?handle('save',W.save,'',GL.saveFile):'')+handle('revert',W.revert);
@@ -240,11 +246,22 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   };
   const span=ide.compare && ide.span;
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
+  const estate = D.estateProject;
+  const local = f.estate && !frame && !passive && selectedFixture(f, ide) === 'input';
+  const input = local ? `<details class="ed-estate-input" open><summary>My debug input · ${esc(f.program.doc.given.contract)} · ${f.cases.length - 1} saved fixtures</summary>
+    <small>Use test data only. Supply provider answers by step name. Nothing leaves this session.</small>
+    <textarea data-estate-input="${esc(f.path)}" aria-label="My debug input" spellcheck="false" autocomplete="off">${esc(ide.estateInputs?.[f.path] ?? debugInput(f))}</textarea>
+    <details><summary>Input schema</summary><pre>${esc(JSON.stringify(f.program.inputSchema, null, 2))}</pre></details></details>` : '';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
+    ${estate ? `<section class="ed-members"><h3>Estate capabilities · ${estate.pins.length}</h3>
+      ${estate.pins.map((/** @type {any} */ p) => `<p><b>${esc(p.capabilityId)}</b> · ${esc(p.namespaceId)}<br><code>${esc(p.definitionDigest)}</code></p>`).join('')}
+      ${estate.loading ? '<p role="status">Reading declarations and fixtures…</p>' : ''}
+      ${estate.notes.map((/** @type {string} */ note) => `<p role="status">${esc(note)}</p>`).join('')}</section>` : ''}
     ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(D,files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest.slice(7,19))+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
   return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
     <div class="ed-main">${o.tabs===false?'':`<div class="ed-tabs">${tabs}</div>`}
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
+      ${input}
       ${passive?'':history}
       ${passive?'':`<div class="ed-path">${flow(D,ide,f,api)}</div>`}
       <div class="ed-panes">${manifest||filePane(f)}${passive?'':comparison}</div>
@@ -267,7 +284,7 @@ export function debugActions(D,s,f) {
   if (!f.cases?.length) return '';
   const id = selectedFixture(f,ide,s.build?.fixture);
   return `<select aria-label="${esc(W.fixture)}" data-editor-fixture>${f.cases.map((/** @type {any} */ c)=>`<option value="${esc(c.id)}"${c.id===id?' selected':''}>${esc(c.label)}</option>`).join('')}</select>`+
-    handle('run',W.run,'',GL.run)+handle('debug',W.debug,'F5',GL.debug)+(f.cases.length>1?handle('every',W.every,'',GL.fixture):'');
+    handle('run',f.estate && id === 'input' ? 'Run input' : W.run,'',GL.run)+handle('debug',W.debug,'F5',GL.debug)+(f.cases.length>(f.estate?2:1)?handle('every',W.every,'',GL.fixture):'');
 }
 
 /** Convert a point on the painted SEJ to an offset in the unwrapped

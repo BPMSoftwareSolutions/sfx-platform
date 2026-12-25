@@ -80,6 +80,12 @@
     "opens": "Opens in Transform",
     "about": "Read a public repository at its commit into the project, every file pinned by its digest."
    },
+   "estate": {
+    "word": "Estate capabilities",
+    "glyph": "route",
+    "opens": "Opens in the debugger",
+    "about": "Choose one or more revisions. Debug with fixtures or your own input. Opening the project runs nothing."
+   },
    "empty": {
     "word": "Empty",
     "glyph": "folder",
@@ -94,7 +100,8 @@
    "start": "what it starts from",
    "name": "a name",
    "reach": "how its user reaches it",
-   "repository": "the repository's address"
+   "repository": "the repository's address",
+   "estate": "at least one capability"
   }
  },
  "start": {

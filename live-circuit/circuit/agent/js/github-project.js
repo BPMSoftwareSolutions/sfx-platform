@@ -127,8 +127,8 @@ export async function saveSnapshot(snapshot, { color, run, current, progress }) 
   current();
   progress(id);
   const kept = await run(hostAdmissionOf('send-agent-message', RUNS.namespace, {
-    conversationId: null, messageId: crypto.randomUUID(), text: 'Import ' + snapshot.github.organization + '/' +
-      snapshot.github.repository + ' at ' + snapshot.github.commit, attach: null, as: 'edit', about: null, project: id, edit: edits,
+    conversationId: null, messageId: crypto.randomUUID(), text: snapshot.message ?? ('Import ' + snapshot.github.organization + '/' +
+      snapshot.github.repository + ' at ' + snapshot.github.commit), attach: null, as: 'edit', about: null, project: id, edit: edits,
   }));
   if (!kept.runId || kept.output?.status !== 'KEPT' || kept.output.command !== 'send-agent-message' ||
       (kept.output.projectId && kept.output.projectId !== id))

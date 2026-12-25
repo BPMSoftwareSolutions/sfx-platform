@@ -489,22 +489,33 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   const returned = Object.fromEntries([...nested].map(([op, x]) => [op, x.outcome]));
   const given = capture?.given ?? {};
   const run = file.program ? api.buildRun(file, fixture.example) : api.run(file.sc, id, file.value, here, returned, given);
-  if (run.caught || !run.outcome) throw Error([W.invalid,run.caught?.step,run.caught?.errors?.[0]?.message].filter(Boolean).join(' · '));
+  if (!file.estate && (run.caught || !run.outcome)) throw Error([W.invalid,run.caught?.step,run.caught?.errors?.[0]?.message].filter(Boolean).join(' · '));
+  const fault = run.caught;
+  const detail = fault ? [fault.step, fault.side === 'unmocked' ? 'Missing provider answer' : fault.side,
+    fault.errors?.[0]?.message].filter(Boolean).join(' · ') : run.detail || (!run.outcome ? 'No declared outcome reached' : '');
   let scope = { ...run.given };
   const events = [];
   for (const step of run.steps) {
     if (!step.skipped) {
       const call = step.calls?.[0], answer = call?.answer ?? step.value;
-      const child = nested.get(step.name);
+      let child = nested.get(step.name);
+      if (file.estate && step.run) {
+        const edge = file.calls.find((/** @type {any} */ item) => item.operation === step.name);
+        const target = edge?.target && api.files[edge.target];
+        if (target) child = frameFor(D, { ...api, buildRun: () => step.run }, ide, target, 'input');
+      }
       shown = at(step.name);
       events.push({ name: step.name, provider: step.provider ?? run.kernel, input: call?.request, scope,
+        ...(fault?.step === step.name ? { fault: detail } : {}),
         value: child?.outcome ?? answer?.change ?? JSON.stringify(answer ?? null), child, screen: shown });
     }
     scope = { ...scope, [step.name]: stepAnswer(step) };
   }
   const holds = (here ? run.outcome===here.variant.outcome : run.holds) && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
     && child.holds && child.outcome === child.expected);
-  return { path:file.path, id, fixture:fixture.label, input:fixture.given, given:run.given, kernel:run.kernel, index:0, events, before:start,
+  if (!events.length) throw Error(detail || W.invalid);
+  return { path:file.path, id, fixture:fixture.label, input:fixture.given ?? run.given, given:run.given, kernel:run.kernel, index:0, events, before:start,
+    ...(file.estate ? { trial: !!run.trial, detail, response: run.result } : {}),
     ...(file.program ? { program:file.program } : {}),
     revision:file.digest, digest:file.digest.slice(7,19), expected:here?.variant.outcome ?? run.expect?.outcome, outcome:run.outcome, holds };
 }
@@ -584,7 +595,8 @@ function stopOf(ide, frames) {
 const reached = (frame) => [frame.path, ...frame.events.flatMap((/** @type {any} */ e) => e.child ? reached(e.child) : [])];
 
 /** A finished run, kept with its result. @param {any} done */
-const keptResult = (done) => ({ fixture: done.id, label: done.fixture, outcome: done.outcome, expected: done.expected, holds: done.holds });
+const keptResult = (done) => ({ fixture: done.id, label: done.fixture, outcome: done.outcome, expected: done.expected, holds: done.holds,
+  ...(done.trial ? { trial: true } : {}) });
 
 /** The session ends: every fixture it ran kept with its result. @param {any} ide @param {any} last */
 function finish(ide, last) {
@@ -598,7 +610,7 @@ function walk(D, api, ide, file, frames, entered) {
   for (;;) {
     if (check) {
       const top = fs.at(-1), stop = stopOf(x, fs);
-      if (stop?.stops) return { ...pausedAt({ ...x, frames: fs }, fs, last), hit: stop };
+      if (stop?.stops || top.events[top.index].fault) return { ...pausedAt({ ...x, frames: fs }, fs, last), hit: stop?.stops ? stop : null };
       if (stop) x = { ...x, skipped: [...x.skipped, { ...stop, label: fs[0].fixture }] };
       if (x.cursor && top.path === x.file && top.events[top.index].name === x.cursor) return { ...pausedAt({ ...x, frames: fs }, fs, last), hit: null };
     }
@@ -682,7 +694,8 @@ export function workspaceAction(D, s, api, target) {
     case 'run':
     case 'debug':
     case 'every': {
-      const ids = command === 'every' ? file.cases.map((/** @type {any} */ c) => c.id) : [selectedFixture(file, ide, s.build?.fixture)];
+      const ids = command === 'every' ? file.cases.filter((/** @type {any} */ c) => !file.estate || c.example).map((/** @type {any} */ c) => c.id) : [selectedFixture(file, ide, s.build?.fixture)];
+      if (!ids.length) return change({ message: 'No saved fixtures' });
       try {
         for (const path of Object.keys(ide.edits)) {
           const edited = bufferOf(D,files,ide,path);

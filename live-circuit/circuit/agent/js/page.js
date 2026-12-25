@@ -53,6 +53,8 @@ import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
+import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate } from './estate-project.js';
+import { openWorkspace } from './project-files.js';
 import { canonical } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
@@ -832,6 +834,16 @@ async function frontendRead() {
       // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
       const lay = keptLayout();
       if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
+      if (data.estateText !== undefined) {
+        const workspace = X.estateProject = estateWorkspace(X, data.estateText);
+        const P = X.surface.workspace.paths;
+        state.ide = { ...openWorkspace(X, P.manifest), expanded: [P.circuits] };
+        showProject(X, state);
+        const current = () => fk?.D.resolution === X;
+        await loadEstate(X, workspace, estateRead, current);
+        if (current()) drawFrontend();
+        return;
+      }
       try {
         const saved = await savedTransformation(X, state, data.scenarioFiles, async run => {
           const result = await call(OUTPUT_PATH('transformation', run));
@@ -923,6 +935,8 @@ async function projectRead(data, id, kernels, code) {
   data.snapshot = { base: files, files: draft };
   // An imported repository cannot grant itself a provider binding.
   data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
+  // Only an identity-kept project edit can select estate reads. A repository file cannot.
+  if (!record.repository?.repo && !draft[DECLARED] && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
   data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
   data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;
@@ -1090,6 +1104,54 @@ function keepAgain() {
 }
 // Import is a single explicit action. On navigation, stop before admitting
 // further work. Opening a saved project never replays the GitHub requests.
+/** @param {string} path */
+async function estateRead(path) {
+  const response = await call(path);
+  if (response.status !== 200) throw Error('ESTATE_READ_FAILED');
+  return response.body;
+}
+
+async function chooseEstate() {
+  const page = fk;
+  if (page.D.estateChoices || page.D.readingEstate) return;
+  page.D.estateError = '';
+  page.D.readingEstate = true;
+  try { page.D.estateChoices = estateChoices(await estateRead('/workspace/circuits')); }
+  catch { page.D.estateError = 'Could not read the estate. Choose Estate capabilities to retry.'; }
+  finally { page.D.readingEstate = false; }
+  if (fk === page) drawFrontend();
+}
+
+/** @param {any} asked */
+async function createEstate(asked) {
+  const page = fk;
+  if (page.D.making === true) return;
+  const current = () => { if (fk !== page) throw Error('PROJECT_CHANGED'); };
+  page.D.making = true;
+  drawFrontend();
+  try {
+    const { saveSnapshot } = await import('./github-project.js');
+    const snapshot = estateSnapshot(asked);
+    const colors = W.look.projects.colors;
+    const id = await saveSnapshot(snapshot, {
+      color: colors[page.D.places.projects.length % colors.length], current, progress: () => {},
+      run: (/** @type {any} */ request) => started(call, keptStream, request),
+    });
+    current();
+    const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
+    if (saved?.projectId !== id || foldEdits({}, saved.changes)[ESTATE_FILE] !== snapshot.files[ESTATE_FILE])
+      throw Error('ESTATE_PROJECT_CHANGED');
+    await readList();
+    current();
+    history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: id } }));
+    fk = null;
+    await frontendRead();
+  } catch (err) {
+    page.D.making = codeOf(err);
+    if (fk === page) drawFrontend();
+  }
+}
+
 async function importGithub() {
   const page = fk;
   if (!page || page.D.github?.busy || page.D.making === true || page.D.reading) return;
@@ -1624,6 +1686,7 @@ async function projectVerb(D, verb) {
   const invoke = async (/** @type {any} */ request) => {
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
       call, current, stream: projectStream(live, current),
+      stage: (/** @type {string} */ phase) => { if (phase === 'Requesting admission') live.admitting = true; show(phase); },
       admitted: (/** @type {string} */ id) => { live.id = id; show('Running'); }
     });
     if (run) live.outcome = run.output.status;
@@ -2373,12 +2436,14 @@ function frontendAction(t, onBoard) {
     fk.S = { ...fk.S, form: { ...fk.S.form, start: t.slice(6) } };
     drawFrontend();
     if (t === 'start:repository') root.querySelector('input[data-form="repoUrl"]')?.focus();
+    if (t === 'start:estate') void chooseEstate();
     return;
   }
   if (t.startsWith('sej:reach:')) { fk.S = { ...fk.S, form: { ...fk.S.form, sejReach: t.slice(10) } }; return drawFrontend(); }
   if (t === 'project:create') {
     const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);
     if (asked?.start === 'repository') return void importGithub();
+    if (asked?.start === 'estate') return void createEstate(asked);
     if (asked) void makeProject(null, asked.interface);
     return;
   }
@@ -2456,6 +2521,17 @@ if (FRONTEND) {
   };
   root.addEventListener('input', (e) => {
     const el = e.target;
+    if (el instanceof HTMLTextAreaElement && el.dataset.estateInput && fk?.D.resolution?.estateProject) {
+      const ide = fk.S.resolution.ide;
+      if (!ide.frames.length && ide.file === el.dataset.estateInput) {
+        ide.estateInputs = { ...ide.estateInputs, [ide.file]: el.value };
+        if (ide.result || ide.message) {
+          Object.assign(ide, { result: null, message: '', results: [], last: null });
+          drawFrontend();
+        }
+      }
+      return;
+    }
     if (fk?.S.screen === 'inspect' && !fk.D.saving && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.dataset.form?.startsWith('insp-')) {
       fk.S = frontend.typeInto(fk.D, fk.S, 'input:' + el.dataset.form, el.value);
       return drawFrontend();
@@ -2467,6 +2543,16 @@ if (FRONTEND) {
       return;
     }
     if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
+    if (fk && !fk.S.ide && el instanceof HTMLInputElement && (el.dataset.estateKey || el.dataset.form === 'estateSearch')) {
+      const form = { ...fk.S.form };
+      if (el.dataset.estateKey) {
+        const keys = new Set(form.estateKeys);
+        if (el.checked) keys.add(el.dataset.estateKey); else keys.delete(el.dataset.estateKey);
+        form.estateKeys = [...keys];
+      } else form.estateSearch = el.value;
+      fk.S = { ...fk.S, form };
+      return drawFrontend();
+    }
     if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
       // New project's Create lights, and says what it waits for, as its name or address is typed.

@@ -318,10 +318,12 @@
      "required": [
       "software",
       "repository",
+      "estate",
       "empty"
      ],
      "description": "Each start, in the order offered: what it is called, its glyph, where it opens and what it is.",
      "properties": {
+      "estate": { "$ref": "#/properties/projects/properties/start/properties/software" },
       "software": {
        "type": "object",
        "additionalProperties": false,
@@ -415,6 +417,7 @@
       "start",
       "name",
       "reach",
+      "estate",
       "repository"
      ],
      "description": "What Create waits for, said beside it while it is unlit.",
@@ -433,7 +436,8 @@
       },
       "repository": {
        "$ref": "#/$defs/words"
-      }
+      },
+      "estate": { "$ref": "#/$defs/words" }
      }
     }
    }

@@ -19,6 +19,32 @@ const roles = {
   debug: ['scenario-debug-request.v1', 'scenario-debug-result.v1', 'FIX_VERIFIED']
 };
 const projectVerbs = Object.keys(roles);
+/** Explain only identities and checks. Provider documents, requests and answers stay out of the diagnostic.
+ * @param {any} D @param {any} live */
+export function verbFailure(D, live) {
+  const { verb, phase, error } = live;
+  const [input, result] = roles[verb];
+  const source = (D.imported ?? D).project;
+  const reason = error === 'PROVIDER_NOT_BOUND'
+    ? D.providerText ? 'This project has no binding for ' + verb + '.' : 'This project has no provider file.'
+    : error === 'STALE_PROJECT_BINDINGS' ? 'The bindings belong to another project or revision.'
+    : error === 'INVALID_PROVIDER_FILE' ? 'The provider file must be a project-providers.v1 document.'
+    : error === 'STALE_PROJECT_DOCUMENT' ? 'The reading and evidence must belong to this project and source revision.'
+    : '';
+  let binding;
+  try { binding = bindingOf(D, verb); } catch { /* Never display an unvalidated provider name. */ }
+  const rows = [
+    ['Check', phase], ['Admission', live.id ? 'Provider run ' + live.id : live.admitting ? 'No confirmed run ID' : 'Stopped before provider admission'],
+    ['Project', source.id], ['Source revision', source.revisions[0].id],
+    ['Binding', PROVIDERS + ' → verbs.' + verb], ['Command input', input], ['Required result', result],
+  ];
+  if (binding) rows.push(['Provider', binding.provider], ['Declaration', 'sha256:' + binding.definitionDigest],
+    ['Provider contracts', binding.inputContract + ' → ' + binding.resultContract]);
+  if (live.id && live.operation) rows.push(['Last observed operation', live.operation]);
+  const action = binding ? 'Inspect this revision in Project code → Estate capabilities.'
+    : 'Supply a reviewed binding for this project and revision before retrying.';
+  return { rows, reason, action };
+}
 /** Classify the press before checking for a binding. No missing binding can
  * redirect an estate role to an API catalogue command.
  * @param {string} action */
@@ -81,12 +107,15 @@ async function transformInput(D, binding, request, io) {
  * @param {any} D @param {string} verb @param {any} request @param {any} io */
 export async function runProjectVerb(D, verb, request, io) {
   const b = bindingOf(D, verb), [takes, answers, success] = roles[verb];
+  io.stage?.('Checking command input');
   request ??= b.request;
   checkFlow(takes, request);
   if (verb !== 'transform' && request.revision && request.revision !== D.answered?.world.digest) throw Error('STALE_REVISION');
   if (verb === 'publish' && (!D.verification || request.verification !== D.verification)) throw Error('VERIFICATION_REQUIRED');
+  if (verb === 'transform' && b.documents) io.stage?.('Reading project documents');
   const payload = verb === 'transform' ? await transformInput(D, b, request, io) : request;
   if (!io.current()) return null;
+  io.stage?.('Checking estate declaration');
   const { input, scenario } = await estatePort(b, io.call);
   const admission = admissionOf(b.provider, RUNS.namespace, input.contract, payload);
   if (!scenario.outcomes?.some((/** @type {any} */ o) => o.terminal && o.contract === b.resultContract)
@@ -97,9 +126,11 @@ export async function runProjectVerb(D, verb, request, io) {
     if (path.endsWith('/output') && r.status === 200 && r.body?.contractId !== b.resultContract) throw Error('WRONG_PROVIDER_RESULT');
     return r;
   };
+  io.stage?.('Requesting admission');
   const run = await started(call, io.stream, admission, io.admitted);
   if (!io.current()) return null;
   if (!run.runId || !run.output) throw Error(run.code ?? 'RUN_FAILED');
+  io.stage?.('Checking provider result');
   const result = run.output;
   if (verb === 'transform') {
     // transformationOf checks the full returned reading, source, obligations
