@@ -191,10 +191,10 @@ export function apply(D, s, t) {
     return t === 'page:stop' ? closed : apply(D, closed, t);
   }
   // File views change no project, dock, preview, fixture or debugger state.
-  if (t === 'ide:json' || t === 'ide:circuit' || t.startsWith('ide:source:operation:')) {
+  if (t === 'ide:json' || t === 'ide:circuit' || t.startsWith('ide:source:')) {
     const ide = s.ide, file = bufferOf(D, projectFiles(D, workspaceApi(D, s)), ide, ide.file);
     if (!file || file.error || !(file.sc || file.kind === 'circuit')) return s;
-    const step = t.startsWith('ide:source:operation:') ? t.slice('ide:source:operation:'.length) : '';
+    const step = t === 'ide:source:observe' ? D.ruleset.scenario.observe : t.startsWith('ide:source:operation:') ? t.slice('ide:source:operation:'.length) : '';
     if (step && (!file.sc || ide.diagram !== file.path || !Object.hasOwn(stepLines(file), step))) return s;
     return { ...s, ide: { ...ide, diagram: t === 'ide:circuit' ? file.path : null,
       ...(step ? { focus: step, highlight: null, suggestions: [] } : {}) } };
@@ -1016,6 +1016,16 @@ function reviewOf(D, s) {
     from: first?.lines[0], to: first?.lines[1], path: first?.path, range: first?.lines.join('–'), shortCommit: short(first?.commit) };
 }
 
+/** @param {any} D @param {any} file @param {number} from @param {number} to */
+function sourceLines(D, file, from, to) {
+  const start = file.origin?.first ?? 1, source = D.code[file.path].split('\n');
+  const low = Math.max(start, from - 1), high = Math.min(start + source.length - 1, to + 1);
+  return source.slice(low - start, high - start + 1).map((/** @type {string} */ line, /** @type {number} */ i) => {
+    const n = low + i;
+    return `<span class="sr-source-line${n >= from && n <= to ? ' selected' : ''}" data-line="${n}"><i>${n}</i>${paintOf(D.languages, file.language, line)}</span>`;
+  }).join('');
+}
+
 /** @param {any} D @param {any} s */
 function sourceHtml(D, s) {
   const review = reviewOf(D, s);
@@ -1024,13 +1034,7 @@ function sourceHtml(D, s) {
   if (!review.linked) return `<p class="ed-note">${esc(W.unavailable)}</p>`;
   const one = (/** @type {any} */ x, /** @type {number} */ index) => {
     const file = D.project.from.files.find((/** @type {any} */ f) => f.path === x.path);
-    const start = file.origin?.first ?? 1, [from, to] = x.lines;
-    const source = D.code[x.path].split('\n');
-    const low = Math.max(start, from - 1), high = Math.min(start + source.length - 1, to + 1);
-    const code = source.slice(low - start, high - start + 1).map((/** @type {string} */ line, /** @type {number} */ i) => {
-      const n = low + i;
-      return `<span class="sr-source-line${n >= from && n <= to ? ' selected' : ''}" data-line="${n}"><i>${n}</i>${paintOf(D.languages, file.language, line)}</span>`;
-    }).join('');
+    const [from, to] = x.lines, code = sourceLines(D, file, from, to);
     const label = fill(E.at, { path: x.path, from, to, commit: short(x.commit) });
     const location = `${x.repo}/${x.file}`;
     return `<details class="sr-src" data-path="${esc(x.path)}" data-baseline="${!x.held}" data-commit="${esc(x.commit)}" ${index === 0 ? 'open' : ''}>
@@ -1342,15 +1346,21 @@ function inspectPreview(D, s, t) {
     // observation on its own, without suggesting the intervening hits exist.
     const recent = hit && !trace.recent.includes(hit) ? [hit] : trace?.recent.slice() ?? [];
     return { ...s, pageView: 'page:inspect', inspecting: sc, inspection: {
-      part, recent, index: hit ? recent.indexOf(hit) : -1, original: false, returnTo: held?.returnTo ?? s.pageView ?? 'page:follow'
+      part, recent, index: hit ? recent.indexOf(hit) : -1, view: 'page:sej', returnTo: held?.returnTo ?? s.pageView ?? 'page:follow'
     } };
   }
   if (!held) return s;
   if (t === 'page:back') return { ...s, inspection: null, pageView: held.returnTo, inspecting: held.returnTo === 'page:inspect' ? sc : null };
-  if (t === 'page:source' || t === 'page:sej') return { ...s, inspection: { ...held, original: t === 'page:source' } };
+  if (t === 'page:source' || t === 'page:sej' || (t === 'page:project' && held.index >= 0))
+    return { ...s, inspection: { ...held, view: t } };
+  if (t.startsWith('page:step:')) {
+    const step = t.slice('page:step:'.length), hit = held.recent[held.index];
+    if (!hit || (step && !hit.steps.includes(step))) return s;
+    return { ...s, inspection: { ...held, step, view: held.view === 'page:project' ? held.view : 'page:sej' } };
+  }
   if (held.index < 0 || (t !== 'page:prev' && t !== 'page:next')) return s;
   const index = held.index + (t === 'page:prev' ? -1 : 1), hit = held.recent[index];
-  return hit ? { ...s, inspection: { ...held, part: hit.part, index } } : s;
+  return hit ? { ...s, inspection: { ...held, part: hit.part, index, step: '' } } : s;
 }
 /** @param {any} sc */
 const partPrefix = sc => 'page:part:' + encodeURIComponent(sc.obligation) + ':';
@@ -1399,22 +1409,48 @@ function partDetails(D, sc, part) {
   return { src, kind, key, st, sej, realized, label: p?.node.label ?? c.lay.observation.label };
 }
 
+/** A project can include a UI module added after the import. Only its own
+ * verified module map locates these lines. It supplies no GitHub link.
+ * @param {any} D @param {any} hit @param {string} step */
+function projectSource(D, hit, step) {
+  const modules = D.answered.world.modules.filter((/** @type {any} */ m) => m.lines && Object.hasOwn(m.lines, hit.source));
+  const missing = `<p class="ed-note">${esc(D.review.words.unavailable)}</p>`;
+  if (modules.length !== 1) return missing;
+  const m = modules[0], range = m.lines[hit.source], text = D.code[m.path];
+  const file = D.project.from.files.find((/** @type {any} */ f) => f.path === m.path);
+  if (!file || typeof text !== 'string' || m.digest !== file.bytes || sha256(text) !== m.digest) return missing;
+  const exact = step ? range.steps?.[step] : null;
+  const lines = exact ?? [range.from, range.to];
+  if (!Array.isArray(lines) || lines.length !== 2 || !lines.every(Number.isInteger)) return missing;
+  const [from, to] = lines;
+  if (from < 1 || from < range.from || to > range.to || to < from || to > text.split('\n').length) return missing;
+  const label = `${file.path} #${from}–${to} · ${short(m.digest)}`;
+  const scope = step && !exact ? ' · ' + D.surface.workspace.words.wholeCallback : '';
+  return `<div class="sr-origin">${esc(label + scope)}</div><pre class="sr-source-code" tabindex="0" aria-label="${esc(label)}">${sourceLines(D, file, from, to)}</pre>`;
+}
+
 /** @param {any} D @param {any} s @param {any} sc */
 function previewInspector(D, s, sc) {
-  const W = D.surface.workspace.words, { part, original, recent, index } = s.inspection, hit = recent[index];
+  const W = D.surface.workspace.words, { part, view, recent, index, step } = s.inspection, hit = recent[index];
   const { src, st, sej, realized, label } = partDetails(D, sc, part);
   const op = sc.operations.find((/** @type {any} */ x) => part === 'operation:' + x.id);
   const turn = (/** @type {string} */ action, /** @type {string} */ text, disabled = false) =>
     `<button type="button" class="tb" data-t="page:${action}"${disabled ? ' disabled' : ''}>${esc(text)}</button>`;
   const evidence = hit ? `<div class="sr-hit-report"><b>${esc(fill(W.hitNumber, { n: hit.n }))}</b>
-    <code>${esc(hit.source)} · ${esc(hit.outcome)}</code><span>${esc(hit.steps.join(' → '))}</span></div>` :
+    <code>${esc(hit.source)} · ${esc(hit.outcome)}</code>
+    <select data-hit-step aria-label="${esc(W.reachedSteps)}"><option value="">${esc(fill(W.wholeHit, { n: hit.steps.length }))}</option>
+    ${hit.steps.map((/** @type {string} */ name, /** @type {number} */ i) => `<option value="${esc(name)}"${step === name ? ' selected' : ''}>${i+1} · ${esc(name)}</option>`).join('')}</select></div>` :
     op ? `<p class="ed-note">${esc(W.unobserved)}</p>` : '';
-  const content = original ? sourceHtml(D, { ...s, review: { scenario: sc, component: part }, sel: 'part:' + part }) :
-    json(D, sej ?? realized ?? (part === 'observe' && src.steps.find((/** @type {any} */ step) => step.name === D.ruleset.scenario.observe) || src));
+  const review = { ...s, review: { scenario: sc, component: part }, sel: 'part:' + part };
+  const selected = step && hit ? D.answered.world.sources[hit.source].steps.find((/** @type {any} */ item) => item.name === step) : null;
+  const observed = part === 'observe' ? src.steps.find((/** @type {any} */ item) => item.name === D.ruleset.scenario.observe) : null;
+  const content = view === 'page:source' ? sourceHtml(D, review) : view === 'page:project' && hit ? projectSource(D, hit, step) :
+    json(D, selected ?? sej ?? realized ?? observed ?? src);
+  const original = !hit || reviewOf(D, review)?.linked || view === 'page:source';
   const title = op?.label ?? st?.name ?? label;
   return `<section class="sr-live-detail"><header>
     <strong>${esc(title)}</strong>
-    <div class="seg">${viewChoice('page:sej', W.sejJson, !original)}${viewChoice('page:source', W.originalSource, original)}</div>
+    <div class="seg">${viewChoice('page:sej', W.sejJson, view === 'page:sej')}${hit ? viewChoice('page:project', W.projectSource, view === 'page:project') : ''}${original ? viewChoice('page:source', W.originalSource, view === 'page:source') : ''}</div>
     ${turn('prev', W.previousHit, index <= 0)}${turn('next', W.nextHit, index < 0 || index === recent.length - 1)}${turn('latest', W.latestHit)}
     ${btn('page:back', icon(GL.close), 'tb icon-only', W.back)}</header>
     <div class="sr-hit-body" tabindex="0">${evidence}${content}</div></section>`;

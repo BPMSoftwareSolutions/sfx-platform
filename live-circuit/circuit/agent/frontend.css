@@ -1183,7 +1183,7 @@
   .sr-hit-body { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; padding: 0 12px; }
   .sr-hit-report { color: var(--ink2); padding-inline: 0; overflow-wrap: anywhere; }
   .sr-hit-report b { color: var(--blue); }
-  .sr-hit-report span { font-family: var(--mono, monospace); color: var(--ink3); }
+  .sr-hit-report select { margin-left: auto; max-width: 100%; padding: 4px 8px; color: var(--ink); background: var(--panel); border: 1px solid var(--line2); border-radius: 5px; font: inherit; }
   .sr-hit-body .sej-out { margin: 0; border: 0; padding: 8px 0; max-height: none; overflow: auto; background: none; }
   .sr-page-monitor .sr-canvas .cm-n.is-sel .cm-s { stroke: var(--green); fill: color-mix(in srgb, var(--green) 24%, var(--bg2)); }
   .sr-app .sr-provider { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; white-space: nowrap; }

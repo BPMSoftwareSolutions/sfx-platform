@@ -70,6 +70,8 @@ Feature: Run a saved page in Project code
     Then I see its SEJ JSON and can open Original source where the revision proves the lines
     And an observed operation shows its callback, result and reached steps
     And my selection stays in place while I use the application
+    And I can select a reached step to read its SEJ JSON and open Project source
+    And Project source identifies the whole callback when the step has no separate line range
 
   @scenario:step-live @providers:ide-js,invocation-join
   Scenario: Step through recent hits in a circuit

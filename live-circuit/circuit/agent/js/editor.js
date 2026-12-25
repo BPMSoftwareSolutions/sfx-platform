@@ -166,7 +166,7 @@ function pointsHtml(D,ide,files) {
 
 /** The project editor on one file: the open one, or o.path, a window of its own in the workspace, whose tabs are the workspace's (o.tabs
  * false). A window on a file other than the open one is passive: its code, editable, and nothing that acts on the open file.
- * @param {any} D @param {any} s @param {any} api @param {string} diagnostic @param {{ path?: string, tabs?: boolean, fileViews?: Function }} [o] */
+ * @param {any} D @param {any} s @param {any} api @param {string} diagnostic @param {{ path?: string, tabs?: boolean, fileViews?: (D:any,s:any,f:any,text:string)=>string }} [o] */
 export function editorHtml(D,s,api,diagnostic,o={}) {
   const ide=s.ide, files=projectFiles(D,api), passive=!!o.path && o.path!==ide.file, f=bufferOf(D,files,ide,o.path ?? ide.file);
   const {words:W,paths:P}=D.surface.workspace;
@@ -214,6 +214,6 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
       <footer><span>${esc(frame?W.paused:dirty?W.working:f.editable?W.editable:W.readOnly)}</span>
        ${ide.caller?'<span>'+esc(W.caller)+' '+esc(basename(ide.caller))+' · '+esc(ide.via)+'</span>':''}
        <span>${esc(api.world.label)} · ${esc(f.digest.slice(7,19))}</span>
-       ${manifest||passive?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(f.language.toUpperCase())}</span></footer>
+       ${manifest||passive||ide.diagram===f.path?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(ide.diagram===f.path&&!passive?W.circuitView:f.language.toUpperCase())}</span></footer>
     </div></div>`;
 }
