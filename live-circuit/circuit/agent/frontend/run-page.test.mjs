@@ -93,6 +93,106 @@ const element = localName => ({
 });
 const documentOf = () => ({ body: element('body'), createElement: element });
 
+test('open-project: the first drawing and the file drawing have the same source links', () => {
+  const { D, s } = reopen();
+  const first = shellHtml(D, s), before = buildKeptFiles(D, s);
+  assert.match(first, /aria-pressed="true" data-t="ide:json"/);
+  assert.ok(s.ide.tabs.includes('features/morning.feature'));
+  const clicked = apply(D, s, 'build:part:field:region');
+  assert.equal(clicked.ide.file, 'circuits/morning.sej.json');
+  assert.equal(clicked.ide.source.site.property, 'given[0].name');
+  assert.ok(shellHtml(D, clicked).includes('<mark class="ed-key">'));
+  const graph = apply(D, clicked, 'ide:circuit'), html = shellHtml(D, graph);
+  assert.equal(html.match(/data-drawing="/g).length, 1);
+  const parts = new Set([...html.matchAll(/data-t="ide:source:([^"]+)"/g)].map(m => m[1]));
+  assert.ok(parts.has('provider:embody') && parts.has('field:region') && parts.has('variant:GREETED'));
+  for (const part of parts) {
+    assert.ok(first.includes('data-t="build:part:' + part + '"'), part);
+    const fromStart = apply(D, s, 'build:part:' + part);
+    assert.deepEqual(fromStart.ide.source, apply(D, graph, 'ide:source:' + part).ide.source, part);
+    assert.deepEqual(buildKeptFiles(D, fromStart), before);
+    assert.equal(buildData(D, fromStart).ran, false);
+  }
+  assert.match(first, /data-t="build:part:fixture:/);
+});
+
+test('open-project: a step the feature cannot reconstruct remains visible in the saved file and the first drawing', () => {
+  const path = 'circuits/morning.sej.json';
+  const saved = JSON.parse(files[path]);
+  saved.steps.push({ ...saved.steps[0], name: 'additional' });
+  const code = { ...files, [path]: JSON.stringify(saved, null, 2) };
+  const { D, s } = reopen(code);
+  const first = shellHtml(D, s);
+  assert.ok(first.includes(D.surface.workspace.words.savedCircuit));
+  assert.ok(first.includes('data-t="build:part:operation:additional"'));
+  const next = apply(D, s, 'build:part:operation:additional');
+  assert.equal(next.ide.source.site.property, 'steps[1].name');
+  assert.ok(shellHtml(D, next).includes('<mark class="ed-key">'));
+  assert.equal(buildFiles(D, next)[path].value.steps.length, 1);
+  assert.deepEqual(buildChanges(D, next, buildChanges(D, s, null).kept).changed, {});
+  assert.equal(buildData(D, next).ran, false);
+});
+
+test('open-source: empty and source-only projects report what is available', () => {
+  for (const code of [{}, { 'src/main.ts': 'export const ready = true;' }]) {
+    const D = project(code), s = initial(D, D.start);
+    const html = shellHtml(D, apply(D, s, 'lay:peek:explorer'));
+    const W = D.surface.workspace.words;
+    assert.ok(html.includes(code['src/main.ts'] ? 'src/main.ts' : W.emptyProject));
+    assert.equal(html.includes(W.pending), !!code['src/main.ts']);
+    assert.doesNotMatch(html, /data-t="ide:circuit"|data-drawing="editor-/);
+  }
+});
+
+test('inspect-declaration: a rule opens in place and unreadable SEJ keeps its original text', () => {
+  const rule = 'rules/local.sej.json', invalid = 'rules/incomplete.sej.json';
+  const { D, s } = reopen({ ...files, [rule]: files['circuits/morning.sej.json'], [invalid]: '{' });
+  const graph = apply(D, apply(D, s, 'ide:open:' + rule), 'ide:circuit');
+  const at = apply(D, graph, 'ide:source:provider:embody');
+  assert.equal(at.ide.source.file, rule);
+  assert.equal(at.ide.source.site.property, 'steps[0].provider');
+  assert.deepEqual(buildKeptFiles(D, at), buildKeptFiles(D, s));
+  const editor = apply(D, at, 'ide:open:' + invalid);
+  assert.equal(apply(D, editor, 'ide:circuit'), editor);
+  assert.ok(shellHtml(D, editor).includes(D.surface.workspace.words.noCircuit));
+});
+
+test('inspect-declaration: a retained estate document resolves bindings by port and keeps compound field types', () => {
+  const path = 'estate/price.sej.json';
+  const { document } = JSON.parse(readFileSync(new URL('../../../../tools/estate-engineering/two-turn-route/inputs/evidence/ev2-document.json', import.meta.url), 'utf8'));
+  const sc = document.scenarios[0];
+  const fields = document.contracts.find(c => c.id === sc.inputContract).schema.properties;
+  const [a, b] = Object.keys(fields);
+  fields[a].type = ['string', 'null'];
+  fields[b].type = ['number', 'string'];
+  document.scenarios.push({ ...sc, scenarioId: sc.scenarioId + '-second', root: false });
+  const { D, s } = reopen({ ...files, [path]: JSON.stringify(document, null, 2) });
+  const open = apply(D, s, 'ide:open:' + path);
+  const tree = apply(D, open, 'ide:folder:' + path);
+  const select = 'ide:locate:' + encodeURIComponent(path) + ':1/event';
+  assert.ok(shellHtml(D, tree).includes('data-t="' + select + '"'));
+  const second = apply(D, apply(D, tree, select), 'ide:circuit');
+  assert.equal(apply(D, second, 'ide:source:given').ide.source.site.property, 'scenarios[1].inputContract');
+  const graph = apply(D, open, 'ide:circuit');
+  const html = shellHtml(D, graph);
+  for (const name of [a, b]) {
+    assert.ok(html.includes('data-t="ide:source:field:' + name + '"'));
+    const selected = apply(D, graph, 'ide:source:field:' + name);
+    assert.equal(selected.ide.source.site.property, 'contracts[1].schema.properties.' + name);
+    assert.equal(selected.ide.source.file, path);
+  }
+  for (const [i, op] of sc.operations.entries()) {
+    const j = sc.portBindings.findIndex(p => p.portId === op.portId);
+    const binding = sc.portBindings[j];
+    const part = 'provider:' + (binding.configuration?.providerId || binding.platformCapabilityId);
+    const provider = apply(D, graph, 'ide:source:' + part);
+    const operation = apply(D, graph, 'ide:source:operation:' + (op.operationId ?? op.portId));
+    assert.ok(provider.ide.source.uses.some(u => u.step === (op.operationId ?? op.portId) &&
+      u.property.startsWith('scenarios[0].portBindings[' + j + '].')));
+    assert.equal(operation.ide.source.site.property, 'scenarios[0].operations[' + i + '].' + (op.operationId ? 'operationId' : 'portId'));
+  }
+});
+
 test('explore-sej: extra project files are visible in Explorer without becoming build outputs', () => {
   const path = 'providers/local/morning.sej.json';
   const { D, s } = reopen({ ...files, [path]: files['circuits/morning.sej.json'] });

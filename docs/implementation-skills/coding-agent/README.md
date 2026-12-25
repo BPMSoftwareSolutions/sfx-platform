@@ -545,6 +545,20 @@ The owner found two interface problems, and each fix was written first as a Gher
     pressing in the page folded it again. Pinned, it stayed open on another project and after a reload. Unpinned, it
     folded. On a project's Project code, the list folded. Both apps' parity recordings hold, 252 of 252 cells each.
 
+### Qualify the shared Project code editor
+
+Every project follows [view-project-file.v1](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).
+Keep the editor, Explorer and source links independent of project identity. Check the saved SEJ against
+the opening drawing as well as the file drawing. A feature can reproduce only part of a saved circuit.
+In that case identify the difference and keep inspection separate from the executable build.
+
+With the staging CLI signed in, run
+`node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/project-ux.mjs`.
+It reads the visible project list and edit history, checks the saved Build files in memory and follows
+source links without admitting runs or writes. Also open each project in the signed-in client.
+Check the imported files and retained transformations there. An empty project explains its state.
+The file and drawing checks do not establish execution or behavioral equivalence.
+
 ## How to change it
 
 - **No SEJ code of the page's own.** Import every strip, reveal, spec, fixture run, kernel resolution, finding,

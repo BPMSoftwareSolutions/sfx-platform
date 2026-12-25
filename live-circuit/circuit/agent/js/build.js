@@ -412,6 +412,12 @@ function filesOf(D, b) {
 }
 /** @param {any} D @param {any} s */
 export const buildFiles = (D, s) => (s.build?.created ? filesOf(projectData(D, s.build.project), s.build) : {});
+/** The file for the source that supplies Build's main drawing, regardless
+ * of file order in the saved project. @param {any} D @param {any} s */
+export function buildCircuitPath(D, s) {
+  const src = sourcesOf(projectData(D, s.build.project), workOf(s.build))[0], P = D.surface.workspace.paths;
+  return src ? P.circuits + '/' + src.id + P.sej : '';
+}
 const editorSets = new WeakMap();
 /** Also show SEJ that the project keeps outside this build. Reading these
  * files must not enroll them in assembly, persistence or a run.
@@ -420,15 +426,20 @@ export function buildEditorFiles(D, s) {
   const files = buildFiles(D, s);
   if (!s.build?.created || !D.takes) return files;
   const cached = editorSets.get(files);
-  if (cached && cached.code === D.code) return cached.out;
+  const b = s.build;
+  const opened = b.writing || b.ran || b.debug || b.executed || b.preview ? null : b.openedAs;
+  if (cached && cached.code === D.code && cached.opened === opened) return cached.out;
   const out = { ...files }, P = D.surface.workspace.paths;
   for (const [path, text] of Object.entries(D.code ?? {})) {
-    if (Object.hasOwn(files, path) || !path.endsWith(P.sej) || typeof text !== 'string') continue;
+    if (!path.endsWith(P.sej) || typeof text !== 'string') continue;
+    const generated = files[path];
+    if (generated && opened?.[path] !== generated.digest) continue;
     let value = null;
     try { value = JSON.parse(text); } catch { /* keep the file readable as received */ }
-    out[path] = { path, name: path.split('/').at(-1), kind: 'sej', language: 'json', text, value, digest: sha256(text) };
+    out[path] = { path, name: path.split('/').at(-1), kind: 'sej', language: 'json', text, value, digest: sha256(text),
+      saved: !!generated && canonical(value) !== canonical(generated.value) };
   }
-  editorSets.set(files, { code: D.code, out });
+  editorSets.set(files, { code: D.code, opened, out });
   return out;
 }
 /** The working revision, by digest: every file the project keeps but its manifest, each by its path and digest. @param {any} D @param {any} b */
@@ -1261,7 +1272,9 @@ export function buildEvidence(D, s, ui) {
   const b = s.build, W = D.build.words, E = D.build.evidence, w = workOf(b), src = sourcesOf(D, w)[0] ?? null, files = buildFiles(D, s), P = D.surface.workspace.paths;
   if (b.sel && src) {
     // A part revealed: the piece of the canonical feature it comes from beside the SEJ it became, linked.
-    const doc = circuitDocOfSej(src), part = b.sel, r = revealOfDoc(doc, part), st = src.steps.find((/** @type {any} */ x) => `operation:${x.name}` === part);
+    const file = buildEditorFiles(D, s)[buildCircuitPath(D, s)];
+    const shown = file?.saved ? file.value : src;
+    const doc = circuitDocOfSej(shown), part = b.sel, r = revealOfDoc(doc, part), st = shown.steps.find((/** @type {any} */ x) => `operation:${x.name}` === part);
     const sej = ui.block(E.sej, st ?? r?.expression ?? null, `${src.id}${st ? ` /steps/${st.name}` : ''}`);
     const reveal = linkedRevealHtmlOf(specOfPart(b.spec, part, { requestSuffix: D.cm.sej.derives.requestSuffix }), sej, { D: D.cm, W: D.cm.panels.feature, paint: ui.paint, icon });
     return ui.wrap(`${ui.head(GL.edit, part.split(':').slice(1).join(':') || part, `${src.id} · ${part}`)}${unlinked(reveal)}${ui.proc(E.processes.part)}`);

@@ -10,6 +10,13 @@ const fill = (t, o) => t.replace(/\{([a-z]+)\}/g, (m, k) => (o[k] === undefined 
 /** A glyph a kind of thing wears, held to the app's glyphs. @param {string} k */
 const glyph = (k) => { const g = V.glyphs[k] ?? k; if (!iconNames.includes(g)) throw new Error(`no glyph is named ${g} (${k})`); return g; };
 const r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
+/** A schema can name several types. Use a single known non-null type for
+ * its mark only. Keep the complete declaration in the field and its detail.
+ * @param {unknown} type */
+function fieldMark(type) {
+  const kinds = [...new Set(String(type ?? '').split(/[,|]/).map(t => t.trim()).filter(t => t !== 'null'))];
+  return kinds.length === 1 && ['string', 'integer', 'number', 'boolean', 'array', 'object'].includes(kinds[0]) ? kinds[0] : 'unread';
+}
 /** How wide words stand at a size, in the drawing's units. @param {string} s @param {number} size */
 const wide = (s, size) => s.length * size * V.advance;
 /** Words cut to a width, the cut said with an ellipsis. @param {string} s @param {number} w @param {number} size */
@@ -779,7 +786,7 @@ function blueprint(cap, runs) {
     A.node({
       id: `field-${i + 1}`, part: 'field', label: f.name, cls: `${A.tone('given')}${f.required ? ' cm-s-required' : ''}`, box: [x, y, w, G.pill.height], at: 'field', n: i + 1,
       shapes: [A.rect([x, y, w, G.pill.height], 'cm-s cm-s-pill', G.pill.height / 2), A.circle(x + 20, y + G.pill.height / 2, 6, f.required ? 'cm-s cm-s-dot' : 'cm-s cm-s-ring')],
-      glyphs: [A.g(f.type ?? 'unread', x + w - 34, y + 11, 24, 'cm-g-quiet')],
+      glyphs: [A.g(fieldMark(f.type), x + w - 34, y + 11, 24, 'cm-g-quiet')],
       words: [A.t(x + 36, y + 30, fit(f.name, w - 80, T.name), T.name, 'cm-w-name')],
       pop: [f.name, fill(W['pop-type'], { type: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }), fill(W['pop-contract'], { v: cap.given.contract })],
     });
@@ -1003,7 +1010,7 @@ function wideView(cap, runs, kernels = KS, kernel = null) {
     A.node({
       id: `field-${i + 1}`, part: 'field', label: f.name, cls: `${A.tone('given')}${f.required ? ' cm-s-required' : ''}`, box: [x, y, w, G.pill.height], at: 'field', n: i + 1,
       shapes: [A.rect([x, y, w, G.pill.height], 'cm-s cm-s-pill', G.pill.height / 2), A.circle(x + 20, y + G.pill.height / 2, 6, f.required ? 'cm-s cm-s-dot' : 'cm-s cm-s-ring')],
-      glyphs: [A.g(f.type ?? 'unread', x + w - 34, y + 11, 24, 'cm-g-quiet')],
+      glyphs: [A.g(fieldMark(f.type), x + w - 34, y + 11, 24, 'cm-g-quiet')],
       words: [A.t(x + 36, y + 30, fit(f.name, w - 80, T.name), T.name, 'cm-w-name')],
       pop: [f.name, fill(W['pop-type'], { type: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }), fill(W['pop-contract'], { v: cap.given.contract })],
     });
@@ -1672,7 +1679,7 @@ function components(cap, runs, work) {
   put('given-1', {
     kind: 'given', title: cap.given.contract ?? CW.input, glyph: 'input-mark', tone: 'quiet', sub: fieldsSaid(cap.given.fields),
     trail: [{ glyph: 'input-mark', label: CW.input, to: to('given') }],
-    facts: cap.given.fields.map((/** @type {any} */ f, /** @type {number} */ i) => ({ glyph: glyph(f.type ?? 'unread'), label: f.name, value: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, note: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional, tone: f.required ? 'good' : 'quiet', about: fill(W['pop-type'], { type: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }), to: to('field', i + 1) })),
+    facts: cap.given.fields.map((/** @type {any} */ f, /** @type {number} */ i) => ({ glyph: glyph(fieldMark(f.type)), label: f.name, value: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, note: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional, tone: f.required ? 'good' : 'quiet', about: fill(W['pop-type'], { type: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }), to: to('field', i + 1) })),
     sets: row(CW['contracts-title'], 'contract', [
       { glyph: 'input-mark', label: CW.input, value: cap.contracts.input ?? '—', tone: 'quiet', about: CW['contract-input-about'], to: to('given') },
       { glyph: 'receipt', label: CW.output, value: cap.contracts.output ?? '—', tone: 'quiet', about: CW['contract-output-about'], to: to('outcome', 1) },
@@ -1681,8 +1688,8 @@ function components(cap, runs, work) {
     actions: [{ glyph: 'plus', text: CW['add-to-change'], to: to('change') }],
   });
   cap.given.fields.forEach((/** @type {any} */ f, /** @type {number} */ i) => put(keyOf('field', i + 1), {
-    kind: 'field', title: f.name, glyph: glyph(f.type ?? 'unread'), tone: f.required ? 'good' : 'quiet', sub: fill(W['pop-type'], { type: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }),
-    trail: [{ glyph: 'input-mark', label: CW.input, to: to('given') }, { glyph: glyph(f.type ?? 'unread'), label: f.name, to: to('field', i + 1) }],
+    kind: 'field', title: f.name, glyph: glyph(fieldMark(f.type)), tone: f.required ? 'good' : 'quiet', sub: fill(W['pop-type'], { type: f.type ?? unreadOf(cap, '/given/fields/type')?.label ?? W.unread, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }),
+    trail: [{ glyph: 'input-mark', label: CW.input, to: to('given') }, { glyph: glyph(fieldMark(f.type)), label: f.name, to: to('field', i + 1) }],
     prev: i > 0 ? to('field', i) : null, next: i < cap.given.fields.length - 1 ? to('field', i + 2) : null,
     facts: ['string', 'integer', 'number', 'boolean', 'array', 'object'].map((t) => ({ glyph: glyph(t), label: t, value: t === f.type ? '●' : '○', tone: t === f.type ? 'good' : 'quiet', about: fill(W['pop-type'], { type: t, req: f.required ? W.required : f.required == null ? W['requirement-unread'] : W.optional }), to: to('change') }))
       .concat([{ glyph: f.required ? 'check-circle' : 'minus', label: W.required, value: f.required == null ? W.unread : f.required ? '●' : '○', tone: f.required ? 'good' : 'quiet', about: fill(W['pop-contract'], { v: cap.given.contract }), to: to('change') }]),

@@ -53,7 +53,7 @@ export function camera(app, C) {
       if (focus !== cam.focus) { cam.focus = focus; cam.whole = false; }
       // In a file, selection marks the return point. Keep the other source
       // targets in reach and leave a manual pan or zoom untouched.
-      if (cam.follow && lens?.classList.contains('ed-views')) cam.whole = true;
+      if (cam.follow && lens?.matches('.ed-views, .sr-bcircuit')) cam.whole = true;
       cam.box = cam.follow || !cam.box ? (cam.whole ? frameOf(whole, whole, cw, ch, Math.min(cw / whole.w, ch / whole.h)) : tied(svg, whole, cw, ch) ?? framing(svg, cw, ch, C)) : shaped(cam.box, cw, ch);
       setBox(svg, cam.box);
     }

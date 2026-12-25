@@ -52,7 +52,14 @@ export function projectFiles(D, api) {
     const text = attrs.text ?? sourceText(attrs.value);
     files[path] = { path, name: basename(path), language: valuesOf(D.languages), ...attrs, text, digest: sha256(text) };
   };
-  for (const f of D.project.from.files) entry(P.repository + '/' + f.path, { language: f.language, kind: 'import', name: f.path, text: D.code[f.path], origin: f });
+  for (const f of D.project.from.files) {
+    const text = D.code[f.path];
+    let value;
+    if (f.path.endsWith(P.sej)) {
+      try { value = JSON.parse(text); } catch { /* Keep the source readable. */ }
+    }
+    entry(P.repository + '/' + f.path, { language: f.language, kind: 'import', name: f.path, text, origin: f, value });
+  }
   const circuit = (/** @type {string} */ id) => P.circuits + '/' + id + P.sej;
   if (api.doc) {
     for (const sc of api.doc.scenarios) {
@@ -114,10 +121,11 @@ export function bufferOf(D, files, ide, path) {
   return { ...f, value, text, digest: sha256(text), error };
 }
 
-/** Index the original, already validated JSON. Only root properties and direct
- * members of circuit records can own a component. Strings, nested expressions
- * and schemas can contain the very same names as those declarations.
+/** Index the original JSON by exact path, including nested contract fields
+ * and port bindings. Expressions can contain the same names as declarations.
  * @typedef {{ property:string, line:number, offset:number, from:number, to:number }} Site */
+/** @param {string} path @param {string} key */
+const member = (path, key) => /^[\w-]+$/.test(key) ? (path ? path + '.' : '') + key : path + '[' + JSON.stringify(key) + ']';
 /** @type {WeakMap<object, Record<string,Site>>} */
 const sites = new WeakMap();
 /** @param {any} file @returns {Record<string,Site>} */
@@ -125,20 +133,22 @@ export function circuitSites(file) {
   const cached = sites.get(file);
   if (cached) return cached;
   const found = Object.create(null), text = /** @type {string} */ (file.text);
-  let depth = 0, section = '', index = 0, line = 0, start = 0, newline = text.indexOf('\n');
+  const stack = /** @type {{path:string, property:string, array:boolean, index:number}[]} */ ([]);
+  let line = 0, start = 0, newline = text.indexOf('\n');
   for (const token of text.matchAll(/"(?:\\.|[^"\\])*"(\s*:)?|[{}\[\],]/g)) {
     const [raw, colon] = token;
-    if (raw === '[' || raw === '{') { depth++; continue; }
-    if (raw === ']' || raw === '}') { depth--; continue; }
-    if (raw === ',' && depth === 2) index++;
-    if (!colon || !(depth === 1 || (depth === 3 && section))) continue;
-    const literal = raw.slice(0, -colon.length), key = JSON.parse(literal);
-    if (depth === 1) {
-      section = ['steps', 'given', 'outcomes'].includes(key) ? key : '';
-      index = 0;
-      if (!/^\w+$/.test(key)) continue;
+    const parent = stack.at(-1);
+    if (raw === '[' || raw === '{') {
+      const path = parent?.array ? parent.path + '[' + parent.index + ']' : parent?.property ?? '';
+      stack.push({ path, property: '', array: raw === '[', index: 0 });
+      continue;
     }
-    const property = depth === 1 ? key : section + '[' + index + '].' + key;
+    if (raw === ']' || raw === '}') { stack.pop(); continue; }
+    if (raw === ',' && parent?.array) parent.index++;
+    // A binding's configuration is the deepest record that owns a link.
+    if (!colon || !parent || stack.length > 6) continue;
+    const literal = raw.slice(0, -colon.length);
+    const property = parent.property = member(parent.path, JSON.parse(literal));
     const offset = token.index;
     while (newline !== -1 && newline < offset) {
       line++;
@@ -159,13 +169,52 @@ export function fileSource(ide, file) {
   return at && ide.file === file.path && at.file === file.path && at.digest === file.digest ? at : null;
 }
 
+/** Read an estate declaration for inspection only. Each operation resolves
+ * its own port by identity. Keep both ends in the original file, even when
+ * the binding order differs from the order in which operations run.
+ * @param {any} file @param {number} index */
+function estateScenario(file, index) {
+  const src = file.value;
+  if (src?.document !== 'sidefx-capability-authority.v1' || !Array.isArray(src.scenarios)) return null;
+  const sc = src.scenarios[index], scenario = 'scenarios[' + index + '].';
+  if (!sc?.eventId || !Array.isArray(src.contracts) || !Array.isArray(sc.portBindings) ||
+      !Array.isArray(sc.operations) || !Array.isArray(sc.variants)) return null;
+  const input = src.contracts.findIndex((/** @type {any} */ c) => c?.id === sc.inputContract);
+  const schema = src.contracts[input]?.schema;
+  if (!schema || typeof src.capabilityId !== 'string') return null;
+  const fields = Object.entries(schema.properties ?? {}).map(([name, field]) =>
+    ({ name, type: field?.type, required: Array.isArray(schema.required) && schema.required.includes(name) }));
+  const bindings = new Map(), ports = new Map(), providers = new Map();
+  for (const [i, binding] of sc.portBindings.entries()) {
+    const id = binding?.portId, platform = binding?.platformCapabilityId, target = binding?.configuration?.providerId;
+    if (!id || !platform || ports.has(id)) return null;
+    ports.set(id, { id, platform, provider: target || platform });
+    bindings.set(id, scenario + 'portBindings[' + i + '].' + (target ? 'configuration.providerId' : 'platformCapabilityId'));
+  }
+  const operations = [];
+  for (const op of sc.operations) {
+    const port = ports.get(op?.portId);
+    if (!port) return null;
+    const { provider } = port;
+    providers.set(provider, { id: provider, name: provider, declared: true });
+    operations.push({ name: op.operationId ?? port.id, kind: 'invocation', slot: port.id, provider });
+  }
+  if (sc.variants.some((/** @type {any} */ v) => !v?.variantId)) return null;
+  const variants = sc.variants.map((/** @type {any} */ v) => ({ id: v.variantId, classification: v.classification }));
+  const doc = { id: src.capabilityId, label: 'current', words: { columns: 'filled', intent: src.meaning?.intent },
+    source: { authority: { id: sc.eventAuthority } }, given: { contract: sc.inputContract, fields },
+    event: { id: sc.eventId }, then: { contract: sc.outcomeContract, variants },
+    operations, slots: [...ports.values()], providers: [...providers.values()] };
+  return { doc, paths: { scenario, fields: 'contracts[' + input + '].schema.properties', steps: scenario + 'operations', bindings } };
+}
+
 /** The file tree and the drawing share one index. Keep the owning file and
  * its character positions, never a second document for a port or a field.
- * @param {any} D @param {any} file */
-export function sejOutline(D, file) {
+ * @param {any} D @param {any} file @param {number} [scenario] */
+export function sejOutline(D, file, scenario = 0) {
   const links = new Map(), sections = /** @type {any[]} */ ([]), W = D.surface.workspace.words;
-  let src = file.value;
-  if (!src) { try { src = JSON.parse(file.text); } catch { return { links, sections }; } }
+  const src = file.value;
+  if (!src) return { links, sections, doc: null };
   const locations = circuitSites(file);
   const add = (/** @type {string} */ part, /** @type {string} */ label, /** @type {any[]} */ uses) => {
     const link = { part, label, uses: uses.filter(Boolean) };
@@ -177,13 +226,19 @@ export function sejOutline(D, file) {
     if (link.uses.length) sections.push({ ...link, items: items.filter(x => x.uses.length) });
   };
   const records = (/** @type {any} */ list) => /** @type {any[]} */ (Array.isArray(list) ? list : []);
-  const inputs = records(src?.given).map((x,i) => add('field:' + x?.name, x?.name, [locations['given[' + i + '].name']]));
-  const outcomes = records(src?.outcomes).map((x,i) => add('variant:' + x?.id, x?.id, [locations['outcomes[' + i + '].id']]));
+  const declaration = estateScenario(file, scenario);
+  const { doc, paths } = declaration ?? {};
+  const inputs = records(doc?.given.fields ?? src.given).map((x,i) => add('field:' + x?.name, x?.name,
+    [locations[paths ? member(paths.fields, x.name) : 'given[' + i + '].name']]));
+  const outcomes = records(doc?.then.variants ?? src.outcomes).map((x,i) => add('variant:' + x?.id, x?.id,
+    [locations[paths ? paths.scenario + 'variants[' + i + '].variantId' : 'outcomes[' + i + '].id']]));
   const providers = new Map(), calls = /** @type {any[]} */ ([]);
-  const steps = records(src?.steps).map((x,i) => {
-    const step = x?.name, prefix = 'steps[' + i + '].';
-    const at = locations[prefix + 'name'], provider = x?.provider || x?.runs;
-    const site = locations[prefix + (x?.provider ? 'provider' : 'runs')];
+  const steps = records(doc?.operations ?? src.steps).map((x,i) => {
+    const step = x?.name, prefix = paths ? paths.steps + '[' + i + '].' : 'steps[' + i + '].';
+    const at = paths ? locations[prefix + 'operationId'] ?? locations[prefix + 'portId'] : locations[prefix + 'name'];
+    const provider = x?.provider || x?.runs;
+    const site = locations[paths ? paths.bindings.get(x.slot) : prefix + (x?.provider ? 'provider' : 'runs')];
+    if (paths) add('slot:' + x.slot, x.slot, [locations[prefix + 'portId']]);
     if (provider && site) {
       const call = { ...site, step };
       calls.push(call);
@@ -192,11 +247,16 @@ export function sejOutline(D, file) {
     }
     return add('operation:' + step, step, [at && { ...at, step }]);
   });
-  group('given', W.inputSection, [locations.given], inputs);
-  group('event', W.eventSection, [locations.intent ?? locations.id ?? locations.steps], steps);
-  group('legend-provider', W.providersSection, calls.length ? calls : [locations.steps], [...providers.values()]);
-  group('then', W.outcomesSection, [locations.outcomes], outcomes);
-  return { links, sections };
+  const here = paths?.scenario ?? '';
+  const operations = locations[paths?.steps ?? 'steps'];
+  add('capability', doc?.id ?? src.id, [locations.capabilityId ?? locations.id]);
+  add('authority', doc?.source.authority.id ?? src.id, [locations[here + 'eventAuthority'] ?? operations]);
+  add('open-circuit', W.eventSection, [operations]);
+  group('given', W.inputSection, [locations[here + 'inputContract'] ?? locations.given], inputs);
+  group('event', W.eventSection, [locations[here + 'eventId'] ?? locations.intent ?? locations.id ?? operations], steps);
+  group('legend-provider', W.providersSection, calls.length ? calls : [operations], [...providers.values()]);
+  group('then', W.outcomesSection, [locations[here + 'outcomeContract'] ?? locations.outcomes], outcomes);
+  return { links, sections, doc };
 }
 
 /** Each step of a circuit file by the line its name stands on. @param {any} file @returns {Record<string, number>} */

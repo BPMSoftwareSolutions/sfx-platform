@@ -40,11 +40,11 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
-import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, circuitSites, fileSource, sejOutline, workingProjectOf } from './project-files.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, fileSource, sejOutline, workingProjectOf } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
 import { formInput } from './page-provider.js';
-import { buildStart, buildPress, buildType, buildFiles, buildEditorFiles, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData, workOf, worldOf, buildKernels } from './build.js';
+import { buildStart, buildPress, buildType, buildFiles, buildEditorFiles, buildCircuitPath, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData, workOf, worldOf, buildKernels } from './build.js';
 import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive, langWorks, langNeedOf, langDocs } from './language.js';
 import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows, proveEvidence, provePresent, proveActive, proveOpened, proveWorks } from './prove.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, slidOf, windowOf } from '../../sej/js/windows.js';
@@ -191,24 +191,32 @@ export function apply(D, s, t) {
     return t === 'page:stop' ? closed : apply(D, closed, t);
   }
   // File views change no project, dock, preview, fixture or debugger state.
-  if (t === 'ide:json' || t === 'ide:circuit' || /^ide:(source|use|locate):/.test(t)) {
-    const outline = /^ide:locate:([^:]+):(.+)$/.exec(t);
-    const path = outline ? decodeURIComponent(outline[1]) : s.ide.file;
-    const file = bufferOf(D, projectFiles(D, workspaceApi(D, s)), s.ide, path);
+  const buildPart = s.build && !s.lang?.active && !s.prove && t.startsWith('build:part:') && pressedAs(D, s, t) === t;
+  if (buildPart || t === 'ide:json' || t === 'ide:circuit' || /^ide:(source|use|locate):/.test(t)) {
+    const outline = /^ide:locate:([^:]+):(?:(\d+)\/)?(.+)$/.exec(t);
+    const files = projectFiles(D, workspaceApi(D, s));
+    const path = buildPart ? buildCircuitPath(D, s) : outline ? decodeURIComponent(outline[1]) : s.ide.file;
+    const file = bufferOf(D, files, s.ide, path);
     if (!file || file.error || !file.path.endsWith(D.surface.workspace.paths.sej)) return s;
-    const drawable = file.sc || file.kind === 'circuit';
+    const drawable = drawableFile(D, s, file);
     if (t === 'ide:json' || t === 'ide:circuit') return drawable ? { ...s, ide: { ...s.ide, diagram: t === 'ide:circuit' ? file.path : null } } : s;
-    const jump = t.startsWith('ide:source:');
-    if (!outline && (jump !== (s.ide.diagram === file.path) || (jump && !drawable))) return s;
-    const link = outline ? sejOutline(D, file).links.get(outline[2])
-      : jump ? fileCircuit(D, s, file).links.get(t.slice('ide:source:'.length)) : fileSource(s.ide, file);
+    const jump = buildPart || t.startsWith('ide:source:');
+    if (!buildPart && !outline && (jump !== (s.ide.diagram === file.path) || (jump && !drawable))) return s;
+    const scenario = outline ? Number(outline[2] ?? 0) : fileSource(s.ide, file)?.scenario ?? 0;
+    const link = outline ? sejOutline(D, file, scenario).links.get(outline[3])
+      : jump ? fileCircuit(D, s, file).links.get(t.slice(buildPart ? 'build:part:'.length : 'ide:source:'.length)) : fileSource(s.ide, file);
     if (!link) return s;
     const index = jump || outline ? 0 : link.index + (t === 'ide:use:next' ? 1 : t === 'ide:use:previous' ? -1 : NaN);
     const site = link.uses[index];
     if (!site) return s;
-    const opened = outline && (s.ide.file !== path || !s.ide.enabled) ? apply(D, s, 'ide:open:' + path) : s;
+    // Leave the Inspector's selection and slide/fold behavior to the original
+    // press. Opening the source must not replace it with a second selection.
+    const selected = buildPart ? peeked(D, s, t, applied(D, s, t)) : s;
+    if (buildPart && !selected.build.sel) return { ...selected, ide: { ...selected.ide, source: null } };
+    const opened = buildPart ? { ...selected, ide: buildPress(D, selected, 'open:' + path).ide }
+      : outline && (s.ide.file !== path || !s.ide.enabled) ? apply(D, s, 'ide:open:' + path) : s;
     const ide = opened.ide;
-    const source = { ...link, file: file.path, digest: file.digest, index, site };
+    const source = { ...link, file: file.path, digest: file.digest, scenario, index, site };
     return { ...opened, ide: { ...ide, diagram: null, source, focus: ide.frames.length ? ide.focus : site.step ?? '',
       highlight: null, suggestions: [] } };
   }
@@ -836,33 +844,47 @@ function circuitSvg(D, src, K, o = {}) {
   return wideChipSvg(c.lay, { ...o, esc });
 }
 
+/** Additional declarations are read-only. Unsupported source stays readable
+ * without admitting it to Build or obscuring a different, working circuit.
+ * @param {any} D @param {any} s @param {any} file */
+function drawableFile(D, s, file) {
+  if (file.sc || file.kind === 'circuit') return true;
+  if (file.kind === 'binding' || !file.value) return false;
+  const v = file.value;
+  if (!v.capabilityId && !(typeof v.id === 'string' && Array.isArray(v.given) && Array.isArray(v.steps) && Array.isArray(v.outcomes))) return false;
+  try { return !!fileCircuit(D, s, file).lay; } catch { return false; }
+}
+
 /** Give the editor the same operation identities the drawing uses. A call
  * belongs to one step. A provider or kernel can serve many, even across pages.
- * @param {any} D @param {any} s @param {any} file */
-function fileCircuit(D, s, file) {
-  const src = file.value, K = file.sc ? chipKernels(D, file.sc) : buildKernels(projectData(D, s.build.project));
-  const { doc, lay } = laid(D, src, K.kernel, K.kernels);
-  const locations = circuitSites(file), { links } = sejOutline(D, file);
-  const steps = locations.steps, observe = links.get('operation:' + D.ruleset.scenario.observe)?.uses ?? [locations.outcomes];
+ * @param {any} D @param {any} s @param {any} file @param {any} [drawing] */
+function fileCircuit(D, s, file, drawing) {
+  const src = file.value, K = file.sc ? chipKernels(D, file.sc) : s.build ? buildKernels(projectData(D, s.build.project)) : { kernel: null, kernels: D.cm.kernels };
+  const { links, doc: authority } = sejOutline(D, file, fileSource(s.ide, file)?.scenario);
+  if (src.capabilityId && !authority) throw Error(D.surface.workspace.words.noCircuit);
+  const { doc, lay } = drawing ?? (authority ? { doc: authority, lay: projectChip(authority, K) } : laid(D, src, K.kernel, K.kernels));
   const usesOf = (/** @type {string} */ part) => links.get(part)?.uses ?? [];
+  const observe = links.get('operation:' + D.ruleset.scenario.observe)?.uses ?? usesOf('then');
   const kernels = new Map();
   const parts = lay.parts.map((/** @type {any} */ p) => {
     const { node, kind } = p;
+    if (kind === 'fixture' || kind === 'fixtures') return p;
     const t = node.id === 'open-circuit' || !p.t || (kind === 'variant' && !p.key) ? node.id : p.t;
     const sites = () => {
       switch (t) {
-        case 'capability': return [locations.id];
         case 'legend-given': return usesOf('given');
-        case 'authority': case 'legend-when': case 'open-circuit': return [steps];
+        case 'legend-when': return usesOf('open-circuit');
         case 'legend-then': return usesOf('then');
         case 'legend-observe': return observe;
       }
       if (kind === 'variant' && !p.key) return usesOf('then');
       if (p.pageSteps) return p.pageSteps.flatMap((/** @type {string} */ name) => usesOf('operation:' + name));
       if (kind === 'slot' || kind === 'kernel') {
+        if (kind === 'slot' && links.has(t)) return usesOf(t);
         const uses = node.steps.flatMap((/** @type {number} */ n) => {
           const op = doc.operations[n - 1];
-          return usesOf('provider:' + (op.provider ?? op.calls)).filter((/** @type {any} */ u) => u.step === op.name);
+          const calls = usesOf('provider:' + (op.provider ?? op.calls)).filter((/** @type {any} */ u) => u.step === op.name);
+          return calls.length ? calls : usesOf('operation:' + op.name);
         });
         if (kind === 'slot') return uses;
         if (!kernels.has(t)) kernels.set(t, []);
@@ -894,21 +916,23 @@ function sourceTrail(W, at) {
  * @param {any} D @param {any} s @param {any} file @param {string} code */
 function fileViews(D, s, file, code) {
   const W = D.surface.workspace.words, current = s.ide.file === file.path;
-  const drawable = current && (file.sc || file.kind === 'circuit');
+  const drawable = current && drawableFile(D, s, file);
   const graph = drawable && !file.error && s.ide.diagram === file.path;
   const choice = (/** @type {string} */ action, /** @type {string} */ glyph, /** @type {string} */ label, /** @type {boolean} */ on, disabled = false) =>
     `<button type="button" class="seg-b${on ? ' on' : ''}" aria-pressed="${on}" data-t="ide:${action}"${disabled ? ' disabled' : ''}>${icon(glyph)}${esc(label)}</button>`;
-  const toggle = drawable ? `<div class="seg" role="group" aria-label="${esc(W.fileView)}">${choice('json', GL.code, W.sejJson, !graph)}${choice('circuit', GL.assembly, W.circuitView, graph, !!file.error)}</div>` : '';
+  const toggle = current && file.kind !== 'binding' ? `<div class="seg" role="group" aria-label="${esc(W.fileView)}">${choice('json', GL.code, W.sejJson, !graph)}${choice('circuit', GL.assembly, W.circuitView, graph, !drawable || !!file.error)}</div>${drawable ? '' : esc(W.noCircuit)}` : '';
   const at = fileSource(s.ide, file);
   let drawing = '';
   if (graph) {
     const src = file.value, { lay } = fileCircuit(D, s, file);
     const sel = at?.part ?? (file.sc && s.ide.focus ? 'operation:' + s.ide.focus : null);
     const svg = wideChipSvg(lay, { navigate: true, prefix: 'ide:source:', sel, esc });
-    drawing = canvas('editor-' + file.digest, lay.w, lay.h, svg, src.intent || src.id, sel ?? '');
+    const scenario = src.scenarios?.[at?.scenario ?? 0];
+    drawing = canvas('editor-' + file.digest + (scenario ? '-' + scenario.scenarioId : ''), lay.w, lay.h, svg, scenario?.scenarioId || src.intent || src.id || src.capabilityId, sel ?? '');
   }
   return `<section class="ed-views${graph ? ' lens' : ''}">
     <div class="ed-crumb">${toggle}${graph ? '' : sourceTrail(W, at)}<span title="${esc(file.path)}">${esc(file.path.split('/').join('  /  '))}</span><small>${esc(file.digest.slice(7, 19))}</small>${graph ? camBar(D) : ''}</div>
+    ${file.saved ? '<div class="ed-crumb" role="status">' + esc(W.savedCircuit) + '</div>' : ''}
     <div class="ed-buffer"${graph ? ' inert' : ''}>${code}</div>${drawing}</section>`;
 }
 /** The part a tie's end names: the part itself, else the first of its kind. @param {any} lay @param {string} end */
@@ -1944,7 +1968,8 @@ function assemblyPage(D, s) {
   const lv0 = levelAt(D, OA.assembly), end = `${gainCmd(D, s)}${camBar(D)}`, status = statusLine(D, s);
   // Before Transform: the project and the one thing to do. No function of the code is drawn as a circuit of its own.
   if (!A) {
-    const V = D.surface.verbs, body = `<p class="ed-note">${icon(GL.agent)}<span>${esc(fill(V.empty, { project: D.project.name, revision: w.label }))}</span></p>`;
+    const message = D.project.from.files.length ? fill(D.surface.verbs.empty, { project: D.project.name, revision: w.label }) : D.surface.workspace.words.emptyProject;
+    const body = `<p class="ed-note">${icon(GL.agent)}<span>${esc(message)}</span></p>`;
     return pane('sr-asml', cbar(`${lv0.code} · ${lv0.label}`, verbCmd(D, s), end), body, status);
   }
   const sc = chipSc(D, s);
@@ -2421,6 +2446,10 @@ export function modeOf(D, s) { return s.livePage ? 'preview' : s.build ? 'build'
 /** Is the application's output beside the editor: the run of the entry file, unedited, on its own fixture. @param {any} D @param {any} s */
 const outputShown = (D, s) => s.ide.enabled && !s.build && s.executed.includes(s.rev) && !!s.run && !Object.keys(s.ide.edits).length &&
   s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture === s.run) && !s.ide.frames.length && !s.ide.message;
+/** A file diagram already supplies the circuit. Keep the running circuit
+ * alongside the preview and the proof when either is in use.
+ * @param {any} D @param {any} s */
+const showBuildCircuit = (D, s) => !s.ide.diagram || s.ide.diagram !== s.ide.file || !!buildPreview(D, s) || s.lang?.active || !!proveActive(D, s);
 /** Every window the state draws, by id: one for each file open. @param {any} D @param {any} s @returns {string[]} */
 export function presentOf(D, s) {
   const mode = modeOf(D, s), out = s.ide.hidden ? [] : ['explorer'];
@@ -2428,7 +2457,9 @@ export function presentOf(D, s) {
   if (mode === 'assembly') return [...out, 'page', 'scenario', ...(s.dock ? ['agent'] : [])];
   const files = projectFiles(D, workspaceApi(D, s));
   const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
-  if (mode === 'build') return [...out, 'circuit', ...open, ...(buildPreview(D, s) ? ['application'] : []), ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
+  if (mode === 'build') {
+    return [...out, ...(showBuildCircuit(D, s) ? ['circuit'] : []), ...open, ...(buildPreview(D, s) ? ['application'] : []), ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
+  }
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), 'scenario', ...(s.dock ? ['agent'] : [])];
 }
 /** Is a window on the screen: drawn by the mode, not hidden, folded away (but the one slid out), behind another tab or the one maximized. @param {any} D @param {any} s @param {string} id */
@@ -2551,12 +2582,19 @@ export function resolutionPage(D, s) {
     // what the last step changed in the SEJ, and the inspector.
     const B = projectData(D, s.build.project).build, files = buildEditorFiles(D, s);
     const ui = { btn, cmd, cbar, lens, guide, canvas, fileViews, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gain: gainCmd(D, s),
-      circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const c = laid(D, src, K.kernel, K.kernels, o?.driven ? true : null); return { svg: circuitSvg(D, src, K, o), w: c.lay.w, h: c.lay.h }; },
+      circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => {
+        const c = laid(D, src, K.kernel, K.kernels, o?.driven ? true : null), P = D.surface.workspace.paths;
+        const file = o?.prefix === 'build:part:' && !s.lang?.active && !s.prove && files[P.circuits + '/' + src.id + P.sej];
+        const lay = file?.saved ? (drawableFile(D, s, file) ? fileCircuit(D, s, file).lay : null)
+          : file ? fileCircuit(D, s, file, c).lay : c.lay;
+        if (!lay) return { svg: '<p role="alert">' + esc(W.noCircuit) + '</p>', w: c.lay.w, h: c.lay.h };
+        return { svg: wideChipSvg(lay, { ...o, navigate: !!file, esc }), w: lay.w, h: lay.h };
+      },
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };
     ui.acts = langActs(D, s, ui);
     const bw = buildWindows(D, s, ui), lw = langWindows(D, s, ui);
     if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, s.ide, files, { title: s.build.created ? B.name : B.words.newTitle, pending: B.words.pending, framed: true }) });
-    add('circuit', { html: bw.circuit, sub: s.build.created ? B.name : '' });
+    if (showBuildCircuit(D, s)) add('circuit', { html: bw.circuit, sub: s.build.created ? B.name : '' });
     for (const p of s.ide.tabs) { const f = bw.file(p); if (f) add(`file:${p}`, { html: f.html, title: f.title, sub: f.sub, press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined }); }
     // A language view for each profile open: the circuit written in its language (agent/js/language.js).
     for (const id of s.lang?.open ?? []) add(`${D.language.window}:${id}`, { ...lw[id], press: `lang:front:${id}`, close: `lang:close:${id}` });

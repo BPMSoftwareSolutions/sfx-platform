@@ -219,7 +219,10 @@ test('test data: saved as the page keeps it and reopened, the feature and its SE
   const digests = (/** @type {any} */ Y, /** @type {any} */ y) => Object.fromEntries(Object.values(buildFiles(Y, y)).map((f) => [f.path, f.digest]));
   assert.deepEqual(digests(back.X, back.s), digests(X, s), 'every file by digest');
   assert.equal(buildResult(back.X, back.s).status, B.outcomes.built, 'still BUILT');
-  assert.equal(back.s.ide.file, buildFeaturePath(back.X, back.s.build), 'its feature open in the editor');
+  const feature = buildFeaturePath(back.X, back.s.build);
+  assert.ok(back.s.ide.tabs.includes(feature), 'its feature open in the editor');
+  assert.equal(buildFiles(back.X, back.s)[back.s.ide.file].kind, 'circuit', 'its SEJ beside the drawing');
+  assert.equal(apply(back.X, back.s, 'ide:open:' + feature).ide.file, feature, 'its feature one tab away');
   assert.ok(back.s.lang, 'Edit open on the circuit it holds');
   assert.deepEqual(buildChanges(back.X, back.s, null).changed, {}, 'reopening keeps nothing');
   assert.deepEqual(keptPortsOf(back.X, files).map((p) => p.id).sort(), PORTS.map((p) => p.id).sort(), 'the ports it bound, bound again from what it keeps');

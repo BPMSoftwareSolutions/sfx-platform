@@ -29,7 +29,7 @@ import { ctx, scenarioSej, heldDocs, needOfPress } from './resolution-view.js';
 import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
-import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
+import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildFiles, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
 import FK from '../../kernel/data/kernel.json' with { type: 'json' };
@@ -130,8 +130,17 @@ export function buildOpened(D, s, files, named) {
     (/** @type {any} */ f) => typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest));
   const opened = { ...s, build: { ...b, project: D.project.id, stale } };
   const x = b.feature != null ? buildPress(D, opened, `open:${buildFeaturePath(D, opened.build)}`) : opened;
-  const circuit = Object.keys(buildKeptFiles(D, x)).some((f) => f.startsWith(`${P.circuits}/`));
-  return circuit ? { ...x, lang: langStart() } : x;
+  // Keep the feature in its tab. A saved circuit opens beside the drawing
+  // with the same SEJ JSON and Circuit controls as a transformed file.
+  const circuit = buildCircuitPath(D, x);
+  if (!circuit) return x;
+  // A feature can reproduce only part of a saved circuit. Pin the initial
+  // compiler result for comparison in the editor. Never substitute saved
+  // expressions into the world that Build assembles and runs.
+  const compiled = Object.values(buildFiles(D, x)).filter(f => f.kind === 'circuit' && typeof files[f.path] === 'string' &&
+    f.text.trimEnd() !== files[f.path].trimEnd());
+  if (compiled.length) x.build = { ...x.build, openedAs: Object.fromEntries(compiled.map(f => [f.path, f.digest])) };
+  return { ...(files[circuit] != null ? buildPress(D, x, 'open:' + circuit) : x), lang: langStart() };
 }
 /** Page inputs use Build's language profiles. @param {any} D */
 export const pageExtensions = D => [specificationOf(D.languages), valuesOf(D.languages)].map(id => D.languages[id].extensions[0]);

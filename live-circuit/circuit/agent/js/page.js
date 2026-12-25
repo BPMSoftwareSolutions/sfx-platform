@@ -2658,7 +2658,7 @@ function projectPress(t) {
     const body = root.querySelector('.sr-hit-body');
     if (body) body.scrollTop = 0;
   }
-  if (x !== s && /^(ide:(source|use|line|locate):|part:operation:)/.test(t)) revealEditorStep();
+  if (x !== s && (x.ide.source && x.ide.source !== s.ide.source || /^(ide:line:|part:operation:)/.test(t))) revealEditorStep();
   if (x.playback && !x.playback.paused) {
     function advance() {
       if (fk?.D.resolution !== D || !fk.S.resolution.playback || fk.S.resolution.playback.paused) return;

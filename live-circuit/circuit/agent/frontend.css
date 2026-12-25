@@ -1569,13 +1569,16 @@
   .ed-uses span { font-variant-numeric: tabular-nums; color: var(--ink); }
   .ed-uses .seg-b:first-child .ic { transform: rotate(180deg); }
   .ed-key { background: color-mix(in srgb, var(--blue) 23%, transparent); color: inherit; border-radius: 3px; box-shadow: inset 0 -1px var(--blue); }
-  .ed-views .sr-canvas [data-t] { cursor: pointer; }
-  .ed-views .sr-canvas .cm-w[data-t] { pointer-events: all; }
-  .ed-views .sr-canvas .cm-w[data-t]:is(:hover,:focus-visible) { text-decoration: underline; }
-  .ed-views .cm-wires path[data-t] { pointer-events: stroke; }
-  .ed-views .cm-wires path[data-t]:hover { stroke: var(--ink); stroke-width: 5px; }
+  :is(.ed-views, .sr-bcircuit) .sr-canvas [data-t] { cursor: pointer; }
+  :is(.ed-views, .sr-bcircuit) .sr-canvas .cm-w[data-t] { pointer-events: all; }
+  :is(.ed-views, .sr-bcircuit) .sr-canvas .cm-w[data-t]:is(:hover,:focus-visible) { text-decoration: underline; }
+  :is(.ed-views, .sr-bcircuit) .cm-wires path[data-t] { pointer-events: stroke; }
+  :is(.ed-views, .sr-bcircuit) .cm-wires path[data-t]:hover { stroke: var(--ink); stroke-width: 5px; }
   .ed-views .sr-cam { margin: 0; flex: none; }
   .ed-views > .ed-buffer, .ed-views > .sr-canvas { grid-area: 2 / 1; min-height: 0; min-width: 0; }
+  .ed-views:has(> .ed-crumb[role="status"]) { grid-template-rows: auto auto minmax(0,1fr); }
+  .ed-views > .ed-crumb[role="status"] { color: var(--ink); white-space: normal; }
+  .ed-views:has(> .ed-crumb[role="status"]) > :is(.ed-buffer, .sr-canvas) { grid-row: 3; }
   .ed-buffer { display: flex; flex-direction: column; }
   .ed-buffer[inert] { visibility: hidden; }
   .ed-views > .sr-canvas { height: 100%; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; }

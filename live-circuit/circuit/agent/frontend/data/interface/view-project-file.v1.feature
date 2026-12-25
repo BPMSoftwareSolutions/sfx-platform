@@ -19,6 +19,32 @@ Feature: Read a project file as SEJ JSON or as a circuit
       | read | sej-editor | module | project-file.v1 | sej-editor | Keep the text, selection and scroll position.   |
       | draw | ide-js     | module | project-file.v1 | ide-js     | Draw the current circuit in the same tab.       |
 
+  @scenario:open-project @providers:sej-editor,ide-js
+  Scenario: Open any project in Project code
+    Given the project has a built or transformed circuit
+    When the engineer opens the project
+    Then Explorer offers every SEJ file in the project
+    And a saved build opens its SEJ JSON beside the circuit with its feature in another tab
+    And a difference between saved SEJ and the compiled feature is visible with the saved file
+    And the first circuit supports the same source navigation as Circuit
+    And a field with more than one allowed type keeps its declared types
+    And opening the project runs no fixture
+
+  @scenario:open-source @providers:sej-editor
+  Scenario: Open a project before it has circuits
+    Given the project has no circuit
+    When the engineer opens the project
+    Then Explorer shows the original files when available
+    And an empty project says it has no files
+
+  @scenario:inspect-declaration @providers:sej-editor,ide-js
+  Scenario: Inspect a rule or an estate declaration
+    Given the project contains a rule or an estate declaration
+    When the engineer chooses Circuit in that file
+    Then the editor shows the declared operations and their provider bindings
+    And each selection opens the owning declaration in SEJ JSON
+    And the file stays outside the build
+
   @scenario:scroll-file @providers:sej-editor
   Scenario: Scroll the main editor
     Given the file extends beyond the editor

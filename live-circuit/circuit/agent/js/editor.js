@@ -22,13 +22,16 @@ export function explorerHtml(D, ide, files, o = {}) {
   const active=files[ide.file];
   const disclosure = (/** @type {string} */ id, /** @type {string} */ name) =>
     `<button type="button" class="ed-button ed-disclose" data-t="ide:folder:${esc(id)}" aria-expanded="${ide.expanded.includes(id)}" aria-label="${esc(name)}" title="${esc(name)}">${icon(GL.trail)}</button>`;
-  const outline = (/** @type {any} */ f) => {
+  const outline = (/** @type {any} */ f, scenario = 0, scope = '') => {
     if (f.error) return '<p>' + esc(f.error) + '</p>';
-    const at = fileSource(ide, f), path = f.path, { sections } = sejOutline(D, f);
+    const list = f.value?.scenarios;
+    if (!scope && Array.isArray(list) && list.length > 1) return list.map((x, i) =>
+      '<div class="ed-sub">' + esc(x?.scenarioId ?? String(i + 1)) + '</div>' + outline(f, i, i + '/')).join('');
+    const at = fileSource(ide, f), path = f.path, { sections } = sejOutline(D, f, scenario);
     const jump = (/** @type {any} */ entry, /** @type {string} */ glyph, count = 0) =>
-      button('locate:' + encodeURIComponent(path) + ':' + entry.part,
+      button('locate:' + encodeURIComponent(path) + ':' + scope + entry.part,
         icon(glyph) + '<span>' + esc(entry.label) + '</span>' + (count ? '<small>' + count + '</small>' : ''),
-        'ed-symbol' + (at?.part === entry.part ? ' on' : ''), entry.label + ' · ' + path);
+        'ed-symbol' + (at?.part === entry.part && at.scenario === scenario ? ' on' : ''), entry.label + ' · ' + path);
     const local = (/** @type {any} */ provider) => {
       const ids = new Set([provider.label]);
       for (const step of Array.isArray(f.value?.steps) ? f.value.steps : []) {
@@ -36,12 +39,12 @@ export function explorerHtml(D, ide, files, o = {}) {
         const ranges = step.expression?.fields?.at?.value;
         if (Array.isArray(ranges)) for (const range of ranges) if (range?.circuit) ids.add(range.circuit);
       }
-      return Object.values(files).filter(x => x.path !== path && ids.has(x.value?.id) &&
+      return Object.values(files).filter(x => x.path !== path && ids.has(x.value?.id ?? x.value?.capabilityId) &&
         (x.path.endsWith(P.sej) || x.kind === 'binding')).map(x =>
         button('open:' + x.path, icon(GL.call) + '<span>' + esc(x.path) + '</span>', 'ed-symbol ed-local', W.open + ' · ' + x.path)).join('');
     };
     return '<div class="ed-outline">' + sections.map(section => {
-      const { part, label, items } = section, id = path + '#' + part;
+      const { part, label, items } = section, id = path + '#' + scope + part;
       const providers = part === 'legend-provider';
       const glyph = providers ? GL.member : part === 'given' ? GL.serves : part === 'event' ? GL.circuit : GL.ok;
       const children = ide.expanded.includes(id) ? items.map((/** @type {any} */ x) =>
@@ -75,7 +78,7 @@ export function explorerHtml(D, ide, files, o = {}) {
     ${o.framed ? '' : `<header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>`}
     <div class="ed-tree">${Object.values(files).some(f=>f.path.startsWith(P.repository+'/')) ? group(P.repository,W.imported) : ''}
       <h3>${esc(o.title ?? W.project)}</h3>
-      ${files[P.manifest]? item(files[P.manifest])+roots.map(f=>item(f)).join('')+[...new Set([...folders,...extra])].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? W.pending)+'</p>'}
+      ${files[P.manifest]? item(files[P.manifest])+roots.map(f=>item(f)).join('')+[...new Set([...folders,...extra])].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? (Object.keys(files).length ? W.pending : W.emptyProject))+'</p>'}
     </div>
     ${active?.feature?'<footer>'+button('open:'+active.feature,icon(GL.serves)+esc(basename(active.feature)),'',active.feature)+'</footer>':''}
   </aside>`;
