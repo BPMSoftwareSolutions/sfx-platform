@@ -4,7 +4,7 @@ import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs
 import { bindingOf, runProjectVerb, projectVerbOf } from '../js/project-verbs.js';
 import { sha256 } from '../../sej/js/declaration.js';
 import { transformBinding, transformInput } from '../js/project-verbs.js';
-import { observeProvider, traceOf, stepTrace } from '../js/transform-debug.js';
+import { observeProvider, traceOf, stepTrace, providerHistory, recordedRun, recordedProposal, providerPanel } from '../js/transform-debug.js';
 
 const project = '12345678-0000-4567-bbbb-123456789abc', revision = sha256('source'), runId = '11111111-1111-4111-8111-111111111111';
 const requests = {
@@ -72,6 +72,63 @@ test('first failure uses the earliest observed operation code and never copies a
   assert.equal(live.failed.reason,'PROPOSAL_REQUEST_INVALID');
   assert.equal(live.failed.index,0);
   assert.ok(!JSON.stringify(live.trace.rows).includes('private text'));
+});
+
+test('debug-prior-run opens only scoped, contiguous evidence and selects a failed step inside a completed run', async () => {
+  const scope = { capabilityId:'parent',namespaceId:'sidefx:capabilities' };
+  const capability = { subject:'parent',namespace:scope.namespaceId,inputDigest:revision };
+  const row = { ...scope,runId,status:'READ',captureStatus:'complete',traceComplete:true,latestCursor:4,
+    run:{ runId,capability,state:'completed',partial:false },output:{status:'UNTRANSFORMED'} };
+  const event = (cursor,kind,payload) => ({ cursor,kind,payload,eventId:`urn:sfx-api:run-event:${runId}:${cursor}` });
+  const events = [event(1,'run.admitted',{capability}),event(2,'nested-capability-invocation.v1',
+    { kind:'admission',rootExecutionId:'child-run',parentRootExecutionId:'root',capabilityId:'child',namespaceId:scope.namespaceId }),
+    event(3,'observation',{rootExecutionId:'child-run',cellId:'cell:mechanic:child.derive',disposition:'failed',
+      inputShape:{payload:{secret:'omit this'}},outcomeShape:{payload:{message:'PROPOSAL_REQUEST_INVALID'}}}),
+    event(4,'run.exited',{state:'completed'})];
+  const paths = [];
+  const read = async path => {
+    paths.push(path);
+    if (path.startsWith('/workspace/retained-runs?')) return {contractId:'retained-run-list.v1',status:'READ',runs:[row,{...row,namespaceId:'elsewhere'}]};
+    if (path === '/workspace/retained-runs/'+runId) return row;
+    assert.match(path,/^\/workspace\/runs\/[^/]+\/events\?after=(0|2)$/);
+    const first = path.endsWith('=0');
+    return {runId,events:first ? events.slice(0,2) : events.slice(2),hasMore:first,nextCursor:first?2:4,latestCursor:4};
+  };
+  assert.equal((await providerHistory(scope,read)).length,1);
+  const {live} = await recordedRun(scope,runId,read);
+  assert.equal(paths.length,4);
+  assert.equal(live.trace.index,1);
+  assert.equal(live.trace.ended,true);
+  assert.equal(live.phase,'completed · UNTRANSFORMED');
+  assert.deepEqual(live.trace.rows[1].stack,['parent','child']);
+  const html = providerPanel({verbRun:live},String);
+  assert.match(html,/PROPOSAL_REQUEST_INVALID/);
+  assert.match(html,/Repair provider/);
+  assert.doesNotMatch(html,/omit this/);
+  await assert.rejects(recordedRun({...scope,capabilityId:'other'},runId,read),/does not belong/);
+  await assert.rejects(recordedRun(scope,'../invalid',read),/identifier/);
+  row.run.state = events[3].payload.state = 'failed';
+  assert.equal((await recordedRun(scope,runId,read)).live.failed.index,1);
+  events[0].payload.capability = {...capability,inputDigest:sha256('another input')};
+  await assert.rejects(recordedRun(scope,runId,read),/does not match/);
+  events[2].cursor++;
+  await assert.rejects(recordedRun(scope,runId,read));
+  row.traceComplete = false;
+  await assert.rejects(recordedRun(scope,runId,read),/incomplete/);
+});
+
+test('a recovered proposal requires both the verified root admission and the selected operation input', () => {
+  const request = { requestId:runId,project,revision }, binding = { candidate:revision,inputContract:'request.v1' };
+  const payload = req => ({ reading:JSON.stringify({request:req}), evidence:JSON.stringify({request:req}) });
+  const inputDigest = sha256(JSON.stringify({contractId:binding.inputContract,payload:payload(request)}));
+  const digest = sha256(JSON.stringify({request}));
+  const events = [{payload:{capability:{inputDigest}}},{payload:{outcomeShape:{payload:runId}}},
+    {payload:{inputShape:{payloadRef:{digest}}}}];
+  const recover = req => recordedProposal(events,{cursor:3},binding,payload(req));
+  assert.deepEqual(recover({...request,requestId:'new'}),request);
+  assert.equal(recover({...request,project:'other'}),null);
+  events[2].payload.inputShape.payloadRef.digest = revision;
+  assert.equal(recover(request),null);
 });
 
 function fixture(verb, provider = 'alternate-' + verb, answer = null) {

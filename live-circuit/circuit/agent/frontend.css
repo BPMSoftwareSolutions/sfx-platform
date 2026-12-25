@@ -1207,6 +1207,11 @@
   .sr-bind, .sr-trace { flex: 1; min-height: 0; min-width: 0; width: 100%; overflow: auto; font-size: 13px; background: var(--bg); }
   .sr-bind { padding: 24px; overflow-wrap: anywhere; }
   .sr-bind > button:first-child { float: right; }
+  .sr-scope { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .sr-scope [aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
+  .sr-record { display: flex; flex-wrap: wrap; gap: 8px 20px; width: 100%; padding: 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+  .sr-record:hover, .sr-record:focus-visible { background: var(--bg2); }
+  .sr-record strong { font-family: monospace; flex: 1; }
   .sr-bind input { margin: 8px; width: min(24em, 70%); padding: 8px; border: 1px solid var(--line2); background: var(--bg2); color: inherit; border-radius: 5px; }
   .sr-bind dl { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 16px; border: 1px solid var(--line); }
   .sr-bind dd { margin: 0; font-family: monospace; }

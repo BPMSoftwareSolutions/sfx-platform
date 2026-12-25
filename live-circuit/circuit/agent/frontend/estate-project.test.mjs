@@ -13,7 +13,7 @@ import { CIRCUIT_FILES } from '../../web-assets.mjs';
 import { sha256 } from '../../sej/js/declaration.js';
 import { editorShortcuts } from '../js/resolution-view.js';
 import { bufferOf, editBuffer } from '../js/project-files.js';
-import { compareProposal, repairEdit } from '../js/estate-project.js';
+import { compareProposal, repairEdit, recordedDebugInput } from '../js/estate-project.js';
 
 // Retained Maintenance reads. No account, provider call or network required.
 const kept = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-12/estate-reads/reads.json.gz', import.meta.url)))).answers;
@@ -109,11 +109,15 @@ test('repair-provider preserves the published file, bars structural edits and co
   await assert.rejects(repairEdit(f,async()=>({...ops,digest:'0'.repeat(64)})),/Provider changed/);
   const edit = await repairEdit(f,async()=>ops);
   assert.ok(edit.file.includes(file.estate.definitionDigest.slice(7)));
+  assert.match(edit.file,/^scenarios\/repairs\/[a-f0-9]{64}\/[a-f0-9]{64}\.sej\.json$/);
   assert.deepEqual(JSON.parse(foldEdits({},[edit])[edit.file]),draft);
   const probe = { ...f, value:{steps:[draft.steps.find(s=>s.name===step.name)]},
     program:{source:{steps:[{...step,expression:{op:'refuse',code:'INVALID'}}]}, inputSchema:{type:'object',properties:{request:{type:'object'}}}} };
   const result = compareProposal(probe,step.name,{sej:{sources:[1,2]}});
   assert.equal(result.draft,'2 items');
+  const given = {request:{sej:{sources:[1,2]}}};
+  assert.deepEqual(JSON.parse(recordedDebugInput(probe,given)),{given,answers:{}});
+  assert.equal(recordedDebugInput(probe,{request:'wrong'}),null);
   assert.equal(result.original,'INVALID');
 });
 

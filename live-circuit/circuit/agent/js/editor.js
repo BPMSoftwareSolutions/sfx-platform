@@ -280,6 +280,8 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
     <div class="ed-main">${o.tabs===false?'':`<div class="ed-tabs">${tabs}</div>`}
       ${actions?'<div class="ed-actions">'+actions+'</div>':''}
+      ${!passive && !frame && D.repair?.path === f.path && D.repair.evidence ? `<div class="ed-actions">${esc(D.repair.evidence)}
+        ${D.repair.input && ide.estateInputs?.[f.path] !== D.repair.input ? button('recorded-input','Use recorded input','ed-action') : ''}</div>` : ''}
       ${!passive && ide.comparison?.digest === f.digest ? `<div class="ed-actions" role="status">Local expression · ${ide.comparison.size} characters · Published ${esc(ide.comparison.original)} → Draft ${esc(ide.comparison.draft)}</div>` : ''}
       ${!passive && f.estate && f.error ? `<p role="alert" class="ed-note">${esc(f.error)}</p>` : ''}
       ${!passive && f.estate && D.repairError ? `<p role="alert" class="ed-note">${esc(D.repairError)}</p>` : ''}

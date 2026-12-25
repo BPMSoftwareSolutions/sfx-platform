@@ -148,8 +148,9 @@ export async function loadEstate(D, state, read, current) {
         add(D, state, tests, { kind: 'cases', value: view.examples, forCircuit: circuit(sc.id) });
         const calls = value.steps.filter((/** @type {any} */ s) => s.runs).map((/** @type {any} */ s) =>
           ({ operation: s.name, target: circuit(s.runs) }));
-        const repair = 'scenarios/repairs/' + encodeURIComponent(namespace) + '/' + capability + '/' +
-          pin.definitionDigest.slice(7) + '/' + encodeURIComponent(sc.id) + paths.sej;
+        // Project edit paths admit neither ':' nor '%'. Keep the full identity, including the scenario revision.
+        const key = sha256(canonical([namespace, capability, sc.id, String(sc.versionPk)])).slice(7);
+        const repair = 'scenarios/repairs/' + pin.definitionDigest.slice(7) + '/' + key + paths.sej;
         add(D, state, circuit(sc.id), { kind: 'circuit', value, tests, calls, canonical: link, scenario: sc.id, repair,
           program: { ...view, world, kernels: D.cm.kernels }, estate: pin,
           cases: [...examples, { id: 'input', label: 'My debug input', example: null }] });
@@ -259,6 +260,15 @@ export async function repairEdit(file, read) {
         String(sc.versionPk) === String(file.program.revision) && sc.digest === file.program.pin.version.definitionDigest))
     throw Error('Provider changed. Reopen the current declaration before saving.');
   return { file:file.repair, write:file.text.replace(/\n$/, '').split('\n') };
+}
+
+/** The local debugger accepts only a matching, complete input for this declaration.
+ * @param {any} file @param {any} given */
+export function recordedDebugInput(file, given) {
+  const view = file.program;
+  if (!given || !view.inputSchema || (given.contractId != null && given.contractId !== view.doc.given.contract) ||
+      validate(view.inputSchema,given).length) return null;
+  return JSON.stringify({given,answers:{}},null,2);
 }
 
 /** Compare only a standalone root expression, using the local project input that supplied the proposal.

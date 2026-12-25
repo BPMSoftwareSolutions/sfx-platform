@@ -1,5 +1,65 @@
 // @ts-check
 // The cursor belongs to the observer. It never controls or repeats a remote effect.
+import { retainedRows } from '../../estate-runs.mjs';
+import { validRun, matches } from '../../sej/js/fixture-drafts.js';
+import { runEvents } from '../../sej/js/estate-fixtures.js';
+
+/** @param {any} scope @param {(path:string)=>Promise<any>} read */
+export async function providerHistory(scope, read) {
+  const query = new URLSearchParams({ capabilityId:scope.capabilityId, limit:'30' });
+  const rows = retainedRows(await read('/workspace/retained-runs?' + query));
+  if (!rows) throw Error('Run history unavailable');
+  return rows.filter(r => validRun(r.runId) && r.capabilityId === scope.capabilityId && r.namespaceId === scope.namespaceId);
+}
+
+/** A failure can be useful even when it could never qualify as a passing fixture.
+ * @param {any} scope @param {string} id @param {(path:string)=>Promise<any>} read */
+export async function recordedRun(scope, id, read) {
+  if (!validRun(id)) throw Error('Check the run identifier');
+  const row = await read('/workspace/retained-runs/' + id);
+  const run = row?.run, cap = run?.capability;
+  if (row?.status !== 'READ' || row.runId !== id || run?.runId !== id || row.capabilityId !== scope.capabilityId ||
+      row.namespaceId !== scope.namespaceId || cap?.subject !== scope.capabilityId || cap.namespace !== scope.namespaceId ||
+      (row.output?.runId != null && row.output.runId !== id)) throw Error('This run does not belong to the selected provider');
+  if (row.captureStatus !== 'complete' || row.traceComplete !== true || run.partial !== false)
+    throw Error('The recorded trace is incomplete');
+  const events = await runEvents(id, read);
+  const start = events[0], end = events.at(-1), admitted = start?.payload?.capability;
+  if (start?.kind !== 'run.admitted' || admitted?.subject !== cap.subject || admitted.namespace !== cap.namespace ||
+      !/^sha256:[0-9a-f]{64}$/.test(cap.inputDigest) || admitted.inputDigest !== cap.inputDigest ||
+      end?.kind !== 'run.exited' || end.payload?.state !== run.state || row.latestCursor !== events.length)
+    throw Error('The admission or trace does not match this run');
+  const outcome = [row.output?.payload?.status, row.output?.status, row.output?.code].find(x =>
+    typeof x === 'string' && /^[A-Z][A-Z0-9_]{1,95}$/.test(x));
+  const phase = [run.state, outcome].filter(Boolean).join(' · ');
+  const live = /** @type {any} */ ({ id, provider:cap.subject, namespace:cap.namespace, phase, recorded:true, trace:traceOf() });
+  for (const event of events) observeProvider(live,event);
+  if (!live.trace.rows.length) throw Error('No provider operations were recorded for this run');
+  stepTrace(live.trace, live.failed ? String(live.failed.index) : 'start');
+  const input = matches(cap.probeInput, cap.inputDigest) ? cap.probeInput : null;
+  return { live, events, input };
+}
+
+/** Rehydrate a proposal from the project's digest-checked documents and a recorded request ID.
+ * Only the admission digest AND the selected operation's input can confirm an exact reproduction.
+ * @param {any[]} events @param {any} row @param {any} binding @param {any} payload */
+export function recordedProposal(events, row, binding, payload) {
+  const reading = JSON.parse(payload.reading), proposal = reading.request;
+  const digest = events[0].payload.capability.inputDigest;
+  const step = events[row.cursor - 1]?.payload?.inputShape;
+  const ids = new Set(events.slice(0,row.cursor).map(e => e.payload?.outcomeShape?.payload)
+    .filter(x => typeof x === 'string' && x !== proposal.project && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(x)));
+  if (binding.candidate && ids.size === 1) {
+    const requestId = [...ids][0];
+    const evidence = JSON.parse(payload.evidence);
+    reading.request.requestId = evidence.request.requestId = requestId;
+    payload = { ...payload, reading:JSON.stringify(reading), evidence:JSON.stringify(evidence) };
+  }
+  if (!matches({ contractId:binding.inputContract, payload },digest) ||
+      !matches({ request:proposal },step?.payloadRef?.digest)) return null;
+  return proposal;
+}
+
 /** @returns {any} */
 export const traceOf = () => ({ visible: true, rows: [], roots: new Map(), follow: true, index: -1, after: 0 });
 
@@ -55,7 +115,7 @@ export function observeProvider(live, event) {
     operation = p.outcomeVariant;
     status = p.disposition;
   } else return;
-  if (!t.roots.has(root)) t.roots.set(root, { name: live.provider, namespace: 'sidefx:capabilities', parent: null, stack: [live.provider] });
+  if (!t.roots.has(root)) t.roots.set(root, { name: live.provider, namespace: live.namespace ?? 'sidefx:capabilities', parent: null, stack: [live.provider] });
   t.rows.push({ ...t.roots.get(root), root, type, operation, status, reason, cursor: event.cursor, duration: p.durationMilliseconds });
   if (t.follow || t.index < 0) t.index = t.rows.length - 1;
   else if (t.wait) stepTrace(t, t.wait);
@@ -64,6 +124,22 @@ export function observeProvider(live, event) {
 /** @param {any} D @param {(x:any)=>string} esc */
 export function providerPanel(D, esc) {
   const b = D.bindingEditor;
+  if (b?.history) {
+    const options = b.scopes.map((/** @type {any} */ pin, /** @type {number} */ i) =>
+      `<button class="tb" type="button" data-t="history:scope:${i}" aria-pressed="${i===b.index}">${esc(pin.capabilityId)}</button>`).join('');
+    return `<section class="sr-bind" aria-label="Run history">
+      <button class="tb" type="button" data-t="history:close">Close</button>
+      <h2>Run history</h2><p>Recorded calls across projects · Open a run to inspect it without running it again.</p>
+      <div class="sr-scope">${options}</div>
+      <label>Run ID <input data-run-id autocomplete="off" value="${esc(b.id || '')}"></label>
+      <button type="button" class="tb" data-t="history:open">Open evidence</button>
+      ${b.error ? `<p role="alert">${esc(b.error)}</p>` : ''}
+      ${b.busy ? `<p role="status">${esc(b.busy)}</p>` : b.runs?.length === 0 ? '<p>No retained runs for this capability.</p>' :
+        (b.runs ?? []).map((/** @type {any} */ r) => `<button type="button" class="sr-record" data-t="history:run:${esc(r.runId)}">
+          <strong>${esc(r.runId)}</strong><span>${esc(r.startedAt ? new Date(r.startedAt).toLocaleString() : '')}</span>
+          <span>${esc(r.state)} · ${esc(r.captureStatus)}</span></button>`).join('')}
+    </section>`;
+  }
   if (b) {
     const pin = b.review?.binding;
     const choices = b.choices?.map((/** @type {any} */ c) => `<option value="${esc(c.pin.capabilityId)}">${esc(c.name)}</option>`).join('') ?? '';
@@ -94,7 +170,8 @@ export function providerPanel(D, esc) {
       ${live.pending ? t.follow ? btn('hold','Hold') : btn('live','Follow live') : btn('live','Last')}
       ${!live.pending && selected?.type === 'Step' ? btn('repair','Repair provider') : ''}
       ${btn('hide','Close trace')}</header>
-    <div class="sr-call">${t.notice ? `<p role="status">${esc(t.notice)}</p>` : ''}${selected ? `<strong>${esc(selected.stack.join(' → '))}</strong>
+    <div class="sr-call">${live.recorded ? `<div>Run ${esc(live.id)} · ${esc(live.phase)}</div>` : ''}
+      ${t.notice ? `<p role="status">${esc(t.notice)}</p>` : ''}${selected ? `<strong>${esc(selected.stack.join(' → '))}</strong>
       <div>${esc([selected.type,selected.operation,selected.status,selected.reason,Number.isFinite(selected.duration) ? selected.duration.toFixed(1) + ' ms' : ''].filter(Boolean).join(' · '))}</div>` : 'Waiting for operation evidence'}
       ${live.error ? `<p role="alert">${esc([live.error,live.failed?.operation,live.failed?.reason].filter(Boolean).join(' · '))}</p>` : ''}</div>
     <div class="sr-trace-body"><div class="sr-steps">${t.rows.map((/** @type {any} */ r, /** @type {number} */ i) =>

@@ -1756,6 +1756,7 @@ function viewbar(D, s) {
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
   if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
+    ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '')}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
   const repeat = D.takes && D.answered && !Object.keys(s.ide.edits).length && !D.verbRun?.pending
     ? btn('transform', icon(GL.transform) + esc(D.surface.verbs.transform.label), 'tb sr-go', D.surface.verbs.transform.about) : '';
@@ -1778,7 +1779,8 @@ function viewbar(D, s) {
     : page ? `<span class="hint">${esc(W.stalePreview)}</span>` : '';
   if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
-    ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') : '';
+    ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
+      ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';
   const trace = D.verbRun?.trace && !D.verbRun.trace.visible && !D.bindingEditor ? btn('trace:show', 'Show trace', 'tb') : '';
   return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div>${launch}${bind}${trace}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
 }

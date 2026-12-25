@@ -208,6 +208,19 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I can inspect the same trace after the command stops
     And First failure selects the failed operation and shows its failure code
 
+  @scenario:debug-prior-run @providers:ide-js,sej-editor
+  Scenario: Debug a previous failure without running the provider again
+    Given I have a bound Transform provider or an imported estate capability
+    When I choose Run history and open a recorded run
+    Then I see its run ID, recorded result and calls in order
+    And the trace selects the first failed operation even when the command completed
+    And I can step through the calls and choose Repair provider
+    And Compare proposal uses recorded input only when the run and operation digests both match
+    And Use recorded input loads verified data into My debug input for local stepping
+    And the editor explains when it cannot verify the recorded input
+    And a mismatched or incomplete trace explains why I cannot use it
+    And opening evidence starts no provider run
+
   @scenario:repair-provider @providers:sej-editor,ide-js
   Scenario: Repair the provider at the failing call
     Given I have selected an estate operation in the trace

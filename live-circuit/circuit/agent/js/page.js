@@ -54,8 +54,8 @@ import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress, canonicalBuild } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
 import { transformRequestOf } from './project-experience.js';
-import { observeProvider, stepTrace, traceOf } from './transform-debug.js';
-import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit } from './estate-project.js';
+import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
+import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
@@ -1712,11 +1712,65 @@ async function editBinding(D, action) {
   finally { editor.busy = ''; editor.saving = false; if (current()) drawFrontend(); }
 }
 
+/** @param {any} D @param {any} s @param {string} action */
+async function openHistory(D,s,action) {
+  if (D.verbRun?.pending || D.repair) return;
+  const base = D.imported ?? D;
+  if (action === 'close') { delete D.bindingEditor; drawFrontend(); return; }
+  if (action === 'list') {
+    const file = D.estateProject?.files[s.ide.file];
+    const scopes = D.estateProject?.pins ?? [];
+    const selected = scopes.indexOf(file?.estate);
+    D.bindingEditor = { history:true, scopes, index:Math.max(selected,0) };
+  }
+  const panel = D.bindingEditor;
+  if (!panel?.history || panel.busy) return;
+  const current = () => fk?.D.resolution === D && D.bindingEditor === panel;
+  panel.error = '';
+  try {
+    if (!D.estateProject) {
+      panel.binding = bindingOf(base,'transform');
+      panel.scopes = [{ capabilityId:panel.binding.provider, namespaceId:'sidefx:capabilities' }];
+    }
+    if (action.startsWith('scope:')) panel.index = Number(action.slice(6));
+    const scope = panel.scopes[panel.index];
+    if (!scope) throw Error('Select a provider first');
+    if (action === 'list' || action.startsWith('scope:')) {
+      panel.id = '';
+      delete panel.runs;
+      panel.busy = 'Reading run history…';
+      drawFrontend();
+      panel.runs = await providerHistory(scope,estateRead);
+      return;
+    }
+    const id = action.startsWith('run:') ? action.slice(4) :
+      /** @type {HTMLInputElement|null} */ (root.querySelector('input[data-run-id]'))?.value.trim() ?? '';
+    panel.id = id;
+    panel.busy = 'Checking recorded calls…';
+    drawFrontend();
+    const {live,events,input} = await recordedRun(scope,id,estateRead);
+    live.input = input;
+    if (!current()) return;
+    live.verb = D.estateProject ? 'debug' : 'transform';
+    if (panel.binding?.candidate || panel.binding?.documents) {
+      live.recover = async (/** @type {any} */ row) => {
+        const payload = await transformInput(base,panel.binding,transformRequestOf(base),{call});
+        return recordedProposal(events,row,panel.binding,payload);
+      };
+    }
+    delete D.bindingEditor;
+    D.verbRun = live;
+    projectStream(live, () => fk?.D.resolution === D && D.verbRun === live, events);
+    drawFrontend();
+    void live.render();
+  } catch (err) { panel.error = codeOf(err); }
+  finally { panel.busy = ''; if (current()) drawFrontend(); }
+}
+
 /** A live drawing uses the same engine, cache and event stream as a conversation.
  * Every redraw is driven by events from the admitted run, without polling.
- * @param {any} live @param {()=>boolean} current */
-function projectStream(live, current) {
-  const events = /** @type {any[]} */ ([]);
+ * @param {any} live @param {()=>boolean} current @param {any[]} [events] */
+function projectStream(live, current, events = []) {
   let scheduled = false, cursor = 0, generation = 0;
   /** @type {any} */ let cache;
   async function render() {
@@ -2814,7 +2868,8 @@ async function saveRepair(D,s) {
     await checkSnapshot(base);
     if (!here() || fk.S.resolution !== s) throw Error('Draft changed. Review it before saving.');
     const receipt = await projectCommands(base,call,keptStream).keep([edit]);
-    if (receipt?.status !== 'KEPT' || receipt.command !== 'send-agent-message' || receipt.conversationId !== base.editsIn) throw Error('NOT_KEPT');
+    if (receipt?.status !== 'KEPT' || receipt.command !== 'send-agent-message' || receipt.conversationId !== base.editsIn)
+      throw Error(/^[A-Z][A-Z_0-9]{1,95}$/.test(receipt?.code) ? receipt.code : 'NOT_KEPT');
     const body = await estateRead('/workspace/agent-projects/' + encodeURIComponent(base.project.id));
     const files = foldEdits(base.snapshot.files,[edit]);
     if (body.projectId !== base.project.id || body.conversationId !== base.editsIn ||
@@ -2840,12 +2895,30 @@ async function openRepair(D, s) {
   try {
     const { workspace, file, step } = await repairWorkspace(D, row, estateRead, current);
     if (!current()) return;
-    const data = { ...D, estateProject: workspace, verbRun: null, repair: { data: D, state: s, step, proposal: live.proposal, index } };
+    let proposal = live.proposal, evidence = '';
+    if (live.recorded) {
+      evidence = 'Recorded calls only · Input unavailable for this operation';
+      if (live.recover && file.program.inputSchema?.properties?.request && file.program.source.steps[0]?.name === step) {
+        trace.notice = 'Checking the project documents against the recorded input…';
+        drawFrontend();
+        try {
+          proposal = await live.recover(row);
+          evidence = proposal ? 'Recorded input verified · Run ' + live.id.slice(0,8) :
+            'Recorded input does not match this project and operation';
+        } catch { evidence = 'Could not verify the recorded input against the project documents'; }
+        if (!current()) return;
+      }
+    }
+    const given = live.recorded && proposal ? {request:proposal} : !row.parent && row.name === live.provider ? live.input : null;
+    const input = recordedDebugInput(file,given);
+    if (input) evidence = 'Recorded input verified · Run ' + live.id.slice(0,8);
+    const data = { ...D, estateProject: workspace, verbRun: null, repair: { data: D, state: s, step, proposal, evidence, index, input, path:file.path } };
     const P = D.surface.workspace.paths;
     const ide = restoreRepair(data,{ ...openWorkspace(data,file.path), expanded: [P.features,P.circuits] },file);
     const state = resolution.apply(data, { ...s, ide }, 'ide:locate:' + encodeURIComponent(file.path) + ':operation:' + step);
     trace.notice = '';
     showProject(data,state);
+    revealEditorStep();
   } catch (err) { if (current()) { trace.notice = codeOf(err); drawFrontend(); } }
   finally { trace.opening = false; }
 }
@@ -2853,6 +2926,7 @@ async function openRepair(D, s) {
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
   if (t === 'trace:repair') return void openRepair(D,s);
   if (t === 'repair:back' && D.repair) {
     const { data, state, index } = D.repair;
@@ -2861,6 +2935,11 @@ function projectPress(t) {
   }
   if (D.estateProject && t === 'ide:repair') return showProject(D,{ ...s, ide: restoreRepair(D,s.ide,D.estateProject.files[s.ide.file]) });
   if (D.estateProject && t === 'ide:save-repair') return void saveRepair(D,s);
+  if (t === 'ide:recorded-input' && D.repair?.input && D.repair.path === s.ide.file) {
+    const next = resolution.apply(D,s,'ide:fixture:input');
+    const ide = { ...next.ide, estateInputs:{ ...next.ide.estateInputs, [s.ide.file]:D.repair.input } };
+    return showProject(D,{ ...next, ide });
+  }
   if (D.repair && t === 'ide:compare-proposal') {
     const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
     try {
