@@ -17,6 +17,11 @@ without a chat transcript or a folder of scratch files.
 
 ### How an agent finds this guide
 
+Every entry point leads to the [shared documentation index](../../README.md).
+Follow the [discoverability invariant](../../sla/product-contract.md#documentation-discoverability)
+when recording work. Link the guide, its governing contract and its evidence in the same change.
+After staging, run `node docs/check-discovery.mjs` from the repository root.
+
 | Environment | Entry point |
 | --- | --- |
 | Codex and OpenCode | Start at the repository [AGENTS.md](../../../AGENTS.md). |

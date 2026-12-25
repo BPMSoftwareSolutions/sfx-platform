@@ -1,0 +1,53 @@
+assemble.mjs
+Full source SHA-256 (LF) sha256:429dc398c9c6759f60434c32269b67068999db076e9e309856b71ac22769d22d
+  33      if(step.provider&&(step.provider!=='embody'||!accepts(q)))denied.push({module:path,source:key,step:step.name,provider:step.provider,action:q?.action,name:typeof q?.name==='string'?q.name:undefined})
+  41  try{await readPageProject({entry,files:prepared,attach:(path,source)=>attachmentOf({path,name:path,source}),invoke:async req=>({output:source(req.file.path),runId:'local-'+req.file.path}),contract:sejProblems,kernel:mine('data/kernel.json'),controllerDigest,languages})}catch(err){policy=err.message}
+  48  const summary={id,repo,commit,sourceRevision:snapshot.sourceRevision,entry,feature,assets,dependency,authority,modules,changes,sources:names.size,steps:total,preview:policy??null,unsupported:denied.length}
+  51  save('unsupported.json',denied)
+
+keep.mjs
+Full source SHA-256 (LF) sha256:5e2be82b9b784acec53bc8324b9575dcd6e3f87ccbd780ded47beb6d6cde7b82
+  46  const manifest={project:id,repository:repo,commit,sourceRevision,entry:app.entry,format:'gzip+base64',contents:'UTF-8 JSON map of file paths to file contents',files:Object.keys(candidate).length,sources:app.sources,steps:app.steps,archive:buffer.toString('base64')}
+  47  const evidence={project:id,repository:repo,commit,sourceRevision,admitted:false,transformPress:'PROVIDER_NOT_BOUND',originalReading:get('inventory.json').result,candidateReading:app.preview,unsupported:app.unsupported,checks,modules:get('converted.json'),browser:{input:'0.35 second silent MP3 through loadFile',tested:['startup','decode','Play Song','Pause','Restart','add two clips','edit label and notes','move second clip up','preview arrangement','save and restore project data','Set from Selection','create M1-M8','Export MP3 status'],scope:'Local comparison through the frontend module controller. Browser downloads were not compared. The byte comparison uses identical PCM and the repository encoder with mocked devices.'}}
+  68  const compiled=await keep('sej-conversion-candidate',manifest),tested=await keep('sej-conversion-evidence',evidence)
+
+live-circuit/circuit/agent/js/page-project.js
+Full source SHA-256 (LF) sha256:c2d78d9f03946ccc06de41113f5651bfcef45fb0ae3a4024518857a8b0f6f47e
+  23      if (!file || visiting.has(path)) throw Error('UNRESOLVED_PAGE_MODULE ' + path);
+  28      if (w?.holes?.length) throw Error('INCOMPLETE_PAGE_MODULE ' + path + ' (' + w.holes.length + ')');
+  29      if (!runId || a?.status !== 'WRITTEN' || a.code !== null || !w || a.file !== path ||
+  30          a.reading?.digest !== file.digest || !w.controller?.module || !Array.isArray(w.holes) ||
+  31          a.links?.length || w.controller.loads?.length || w.original.async)
+  32        throw Error((a?.code || code || 'INCOMPLETE_PAGE_MODULE') + ' ' + path);
+  51        const id = spec.source, src = w.sources[id];
+  52        if (!src || id !== src.id || Object.hasOwn(sources, id) || check(src, 'source').length ||
+  53            !Object.hasOwn(controller.entries, port) || controller.entries[port].async || controller.entries[port].generator)
+  54          throw Error('PAGE_SOURCE ' + path);
+  56          if (!step.provider) continue;
+  57          const fields = step.expression?.fields;
+  58          if (step.provider !== 'embody' || !accepts(fields)) throw Error('PAGE_OPERATION ' + path + ' ' + step.name);
+ 135            !row || row.async || row.generator) throw Error('PAGE_SOURCE');
+ 137            (step.provider !== 'embody' || !accepts(step.expression?.fields))) throw Error('PAGE_OPERATION');
+
+live-circuit/circuit/kernel/js/page-policy.js
+Full source SHA-256 (LF) sha256:7b2c1efd003089bb7247becf610c95702cd2e088c19f4465293ed4f49cac3aee
+   4  export const pageEvents = ['click', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture'];
+   5  const allowed = {
+   6    bind: null, raise: null, take: null, keep: null, list: null, record: null, each: null, import: null,
+   7    global: ['document'], read: ['body', 0, 1, 2, 3, 4, 5, 6, 'parentElement', ...pointerFields, ...matrixFields],
+   8    write: ['textContent'], operate: ['typeof', '+', '-', '*', '/', '%', '<'],
+   9    static: ['Object.entries', 'String', 'Math.min', 'Math.max', 'Math.floor', 'Math.round'],
+  10    method: ['createElement', 'createElementNS', 'push', 'querySelectorAll', 'replaceChildren', 'append', 'querySelector', 'getAttribute', 'setAttribute', 'trim',
+  11      'addEventListener', 'removeEventListener', 'closest', 'getScreenCTM', 'setPointerCapture', 'elementFromPoint', 'contains'],
+  12  };
+  21  export const accepts = q => !!q && typeof q.action === 'string' && Object.hasOwn(allowed, q.action)
+  22    && (!allowed[q.action] || allowed[q.action].includes(q.name)) && !q.waits;
+  33    const element = node => node instanceof win.Element && (node === doc.body ||
+  34      (node.namespaceURI === svg ? shapes.has(node.localName) : node.localName === 'button'));
+  51        if (!readable(node, q.name)) throw Error('PAGE_READ');
+  53      if (q.action === 'write' && (!element(decode(q.receiver)) || !plain(decode(q.value)))) throw Error('PAGE_WRITE');
+  56      if (node === doc) {
+  57        if (q.name === 'createElement' && args.length === 1 && a === 'button') return;
+  66        if (['addEventListener','removeEventListener'].includes(q.name) && args.length === 2 &&
+  67            pageEvents.includes(a) && (a === 'click' || graphic(node)) && listeners.has(b)) return;
+  80      }

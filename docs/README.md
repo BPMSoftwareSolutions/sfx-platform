@@ -1,5 +1,17 @@
 ﻿# SideFX platform documentation
 
+Every engineer, agent and harness starts here. Browse the [Gherkin features](features.md),
+[implementation guides](implementation-skills/README.md), [evidence by subject](evidence/README.md)
+or [Transform Agent repair and evidence](transform-agent/README.md).
+
+The [documentation discoverability invariant](sla/product-contract.md#documentation-discoverability)
+requires a path from this index to each document. Add a relative Markdown link here
+or in a guide reachable from here. Link each page individually. Supporting files
+can be grouped under a linked folder. Stage the change and run
+[`node docs/check-discovery.mjs`](check-discovery.mjs) from the repository root.
+It checks the shared entry points, follows links to tracked pages and checks evidence
+manifests. Review evidence scope and authorized reads separately.
+
 ## What governs
 
 Above all of them stands the governing principle, [Scenario-Driven Architecture](scenario-driven-architecture.md):
@@ -46,12 +58,14 @@ product acceptance or change the governing boundary and lifecycle contracts.
 | Surface | Guides |
 | --- | --- |
 | Hosted browser | [Frontend image and API cutover](frontend-release.md) |
+| Frontend kernel | [Reading provider](frontend-kernel/parser/README.md) and [conversion scenarios](features.md#conversion-and-preview) |
 | Desktop | [Desktop commands and packaging](../desktop/README.md), [sign-in](desktop-sign-in.md), [project management](desktop-project-management.md), [macOS packages](desktop-macos.md), [Windows signing](desktop-windows-signing.md) |
 | Installer publication | [Desktop web downloads](desktop-web-downloads.md) |
 | Installed CLI | [API clients](../clients/api/README.md), [CLI sign-in](cli-login-client.md) |
 | SideFX Foundry | [Implementation guide](implementation-skills/foundry/README.md), [inspection record](foundry/README.md) and [catalogue needs](request-foundry-backends-2026-12-16.md) |
 | Formal verification | [Illustrated user manual and engineering handbook (PDF)](../output/pdf/sidefx-formal-verification.pdf), [narrated walkthrough (MP4)](../output/video/sidefx-formal-verification.mp4), [captions (SRT)](../output/video/sidefx-formal-verification.srt), [implementation guide](implementation-skills/verification/README.md), [adoption record](verification/README.md) and [needs](request-verification-backends-2026-12-19.md) |
 | Project code | [Governing principle](scenario-driven-architecture.md), [what Project code shows and how the agent transforms a repository](frontend-kernel/project-scenarios.md), [adoption record](frontend-kernel/README.md#repository-transformation-adopted-december-22) and [needs](request-scenario-resolution-backends-2026-12-21.md) |
+| Transform Agent | [mp3-editor investigation](transform-agent/README.md), [engineering gaps](transform-agent/mp3-editor/engineering-gaps.md) and [coding agent reads](coding-agent/reads/README.md) |
 | Explorer | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
 | Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md), [scene and screen coverage](coverage/README.md), [fulfillment](fulfillment/README.md), [a resolved binding decides the equity price, 2026-12-24](../tools/estate-changes/equity-price-selection/README.md) |
 | API catalogue | [Incremental publication protocol and local verification](run-circuit-performance/incremental-publication.md), [design request for publishing in any number](request-catalogue-publishing-design-2026-12-17.md), [what Readiness waits on](request-readiness-backends-2026-12-19.md) |
@@ -70,6 +84,7 @@ Not current behavior until an owner implements and verifies them:
 [decomposing a file into scenario circuits by responsibility](frontend-kernel/scenario-decomposition.md) with [review scenarios](frontend-kernel/scenario-decomposition.feature),
 [opening Project code on a project's scenarios and proving each outcome variant](frontend-kernel/project-scenarios.md),
 [Transform's commands and the page's outcome reader, a work plan, 2026-12-23](frontend-kernel/transform-commands-2026-12-23.md),
+[proposed Transform repair capabilities in Project code](transform-agent/mp3-editor/project-code-capabilities.md) and [acceptance cases](transform-agent/mp3-editor/acceptance.md),
 [Python source to capability specification](python-source-capability-authoring.md),
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
 [run-circuit performance strategy](run-circuit-performance/README.md#implementation-strategy),
@@ -80,6 +95,16 @@ Not current behavior until an owner implements and verifies them:
 
 Investigations, incidents, releases and requests. Each describes what was true on its date.
 
+- [Transform Agent on mp3-editor, 2026-12-25](transform-agent/mp3-editor/evidence.md).
+  [Compare the saved and fresh runs](transform-agent/mp3-editor/run-comparison.csv)
+  and inspect [6,894 operations](transform-agent/mp3-editor/all-steps.csv) and
+  [2,599 rejected sites](transform-agent/mp3-editor/rejected-sites.csv).
+- [Tool selection and working network evidence, 2026-11-09](sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/README.md).
+- [Hugging Face Circuit Workbench, 2026-09-10](../deploy/huggingface/README.md) and its [deployment record](huggingface-verification.json).
+- Generated component acceptance records for [charts](../tools/live-circuit/generated/chart/chart.acceptance.md),
+  [code](../tools/live-circuit/generated/code/code.acceptance.md), [forms](../tools/live-circuit/generated/form/form.acceptance.md),
+  [media galleries](../tools/live-circuit/generated/media.gallery/media.gallery.acceptance.md),
+  [tabs](../tools/live-circuit/generated/tabs/tabs.acceptance.md) and [timelines](../tools/live-circuit/generated/timeline/timeline.acceptance.md).
 - [What Transform can build on, building an agent with Build, and how usable SEJ is, 2026-12-23](analysis/agent-capability-research-2026-12-23.md).
   A read-only research round run by agents, at platform commit `f2cff7c7`.
   - Transform can reuse a live agent turn, but its own commands aren't published. A first real turn is 9 to 11
@@ -131,12 +156,19 @@ Investigations, incidents, releases and requests. Each describes what was true o
 - GCP integration inputs: the [reporting journey, 2026-11-11](gcp-integration/gcp-integration-reporting-journey.md), the [MVP strategy, 2026-11-11](gcp-integration/gcp-integration-mvp.md), the [preferred experience, 2026-11-11](gcp-integration/gcp-integration-preferred-experience.md), the [shift to use cases, 2026-11-11](gcp-integration/gcp-integration-shift.md), the [live catalogue baseline, 2026-11-11](gcp-integration/catalogue-baseline-2026-11-11.json), the [superseded first plan, 2026-11-11](gcp-integration/first-plan-2026-11-11.md), the [design discussion, 2026-11-11](gcp-integration-discussion.md) and the [source documents it cites](gcp-integration/README.md#source-material), which were copied from outside this repository. They are inputs to the plan, not SideFX specifications.
 - Requests to other owners: [graph retention](request-per-root-run-graph-retention.md), [retained run list, 2026-12-03](request-retained-run-list-2026-12-03.md), [ontology maintenance backends, 2026-12-06](request-ontology-maintenance-backends-2026-12-06.md), [Maintenance and API catalogue backends, 2026-12-07](request-maintenance-backends-2026-12-07.md), [coding agent backends, 2026-12-08](request-coding-agent-backends-2026-12-08.md), [API catalogue engineering, 2026-12-08](request-api-catalogue-engineering-2026-12-08.md), [run analysis backends, 2026-12-10](request-run-analysis-backends-2026-12-10.md), [frontend kernel, 2026-12-12](request-frontend-kernel-backends-2026-12-12.md), [catalogue publishing design for sfx-website, 2026-12-17](request-catalogue-publishing-design-2026-12-17.md), [capability vocabulary design for sfx-website, 2026-12-18](request-capability-vocabulary-design-2026-12-18.md), [readiness backends, 2026-12-19](request-readiness-backends-2026-12-19.md), [formal verification needs, 2026-12-19](request-verification-backends-2026-12-19.md), [deterministic scenario resolution needs, 2026-12-21](request-scenario-resolution-backends-2026-12-21.md).
 - Formal verification: [the record of its adoption, from 2026-12-19](verification/README.md), kept as each step lands. Verify and Ledger are two views of Explorer, built from sfx-website's formal verification design in both apps. Every obligation a capability carries stands at what the method that discharged it may claim.
-- [Article research](research-for-articles/) about other organizations. It is not a SideFX specification.
+- Article research about other organizations, outside the SideFX specification.
+  [Dubai Chambers and Cognizant](research-for-articles/dubai-chambers-and-cognizant.md),
+  [agentic engineering](research-for-articles/agentic-engineering-dubai-chambers-and-cognizant.md),
+  [NESO and Palantir](research-for-articles/capability-deal-signal-neso-palantir-contract.md),
+  [TCS HyperVault](research-for-articles/capability-deal-signal-tcs-hypervault.md),
+  [coding agent labor](research-for-articles/capability-governance-openai-coding-agent-labor.md)
+  and [OneByZero](research-for-articles/capability-governance-watch-one-by-zero.md).
 
 ## Historical records
 
 These describe retired surfaces. Do not treat them as current behavior.
 
+- [Original frontend writer proposals](frontend-kernel/writing/history/README.md).
 - The eleven ontology maintenance screens (`/circuit/ontology/<screen>`), retired 2026-12-07; Maintenance's Ontology review (`/circuit/ontology`) replaces them: [the ontology maintenance skill](implementation-skills/ontology-maintenance/README.md), [its integration, 2026-12-06](ontology-maintenance/README.md) and its [status note](ontology-maintenance/integration-status.md), built from the [owner's review of the estate ontology, 2026-12-05](analysis/Review%20of%20the%20estate%20ontology.md). Its kept evidence (`ontology-maintenance/evidence/`) still backs the review's tests.
 - Estate workspace and flight screens, retired 2026-12-03; Explorer's estate look replaces them: [Estate monitoring](desktop-estate-monitoring.md), [Estate execution topology](desktop-estate-execution.md), [hosted execution capture](estate-live-capture.md), [Estate execution topology handoff](estate-execution-topology-handoff/README.md) and its [projection contract](estate-execution-topology-handoff/projection-contract.md), [flight experience handoff](flight-experience-handoff/README.md), [flight integration](flight-service-integration.md).
 - Retired website, removed 2026-10-07: [website design](website-design-spec.md), [architecture](architecture.md), [visual integration audit](visual-integration-audit.md), [media operations](media-operations.md), [Azure website deployment](azure-deployment.md).

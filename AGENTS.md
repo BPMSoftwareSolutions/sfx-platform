@@ -4,6 +4,11 @@
 
 ## Required development workflow for every agent
 
+Start at the [shared documentation index](docs/README.md). Follow the
+[documentation discoverability invariant](docs/sla/product-contract.md#documentation-discoverability)
+in every harness. Link new and moved documents and their evidence in the same change.
+Stage the files and run `node docs/check-discovery.mjs` before delivery.
+
 Follow [Contract-driven development in SideFX](docs/implementation-skills/contract-driven/README.md)
 for capability, evaluation and product changes in any harness. Read the relevant
 surface guide and the governing SLA. Start with the canonical spec, governing schema,

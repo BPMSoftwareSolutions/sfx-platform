@@ -1,0 +1,4 @@
+# The original checksums cover exact bytes, including CSV line endings and Markdown hard breaks.
+* -text whitespace=cr-at-eol
+README.md whitespace=cr-at-eol,-blank-at-eol
+engineering-gaps.md whitespace=cr-at-eol,-blank-at-eol

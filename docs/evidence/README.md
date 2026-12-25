@@ -1,0 +1,41 @@
+# Evidence by subject
+
+[Documentation index](../README.md) · [Gherkin features](../features.md) · [Product contract](../sla/product-contract.md)
+
+Start with the investigation or guide for the scope of a result. A folder can
+contain designs, queries, drafts, failed cases and retained outputs together.
+Use the recorded revision and outcome when assessing a claim.
+
+## Project code and conversion
+
+| Subject | Where to look |
+| --- | --- |
+| Transform Agent | [mp3-editor investigation](../transform-agent/README.md), [run comparison](../transform-agent/mp3-editor/run-comparison.csv) and [original rejection inventory](../transform-agent/mp3-editor/unsupported.json) |
+| Project code | [Fulfillment ledger](../fulfillment/project-code.ledger.json), [coding agent declarations and checks](../coding-agent/) and [read contracts](../coding-agent/reads/README.md) |
+| Frontend kernel | [Conversion records](../frontend-kernel/), [reading rules](../frontend-kernel/reading/), [writer history](../frontend-kernel/writing/history/) and [proofs](../frontend-kernel/proofs/) |
+| Page behavior | [Bridge contract](../contracts/sidefx-page-bridge.v1.schema.json), [coverage](../coverage/) and [Foundry design](../foundry/design/) |
+| Formal verification | [Adoption record](../verification/README.md) and [design](../verification/design/) |
+
+## Running and observing capabilities
+
+| Subject | Where to look |
+| --- | --- |
+| Browser and desktop | [Shared shell observations](../app-parity/observed/), [experience evidence](../capability-experience/evidence/) and [visual references](../visual-assets/) |
+| Maintenance and catalogue | [Design](../maintenance/design/), [recorded checks by date](../maintenance/evidence/) and [earlier ontology screens](../ontology-maintenance/evidence/) |
+| Run analysis | [Design](../run-analysis/design/), [timing queries and measurements](../run-circuit-performance/) and [circuit mapping traces](../circuit-mapping-trace-2026-09-23/) |
+| Earlier estate views | [Topology handoff evidence](../estate-execution-topology-handoff/evidence/) and [flight handoff](../flight-experience-handoff/) |
+| Authoring | [Financial capability review](../analysis/financial-capability-authoring-2026-11-08/), [authoring measurements](../sla/authoring-sli-baselines/) and [agent investigations](../sla/agent-loop-verifications/) |
+
+## Delivery history
+
+- [Staging automation](../releases/staging-automation-2026-10-06.json),
+  [desktop publication](../desktop-publication-2026-10-13.json),
+  [inspection deadline](../inspection-read-deadline-2026-10-15.json) and
+  [lab verification](../lab-verification.json).
+- [Nested execution](../nested-execution-live-verification-2026-10-12.json),
+  [combined release diagnosis](../nested-combined-release-diagnostic-2026-10-12.json)
+  and [routing, delivery and kernel checks](./).
+- [Session delivery](../analysis/session-delivery-2026-10-29/),
+  [retention](../analysis/retention-delivery-2026-10-29/),
+  [completion](../analysis/evidence-completion-2026-10-29/) and
+  [platform baselines](../sla/baselines/v1/).

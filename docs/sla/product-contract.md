@@ -35,6 +35,30 @@ with retained handoffs before changing owners. Missing verification is actionabl
 blocker; an authoring blocker requires evidence of regression in a required previously proven path.
 Its correctness requirements and proposed numerical targets are distinguished explicitly.
 
+## Documentation discoverability
+
+**Foundational invariant.** Every engineer, agent and harness with repository access
+can find the same documentation from a clean checkout. The [repository README](../../README.md)
+and [agent instructions](../../AGENTS.md) lead to one [documentation index](../README.md).
+Each harness starts there or delegates to those instructions. Reading the documentation
+requires no private skill, conversation, local directory, generated preview or running service.
+
+Keep durable guidance in `docs/`. Link every document from the index, directly or through
+a maintained subject guide, using repository-relative links. This includes implementation
+skills, handoffs, Gherkin, reports and documentation kept beside its source. Identify the
+governing contract, distinguish proposals from observed results and date retained evidence.
+Only the governing specifications in `docs/sla/` set product obligations.
+
+Record the evidence behind a decision with the document. Include reproducible checks,
+revision identities and the limits of the result. Keep protected data in its owning
+system. Link to the authorized read by stable identity and explain what it verifies.
+Keep credentials and classified values out of the repository.
+
+Add, move or retire a document and update its discovery path in the same change.
+Before delivery, check that a reader can follow the links from the shared index to
+every document and verify the referenced evidence at that revision. An unreachable
+document or a missing evidence reference leaves the change incomplete.
+
 ## Project code independence
 
 Each imported estate capability with scenarios carries the estate's canonical Gherkin into Project code. Keep the source bytes, digest and scenario revisions alongside the selected declaration. Explorer links the feature and its circuits in both directions. A missing, invalid or mismatched feature is an explicit compile failure. A saved spec, an executable declaration and a passing fixture cannot replace the feature. Debugging an existing declaration remains available and grants no build credit. A platform port without a scenario is inspected at its caller.

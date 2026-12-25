@@ -1,5 +1,9 @@
 # sfx-platform
 
+Open the [documentation index](docs/README.md) for contracts, implementation guides,
+Gherkin and evidence. The [Transform Agent guide](docs/transform-agent/README.md)
+traces the mp3-editor failure to the recorded calls and proposed repairs.
+
 ## How we develop features
 
 Start with [Contract-driven development in SideFX](docs/implementation-skills/contract-driven/README.md)
