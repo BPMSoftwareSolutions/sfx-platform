@@ -37,6 +37,13 @@ leave the scenario evidence unresolved.
    and [acceptance cases](mp3-editor/acceptance.md). Build each capability from its
    canonical feature in Project code. These are proposals awaiting implementation and proof.
 
+## Where the first repair stands
+
+The [first repair ticket](mp3-editor/first-repair.md) was reproduced on 2026-12-25 and has
+a workable shape. It is not repaired. A new API project cannot be created in Project code yet,
+so the capability has nowhere to be built. The record names each stop, the decision Create
+needs and the [draft feature](mp3-editor/resolve-project-module-exports.feature) awaiting approval.
+
 ## Inspect the recorded evidence
 
 Open the [interactive guide](mp3-editor/index.html) from a checkout in a browser.
