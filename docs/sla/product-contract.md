@@ -37,6 +37,10 @@ Its correctness requirements and proposed numerical targets are distinguished ex
 
 ## Project code independence
 
+Each imported estate capability with scenarios carries the estate's canonical Gherkin into Project code. Keep the source bytes, digest and scenario revisions alongside the selected declaration. Explorer links the feature and its circuits in both directions. A missing, invalid or mismatched feature is an explicit compile failure. A saved spec, an executable declaration and a passing fixture cannot replace the feature. Debugging an existing declaration remains available and grants no build credit. A platform port without a scenario is inspected at its caller.
+
+Transform binds a reviewed estate revision to the current source revision. The live debugger follows observed calls by execution identity, including repeated calls to one provider. Stepping holds the observation cursor while the estate continues. A stopped command retains its trace for inspection.
+
 A new SEJ project is data. Its canonical feature defines its inputs, event, provider calls and outcome decisions. Its consumer bindings define request and answer schemas. The project's own files hold forms, labels, defaults, presentation choices and correlations. A new application using these mechanics must require zero changes to client, API host or runtime kernel code, shipped data, routes or registries. This includes adding a provider with a different identity, input contract, result vocabulary or presentation. An implementation change to extend a mechanic counts under [change admission](change-admission.md).
 
 - Build compiles the feature and binds declared ports by rule. Assemble requires passing fixtures and coverage. Each binding and its page declaration is a manifest member by digest. Reopening validates saved bytes and starts no run.

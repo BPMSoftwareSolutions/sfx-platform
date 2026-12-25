@@ -51,9 +51,11 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
-import { buildPreview, buildRequest, buildPress } from './build.js';
-import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
-import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate } from './estate-project.js';
+import { buildPreview, buildRequest, buildPress, canonicalBuild } from './build.js';
+import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
+import { transformRequestOf } from './project-experience.js';
+import { observeProvider, stepTrace, traceOf } from './transform-debug.js';
+import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature } from './estate-project.js';
 import { openWorkspace } from './project-files.js';
 import { canonical } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
@@ -837,7 +839,7 @@ async function frontendRead() {
       if (data.estateText !== undefined) {
         const workspace = X.estateProject = estateWorkspace(X, data.estateText);
         const P = X.surface.workspace.paths;
-        state.ide = { ...openWorkspace(X, P.manifest), expanded: [P.circuits] };
+        state.ide = { ...openWorkspace(X, P.manifest), expanded: [P.features, P.circuits] };
         showProject(X, state);
         const current = () => fk?.D.resolution === X;
         await loadEstate(X, workspace, estateRead, current);
@@ -1129,7 +1131,13 @@ async function createEstate(asked) {
   drawFrontend();
   try {
     const { saveSnapshot } = await import('./github-project.js');
-    const snapshot = estateSnapshot(asked);
+    const features = [];
+    for (const pin of asked.capabilities) if (pin.rootScenarioId) {
+      current();
+      features.push(await readFeature(pin, estateRead));
+    }
+    current();
+    const snapshot = estateSnapshot(asked, features);
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
       color: colors[page.D.places.projects.length % colors.length], current, progress: () => {},
@@ -1641,6 +1649,69 @@ async function checkSnapshot(D) {
       canonical(foldEdits(D.snapshot.base, body.changes)) !== canonical(D.snapshot.files)) throw Error('PROJECT_CHANGED_RELOAD');
 }
 
+/** @param {any} D @param {string} action */
+async function editBinding(D, action) {
+  if (D.verbRun?.pending || D.bindingEditor?.saving) return;
+  const base = D.imported ?? D;
+  if (action === 'close') { delete D.bindingEditor; drawFrontend(); return; }
+  if (action === 'open') {
+    let name = '';
+    try { name = bindingOf(base, 'transform').provider; } catch { /* unbound */ }
+    D.bindingEditor = { name };
+    if (D.verbRun?.trace) D.verbRun.trace.visible = false;
+  }
+  const editor = D.bindingEditor;
+  if (!editor || editor.busy) return;
+  const current = () => fk?.D.resolution === D && D.bindingEditor === editor;
+  editor.error = '';
+  try {
+    if (action === 'change') { delete editor.review; return; }
+    if (action === 'open') {
+      editor.busy = 'Reading estate declarations…';
+      drawFrontend();
+      editor.choices = estateChoices(await estateRead('/workspace/circuits')).filter((/** @type {any} */ c) =>
+        c.pin.rootScenarioId && c.pin.namespaceId === 'sidefx:capabilities');
+      return;
+    }
+    if (action === 'review') editor.name = /** @type {HTMLInputElement | null} */ (root.querySelector('input[data-provider-name]'))?.value.trim();
+    const choice = editor.choices.find((/** @type {any} */ c) => c.pin.capabilityId === editor.name);
+    if (!choice) throw Error('Choose an estate capability with a root scenario.');
+    if (Object.keys(fk.S.resolution.ide.edits).length) throw Error('UNSAVED_EDITS');
+    editor.busy = action === 'bind' ? 'Checking revision and saving binding…' : 'Checking contracts and project documents…';
+    drawFrontend();
+    const ops = await estateRead('/workspace/circuits/' + encodeURIComponent(editor.name) + '/operations');
+    const { providerText, binding } = transformBinding(base, choice.pin, ops);
+    if (!current()) return;
+    if (action === 'review') {
+      const input = await transformInput(base, binding, transformRequestOf(base), { call });
+      const summary = binding.candidate ? JSON.parse(input.reading).request.sej.sources.length + ' SEJ sources · unverified conversion candidate'
+        : binding.documents ? 'Project reading and evidence' : 'Repository and commit only';
+      editor.review = { providerText, binding, summary };
+      return;
+    }
+    if (action !== 'bind' || providerText !== editor.review?.providerText) throw Error('REVIEW_REQUIRED');
+    await checkSnapshot(base);
+    if (!current()) return;
+    editor.saving = true;
+    const edits = [{ file: PROVIDERS, write: providerText.trimEnd().split('\n') }];
+    const receipt = await projectCommands(base, call, keptStream).keep(edits);
+    if (receipt?.command !== 'send-agent-message' || receipt.status !== 'KEPT' || !receipt.conversationId ||
+        (base.editsIn && base.editsIn !== receipt.conversationId)) throw Error('NOT_KEPT');
+    const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(base.project.id));
+    const files = { ...base.snapshot.files, [PROVIDERS]: providerText };
+    if (saved?.projectId !== base.project.id || saved.conversationId !== receipt.conversationId ||
+        canonical(foldEdits(base.snapshot.base, saved.changes)) !== canonical(files)) throw Error('PROJECT_CHANGED_RELOAD');
+    base.snapshot.files = files;
+    for (const target of [base,D]) Object.assign(target, { providerText, editsIn: receipt.conversationId });
+    if (current()) {
+      delete D.bindingEditor;
+      D.verbRun = { provider: binding.provider, verb: 'transform', phase: 'Bound · ' + binding.definitionDigest.slice(0,12) };
+      drawFrontend();
+    }
+  } catch (err) { editor.error = codeOf(err); }
+  finally { editor.busy = ''; editor.saving = false; if (current()) drawFrontend(); }
+}
+
 /** A live drawing uses the same engine, cache and event stream as a conversation.
  * Every redraw is driven by events from the admitted run, without polling.
  * @param {any} live @param {()=>boolean} current */
@@ -1650,35 +1721,38 @@ function projectStream(live, current) {
   /** @type {any} */ let cache;
   async function render() {
     scheduled = false;
-    if (!current() || !live.pending) return;
+    if (!current() || !events.length) return;
     const turn = ++generation;
     try {
       const e = await circuitEngine();
-      const read = e.read.forTurn(() => current() && live.pending ? 0 : -1);
+      const read = e.read.forTurn(() => current() ? 0 : -1);
+      const trace = live.trace;
+      const at = trace && !trace.follow ? trace.rows[trace.index]?.cursor : null;
       await e.runCircuits(read, live.id, e.W, { project: true, shared: e.shared, emblems: e.emblems,
-        events: events.slice(), cache: cache ??= e.circuitCache(), wait: false, explore: W.surface.circuit.explore,
+        events: at ? events.filter(e => e.cursor <= at) : events.slice(), cache: cache ??= e.circuitCache(), wait: false, explore: W.surface.circuit.explore,
         drawn: (/** @type {any} */ drawing) => {
-          if (!current() || !live.pending || generation !== turn || !drawing?.svg) return;
+          if (!current() || generation !== turn || !drawing?.svg) return;
           live.svg = drawing.svg;
           drawFrontend();
         } });
     } catch { /* The run link and live operation remain available independently of the drawing. */ }
   }
+  live.render = render;
   return (/** @type {string} */ path, /** @type {any} */ on, /** @type {AbortSignal} */ signal) =>
     runStream(path, (kind, event, id) => {
       on(kind, event, id);
       if (!current() || !event || event.cursor <= cursor || !Number.isSafeInteger(event.cursor)) return;
       cursor = event.cursor;
       events.push(event);
-      const cell = event.payload?.cellId;
-      if (typeof cell === 'string' && cell.startsWith('cell:mechanic:')) live.operation = cell.slice(14);
+      if (live.trace) observeProvider(live, event);
+      else if (event.payload?.cellId?.startsWith('cell:mechanic:')) live.operation = event.payload.cellId.slice(14);
       if (!scheduled) { scheduled = true; setTimeout(() => { if (current() && live.pending) { drawFrontend(); void render(); } }, LOOK.circuit.live); }
     }, signal);
 }
 
 /** @param {any} D @param {string} verb */
 async function projectVerb(D, verb) {
-  if (D.verbRun?.pending) return;
+  if (D.verbRun?.pending || D.bindingEditor) return;
   const state = () => fk.S.resolution, s = state(), base = D.imported ?? D;
   const live = D.verbRun = { verb, pending: true, phase: 'Checking provider' };
   const current = () => fk?.D.resolution === D && D.verbRun === live && state().rev === s.rev;
@@ -1687,12 +1761,13 @@ async function projectVerb(D, verb) {
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
       call, current, stream: projectStream(live, current),
       stage: (/** @type {string} */ phase) => { if (phase === 'Requesting admission') live.admitting = true; show(phase); },
-      admitted: (/** @type {string} */ id) => { live.id = id; show('Running'); }
+      admitted: (/** @type {string} */ id) => { live.id = id; if (verb === 'transform') live.trace = traceOf(); show('Running'); }
     });
     if (run) live.outcome = run.output.status;
     return run;
   };
   try {
+    if (verb === 'build' && !canonicalBuild(D, s.build)) throw Error('CANONICAL_FEATURE_REQUIRED');
     live.provider = bindingOf(D, verb).provider;
     show('Checking revision');
     if (Object.keys(s.ide.edits).length) throw Error('UNSAVED_EDITS');
@@ -1715,7 +1790,6 @@ async function projectVerb(D, verb) {
       base.editsIn = result.data.editsIn;
       live.pending = false;
       live.phase = live.outcome;
-      delete live.svg;
       result.data.verbRun = live;
       showProject(result.data, result.state);
       return;
@@ -1736,7 +1810,11 @@ async function projectVerb(D, verb) {
     live.error = codeOf(err);
   } finally {
     live.pending = false;
-    delete live.svg;
+    if (live.trace) {
+      live.trace.ended = true;
+      live.trace.wait = '';
+      void live.render?.();
+    } else delete live.svg;
     if (current()) drawFrontend();
   }
 }
@@ -2712,6 +2790,13 @@ async function openLinkedPage(D, s) {
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t.startsWith('provider:')) return void editBinding(D, t.slice(9));
+  if (t.startsWith('trace:') && D.verbRun?.trace) {
+    stepTrace(D.verbRun.trace, t.slice(6));
+    drawFrontend();
+    void D.verbRun.render?.();
+    return;
+  }
   if (t === 'page:run') return void openLinkedPage(D, s);
   if (t === 'page-files' && D.takes && s.build?.iface === 'ui' && !s.build.created) {
     const picker = document.createElement('input');
@@ -2840,8 +2925,8 @@ function editorShortcut(e) {
   if (!D || !s || s.livePage || e.defaultPrevented || e.altKey) return;
   const key = e instanceof KeyboardEvent ? (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + e.key : '';
   if (key && !['Shift+F10','ContextMenu','F9','F12','Shift+F12','Ctrl+F10'].includes(key)) return;
-  const view = target.closest('.ed-views');
-  const code = /** @type {HTMLElement | null} */ (view?.querySelector('.ed-code[data-path]'));
+  const code = /** @type {HTMLElement | null} */ (target.closest('.ed-code[data-path], .sr-bfeature[data-path]') ??
+    target.closest('.ed-views')?.querySelector('.ed-code[data-path]'));
   const chip = target.closest('.ed-views [data-t^="ide:source:"], .sr-bcircuit [data-t^="build:part:"]');
   const part = chip?.getAttribute('data-t')?.replace(/^(ide:source|build:part):/,'');
   if (part?.startsWith('fixture') || (!chip && !code?.contains(target))) return;

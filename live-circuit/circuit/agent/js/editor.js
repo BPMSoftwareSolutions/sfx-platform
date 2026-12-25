@@ -247,6 +247,12 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   const span=ide.compare && ide.span;
   const comparison=span?filePane(files[P.repository+'/'+span.path],span):'';
   const estate = D.estateProject;
+  if (f.canonical && !frame && !passive) {
+    const link = f.canonical, feature = f.kind === 'feature';
+    const other = feature ? link.circuitPath : link.featurePath;
+    if (files[other]) actions += button('open:' + other, feature ? 'Open circuit' : 'Canonical feature', 'ed-action');
+    actions += '<span class="ed-note">' + esc(link.issue ? 'Compile blocked · ' + link.issue : 'Feature revision ' + link.revision) + '</span>';
+  }
   const local = f.estate && !frame && !passive && selectedFixture(f, ide) === 'input';
   const providers = local ? f.value.steps.filter((/** @type {any} */ step) => step.provider).map((/** @type {any} */ step) => step.name) : [];
   const input = local ? `<details class="ed-estate-input" open><summary>My debug input · ${esc(f.program.doc.given.contract)} · ${f.cases.length - 1} saved fixtures</summary>
@@ -256,7 +262,8 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
     ${estate ? `<section class="ed-members"><h3>Estate capabilities · ${estate.pins.length}</h3>
       ${estate.pins.map((/** @type {any} */ p) => `<p><b>${esc(p.capabilityId)}</b> · ${esc(p.namespaceId)}<br><code>${esc(p.definitionDigest)}</code></p>`).join('')}
-      ${estate.loading ? '<p role="status">Reading declarations and fixtures…</p>' : ''}
+      ${estate.loading ? '<p role="status">Reading canonical features, declarations and fixtures…</p>' :
+        estate.blocked ? `<p role="alert">Compile blocked · ${estate.blocked} capabilities need canonical Gherkin for this revision.</p>` : ''}
       ${estate.notes.map((/** @type {string} */ note) => `<p role="status">${esc(note)}</p>`).join('')}</section>` : ''}
     ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(D,files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest.slice(7,19))+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
   return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
@@ -294,6 +301,17 @@ export function debugActions(D,s,f) {
  * buffer. A textarea's caret can still be on another line on right-click.
  * @param {HTMLElement} code @param {MouseEvent | KeyboardEvent} e */
 export function editorPoint(code, e) {
+  if (code.matches('.sr-bfeature')) {
+    const input = code.querySelector('textarea');
+    if (!input) return null;
+    const rect = input.getBoundingClientRect(), style = getComputedStyle(input);
+    const height = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+    const mouse = e instanceof MouseEvent && e.button === 2;
+    const line = mouse ? Math.max(0, Math.floor((e.clientY - rect.top - parseFloat(style.paddingTop) + input.scrollTop) / height))
+      : input.value.slice(0, input.selectionStart).split('\n').length - 1;
+    const offset = input.value.split('\n').slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+    return offset > input.value.length ? null : { offset, x: mouse ? e.clientX : rect.left, y: mouse ? e.clientY : rect.top + (line + 1) * height };
+  }
   const paint = code.querySelector('.ed-paint'), rows = paint?.children;
   if (!rows?.length) return null;
   const input = code.querySelector('textarea'), first = rows[0].getBoundingClientRect();

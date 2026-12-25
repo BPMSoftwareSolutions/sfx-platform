@@ -19,6 +19,8 @@ import test from 'node:test';
 import { W as A, contracts } from '../js/data.js';
 import { problems, inlined } from '../../contract-check.js';
 import { canonical } from '../../sej/js/declaration.js';
+import { canonicalBuild, buildPress, compileOf } from '../js/build.js';
+import { editorShortcuts } from '../js/resolution-view.js';
 import { projectExperience, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, keptPortsOf, portsWith, docsAt, servedTo, buildProjectOf } from '../js/project-experience.js';
 import { initial, apply, namedBuild, typeIn, needOfPress } from '../js/resolution-view.js';
 import { buildType, buildFiles, buildKeptFiles, buildProject, buildResult, buildData, worldOf, workOf, buildFeaturePath, generationOf } from '../js/build.js';
@@ -208,6 +210,34 @@ test('test data: every run the page made is held as scenario-run.v1, and every c
   // Before any fixture runs, nothing is held as a run: nothing is synthetic.
   const { X: Y, s: y } = opened({ [P.manifest]: madeManifest }, listable);
   assert.deepEqual(docsAt(Y, apply(Y, y, 'build:create')).filter((d) => d.contractId === RUN), []);
+});
+
+test('canonical-feature refuses an absent, incomplete or substituted feature even with a last good assembly', () => {
+  const { X, s } = built();
+  assert.ok(canonicalBuild(X, s.build));
+  const incomplete = FEATURE.replace('Then it answers GREETED', '');
+  assert.ok(compileOf(X, incomplete).refused);
+  for (const feature of [null, incomplete, FEATURE.replace('Greet a person by name','Changed')]) {
+    const draft = { ...s, build: { ...s.build, feature } };
+    assert.equal(canonicalBuild(X, draft.build), false);
+    assert.equal(buildPress(X, draft, 'assemble').build.assembled, s.build.assembled);
+    assert.notEqual(buildResult(X, draft).status, B.outcomes.built);
+  }
+});
+
+test('gherkin-source lands at the corresponding declaration without admitting a run', () => {
+  const { X, s } = built(), path = buildFeaturePath(X, s.build);
+  const opened = apply(X, s, 'ide:open:' + path);
+  for (const [line, part] of [['| name  |','field:name'],['When Greet','event'],['| find  |','operation:find'],['| GREETED |','variant:GREETED'],['Then it answers','variant:GREETED']]) {
+    const offset = opened.build.feature.indexOf(line);
+    assert.ok(offset >= 0);
+    const menu = editorShortcuts(X, opened, path, offset);
+    assert.equal(menu.commands[0].key, 'F12');
+    const next = apply(X, opened, menu.commands[0].action);
+    assert.equal(next.ide.source?.part, part, line);
+    assert.ok(next.ide.file.endsWith('.sej.json'));
+    assert.deepEqual(next.runs, opened.runs);
+  }
 });
 
 test('test data: saved as the page keeps it and reopened, the feature and its SEJ stand where they were', () => {

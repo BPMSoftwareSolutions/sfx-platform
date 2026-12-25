@@ -28,6 +28,9 @@
  */
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { debugEstate } from './estate-project.js';
+import { providerPanel } from './transform-debug.js';
+import { gherkinPart } from './project-files.js';
+import { canonicalBuild } from './build.js';
 import { checkedDefault, resolverOf } from './resolution.js';
 import { fact, visualFindings, visualGherkin } from '../../sej/js/visual.js';
 import { fill } from '../../sej/js/model.js';
@@ -658,6 +661,30 @@ export function editorShortcuts(D, s, path, offset, part) {
   if (!path && s.build && part) path = buildCircuitPath(D,s);
   const files = projectFiles(D,workspaceApi(D,s)), ide = s.ide, W = D.surface.workspace.words;
   const file = bufferOf(D, files, ide, path);
+  if (file?.kind === 'feature') {
+    const dest = file.forCircuit ?? file.canonical?.circuitPath ?? (s.build && buildCircuitPath(D, s));
+    const circuit = dest && files[dest] && bufferOf(D, files, ide, dest);
+    const issue = file.canonical?.issue || (s.build && !canonicalBuild(D, s.build) ? 'Feature does not compile' : '');
+    let action = '', label = 'No matching SEJ';
+    if (circuit && !circuit.error) {
+      label = 'Go to SEJ';
+      action = 'ide:open:' + dest;
+      if (issue) {
+        label += ' · circuit only';
+        if (sejOutline(D,circuit).links.has('capability')) action = 'ide:locate:' + encodeURIComponent(dest) + ':capability';
+      }
+      else {
+        const links = sejOutline(D, circuit).links;
+        const key = gherkinPart(file.text, offset, links);
+        if (links.get(key)?.uses.length) {
+          action = 'ide:locate:' + encodeURIComponent(dest) + ':' + key;
+          label += ' · ' + links.get(key).label;
+        }
+      }
+    }
+    const command = { label, action, key: 'F12', glyph: GL.code, group: 'go' };
+    return { path, digest: file.digest, label: issue || file.name, step: '', commands: [command], uses: [] };
+  }
   if (!file?.value || file.error || !path.endsWith(D.surface.workspace.paths.sej) || file.kind === 'binding') return null;
   const scenario = fileSource(ide, file)?.scenario ?? 0;
   if (part) {
@@ -1749,7 +1776,10 @@ function viewbar(D, s) {
     ? btn('build:run', icon(GL.execute) + esc(W.runPage), 'tb sr-go')
     : page ? `<span class="hint">${esc(W.stalePreview)}</span>` : '';
   if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
-  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div>${launch}${repeat}${debug}${providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${command}</div>`;
+  const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
+    ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') : '';
+  const trace = D.verbRun?.trace && !D.verbRun.trace.visible && !D.bindingEditor ? btn('trace:show', 'Show trace', 'tb') : '';
+  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div>${launch}${bind}${trace}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
 }
 
 /** What the project's state counts, as the status line under the view: each item worked out from the resolution, and pressed, its record. @param {any} D @param {any} s */
@@ -2795,8 +2825,10 @@ export function resolutionPage(D, s) {
   }
   // Keep the project's arrangement. The shared run renderer supplies the
   // same circuit as the coding agent, in the active work pane.
-  const host = wins.find(w => w.id === (s.build ? 'circuit' : 'page'));
-  if (host && D.verbRun?.pending && D.verbRun.svg) {
+  const host = wins.find(w => w.id === (s.build ? 'circuit' : s.ide.enabled ? 'file:' + s.ide.file : 'page'));
+  const panel = providerPanel(D,esc);
+  if (host && panel) host.html = panel;
+  else if (host && !D.verbRun?.trace && D.verbRun?.pending && D.verbRun.svg) {
     host.html = `<div class="ca-circuit wb-surface sr-live-provider">${String(D.verbRun.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>`;
   }
   const html = windowsHtml(D.windows, s.lay, mode, wins, { ...I, active: activeWindowOf(D, s) });

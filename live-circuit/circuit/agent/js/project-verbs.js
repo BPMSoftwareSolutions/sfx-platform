@@ -7,6 +7,7 @@ import { admissionOf, RUNS, started } from '../../workbench/js/runs.js';
 import { problems, inlined } from '../../contract-check.js';
 import { contracts } from './data.js';
 import { estatePort } from './page-provider.js';
+import { proposalRequestOf, scenarioRevision } from './scenarios.js';
 
 export const PROVIDERS = 'scenarios/providers.json';
 /** @type {Record<string, string[]>} */
@@ -64,7 +65,8 @@ export function bindingOf(D, verb) {
   const b = file.verbs[verb];
   if (!b) throw Error('PROVIDER_NOT_BOUND');
   if (typeof b.provider !== 'string' || typeof b.definitionDigest !== 'string' ||
-      !closed(b, ['provider','definitionDigest','inputContract','resultContract', ...(verb === 'transform' ? ['documents'] : verb === 'build' ? [] : ['request'])])
+      !closed(b, ['provider','definitionDigest','inputContract','resultContract', ...(verb === 'transform' ? ['documents','candidate'] : verb === 'build' ? [] : ['request'])])
+      || ('candidate' in b && (!digest.test(b.candidate) || 'documents' in b))
       || !/^[a-z][a-z0-9-]{0,119}$/.test(b.provider ?? '') || !/^[0-9a-f]{64}$/.test(b.definitionDigest ?? '')
       || ![b.inputContract, b.resultContract].every(id => typeof id === 'string' && /^[a-z][a-z0-9-]*\.v[1-9][0-9]*$/.test(id)))
     throw Error('INVALID_PROVIDER_BINDING');
@@ -90,8 +92,103 @@ async function documentText(io, project, ref) {
   return doc.text;
 }
 
+/** @param {any} D */
+const candidateIndex = D => D.snapshot?.files?.['scenarios/candidates/' + D.project.from.commit + '/index.json'];
+
+/** Bind only the chosen root's resolved request and terminal result. Keep the other roles intact.
+ * @param {any} D @param {any} pin @param {any} ops */
+export function transformBinding(D, pin, ops) {
+  const provider = pin.capabilityId;
+  const scenario = ops?.scenarios?.find((/** @type {any} */ s) => s.id === pin.rootScenarioId);
+  const inputs = scenario?.inputs?.filter((/** @type {any} */ i) => i.state === 'RESOLVED' &&
+    i.schema?.properties?.payload?.type === 'object' && i.schema?.properties?.contractId);
+  const outputs = scenario?.outcomes?.filter((/** @type {any} */ o) => o.terminal && o.contract);
+  if (!D.project.from.commit || pin.namespaceId !== RUNS.namespace || ops?.contractId !== 'capability-operations.v1' ||
+      ops.capabilityId !== provider || 'sha256:' + ops.digest !== pin.definitionDigest || scenario?.authority?.state !== 'RESOLVED' ||
+      inputs?.length !== 1 || outputs?.length !== 1 || !inputs[0].contract.startsWith(provider + '-request.v') ||
+      outputs[0].contract !== inputs[0].contract.replace('-request.v','-result.v')) throw Error('PROVIDER_CONTRACT_MISMATCH');
+  const file = D.providerText === undefined ? { contractId: 'project-providers.v1', project: D.project.id,
+    sourceRevision: D.project.revisions[0].id, verbs: {} } : JSON.parse(D.providerText);
+  for (const verb of Object.keys(file.verbs)) bindingOf(D, verb);
+  const documents = file.verbs.transform?.documents, candidate = candidateIndex(D);
+  file.verbs.transform = { provider, definitionDigest: ops.digest, inputContract: inputs[0].contract, resultContract: outputs[0].contract,
+    ...(documents ? { documents } : candidate ? { candidate: sha256(candidate) } : {}) };
+  const providerText = JSON.stringify(file, null, 2) + '\n';
+  return { providerText, binding: bindingOf({ ...D, providerText }, 'transform') };
+}
+
+/** @param {string} base64 */
+async function unpack(base64) {
+  const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let text = '', size = 0;
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 64 * 1024 * 1024) { await reader.cancel(); throw Error('CANDIDATE_TOO_LARGE'); }
+    text += decoder.decode(value, { stream: true });
+  }
+  return JSON.parse(text + decoder.decode());
+}
+
+/** Keep the candidate separate from accepted scenario evidence. Never supply decisions the project does not own.
+ * @param {any} D @param {any} binding @param {any} request @param {any} io */
+async function candidateInput(D, binding, request, io) {
+  const index = candidateIndex(D), project = D.project.id, inputRevision = D.project.revisions[0].id;
+  const { repository, revision } = request, entry = D.project.from.entry;
+  const stale = () => Error('STALE_PROJECT_DOCUMENT');
+  if (!index || sha256(index) !== binding.candidate || sha256(canonical(D.code)) !== inputRevision) throw stale();
+  const refs = JSON.parse(index);
+  const verify = (/** @type {any} */ d) => {
+    if (d.project !== project || d.repository !== repository || d.commit !== revision || d.sourceRevision !== inputRevision) throw stale();
+  };
+  verify(refs);
+  if (refs.compiled?.kind !== 'sej-conversion-candidate' || refs.tested?.kind !== 'sej-conversion-evidence') throw stale();
+  const [packed, evidence] = await Promise.all([refs.compiled,refs.tested].map(async ({kind,digest,contract}) => {
+    if (contract !== kind + '.v1') throw stale();
+    const doc = JSON.parse(await documentText(io, project, { kind, digest }));
+    verify(doc);
+    return doc;
+  }));
+  if (packed.entry !== entry || packed.format !== 'gzip+base64' || evidence.admitted !== false) throw stale();
+  const files = await unpack(packed.archive), a = JSON.parse(files['candidate.json']);
+  if (Object.keys(files).length !== packed.files || a.id !== project || a.repo !== repository || a.commit !== revision ||
+      a.sourceRevision !== inputRevision || a.entry !== entry) throw stale();
+  const read = (/** @type {any} */ ref) => {
+    const text = files[ref.path];
+    if (typeof text !== 'string' || sha256(text) !== ref.digest) throw stale();
+    return text;
+  };
+  read(a.feature);
+  const sources = Object.create(null), paths = new Set();
+  let app, steps = 0;
+  for (const m of a.modules) {
+    if (paths.has(m.path) || (m.origin && (!Object.hasOwn(D.code, m.path) || sha256(D.code[m.path]) !== m.origin))) throw stale();
+    paths.add(m.path);
+    const meta = JSON.parse(read(m.meta));
+    if (m.path === entry) app = meta.app;
+    for (const [key, ref] of Object.entries(meta.sources)) {
+      const src = JSON.parse(read(ref));
+      if (src.id !== key || sources[key]) throw stale();
+      sources[key] = src;
+      steps += src.steps.length;
+    }
+  }
+  if (!app || Object.keys(sources).length !== packed.sources || steps !== packed.steps || a.sources !== packed.sources || a.steps !== steps) throw stale();
+  const proposal = proposalRequestOf({ project, requestId: crypto.randomUUID(), entry, files: D.code,
+    revision: { digest: scenarioRevision(sources), app, sources } });
+  if (problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), proposal).length) throw Error('INVALID_PROPOSAL');
+  const reading = { ...request, request: proposal, inputRevision, inventory: proposal.files.length,
+    unread: proposal.files.filter(f => !paths.has(f.path)).map(f => f.path), feature: a.feature, candidate: refs.compiled };
+  return { repository, revision, reading: JSON.stringify(reading), evidence: JSON.stringify({ request: proposal, admitted: false,
+    tested: refs.tested, candidateReading: evidence.candidateReading, unsupported: evidence.unsupported }) };
+}
+
 /** @param {any} D @param {any} binding @param {any} request @param {any} io */
-async function transformInput(D, binding, request, io) {
+export async function transformInput(D, binding, request, io) {
+  if (binding.candidate) return candidateInput(D, binding, request, io);
   if (!binding.documents) return request;
   if (!closed(binding.documents, ['reading','evidence'])) throw Error('INVALID_DOCUMENT_REFERENCE');
   const [reading, evidence] = await Promise.all(['reading', 'evidence'].map(k => documentText(io, D.project.id, binding.documents[k])));
@@ -112,7 +209,7 @@ export async function runProjectVerb(D, verb, request, io) {
   checkFlow(takes, request);
   if (verb !== 'transform' && request.revision && request.revision !== D.answered?.world.digest) throw Error('STALE_REVISION');
   if (verb === 'publish' && (!D.verification || request.verification !== D.verification)) throw Error('VERIFICATION_REQUIRED');
-  if (verb === 'transform' && b.documents) io.stage?.('Reading project documents');
+  if (verb === 'transform' && (b.documents || b.candidate)) io.stage?.('Reading project documents');
   const payload = verb === 'transform' ? await transformInput(D, b, request, io) : request;
   if (!io.current()) return null;
   io.stage?.('Checking estate declaration');

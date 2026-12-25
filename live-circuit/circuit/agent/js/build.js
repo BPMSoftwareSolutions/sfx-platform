@@ -359,7 +359,11 @@ export function compileOf(D, text) {
   const named = (p.spec?.scenarios ?? []).flatMap((/** @type {any} */ sc) => (sc.providers ?? []).filter((/** @type {string} */ id) => !rows.has(id)).map((/** @type {string} */ provider) => ({ refused: fill(W.undeclared, { provider }), line: lines.findIndex((l) => l.includes(`@scenario:${sc.id} `)) + 1 })));
   const first = [p.refused ? p : null, row, ...named].filter(Boolean).sort((a, z) => a.line - z.line)[0];
   const spec = p.spec, missing = !spec ? null : !spec.input?.fields?.length ? W.noInput : !spec.outcomes?.length ? W.noOutcomes : !spec.providers?.length ? W.noProviders : null;
-  const out = first ? { refused: first.refused, line: first.line } : missing ? { refused: missing, line: lines.length } : { spec };
+  const incomplete = !spec?.title || !spec.input?.contract || !spec.event?.responsibility || !spec.outcomeContract ||
+    !spec.scenarios?.length || spec.scenarios.some((/** @type {any} */ s) => !s.given.length || !s.when.length || !s.then.length) ||
+    new Set(spec.scenarios.map((/** @type {any} */ s) => s.id)).size !== spec.scenarios.length;
+  const out = first ? { refused: first.refused, line: first.line } : missing ? { refused: missing, line: lines.length }
+    : incomplete ? { refused: 'The canonical feature needs an input, event, result and complete Given, When and Then scenarios.', line: lines.length } : { spec };
   compiles.set(text, out);
   return out;
 }
@@ -370,7 +374,8 @@ export function compileOf(D, text) {
 export function syncOf(D, b) {
   D = projectData(D, b.project);
   const src = sourcesOf(D, workOf(b))[0] ?? null, spec = b.spec, c = b.conflict ?? compileOf(D, b.feature);
-  if (!spec || !src) return { compiled: false, refused: !!c?.refused, drift: [], open: 0 };
+  if (!spec || !src || !c?.spec || canonical(c.spec) !== canonical(spec))
+    return { compiled: false, refused: !!c?.refused || !!spec, drift: [], open: 0 };
   const rows = spec.providers.map((/** @type {any} */ p) => p.step), steps = src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.name);
   const ids = spec.outcomes.map((/** @type {any} */ o) => o.id), outs = src.outcomes.map((/** @type {any} */ o) => o.id);
   const drift = [...rows.filter((/** @type {string} */ r) => !steps.includes(r)), ...steps.filter((/** @type {string} */ x) => !rows.includes(x)), ...ids.filter((/** @type {string} */ o) => !outs.includes(o)), ...outs.filter((/** @type {string} */ o) => !ids.includes(o))];
@@ -552,7 +557,13 @@ function manifestNow(D, b) {
   return manifestOf(D, b, files);
 }
 /** Whether the project still is what was assembled: every file at the digest the kept manifest names. @param {any} D @param {any} b */
-const asBuilt = (D, b) => !!b.assembled && !b.stale && !!b.spec && canonical(manifestNow(D, b)) === canonical(b.assembled);
+const asBuilt = (D, b) => !!b.assembled && !b.stale && canonicalBuild(D, b) && canonical(manifestNow(D, b)) === canonical(b.assembled);
+/** @param {any} D @param {any} b */
+export function canonicalBuild(D, b) {
+  if (!b?.feature || !b.spec || b.conflict) return false;
+  const sync = syncOf(D, b);
+  return sync.compiled && !sync.refused && !sync.drift.length;
+}
 /** @param {any} D @param {any} s */
 export const buildManifest = (D, s) => filesOf(projectData(D, s.build.project), s.build)[D.surface.workspace.paths.manifest].value;
 /** A live page takes only the assembled circuit, its ports and its input. Fixture answers never enter the frame.
@@ -770,7 +781,7 @@ export function reopenProject(D, doc, assembled = false, files = {}) {
   const b = { ...buildStart(doc.project ?? null), name: doc.name ?? '', iface: doc.interface ?? null, created: true, assembled: assembled?.contractId === D.build.contracts.manifest ? assembled : false, repaired: repairedIn(Dp, text), adapted: adaptedIn(Dp, text) };
   const f = doc.features?.[0], typedText = typeof f === 'string' ? text(f) : f?.text ?? null;
   if (typedText == null) return b;
-  const spec = compileOf(Dp, typedText)?.spec ?? (typeof f === 'string' ? null : f.spec) ?? null;
+  const spec = compileOf(Dp, typedText)?.spec ?? null;
   if (!spec) return { ...b, feature: typedText };
   // A project whose stages keep whole parts keeps each under its part (editPart), every stage but a press taken, as Prove pastes it.
   const whole = writesWhole(Dp), done = /** @type {string[]} */ (whole ? (doc.stages ?? []).filter((/** @type {any} */ st) => st.how !== 'press').map((/** @type {any} */ st) => st.id) : []), typed = /** @type {Record<string, any>} */ ({});
@@ -1005,7 +1016,7 @@ export function buildPress(D, s, id) {
     case 'assemble': {
       // The same check protects a direct press and a late agent response.
       // A failed fixture cannot replace the last good manifest.
-      if (!src || b.conflict || b.feature != null && compileOf(D, b.feature)?.refused ||
+      if (!src || !canonicalBuild(D, b) ||
           b.ran !== worldKey(D, w) || !src.examples?.length ||
           src.examples.some((/** @type {any} */ f) => !runOf(D, src, f).holds) || coverageOf(src).gaps.length) return s;
       const manifest = manifestNow(D, b), n = manifest.files.length;

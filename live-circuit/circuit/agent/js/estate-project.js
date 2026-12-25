@@ -1,5 +1,5 @@
 // @ts-check
-// A project keeps membership, never copied provider bodies, fixture answers or a verdict.
+// A project keeps membership and the canonical feature bytes, never provider bodies or fixture answers.
 // The same pinned boards as Explorer supply its SEJ and its fixture semantics.
 import { capabilityDocument } from '../../console-documents.js';
 import { fixtureContext } from '../../console-view.js';
@@ -10,6 +10,7 @@ import { fixtureRunOf } from '../../sej/js/from-sej.js';
 import { validate } from '../../sej/js/schema.js';
 import { sourceText } from './project-files.js';
 import { valuesOf, specificationOf } from './syntax.js';
+import { compileOf } from './build.js';
 
 export const ESTATE_FILE = 'scenarios/estate.json';
 const contractId = 'estate-project.v1';
@@ -37,11 +38,24 @@ function members(request) {
   if (!pins.length || new Set(pins.map(keyOf)).size !== pins.length) throw Error('INVALID_ESTATE_PROJECT');
   return pins;
 }
-/** @param {any} request */
-export function estateSnapshot(request) {
+/** @param {any} pin @param {any} f */
+function canonicalFeature(pin, f) {
+  if (f?.contractId !== 'capability-feature.v1' || f.capabilityId !== pin.capabilityId || f.bindingRole !== 'CANONICAL' ||
+      typeof f.text !== 'string' || !f.text.trim() || !Array.isArray(f.scenarios) ||
+      sha256(f.text) !== 'sha256:' + f.sourceDigest) throw Error('Canonical feature unavailable or changed · ' + pin.capabilityId);
+  return f;
+}
+/** @param {any} pin @param {(path:string)=>Promise<any>} read */
+export async function readFeature(pin, read) {
+  return canonicalFeature(pin, await read('/workspace/circuits/' + encodeURIComponent(pin.capabilityId) + '/feature'));
+}
+/** @param {any} request @param {any[]} [features] */
+export function estateSnapshot(request, features) {
   const capabilities = members(request);
+  const saved = features && capabilities.filter((/** @type {any} */ p) => p.rootScenarioId)
+    .map((/** @type {any} */ p, /** @type {number} */ i) => ({ key: keyOf(p), feature: canonicalFeature(p, features[i]) }));
   return { name: request.name, message: 'Open estate capabilities in Project code',
-    files: { [ESTATE_FILE]: JSON.stringify({ contractId, capabilities }, null, 2) + '\n' } };
+    files: { [ESTATE_FILE]: JSON.stringify({ contractId, capabilities, features: saved }, null, 2) + '\n' } };
 }
 
 /** @param {any} D @param {any} workspace @param {string} path @param {any} attrs */
@@ -53,11 +67,13 @@ function add(D, workspace, path, attrs) {
 /** @param {any} D @param {string} text */
 export function estateWorkspace(D, text) {
   const state = { files: /** @type {Record<string,any>} */ ({}), pins: /** @type {any[]} */ ([]),
+    features: /** @type {any[] | undefined} */ (undefined), blocked: 0,
     notes: /** @type {string[]} */ ([]), digest: sha256(text), loading: false };
   try {
     const data = JSON.parse(text);
     if (data.contractId !== contractId) throw Error();
     state.pins = members(data);
+    state.features = data.features;
     state.loading = true;
   } catch { state.notes.push('Invalid estate project membership in ' + ESTATE_FILE); }
   add(D, state, D.surface.workspace.paths.manifest, { kind: 'manifest', value: { capabilities: state.pins, files: [] }, text });
@@ -71,6 +87,9 @@ export async function loadEstate(D, state, read, current) {
   async function readMember(pin) {
     const { capabilityId: capability, namespaceId: namespace, rootScenarioId: root } = pin;
     const path = '/workspace/circuits/' + encodeURIComponent(capability) + '/';
+    const stem = state.pins.some((/** @type {any} */ p) => p !== pin && p.capabilityId === capability)
+      ? encodeURIComponent(namespace) + '/' + capability : capability;
+    const prefix = stem + ' · ' + pin.definitionDigest.slice(7, 19) + ' · ';
     if (!root) {
       // A platform port has no SEJ body. Its stepping boundary is the operation that calls it.
       const result = await read('/workspace/declarations/' + pin.definitionDigest);
@@ -83,6 +102,18 @@ export async function loadEstate(D, state, read, current) {
           revision: result.revision, name: authority?.name, userStory: authority?.userStory, status, projectionTarget } });
       return;
     }
+    const featurePath = paths.features + '/' + stem + '.feature';
+    const link = { featurePath: '', circuitPath: paths.circuits + '/' + stem + paths.sej,
+      issue: 'Scenario revision unavailable', revision: '' };
+    state.blocked++;
+    let feature;
+    try {
+      feature = state.features === undefined ? await readFeature(pin, read)
+        : canonicalFeature(pin, state.features.find((/** @type {any} */ item) => item.key === keyOf(pin))?.feature);
+      link.revision = feature.scenarios.map((/** @type {any} */ s) => s.scenarioVersionPk).join(', ');
+      add(D, state, featurePath, { kind: 'feature', language: specificationOf(D.languages), text: feature.text, canonical: link });
+      link.featurePath = featurePath;
+    } catch { link.issue = 'Canonical Gherkin unavailable or changed'; state.notes.push(prefix + link.issue); }
     const board = async (/** @type {string} */ scenario) => {
       const decks = await batch([{ capability, namespace, scenario }]);
       const deck = decks?.[0] ?? await read(path + 'scenario?' + new URLSearchParams({ namespaceId: namespace, scenarioId: scenario }));
@@ -96,9 +127,6 @@ export async function loadEstate(D, state, read, current) {
     const [fixtures, raw] = declarationsOf(first.identity) ?? await Promise.all([read(path + 'fixtures'), read(path + 'operations')]);
     const ops = await resolveTransformations(first.identity, raw, read).catch(() => raw);
     if (!current()) return;
-    const stem = state.pins.some((/** @type {any} */ p) => p !== pin && p.capabilityId === capability)
-      ? encodeURIComponent(namespace) + '/' + capability : capability;
-    const prefix = stem + ' · ' + pin.definitionDigest.slice(7, 19) + ' · ';
     const dir = (/** @type {string} */ id) => stem + (id === root ? '' : '/' + encodeURIComponent(id));
     const circuit = (/** @type {string} */ id) => paths.circuits + '/' + dir(id) + paths.sej;
     const world = Object.create(null);
@@ -118,21 +146,28 @@ export async function loadEstate(D, state, read, current) {
         add(D, state, tests, { kind: 'cases', value: view.examples, forCircuit: circuit(sc.id) });
         const calls = value.steps.filter((/** @type {any} */ s) => s.runs).map((/** @type {any} */ s) =>
           ({ operation: s.name, target: circuit(s.runs) }));
-        add(D, state, circuit(sc.id), { kind: 'circuit', value, tests, calls,
+        add(D, state, circuit(sc.id), { kind: 'circuit', value, tests, calls, canonical: link,
           program: { ...view, world, kernels: D.cm.kernels }, estate: pin,
           cases: [...examples, { id: 'input', label: 'My debug input', example: null }] });
         if (view.missing) state.notes.push(prefix + sc.id + ' · ' + view.missing);
       } catch (err) { state.notes.push(prefix + sc.id + ' · ' + (err instanceof Error ? err.message : 'Scenario unavailable')); }
     }
     if (!owned.length) throw Error('No owned scenario');
-    // A feature has its own digest. A matching name alone cannot associate it with these operations.
-    const feature = await read(path + 'feature').catch(() => null);
-    if (feature?.contractId === 'capability-feature.v1' && feature.capabilityId === capability && feature.model === ops.model &&
-        typeof feature.text === 'string' && feature.text && owned.every((/** @type {any} */ sc) =>
-          feature.scenarios?.some((/** @type {any} */ f) => f.scenarioId === sc.id && String(f.scenarioVersionPk) === String(sc.versionPk)) &&
-          ops.scenarios.find((/** @type {any} */ s) => s.id === sc.id)?.outcomes.every((/** @type {any} */ o) => !o.contract || feature.text.includes(o.contract))))
-      add(D, state, paths.features + '/' + stem + '.feature', { kind: 'feature', language: specificationOf(D.languages), text: feature.text });
-    else state.notes.push(prefix + 'No matching feature for this revision and its outcome contracts');
+    if (!feature) return;
+    const compiled = compileOf(D, feature.text);
+    const matches = feature.model === ops.model && owned.every((/** @type {any} */ sc) =>
+      feature.scenarios.some((/** @type {any} */ f) => f.scenarioId === sc.id && f.scenarioVersionPk != null &&
+        String(f.scenarioVersionPk) === String(sc.versionPk)));
+    const spec = compiled?.spec;
+    link.issue = !matches ? 'Feature revision ' + link.revision + ' differs from circuit ' + owned.map((/** @type {any} */ sc) => sc.versionPk).join(', ')
+      : !spec ? compiled?.refused || 'Invalid canonical Gherkin'
+      : spec.id !== capability || !owned.every((/** @type {any} */ sc) => {
+          const declaration = ops.scenarios.find((/** @type {any} */ s) => s.id === sc.id);
+          return world[sc.id] && declaration?.inputs.some((/** @type {any} */ i) => i.contract === spec.input.contract) &&
+            declaration.outcomes.some((/** @type {any} */ o) => o.terminal && o.contract === spec.outcomeContract);
+        }) ? 'Feature and circuit contracts differ' : '';
+    if (link.issue) state.notes.push(prefix + link.issue);
+    else state.blocked--;
   }
   // Bound concurrent reads without limiting project membership. Isolate failures by capability.
   const queue = state.pins.values();

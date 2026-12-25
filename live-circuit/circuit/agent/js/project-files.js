@@ -2,6 +2,31 @@
 // The import, executable tree and manifest share file identities. Editor-only
 // state never becomes part of an SEJ file or its content digest.
 import { gherkinOf } from '../../sej/js/feature.js';
+
+/** Resolve by the field, step and outcome identities the feature declares.
+ * Free prose has only its section as a proven source.
+ * @param {string} text @param {number} offset @param {Map<string,any>} links */
+export function gherkinPart(text, offset, links) {
+  const lines = text.split('\n'), index = text.slice(0, offset).split('\n').length - 1;
+  let section = 'capability';
+  for (let i = 0; i <= index; i++) {
+    const line = lines[i].trim();
+    if (/^(@scenario:|Scenario:|Background:|Feature:|@capability:)/.test(line)) section = 'capability';
+    if (/^(Given |@input[:-])/.test(line)) section = 'given';
+    if (/^(When |@event[:-])/.test(line)) section = 'event';
+    if (/^(Then |@outcome[:-])/.test(line)) section = 'then';
+    if (/^And it calls its providers/.test(line)) section = 'legend-provider';
+    if (i !== index) continue;
+    const cell = /^\|\s*([^|]+)\|/.exec(line)?.[1].trim();
+    const key = section === 'given' ? 'field:' : section === 'then' ? 'variant:' : 'operation:';
+    if (cell && !['field','outcome','step'].includes(cell) && links.has(key + cell)) return key + cell;
+    const provider = /@providers:([^\s,]+)(?:\s|$)/.exec(line)?.[1];
+    if (provider && links.has('provider:' + provider)) return 'provider:' + provider;
+    const ids = [...links.keys()].filter(k => k.startsWith(key) && line.split(/[^\w.-]+/).includes(k.slice(key.length)));
+    if (ids.length === 1 && !cell) return ids[0];
+  }
+  return links.has(section) ? section : 'capability';
+}
 import { specificationOf, valuesOf } from './syntax.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fact } from '../../sej/js/visual.js';

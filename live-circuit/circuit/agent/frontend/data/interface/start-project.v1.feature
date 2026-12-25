@@ -48,13 +48,16 @@ Feature: Start a project in Project code
     Given I choose Estate capabilities and name my project
     When I search, select one or more declarations and press Create
     Then Project code keeps the selected identities and revisions together
-    And Explorer opens their circuits and fixtures without running them
+    And Explorer opens their canonical Gherkin, circuits and fixtures without running them
+    And each feature keeps its own source digest and scenario revisions
+    And a missing or mismatched feature names the affected capability and blocks compilation
 
   @scenario:reopen-estate @providers:ide-js
   Scenario: Keep a project on the revisions I chose
     Given a selected estate declaration changed or cannot be read
     When I reopen the project
     Then Explorer identifies the affected capability and the missing revision
+    And I can read the original feature even if the estate has moved on
     And I can still debug the other declarations
 
   @scenario:start-empty @providers:ide-js,arrange-agent-conversation

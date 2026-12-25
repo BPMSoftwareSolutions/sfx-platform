@@ -175,6 +175,38 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And each selection opens its declaration in the file
     And each local provider file opens by its project path
 
+  @scenario:gherkin-source @providers:sej-editor,ide-js
+  Scenario: Go from a Gherkin line to its SEJ
+    Given I open a feature in the editor
+    When I right-click a line and choose Go to SEJ
+    Then the matching circuit opens at the input, event, operation or outcome for that line
+    And F12 reaches the same declaration without starting a run
+    And a stale feature offers the pinned circuit with a warning instead of an unproven line
+
+  @scenario:canonical-feature @providers:sej-editor,ide-js
+  Scenario: Check the feature before building its circuit
+    Given I open a circuit in Project code
+    When I choose its canonical feature
+    Then I see the original Gherkin and the revision it describes
+    And a missing, invalid or conflicting feature prevents Build from replacing the last assembly
+    And I can still inspect the running declaration
+
+  @scenario:bind-transform-provider @providers:ide-js
+  Scenario: Bind Transform to a reviewed estate declaration
+    Given I open an imported repository
+    When I choose Bind provider and review the Transform provider
+    Then I see its revision, contracts and the project revision
+    And Bind keeps my choice for this revision without starting Transform
+
+  @scenario:step-live-provider @providers:ide-js
+  Scenario: Step into the actual calls of a project command
+    Given I press Transform with a bound provider
+    When I choose Step into on its live trace
+    Then I see the called provider and the operation that called it
+    And I can step over a call or step out to the caller
+    And holding my place lets the estate continue running
+    And I can inspect the same trace after the command stops
+
   @scenario:debug-estate @providers:sej-editor,ide-js
   Scenario: Debug a pinned estate scenario
     Given I open a circuit from Estate capabilities

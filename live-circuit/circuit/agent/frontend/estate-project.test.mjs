@@ -10,6 +10,8 @@ import { openWorkspace } from '../js/project-files.js';
 import { initial, apply, shellHtml, targets } from '../js/resolution-view.js';
 import { estateChoices, estateSnapshot, estateWorkspace, loadEstate, debugEstate, ESTATE_FILE } from '../js/estate-project.js';
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
+import { sha256 } from '../../sej/js/declaration.js';
+import { editorShortcuts } from '../js/resolution-view.js';
 
 // Retained Maintenance reads. No account, provider call or network required.
 const kept = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-12/estate-reads/reads.json.gz', import.meta.url)))).answers;
@@ -24,9 +26,9 @@ const snapshot = estateSnapshot(request);
 const project = () => projectExperience({ id: '12345678-0000-4567-bbbb-123456789abc', name: request.name, glyph: 'folder', code: {}, from: null, entry: null });
 const path = 'circuits/' + capabilityId + '.sej.json';
 
-async function open(port) {
+async function open(port, stored = snapshot) {
   const D = project();
-  const projectFiles = port ? estateSnapshot({ ...request, capabilities: [...request.capabilities, port] }) : snapshot;
+  const projectFiles = port ? estateSnapshot({ ...request, capabilities: [...request.capabilities, port] }) : stored;
   D.estateProject = estateWorkspace(D, projectFiles.files[ESTATE_FILE]);
   const reads = [];
   await loadEstate(D, D.estateProject, async p => {
@@ -67,6 +69,24 @@ test('start-estate selects across searches and persists only the selected revisi
   assert.equal(calls.length, 2);
   const edit = calls[1].input.edit;
   assert.deepEqual(foldEdits({}, edit), snapshot.files);
+});
+
+test('canonical paths retain exact Gherkin through an estate revision change without crediting the stale text', async () => {
+  const text = readFileSync(new URL('data/interface/view-project-file.v1.feature', import.meta.url),'utf8');
+  const f = { contractId:'capability-feature.v1', bindingRole:'CANONICAL', capabilityId, model:ops.model,
+    text, sourceDigest:sha256(text).slice(7), scenarios:[{ scenarioId:deck.scenarioId, scenarioVersionPk:-1 }] };
+  const req = { ...request, capabilities:[choices.find(c=>c.pin.capabilityId===capabilityId).pin] };
+  assert.throws(()=>estateSnapshot(req,[{...f,text:text+'!'}]),/Canonical/);
+  const D = await open(null, estateSnapshot(req,[f]));
+  const project = D.estateProject, feature = 'features/' + capabilityId + '.feature';
+  assert.equal(project.files[feature].text,text);
+  assert.equal(project.blocked,1);
+  assert.match(project.files[path].canonical.issue,/differs/);
+  const s = { ...initial(D,D.start), ide:openWorkspace(D,feature) };
+  const menu = editorShortcuts(D,s,feature,0);
+  assert.match(menu.commands[0].label,/circuit only/);
+  assert.equal(apply(D,s,menu.commands[0].action).ide.file,path);
+  assert.match(shellHtml(D,s),/Open circuit/);
 });
 
 test('reopen-estate isolates a stale pin and keeps every operation from the other declaration', async () => {

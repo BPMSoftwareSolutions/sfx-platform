@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs';
 import { bindingOf, runProjectVerb, projectVerbOf } from '../js/project-verbs.js';
 import { sha256 } from '../../sej/js/declaration.js';
+import { transformBinding, transformInput } from '../js/project-verbs.js';
+import { observeProvider, traceOf, stepTrace } from '../js/transform-debug.js';
 
 const project = '12345678-0000-4567-bbbb-123456789abc', revision = sha256('source'), runId = '11111111-1111-4111-8111-111111111111';
 const requests = {
@@ -15,6 +17,41 @@ const requests = {
   debug: { contractId: 'scenario-debug-request.v1', revision, circuit: revision,
     evidence: { kind: 'fixture', id: 'case', input: {}, answers: {}, expected: 'READY', observed: { outcome: null, effects: [] } } }
 };
+
+test('bind-transform-provider keeps unrelated roles and rejects changed or ambiguous declarations', async () => {
+  const { D:base, port, scenario, b } = fixture('transform');
+  const prior = fixture('verify').file;
+  const D = { ...base, providerText:JSON.stringify(prior) };
+  D.project.from = { commit:'a'.repeat(40) };
+  scenario.id = 'root';
+  scenario.inputs[0].schema.properties = {contractId:{type:'string'},payload:{type:'object'}};
+  const pin = { capabilityId:b.provider, rootScenarioId:'root', namespaceId:'sidefx:capabilities', definitionDigest:'sha256:'+b.definitionDigest };
+  const {providerText, binding} = transformBinding(D,pin,port);
+  assert.deepEqual(binding,b);
+  assert.deepEqual(JSON.parse(providerText).verbs.verify,prior.verbs.verify);
+  assert.throws(()=>transformBinding(D,pin,{...port,digest:'0'.repeat(64)}),/MISMATCH/);
+  scenario.outcomes.push(scenario.outcomes[0]);
+  assert.throws(()=>transformBinding(D,pin,port),/MISMATCH/);
+  await assert.rejects(transformInput(D,{...binding,candidate:revision},requests.transform,{}),/STALE_PROJECT_DOCUMENT/);
+});
+
+test('step-live-provider follows actual nesting and holds its cursor while new events arrive', () => {
+  const live = {provider:'parent',trace:traceOf()}, t=live.trace;
+  let cursor = 0;
+  const hit = (root,op) => observeProvider(live,{cursor:++cursor,kind:'observation',payload:{rootExecutionId:root,cellId:'cell:mechanic:'+op}});
+  const enter = (parent,root) => observeProvider(live,{cursor:++cursor,kind:'nested-capability-invocation.v1',payload:{
+    rootExecutionId:root,parentRootExecutionId:parent,capabilityId:'child',kind:'admission',invokingCellId:'cell:mechanic:parent.ask'}});
+  hit('r','parent.prepare');
+  stepTrace(t,'into');
+  assert.equal(t.wait,'into');
+  enter('r','a'); hit('a','child.prepare'); hit('a','child.prepare:expression'); enter('a','b'); hit('b','child.result'); hit('a','child.answer'); hit('r','parent.ask');
+  assert.equal(t.index,1);
+  stepTrace(t,'into'); assert.deepEqual(t.rows[t.index].stack,['parent','child','child']);
+  stepTrace(t,'out'); assert.equal(t.rows[t.index].operation,'child.answer');
+  stepTrace(t,'out'); assert.equal(t.rows[t.index].operation,'parent.ask');
+  stepTrace(t,'start'); stepTrace(t,'over'); assert.equal(t.index,6);
+  assert.equal(t.rows.length,7);
+});
 
 function fixture(verb, provider = 'alternate-' + verb, answer = null) {
   const b = { provider, definitionDigest: 'd'.repeat(64), inputContract: provider + '-request.v1', resultContract: provider + '-result.v1' };
