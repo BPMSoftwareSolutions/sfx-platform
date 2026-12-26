@@ -1769,7 +1769,7 @@ function viewbar(D, s) {
   const explain = (/** @type {string} */ why) => runButton('project:run-help') +
     (s.runHelp ? `<span class="hint" role="status">${esc(why)}</span>` : '');
   if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.estateProject.files[s.ide.file]?.program
-    ? runButton('ide:fixture:input') : explain('Open an SEJ circuit in Explorer to choose the capability to run.')}${D.repair ?
+    ? runButton('ide:fixture:input') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '')}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;

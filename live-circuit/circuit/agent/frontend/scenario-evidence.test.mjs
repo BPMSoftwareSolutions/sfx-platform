@@ -6,7 +6,7 @@ import { projectExperience, projectFilesOf, buildOpened, buildChanges } from '..
 import { bindPorts, runRequest } from '../js/page-provider.js';
 import { initial, apply, drawnOf, shellHtml } from '../js/resolution-view.js';
 import { buildType, buildPress, buildKeptFiles, compileOf, openOf, syncOf, workOf, worldOf, workingRevision } from '../js/build.js';
-import { ATTEMPTS, attemptsOf, fixturesRan, scenarioEvidence, withAttempt, requestEnded, runPreflight } from '../js/scenario-evidence.js';
+import { ATTEMPTS, attemptsOf, checkProviderStop, fixturesRan, scenarioEvidence, withAttempt, requestEnded, runPreflight } from '../js/scenario-evidence.js';
 import { outcomeReceipt } from '../../sej/js/estate-fixtures.js';
 import { joinFlow } from '../../deck-trace.js';
 import { sha256 } from '../../sej/js/declaration.js';
@@ -423,6 +423,45 @@ test('provider-receipt: a failure the provider declares is named, held to the sa
   assert.deepEqual(read(end, failed), { outcome: 'HTTP_ERROR', reported: 'http-error', declared: ['EXCHANGED', 'HTTP_ERROR'], classification: 'failure', code: null });
   for (const [e, answer] of [[end, { ...failed, httpStatus: 500 }], [end, undefined], [{ ...end, outcomeVariant: 'completed' }, failed], [{ ...end, outcomeClassification: 'success' }, failed], [returnOf({ ...failed, status: 'EXCHANGED' }, { outcomeVariant: 'http-error' }), { ...failed, status: 'EXCHANGED' }]])
     assert.equal(read(e, answer).code, 'OUTCOME_VARIANT_NOT_DECLARED');
+});
+
+test('verify-provider-stop: require the exact call, reason and a valid input, without claiming an outcome', () => {
+  const { D, s } = whole(['Exact public commit', 200, 'RETURNED']), src = sourceOf(D, s);
+  const fault = { step: 'tree', kind: 'receipt', receipt: returnOf(exchanged, { outcomeContractId: 'other.v1' }) };
+  const expect = { stop: { step: 'tree', code: 'OUTCOME_CONTRACT_MISMATCH' } };
+  const f = { label: 'Commit mismatch', given, answers: answers(200), fault, expect };
+  const check = (extra = {}) => checkProviderStop(D, src, { ...f, ...extra });
+  assert.deepEqual([check().holds, check().success], [true, false]);
+  assert.equal(check({ answers: { tree: exchanged } }).holds, false);
+  assert.equal(check({ given: {} }).holds, false);
+  assert.equal(check({ fault: { ...fault, receipt: returnOf(exchanged) } }).holds, false);
+  assert.equal(check({ expect: { stop: { ...expect.stop, step: 'revision' } } }).holds, false);
+  assert.equal(check({ expect: { stop: { ...expect.stop, code: 'RUN_NOT_CONFIRMED' } } }).holds, false);
+  const none = { fault: { step: 'revision', kind: 'no-response' }, answers: {}, expect: { stop: { step: 'revision', code: 'RUN_NOT_CONFIRMED' } } };
+  assert.equal(check(none).holds, true);
+  let x = buildPress(D, s, 'fixture-for:' + f.label);
+  x = buildPress(D, buildType(D, x, 'input:build-sej', JSON.stringify(f)), 'keep');
+  assert.equal(x.build.writing, null);
+  assert.notEqual(workingRevision(D, x.build), workingRevision(D, s.build));
+  const tested = fixturesRan(D, x, apply(D, x, 'build:part:fixtures'), '2026-12-26T20:16:00.000Z');
+  const back = open(buildKeptFiles(D, tested));
+  assert.equal(of(back.D, back.s, 'read-pinned-commit').status, 'passed');
+  const evidence = of(back.D, back.s, 'wrong-revision');
+  assert.equal(evidence.status, 'refusal');
+  assert.match(part(evidence, 'fixtures').items[0].why, /tree · OUTCOME_CONTRACT_MISMATCH/);
+  assert.deepEqual(JSON.parse(buildPress(back.D, back.s, 'fixture-for:' + f.label).build.writing.text), f);
+});
+
+test('verify-provider-stop: a missing answer or conflicting contract stops actual request processing at the first call', async () => {
+  const { D, s } = whole(), { page } = apply(D, s, 'build:run').build.preview;
+  for (const [reply, code] of [[{}, 'RUN_NOT_CONFIRMED'], [{ output: exchanged, returns: [returnOf(exchanged, { outcomeContractId: 'other.v1' })] }, 'OUTCOME_CONTRACT_MISMATCH']]) {
+    const log = {}, calls = [];
+    await assert.rejects(runRequest(page, JSON.stringify(given), { log, read: estate(), observe: async () => {},
+      invoke: async (_a, e) => { calls.push(e.name); return { runId: 'one', ...reply }; } }), new RegExp(code));
+    assert.deepEqual(calls, ['revision']);
+    assert.equal(log.stage, 'receipt');
+    assert.equal(log.runs[0].code, code);
+  }
 });
 
 test('provider-receipt: the request result carries each provider run with its declared outcome or the failed check', async () => {

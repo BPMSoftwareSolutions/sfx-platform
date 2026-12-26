@@ -300,10 +300,15 @@ nothing. The window shows what passed, what failed, what remains untested and
 the exact evidence behind each. The canonical
 [Project code scenarios](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
 govern it through `scenario-evidence`, `write-scenario-fixture`, `retain-attempt`,
-`run-preflight`, `keep-project-evidence` and `provider-receipt`.
+`run-preflight`, `keep-project-evidence`, `verify-provider-stop` and `provider-receipt`.
 
 - A scenario passes only when every fixture it names holds on the current
   revision and at least one ends in a success. A refusal never counts as a pass.
+- A missing provider response or a receipt for another result contract stops
+  the call before any later step consumes it. A negative fixture must reach
+  that call through the kernel and observe the expected step and reason. Its
+  evidence proves only the refusal. It supplies no project outcome, coverage
+  of a successful path or authority to publish.
 - Pressing Run can stop at preflight before a request exists. Keep the unfinished
   steps and unbound providers with the project. Never invent a request or run ID.
   For a submitted request keep a digest of the input and never its values.

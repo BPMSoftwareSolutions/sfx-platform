@@ -306,6 +306,16 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I see Saved only after the project returns the changes
     And I can retry a failed save without losing the change
 
+  @scenario:verify-provider-stop @providers:sej-editor,run-scenario-circuit
+  Scenario: Prove where a provider stopped without inventing a response
+    Given a scenario names a fixture for a missing response or a conflicting receipt
+    When I run that fixture on the circuit
+    Then the same check as a live request stops at the named call
+    And no later call runs
+    And a different step or reason fails the fixture
+    And a verified stop shows as Refusal only without a successful outcome
+    And I can reopen the fixture and see the exact step and reason
+
   @scenario:provider-receipt @providers:ide-js,run-scenario-circuit
   Scenario: Read the same provider outcome as Explorer
     Given a provider answered my request

@@ -20,6 +20,9 @@ import { problems } from '../../contract-check.js';
 import { WORKED_OUT } from '../../sej/js/feature.js';
 import { contracts } from './data.js';
 import { specificationOf } from './syntax.js';
+import { providerStop } from './page-provider.js';
+import { STOP_CASES } from './build.js';
+import { validate } from '../../sej/js/schema.js';
 import { ATTEMPTS, buildCircuitPath, buildData, buildFeaturePath, buildFiles, buildPreview, compileOf, openOf, projectData, runOf, syncOf, unboundOf, workingRevision, workOf, worldOf } from './build.js';
 
 export { ATTEMPTS };
@@ -87,18 +90,40 @@ export function runPreflight(D, s, at) {
   return withAttempt(D, s, { at, kind: 'request', stage: 'preflight', admitted: false, status: 'failed',
     ...(scenario ? { scenario } : {}), findings: bounded, runs: [], fixtures: [] });
 }
-/** What each fixture reached on the circuit as it stands. @param {any} D @param {any} src */
-const reachedOf = (D, src) => (src.examples ?? []).map((/** @type {any} */ f) => {
+/** A rejected provider return supplies no data. The kernel must reach and accept
+ * that request, stop at that call and execute no later step. A skipped call,
+ * earlier contract error or different reason cannot prove this refusal.
+ * @param {any} D @param {any} src @param {any} f */
+export function checkProviderStop(D, src, f) {
+  const { fault, answers, expect } = f, step = src.steps.find((/** @type {any} */ st) => st.name === fault.step);
+  const port = src.providers?.find((/** @type {any} */ p) => p.id === step?.provider);
+  const expected = expect.stop.step + ' · ' + expect.stop.code;
+  const missed = { label: f.label, expected, reached: null, holds: false, success: false };
+  if (!port || step.each || src.given.some((/** @type {any} */ g) => !Object.hasOwn(f.given, g.name) || validate(g.schema ?? { type: g.type }, f.given[g.name]).length)
+      || Object.keys(f.given).some(k => !src.given.some((/** @type {any} */ g) => g.name === k))) return missed;
+  const envelope = fault.kind === 'no-response' ? {} : { output: answers[step.name] };
+  const code = providerStop(envelope, fault.receipt, port.resultContract ?? port.answer?.properties?.contractId?.const);
+  if (!code) return missed;
+  const accepted = { ...answers };
+  delete accepted[step.name];
+  const run = runOf(D, src, { label: f.label, given: f.given, answers: accepted });
+  if (run.caught?.step !== step.name || run.caught.side !== 'unmocked' || run.steps.at(-1)?.name !== step.name)
+    return { ...missed, ...(run.caught ? { caught: run.caught.step } : {}) };
+  const reached = step.name + ' · ' + code;
+  return { ...missed, reached, holds: reached === expected };
+}
+/** What each fixture reached on the circuit as it stands. @param {any} D @param {any} src @param {any} b */
+const reachedOf = (D, src, b) => (src.examples ?? []).map((/** @type {any} */ f) => {
   const r = runOf(D, src, f);
   return { label: f.label, expected: f.expect?.outcome ?? null, reached: r.outcome ?? null, holds: !!r.holds,
     success: !!r.holds && src.outcomes.find((/** @type {any} */ o) => o.id === r.outcome)?.classification === 'success', ...(r.caught ? { caught: r.caught.step } : {}) };
-});
+}).concat((b.stopCases ?? []).map((/** @type {any} */ f) => checkProviderStop(D, src, f)));
 /** The fixtures a press just ran, kept for their revision, once for the same results: whichever control ran them. @param {any} D @param {any} was
  * the state before the press @param {any} s @param {string} at */
 export function fixturesRan(D, was, s, at) {
   const b = s.build;
   if (!b?.created || !b.ran || b.ran === was.build?.ran || !buildData(D, s)?.ran) return s;
-  const Dp = projectData(D, b.project), src = sourceOf(Dp, b), fixtures = src ? reachedOf(Dp, src) : [], revision = workingRevision(Dp, b);
+  const Dp = projectData(D, b.project), src = sourceOf(Dp, b), fixtures = src ? reachedOf(Dp, src, b) : [], revision = workingRevision(Dp, b);
   const last = attemptsOf(b).find((a) => a.kind === 'fixtures');
   if (!fixtures.length || (last?.revision === revision && JSON.stringify(last.fixtures) === JSON.stringify(fixtures))) return s;
   return withAttempt(D, s, { at, kind: 'fixtures', status: fixtures.every((/** @type {any} */ f) => f.holds) ? 'passed' : 'failed', stage: 'fixtures', admitted: false, findings: [], runs: [], fixtures });
@@ -121,8 +146,8 @@ export function scenarioEvidence(D, s) {
     why: `${x.provider ? 'Its request is written' : 'Its rule is written'}${x.when ? ', and it runs only on its condition' : ''}.`, status: 'ready', open: circuit, write: 'build:write:' + x.name }));
   // The fixtures as they ran here, else as they were last kept for this same revision.
   const ran = !!b.ran && !!buildData(D, s)?.ran, kept = attempts.find((a) => a.kind === 'fixtures' && a.revision === revision)?.fixtures ?? [];
-  const reached = new Map((ran && src ? reachedOf(D, src) : kept).map((/** @type {any} */ f) => [f.label, f]));
-  const saved = new Set((src?.examples ?? []).map((/** @type {any} */ f) => f.label)), fixtureFile = Object.values(files).find((/** @type {any} */ f) => f.kind === 'fixtures');
+  const reached = new Map((ran && src ? reachedOf(D, src, b) : kept).map((/** @type {any} */ f) => [f.label, f]));
+  const saved = new Set((src?.examples ?? []).map((/** @type {any} */ f) => f.label)), fixtureFile = Object.values(files).find((/** @type {any} */ f) => f.kind === 'fixtures' && f.path !== STOP_CASES);
 
   const scenarios = (spec.scenarios ?? []).map((/** @type {any} */ sc) => {
     const line = lines.findIndex((/** @type {string} */ l) => l.trim().split(/\s+/).includes('@scenario:' + sc.id)) + 1;
@@ -136,6 +161,13 @@ export function scenarioEvidence(D, s) {
       return { name: id, why: last ? `The last bind failed. ${saysOf(last.code)}` : 'It is not bound yet.', status: 'blocked', open: circuit };
     });
     const fixtures = (sc.fixtures ?? []).map((/** @type {string} */ label) => {
+      if (b.stopCases?.some((/** @type {any} */ c) => c.label === label)) {
+        const f = reached.get(label), held = f?.holds && !f.success && f.reached === f.expected;
+        return { name: label, open: 'ide:open:' + STOP_CASES, run: 'build:part:fixtures', write: 'build:fixture-for:' + label,
+          why: !f ? 'It has not run on this revision.' : held ? 'Stopped at ' + f.reached + '. No successful outcome.'
+            : 'Expected ' + f.expected + '. Observed ' + (f.reached ?? f.caught ?? 'no matching stop') + '.',
+          status: !f ? 'untested' : held ? 'refusal' : 'failed' };
+      }
       if (!saved.has(label)) return { name: label, why: 'This fixture is not saved in the project.', status: 'untested', write: 'build:fixture-for:' + label };
       const f = reached.get(label), at = { open: fixtureFile ? 'ide:open:' + fixtureFile.path : circuit };
       if (!f) return { name: label, why: 'It has not run on this revision.', status: 'untested', run: 'build:part:fixtures', ...at };

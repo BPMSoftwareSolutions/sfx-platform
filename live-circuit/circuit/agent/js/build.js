@@ -71,6 +71,20 @@ export const buildStart = (/** @type {string | null} */ project = null) => ({ pr
   scenario: /** @type {string | null} */ (null), attempts: /** @type {any[]} */ ([]), attemptsUnread: false });
 /** Where a project keeps what was tried on it (scenario-evidence.js): evidence about a revision, so no part of it. */
 export const ATTEMPTS = 'evidence/attempts.json';
+// Provider faults are data for a boundary check. Keep them out of the circuit's declared outcomes
+// and its ordinary examples, which can hold only by reaching a declared outcome.
+export const STOP_CASES = 'fixtures/provider-stops.v1.json';
+/** @param {any} f */
+export function isStopCase(f) {
+  const record = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
+  const fault = f?.fault, stop = f?.expect?.stop;
+  return typeof f?.label === 'string' && !!f.label && record(f.given) && record(f.answers) && record(fault)
+    && typeof fault.step === 'string' && !!fault.step && record(stop) && typeof stop.step === 'string' && !!stop.step
+    && !Object.hasOwn(f.expect, 'outcome') && ['RUN_NOT_CONFIRMED', 'OUTCOME_CONTRACT_MISMATCH'].includes(stop.code)
+    && (fault.kind === 'no-response' ? !Object.hasOwn(f.answers, fault.step) && !fault.receipt
+      : fault.kind === 'receipt' && Object.hasOwn(f.answers, fault.step) && typeof fault.receipt?.outcomeContractId === 'string'
+        && !!fault.receipt.outcomeContractId && typeof fault.receipt.outcomeVariant === 'string');
+}
 
 const projectSets = new WeakMap();
 /**
@@ -491,11 +505,12 @@ const fileSets = new WeakMap();
 function filesOf(D, b) {
   D = projectData(D, b.project);
   if (!fileSets.has(D)) fileSets.set(D, new Map());
-  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired, !!b.adapted]);
+  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired, !!b.adapted, b.stopCases ?? []]);
   if (m.has(key)) return m.get(key);
   const P = D.surface.workspace.paths, files = /** @type {Record<string, any>} */ ({});
   const put = (/** @type {string} */ path, /** @type {string} */ kind, /** @type {string} */ language, /** @type {any} */ value, text = `${JSON.stringify(value, null, 2)}\n`) => { files[path] = { path, name: path.split('/').at(-1), kind, language, value, text, digest: sha256(text) }; };
   if (b.feature != null) put(buildFeaturePath(D, b), 'feature', specificationOf(D.languages), b.spec, b.feature);
+  if (b.stopCases?.length) put(STOP_CASES, 'fixtures', valuesOf(D.languages), b.stopCases);
   for (const src of sourcesOf(D, workOf(b))) {
     put(`${P.circuits}/${src.id}${P.sej}`, 'circuit', 'json', circuitOf(src));
     for (const p of src.providers ?? []) put(`${P.bindings}/${p.id}${extOf(D, valuesOf(D.languages))}`, 'binding', 'json', keptPort(D, p));
@@ -1093,7 +1108,8 @@ export function buildPress(D, s, id) {
       const st = stageFor(D, 'fixture');
       if (!src || !st || (src.examples ?? []).some((/** @type {any} */ x) => x.label === arg)) return s;
       const own = D.build.run ?? { given: Object.fromEntries(src.given.map((/** @type {any} */ f) => [f.name, f.schema?.const ?? null])), answers: Object.fromEntries(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => [x.name, null])) };
-      const text = JSON.stringify({ label: arg, given: own.given, answers: own.answers, expect: { outcome: '' } }, null, 2);
+      const existing = b.stopCases?.find((/** @type {any} */ f) => f.label === arg);
+      const text = JSON.stringify(existing ?? { label: arg, given: own.given, answers: own.answers, expect: { outcome: '' } }, null, 2);
       return set({ writing: { stage: st.id, group: arg, how: 'type', kind: 'fixture', named: true, text, error: '' }, sel: null, debug: null, pauses: null, focus: null }, { ...open(circuit), form: { ...s.form, 'build-sej': text } });
     }
     case 'condition': {
@@ -1137,7 +1153,13 @@ export function buildPress(D, s, id) {
       }
       if (wr.revising || wr.named) {
         const f = v.value, object = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
+        if (wr.named && f?.label === wr.group && isStopCase(f) && !D.fileIssues?.has(STOP_CASES)
+            && src.steps.some((/** @type {any} */ step) => step.name === f.fault.step && step.provider && !step.each)) {
+          const stopCases = [...(b.stopCases ?? []).filter((/** @type {any} */ x) => x.label !== f.label), f];
+          return set({ stopCases, writing: null, ran: null, preview: null }, open(STOP_CASES));
+        }
         if (f?.label !== wr.group || !object(f.given) || (f.answers !== undefined && !object(f.answers)) ||
+            f.fault || f.expect?.stop || b.stopCases?.some((/** @type {any} */ x) => x.label === wr.group) ||
             !src.outcomes.some((/** @type {any} */ o) => o.id === f.expect?.outcome))
           return set({ writing: { ...wr, error: D.surface.workspace.words.invalidFixture } });
         if (wr.named) {

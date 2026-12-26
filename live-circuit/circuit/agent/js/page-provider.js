@@ -12,6 +12,16 @@ import { outcomeReceipt } from '../../sej/js/estate-fixtures.js';
 
 const contract = contracts.get('frontend/contracts/project-page.schema.json');
 const scalar = new Set(['string', 'number', 'integer', 'boolean']);
+
+/** A missing response or a return for a different contract cannot supply data to the next step.
+ * The same boundary applies to requests and negative provider fixtures. No project outcome is manufactured.
+ * @param {any} receipt @param {any} end @param {string | null} contract */
+export function providerStop(receipt, end, contract) {
+  if (!Object.hasOwn(receipt, 'output')) return 'RUN_NOT_CONFIRMED';
+  if (contract && end && end.outcomeContractId !== contract)
+    return outcomeReceipt(end, [], { answer: receipt.output, contract }).code;
+  return null;
+}
 /** @param {string} k */
 const key = k => /^[A-Za-z][A-Za-z0-9_-]*$/.test(k) && !(k in Object.prototype);
 /** @param {any} obj @param {string} path */
@@ -173,7 +183,7 @@ export async function runRequest(page, text, io) {
     const row = page.providers.find((/** @type {any} */ p) => p.step === step.name && p.id === step.provider);
     const port = src.providers?.find((/** @type {any} */ p) => p.id === step.provider);
     if (row?.kind !== 'capability' || !port?.request || !port.answer || !/^[a-z][a-z0-9-]{0,199}$/.test(step.provider))
-      throw Error('Bind the capability in Project code · ' + step.provider);
+      throw Error('Bind this provider in Project code · ' + step.provider);
     ports.set(step.provider, port);
   }
   await io.observe({ phase:'input' });
@@ -207,9 +217,14 @@ export async function runRequest(page, text, io) {
       const run = /** @type {any} */ ({ step: step.name, provider, run: null, outcome: null, reported: null, declared: [], classification: null, code: 'RUN_NOT_CONFIRMED' });
       const receipt = await io.invoke(admission, event, (/** @type {string} */ id) => { run.run = id; if (!log.runs.includes(run)) log.runs.push(run); log.stage = 'run'; });
       if (receipt.runId) { run.run = receipt.runId; if (!log.runs.includes(run)) log.runs.push(run); log.stage = 'run'; }
-      if (!Object.hasOwn(receipt, 'output')) throw Error(provider + ' · ' + (receipt.code ?? 'No confirmed response. Check Run history.'));
-      const answer = receipt.output;
-      const declared = await ends.get(address), end = receipt.returns?.findLast((/** @type {any} */ t) => t.semanticAddress === address) ?? null;
+      const end = receipt.returns?.findLast((/** @type {any} */ t) => t.semanticAddress === address) ?? null;
+      const stop = providerStop(receipt, end, resultContract);
+      if (stop) {
+        log.stage = 'receipt';
+        run.code = stop;
+        throw Error(provider + ' · ' + stop + (receipt.code ? ' · ' + receipt.code : ''));
+      }
+      const answer = receipt.output, declared = await ends.get(address);
       Object.assign(run, outcomeReceipt(end, declared ?? [], { answer, contract: resultContract ?? null }));
       if (!declared && end && run.code === 'OUTCOME_VARIANT_NOT_DECLARED') run.code = 'DECLARED_OUTCOMES_NOT_READ';
       log.stage = 'answer';

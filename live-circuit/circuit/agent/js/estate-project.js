@@ -23,7 +23,7 @@ const contractId = 'estate-project.v1';
 export const CONVERTER = 'convert-estate-capabilities';
 const CONVERTED = 'estate-project.v2', AT_ONCE = 25;
 const convertedContract = contracts.get('frontend/contracts/estate-project.schema.json');
-const keyOf = (/** @type {any} */ p) => p.namespaceId + '/' + p.capabilityId;
+const estatePinKey = (/** @type {any} */ p) => p.namespaceId + '/' + p.capabilityId;
 const safe = (/** @type {any} */ s) => typeof s === 'string' && /^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,399}$/.test(s);
 /** @param {any} p */
 function member(p) {
@@ -38,13 +38,13 @@ export function estateChoices(catalog) {
   return catalog.capabilities.map((/** @type {any} */ row) => {
     const pin = member({ ...row, rootScenarioId: row.declaredRootScenarioId ?? null });
     const search = [pin.capabilityId, row.name, row.promise, row.userStory, pin.namespaceId].join(' ').toLowerCase();
-    return { pin, search, name: row.name ?? '', key: keyOf(pin) + '/' + pin.definitionDigest };
+    return { pin, search, name: row.name ?? '', key: estatePinKey(pin) + '/' + pin.definitionDigest };
   }).sort((/** @type {any} */ a, /** @type {any} */ b) => a.pin.capabilityId.localeCompare(b.pin.capabilityId));
 }
 /** @param {any} request */
 function members(request) {
   const pins = request.capabilities.map(member);
-  if (!pins.length || new Set(pins.map(keyOf)).size !== pins.length) throw Error('INVALID_ESTATE_PROJECT');
+  if (!pins.length || new Set(pins.map(estatePinKey)).size !== pins.length) throw Error('INVALID_ESTATE_PROJECT');
   return pins;
 }
 /** @param {any} pin @param {any} f */
@@ -62,7 +62,7 @@ export async function readFeature(pin, read) {
 export function estateSnapshot(request, features) {
   const capabilities = members(request);
   const saved = features && capabilities.filter((/** @type {any} */ p) => p.rootScenarioId)
-    .map((/** @type {any} */ p, /** @type {number} */ i) => ({ key: keyOf(p), feature: canonicalFeature(p, features[i]) }));
+    .map((/** @type {any} */ p, /** @type {number} */ i) => ({ key: estatePinKey(p), feature: canonicalFeature(p, features[i]) }));
   return { name: request.name, message: 'Open estate capabilities in Project code',
     files: { [ESTATE_FILE]: JSON.stringify({ contractId, capabilities, features: saved }, null, 2) + '\n' } };
 }
@@ -130,7 +130,7 @@ export async function loadEstate(D, state, read, current) {
     let feature;
     try {
       feature = state.features === undefined ? await readFeature(pin, read)
-        : canonicalFeature(pin, state.features.find((/** @type {any} */ item) => item.key === keyOf(pin))?.feature);
+        : canonicalFeature(pin, state.features.find((/** @type {any} */ item) => item.key === estatePinKey(pin))?.feature);
       link.revision = feature.scenarios.map((/** @type {any} */ s) => s.scenarioVersionPk).join(', ');
       add(D, state, featurePath, { kind: 'feature', language: specificationOf(D.languages), text: feature.text, canonical: link });
       link.featurePath = featurePath;
@@ -239,7 +239,7 @@ export async function convertEstate(pins, { run, current, said = () => {} }) {
     runs.push(runId);
     const files = new Map(output.files.map((/** @type {any} */ f) => [f.path, f.text]));
     for (const row of output.capabilities ?? []) {
-      const was = rows.get(keyOf(row));
+      const was = rows.get(estatePinKey(row));
       if (was && was.sejDigest !== row.sejDigest) throw Error('ESTATE_CHANGED');
       if (was) { Object.assign(was, { chosen: was.chosen || row.chosen, calledBy: [...new Set([...was.calledBy, ...row.calledBy])].sort() }); continue; }
       const kept = { ...row, fixturesDigest: row.fixtures ? sha256(files.get(row.fixtures)) : null };
@@ -255,7 +255,7 @@ export async function convertEstate(pins, { run, current, said = () => {} }) {
         texts[path] = (kind === 'feature' ? text : spread(text)).replace(/\n?$/, '\n');
         if (exact(texts[path], digest) === null) throw Error('CONVERTED_TEXT_CHANGED · ' + row.capabilityId);
       }
-      rows.set(keyOf(row), kept);
+      rows.set(estatePinKey(row), kept);
     }
     for (const gap of output.gaps ?? []) gaps.set(gapOf(gap), gap);
   }
@@ -275,7 +275,7 @@ export function convertedSnapshot(name, { estateModel, runs, capabilities, gaps,
 
 /** What the two published reads say of a capability, said by its own SEJ: its fixtures are then read by the one law (inspection.js).
  * @param {any} row @param {any} graph @param {any[]} fixtures */
-function readsOf(row, graph, fixtures) {
+function estateProjectReads(row, graph, fixtures) {
   const digest = row.definitionDigest.slice(7), { capabilityId } = row, model = 'kept';
   const contract = (/** @type {string} */ id) => graph.contractAuthorities?.contracts?.[id]?.schema;
   const ports = new Map(graph.interfaceAuthority.portBindings.map((/** @type {any} */ b) => [b.portId, b]));
@@ -316,7 +316,7 @@ function convertedWorkspace(D, state, data, text, kept) {
       const { capabilityId: capability, namespaceId: namespace, rootScenarioId: root } = pin;
       const stem = twice.has(capability) ? namespace.replaceAll(':', '-') + '/' + capability : capability;
       const say = (/** @type {string} */ what) => state.notes.push(capability + ' · ' + what);
-      const said = data.gaps.filter((/** @type {any} */ g) => keyOf(g) === keyOf(pin));
+      const said = data.gaps.filter((/** @type {any} */ g) => estatePinKey(g) === estatePinKey(pin));
       for (const g of said) say(g.says);
       const read = (/** @type {'feature' | 'sej' | 'fixtures'} */ kind, /** @type {string} */ word) => {
         if (!pin[kind]) return null;
@@ -346,7 +346,7 @@ function convertedWorkspace(D, state, data, text, kept) {
         const whole = wholeGraph({ ...graph, scenarios: runs }), world = Object.create(null), linked = publishedWorldOf(whole);
         const cases = fixtures === null ? [] : JSON.parse(fixtures);
         if (fixtures !== null) add(D, state, pin.fixtures, { kind: 'cases', text: kept[pin.fixtures], forCircuit: circuit(root) });
-        const { identity, scenarios, operations, fixtures: held } = readsOf(pin, whole, cases);
+        const { identity, scenarios, operations, fixtures: held } = estateProjectReads(pin, whole, cases);
         for (const sc of scenarios) {
           const view = estateExamples({ doc: sc.doc }, { identity, version: { id: sc.id, versionPk: sc.versionPk, definitionDigest: sc.digest } }, held, operations);
           if (!view.source?.steps.length) { say(sc.id + ' · ' + (view.notice || 'No executable operations')); continue; }
@@ -386,7 +386,7 @@ export async function runConverted(project, file, input, { run, admitted = () =>
   if (wrong.length) throw Error([doc.given.contract, wrong[0].at, wrong[0].message].filter(Boolean).join(' · '));
   const now = (await run(hostAdmissionOf(CONVERTER, RUNS.namespace, { capabilities: [{ namespaceId, capabilityId }] })));
   if (now.output?.contractId !== CONVERTER + '-result.v1' || !Array.isArray(now.output.capabilities)) throw Error('The estate’s SEJ could not be read, so nothing was run. ' + (now.code ?? ''));
-  const moved = now.output.capabilities.filter((/** @type {any} */ c) => c.sejDigest !== project.pins.find((/** @type {any} */ p) => keyOf(p) === keyOf(c))?.sejDigest);
+  const moved = now.output.capabilities.filter((/** @type {any} */ c) => c.sejDigest !== project.pins.find((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(c))?.sejDigest);
   if (moved.length || !now.output.capabilities.length) throw Error('Nothing was run. The estate’s SEJ has changed since this project was made · ' + moved.map((/** @type {any} */ c) => c.capabilityId).join(', '));
   const receipt = await run(inputAdmissionOf(capabilityId, namespaceId, { contract: doc.given.contract, schema }, given), admitted);
   if (!receipt.runId) throw Error(receipt.code ?? 'The run was not admitted');

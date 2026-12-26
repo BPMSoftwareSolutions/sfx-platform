@@ -30,6 +30,7 @@ import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
+import { STOP_CASES, isStopCase } from './build.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
@@ -143,7 +144,15 @@ export function buildOpened(D, s, files, named) {
   // Check the saved bytes too. Compiling the feature again can reconstruct a missing or modified file.
   const stale = !!b.assembled && ((b.assembled.entry?.kind === 'page' && b.assembled.project !== D.project.id) || !Array.isArray(b.assembled.files) || b.assembled.files.some(
     (/** @type {any} */ f) => !f || typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest));
-  const opened = { ...s, build: { ...b, project: D.project.id, stale, ...readAttempts(files[ATTEMPTS]) } };
+  let stopCases = [];
+  if (files[STOP_CASES] != null) {
+    try {
+      const saved = JSON.parse(files[STOP_CASES]);
+      if (!Array.isArray(saved) || !saved.every(isStopCase) || new Set(saved.map(f => f.label)).size !== saved.length) throw Error();
+      stopCases = saved;
+    } catch { (D.fileIssues ??= new Map()).set(STOP_CASES, 'Correct the provider stop fixtures before saving them.'); }
+  }
+  const opened = { ...s, build: { ...b, project: D.project.id, stale, stopCases, ...readAttempts(files[ATTEMPTS]) } };
   const x = b.feature != null ? buildPress(D, opened, `open:${buildFeaturePath(D, opened.build)}`) : opened;
   // Keep the feature in its tab. A saved circuit opens beside the drawing
   // with the same SEJ JSON and Circuit controls as a transformed file.

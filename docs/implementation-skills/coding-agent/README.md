@@ -336,6 +336,16 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   that answer (`sej/js/feature.js` `conditionOf`). The governing text is
   [scenario evidence in Project code](../../sla/product-contract.md#scenario-evidence-in-project-code). The proof is
   `frontend/scenario-evidence.test.mjs`.
+- **Prove a provider stop.** Name the case in the scenario's Examples and use **Write fixture**.
+  Keep `label`, `given` and the preceding calls' `answers`. For an unavailable response, omit the target
+  answer and set `fault` to `{"step":"revision","kind":"no-response"}`. Set `expect` to
+  `{"stop":{"step":"revision","code":"RUN_NOT_CONFIRMED"}}`. For a conflicting contract, supply
+  the target answer, use `kind` of `receipt` and include the conflicting `outcomeContractId` and
+  `outcomeVariant` under `fault.receipt`. Expect `OUTCOME_CONTRACT_MISMATCH` at that call.
+  Use the actual step name in both places. **Run fixtures** verifies the request through the
+  kernel and the return through the same check as a live request. Reopen the scenario and check
+  **Refusal only** and the exact reason. The cases live in `fixtures/provider-stops.v1.json` on
+  the project revision. They stay separate from ordinary fixtures that must reach an outcome.
 - **Classified values are redacted, never refused.** A value a declaration classifies reaches a model only through
   its `x-redact`: its digest, or masked where it stands. Nothing a model or the agent sees holds a secret's value.
 - **Ranges are found by content** (`{circuit, content, steps}`), never by a step's or a function's name or position,

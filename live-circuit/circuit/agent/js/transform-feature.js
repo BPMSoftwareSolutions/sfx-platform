@@ -6,6 +6,8 @@ import { specificationOf } from './syntax.js';
 import { compileTransformFeature } from './build.js';
 
 const root = 'scenarios/transform-features/';
+/** @param {any} D */
+const featureExtension = D => D.languages[specificationOf(D.languages)].extensions[0];
 /** @param {any} D @param {any} binding */
 const scope = (D,binding) => ({project:D.project.id,source:D.project.revisions[0].id,
   commit:D.project.from.commit, binding:sha256(canonical(binding))});
@@ -36,7 +38,7 @@ export function readTransformFeatures(D,binding,compile = true) {
     const {name,digest} = ref;
     if (typeof name !== 'string' || !identifier.test(name) || typeof ref.source?.path !== 'string')
       throw Error('Invalid Transform feature source');
-    const featurePath = P.features + '/' + name + '.feature', circuitPath = P.circuits + '/' + name + P.sej;
+    const featurePath = P.features + '/' + name + featureExtension(D), circuitPath = P.circuits + '/' + name + P.sej;
     const text = files[dir+featurePath];
     if (typeof text !== 'string' || sha256(text) !== digest || project[featurePath] ||
         sha256(ref.source.addedLF ? text.slice(0,-1) : text) !== ref.source.digest)
@@ -61,9 +63,9 @@ export function readTransformFeatures(D,binding,compile = true) {
  * circuit is a pure projection of that revision, also on a fresh page.
  * @param {any} D @param {any} binding @param {any[]} sources @param {any} io */
 export async function prepareTransformFeatures(D,binding,sources,io) {
-  const pin = scope(D,binding), dir = folder(pin);
+  const pin = scope(D,binding), dir = folder(pin), extension = featureExtension(D);
   const refs = sources.map(({path,text,digest}) => {
-    if (typeof path !== 'string' || !path.endsWith('.feature') || typeof text !== 'string' ||
+    if (typeof path !== 'string' || !path.endsWith(extension) || typeof text !== 'string' ||
         sha256(text) !== digest) throw Error('Missing or changed feature · ' + path);
     return {path,digest,addedLF:!text.endsWith('\n')};
   });
@@ -72,11 +74,11 @@ export async function prepareTransformFeatures(D,binding,sources,io) {
     if (!sources.length) throw Error('Canonical Gherkin required for this revision');
     const edits = /** @type {any[]} */ ([]), names = new Set();
     const features = sources.map(({path,text},i) => {
-      const name = text.match(/^\s*@capability:([^\s]+)/m)?.[1] ?? slug(path.split('/').at(-1).slice(0,-8));
+      const name = text.match(/^\s*@capability:([^\s]+)/m)?.[1] ?? slug(path.split('/').at(-1).slice(0,-extension.length));
       if (!identifier.test(name) || names.has(name)) throw Error('Ambiguous feature · ' + path);
       names.add(name);
       const feature = lineFile(text);
-      edits.push(edit(dir+D.surface.workspace.paths.features+'/'+name+'.feature',feature));
+      edits.push(edit(dir+D.surface.workspace.paths.features+'/'+name+extension,feature));
       return {source:refs[i],name,digest:sha256(feature)};
     });
     const index = JSON.stringify({scope:pin,features},null,2)+'\n';

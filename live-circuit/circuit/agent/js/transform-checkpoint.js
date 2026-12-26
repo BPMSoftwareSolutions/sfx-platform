@@ -12,6 +12,7 @@ import { recordedRun } from './transform-debug.js';
 import { transformInput, bindingOf } from './project-verbs.js';
 
 export const CHECKPOINT = 'scenarios/transform-checkpoint.json';
+const documentSuffix = CHECKPOINT.slice(CHECKPOINT.lastIndexOf('.'));
 const folder = 'scenarios/transform-checkpoints/';
 /** @param {any} x */
 const hash = x => sha256(canonical(x));
@@ -28,7 +29,7 @@ export function checkpointOf(D,text) {
   try {
     const { digest } = JSON.parse(text);
     if (!/^sha256:[a-f0-9]{64}$/.test(digest)) throw Error();
-    const body = D.snapshot.files[folder + digest.slice(7) + '.json'];
+    const body = D.snapshot.files[folder + digest.slice(7) + documentSuffix];
     if (typeof body !== 'string' || sha256(body) !== digest) throw Error();
     const doc = JSON.parse(body);
     if (doc.contractId !== 'project-transform-checkpoint.v1' || doc.scope.project !== D.project.id ||
@@ -45,7 +46,7 @@ export async function saveCheckpoint(D,record,keep) {
   const { digest:unused, ...data } = record;
   const doc = { ...data, contractId:'project-transform-checkpoint.v1', previous };
   const body = JSON.stringify(doc,null,2) + '\n', digest = sha256(body);
-  const file = folder + digest.slice(7) + '.json', pointer = JSON.stringify({ digest });
+  const file = folder + digest.slice(7) + documentSuffix, pointer = JSON.stringify({ digest });
   if (D.checkpoint?.error || (D.snapshot.files[CHECKPOINT] ?? null) !== (previous ? JSON.stringify({digest:previous}) + '\n' : null))
     throw Error('Checkpoint changed · reload the project');
   await keep([{ file,write:body.trimEnd().split('\n') }]);
