@@ -40,9 +40,9 @@ leave the scenario evidence unresolved.
 ## Where the first repair stands
 
 The [first repair ticket](mp3-editor/first-repair.md) was reproduced on 2026-12-25 and has
-a workable shape. It is not repaired. A new API project cannot be created in Project code yet,
-so the capability has nowhere to be built. The record names each stop, the decision Create
-needs and the [draft feature](mp3-editor/resolve-project-module-exports.feature) awaiting approval.
+a workable shape. It is not repaired. Its project now exists in Project code and keeps the
+[feature](mp3-editor/resolve-project-module-exports.feature). The next stop is Bind providers, whose
+tool is not published. The record names each stop and what it needs.
 
 ## Inspect the recorded evidence
 

@@ -2,35 +2,39 @@
 
 [Transform Agent guide](../README.md) · [Repair plan](repair-plan.md) · [Project code contract](../../sla/product-contract.md#canonical-gherkin-starts-every-repair)
 
-**Status on 2026-12-25: the ticket is not repaired.** The failure is reproduced and the
-`js/state.js` repair has a workable shape. The repair has to be built as a project in Project
-code, and Project code cannot yet take it. mp3-editor, its saved candidate and every shared
-declaration are unchanged.
+**Status on 2026-12-25: the ticket is not repaired, and its project now exists.** The failure is
+reproduced and the `js/state.js` repair has a workable shape. Create project works in Project code,
+and the draft feature is typed and kept there. The next stop is Bind providers, whose tool is not
+published. mp3-editor, its saved candidate and every shared declaration are unchanged.
 
-## Where an engineer is stopped
+## Create project, repaired
 
-The project **Resolve Project Module Exports** exists in staging
-(`c59ebba3-366b-6da7-9c0c-336791e552cc`). It holds only its name and API interface.
+Two faults stopped a new command-line, API or agent project from being created. Both contradicted
+the scenario "Start a new SEJ project" in
+[build-software.v1](../../../live-circuit/circuit/agent/frontend/data/resolution/features/build-software.v1.feature).
+
+| Fault | Repair | Release |
+| --- | --- | --- |
+| Create waited on `project-store`, which the scenario does not name. | Create asks no provider and opens the project with only its manifest. | `9a0794f6` |
+| The project's name was held to the pattern for its id, so a name with a space was refused. Build also wrote the name where its documents take the id. | Every document names the project by the id identity issued. The name is the engineer's own, and only a blank one is refused. | `ba26bae4` |
+
+The [page tests](../../../live-circuit/circuit/agent/frontend/build-page.test.mjs) hold both cases
+and build a project called "Greet a Person" from Create to BUILT.
+
+**Walked in staging, release `ba26bae4`.** The project **Resolve Project Module Exports**
+(`c59ebba3-366b-6da7-9c0c-336791e552cc`) was created, and the draft feature was typed in the editor.
+It compiled to a circuit with its six outcomes. Fresh sessions of the web app and of the desktop from
+this checkout read back the same feature (`cdece226`). Create itself was pressed in the web app only.
+
+## Where an engineer is stopped now
 
 | Step | What happens | Why | How it was checked |
 | --- | --- | --- | --- |
-| Create project | The press does nothing visible and the project stays uncreated. | Create waits for `project-store`. No provider row in [build-software.v1](../../../live-circuit/circuit/agent/frontend/data/resolution/features/build-software.v1.feature) names it, so its request is `REQUEST_UNDECLARED`. | Pressed twice in staging, release `39650845`. No request was sent. The page's own [test](../../../live-circuit/circuit/agent/frontend/build-page.test.mjs) records it as open. |
-| Bind providers | `project-store` stays unbound. | Project code holds no flow contract for `project-document.v1`, which `project-store` answers. | The page's Build code, run locally on the draft feature. |
+| Bind providers | The providers stay unbound, and nothing in the open windows says why. | `bind-provider-port` is not in the active catalogue. | Pressed in staging. The active index, revision 106, does not list it. |
+| Bind `project-store` | It would stay unbound. | Project code holds no flow contract for `project-document.v1`, which `project-store` answers. | The page's Build code, run locally on the draft feature. |
 | Write the `resolve` step | No press adds a step that calls no provider. Build keeps one that is already saved. | Build offers requests, conditions and fixtures only. | The same local run. It offered nothing to write. |
+| Check coverage, Generate fixtures, Assemble | Each would wait. | `verify-circuit-coverage`, `generate-fixtures` and `assemble-software` are not in the active catalogue. | The same index. Not pressed. |
 | Add the first fixture | Generate fixtures opens nothing. | It starts from a recorded run, and a new project has none. | The same local run. |
-
-The first row blocks every new command-line, API and agent project. A user interface project
-can start from imported files. The other three rows were not reached in staging, because
-Create comes first.
-
-**Decision needed on Create.** The scenario "Start a new SEJ project" names only the project
-editor, and says an empty project opens with only its manifest. The wait on `project-store` is
-not in that scenario.
-
-1. Remove the wait. The scenario stays as written, and the page keeps the manifest with the
-   project's other files, as it does today.
-2. Keep the wait and declare it. Add `project-store` to the feature with its contracts. This
-   changes the promise, so it needs an approved feature revision.
 
 ## What was reproduced
 
@@ -59,8 +63,8 @@ admitted. All 410 files match their digests.
 
 [resolve-project-module-exports.feature](resolve-project-module-exports.feature) keeps the
 [planned scenario](acceptance.md) word for word and adds one scenario for each failure control in the
-[capability brief](project-code-capabilities.md). It is a draft for approval. The project's own
-feature becomes canonical once it is typed there.
+[capability brief](project-code-capabilities.md). The project now keeps it
+as its own feature.
 
 A local comparison used the draft with the module graph taken from the candidate. All 24
 imports resolved: 13 of state and 11 of helpers. Each of the other five outcomes was reached by
@@ -75,8 +79,9 @@ recovered. This is the gap the [checkpoint contract](../../sla/product-contract.
 
 ## Next
 
-1. Settle Create, then type the draft feature in the project and read it back.
+1. Publish and activate the tools Build calls, starting with `bind-provider-port`. Each needs the
+   owner's word.
 2. Give Project code the contracts for `project-store`, a way to write a local step and a way to
-   write a first fixture.
+   write a first fixture. Say in the open window why a press waits.
 3. Build and prove the capability there. Then generate the repaired revision and count its 2,599
    sites again.
