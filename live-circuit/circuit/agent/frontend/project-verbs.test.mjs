@@ -84,6 +84,46 @@ test('resume-transform stops recovery at the first missing value and continues t
   await assert.rejects(continueTransform(changed,saves[0],{...io,execute:true}),/dependency/);
 });
 
+test('resume-admitted-call keeps the child run before output and reconciles it after interruption without a second call', async () => {
+  const namespace = 'sidefx:capabilities', request = { count:7 };
+  const step = {name:'plan.resolve',provider:'generic-capability-invocation.v1',
+    bound:{names:'provider',scenario:'scenario',space:'namespace',request:'request',result:'result'}};
+  const session = doc => ({doc:{...structuredClone(doc),stages:[]},root:{provider:'resolve',namespace,scenario:'resolve',request},
+    agent:{steps:[{bound:{result:'proposal'}}]},carrier:{},at:0,parent:'parent',plan:{steps:[step]},
+    evidence:{live:{trace:{rows:[]}},events:[]}});
+  const ops = {contractId:'capability-operations.v1',capabilityId:'resolve',digest:'e'.repeat(64),
+    scenarios:[{id:'resolve',authority:{state:'RESOLVED',operations:[]},
+      inputs:[{state:'RESOLVED',schema:{type:'object'},contract:'resolve-request.v1'}]}]};
+  const capability = {subject:'resolve',namespace,inputDigest:sha256(JSON.stringify(request))};
+  const row = {runId,capabilityId:'resolve',namespaceId:namespace,status:'READ',captureStatus:'complete',traceComplete:true,
+    latestCursor:3,run:{runId,capability,partial:false,state:'completed'},output:{status:'BOUND'}};
+  const events = [['run.admitted',{capability}],['observation',{cellId:'cell:mechanic:resolve.answer',rootExecutionId:'child',disposition:'completed'}],
+    ['run.exited',{state:'completed'}]].map(([kind,payload],i) => ({kind,payload,cursor:i+1,eventId:'urn:sfx-api:run-event:'+runId+':'+(i+1)}));
+  let latest, calls = 0;
+  const io = {execute:true, save:async d => { latest=structuredClone(d); },
+    read:async path => path.endsWith('/operations') ? ops : path.startsWith('/workspace/retained-runs/') ? row : {runId,events},
+    invoke:async (admission,name,admitted) => {
+      assert.equal(latest.pending.operation,name);
+      assert.equal(latest.pending.run,null);
+      assert.deepEqual(admission.input,request);
+      calls++;
+      await admitted(runId);
+      throw Error('disconnected');
+    }};
+  const prior = {run:'previous',calls:[]};
+  await assert.rejects(continueTransform(session(prior),prior,io),/disconnected/);
+  assert.equal(latest.pending.run,runId);
+  const output = row.output;
+  row.output = null;
+  await assert.rejects(continueTransform(session(latest),latest,io),/Unverified result/);
+  row.output = output;
+  const resumed = await continueTransform(session(latest),latest,io);
+  assert.deepEqual(resumed.output.proposal.result,output);
+  assert.equal(latest.calls[0].run,runId);
+  assert.equal(latest.pending,null);
+  assert.equal(calls,1);
+});
+
 test('a returned partial proposal reopens at the evidence boundary with no duplicate provider calls', async () => {
   const scope = {project,repository:'org/repo',commit:'a'.repeat(40),sourceRevision:revision};
   const request = {project,revision,sej:{sources:[{steps:[1,2]}]}};

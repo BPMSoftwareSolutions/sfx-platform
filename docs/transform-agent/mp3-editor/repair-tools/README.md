@@ -16,6 +16,45 @@ Live, with one loaded input each:
 
 None of the tools is declared in the estate, and mp3-editor itself is not repaired.
 
+## Binding and checkpoint acceptance on staging, 2026-12-26
+
+The [Project code scenarios](../../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
+and the [governing contract](../../../sla/product-contract.md#project-code-provider-bindings)
+distinguish preparing a plan, saving its evidence and continuing an admitted run.
+
+1. In [Read Transform Checkpoint](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=8a6ec42a-1c17-4fb3-4172-03ad72225b78&view=assembly)
+   on release `0469e83f`, **Bind providers** saved `bindings/read-run-output.json`.
+   After reload Explorer showed one binding, digest `ea312b6335b0855729d6a84dfbfba9fee3a3c9e96be59164ac8d2f98142bb68f`,
+   `read-run-output-request.v1` and `read-run-output-result.v1`. The request ran
+   without rebinding. Run `624ef85f-379e-f998-b01a-b38fe1d24d29` returned `READ`
+   for `7ace4796-e8ba-b2cb-f856-7118eed4e197`.
+2. On that release **Recover checkpoint** stopped at `transform-agent.read`
+   with `OPERAND_NOT_PRIMITIVE`. The published rule reads `payload.reading`.
+   The consumer had removed the envelope. No replacement checkpoint was selected.
+3. In [mp3-editor](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=5cf1ca3c-4199-770d-3f38-81a42490398a&view=assembly)
+   on [release a8d85f47](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/51945304905),
+   **Run history** → `7ace4796` → **Recover checkpoint** confirmed eight ordered
+   proposal receipts. Reopening showed **8 saved** and **No step has run yet**.
+   **Resume Transform** rechecked the original admission and reused derive, observe,
+   bind, resolve, infer, account, word and answer. The integrated circuit selected
+   `transform-account-project-steps` at event 17 of 24. The latest Transform run
+   remained `7ace4796`.
+
+The returned entry was `BOUND`. Accounting returned `UNASSIGNED` and the agent
+returned `SCENARIO_EVIDENCE_REQUIRED`. The checkpoint lists all 381 sources,
+6,894 steps, zero claimed and 6,894 unassigned. Its separate unsupported count is
+2,599. Eight returned operations do not establish eight successful outcomes.
+There was no unfinished remote call to admit on this input. This case establishes
+recovery of a returned partial answer. It does not test a new child admission
+after interruption or establish behavioral equivalence.
+
+**Remaining estate issue.** The published `transform-agent.answer` visible through
+**Repair provider** (feature revision `114741`) contains a branch selected by
+mp3-editor identities and a literal `ownerTable`. Move those decisions into
+reviewed project evidence under the canonical feature. Verify a second repository
+without changing the shared rule. The platform change did not revise that
+declaration or accept those decisions.
+
 > **Do not press Send request on a loaded example in Publish Capability Repair.** The first example reaches the real `apply-declared-change` call on staging.
 
 ## Each tool, live

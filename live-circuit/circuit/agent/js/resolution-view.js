@@ -1770,7 +1770,7 @@ function viewbar(D, s) {
   const summary = checkpoint?.error ?? (checkpoint ? [checkpoint.run?.slice(0,8), checkpoint.stages.length + ' saved',
     checkpoint.pending ? 'Reconcile ' + checkpoint.pending.operation : checkpoint.next ?? checkpoint.status].filter(Boolean).join(' · ') : '');
   const repeat = D.takes && (D.answered || saved) && !Object.keys(s.ide.edits).length && !D.verbRun?.pending
-    ? btn('transform', icon(GL.transform) + esc(checkpoint ? 'Resume Transform' : D.surface.verbs.transform.label), 'tb sr-go', summary || D.surface.verbs.transform.about) +
+    ? btn('transform', icon(GL.transform) + esc(checkpoint ? 'Resume Transform' : D.surface.verbs.transform.label), 'tb sr-go', checkpoint ? 'Resume Transform' : D.surface.verbs.transform.about) +
       (summary ? `<span class="hint" title="${esc(summary)}">${esc(summary)}</span>` : '') : '';
   const command = s.ide.enabled ? verbBtn(D,s) : '';
   let debug = '';

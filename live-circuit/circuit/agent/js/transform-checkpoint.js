@@ -280,7 +280,8 @@ export async function continueTransform(session,prior,io) {
       const material = shape?.payload;
       if (!io.execute && (!row || row.status !== 'completed' || (material == null && !shape?.payloadRef))) break;
       // The published rule must reproduce material from a prior revision.
-      const result = compute(step,root,value);
+      const result = was?.cursor === row?.cursor && was?.result && material != null && hash(material) === was.result
+        ? material : compute(step,root,value);
       if (row?.status === 'completed' && (material != null ? hash(material) === hash(result) : matches(result,shape?.payloadRef?.digest))) {
         value = result;
         stage.cursor = row.cursor;
@@ -315,9 +316,14 @@ export async function continueTransform(session,prior,io) {
             throw Error('Reconcile prior effects · ' + name);
           doc.pending = { ...stage, run:null };
           await io.save(doc);
-          const run = await io.invoke(admission,name);
-          doc.pending.run = run.runId ?? null;
-          await io.save(doc);
+          // The admission can outlive this window. Persist its identity as
+          // soon as it exists, independently of the stream or output read.
+          const run = await io.invoke(admission,name,async (/** @type {string} */ id) => {
+            if (!validRun(id) || doc.pending.run) throw Error('Unconfirmed call · ' + name);
+            doc.pending.run = id;
+            await io.save(doc);
+          });
+          if (!doc.pending.run || run.runId !== doc.pending.run) throw Error('Unconfirmed call · ' + name);
           const returned = await confirmed(doc.pending,admission,io);
           answer = returned.answer;
           stage.run = run.runId;

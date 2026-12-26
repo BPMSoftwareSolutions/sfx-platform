@@ -1932,18 +1932,23 @@ async function projectVerb(D, verb, recover = false) {
         live.progress = (execute ? 'Reused ' : 'Recovered ') + (reused.join(', ') || 'no earlier results') + (next ? ' · Next ' + next : '');
         show(execute ? 'Resuming Transform' : 'Recovering checkpoint');
       },
-      async invoke(/** @type {any} */ admission, /** @type {string} */ operation) {
+      async invoke(/** @type {any} */ admission, /** @type {string} */ operation, /** @type {(id:string)=>Promise<void>} */ admitted) {
         await checkSnapshot(base);
         if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
         live.provider = admission.subject;
         live.recorded = false;
         live.trace = traceOf();
         show(operation);
-        return started(call,projectStream(live,current),admission,id => {
-          live.id = id;
-          if (current()) fk.S.resolution = resolution.openProviderTrace(D,state());
-          show(operation);
-        });
+        let kept = Promise.resolve();
+        try {
+          return await started(call,projectStream(live,current),admission,id => {
+            live.id = id;
+            if (current()) fk.S.resolution = resolution.openProviderTrace(D,state());
+            show(operation);
+            kept = admitted(id);
+            void kept.catch(() => {});
+          });
+        } finally { await kept; }
       }
     });
     show(result?.output?.status ?? 'Checkpoint saved');

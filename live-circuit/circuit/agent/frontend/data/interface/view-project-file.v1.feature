@@ -232,6 +232,15 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a failed save keeps the previous checkpoint and Assembly
     And a completed proposal waiting for evidence shows the remaining work without repeating the calls
 
+  @scenario:resume-admitted-call @providers:ide-js
+  Scenario: Reopen Transform after a provider call starts
+    Given I resumed Transform and the next provider received the request
+    When I reopen the project before the response arrives
+    Then the checkpoint identifies the provider run
+    And Resume Transform checks the original call before using its response
+    And a missing response leaves the call pending
+    And Project code never sends the same request twice
+
   @scenario:watch-transform @providers:ide-js
   Scenario: Watch Transform run across the estate
     Given I have an imported repository or a saved Assembly
