@@ -215,6 +215,15 @@ Record the pending call before admission. After interruption reconcile it with
 the original receipt. A terminal refusal is evidence of a call, never a successful
 Assembly. An unresolved decision remains visible until the project supplies it.
 
+Restore each invocation at its declared boundary. Keep the whole admission
+envelope for a rule that reads it and the exact child request for the receiving
+provider. If a proposal already returned a partial answer, verify the original
+project, source, provider revisions, ordered receipts and accounting before
+using that answer. Report outstanding evidence separately from unfinished calls.
+Shared provider declarations must take project-specific decisions and ownership
+tables from verified project documents. Embedding a repository, revision or its
+decisions in a shared rule cannot establish this invariant.
+
 On an explicit Transform, validate the checkpoint and current dependencies.
 Reuse every valid result. Resume the first unfinished operation. If a revision
 changed, repeat only the invalidated work and its affected dependants.

@@ -1916,12 +1916,20 @@ async function projectVerb(D, verb, recover = false) {
     show('Checking retained run and inputs');
     const session = await recoverTransform(base,request,record,{call,read:estateRead});
     if (!current()) return null;
+    live.proposal = session.root.request;
     follow(session.evidence.live,session.evidence.events);
     live.origin = record.run;
     const result = await continueTransform(session,record,{
       read:estateRead, save, execute,
+      accounting(/** @type {any} */ coverage, /** @type {any[]} */ stages) {
+        live.progress += ' · ' + coverage.unassigned + ' of ' + coverage.steps + ' unassigned';
+        const cursor = stages.filter(s => s.returned).at(-1)?.returned;
+        const selected = live.trace.rows.findIndex((/** @type {any} */ r) => r.cursor === cursor);
+        if (selected >= 0) stepTrace(live.trace,String(selected));
+        void live.render();
+      },
       progress(/** @type {string[]} */ reused, /** @type {string} */ next) {
-        live.progress = 'Reused ' + (reused.join(', ') || 'no earlier results') + (next ? ' · Next ' + next : '');
+        live.progress = (execute ? 'Reused ' : 'Recovered ') + (reused.join(', ') || 'no earlier results') + (next ? ' · Next ' + next : '');
         show(execute ? 'Resuming Transform' : 'Recovering checkpoint');
       },
       async invoke(/** @type {any} */ admission, /** @type {string} */ operation) {
@@ -1939,6 +1947,7 @@ async function projectVerb(D, verb, recover = false) {
       }
     });
     show(result?.output?.status ?? 'Checkpoint saved');
+    if (result?.output?.status === 'UNTRANSFORMED') throw Error(result.output.code ?? result.output.status);
     return result;
   };
   const invoke = async (/** @type {any} */ request) => {
@@ -1983,7 +1992,8 @@ async function projectVerb(D, verb, recover = false) {
       if (recover) {
         if (!history?.recorded || !history.id || base.checkpoint?.run && history.id !== base.checkpoint.run)
           throw Error('Select the original Transform run');
-        follow(history,[]);
+        Object.assign(live,{id:history.id,trace:history.trace,recorded:true,svg:history.svg});
+        fk.S.resolution = resolution.openProviderTrace(D,state());
         await resume(transformRequestOf(base),{ ...base.checkpoint,run:history.id },false);
         return;
       }

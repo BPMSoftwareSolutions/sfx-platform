@@ -162,7 +162,7 @@ export function providerPanel(D, esc) {
   if (!t?.visible) return '';
   const selected = t.rows[t.index], btn = (/** @type {string} */ id, /** @type {string} */ label) =>
     `<button type="button" class="tb" data-t="trace:${id}">${label}</button>`;
-  const status = t.wait ? 'Waiting for ' + t.wait : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : live.recorded ? 'Recorded' : 'Ended';
+  const status = t.wait ? 'Waiting for ' + t.wait : live.recorded ? 'Recorded' : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : 'Ended';
   const message = live.drawingError || (live.pending ? 'Waiting for circuit evidence' : 'No circuit evidence available');
   return `<section class="sr-trace" aria-label="Provider trace">
     <header><strong>${esc(status)} · ${t.index + 1} / ${t.rows.length}</strong>

@@ -4,7 +4,7 @@
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { matches, validRun } from '../../sej/js/fixture-drafts.js';
 import { evaluate, valueAt } from '../../sej/js/sej.js';
-import { passedOf, publishedSource } from '../../sej/js/published.js';
+import { passedOf, publishedSource, targetOf } from '../../sej/js/published.js';
 import { resolveTransformations } from '../../sej/js/inspection.js';
 import { validate } from '../../sej/js/schema.js';
 import { RUNS, admissionOf, hostAdmissionOf } from '../../workbench/js/runs.js';
@@ -108,9 +108,10 @@ async function declaration(provider,scenarioId,io) {
 /** @param {any} step @param {any} value */
 function callOf(step,value) {
   const b = step.bound;
+  const { capability:provider,namespace,scenario } = targetOf(step,value);
   if (step.provider !== 'generic-capability-invocation.v1' || !b?.names || !b.request || b.when || b.each ||
-      valueAt(value,b.space) !== RUNS.namespace) throw Error('Unsupported continuation · ' + step.name);
-  const provider = valueAt(value,b.names), scenario = valueAt(value,b.scenario), request = valueAt(value,b.request);
+      namespace !== RUNS.namespace) throw Error('Unsupported continuation · ' + step.name);
+  const request = valueAt(value,b.request.replace(/^\//,'').replaceAll('/','.'));
   if (typeof provider !== 'string' || !scenario || !request) throw Error('Missing handoff · ' + step.name);
   return { provider,scenario,request };
 }
@@ -178,10 +179,11 @@ export async function recoverTransform(D,request,record,io) {
   if (agent.digest !== b.definitionDigest) throw Error('Transform declaration changed · ' + b.provider);
   const prior = evidence.live.trace.rows;
   const rootId = prior.find((/** @type {any} */ r) => !r.parent && r.type === 'Step')?.root;
-  let carrier = restored.payload;
+  const envelope = admissionOf(b.provider,RUNS.namespace,b.inputContract,restored.payload).input;
+  let carrier = envelope;
   const at = agent.steps.findIndex((/** @type {any} */ s) => s.provider);
   if (!rootId || at < 0) throw Error('Transform provider handoff unavailable');
-  for (const step of agent.steps.slice(0,at)) carrier = compute(step,restored.payload,carrier);
+  for (const step of agent.steps.slice(0,at)) carrier = compute(step,envelope,carrier);
   const dispatch = agent.steps[at], call = callOf(dispatch,carrier);
   const plan = await declaration(call.provider,call.scenario,io);
   const invocation = prior.filter((/** @type {any} */ r) => r.parent === rootId && r.type === 'Call' &&
@@ -190,8 +192,57 @@ export async function recoverTransform(D,request,record,io) {
   const root = call.request, parent = invocation[0].root;
   const doc = { ...record, scope, trace, admission, requestId:restored.requestId, plan:plan.digest,
     stages:/** @type {any[]} */([]), calls:record.calls ?? [], next:plan.steps[0]?.name, pending:record.pending ?? null };
-  const session = {doc, agent, at, plan, evidence, root, parent, carrier, payload:restored.payload};
+  const session = {doc, agent, at, plan, evidence, root, parent, carrier, payload:envelope};
   return session;
+}
+
+/** A partial answer is a boundary in its own right. The provider has
+ * already returned. Reopening that answer must not repeat its effects.
+ * @param {any} session @param {any} prior @param {any} io */
+export async function partialAnswer(session,prior,io) {
+  const {doc,evidence,plan,parent,payload} = session;
+  const result = evidence.output, p = result?.output, cp = p?.checkpoint;
+  if (result?.status !== 'UNTRANSFORMED' || !cp?.partial) return null;
+  const reading = JSON.parse(payload.payload.reading), scope = doc.scope;
+  const coverage = cp.coverage;
+  if (p.project !== scope.project || p.repository !== scope.repository || p.commit !== scope.commit ||
+      p.inputRevision !== scope.sourceRevision || p.revision !== reading.request.revision ||
+      p.candidate?.digest !== reading.candidate?.digest || p.feature?.digest !== reading.feature?.digest ||
+      cp.evidence?.digest !== JSON.parse(payload.payload.evidence).tested?.digest ||
+      !Number.isSafeInteger(coverage?.steps) || !Number.isSafeInteger(coverage.claimed) ||
+      !Number.isSafeInteger(coverage.unassigned) || coverage.unassigned < 0 || coverage.claimed < 0 ||
+      coverage.steps !== coverage.claimed + coverage.unassigned ||
+      coverage.steps !== reading.request.sej.sources.reduce((/** @type {number} */ n,/** @type {any} */ s) => n+s.steps.length,0) ||
+      !Array.isArray(cp.remaining) || cp.remaining.reduce((/** @type {number} */ n,/** @type {any} */ s) => n+s.steps,0) !== coverage.unassigned)
+    throw Error('Partial checkpoint does not match source or coverage');
+  const rows = evidence.live.trace.rows;
+  const completed = rows.filter((/** @type {any} */ r) => r.root === parent && r.type === 'Step');
+  if (completed.length !== plan.steps.length || !completed.length || !rows.some((/** @type {any} */ r) =>
+    r.root === parent && r.type === 'Return' && r.cursor > completed.at(-1).cursor && r.status !== 'failed'))
+    throw Error('Incomplete proposal receipts');
+  const pins = await Promise.all(completed.map(async (/** @type {any} */ row,/** @type {number} */ i) => {
+    const step = plan.steps[i];
+    if (row.operation !== step.name || row.status !== 'completed') throw Error('Incomplete operation · ' + step.name);
+    const receipt = {operation:step.name,rule:hash(step),cursor:row.cursor,result:hash(evidence.events[row.cursor-1].payload)};
+    if (!step.provider) return receipt;
+    const calls = rows.filter((/** @type {any} */ r) => r.parent === parent && r.type === 'Call' && r.operation === step.name);
+    const [call] = calls, end = rows.find((/** @type {any} */ r) => r.root === call?.root && r.type === 'Return');
+    if (calls.length !== 1 || call.namespace !== RUNS.namespace || !end || end.status === 'failed' ||
+        call.cursor >= end.cursor || end.cursor >= row.cursor) throw Error('Reconcile the recorded call · ' + step.name);
+    const child = await declaration(call.name,call.scenario,io);
+    return {...receipt,provider:child.provider,definition:child.digest,call:call.cursor,returned:end.cursor,outcome:end.operation};
+  }));
+  if (prior.partial && (prior.plan !== plan.digest || prior.partial !== hash(result) || hash(prior.stages) !== hash(pins)))
+    throw Error('Partial checkpoint dependencies changed · review the recorded run');
+  doc.stages = pins;
+  doc.partial = hash(result);
+  doc.status = result.code ?? result.status;
+  doc.coverage = coverage;
+  doc.next = doc.status;
+  io.progress?.(pins.map(s => s.operation.split('.').at(-1)),doc.next);
+  io.accounting?.(coverage,pins);
+  if (!prior.partial) await io.save(doc);
+  return result;
 }
 
 /** Read a resumed child by run ID and check its admission before using any result.
@@ -211,6 +262,10 @@ async function confirmed(receipt,admission,io) {
  * @param {any} session @param {any} prior @param {any} io */
 export async function continueTransform(session,prior,io) {
   const {doc,agent,at,plan,evidence,root,parent,carrier,payload} = session;
+  if (evidence.output?.output?.checkpoint?.partial) {
+    const output = await partialAnswer(session,prior,io);
+    if (output) return io.execute ? {runId:doc.run,output} : null;
+  }
   let value = root;
   const reused = [];
   for (const [index,step] of plan.steps.entries()) {

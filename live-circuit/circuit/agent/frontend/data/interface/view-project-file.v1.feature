@@ -217,6 +217,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I see the verified checkpoint only after the project reads it back
     And recovery starts no Transform provider
     And a plan without a saved result cannot advance the checkpoint
+    And a partial response keeps the original request envelope and every operation receipt
 
   @scenario:resume-transform @providers:ide-js
   Scenario: Continue Transform at the first unfinished operation
@@ -229,6 +230,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And an unconfirmed call requires reconciliation before retry
     And missing evidence identifies the blocked operation without restarting Transform
     And a failed save keeps the previous checkpoint and Assembly
+    And a completed proposal waiting for evidence shows the remaining work without repeating the calls
 
   @scenario:watch-transform @providers:ide-js
   Scenario: Watch Transform run across the estate

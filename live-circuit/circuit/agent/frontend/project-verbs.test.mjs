@@ -5,7 +5,7 @@ import { bindingOf, runProjectVerb, projectVerbOf } from '../js/project-verbs.js
 import { sha256 } from '../../sej/js/declaration.js';
 import { transformBinding, transformInput } from '../js/project-verbs.js';
 import { observeProvider, traceOf, stepTrace, providerHistory, recordedRun, recordedProposal, providerPanel } from '../js/transform-debug.js';
-import { CHECKPOINT, checkpointOf, continueTransform, retainedCall, restoreAdmission, saveCheckpoint } from '../js/transform-checkpoint.js';
+import { CHECKPOINT, checkpointOf, continueTransform, retainedCall, restoreAdmission, saveCheckpoint, partialAnswer } from '../js/transform-checkpoint.js';
 import { foldEdits } from '../js/ide.js';
 
 const project = '12345678-0000-4567-bbbb-123456789abc', revision = sha256('source'), runId = '11111111-1111-4111-8111-111111111111';
@@ -82,6 +82,34 @@ test('resume-transform stops recovery at the first missing value and continues t
   const changed = structuredClone(session);
   changed.root.items.pop();
   await assert.rejects(continueTransform(changed,saves[0],{...io,execute:true}),/dependency/);
+});
+
+test('a returned partial proposal reopens at the evidence boundary with no duplicate provider calls', async () => {
+  const scope = {project,repository:'org/repo',commit:'a'.repeat(40),sourceRevision:revision};
+  const request = {project,revision,sej:{sources:[{steps:[1,2]}]}};
+  const input = {contractId:'agent-request.v1',payload:{reading:JSON.stringify({request}),evidence:'{}'}};
+  const checkpoint = {partial:true,coverage:{steps:2,claimed:0,unassigned:2},remaining:[{steps:2}]};
+  const output = {status:'UNTRANSFORMED',code:'SCENARIO_EVIDENCE_REQUIRED',output:{...scope,inputRevision:revision,revision,checkpoint}};
+  const rows = [
+    {parent:'p',operation:'plan.account',type:'Call',root:'child',name:'account',scenario:'account',namespace:'sidefx:capabilities',cursor:1},
+    {root:'child',type:'Return',operation:'UNASSIGNED',cursor:2},
+    {root:'p',type:'Step',operation:'plan.account',status:'completed',cursor:3},
+    {root:'p',type:'Return',operation:'PROPOSED',cursor:4}
+  ];
+  const session = {doc:{scope,run:runId,plan:revision},evidence:{output,live:{trace:{rows}},events:[{},{},{payload:{result:'received'}}]},
+    parent:'p',payload:input,plan:{digest:revision,steps:[{name:'plan.account',provider:'generic-capability-invocation.v1'}]}};
+  let saved;
+  const ops = {contractId:'capability-operations.v1',capabilityId:'account',digest:'d'.repeat(64),
+    scenarios:[{id:'account',authority:{state:'RESOLVED',operations:[]}}]};
+  const io = {read:async () => ops,save:async doc => {saved=structuredClone(doc);},invoke:()=>assert.fail('duplicate admission')};
+  assert.equal(await continueTransform(structuredClone(session),{},io),null);
+  assert.equal(saved.stages[0].outcome,'UNASSIGNED');
+  const opened = await continueTransform(structuredClone(session),saved,{...io,execute:true,save:()=>assert.fail('repeated save')});
+  assert.deepEqual(opened.output,output);
+  ops.digest = 'a'.repeat(64);
+  await assert.rejects(partialAnswer(session,saved,io),/dependencies changed/);
+  checkpoint.coverage.unassigned = 0;
+  await assert.rejects(partialAnswer(session,saved,io),/coverage/);
 });
 
 test('bind-transform-provider keeps unrelated roles and rejects changed or ambiguous declarations', async () => {
