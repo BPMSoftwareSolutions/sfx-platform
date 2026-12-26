@@ -29,7 +29,7 @@
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { debugEstate } from './estate-project.js';
 import { providerPanel } from './transform-debug.js';
-import { gherkinPart } from './project-files.js';
+import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js';
 import { canonicalBuild } from './build.js';
 import { checkedDefault, resolverOf } from './resolution.js';
 import { fact, visualFindings, visualGherkin } from '../../sej/js/visual.js';
@@ -2705,6 +2705,19 @@ export function presentOf(D, s) {
   }
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), 'scenario', ...(s.dock ? ['agent'] : [])];
 }
+/** Show the upstream contract in the ordinary file editor. The integrated
+ * trace remains a separate document and so does any completed Assembly.
+ * @param {any} D @param {any} s @param {any} draft */
+export function openTransformFeature(D,s,draft) {
+  (D.imported ?? D).transformFeatures = draft;
+  const api = workspaceApi(D,s), files = refreshProjectFiles(D,api);
+  const path = (api.doc ? 'transform/' : '') + Object.keys(draft.files)[0];
+  const ide = selectFile(s.ide,files[path]);
+  const P = D.surface.workspace.paths;
+  ide.expanded = [...new Set([...ide.expanded,P.features,P.circuits])];
+  return { ...s,ide:{ ...ide,hidden:false },windowTab:'file:' + path };
+}
+
 /** Bring the run forward once. Subsequent events respect the engineer's choice of tab.
  * @param {any} D @param {any} s */
 export function openProviderTrace(D, s) {

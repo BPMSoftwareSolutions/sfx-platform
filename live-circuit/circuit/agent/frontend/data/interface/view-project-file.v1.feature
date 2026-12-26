@@ -209,6 +209,25 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then I see its revision, contracts and the project revision
     And Bind keeps my choice for this revision without starting Transform
 
+  @scenario:transform-feature-first @providers:ide-js,sej-editor
+  Scenario: Read the experience before Transform scaffolds a circuit
+    Given I open an imported repository in Project code
+    When I press Transform
+    Then I see the canonical Gherkin in the editor for this project
+    And Explorer keeps the feature beside the original repository after I reopen the project
+    And the Gherkin compiler reads the saved feature before any provider binding
+    And Go to SEJ opens the scaffold for that feature revision
+    And a scaffold alone gives no credit for transformed steps
+
+  @scenario:resume-feature-first @providers:ide-js,sej-editor
+  Scenario: Reach the feature when a proposal still needs scenario evidence
+    Given the last verified checkpoint ended with SCENARIO_EVIDENCE_REQUIRED
+    When I press Resume Transform
+    Then the editor opens the feature for the imported revision
+    And a missing or changed source stops compilation and names the file
+    And a compiler error leaves the saved Gherkin visible with the failing line
+    And I keep the last verified checkpoint and the previous Assembly
+
   @scenario:recover-transform @providers:ide-js
   Scenario: Recover progress from a retained Transform run
     Given I open a stopped Transform run in Run history

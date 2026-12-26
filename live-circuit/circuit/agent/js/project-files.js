@@ -72,6 +72,7 @@ export const selectedFixture = (file, ide, label) => file.cases.find((/** @type 
 export function projectFiles(D, api) {
   // A project the engineer is building holds its own files (js/build.js).
   if (api.files) return api.files;
+  const draft = (D.imported ?? D).transformFeatures;
   const key = api.doc ?? D;
   if (trees.has(key)) return trees.get(key);
   const P = D.surface.workspace.paths;
@@ -118,8 +119,23 @@ export function projectFiles(D, api) {
     const project = origin.commit && origin.repo ? origin.repo.split('/').at(-1) : D.project.name;
     entry(P.manifest, { kind: 'manifest', value: { project, revision: api.world.digest, files: digests } });
   }
+  if (draft) for (const [path,attrs] of Object.entries(draft.files)) {
+    // A draft is outside the executable manifest. Keep an existing
+    // Assembly reachable even when it uses the same capability name.
+    const prefix = api.doc ? 'transform/' : '';
+    const link = attrs.canonical;
+    entry(prefix+path,{...attrs,feature:attrs.feature && prefix+attrs.feature,
+      forCircuit:attrs.forCircuit && prefix+attrs.forCircuit,
+      canonical:{...link,featurePath:prefix+link.featurePath,circuitPath:prefix+link.circuitPath}});
+  }
   trees.set(key, files);
   return files;
+}
+
+/** @param {any} D @param {any} api */
+export function refreshProjectFiles(D,api) {
+  trees.delete(api.doc ?? D);
+  return projectFiles(D,api);
 }
 
 /** @param {any} D @param {any} files @param {any} ide @param {string} path */

@@ -163,7 +163,9 @@ async function candidateInput(D, binding, request, io) {
     if (typeof text !== 'string' || sha256(text) !== ref.digest) throw stale();
     return text;
   };
-  read(a.feature);
+  if (!a.feature?.path || typeof files[a.feature.path] !== 'string' || sha256(files[a.feature.path]) !== a.feature.digest)
+    throw Error('Missing or changed feature · ' + (a.feature?.path ?? 'candidate.json'));
+  const text = files[a.feature.path];
   const sources = Object.create(null), paths = new Set();
   let app, steps = 0;
   for (const m of a.modules) {
@@ -182,6 +184,9 @@ async function candidateInput(D, binding, request, io) {
   const proposal = proposalRequestOf({ project, requestId: io.requestId ?? crypto.randomUUID(), entry, files: D.code,
     revision: { digest: scenarioRevision(sources), app, sources } });
   if (problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), proposal).length) throw Error('INVALID_PROPOSAL');
+  // This is the only place where the complete, verified archive is in hand.
+  // Keep the text available to the IDE without changing a retained admission.
+  io.feature?.({path:a.feature.path, digest:a.feature.digest, text});
   io.proposal?.(proposal);
   const reading = { ...request, request: proposal, inputRevision, inventory: proposal.files.length,
     unread: proposal.files.filter(f => !paths.has(f.path)).map(f => f.path), feature: a.feature, candidate: refs.compiled };
@@ -199,6 +204,12 @@ export async function transformInput(D, binding, request, io) {
   if (source.inputRevision !== D.project.revisions[0].id || source.request?.project !== D.project.id ||
       source.repository !== request.repository || source.revision !== request.revision || source.contractId !== request.contractId ||
       plan.request?.revision !== source.request.revision || plan.request?.project !== D.project.id) throw Error('STALE_PROJECT_DOCUMENT');
+  if (io.feature && source.feature) {
+    const {path,digest} = source.feature;
+    const text = source.feature.text ?? D.snapshot?.files?.[path];
+    if (typeof text !== 'string' || sha256(text) !== digest) throw Error('Missing or changed feature · ' + path);
+    io.feature({path,digest,text});
+  }
   return { repository: request.repository, revision: request.revision, reading, evidence };
 }
 

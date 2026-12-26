@@ -169,7 +169,7 @@ export async function recoverTransform(D,request,record,io) {
   if (record.scope && hash(scope) !== hash(record.scope)) throw Error('Transform project or binding changed');
   if (!record.run) throw Error('Unconfirmed Transform admission · reconcile in Run history');
   const evidence = await original({provider:b.provider,run:record.run},io);
-  const payload = await transformInput(D,b,request,{call:io.call,requestId:record.requestId});
+  const payload = await transformInput(D,b,request,{call:io.call,requestId:record.requestId,feature:io.feature});
   const restored = restoreAdmission(evidence,b,payload);
   const trace = hash(evidence.events), admission = evidence.admission;
   if ((record.trace && record.trace !== trace) || (record.admission && record.admission !== admission &&

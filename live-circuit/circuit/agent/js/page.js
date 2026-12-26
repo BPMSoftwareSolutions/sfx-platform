@@ -55,6 +55,7 @@ import { buildPreview, buildRequest, buildPress, canonicalBuild } from './build.
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
 import { transformRequestOf } from './project-experience.js';
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
+import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
@@ -829,6 +830,13 @@ async function frontendRead() {
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
       Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       if (data.checkpointText !== undefined) X.checkpoint = checkpointOf(X,data.checkpointText);
+      if (pin && X.providerText && data.transformIndexes?.length) {
+        try {
+          const binding = bindingOf(X,'transform');
+          if (data.transformIndexes.includes(featureIndex(X,binding)))
+            X.transformFeatures = readTransformFeatures(X,binding);
+        } catch (error) { X.featureError = codeOf(error); }
+      }
       if (data.pageText) Object.assign(X, { pageText: data.pageText, pageKernel: data.kernel });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
@@ -865,6 +873,8 @@ async function frontendRead() {
         if (turn !== frontendTurn) return;
         state = resolution.waitedOn(X, state, X.turn, '', [String(error instanceof Error ? error.message : error)]);
       }
+      if (X.transformFeatures) state = resolution.openTransformFeature(X,state,X.transformFeatures);
+      if (X.featureError) X.verbRun = {verb:'transform',phase:'Reading saved Gherkin',error:X.featureError};
       showProject(X, state);
       void readServed(X);
       return;
@@ -939,6 +949,7 @@ async function projectRead(data, id, kernels, code) {
   data.snapshot = { base: files, files: draft };
   // An imported repository cannot grant itself a provider binding.
   data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
+  data.transformIndexes = edits.map((/** @type {any} */ e) => e.file).filter((/** @type {string} */ f) => f.startsWith('scenarios/transform-features/'));
   if (edits.some((/** @type {any} */ e) => e.file === CHECKPOINT)) data.checkpointText = draft[CHECKPOINT] ?? '';
   // Only an identity-kept project edit can select estate reads. A repository file cannot.
   if (!record.repository?.repo && !draft[DECLARED] && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
@@ -1898,6 +1909,25 @@ async function projectVerb(D, verb, recover = false) {
   const live = D.verbRun = { verb, pending: true, phase: 'Checking provider' };
   const current = () => fk?.D.resolution === D && D.verbRun === live && state().rev === s.rev;
   const show = (/** @type {string} */ phase) => { live.phase = phase; if (current()) drawFrontend(); };
+  const features = /** @type {any[]} */ ([]);
+  const feature = (/** @type {any} */ f) => features.push(f);
+  const prepare = async () => {
+    if (!features.length) return;
+    if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
+    if (!base.transformFeatures && Object.hasOwn(base.snapshot.files,featureIndex(base,bindingOf(base,'transform'))))
+      throw Error('Unverified Transform feature · reload the project');
+    show('Saving canonical Gherkin');
+    await prepareTransformFeatures(base,bindingOf(base,'transform'),features,{
+      keep:(/** @type {any[]} */ edits) => keepVerified(base,edits,current),
+      async open(/** @type {any} */ draft) {
+        if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
+        D.editsIn = base.editsIn;
+        fk.S.resolution = resolution.openTransformFeature(D,state(),draft);
+        show('Compiling saved Gherkin');
+        await new Promise(resolve => setTimeout(resolve,0));
+      }
+    });
+  };
   const save = async (/** @type {any} */ doc) => {
     show('Checking checkpoint readback');
     await saveCheckpoint(base,doc,edits => keepVerified(base,edits,current));
@@ -1914,11 +1944,12 @@ async function projectVerb(D, verb, recover = false) {
   const resume = async (/** @type {any} */ request, /** @type {any} */ record, /** @type {boolean} */ execute) => {
     if (record.error) throw Error(record.error);
     show('Checking retained run and inputs');
-    const session = await recoverTransform(base,request,record,{call,read:estateRead});
+    const session = await recoverTransform(base,request,record,{call,read:estateRead,feature});
     if (!current()) return null;
     live.proposal = session.root.request;
     follow(session.evidence.live,session.evidence.events);
     live.origin = record.run;
+    if (execute && !session.evidence.output?.output?.checkpoint?.partial) await prepare();
     const result = await continueTransform(session,record,{
       read:estateRead, save, execute,
       accounting(/** @type {any} */ coverage, /** @type {any[]} */ stages) {
@@ -1951,6 +1982,7 @@ async function projectVerb(D, verb, recover = false) {
         } finally { await kept; }
       }
     });
+    if (execute && session.evidence.output?.output?.checkpoint?.partial) await prepare();
     show(result?.output?.status ?? 'Checkpoint saved');
     if (result?.output?.status === 'UNTRANSFORMED') throw Error(result.output.code ?? result.output.status);
     return result;
@@ -1958,8 +1990,9 @@ async function projectVerb(D, verb, recover = false) {
   const invoke = async (/** @type {any} */ request) => {
     if (verb === 'transform' && base.checkpoint && !base.checkpoint.complete) return resume(request,base.checkpoint,true);
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
-      call, current, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
+      call, current, feature, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
       async beforeTransform(/** @type {any} */ admission) {
+        await prepare();
         await save({ scope:scopeOf(base,bindingOf(base,'transform')),run:null,requestId:live.proposal?.requestId ?? null,
           admission:sha256(JSON.stringify(admission.input)),stages:[],calls:[],next:'Confirm admission' });
       },

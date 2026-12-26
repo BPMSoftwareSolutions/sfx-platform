@@ -78,8 +78,8 @@ export function explorerHtml(D, ide, files, o = {}) {
   return `<aside id="project-explorer" class="ed-layout ed-explorer" aria-label="${esc(W.explorer)}">
     ${o.framed ? '' : `<header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>`}
     <div class="ed-tree">${Object.values(files).some(f=>f.path.startsWith(P.repository+'/')) ? group(P.repository,W.imported) : ''}
-      <h3>${esc(o.title ?? W.project)}</h3>
-      ${files[P.manifest]? item(files[P.manifest])+roots.map(f=>item(f)).join('')+[...new Set([...folders,...extra])].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? (Object.keys(files).length ? W.pending : W.emptyProject))+'</p>'}
+      <h3>${esc(o.title ?? (!files[P.manifest] && extra.size ? 'Transform draft' : W.project))}</h3>
+      ${files[P.manifest]? item(files[P.manifest])+roots.map(f=>item(f)).join('')+[...new Set([...folders,...extra])].map(x=>group(x)).join(''):extra.size?[...extra].map(x=>group(x)).join(''):'<p>'+esc(o.pending ?? (Object.keys(files).length ? W.pending : W.emptyProject))+'</p>'}
     </div>
     ${active?.feature?'<footer>'+button('open:'+active.feature,icon(GL.serves)+esc(basename(active.feature)),'',active.feature)+'</footer>':''}
   </aside>`;
@@ -262,7 +262,8 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
     const link = f.canonical, feature = f.kind === 'feature';
     const other = feature ? link.circuitPath : link.featurePath;
     if (files[other]) actions += button('open:' + other, feature ? 'Open circuit' : 'Canonical feature', 'ed-action');
-    actions += '<span class="ed-note">' + esc(link.issue ? 'Compile blocked · ' + link.issue : 'Feature revision ' + link.revision) + '</span>';
+    actions += '<span class="ed-note">' + esc(link.issue ? 'Compile blocked · ' + link.issue :
+      (link.scaffold ? (files[link.circuitPath] ? 'Unbound scaffold · ' : 'Saved Gherkin · ') : 'Feature revision ') + link.revision) + '</span>';
   }
   const local = f.estate && !frame && !passive && selectedFixture(f, ide) === 'input';
   const repair = !passive && !frame && D.repair?.path === f.path ? D.repair : null;

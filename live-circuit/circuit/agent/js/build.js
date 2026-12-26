@@ -213,6 +213,24 @@ function writtenOf(D, w) {
 const sourcesOf = (D, w) => Object.values(worldOf(D, w));
 /** A circuit file as the project keeps it: the SEJ alone, its ports, fixtures and feature in files of their own. @param {any} src */
 const circuitOf = (src) => { const { providers, examples, feature, ...rest } = src; return rest; };
+
+/** Transform uses Build's compiler and its unbound world. A scaffold has
+ * no binding edits, fixture credit or authority to replace an Assembly.
+ * @param {any} D @param {string} text */
+export function compileTransformFeature(D, text) {
+  const result = compileOf(D,text);
+  if (!result?.spec) throw Error('Line ' + (result?.line ?? 1) + ' · ' + result?.refused);
+  const { spec } = result;
+  const world = worldOf(D,{ spec, done:[], typed:{} });
+  const source = world[spec.id];
+  const calls = spec.providers.filter((/** @type {any} */ p) => p.kind !== 'statement')
+    .map((/** @type {any} */ p) => [p.step,p.id]);
+  if (!source || canonical(source.steps.map((/** @type {any} */ s) => [s.name,s.provider])) !== canonical(calls) ||
+      new Set(calls.map((/** @type {string[]} */ pair) => pair[0])).size !== calls.length ||
+      spec.outcomes.some((/** @type {any} */ o) => !source.outcomes.some((/** @type {any} */ x) => x.id === o.id)))
+    throw Error('The scaffold does not preserve the feature operations and outcomes.');
+  return circuitOf(source);
+}
 /** The providers a circuit calls, once each, in order. @param {any} src */
 const providersOf = (src) => [...new Set(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))];
 /** Expressions still open: a literal with no value. @param {any} v */
