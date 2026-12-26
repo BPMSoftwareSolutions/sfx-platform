@@ -288,6 +288,26 @@ newer input, repeat a committed effect or count unresolved work as complete.
 The [authoring acceptance checks](authoring-sla.md#repair-and-resumption-evidence)
 define the evidence required to claim either invariant holds.
 
+## Scenario evidence in Project code
+
+Every canonical scenario has a discoverable evidence trail, from its Gherkin
+through the compiled SEJ, bindings, fixtures and execution results. Selecting a
+scenario in Explorer shows what passed, what failed, what remains untested and
+the exact evidence behind each. The canonical
+[Project code scenarios](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
+govern it: `scenario-evidence`, `write-scenario-fixture`, `retain-attempt` and
+`provider-receipt`.
+
+- A scenario passes only when every fixture it names holds on the current
+  revision and at least one ends in a success. A refusal never counts as a pass.
+- A bind or request that stops before a run is admitted is saved with the project:
+  its provider, reason, stage and project revision. It keeps a digest of the input
+  and never its values. An attempt counts only for the revision it was made on.
+- Project code and Explorer read a run's outcome by one rule. The receipt names a
+  declared outcome, or its digest matches the retained response that names the
+  declared success. Anything else is a failed check, shown beside the response.
+- Evidence never changes the revision it describes.
+
 ## Architecture components and vocabulary
 
 The product has five architecture components. There are no others.

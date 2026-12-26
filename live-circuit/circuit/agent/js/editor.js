@@ -15,7 +15,7 @@ function badge(D, f) {
   return icon(f.kind === 'feature' ? GL.serves : f.kind === 'cases' || f.kind === 'fixtures' ? GL.fixture : f.kind === 'manifest' ? GL.files : GL.code);
 }
 
-/** @param {any} D @param {any} ide @param {any} files @param {{ title?: string, pending?: string, framed?: boolean }} [o] a project of its own: its name, and what stands before it has files; framed: the workspace's window gives it its title and its commands */
+/** @param {any} D @param {any} ide @param {any} files @param {{ title?: string, pending?: string, framed?: boolean, scenarios?: any }} [o] a project of its own: its name, and what stands before it has files; scenarios: its feature's, each with its status (scenario-evidence.js scenarioList); framed: the workspace's window gives it its title and its commands */
 export function explorerHtml(D, ide, files, o = {}) {
   if (ide.hidden) return '';
   if (!ide.enabled) ide = {...ide, file:ide.tracked};
@@ -58,7 +58,12 @@ export function explorerHtml(D, ide, files, o = {}) {
     const on=f.path===ide.file;
     const label=f.kind === 'import' ? f.name : display || basename(f.path);
     const open=button('open:'+f.path, badge(D,f)+'<span>'+esc(label)+'</span>'+(ide.edits[f.path]!=null?' ●':''),'ed-file'+(on?(ide.enabled?' seg-b on':' on'):''),f.path);
-    const line = f.path.endsWith(P.sej)
+    // A feature opens to its scenarios, each with what its evidence says of it.
+    const own = o.scenarios?.path === f.path ? o.scenarios : null;
+    const line = own ? '<div class="ed-branch">' + disclosure(f.path, 'Scenarios · ' + f.path) + open + '</div>'
+      + (ide.expanded.includes(f.path) ? '<div class="ed-outline">' + own.scenarios.map((/** @type {any} */ x) =>
+        '<button type="button" class="ed-button ed-symbol ed-scenario' + (own.on === x.id ? ' on' : '') + '" data-t="build:scenario:' + esc(x.id) + '" data-status="' + x.status + '" title="' + esc(x.word + ' · ' + x.title + ' · ' + x.why) + '"><span>' + esc(x.title) + '</span><small>' + esc(x.word) + '</small></button>').join('') + '</div>' : '')
+      : f.path.endsWith(P.sej)
       ? '<div class="ed-branch">' + disclosure(f.path, W.outline + ' · ' + f.path) + open + '</div>'
         + (ide.expanded.includes(f.path) ? outline(bufferOf(D, files, ide, f.path)) : '') : open;
     const links=on && f.calls?.length ? f.calls.map((/** @type {any} */ e)=>e.target ?

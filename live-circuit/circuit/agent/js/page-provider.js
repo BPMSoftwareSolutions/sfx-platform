@@ -7,6 +7,8 @@ import { admissionOf, hostAdmissionOf, RUNS } from '../../workbench/js/runs.js';
 import { runSource } from '../../kernel/js/kernel.js';
 import { problems } from '../../contract-check.js';
 import { contracts } from './data.js';
+import { WORKED_OUT } from '../../sej/js/feature.js';
+import { outcomeReceipt } from '../../sej/js/estate-fixtures.js';
 
 const contract = contracts.get('frontend/contracts/project-page.schema.json');
 const scalar = new Set(['string', 'number', 'integer', 'boolean']);
@@ -113,13 +115,31 @@ export async function buildPort(provider, read) {
   return { ...declared, declared };
 }
 
+/** Every capability a feature calls, each resolved on its own, so a failure names the provider it belongs to. A step the project works out
+ * itself asks for nothing. `catalogue` says whether a row of another kind still needs the active catalogue's ports.
+ * @param {any[]} rows the feature's provider rows @param {(path:string)=>Promise<any>} read
+ * @returns {Promise<{ ports: any[], failed: { provider: string, code: string }[], catalogue: boolean }>} */
+export async function bindPorts(rows, read) {
+  const ids = [...new Set(rows.filter(r => r.kind === 'capability').map(r => r.id))];
+  const body = async (/** @type {string} */ path) => {
+    const r = await read(path);
+    if (r.status !== 200) throw Error(r.code ?? 'HTTP_' + r.status);
+    return r.body;
+  };
+  const tried = await Promise.allSettled(ids.map(id => buildPort(id, body)));
+  return { ports: tried.flatMap(t => t.status === 'fulfilled' ? [t.value] : []),
+    failed: tried.flatMap((t, i) => t.status === 'rejected' ? [{ provider: ids[i], code: String(t.reason?.message ?? t.reason) }] : []),
+    catalogue: rows.some(r => r.kind !== 'capability' && r.id !== WORKED_OUT) };
+}
+
 const used = new WeakSet();
 
 /** Only the saved SEJ can construct a provider request. The editor supplies
- * Given values, never a route, provider name, answer or fixture expectation.
+ * Given values, never a route, provider name, answer or fixture expectation. `io.log` is told where the request stands as it goes (its stage,
+ * step and provider, each provider run with the outcome its receipt declares, and each step's answer), so a stop keeps where it stopped.
  * @param {any} page @param {string} text @param {any} io */
 export async function runRequest(page, text, io) {
-  const src = page.source;
+  const src = page.source, log = Object.assign(io.log ?? {}, { stage: 'input', step: null, provider: null, runs: [], answers: {} });
   let given;
   try { given = JSON.parse(text); } catch { throw Error('Enter a valid JSON request.'); }
   if (!given || typeof given !== 'object' || Array.isArray(given)) throw Error('Enter a JSON object.');
@@ -131,8 +151,10 @@ export async function runRequest(page, text, io) {
       throw Error('Check ' + f.name + ' · ' + (errors[0]?.message ?? 'required input'));
   }
   const ports = new Map();
+  log.stage = 'binding';
   for (const step of src.steps) {
     if (!step.provider) continue;
+    Object.assign(log, { step: step.name, provider: step.provider });
     const row = page.providers.find((/** @type {any} */ p) => p.step === step.name && p.id === step.provider);
     const port = src.providers?.find((/** @type {any} */ p) => p.id === step.provider);
     if (row?.kind !== 'capability' || !port?.request || !port.answer || !/^[a-z][a-z0-9-]{0,199}$/.test(step.provider))
@@ -145,6 +167,7 @@ export async function runRequest(page, text, io) {
     async resolve(step, request) {
       const provider = step.provider, port = ports.get(provider);
       const event = { name:step.name, provider };
+      Object.assign(log, { stage: 'declaration', step: step.name, provider });
       await io.observe({ ...event, phase:'call' });
       const r = await io.read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
       const d = r.body;
@@ -157,7 +180,8 @@ export async function runRequest(page, text, io) {
       if (r.status !== 200 || d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider ||
         !d.digest || matches.length !== 1 || (port.definitionDigest && port.definitionDigest !== d.digest && port.definitionDigest !== 'sha256:' + d.digest))
         throw Error('Check the active declaration and binding for ' + provider + ' · expected one matching input.');
-      const [input] = matches;
+      const [input] = matches, scenario = d.scenarios.find((/** @type {any} */ s) => s.inputs.includes(input));
+      log.stage = 'admission';
       // Submit exactly the object we validate. A bare input is wrapped by
       // its receiver. A contractId field alone can be ordinary request data.
       const envelope = input.schema.properties?.contractId && input.schema.properties?.payload;
@@ -166,21 +190,28 @@ export async function runRequest(page, text, io) {
         : hostAdmissionOf(provider, RUNS.namespace, request);
       if (validate(input.schema, admission.input).length)
         throw Error('Request does not match ' + input.contract + ' · check the binding.');
-      const receipt = await io.invoke(admission, event);
+      const run = /** @type {any} */ ({ step: step.name, provider, run: null, outcome: null, reported: null, declared: [], classification: null, code: 'RUN_NOT_CONFIRMED' });
+      const receipt = await io.invoke(admission, event, (/** @type {string} */ id) => { run.run = id; if (!log.runs.includes(run)) log.runs.push(run); log.stage = 'run'; });
+      if (receipt.runId) { run.run = receipt.runId; if (!log.runs.includes(run)) log.runs.push(run); log.stage = 'run'; }
       if (!Object.hasOwn(receipt, 'output')) throw Error(provider + ' · ' + (receipt.code ?? 'No confirmed response. Check Run history.'));
       const answer = receipt.output;
+      const address = provider + '/scenario/' + scenario.id, ends = (scenario.outcomes ?? []).filter((/** @type {any} */ o) => o.terminal && o.id);
+      Object.assign(run, outcomeReceipt(receipt.returns?.findLast((/** @type {any} */ t) => t.semanticAddress === address) ?? null, ends, { answer, contract: resultContract ?? null }));
+      log.stage = 'answer';
       const issue = validate(port.answer,answer)[0];
       if ((expected && answer?.contractId !== expected) || issue) {
         const problem = issue ? [issue.at,issue.message].filter(Boolean).join(' ') : 'check the answer contractId';
         throw Error('Unexpected response from ' + provider + ' · ' + problem);
       }
+      log.answers[step.name] = answer;
       await io.observe({ ...event, phase:'answer' });
       return { answer };
     }
   });
+  log.stage = 'outcome';
   if (run.caught) throw Error(run.caught.step + ' · ' + run.caught.side + ' · ' + run.caught.errors[0]?.message);
   if (run.outcome == null) throw Error('No outcome matched. Check the outcome conditions.');
-  return { ...run, kernel:'node-page', given };
+  return { ...run, kernel:'node-page', given, receipts: log.runs };
 }
 
 /** @param {any} page @param {any} call @param {any} input */

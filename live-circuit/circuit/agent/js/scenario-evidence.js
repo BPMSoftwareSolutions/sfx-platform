@@ -1,0 +1,186 @@
+// @ts-check
+/**
+ * One canonical scenario of a Build project, followed from its Gherkin to its runs (view-project-file.v1 @scenario:scenario-evidence): the
+ * lines that say it, the SEJ they compile to with everything still to write, the ports it stands on, the fixtures it names and what was tried
+ * on it, a stop before admission included. Worked out from the project and what it keeps; nothing here runs, reads or saves.
+ *
+ *   scenarioEvidence(D, s)        → { revision, scenarios: [{ id, title, status, why, parts: [{ part, status, line?, items }] }] }
+ *   trailHtml(D, s, ui)           the evidence behind the scenario selected, drawn where the workspace shows the Scenario run
+ *   attemptsOf(b) · withAttempt(D, s, attempt) · requestEnded(o) · fixturesRan(D, s, at) · readAttempts(text)
+ *
+ * A scenario is proved by the fixtures it names, on the revision as it stands, and by nothing else:
+ *   blocked   something is still to write, or a provider isn't bound
+ *   failed    a fixture missed its outcome, or the last request on this revision failed
+ *   untested  it names no fixture, or one it names isn't saved or hasn't run on this revision
+ *   refusal   every fixture it names holds, and none of them ends in a success
+ *   passed    every fixture it names holds, and one or more end in a success
+ * Its Gherkin, SEJ and bindings are ready or blocked, never passed: standing there proves nothing about a run.
+ */
+import { problems } from '../../contract-check.js';
+import { WORKED_OUT } from '../../sej/js/feature.js';
+import { contracts } from './data.js';
+import { specificationOf } from './syntax.js';
+import { ATTEMPTS, buildCircuitPath, buildData, buildFeaturePath, buildFiles, compileOf, openOf, projectData, runOf, syncOf, unboundOf, workingRevision, workOf, worldOf } from './build.js';
+
+export { ATTEMPTS };
+const contract = contracts.get('frontend/contracts/project-attempts.schema.json');
+/** The most a project keeps, the newest first: enough to follow a repair, small enough to be saved with every press. */
+const MOST = 40;
+const WORDS = /** @type {Record<string, string>} */ ({
+  passed: 'Passed', ready: 'Ready', failed: 'Failed', blocked: 'Blocked', untested: 'Untested', refusal: 'Refusal only', earlier: 'Earlier revision',
+  circuit: 'Compiled SEJ', bindings: 'Bindings', fixtures: 'Fixtures', runs: 'Runs', bind: 'Bind providers', request: 'Request',
+});
+/** What stopped, in the person's terms. A code nobody has words for is shown as it is. */
+const SAYS = /** @type {Record<string, string>} */ ({
+  PROJECT_CHANGED_RELOAD: 'The saved project changed since it was opened. Reload it.',
+  CAPABILITY_NOT_FOUND: 'It is not declared in the estate.', HTTP_404: 'It is not declared in the estate.',
+  OUTCOME_VARIANT_NOT_DECLARED: 'Its receipt names no outcome it declares.', OUTCOME_CONTRACT_MISMATCH: 'Its receipt names another result contract.',
+  OUTCOME_RETURN_NOT_OBSERVED: 'Its receipt was not read.', RUN_NOT_CONFIRMED: 'Its run returned no confirmed response.',
+});
+const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** @param {string} code */
+export const saysOf = (code) => (SAYS[code] ? `${SAYS[code]} (${code})` : code);
+
+// ------------------------------------------------------------------ what was tried, kept with the project
+
+/** @param {any} b @returns {any[]} */
+export const attemptsOf = (b) => b?.attempts ?? [];
+/** The attempts a project's file keeps. A file that isn't this contract's is left alone: it isn't trusted, and nothing is written over it.
+ * @param {string | null | undefined} text @returns {{ attempts: any[], attemptsUnread: boolean }} */
+export function readAttempts(text) {
+  if (text == null) return { attempts: [], attemptsUnread: false };
+  try {
+    const doc = JSON.parse(text);
+    if (!problems(contract, doc).length) return { attempts: doc.attempts, attemptsUnread: false };
+  } catch { /* said below: unread */ }
+  return { attempts: [], attemptsUnread: true };
+}
+/** The state with an attempt kept, on the revision it was made on. @param {any} D @param {any} s @param {any} attempt */
+export function withAttempt(D, s, attempt) {
+  const findings = attempt.findings.map((/** @type {any} */ f) => ({ ...(f.step ? { step: f.step } : {}), ...(f.provider ? { provider: f.provider } : {}), code: String(f.code).slice(0, 300) }));
+  const kept = { ...attempt, findings, revision: workingRevision(projectData(D, s.build.project), s.build) };
+  const wrong = problems(contract, { contractId: 'project-attempts.v1', attempts: [kept] });
+  if (wrong.length) throw Error('Attempt not kept · ' + wrong[0]);
+  return { ...s, build: { ...s.build, attempts: [kept, ...attemptsOf(s.build)].slice(0, MOST) } };
+}
+/** What a request's end says, for the project to keep. It passes only in a success outcome with every provider's receipt read; a stop says how far
+ * it got, before a run was admitted included. `log` is what runRequest was handed (page-provider.js); no value of the input or an answer is in it.
+ * @param {{ log: any, outcomes: any[], outcome?: string | null, error?: string }} o */
+export function requestEnded({ log, outcomes, outcome = null, error = '' }) {
+  const runs = log.runs ?? [], success = outcomes.find((o) => o.id === outcome)?.classification === 'success';
+  const findings = error ? [{ step: log.step, provider: log.provider, code: error }]
+    : [...(success ? [] : [{ code: `${outcome} is not a success outcome.` }]), ...runs.filter((/** @type {any} */ r) => r.code).map((/** @type {any} */ r) => ({ step: r.step, provider: r.provider, code: r.code }))];
+  return { kind: 'request', status: findings.length ? 'failed' : 'passed', stage: error ? log.stage ?? 'input' : success && findings.length ? 'receipt' : 'outcome', admitted: runs.length > 0,
+    ...(outcome && !error ? { outcome } : {}), findings, runs, fixtures: [] };
+}
+const sourceOf = (/** @type {any} */ D, /** @type {any} */ b) => Object.values(worldOf(D, workOf(b)))[0] ?? null;
+/** What each fixture reached on the circuit as it stands. @param {any} D @param {any} src */
+const reachedOf = (D, src) => (src.examples ?? []).map((/** @type {any} */ f) => {
+  const r = runOf(D, src, f);
+  return { label: f.label, expected: f.expect?.outcome ?? null, reached: r.outcome ?? null, holds: !!r.holds,
+    success: !!r.holds && src.outcomes.find((/** @type {any} */ o) => o.id === r.outcome)?.classification === 'success', ...(r.caught ? { caught: r.caught.step } : {}) };
+});
+/** The fixtures the page just ran, kept for their revision, once for the same results. @param {any} D @param {any} s @param {string} at */
+export function fixturesRan(D, s, at) {
+  const b = s.build;
+  if (!b?.created || !b.ran || !buildData(D, s)?.ran) return s;
+  const Dp = projectData(D, b.project), src = sourceOf(Dp, b), fixtures = src ? reachedOf(Dp, src) : [], revision = workingRevision(Dp, b);
+  const last = attemptsOf(b).find((a) => a.kind === 'fixtures');
+  if (!fixtures.length || (last?.revision === revision && JSON.stringify(last.fixtures) === JSON.stringify(fixtures))) return s;
+  return withAttempt(D, s, { at, kind: 'fixtures', status: fixtures.every((/** @type {any} */ f) => f.holds) ? 'passed' : 'failed', stage: 'fixtures', admitted: false, findings: [], runs: [], fixtures });
+}
+
+// ------------------------------------------------------------------ the evidence
+
+/** @param {any} D @param {any} s */
+export function scenarioEvidence(D, s) {
+  D = projectData(D, s.build?.project);
+  const b = s.build, spec = b?.spec;
+  if (!spec || b.feature == null) return { revision: null, scenarios: [] };
+  const src = sourceOf(D, b), files = buildFiles(D, s), revision = workingRevision(D, b), P = D.surface.workspace.paths;
+  const lines = b.feature.split('\n'), feature = 'ide:open:' + buildFeaturePath(D, b), circuit = 'ide:open:' + buildCircuitPath(D, s);
+  const refused = b.conflict ?? compileOf(D, b.feature), drift = syncOf(D, b).drift, unbound = new Set(unboundOf(src)), attempts = attemptsOf(b);
+  const open = [...openOf(src, spec).map((x) => ({ name: x.name, why: x.why, status: 'blocked', open: circuit, ...(x.step ? { write: 'build:write:' + x.step } : {}) })),
+    ...drift.map((/** @type {string} */ name) => ({ name, why: 'The feature and the SEJ disagree on it.', status: 'blocked', open: circuit }))];
+  // The fixtures as they ran here, else as they were last kept for this same revision.
+  const ran = !!b.ran && !!buildData(D, s)?.ran, kept = attempts.find((a) => a.kind === 'fixtures' && a.revision === revision)?.fixtures ?? [];
+  const reached = new Map((ran && src ? reachedOf(D, src) : kept).map((/** @type {any} */ f) => [f.label, f]));
+  const saved = new Set((src?.examples ?? []).map((/** @type {any} */ f) => f.label)), fixtureFile = Object.values(files).find((/** @type {any} */ f) => f.kind === 'fixtures');
+
+  const scenarios = (spec.scenarios ?? []).map((/** @type {any} */ sc) => {
+    const line = lines.findIndex((/** @type {string} */ l) => l.trim().split(/\s+/).includes('@scenario:' + sc.id)) + 1;
+    const calls = (sc.providers?.length ? sc.providers : spec.providers.map((/** @type {any} */ p) => p.id)).filter((/** @type {string} */ id, /** @type {number} */ i, /** @type {string[]} */ all) => id !== WORKED_OUT && all.indexOf(id) === i);
+    const gherkin = [{ name: `Line ${line}`, why: sc.title, status: 'ready', open: feature },
+      ...(refused?.refused ? [{ name: `Line ${refused.line}`, why: refused.refused, status: 'blocked', open: feature }] : [])];
+    const bindings = calls.map((/** @type {string} */ id) => {
+      const file = /** @type {any} */ (Object.values(files).find((/** @type {any} */ f) => f.kind === 'binding' && f.value?.id === id)), digest = file?.value.definitionDigest;
+      if (!unbound.has(id)) return { name: id, why: digest ? `Bound to revision ${digest.replace(/^sha256:/, '').slice(0, 10)}.` : 'Bound.', status: 'ready', open: file ? 'ide:open:' + file.path : circuit };
+      const last = attempts.find((a) => a.kind === 'bind' && a.findings.some((/** @type {any} */ f) => f.provider === id))?.findings.find((/** @type {any} */ f) => f.provider === id);
+      return { name: id, why: last ? `The last bind failed. ${saysOf(last.code)}` : 'It is not bound yet.', status: 'blocked', open: circuit };
+    });
+    const fixtures = (sc.fixtures ?? []).map((/** @type {string} */ label) => {
+      if (!saved.has(label)) return { name: label, why: 'This fixture is not saved in the project.', status: 'untested', write: 'build:fixture-for:' + label };
+      const f = reached.get(label), at = { open: fixtureFile ? 'ide:open:' + fixtureFile.path : circuit };
+      if (!f) return { name: label, why: 'It has not run on this revision.', status: 'untested', ...at };
+      if (!f.holds) return { name: label, why: f.caught ? `A contract stopped it at ${f.caught}.` : `It expects ${f.expected} and reached ${f.reached ?? 'no outcome'}.`, status: 'failed', ...at };
+      return { name: label, why: f.success ? `It reached ${f.reached}.` : `It reached ${f.reached}, a refusal, as it expects.`, status: f.success ? 'passed' : 'refusal', ...at };
+    });
+    // An attempt belongs to the scenario it was made for, else to every scenario that calls a provider it stopped at.
+    const own = attempts.filter((a) => a.kind !== 'fixtures' && (a.scenario ? a.scenario === sc.id : !a.findings.some((/** @type {any} */ f) => f.provider) || a.findings.some((/** @type {any} */ f) => calls.includes(f.provider))));
+    const runs = own.map((a) => ({ name: `${WORDS[a.kind]} · ${a.at.slice(0, 16).replace('T', ' ')} UTC`,
+      kind: a.kind, status: a.revision !== revision ? 'earlier' : a.kind === 'bind' && a.status === 'passed' ? 'ready' : a.status, runs: a.runs, ...(b.attemptsUnread ? {} : { open: 'ide:open:' + ATTEMPTS }),
+      why: [a.status === 'failed' ? (a.admitted ? 'Failed.' : 'Stopped before a run started.') : `Reached ${a.outcome}.`,
+        ...a.findings.map((/** @type {any} */ f) => [f.provider ?? f.step, saysOf(f.code)].filter(Boolean).join(' · ')), ...(a.revision === revision ? [] : ['Made on another revision, so it does not count here.'])].join(' ') }));
+    const parts = [{ part: 'feature', line, items: gherkin }, { part: 'circuit', items: open.length || !src ? open : [{ name: src.id, why: `${src.steps.length} steps and ${src.outcomes.length} outcomes, nothing left to write.`, status: 'ready', open: circuit }] },
+      { part: 'bindings', items: bindings }, { part: 'fixtures', items: fixtures }, { part: 'runs', items: runs }];
+    return { id: sc.id, title: sc.title, ...verdictOf(parts), parts: parts.map((p) => ({ ...p, status: worst(p.items) })) };
+  });
+  return { revision, scenarios };
+}
+/** The status that says most about a list: what blocks it first. @param {any[]} items */
+const worst = (items) => ['blocked', 'failed', 'untested', 'refusal', 'passed', 'ready', 'earlier'].find((x) => items.some((i) => i.status === x)) ?? 'untested';
+/** @param {any[]} parts */
+function verdictOf(parts) {
+  const items = (/** @type {string} */ part) => parts.find((p) => p.part === part).items;
+  const first = (/** @type {any[]} */ xs) => `${xs[0].name} · ${xs[0].why}${xs.length > 1 ? ` ${xs.length - 1} more.` : ''}`;
+  const blocked = ['feature', 'circuit', 'bindings'].flatMap(items).filter((x) => x.status === 'blocked');
+  if (blocked.length) return { status: 'blocked', why: first(blocked) };
+  const fixtures = items('fixtures'), missed = fixtures.filter((/** @type {any} */ x) => x.status === 'failed');
+  if (missed.length) return { status: 'failed', why: first(missed) };
+  // The last request on this revision: a later one that succeeds settles an earlier failure.
+  const last = items('runs').find((/** @type {any} */ x) => x.kind === 'request' && x.status !== 'earlier');
+  if (last?.status === 'failed') return { status: 'failed', why: first([last]) };
+  if (!fixtures.length) return { status: 'untested', why: 'It names no fixture.' };
+  const waiting = fixtures.filter((/** @type {any} */ x) => x.status === 'untested');
+  if (waiting.length) return { status: 'untested', why: first(waiting) };
+  return fixtures.some((/** @type {any} */ x) => x.status === 'passed') ? { status: 'passed', why: `All ${fixtures.length} of its fixtures hold.` }
+    : { status: 'refusal', why: 'Its fixtures hold, and none of them ends in a success.' };
+}
+
+// ------------------------------------------------------------------ what the workspace shows
+
+/** The scenarios of a project's feature, for Explorer to list under its file. @param {any} D @param {any} s */
+export function scenarioList(D, s) {
+  if (!D.takes || !s.build?.created || !s.build.spec) return null;
+  return { path: buildFeaturePath(D, s.build), on: s.build.scenario,
+    scenarios: scenarioEvidence(D, s).scenarios.map((/** @type {any} */ x) => ({ id: x.id, title: x.title, status: x.status, word: WORDS[x.status], why: x.why })) };
+}
+/** @param {any} r */
+const runLink = (r) => (r.run ? `<a href="/circuit/explorer?run=${encodeURIComponent(r.run)}&amp;capability=${encodeURIComponent(r.provider)}&amp;namespace=sidefx%3Acapabilities" target="_blank" rel="noopener">${esc(r.provider)} · ${esc(r.run.slice(0, 8))}</a>`
+  + `<span>${esc(r.code ? `${saysOf(r.code)}${r.reported ? ` It reported ${r.reported}.` : ''}${r.declared?.length ? ` It declares ${r.declared.join(', ')}.` : ''}` : `Reached ${r.outcome}.`)}</span>` : '');
+/** A part's heading: the feature's is the language its text is written in, as the page's own language data names it. @param {any} D @param {string} part */
+const headOf = (D, part) => { const id = specificationOf(D.languages); return part === 'feature' ? id[0].toUpperCase() + id.slice(1) : WORDS[part]; };
+/** @param {any} D @param {any} s @returns {string} '' where no scenario is selected */
+export function trailHtml(D, s) {
+  if (!D.takes || !s.build?.scenario) return '';
+  const e = scenarioEvidence(D, s).scenarios.find((/** @type {any} */ x) => x.id === s.build.scenario);
+  if (!e) return '';
+  const mark = (/** @type {string} */ status) => `<b class="se-mark" data-status="${status}">${esc(WORDS[status])}</b>`;
+  const button = (/** @type {string} */ t, /** @type {string} */ word, title = word) => `<button type="button" class="ed-button se-act" data-t="${esc(t)}" title="${esc(title)}">${esc(word)}</button>`;
+  const row = (/** @type {any} */ x, /** @type {string} */ part) => `<li>${mark(x.status)}<div><strong>${esc(x.name)}</strong> <span>${esc(x.why)}</span>${(x.runs ?? []).map((/** @type {any} */ r) => `<p class="se-run">${runLink(r)}</p>`).join('')}</div>`
+    + `<span class="se-acts">${x.write ? button(x.write, part === 'fixtures' ? 'Write fixture' : 'Write in SEJ', `${part === 'fixtures' ? 'Write fixture' : 'Write in SEJ'} · ${x.name}`) : ''}${x.open ? button(x.open, 'Open', `Open · ${x.name}`) : ''}</span></li>`;
+  const none = /** @type {Record<string, string>} */ ({ fixtures: 'It names no fixture. Name one under Examples in the feature.', bindings: 'It calls no provider.', runs: 'No attempt to bind or send a request is kept for it.', circuit: 'The feature has not compiled yet.' });
+  return `<section class="sr-scen se-trail" data-evidence="${esc(e.id)}" aria-label="${esc(e.title)}"><header>${mark(e.status)}<strong>${esc(e.title)}</strong>${button('build:scenario:' + e.id, 'Close')}</header><p role="status">${esc(e.why)}</p>`
+    + e.parts.map((/** @type {any} */ p) => `<section data-part="${p.part}"><h4>${esc(headOf(D, p.part))}</h4>${p.items.length ? `<ol>${p.items.map((/** @type {any} */ x) => row(x, p.part)).join('')}</ol>` : `<p class="ed-note">${esc(none[p.part] ?? '')}</p>`}</section>`).join('')
+    + (s.build.attemptsUnread ? `<p class="ed-note" role="alert">${esc(ATTEMPTS)} can’t be read, so nothing tried here is kept. Correct or remove it.</p>` : '') + '</section>';
+}

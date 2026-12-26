@@ -60,7 +60,8 @@ import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, reco
 import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, buildPort } from './page-provider.js';
+import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts } from './page-provider.js';
+import { fixturesRan, requestEnded, saysOf, withAttempt } from './scenario-evidence.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
@@ -1716,21 +1717,55 @@ async function keepVerified(D, edits, current) {
   return receipt;
 }
 
-/** Resolve the feature's estate calls together. No successful prefix of a failed bind becomes the working project.
- * @param {any} D @param {any} s */
+/** The state with what was tried kept in it (view-project-file.v1 @scenario:retain-attempt), saved as any change of Build's is. An attempt its
+ * contract refuses is not saved in part: the reason is shown. @param {any} D @param {any} s @param {any} attempt */
+function attempted(D, s, attempt) {
+  try { return withAttempt(D, s, attempt); }
+  catch (err) { D.bindingNotice = codeOf(err); return s; }
+}
+/** The fixtures a press of Build's just ran, kept for the revision they ran on. @param {any} D @param {any} s @param {string} t */
+function fixturesKept(D, s, t) {
+  if (!D.takes || !/^build:(run-fixtures|debug-all|drive)(:|$)/.test(t)) return s;
+  try { return fixturesRan(D, s, new Date().toISOString()); }
+  catch (err) { D.bindingNotice = codeOf(err); return s; }
+}
+/** A save already on its way finishes first, so the next one starts from what the project then keeps. @param {string} id */
+async function savesDone(id) { while (onWay.has(id)) await new Promise(next => setTimeout(next, 100)); }
+/** One estate read for a bind. A read nothing answers ends with its reason and never holds the bind open. @param {string} path */
+const bindRead = (path) => call(path, { signal:AbortSignal.timeout(60000) }).catch((/** @type {any} */ err) => {
+  throw Error(err?.name === 'TimeoutError' ? 'The estate did not answer in 60 seconds.' : 'The estate could not be reached.');
+});
+
+/** Resolve the feature's estate calls together. No successful prefix of a failed bind becomes the working project. A bind that stops names each
+ * provider it could not bind and why, and is kept with the project. @param {any} D @param {any} s */
 async function bindBuildPorts(D,s) {
   if (D.bindingBusy) return;
   D.bindingBusy = true;
-  const current = () => fk?.D.resolution === D && fk.S.resolution === s;
+  const at = new Date().toISOString(), id = D.project.id;
+  // Only a change to the project itself retires a bind. Opening a panel, a file or a scenario meanwhile leaves it standing.
+  const work = ['project','feature','spec','done','typed','extra'];
+  const current = () => fk?.D.resolution === D && !!fk.S.resolution?.build && work.every(k => fk.S.resolution.build[k] === s.build[k]);
+  const attempt = { at, kind:'bind', stage:'bind', admitted:false, runs:[], fixtures:[] };
+  const stopped = (/** @type {any[]} */ findings, stage = 'bind') => {
+    D.bindingBusy = false;
+    D.bindingNotice = 'Binding not saved · ' + findings.map(f => [f.provider, saysOf(f.code)].filter(Boolean).join(' · ')).join(' · ');
+    showProject(D, attempted(D, fk.S.resolution, { ...attempt, stage, status:'failed', findings }));
+  };
+  let stage = 'bind';
   try {
-    D.bindingNotice = 'Checking estate declarations…';
-    drawFrontend();
     const rows = s.build.spec.providers;
     const ids = [...new Set(/** @type {string[]} */ (rows.filter((/** @type {any} */ r) => r.kind === 'capability').map((/** @type {any} */ r) => r.id)))];
-    const ports = await Promise.all(ids.map(id => buildPort(id,estateRead)));
+    D.bindingNotice = 'Checking estate declarations · ' + ids.join(', ');
+    drawFrontend();
+    const { ports, failed, catalogue } = await bindPorts(rows, bindRead);
+    if (!current()) return;
+    if (failed.length) return stopped(failed);
+    await savesDone(id);
+    if (!current()) return;
     const data = { ...D, bindingBusy:false, ports:portsWith(ports,D.ports ?? []) };
-    if (rows.some((/** @type {any} */ r) => r.kind !== 'capability')) await readPorts(data);
-    const next = buildPress(data,s,'stage:bind');
+    if (catalogue) await readPorts(data);
+    const bound = () => attempted(data, buildPress(data,fk.S.resolution,'stage:bind'), { ...attempt, status:'passed', outcome:'Bound', findings:[] });
+    const next = bound();
     const { kept, changed } = buildChanges(data,next,D.keptBuild);
     const folder = D.surface.workspace.paths.bindings;
     for (const p of ports) if (!Object.entries(kept.files).some(([path,text]) =>
@@ -1739,13 +1774,24 @@ async function bindBuildPorts(D,s) {
     const edits = Object.entries(changed).map(([file,t]) => t == null ? { file, drop:true } : { file, write:t.replace(/\n$/,'').split('\n') });
     if (!edits.length) throw Error('No binding changes to save');
     if (!current()) return;
+    stage = 'save';
     D.bindingNotice = 'Saving provider bindings…';
     drawFrontend();
     await keepVerified(data,edits,current);
-    if (current()) showProject({ ...data, keptBuild:kept, bindingNotice:'Saved binding · ' + ids.join(', ') },
-      { ...next, ide:{ ...next.ide, hidden:false, expanded:[...new Set([...(next.ide.expanded ?? []),folder])] } });
-  } catch (err) { D.bindingNotice = 'Binding not saved · ' + codeOf(err); }
-  finally { D.bindingBusy = false; if (current()) drawFrontend(); }
+    if (!current()) return;
+    const shown = bound();
+    showProject({ ...data, keptBuild:kept, bindingNotice:'Saved binding · ' + ids.join(', ') },
+      { ...shown, ide:{ ...shown.ide, hidden:false, expanded:[...new Set([...(shown.ide.expanded ?? []),folder])] } });
+  } catch (err) { if (current()) stopped([{ code:codeOf(err) }], stage); }
+  finally {
+    D.bindingBusy = false;
+    // The project itself changed while its providers were read or its binding was saved: say which, and never leave the wait standing.
+    if (fk?.D.resolution === D && /^(Checking|Saving) /.test(D.bindingNotice ?? '')) {
+      D.bindingNotice = stage === 'save' ? 'The project changed while its binding was saved. Reload it to see what was kept.'
+        : 'Binding not saved · The project changed while its providers were checked. Press Bind providers again.';
+      drawFrontend();
+    }
+  }
 }
 
 /** @param {any} D @param {string} action */
@@ -2155,7 +2201,7 @@ async function needPress(D, t, need) {
   const current = () => fk?.D.resolution === D;
   if (!D.served.includes(need)) { await readServed(D, false); if (!current()) return; }
   const s = fk.S.resolution, N = D.needs.find((/** @type {any} */ n) => n.id === need);
-  const settle = (/** @type {any} */ x) => { if (t.startsWith('lay:')) keepLayout(x.lay); showProject(D, x, x.view !== s.view); };
+  const settle = (/** @type {any} */ x) => { if (t.startsWith('lay:')) keepLayout(x.lay); showProject(D, fixturesKept(D, x, t), x.view !== s.view); };
   const said = (/** @type {string[]} */ lacks) => settle(resolution.waitedOn(D, s, N, N.title, lacks));
   // The binder binds each provider by the port its capability declares: read, on its press, from the active catalogue's published documents
   // (a synchronous query: it admits nothing), over the ports the project already keeps. Unread, the press waits and says why.
@@ -3180,6 +3226,10 @@ async function sendProjectRequest(D, s) {
     Object.assign(fk.S.resolution.build.preview, fields);
     drawFrontend();
   };
+  // Where the request stands, kept with the project when it ends or stops, before a run is admitted included.
+  const log = /** @type {any} */ ({}), from = { at:new Date().toISOString(), input:sha256(p.text), ...(s.build.scenario ? { scenario:s.build.scenario } : {}) };
+  const ended = (/** @type {{ outcome?: string, error?: string }} */ end) =>
+    showProject(D, attempted(D, fk.S.resolution, { ...from, ...requestEnded({ log, outcomes:p.page.source.outcomes, ...end }) }));
   const observe = async (/** @type {any} */ progress) => {
     if (!current()) throw Error('Request closed');
     for (const trace of resolution.previewFrames(D, fk.S.resolution, progress)) {
@@ -3189,18 +3239,24 @@ async function sendProjectRequest(D, s) {
   };
   try {
     const result = await runRequest(p.page, p.text, {
-      read: call, observe,
-      invoke: (/** @type {any} */ admission, /** @type {any} */ event) => {
+      read: call, observe, log,
+      invoke: (/** @type {any} */ admission, /** @type {any} */ event, /** @type {(id:string)=>void} */ admitted) => {
         if (!current()) throw Error('Request closed');
         return started(call, keptStream, admission, id => {
+          admitted(id);
           if (current()) update({ calls:[...fk.S.resolution.build.preview.calls, { ...event,id }] });
         });
       }
     });
     await observe({ phase:'finish', steps:result.steps });
     update({ result, trace:null, pending:false });
+    // A fixture can be written from this input and these answers, by the engineer's own press. Nothing of them is kept until then.
+    D.build = { ...D.build, run:{ given:result.given, answers:log.answers } };
+    ended({ outcome:result.outcome });
   } catch (err) {
-    if (current()) update({ pending:false, failure:codeOf(err), trace:null });
+    if (!current()) return;
+    update({ pending:false, failure:codeOf(err), trace:null });
+    ended({ error:codeOf(err) });
   }
 }
 
@@ -3278,8 +3334,9 @@ function projectPress(t) {
   const need = D.takes ? resolution.needOfPress(D, s, t) : null;
   if (need) return void needPress(D, t, need);
   if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
-  const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
+  const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, resolution.apply(D, s, t), t);
   showProject(D, x, x.view !== s.view);
+  if (/^build:(write|fixture-for):/.test(t) && x.build?.writing && x.build.writing !== s.build?.writing) revealWriting();
   if (x.inspection && x.inspection !== s.inspection) {
     const body = root.querySelector('.sr-hit-body');
     if (body) body.scrollTop = 0;
@@ -3316,6 +3373,13 @@ function pressProject(e) {
   if (t === 'keep:again') return keepAgain();
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);
   if (t && resolution.targets(fk.D.resolution, fk.S.resolution).has(t)) projectPress(t);
+}
+/** The field a press just opened for writing, brought into view and focused at its start: it stands under the code, which can be long. */
+function revealWriting() {
+  const field = /** @type {HTMLTextAreaElement | null} */ (root.querySelector('[data-writing] textarea'));
+  field?.closest('[data-writing]')?.scrollIntoView({ block:'nearest' });
+  field?.focus({ preventScroll:true });
+  field?.setSelectionRange(0, 0);
 }
 /** The line the caret stands on in the code. @param {HTMLTextAreaElement} code */
 const caretLine = (code) => code.value.slice(0, code.selectionStart).split('\n').length - 1;

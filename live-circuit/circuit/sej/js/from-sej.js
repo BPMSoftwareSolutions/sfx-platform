@@ -90,14 +90,14 @@ import { callsOf, endReached, passedOf } from './published.js';
 // The engine's declared operators (redact), so every preview and fixture run meets them.
 import './operators.js';
 import { validate } from './schema.js';
-import { scaffoldOfFeature, undecidedOf, featureOfSource } from './feature.js';
+import { scaffoldOfFeature, undecidedOf, featureOfSource, WORKED_OUT } from './feature.js';
 
 /**
  * Where an expression's step, call and value land: the ports and slots, as data/sej.json derives holds them. Every caller hands the document's
  * (D.sej.derives); the one here is only what a caller that reads no data gets (a script or a test), and sej/sej.test.mjs holds it equal.
  */
 export const DERIVES = {
-  ports: { transform: 'sda-authority-transformation-port.v1', invoke: 'generic-capability-invocation.v1', statement: 'sda-declared-read-graph-provider.v1' },
+  ports: { transform: WORKED_OUT, invoke: 'generic-capability-invocation.v1', statement: 'sda-declared-read-graph-provider.v1' },
   slots: { request: '{cap}-{step}-request', call: '{cap}-{step}', value: '{cap}-{step}' },
   fromTemplate: [{ id: '{cap}-{step}-request-port', slot: 'request' }, { id: '{cap}-dispatch-port', slot: 'call' }, { id: '{cap}-{step}-port', slot: 'call' }],
   requestSuffix: '-request',
@@ -334,12 +334,22 @@ export function bindAsProvider(doc, step, provider, V = DERIVES) {
  *   scaffoldSej(spec)   spec: { id, intent?, given: [{ name, type?, schema? }], calls: [{ name, provider, takes: [field names] }],
  *                       outcomes: [{ id, step, path, is, classification? }] } → a source circuitDocOfSej takes, with `open`: the
  *                       pointers the person still has to complete (each field no given field fills)
+ *
+ * A call may carry what it is asked for (`says`). Where that names an address (GET https://host/{input}/{step.path}) and the step takes a
+ * method and a url, both are written from it by rule (addressOf). A call to the transformation port asks for no provider: the step is the
+ * capability's own rule, left open whole.
  */
 /** @param {any} spec */
 export function scaffoldSej(spec) {
   const given = new Set((spec.given ?? []).map((/** @type {any} */ f) => f.name)),
     open = /** @type {string[]} */ ([]);
-  const steps = (spec.calls ?? []).map((/** @type {any} */ c) => ({
+  const steps = (spec.calls ?? []).map((/** @type {any} */ c, /** @type {number} */ i) => {
+    if (c.provider === WORKED_OUT) {
+      open.push('/steps/' + c.name + '/expression');
+      return { name: c.name, expression: { op: 'literal', value: null } };
+    }
+    const asked = ['method', 'url'].every((f) => (c.takes ?? []).includes(f)) ? addressOf(c.says, spec.given ?? [], (spec.calls ?? []).slice(0, i).map((/** @type {any} */ x) => x.name)) : null;
+    return {
     name: c.name,
     provider: c.provider,
     expression: {
@@ -347,18 +357,58 @@ export function scaffoldSej(spec) {
       fields: Object.fromEntries(
         (c.takes ?? []).map((/** @type {string} */ f) => {
           if (given.has(f)) return [f, { op: 'path', path: f }];
+          if (asked && f === 'method') return [f, { op: 'literal', value: asked.method }];
+          if (asked?.url && f === 'url') return [f, asked.url];
           open.push('/steps/' + c.name + '/expression/fields/' + f);
           return [f, { op: 'literal', value: null }];
         }),
       ),
     },
-  }));
+    };
+  });
   const outcomes = (spec.outcomes ?? []).map((/** @type {any} */ o) => ({
     id: o.id,
     classification: o.classification ?? null,
     when: { op: 'equals', left: { op: 'path', path: o.step + '.' + o.path }, right: { op: 'literal', value: o.is } },
   }));
   return { id: spec.id, ...(spec.intent ? { intent: spec.intent } : {}), given: spec.given ?? [], steps, outcomes, open };
+}
+
+/**
+ * The address a request's row gives, and what it reads: each name in braces an input, or an earlier step's answer by its path. A name
+ * nothing supplies, or an input whose contract could change the address (no pattern, or one admitting more than one path segment), leaves
+ * the url open and is named in `why`. @param {string | undefined} says @param {any[]} given @param {string[]} earlier the steps before it
+ * @returns {{ method: string, url: any, why: { code: 'unknown' | 'unbounded', name: string } | null } | null}
+ */
+export function addressOf(says, given, earlier) {
+  const m = /\b(GET|HEAD|POST|PUT|PATCH|DELETE) (https:\/\/[^\s{}/?#@]+(?:[/?#][^\s]*)?)/.exec(says ?? '');
+  if (!m) return null;
+  const method = m[1], template = m[2].replace(/[.,;:]+$/, ''), values = /** @type {Record<string, any>} */ ({});
+  for (const [, name] of template.matchAll(/\{([^{}]*)\}/g)) {
+    const field = given.find((f) => f.name === name), [step, ...path] = name.split('.');
+    if (!field && !(path.length && earlier.includes(step))) return { method, url: null, why: { code: 'unknown', name } };
+    if (field && !oneSegment(field.schema)) return { method, url: null, why: { code: 'unbounded', name } };
+    values[name] = { op: 'path', path: name };
+  }
+  return { method, url: Object.keys(values).length ? { op: 'format', template, values } : { op: 'literal', value: template }, why: null };
+}
+/** Characters that would leave the segment a value stands in. */
+const LEAVES = ['/', '\\', '?', '#', '%', '&', ' ', '@', ':'];
+/** The two names that move up or stay, instead of naming a segment. */
+const DOTS = ['.', '..'];
+/** Whether every value a contract admits stays one segment of an address: fixed values, whole numbers, or an anchored pattern that refuses
+ * each character that would leave it. @param {any} schema */
+function oneSegment(schema) {
+  if (!schema) return false;
+  const fixed = 'const' in schema ? [schema.const] : schema.enum;
+  if (fixed) return fixed.every((/** @type {any} */ v) => ['string', 'number'].includes(typeof v) && !DOTS.includes(String(v)) && !LEAVES.some((c) => String(v).includes(c)));
+  if (schema.type === 'integer') return true;
+  if (schema.type !== 'string' || !/^\^.*\$$/.test(schema.pattern ?? '')) return false;
+  let admits;
+  try { admits = new RegExp(schema.pattern, 'u'); } catch { return false; }
+  // Each leaving character alone, and inside, before and after what a name or a digest is made of.
+  const body = ['a', '0', 'a0', 'a'.repeat(40), '0'.repeat(40), 'a'.repeat(64), 'aa'];
+  return !['', ...DOTS].some((x) => admits.test(x)) && !LEAVES.some((c) => admits.test(c) || body.some((b) => [c + b, b + c, b + c + b, b.slice(0, -1) + c, c + b.slice(1)].some((x) => admits.test(x))));
 }
 
 /**

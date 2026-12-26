@@ -321,6 +321,16 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   shell's Agent shows and hides that window and its panel stays empty. The arrangement is kept on the device
   (`sfx.project.layout`) and stands again on the next visit; a layout named and kept by digest waits on
   `keep-layout`.
+- **Each scenario shows its evidence.** `agent/js/scenario-evidence.js` works out what a scenario of a Build project has behind
+  it: its Gherkin, compiled SEJ, bindings, fixtures and runs, and one status with its reason. Explorer lists the scenarios
+  under the feature file, and selecting one (`build:scenario:<id>`) draws the trail in the Scenario window and runs nothing.
+  What was tried is kept in the project as `evidence/attempts.json`
+  (`frontend/contracts/project-attempts.schema.json`), outside the revision it is about. A run's outcome is read by the
+  shared engine's `outcomeReceipt` (`sej/js/estate-fixtures.js`), here and in Explorer. The Gherkin compiler leaves a step
+  the project works out itself with no provider and an open rule (`build:write:<step>`), and writes a request's method and
+  url from the address its row gives. The governing text is
+  [scenario evidence in Project code](../../sla/product-contract.md#scenario-evidence-in-project-code). The proof is
+  `frontend/scenario-evidence.test.mjs`.
 - **Classified values are redacted, never refused.** A value a declaration classifies reaches a model only through
   its `x-redact`: its digest, or masked where it stands. Nothing a model or the agent sees holds a secret's value.
 - **Ranges are found by content** (`{circuit, content, steps}`), never by a step's or a function's name or position,

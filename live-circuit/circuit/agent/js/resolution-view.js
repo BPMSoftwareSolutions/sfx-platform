@@ -31,6 +31,7 @@ import { debugEstate } from './estate-project.js';
 import { providerPanel } from './transform-debug.js';
 import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js';
 import { canonicalBuild } from './build.js';
+import { saysOf, scenarioList, trailHtml } from './scenario-evidence.js';
 import { checkedDefault, resolverOf } from './resolution.js';
 import { fact, visualFindings, visualGherkin } from '../../sej/js/visual.js';
 import { fill } from '../../sej/js/model.js';
@@ -2357,7 +2358,9 @@ function dock(D, s, framed = false) {
 function requestPanel(p) {
   const { page, text, pending, calls, problem, failure, result } = p;
   const label = page.iface === 'cli' ? 'Command input' : page.iface === 'agent' ? 'Agent input' : 'Request';
-  const status = problem || failure || result?.outcome || p.trace?.text || (pending ? 'Running…' : 'Ready');
+  // A provider whose receipt establishes no declared outcome is said beside the answer: the answer alone never certifies the call.
+  const receipts = (result?.receipts ?? []).filter((/** @type {any} */ r) => r.code).map((/** @type {any} */ r) => `${r.provider} · ${saysOf(r.code)}${r.reported ? ` It reported ${r.reported}.` : ''}`);
+  const status = problem || failure || [result?.outcome, ...receipts].filter(Boolean).join(' · ') || p.trace?.text || (pending ? 'Running…' : 'Ready');
   const providers = page.providers.map((/** @type {any} */ v) => v.id).join(' · ');
   const inputs = page.source?.examples ?? [];
   const disabled = pending ? ' disabled' : '';
@@ -2412,6 +2415,8 @@ function formPage(W, preview) {
  * providers named where they act; before it lands, the scenario as its feature writes it. @param {any} D @param {any} s
  */
 function scenarioRun(D, s) {
+  const trail = trailHtml(D, s);
+  if (trail) return trail;
   if (D.takes && (s.ide.enabled || s.build)) {
     const frame = s.ide.frames.at(-1), result = s.ide.result;
     const status = s.ide.message || (frame ? [frame.fixture, D.surface.workspace.words.paused, frame.events[frame.index].name].join(' · ')
@@ -2864,7 +2869,7 @@ export function resolutionPage(D, s) {
       lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run), acts: '' };
     ui.acts = langActs(D, s, ui);
     const bw = buildWindows(D, s, ui), lw = langWindows(D, s, ui);
-    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, s.ide, files, { title: s.build.created ? B.name : B.words.newTitle, pending: B.words.pending, framed: true }) });
+    if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, s.ide, files, { title: s.build.created ? B.name : B.words.newTitle, pending: B.words.pending, framed: true, scenarios: scenarioList(D, s) }) });
     if (showBuildCircuit(D, s)) add('circuit', { html: bw.circuit, sub: s.build.created ? B.name : '' });
     for (const p of s.ide.tabs) { const f = bw.file(p); if (f) add(`file:${p}`, { html: f.html, title: f.title, sub: f.sub, press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined }); }
     // A language view for each profile open: the circuit written in its language (agent/js/language.js).

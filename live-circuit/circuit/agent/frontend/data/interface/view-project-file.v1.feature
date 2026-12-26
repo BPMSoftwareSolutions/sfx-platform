@@ -224,7 +224,65 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And the binding names the provider revision and its input and result contracts
     And I can reopen the project and send a request without binding again
     And a failed save keeps my previous bindings and tells me what failed
+    And a failed bind names each provider it could not bind and why
     And a changed declaration stops the request before it runs
+
+  @scenario:worked-out-step @providers:sej-editor,ide-js
+  Scenario: Compile a step the project works out itself
+    Given a provider row names the transformation port
+    When the Gherkin compiler writes the scaffold
+    Then the step has no provider to bind and its rule is marked open
+    And Bind providers asks only for the capabilities the feature calls
+    And a project saved with a call to that port reopens with the step corrected
+
+  @scenario:request-address @providers:sej-editor
+  Scenario: Fill a request from the address in the feature
+    Given a provider row gives an address and its step takes a method and a url
+    When the Gherkin compiler writes the scaffold
+    Then the method and url are written from the inputs and earlier answers the address names
+    And a name nothing supplies leaves the url open and is shown as the reason
+    And an input that could change the address leaves the url open
+
+  @scenario:write-step @providers:sej-editor
+  Scenario: Write a rule no contract completes
+    Given a step has an open expression
+    When I choose Write in SEJ for that step
+    Then I can edit the step and keep it in the project
+    And the step keeps the name and provider its feature gives it
+
+  @scenario:scenario-evidence @providers:sej-editor,ide-js
+  Scenario: See the evidence behind a scenario
+    Given I open a built project
+    When I expand its feature in Explorer and select a scenario
+    Then I see its Gherkin, compiled SEJ, bindings, fixtures and runs in that order
+    And I see Passed, Failed, Blocked, Untested or Refusal only with the reason
+    And each finding opens the file or the run it comes from
+    And a fixture that ends in a refusal never counts as a pass
+    And selecting a scenario runs nothing
+
+  @scenario:write-scenario-fixture @providers:sej-editor,run-scenario-circuit
+  Scenario: Add a fixture the scenario names
+    Given the scenario names a fixture the project has not saved
+    When I choose Write fixture
+    Then I can enter its input, provider answers and expected outcome
+    And it starts from the input and answers of my last request when I have one
+    And the scenario shows its result after I run the fixtures
+
+  @scenario:retain-attempt @providers:ide-js
+  Scenario: Keep what stopped before a run started
+    Given a binding or a request stops before the estate admits it
+    When I reopen the project
+    Then the scenario still shows the attempt with its provider, reason and project revision
+    And the attempt keeps a digest of my input and never its values
+    And an attempt on an earlier revision does not count for the current one
+
+  @scenario:provider-receipt @providers:ide-js,run-scenario-circuit
+  Scenario: Read the same provider outcome as Explorer
+    Given a provider answered my request
+    When Project code reads the receipt of that run
+    Then I see the declared outcome the receipt and the retained response agree on
+    And a missing or undeclared outcome shows as a failed check beside the response
+    And Explorer shows the same outcome for the same run
 
   @scenario:bind-transform-provider @providers:ide-js
   Scenario: Bind Transform to a reviewed estate declaration

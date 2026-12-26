@@ -33,10 +33,10 @@
  *   buildProjectFiles(D, s) · buildKeptFiles(D, s): what the page keeps · buildRunners({ needs, experience }): the runtime the page serves
  *   buildHeld(D, s) · scenarioRunDoc(D, b, src, f, r) · editRunDocs(D, s, edit, runs): what a served press sends and predicts by
  */
-import { applySejEdits, fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
-import { specOfPart, featureOfGherkin, formatGherkin } from '../../sej/js/feature.js';
+import { applySejEdits, fixtureRunOf, circuitDocOfSej, addressOf } from '../../sej/js/from-sej.js';
+import { specOfPart, featureOfGherkin, formatGherkin, WORKED_OUT } from '../../sej/js/feature.js';
 import { coverageOf, inputWords } from '../../sej/js/coverage.js';
-import { trialsOf, recordedRunOf, fixturesOf } from '../../sej/js/paths.js';
+import { trialsOf, recordedRunOf, fixturesOf, leastOf } from '../../sej/js/paths.js';
 import { preview } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
 import { formOf, formInput } from './page-provider.js';
@@ -67,7 +67,10 @@ export const buildStart = (/** @type {string | null} */ project = null) => ({ pr
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
   covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: /** @type {any} */ (false), sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null),
-  extra: /** @type {any[]} */ ([]), repaired: false, generated: false, adapted: false });
+  extra: /** @type {any[]} */ ([]), repaired: false, generated: false, adapted: false,
+  scenario: /** @type {string | null} */ (null), attempts: /** @type {any[]} */ ([]), attemptsUnread: false });
+/** Where a project keeps what was tried on it (scenario-evidence.js): evidence about a revision, so no part of it. */
+export const ATTEMPTS = 'evidence/attempts.json';
 
 const projectSets = new WeakMap();
 /**
@@ -224,12 +227,74 @@ export function compileTransformFeature(D, text) {
   const world = worldOf(D,{ spec, done:[], typed:{} });
   const source = world[spec.id];
   const calls = spec.providers.filter((/** @type {any} */ p) => p.kind !== 'statement')
-    .map((/** @type {any} */ p) => [p.step,p.id]);
-  if (!source || canonical(source.steps.map((/** @type {any} */ s) => [s.name,s.provider])) !== canonical(calls) ||
+    .map((/** @type {any} */ p) => [p.step,providerOfRow(p) ?? null]);
+  if (!source || canonical(source.steps.map((/** @type {any} */ s) => [s.name,s.provider ?? null])) !== canonical(calls) ||
       new Set(calls.map((/** @type {string[]} */ pair) => pair[0])).size !== calls.length ||
       spec.outcomes.some((/** @type {any} */ o) => !source.outcomes.some((/** @type {any} */ x) => x.id === o.id)))
     throw Error('The scaffold does not preserve the feature operations and outcomes.');
   return circuitOf(source);
+}
+/** The provider a feature's row gives its step: none for one the project works out itself, which has nothing to bind. @param {any} row */
+const providerOfRow = (row) => (row?.id === WORKED_OUT ? undefined : row?.id);
+/**
+ * What is still to write in a circuit, each with its reason: a step's own rule, a request field nothing supplies, an outcome's condition, a
+ * field a bound port requires that the step doesn't hold, and a field that takes an input by its name whose contract admits a value the
+ * port's refuses, with that value. @param {any} src @param {any} spec
+ * @returns {{ step?: string, outcome?: string, field?: string, name: string, why: string }[]}
+ */
+export function openOf(src, spec) {
+  const out = /** @type {any[]} */ ([]), given = src?.given ?? [], rows = new Map((spec?.providers ?? []).map((/** @type {any} */ p) => [p.step, p]));
+  (src?.steps ?? []).forEach((/** @type {any} */ st, /** @type {number} */ i) => {
+    const say = (/** @type {string | undefined} */ field, /** @type {string} */ why) => out.push({ step: st.name, ...(field ? { field } : {}), name: field ? st.name + '.' + field : st.name, why });
+    if (unwritten(st.expression)) return say(undefined, st.provider ? 'Its request is not written.' : 'Its rule is not written.');
+    if (!st.provider) return;
+    const fields = st.expression?.fields ?? {}, port = portOf(src, st), asked = addressOf(rows.get(st.name)?.says, given, src.steps.slice(0, i).map((/** @type {any} */ x) => x.name));
+    for (const [f, v] of Object.entries(fields)) {
+      if (unwritten(v)) {
+        const why = f === 'url' ? asked?.why : null;
+        say(f, why?.code === 'unknown' ? `The address reads {${why.name}}, which is no input and no earlier step’s answer. Name an earlier answer as {step.path}.`
+          : why?.code === 'unbounded' ? `The address would take ${why.name}, whose contract does not keep it to one part of the address.` : `No input is named ${f}.`);
+        continue;
+      }
+      const input = v?.op === 'path' ? given.find((/** @type {any} */ g) => g.name === v.path) : null, takes = port?.request?.properties?.[f];
+      const value = input && takes ? admittedBy(input.schema).find((x) => validate(takes, x).length) : undefined;
+      if (value !== undefined) say(f, `It takes ${v.path}, which can be ${JSON.stringify(value)}. ${st.provider} refuses that.`);
+    }
+    for (const f of port?.request?.required ?? []) if (!(f in fields)) say(f, `${st.provider} requires it.`);
+  });
+  for (const o of src?.outcomes ?? []) if (unwritten(o.when)) out.push({ outcome: o.id, name: o.id, why: 'Its condition is not written.' });
+  return out;
+}
+/** Values a contract is known to admit, by rule: its fixed ones, else the least its pattern does; none where neither says. @param {any} schema @returns {any[]} */
+function admittedBy(schema) {
+  if (!schema) return [];
+  if ('const' in schema) return [schema.const];
+  if (schema.enum) return schema.enum;
+  const least = schema.pattern ? leastOf(schema.pattern) : null;
+  return least != null && !validate(schema, least).length ? [least] : [];
+}
+/** The providers a circuit calls that no port binds. @param {any} src @returns {string[]} */
+export const unboundOf = (src) => (src ? providersOf(src).filter((id) => !(src.providers ?? []).some((/** @type {any} */ p) => p.id === id)) : []);
+/**
+ * A kept circuit as the compiler now writes it: a call to the transformation port, which older revisions wrote for a step the project works
+ * out itself, has its provider taken away, and what was kept open takes what the scaffold now writes there. What the engineer wrote stands.
+ * @param {any} kept @param {any} base the circuit the scaffold and the stages' edits make
+ */
+function reconciled(kept, base) {
+  if (!Array.isArray(kept?.steps)) return kept;
+  return { ...kept, steps: kept.steps.map((/** @type {any} */ st) => {
+    const now = base?.steps.find((/** @type {any} */ x) => x.name === st.name);
+    if (!now) return st;
+    if (st.provider === WORKED_OUT && !now.provider) {
+      const { provider, ...own } = st;
+      // The old call held only what it takes by name. That is no rule, so the step is open.
+      const named = Object.entries(st.expression?.fields ?? {}).every(([f, v]) => unwritten(v) || (v?.op === 'path' && v.path === f));
+      return named ? now : own;
+    }
+    const fields = st.expression?.fields, was = now.expression?.fields;
+    if (!fields || !was || !Object.keys(fields).some((f) => unwritten(fields[f]) && f in was)) return st;
+    return { ...st, expression: { ...st.expression, fields: Object.fromEntries(Object.entries(fields).map(([f, v]) => [f, unwritten(v) && f in was ? was[f] : v])) } };
+  }) };
 }
 /** The providers a circuit calls, once each, in order. @param {any} src */
 const providersOf = (src) => [...new Set(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))];
@@ -402,7 +467,8 @@ export function syncOf(D, b) {
   const src = sourcesOf(D, workOf(b))[0] ?? null, spec = b.spec, c = b.conflict ?? compileOf(D, b.feature);
   if (!spec || !src || !c?.spec || canonical(c.spec) !== canonical(spec))
     return { compiled: false, refused: !!c?.refused || !!spec, drift: [], open: 0 };
-  const rows = spec.providers.map((/** @type {any} */ p) => p.step), steps = src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.name);
+  const own = new Set(spec.providers.filter((/** @type {any} */ p) => p.id === WORKED_OUT).map((/** @type {any} */ p) => p.step));
+  const rows = spec.providers.map((/** @type {any} */ p) => p.step), steps = src.steps.filter((/** @type {any} */ x) => x.provider || own.has(x.name)).map((/** @type {any} */ x) => x.name);
   const ids = spec.outcomes.map((/** @type {any} */ o) => o.id), outs = src.outcomes.map((/** @type {any} */ o) => o.id);
   const drift = [...rows.filter((/** @type {string} */ r) => !steps.includes(r)), ...steps.filter((/** @type {string} */ x) => !rows.includes(x)), ...ids.filter((/** @type {string} */ o) => !outs.includes(o)), ...outs.filter((/** @type {string} */ o) => !ids.includes(o))];
   for (const step of src.steps) if (step.provider && spec.providers.some((/** @type {any} */ p) => p.step === step.name && p.id !== step.provider)) drift.push(step.name);
@@ -465,7 +531,7 @@ export function buildEditorFiles(D, s) {
   const files = buildFiles(D, s);
   if (!s.build?.created || !D.takes) return files;
   const cached = editorSets.get(files);
-  if (cached && cached.code === D.code) return cached.out;
+  if (cached && cached.code === D.code && cached.attempts === s.build.attempts) return cached.out;
   const out = { ...files }, P = D.surface.workspace.paths;
   for (const path of D.fileIssues?.keys() ?? []) delete out[path];
   // Keep the debugger's fixture choices out of the manifest and saved files.
@@ -476,7 +542,7 @@ export function buildEditorFiles(D, s) {
       ({ id: example.label, label: example.label, given: example.given, example }));
     out[path] = { ...files[path], cases, program };
   }
-  for (const [path, text] of Object.entries(D.code ?? {})) {
+  for (const [path, text] of Object.entries({ ...D.code, ...attemptsFile(s.build) })) {
     if (Object.hasOwn(files, path) || D.fileIssues?.has(path) || typeof text !== 'string') continue;
     const language = languageOf(D.languages, path) ?? valuesOf(D.languages);
     const kind = path.endsWith(P.sej) ? 'sej' : path.startsWith(P.fixtures + '/') ? 'cases' : 'saved';
@@ -486,7 +552,7 @@ export function buildEditorFiles(D, s) {
     }
     out[path] = { path, name: path.split('/').at(-1), kind, language, text, value, digest: sha256(text) };
   }
-  editorSets.set(files, { code: D.code, out });
+  editorSets.set(files, { code: D.code, attempts: s.build.attempts, out });
   return out;
 }
 /** The working revision, by digest: every file the project keeps but its manifest, each by its path and digest. @param {any} D @param {any} b */
@@ -637,7 +703,7 @@ function requestPreview(D, b, src) {
   const problem = !src || !canonicalBuild(D, b) ? 'Open the canonical feature and resolve the compilation or synchronization errors.'
     : !src.steps?.length ? 'Complete the circuit in the SEJ editor before running it.'
     : b.stale ? 'The saved build has changed. Assemble this revision again.'
-    : '';
+    : [openOf(src, b.spec), unboundOf(src)].map((x, i) => (x.length ? `${i ? 'Bind providers' : 'Still to write'} · ${x.map((/** @type {any} */ y) => y.name ?? y).join(', ')}` : '')).filter(Boolean).join(' · ');
   const given = Object.fromEntries((src?.given ?? []).map((/** @type {any} */ f) => {
     const schema = f.schema ?? {};
     return [f.name, Object.hasOwn(schema,'const') ? schema.const : schema.type === 'object' ? {} :
@@ -667,10 +733,11 @@ export function reopenBuild(D, files, project = null) {
   if (!feature) return b;
   const typedText = /** @type {string} */ (text(feature)), spec = compileOf(D, typedText)?.spec ?? null;
   if (!spec) return { ...b, feature: typedText };
-  const id = spec.id, kept = json(`${P.circuits}/${id}${P.sej}`);
+  const id = spec.id, saved = json(`${P.circuits}/${id}${P.sej}`);
   const done = boundIn(D, files) ? stagesBy(D, 'press').map((/** @type {any} */ st) => st.id) : [];
   const typed = /** @type {Record<string, any>} */ ({}), extra = /** @type {any[]} */ ([]);
   const base = worldOf(D, { project, spec, done, typed: {}, extra: [] })[id], F = stageFor(D, 'fields'), X = stageFor(D, 'fix'), C = stageFor(D, 'when'), E = stageFor(D, 'fixture');
+  const kept = reconciled(saved, base);
   const write = (/** @type {any} */ st, /** @type {string} */ k, /** @type {any} */ edit) => { done.push(groupKey(st.id, k)); typed[groupKey(st.id, k)] = edit; };
   // A project whose own stages keep whole steps, outcomes or its answer (Prove's, pasted under each part) reads back the same way.
   if (writesWhole(D))
@@ -805,7 +872,9 @@ export function buildProjectFiles(D, s) {
  * (buildFiles), and its build-project document with the files only it names (buildProjectFiles). What the page keeps as the project's edit
  * lines. @param {any} D @param {any} s @returns {Record<string, string>}
  */
-export const buildKeptFiles = (D, s) => ({ ...Object.fromEntries(Object.values(buildFiles(D, s)).map((f) => [f.path, f.text])), ...buildProjectFiles(D, s) });
+export const buildKeptFiles = (D, s) => ({ ...Object.fromEntries(Object.values(buildFiles(D, s)).map((f) => [f.path, f.text])), ...buildProjectFiles(D, s), ...attemptsFile(s.build) });
+/** What was tried on the project, as the file it keeps, but never over a kept file that couldn't be read. @param {any} b @returns {Record<string, string>} */
+const attemptsFile = (b) => (b?.attempts?.length && !b.attemptsUnread ? { [ATTEMPTS]: `${JSON.stringify({ contractId: 'project-attempts.v1', attempts: b.attempts }, null, 2)}\n` } : {});
 /**
  * Each change accepted after Build's stages, read back from the circuit the project keeps: every request field and outcome condition its
  * SEJ file holds that the stages' edits leave otherwise. @param {any} D @param {any} base the circuit the stages' edits make @param {any} kept
@@ -852,8 +921,8 @@ export function reopenProject(D, doc, assembled = false, files = {}) {
     }
   }
   const P = Dp.surface.workspace.paths, kept = text(`${P.circuits}/${spec.id}${P.sej}`);
-  const saved = kept != null ? JSON.parse(kept) : null;
-  const extra = saved ? changesAfter(Dp, worldOf(Dp, { project: b.project, spec, done, typed, extra: [] })[spec.id], saved, spec.id) : doc.extra ?? [];
+  const base = worldOf(Dp, { project: b.project, spec, done, typed, extra: [] })[spec.id], saved = kept != null ? reconciled(JSON.parse(kept), base) : null;
+  const extra = saved ? changesAfter(Dp, base, saved, spec.id) : doc.extra ?? [];
   return restoreOperations(Dp, { ...b, feature: typedText, spec, done, typed, extra }, saved);
 }
 
@@ -996,6 +1065,27 @@ export function buildPress(D, s, id) {
         { ...open(circuit), ...kept([`build|generate|${worldKey(D, w)}|${g.tried}|${g.fixtures.length}`]) });
     }
     case 'gen': return set({ focus: b.focus === `gen:${arg}` ? null : `gen:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
+    // A scenario of the feature selected: its feature opens at its line, and the evidence behind it shows (scenario-evidence.js). Nothing runs.
+    case 'scenario': {
+      if (!b.spec?.scenarios?.some((/** @type {any} */ x) => x.id === arg) || b.scenario === arg) return set({ scenario: null });
+      const line = b.feature.split('\n').findIndex((/** @type {string} */ l) => l.trim().split(/\s+/).includes('@scenario:' + arg)) + 1;
+      return set({ scenario: arg, line, sel: null, focus: null }, open(buildFeaturePath(D, b)));
+    }
+    // A step opened whole for writing, as it stands: the rule or the request no contract completes.
+    case 'write': {
+      const step = src?.steps.find((/** @type {any} */ x) => x.name === arg), st = stageFor(D, 'when');
+      if (!step || !st) return s;
+      const text = JSON.stringify(step, null, 2);
+      return set({ writing: { stage: st.id, group: arg, how: st.how, kind: 'step', text, error: '' }, sel: null, debug: null, pauses: null, focus: null }, { ...open(circuit), form: { ...s.form, 'build-sej': text } });
+    }
+    // A fixture a scenario names, opened for writing: from the input and answers of the last request where there is one.
+    case 'fixture-for': {
+      const st = stageFor(D, 'fixture');
+      if (!src || !st || (src.examples ?? []).some((/** @type {any} */ x) => x.label === arg)) return s;
+      const own = D.build.run ?? { given: Object.fromEntries(src.given.map((/** @type {any} */ f) => [f.name, f.schema?.const ?? null])), answers: Object.fromEntries(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => [x.name, null])) };
+      const text = JSON.stringify({ label: arg, given: own.given, answers: own.answers, expect: { outcome: '' } }, null, 2);
+      return set({ writing: { stage: st.id, group: arg, how: 'type', kind: 'fixture', named: true, text, error: '' }, sel: null, debug: null, pauses: null, focus: null }, { ...open(circuit), form: { ...s.form, 'build-sej': text } });
+    }
     case 'condition': {
       if (b.condition) return set({ condition: null, pauses: null, writing: null });
       return set({ writing: { condition: true, text: '', error: '' }, pauses: null, debug: null, sel: null, focus: null }, open(circuit));
@@ -1024,11 +1114,26 @@ export function buildPress(D, s, id) {
       // What the engineer typed, at the place it writes: the outcome's condition, or a fixture reaching the outcome.
       const v = sejOf(wr.text);
       if (v.error) return set({ writing: { ...wr, error: v.error } });
-      if (wr.revising) {
+      if (wr.kind === 'step') {
+        // The feature gives a step its name and its provider. What it asks for, and when, is the engineer's to write.
+        const was = src.steps.find((/** @type {any} */ x) => x.name === wr.group), now = v.value;
+        if (!now || typeof now !== 'object' || Array.isArray(now) || now.name !== was?.name || now.provider !== was?.provider || typeof now.expression?.op !== 'string')
+          return set({ writing: { ...wr, error: 'Keep the step’s name and provider as the feature gives them, and give it an expression.' } });
+        // A step already written whole keeps its place among the edits, for a later one may stand before it.
+        const rest = (b.extra ?? []).filter((/** @type {any} */ e) => !(e.change?.startsWith('/steps/') && groupOf(e) === tok(wr.group)));
+        const extra = rest.some((/** @type {any} */ e) => e.step?.name === wr.group) ? rest.map((/** @type {any} */ e) => (e.step?.name === wr.group ? { ...e, step: now } : e)) : [...rest, { source: src.id, step: now }];
+        return applied({ extra },
+          wr.stage, wr.group, `build|edits|${groupKey(wr.stage, wr.group)}:${b.done.length}|0|0`, circuit);
+      }
+      if (wr.revising || wr.named) {
         const f = v.value, object = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
         if (f?.label !== wr.group || !object(f.given) || (f.answers !== undefined && !object(f.answers)) ||
             !src.outcomes.some((/** @type {any} */ o) => o.id === f.expect?.outcome))
           return set({ writing: { ...wr, error: D.surface.workspace.words.invalidFixture } });
+        if (wr.named) {
+          const k = groupKey(wr.stage, wr.group);
+          return applied({ done: [...b.done.filter((/** @type {string} */ x) => x !== k), k], typed: { ...b.typed, [k]: { example: f } } }, wr.stage, wr.group, `build|edits|${k}|1|0`, '');
+        }
         return applied({ typed: { ...b.typed, [wr.revising]: { ...b.typed[wr.revising], example: f } } },
           wr.stage, wr.group, `build|edits|${wr.revising}|1|0`, '');
       }
@@ -1151,7 +1256,7 @@ export function buildType(D, s, t, text) {
     const changed = before?.steps.find((/** @type {any} */ step) => {
       const next = after.steps.find((/** @type {any} */ x) => x.name === step.name);
       const row = c.spec.providers.find((/** @type {any} */ p) => p.step === step.name);
-      return !next || next.provider !== step.provider || row?.id !== step.provider;
+      return !next || next.provider !== step.provider || providerOfRow(row) !== step.provider;
     });
     if (changed) return { ...s, form, build: { ...typed, conflict: {
       refused: fill(D.surface.workspace.words.operationConflict, { step: changed.name }), line: typed.line } } };
@@ -1272,6 +1377,10 @@ function codeHtml(D, f, b, offers, site, ide) {
     const [a, z] = groups[o.group] ?? [-1, -1];
     for (let i = a; i >= 0 && i <= z; i++) if (open(i)) { const t = fill(o.how === 'complete' ? W.complete : W.write, o); fix[i] = `<button type="button" class="ed-fix" data-t="build:edit:${esc(o.stage)}:${esc(o.group)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; break; }
   }
+  if (D.takes && circuit && src) for (const x of openOf(src, b.spec)) {
+    const [a, z] = (x.step && groups[x.step]) || [-1, -1];
+    for (let i = a; i >= 0 && i <= z; i++) if (fix[i]) break; else if (open(i)) { const t = fill(W.write, { group: x.step }) + ' · ' + x.why; fix[i] = `<button type="button" class="ed-fix" data-t="build:write:${esc(x.step)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; break; }
+  }
   const label = `${b.condition ? W.removeCondition : W.setCondition} · ${step}`;
   const mark = (/** @type {number} */ i) => {
     const name = names.get(i), words = D.surface.workspace.words;
@@ -1320,7 +1429,7 @@ function generationHtml(D, b, src, d, ui) {
 /** SEJ being typed: a field in colour as it is typed, what it reads or why it isn't SEJ yet, and Keep once it is. @param {any} D @param {any} b @param {any} ui */
 function typingHtml(D, b, ui) {
   const W = D.build.words, wr = b.writing, st = wr.condition ? null : stageOf(D, wr.stage), at = wr.condition ? breakAt(sourcesOf(D, workOf(b))[0] ?? null, b) : null;
-  const title = wr.condition ? `${W.condition} · ${at}` : wr.revising ? fill(D.surface.workspace.words.reviseFixture, { label: wr.group }) : fill(W.writing, { stage: st.word, group: wr.group });
+  const title = wr.condition ? `${W.condition} · ${at}` : wr.revising ? fill(D.surface.workspace.words.reviseFixture, { label: wr.group }) : wr.kind === 'step' ? fill(W.write, wr) : wr.named ? fill(W.newFixture, wr) : fill(W.writing, { stage: st.word, group: wr.group });
   const v = wr.text.trim() ? sejOf(wr.text) : null;
   const note = wr.error || (!v ? W.sejHint : v.error ? fill(W.notSej, { says: v.error }) : wr.condition ? fill(W.reads, { reads: pathsRead(v.value).join(', ') || W.none }) : W.sejReady);
   return `<section class="sr-bdebug sr-bwrite" data-writing="${esc(wr.condition ? at : wr.group)}"><header>${icon(wr.condition ? GL.condition : GL.edit)}<b>${esc(title)}</b>${ui.btn('build:cancel', icon(GL.close), 'tb icon-only', W.cancel)}</header>`

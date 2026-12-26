@@ -255,6 +255,22 @@ export function recordedVariant(end, variants, answer) {
   return status === value.status && single(variants.filter(v => v.id === status))?.classification === 'success' ? status : raw;
 }
 
+/**
+ * The outcome of a run, read from its scenario's own return beside the ends the capability declares: the one it names, or, where the kernel
+ * reported only that the transport completed, the declared success the retained response names (recordedVariant). Explorer and Project code
+ * both read a run by this, so they never disagree on one. `code` is null only where a declared outcome is established.
+ * @param {any} end the scenario's return testimony, or null where none was read @param {{ id: string, classification?: string | null }[]} ends
+ * @param {{ answer?: any, contract?: string | null }} [o] the run's retained response, and the outcome contract the scenario declares
+ * @returns {{ outcome: string | null, reported: string | null, declared: string[], classification: string | null, code: string | null }}
+ */
+export function outcomeReceipt(end, ends, { answer, contract } = {}) {
+  const declared = ends.map((e) => e.id), base = { outcome: null, reported: end?.outcomeVariant ?? null, declared, classification: null };
+  if (!end) return { ...base, code: 'OUTCOME_RETURN_NOT_OBSERVED' };
+  if (contract && end.outcomeContractId !== contract) return { ...base, reported: end.outcomeContractId ?? null, declared: [contract], code: 'OUTCOME_CONTRACT_MISMATCH' };
+  const id = recordedVariant(end, ends, answer), found = single(ends.filter((e) => e.id === id));
+  return found ? { ...base, outcome: found.id, classification: found.classification ?? null, code: null } : { ...base, code: 'OUTCOME_VARIANT_NOT_DECLARED' };
+}
+
 /** A return belongs to a particular execution. A nested admission must also
  * identify a real call in its parent. Never infer ancestry from an ID prefix.
  * @param {any} estate @param {any[]} events @param {any} input */

@@ -1110,6 +1110,28 @@
   .sr-scen .gk-table [data-fact] { color: var(--gold); }
   .sr-scen .gk-table b { font-weight: 600; color: var(--ink2); }
   .sr-scen:not(.ran) .sej-out { margin: 0; padding: 0; border: 0; background: none; color: var(--ink2); }
+  /* One scenario's evidence, from its Gherkin to its runs. The status is a word first; its colour only repeats it. */
+  .se-trail { font: 12px/1.5 var(--sans, system-ui, sans-serif); }
+  .se-trail > header { display: flex; align-items: center; gap: 8px; }
+  .se-trail > header strong { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+  .se-trail > p { margin: 2px 0 8px; color: var(--ink2); overflow-wrap: anywhere; }
+  .se-trail h4 { margin: 8px 0 2px; font-size: 11px; font-weight: 600; color: var(--ink3); }
+  .se-trail ol { margin: 0; padding: 0; list-style: none; }
+  .se-trail li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 3px 0; border-top: 1px solid var(--line2); }
+  .se-trail li > div { min-width: 0; overflow-wrap: anywhere; }
+  .se-trail li strong { font-weight: 600; }
+  .se-trail li span { color: var(--ink2); }
+  .se-run { margin: 2px 0 0; }
+  .se-run a { color: var(--blue); margin-right: 6px; }
+  .se-acts { display: inline-flex; gap: 4px; }
+  .se-trail .se-act { width: auto; min-height: 22px; padding: 0 8px; }
+  .se-mark { font-weight: 600; white-space: nowrap; color: var(--ink3); }
+  .ed-explorer .ed-scenario { width: auto; min-width: 0; max-width: 100%; box-sizing: border-box; display: flex; padding-right: 10px; }
+  .ed-scenario span { flex: 1 1 auto; min-width: 0; }
+  .ed-scenario small { flex: none; }
+  .se-mark:is([data-status="passed"],[data-status="ready"]), .ed-scenario[data-status="passed"] small { color: var(--green); }
+  .se-mark[data-status="failed"], .ed-scenario[data-status="failed"] small { color: var(--red); }
+  .se-mark:is([data-status="blocked"],[data-status="refusal"]), .ed-scenario:is([data-status="blocked"],[data-status="refusal"]) small { color: var(--amber); }
   .sr-scen > .ed-note { margin: 4px 0; }
   /* The Inspector's record: a line naming what is open and what it came from, the record itself in colour, and the process that made it. */
   .sr-dock header.sr-ev-h { flex-wrap: wrap; gap: 2px 8px; padding: 0 0 6px; border-bottom: 1px solid var(--line); }
@@ -1843,7 +1865,8 @@
   .sr-bfeature > .ca-edit > .ca-edit-paint, .sr-bfeature > .ca-edit > textarea.ca-edit-ta[data-form] { white-space: pre; overflow-wrap: normal; }
   /* What is being written: the completions the bound ports' contracts give, or SEJ typed into a field, with Accept or Keep. */
   .sr-bwrite { display: grid; gap: 8px; min-width: 0; }
-  .sr-bwrite > .ca-edit { max-height: 16em; }
+  /* The text and the field over it are one height and scroll as one, so a click lands on the text it shows. */
+  .sr-bwrite > .ca-edit { max-height: 24em; grid-template-rows: max-content; }
   .sr-bgen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
   .sr-bgen > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
   .sr-bgen .sr-pcell { overflow-wrap: normal; }
@@ -1864,6 +1887,8 @@
   .sr-dock .lk-table { display: block; max-width: 100%; overflow-x: auto; }
   .sr-dock .lk-sej { min-width: 0; }
   .sr-output > .sr-bdebug { flex: 0 1 auto; min-height: 0; overflow: auto; }
+  /* A field being written keeps its height under a long circuit: the page brings it into view, never squeezed to a line. */
+  .sr-output > .sr-bwrite { flex: none; }
   .sr-bdebug { display: grid; gap: 8px; padding: 10px; border-top: 1px solid var(--line2); font-size: 13px; }
   .sr-bdebug > header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
   .sr-bdebug > header small { color: var(--ink2); overflow-wrap: anywhere; }

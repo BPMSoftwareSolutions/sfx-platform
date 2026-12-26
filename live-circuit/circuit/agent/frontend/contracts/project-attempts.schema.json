@@ -1,0 +1,82 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sidefx.io/schemas/coding-agent/project-attempts.v1.json",
+ "title": "What was tried on a Build project",
+ "description": "Each bind, request and fixture run made on a project in Project code, newest first, a stop before the estate admitted anything included. Kept with the project as evidence/attempts.json. An attempt names the revision it was made on and counts for no other. It holds a digest of the input, never a value of it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contractId", "attempts"],
+ "properties": {
+  "contractId": { "const": "project-attempts.v1" },
+  "attempts": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["at", "kind", "revision", "status", "stage", "admitted", "findings", "runs", "fixtures"],
+    "properties": {
+     "at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$" },
+     "kind": { "enum": ["bind", "request", "fixtures"] },
+     "revision": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "The working revision it was made on, by the digest of every file the project keeps but its manifest and this one." },
+     "status": { "enum": ["passed", "failed"] },
+     "stage": { "enum": ["bind", "save", "input", "binding", "declaration", "admission", "run", "answer", "outcome", "receipt", "fixtures"], "description": "How far it got." },
+     "admitted": { "type": "boolean", "description": "Whether the estate admitted a run." },
+     "scenario": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The scenario selected when it was made." },
+     "input": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+     "outcome": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The project's own outcome, where it reached one." },
+     "findings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["code"],
+       "properties": {
+        "step": { "type": "string", "maxLength": 200 },
+        "provider": { "type": "string", "maxLength": 200 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 300, "description": "What stopped it: the platform's code, or the check that failed." }
+       }
+      }
+     },
+     "runs": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["step", "provider", "run", "outcome", "reported", "declared", "classification", "code"],
+       "properties": {
+        "step": { "type": "string" },
+        "provider": { "type": "string" },
+        "run": { "type": ["string", "null"] },
+        "outcome": { "type": ["string", "null"], "description": "The declared outcome its receipt and retained response agree on." },
+        "reported": { "type": ["string", "null"], "description": "What its receipt says." },
+        "declared": { "type": "array", "items": { "type": "string" } },
+        "classification": { "type": ["string", "null"] },
+        "code": { "type": ["string", "null"], "description": "Why no declared outcome is established, or null." }
+       }
+      }
+     },
+     "fixtures": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["label", "expected", "reached", "holds", "success"],
+       "properties": {
+        "label": { "type": "string" },
+        "expected": { "type": ["string", "null"] },
+        "reached": { "type": ["string", "null"] },
+        "holds": { "type": "boolean" },
+        "success": { "type": "boolean" },
+        "caught": { "type": "string" }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

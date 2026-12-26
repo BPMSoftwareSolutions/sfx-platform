@@ -23,6 +23,9 @@
 const clone = (x) => JSON.parse(JSON.stringify(x));
 /** How the Gherkin's type cell marks an input the capability may be given without. */
 const OPTIONAL = ' (optional)';
+/** The port every worked-out value stands on (js/from-sej.js DERIVES). A provider row that names it asks for no provider: the step is the
+ * project's own rule, so it is written in the SEJ and there is nothing to bind. */
+export const WORKED_OUT = 'sda-authority-transformation-port.v1';
 
 /** @param {any} spec @param {{ world?: Record<string, any> }} [o] */
 export function scaffoldOfFeature(spec, o = {}) {
@@ -30,6 +33,7 @@ export function scaffoldOfFeature(spec, o = {}) {
   const calls = (spec.providers ?? []).filter((/** @type {any} */ p) => p.kind !== 'statement').map((/** @type {any} */ p) => ({
     name: p.step,
     provider: p.id,
+    ...(p.says ? { says: p.says } : {}),
     takes: p.takes ?? (o.world?.[p.id]?.given ?? []).map((/** @type {any} */ f) => f.name),
   }));
   const outcomes = (spec.outcomes ?? []).filter((/** @type {any} */ x) => x.decidedBy).map((/** @type {any} */ x) => ({ id: x.id, classification: x.classification ?? null, ...x.decidedBy }));
@@ -57,8 +61,10 @@ export function featureOfSource(spec, src) {
   const fields = keep(spec.input?.fields, 'name');
   next.input = { ...(next.input ?? { contract: spec.id + '-request.v1' }), fields: (src.given ?? []).map((/** @type {any} */ f) => { const { required, ...kept } = fields.get(f.name) ?? {}; return { ...kept, name: f.name, ...(f.type ? { type: f.type } : {}), ...(f.schema ? { schema: f.schema } : {}), ...(f.required === false ? { required: false } : {}) }; }) };
   const providers = keep(spec.providers, 'step');
-  next.providers = (src.steps ?? []).filter((/** @type {any} */ s) => s.provider || s.statement).map((/** @type {any} */ s) => {
+  const own = (/** @type {any} */ s) => !s.provider && !s.statement && providers.get(s.name)?.id === WORKED_OUT;
+  next.providers = (src.steps ?? []).filter((/** @type {any} */ s) => s.provider || s.statement || own(s)).map((/** @type {any} */ s) => {
     const was = providers.get(s.name);
+    if (own(s)) return was;
     const kind = s.statement ? 'statement' : s.role ? 'model' : (was?.kind ?? 'capability');
     const id = s.provider ?? (s.statement ? s.statement.language : s.name);
     return { ...(was && was.id === id ? was : { spec: kind === 'capability' ? id : null }), id, step: s.name, kind };

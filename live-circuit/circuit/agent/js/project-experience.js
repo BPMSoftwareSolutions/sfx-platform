@@ -29,6 +29,7 @@ import { ctx, scenarioSej, heldDocs, needOfPress } from './resolution-view.js';
 import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
+import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
@@ -106,7 +107,8 @@ export function keptPortsOf(D, files) {
     if (!kept || typeof kept.id !== 'string') return [];
     const request = portContract(kept.request), answer = portContract(kept.answer);
     if (!request || !answer) return [];
-    return [request === kept.request && answer === kept.answer && !kept.page ? kept : { ...kept, request, answer, declared: kept }];
+    // The port keeps its file as it was read, so saving it again writes the same bytes and the project stays on the same revision.
+    return [{ ...kept, request, answer, declared: kept }];
   });
 }
 /** The ports the binder binds by: those a project kept, then any other the catalogue declares. @param {any[]} kept @param {any[]} more */
@@ -141,7 +143,7 @@ export function buildOpened(D, s, files, named) {
   // Check the saved bytes too. Compiling the feature again can reconstruct a missing or modified file.
   const stale = !!b.assembled && ((b.assembled.entry?.kind === 'page' && b.assembled.project !== D.project.id) || !Array.isArray(b.assembled.files) || b.assembled.files.some(
     (/** @type {any} */ f) => !f || typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest));
-  const opened = { ...s, build: { ...b, project: D.project.id, stale } };
+  const opened = { ...s, build: { ...b, project: D.project.id, stale, ...readAttempts(files[ATTEMPTS]) } };
   const x = b.feature != null ? buildPress(D, opened, `open:${buildFeaturePath(D, opened.build)}`) : opened;
   // Keep the feature in its tab. A saved circuit opens beside the drawing
   // with the same SEJ JSON and Circuit controls as a transformed file.

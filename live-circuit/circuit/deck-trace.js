@@ -1,3 +1,5 @@
+import { outcomeReceipt } from './sej/js/estate-fixtures.js';
+
 // Identity joins only. The database supplies the component/address mapping.
 // Testimony remains verbatim; an observed component is not a success verdict.
 export function newRun(record) {
@@ -170,10 +172,13 @@ export function joinFlow(deck, run) {
     }
     const returned = ownEvents.at(-1), fact = returned?.record.payload;
     if (!fact) continue;
+    // One rule reads a run's outcome, here and in Project code: the variant its receipt names, or the declared success its retained
+    // response names where the receipt says only that the transport completed.
+    const receipt = outcomeReceipt(fact, (boundary.variants ?? []).map(v => ({ id: v.variantId, classification: v.classification })), { answer: run.output });
     if (fact.outcomeContractId !== boundary.outcomeContractId || scenario.ports?.outcome?.contractId !== boundary.outcomeContractId) {
       result.boundaryFindings.push({ scenarioId: boundary.scenarioId, code: 'OUTCOME_CONTRACT_MISMATCH', reported: fact.outcomeContractId }); continue;
     }
-    const variant = (boundary.variants ?? []).find(variant => variant.variantId === fact.outcomeVariant &&
+    const variant = (boundary.variants ?? []).find(variant => variant.variantId === receipt.outcome &&
       scenario.ports.outcome.variants?.includes(variant.variantId));
     const phase = variant ? variant.classification === policy.boundaryPolicy.failureClassification ? 'outcome-failure' : 'completed' : 'variant-unmapped';
     set(boundary.outcomeNodeId, phase, returned, fact, false, 'own scenario return receipt');
@@ -199,6 +204,7 @@ function hasPointer(value, pointer) {
 // Group receipts at visible changes. Grouping never supplies replay timing.
 export function replayFrames(deck, run) {
   const copy = newRun({ observationKey: run.id, receivedAt: run.startedAt });
+  if (Object.hasOwn(run, 'output')) copy.output = run.output;
   const frames = []; let previous = '', group = [];
   for (const event of run.events) {
     applyRecord(copy, event.record, 0); group.push(event.record);

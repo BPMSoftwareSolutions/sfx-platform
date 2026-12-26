@@ -17,7 +17,7 @@
  *   landedOf(page, output)                                  what a declaration-set run answered: { details, log }
  *   keptOf(review, laid)                                    the review as it is kept: the review, with what it was laid out with
  *   laidOf(kept)                                            a kept review, split back into the documents the workbench draws
- *   started(call, admission)                                → { runId, output } or { runId?, code }
+ *   started(call, admission)                                → { runId, output, returns? } or { runId?, code }; returns: each scenario's own return receipt
  */
 
 import { trackAdmission } from '../../verification/js/attempts.js';
@@ -144,12 +144,15 @@ async function follow(call, stream, admission, admitted, pause, completed) {
   /** @type {string | null} */
   let state = null;
   let exited = false, after = 0;
+  // What each scenario of the run returned, as its own receipt says: the caller reads the run's outcome from it, never from the output alone.
+  const returns = /** @type {any[]} */ ([]);
   for (let follow = 0; follow < 3 && !exited; follow += 1) {
     const stop = new AbortController(), from = after;
     try {
       await stream(`${at}/events/stream?after=${after}`, (kind, event) => {
         const k = event?.kind ?? kind;
         if (k !== 'end' && Number.isSafeInteger(event?.cursor) && event.cursor > after) after = event.cursor;
+        if (event?.payload?.testimonyType === 'cell-execution-testimony.v1' && event.payload.cellAltitude === 'scenario') { returns.push(event.payload); if (returns.length > 200) returns.shift(); }
         if (k === 'run.exited') { exited = true; state = event?.payload?.state ?? null; stop.abort(); }
         else if (k === 'end' && ENDED.includes(event?.state)) { exited = true; state = event.state; stop.abort(); }
       }, stop.signal);
@@ -170,7 +173,7 @@ async function follow(call, stream, admission, admitted, pause, completed) {
       const body = out.body;
       // An answer that names another run is that run's record, and its output is one of the record's fields.
       const output = body && Object.hasOwn(body, 'output') && (body.runId ?? runId) === runId ? body.output : body;
-      if (output != null) return { runId, output };
+      if (output != null) return { runId, output, ...(returns.length ? { returns } : {}) };
     }
     if (wait < 4) await pause(500 * (wait + 1));
   }

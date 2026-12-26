@@ -78,7 +78,8 @@ export function createCircuitRuntime(shell) {
     if (!state.playback) startReplay(latestRun());
     const playback = state.playback;
     if (playback) playback.preparing = false;
-    playback?.clock.seek(position, () => { playback.run = newRun(playback.source.startRecord); playback.run.graph = playback.source.graph; });
+    playback?.clock.seek(position, () => { playback.run = newRun(playback.source.startRecord); playback.run.graph = playback.source.graph;
+      if (Object.hasOwn(playback.source, 'output')) playback.run.output = playback.source.output; });
   };
   const context = createRunContext({ select: id => { focus(id); shell.component(id); } });
   // Traversal follows the reader's single linear scene where one is declared,
@@ -194,7 +195,13 @@ export function createCircuitRuntime(shell) {
     if (estateWide()) return owningRun();
     const owner=owningRun(), graph=executionGraph(owner,capability(),state.childRoot ?? undefined);
     // A missing child graph must never inherit the owning invocation's testimony.
-    return state.childRoot && !graph ? null : scopeExecution(owner,graph);
+    return state.childRoot && !graph ? null : answered(scopeExecution(owner,graph), owner);
+  }
+  // The followed run's own retained response, for its receipt to be read
+  // against (sej/js/estate-fixtures.js outcomeReceipt). A child's response is
+  // not this one, so a child run never takes it.
+  function answered(run, owner) {
+    return run && !state.childRoot && state.output !== undefined && owner?.id === state.apiId ? { ...run, output: state.output } : run;
   }
   function stopReplay() { state.playback?.clock.cancel(); state.playback = null; }
   function startReplay(run, previous = null) {
@@ -204,6 +211,7 @@ export function createCircuitRuntime(shell) {
       const deck = viewDeck(), timeline = runReplayTimeline(deck, run, state.apiResult);
       const playback = { id: ++replaySerial, source: run, allSource: owningRun(), run: newRun(run.startRecord), timeline, model: buildTraversal(deck, run, timeline) };
       playback.run.graph = run.graph;
+      if (Object.hasOwn(run, 'output')) playback.run.output = run.output;
       playback.clock = new PlaybackClock(timeline, frame => { for (const record of frame.records) applyRecord(playback.run, record); },
         schedule, { frameMilliseconds: state.deck.observationMap?.flowPolicy?.continuousPath?.frameMilliseconds ?? 100 });
       state.playback = playback; state.replayError = null;
@@ -234,7 +242,7 @@ export function createCircuitRuntime(shell) {
   // Live receipts rebuild the traversal model only when new evidence arrives.
   function traversalView(deck, playback, run) {
     if (playback) { liveMotion.reset(); return traversalState(playback.model, { position: playback.clock.position, run: playback.run }); }
-    const key = [deck.id, deck.snapshotDigest, run?.id ?? '', run?.events.length ?? 0, run?.ended ?? false, run?.graph?.rootExecutionId ?? ''].join('|');
+    const key = [deck.id, deck.snapshotDigest, run?.id ?? '', run?.events.length ?? 0, run?.ended ?? false, run?.graph?.rootExecutionId ?? '', run && Object.hasOwn(run, 'output')].join('|');
     if (liveTraversal.key !== key || liveTraversal.model.deck !== deck) liveTraversal = { key, model: buildTraversal(deck, run) };
     const view = liveMotion.update(liveTraversal.model, traversalState(liveTraversal.model, { run }), performance.now(),
       matchMedia('(prefers-reduced-motion: reduce)').matches);
