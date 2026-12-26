@@ -31,7 +31,7 @@ const contract = contracts.get('frontend/contracts/project-attempts.schema.json'
 const MOST = 40;
 const WORDS = /** @type {Record<string, string>} */ ({
   passed: 'Passed', ready: 'Ready', failed: 'Failed', blocked: 'Blocked', untested: 'Untested', refusal: 'Refusal only', earlier: 'Earlier revision',
-  circuit: 'Compiled SEJ', bindings: 'Bindings', fixtures: 'Fixtures', runs: 'Runs', bind: 'Bind providers', request: 'Request',
+  circuit: 'Compiled SEJ', bindings: 'Bindings', fixtures: 'Fixtures', runs: 'Runs', bind: 'Bind providers', request: 'Request', compile:'Compile feature',
 });
 /** What stopped, in the person's terms. A code nobody has words for is shown as it is. */
 const SAYS = /** @type {Record<string, string>} */ ({
@@ -175,10 +175,11 @@ export function scenarioEvidence(D, s) {
       return { name: label, why: f.success ? `It reached ${f.reached}.` : `It reached ${f.reached}, a refusal, as it expects.`, status: f.success ? 'passed' : 'refusal', ...at };
     });
     // An attempt belongs to the scenario it was made for, else to every scenario that calls a provider it stopped at.
-    const own = attempts.filter((a) => a.kind !== 'fixtures' && (a.scenario ? a.scenario === sc.id : a.stage === 'preflight' || !a.findings.some((/** @type {any} */ f) => f.provider) || a.findings.some((/** @type {any} */ f) => calls.includes(f.provider))));
+    const own = attempts.filter((a) => a.kind === 'compile' || (a.kind !== 'fixtures' && (a.scenario ? a.scenario === sc.id : a.stage === 'preflight' || !a.findings.some((/** @type {any} */ f) => f.provider) || a.findings.some((/** @type {any} */ f) => calls.includes(f.provider)))));
     const runs = own.map((a) => ({ name: `${WORDS[a.kind]} · ${a.at.slice(0, 16).replace('T', ' ')} UTC`,
-      kind: a.kind, scenario: a.scenario, stage: a.stage, revision: a.revision, status: a.revision !== revision ? 'earlier' : a.kind === 'bind' && a.status === 'passed' ? 'ready' : a.status, runs: a.runs, ...(b.attemptsUnread ? {} : { open: 'ide:open:' + ATTEMPTS }),
+      kind: a.kind, scenario: a.scenario, stage: a.stage, revision: a.revision, status: a.revision !== revision ? 'earlier' : ['bind','compile'].includes(a.kind) && a.status === 'passed' ? 'ready' : a.status, runs: a.runs, ...(b.attemptsUnread ? {} : { open: 'ide:open:' + ATTEMPTS }),
       why: [a.status === 'failed' ? (a.admitted ? 'Failed.' : 'Stopped before a run started.') : `Reached ${a.outcome}.`,
+        ...(a.compiler ? ['compile-gherkin · ' + a.compiler.slice(0, 10)] : []),
         ...a.findings.map((/** @type {any} */ f) => [f.provider ?? f.step, saysOf(f.code)].filter(Boolean).join(' · ')), ...(a.revision === revision ? [] : ['Made on another revision, so it does not count here.'])].join(' ') }));
     const parts = [{ part: 'feature', line, items: gherkin }, { part: 'circuit', items: [...(open.length || !src ? open : [{ name: src.id, why: `${src.steps.length} steps and ${src.outcomes.length} outcomes, nothing left to write.`, status: 'ready', open: circuit }]), ...written] },
       { part: 'bindings', items: bindings }, { part: 'fixtures', items: fixtures }, { part: 'runs', items: runs }];

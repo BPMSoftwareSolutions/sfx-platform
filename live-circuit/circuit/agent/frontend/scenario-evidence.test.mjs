@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges } from '../js/project-experience.js';
-import { bindPorts, runRequest } from '../js/page-provider.js';
+import { bindPorts, runRequest, compileSavedFeature } from '../js/page-provider.js';
 import { initial, apply, drawnOf, shellHtml } from '../js/resolution-view.js';
-import { buildType, buildPress, buildKeptFiles, compileOf, openOf, syncOf, workOf, worldOf, workingRevision } from '../js/build.js';
+import { buildType, buildPress, buildKeptFiles, compileOf, compileTransformFeature, estateCompiled, openOf, syncOf, workOf, worldOf, workingRevision } from '../js/build.js';
 import { ATTEMPTS, attemptsOf, checkProviderStop, fixturesRan, scenarioEvidence, withAttempt, requestEnded, runPreflight } from '../js/scenario-evidence.js';
 import { outcomeReceipt } from '../../sej/js/estate-fixtures.js';
 import { joinFlow } from '../../deck-trace.js';
-import { sha256 } from '../../sej/js/declaration.js';
+import { sha256, canonical } from '../../sej/js/declaration.js';
 
 const id = 'p-reader', TRANSFORM = 'sda-authority-transformation-port.v1', HTTP = 'http-exchange-public';
 const reader = `@capability:read-public-source-repository
@@ -95,6 +95,89 @@ function whole(...fixtures) {
   return { D, s: x };
 }
 const of = (D, s, scenario) => scenarioEvidence(D, s).scenarios.find(x => x.id === scenario);
+
+// Transport doubles exercise the editor boundary only. No test result here qualifies an estate compiler.
+const compilerId = 'compile-gherkin', resultId = 'compiled-feature.v1', pin = 'c'.repeat(64);
+const compilerCase = ({ D, s }, change = {}) => {
+  const text = s.build.feature, circuit = structuredClone(compileTransformFeature(D, text));
+  const result = { contractId:resultId, status:'COMPILED', featureDigest:sha256(text), spec:structuredClone(s.build.spec),
+    circuit, circuitDigest:sha256(canonical(circuit)), open:[], sourceLines:{ revision:1 }, ...change };
+  const log = { at:'2026-12-26T18:23:00.000Z' }, reads = [];
+  const io = {
+    async read(path) {
+      reads.push(path);
+      if (path.endsWith('/operations')) return { status:200, body:{ contractId:'capability-operations.v1', capabilityId:compilerId, digest:pin,
+        scenarios:[{ id:'compile', authority:{ state:'RESOLVED' }, inputs:[{ state:'RESOLVED', contract:'compile-gherkin-request.v1', schema:{ type:'object', required:['feature'] } }],
+          outcomes:[{ terminal:true, contract:resultId, schema:{ type:'object' } }] }] } };
+      assert.equal(path, '/workspace/circuits/compile-gherkin/scenario?scenarioId=compile');
+      return { status:200, body:{ identity:{ capabilityId:compilerId, definitionDigest:pin }, snapshotDigest:'x',
+        observationMap:{ snapshotDigest:'x', boundaries:[{ scenarioId:'compile', variants:[
+          { variantId:'COMPILED', classification:'success' }, { variantId:'DOES_NOT_COMPILE', classification:'failure' }] }] } } };
+    },
+    async invoke(admission, admitted) {
+      assert.equal(admission.subject,compilerId);
+      assert.deepEqual(admission.input,{ feature:{ text, digest:sha256(text) } });
+      admitted('run-editor');
+      return { runId:'run-editor', output:result, returns:[{ semanticAddress:'compile-gherkin/scenario/compile',
+        outcomeContractId:resultId, outcomeVariant:result.status }] };
+    }
+  };
+  return { io, result, log, reads, run:() => compileSavedFeature(text, io, log) };
+};
+
+test('estate-compiler: compile exact saved text, retain edited rule, binding and fixtures and reopen evidence', async () => {
+  const { D, s } = whole(['Exact public commit', 200, 'RETURNED'], ['Commit mismatch',404,'REFUSED']);
+  const before = buildKeptFiles(D,s), { reads, run, log } = compilerCase({ D,s });
+  assert.match(shellHtml(D,s), /data-t="build:compile".*Compile feature/);
+  assert.deepEqual(reads,[]);
+  const answer = await run(), next = estateCompiled(D,s,answer);
+  assert.equal(next.build.spec,answer.spec);
+  assert.equal(next.build.scaffold,answer.circuit);
+  assert.deepEqual(buildKeptFiles(D,next),before);
+  const complete = withAttempt(D,next,{ ...log, status:'passed', stage:'outcome', outcome:'COMPILED', findings:[] });
+  const kept = buildKeptFiles(D,complete), back = open(kept);
+  assert.deepEqual(sourceOf(back.D,back.s),sourceOf(D,s));
+  assert.equal(attemptsOf(back.s.build)[0].compiler,pin);
+  assert.equal(kept[ATTEMPTS].includes('Feature:'),false);
+  assert.match(shellHtml(back.D,back.s), /Run evidence · run-edit/);
+  assert.notEqual(of(back.D,back.s,'read-pinned-commit').status,'passed');
+  const edited = buildType(D,complete,'input:build-feature',settledTree.replace('See every file','See every source'));
+  assert.equal(edited.build.scaffold,undefined);
+  assert.match(shellHtml(D,edited),/Local draft/);
+  assert.throws(() => estateCompiled(D,edited,answer), /different feature/);
+});
+
+test('compiler-stopped: missing declaration is kept for every scenario without sending the source or disturbing the circuit',async () => {
+  const { D,s } = open(files(reader)), { io,log,run } = compilerCase({D,s});
+  io.read = async () => ({ status:404, code:'CAPABILITY_NOT_FOUND' });
+  io.invoke = () => assert.fail('admitted');
+  await assert.rejects(run(), /CAPABILITY_NOT_FOUND/);
+  const stopped = withAttempt(D,s,{ ...log, status:'failed', findings:[{provider:compilerId,code:'CAPABILITY_NOT_FOUND'}] });
+  const kept = buildKeptFiles(D,stopped), back = open(kept);
+  assert.equal(attemptsOf(back.s.build)[0].admitted,false);
+  for (const scenario of scenarioEvidence(back.D,back.s).scenarios)
+    assert.match(part(scenario,'runs').items[0].why,/CAPABILITY_NOT_FOUND/);
+  delete kept[ATTEMPTS];
+  assert.deepEqual(kept,buildKeptFiles(D,s));
+});
+
+test('compiler-stopped: refusal identifies the line, mismatched revisions, missing receipts and lost operations are rejected', async () => {
+  const p = open(files(reader)), before = buildKeptFiles(p.D,p.s);
+  await assert.rejects(compilerCase(p,{status:'DOES_NOT_COMPILE',diagnostic:{line:9,message:'Unclosed row'}}).run(), /Line 9 · Unclosed row/);
+  for (const change of [{ featureDigest:sha256('other') },{ circuitDigest:sha256('other') }])
+    await assert.rejects(compilerCase(p,change).run(), /different feature or circuit digest/);
+  const stale = compilerCase(p), read = stale.io.read;
+  stale.io.read = async path => { const r = await read(path); if (stale.reads.length === 3) r.body.digest = 'd'.repeat(64); return r; };
+  await assert.rejects(stale.run(), /compiler changed/);
+  const unconfirmed = compilerCase(p), invoke = unconfirmed.io.invoke;
+  unconfirmed.io.invoke = async (...args) => ({ ...await invoke(...args), returns:[] });
+  await assert.rejects(unconfirmed.run(), /OUTCOME_RETURN_NOT_OBSERVED/);
+  const answer = await compilerCase(p).run();
+  answer.circuit.steps.pop();
+  answer.circuitDigest = sha256(canonical(answer.circuit));
+  assert.throws(() => estateCompiled(p.D,p.s,answer),/unbound scaffold/);
+  assert.deepEqual(buildKeptFiles(p.D,p.s),before);
+});
 const part = (e, name) => e.parts.find(p => p.part === name);
 
 test('worked-out-step: a row naming the transformation port compiles to a step with no provider and one open rule', () => {

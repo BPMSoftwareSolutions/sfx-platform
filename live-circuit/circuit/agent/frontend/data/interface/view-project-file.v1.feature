@@ -19,6 +19,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
       | read | sej-editor | module | project-file.v1 | sej-editor | Keep the text, selection and scroll position.   |
       | draw | ide-js     | module | project-file.v1 | ide-js     | Draw the current circuit in the same tab.       |
       | run  | run-scenario-circuit | platform | project-file.v1 | run-scenario-circuit | Run the working file with the selected fixture. |
+      | compile | compile-gherkin | capability | feature | compile-gherkin | Compile the saved Gherkin at its exact digest using the selected estate revision. |
 
   @scenario:open-project @providers:sej-editor,ide-js
   Scenario: Open any project in Project code
@@ -482,6 +483,26 @@ Feature: Read a project file as SEJ JSON or as a circuit
     When I choose Inspect failure
     Then I see the failed check, the project revision and the provider binding it requires
     And I can tell whether the provider started and open its live circuit if it did
+
+  @scenario:estate-compiler @providers:sej-editor,compile-gherkin,ide-js
+  Scenario: Compile my saved feature with the estate compiler
+    Given I have saved my feature in Project code
+    When I press Compile feature
+    Then I see the compile-gherkin revision selected for this feature
+    And I can follow the provider run and open its evidence
+    And the editor uses the returned specification and scaffold for the saved text
+    And my compatible edits, bindings and fixtures survive reopening
+    And opening a feature starts no provider run
+
+  @scenario:compiler-stopped @providers:sej-editor,compile-gherkin,ide-js
+  Scenario: Keep my circuit when the estate compiler cannot confirm the feature
+    Given my last compiled circuit is saved
+    When I press Compile feature and compile-gherkin is unavailable or refuses the text
+    Then I see where compilation stopped and why
+    And I see the line to correct when the compiler names one
+    And the editor keeps my previous circuit and my feature text
+    And a late answer for different text or a changed compiler cannot replace my circuit
+    And a local preview is never evidence of estate compilation
 
   @scenario:invalid-file @providers:sej-editor
   Scenario: Correct an invalid edit

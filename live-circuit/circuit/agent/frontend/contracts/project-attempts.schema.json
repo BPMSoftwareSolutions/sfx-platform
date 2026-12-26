@@ -17,7 +17,9 @@
     "required": ["at", "kind", "revision", "status", "stage", "admitted", "findings", "runs", "fixtures"],
     "properties": {
      "at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$" },
-     "kind": { "enum": ["bind", "request", "fixtures"] },
+     "kind": { "enum": ["compile", "bind", "request", "fixtures"] },
+     "compiler": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Selected compile-gherkin definition digest." },
+     "scaffold": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "Unbound circuit returned for this exact feature." },
      "revision": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "The working revision it was made on, by the digest of every file the project keeps but its manifest and this one." },
      "status": { "enum": ["passed", "failed"] },
      "stage": { "enum": ["preflight", "bind", "save", "input", "binding", "declaration", "admission", "run", "answer", "outcome", "receipt", "fixtures"], "description": "How far it got. Preflight stops at Run before the request editor opens." },

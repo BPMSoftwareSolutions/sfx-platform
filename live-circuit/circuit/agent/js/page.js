@@ -51,7 +51,7 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
-import { buildPreview, buildRequest, buildPress, canonicalBuild } from './build.js';
+import { buildPreview, buildRequest, buildPress, canonicalBuild, buildFeaturePath, estateCompiled, workingRevision } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
 import { transformRequestOf } from './project-experience.js';
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
@@ -60,7 +60,7 @@ import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, reco
 import { ESTATE_FILE, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runConverted, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts } from './page-provider.js';
+import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
@@ -1756,6 +1756,72 @@ const bindRead = (path) => call(path, { signal:AbortSignal.timeout(60000) }).cat
   throw Error(err?.name === 'TimeoutError' ? 'The estate did not answer in 60 seconds.' : 'The estate could not be reached.');
 });
 
+/** @scenario:estate-compiler and @scenario:compiler-stopped. Only the saved
+ * feature is sent, and only the project that asked can receive its answer.
+ * @param {any} D @param {any} s */
+async function compileProjectFeature(D, s) {
+  if (D.bindingBusy || !s.build?.feature) return;
+  const id = D.project.id, path = buildFeaturePath(D, s.build), revision = workingRevision(D, s.build);
+  const current = () => fk?.D.resolution === D && !!fk.S.resolution?.build &&
+    fk.S.resolution.build.feature === s.build.feature && workingRevision(D, fk.S.resolution.build) === revision;
+  const log = /** @type {any} */ ({ at:new Date().toISOString(), stage:'preflight' });
+  D.bindingBusy = true;
+  D.compiling = log;
+  D.bindingNotice = 'Checking saved feature…';
+  drawFrontend();
+  try {
+    await savesDone(id);
+    if (!current()) return;
+    const text = D.snapshot?.files?.[path];
+    if (!text || text !== s.build.feature.replace(/\n?$/, '\n') || s.build.conflict || Object.keys(unkeptOf(id)).length)
+      throw Error('Save the current feature before compiling it.');
+    if (s.build.attemptsUnread || D.fileIssues?.size) throw Error('Correct the unreadable project files before compiling.');
+    await checkSnapshot(D);
+    if (!current()) return;
+    D.bindingNotice = 'Resolving compile-gherkin in the estate…';
+    drawFrontend();
+    const answer = await compileSavedFeature(text, {
+      read:bindRead,
+      invoke:(/** @type {any} */ admission, /** @type {(run:string)=>void} */ admitted) => {
+        if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
+        D.bindingNotice = 'Compiling saved feature…';
+        drawFrontend();
+        return started(call, keptStream, admission, run => {
+          admitted(run);
+          if (current()) drawFrontend();
+        });
+      }
+    }, log);
+    if (!current()) return;
+    const next = () => withAttempt(D, estateCompiled(D, fk.S.resolution, answer),
+      { ...log, stage:'outcome', status:'passed', outcome:'COMPILED', findings:[] });
+    const { kept, changed } = buildChanges(D, next(), D.keptBuild);
+    const edits = Object.entries(changed).map(([file,t]) => t == null ? { file, drop:true } : { file, write:t.replace(/\n$/,'').split('\n') });
+    if (!edits.length) throw Error('Compilation evidence could not be saved.');
+    log.stage = 'save';
+    D.bindingNotice = 'Saving compilation evidence…';
+    drawFrontend();
+    await keepVerified(D, edits, current);
+    if (!current()) return;
+    D.keptBuild = kept;
+    D.bindingNotice = '';
+    showProject(D, next());
+  } catch (err) {
+    if (!current()) return;
+    const code = codeOf(err);
+    D.bindingNotice = 'Compile stopped · ' + log.stage + ' · ' + saysOf(code);
+    if (log.kind && log.stage !== 'save' && code !== 'PROJECT_CHANGED_RELOAD')
+      showProject(D, attempted(D, fk.S.resolution, { ...log, status:'failed', findings:[{ provider:'compile-gherkin', code }] }));
+  } finally {
+    D.bindingBusy = false;
+    D.compiling = null;
+    if (fk?.D.resolution === D) {
+      if (!current()) D.bindingNotice = 'Project changed. Compile the saved feature again.';
+      drawFrontend();
+    }
+  }
+}
+
 /** Resolve the feature's estate calls together. No successful prefix of a failed bind becomes the working project. A bind that stops names each
  * provider it could not bind and why, and is kept with the project. @param {any} D @param {any} s */
 async function bindBuildPorts(D,s) {
@@ -3297,6 +3363,7 @@ async function sendProjectRequest(D, s) {
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
   if (t === 'checkpoint:recover') return void projectVerb(D,'transform',true);
+  if (t === 'build:compile' && D.takes) return void compileProjectFeature(D,s);
   if (t === 'build:stage:bind' && D.takes && s.build?.spec?.providers?.some((/** @type {any} */ p) => p.kind === 'capability'))
     return void bindBuildPorts(D,s);
   if (t === 'build:send-request') return void sendProjectRequest(D,s);

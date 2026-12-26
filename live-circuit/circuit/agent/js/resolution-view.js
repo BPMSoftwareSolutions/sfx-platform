@@ -1758,6 +1758,18 @@ function providerStatus(D) {
 }
 
 
+/** A draft is never labelled as a successful estate run. @param {any} D @param {any} b */
+function compilationTools(D, b) {
+  const digest = sha256(b.feature.replace(/\n?$/, '\n'));
+  const last = D.compiling ?? b.attempts?.find((/** @type {any} */ a) => a.kind === 'compile' && a.input === digest);
+  const id = last?.runs?.[0]?.run;
+  const evidence = id ? `<a target="_blank" rel="noopener" href="/circuit/explorer?run=${encodeURIComponent(id)}&amp;capability=compile-gherkin&amp;namespace=sidefx%3Acapabilities&amp;at=observe&amp;look=estate">${D.compiling ? 'Live circuit' : 'Run evidence'} · ${esc(id.slice(0,8))}</a>` : '';
+  const label = D.compiling ? 'compile-gherkin' : last?.status === 'passed' && id && last.scaffold ? 'Compiled' : last ? 'Compile stopped' : 'Local draft';
+  const revision = last?.compiler ? ' · ' + short(last.compiler) : '';
+  return `<button type="button" class="tb" data-t="build:compile"${D.bindingBusy ? ' disabled' : ''}>Compile feature</button>
+    <div class="sr-provider"><span title="${esc(last?.compiler ?? label)}">${esc(label + revision)}</span>${evidence}</div>`;
+}
+
 /** @param {any} D @param {any} s */
 function viewbar(D, s) {
 
@@ -1804,7 +1816,11 @@ function viewbar(D, s) {
       ? runButton('build:run') : explain(W.stalePreview);
   const save = D.takes && D.keeping && D.keeping.state !== 'failed'
     ? `<span class="se-saving" role="status">${esc(D.keeping.words)}</span>` : '';
-  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || (s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle))}</span>${gain}</div>`;
+  if (s.build) {
+    const compile = D.takes && s.build.feature ? compilationTools(D, s.build) : '';
+    const label = s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+  }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
       ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';

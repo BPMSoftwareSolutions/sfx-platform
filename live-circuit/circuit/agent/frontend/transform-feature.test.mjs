@@ -46,7 +46,8 @@ test('transform-feature-first saves and opens the readback before Build, with a 
   });
   assert.deepEqual(phases,['keep','feature','scaffold']);
   const files = projectFiles(D,workspaceApi(D,s));
-  assert.deepEqual(files[circuit].value.steps.map(step=>step.name),['read','draw','run']);
+  assert.deepEqual(files[circuit].value.steps.map(step=>step.name),['read','draw','run','compile']);
+  assert.equal(files[circuit].value.steps[3].provider,'compile-gherkin');
   assert.deepEqual(files[circuit].value.outcomes.map(o=>o.id),['SHOWN','NEEDS_EDIT']);
   assert.deepEqual(D.checkpoint,before);
   assert.deepEqual(Object.keys(D.code),['src/file.js']);

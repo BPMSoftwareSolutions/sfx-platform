@@ -162,7 +162,7 @@ export const issuedId = (b) => b.project ?? b.name;
 const fileOf = (b) => b.name.replace(/[^A-Za-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '') || issuedId(b);
 /** What the engineer's steps have written over the feature as it last compiled (each edit by its key, in the order written), and each change
  * accepted after (an expression edited in its language), the key a world is kept under. @param {any} b */
-export const workOf = (b) => ({ project: b.project ?? null, spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [] });
+export const workOf = (b) => ({ project: b.project ?? null, spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [], scaffold:b.scaffold });
 /** Whether an edit has its place in a circuit. A fixture is independent evidence.
  * Keep even a stale expectation so the runner can report the mismatch. @param {any} src @param {any} e */
 function fits(src, e) {
@@ -199,16 +199,17 @@ const worlds = new WeakMap();
 export const worldOf = (D, w) => writtenOf(D, w).world;
 /**
  * What the engineer wrote, as SEJ edits: each stage's, in the order written, the edits that had their place when it was applied, and each
- * change accepted after; and the SEJ they make (worldOf). @param {any} D @param {{ project?: string | null, spec: any, done: string[], typed: Record<string, any>, extra?: any[] }} w
+ * change accepted after; and the SEJ they make (worldOf). @param {any} D @param {{ project?: string | null, spec: any, done: string[], typed: Record<string, any>, extra?: any[], scaffold?:any }} w
  * @returns {{ world: Record<string, any>, stages: Record<string, any[]>, extra: any[] }}
  */
 function writtenOf(D, w) {
   D = projectData(D, w.project);
   if (!worlds.has(D)) worlds.set(D, new Map());
-  const m = worlds.get(D), key = canonical([w.spec, w.done, w.typed, w.extra ?? []]);
+  const m = worlds.get(D), key = canonical([w.spec, w.done, w.typed, w.extra ?? [], w.scaffold]);
   if (!m.has(key)) {
     const id = w.spec?.id, stages = /** @type {Record<string, any[]>} */ ({});
-    let x = w.spec ? applySejEdits({}, [{ source: id, feature: w.spec }]) : {};
+    let x = w.scaffold ? applySejEdits({}, [{ source:id, create:{ ...w.scaffold, feature:w.spec } }])
+      : w.spec ? applySejEdits({}, [{ source: id, feature: w.spec }]) : {};
     for (const st of D.build.stages) {
       if (!x[id]) break;
       const edits = st.how === 'press' ? (w.done.includes(st.id) ? bindingsOf(D, x[id]) : []) : writtenIn(w, st, id).filter((e) => fits(x[id], e));
@@ -247,6 +248,29 @@ export function compileTransformFeature(D, text) {
       spec.outcomes.some((/** @type {any} */ o) => !source.outcomes.some((/** @type {any} */ x) => x.id === o.id)))
     throw Error('The scaffold does not preserve the feature operations and outcomes.');
   return circuitOf(source);
+}
+
+/** Install only a verified compiler return. During migration, require parity
+ * with the editor's draft grammar before replaying the engineer's own edits.
+ * Reopening still reads the saved SEJ and stage files, never executable
+ * material from a run log. @param {any} D @param {any} s @param {any} answer */
+export function estateCompiled(D, s, answer) {
+  const b = s.build, { spec, circuit, open, sourceLines } = answer;
+  if (!b?.spec || b.conflict || canonical(spec) !== canonical(b.spec) ||
+      answer.featureDigest !== sha256(b.feature.replace(/\n?$/, '\n')))
+    throw Error('Compiler returned a different feature specification.');
+  if (!Array.isArray(open) || !sourceLines || typeof sourceLines !== 'object' || !Object.keys(sourceLines).length)
+    throw Error('The compiler did not identify open expressions and source lines.');
+  const draft = compileTransformFeature(D, b.feature);
+  if (spec.outcomes.some((/** @type {any} */ o) => o.decidedBy && !draft.steps.some((/** @type {any} */ step) => step.name === o.decidedBy.step)))
+    throw Error('An outcome refers to a missing step.');
+  if (canonical(circuit) !== canonical(draft))
+    throw Error('The unbound scaffold disagrees with the saved feature. Check operations, guards, inputs and outcomes.');
+  const build = { ...b, spec, scaffold:circuit };
+  const before = worldOf(D, workOf(b)), after = worldOf(D, workOf(build));
+  if (canonical(before) !== canonical(after) || !canonicalBuild(D, build))
+    throw Error('Compilation would change saved operations, bindings, edits or fixtures.');
+  return { ...s, build };
 }
 /** The provider a feature's row gives its step: none for one the project works out itself, which has nothing to bind. @param {any} row */
 const providerOfRow = (row) => (row?.id === WORKED_OUT ? undefined : row?.id);
@@ -505,7 +529,7 @@ const fileSets = new WeakMap();
 function filesOf(D, b) {
   D = projectData(D, b.project);
   if (!fileSets.has(D)) fileSets.set(D, new Map());
-  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired, !!b.adapted, b.stopCases ?? []]);
+  const m = fileSets.get(D), key = canonical([b.name, b.iface, b.feature, b.spec, [...b.done].sort(), b.typed, b.extra ?? [], b.assembled, !!b.repaired, !!b.adapted, b.stopCases ?? [], b.scaffold]);
   if (m.has(key)) return m.get(key);
   const P = D.surface.workspace.paths, files = /** @type {Record<string, any>} */ ({});
   const put = (/** @type {string} */ path, /** @type {string} */ kind, /** @type {string} */ language, /** @type {any} */ value, text = `${JSON.stringify(value, null, 2)}\n`) => { files[path] = { path, name: path.split('/').at(-1), kind, language, value, text, digest: sha256(text) }; };
@@ -1278,11 +1302,11 @@ export function buildType(D, s, t, text) {
     // The line the engineer is typing on: where the text first differs from what it was.
     const was = b.feature ?? '', n = Math.min(was.length, text.length);
     let at = 0; while (at < n && was[at] === text[at]) at++;
-    const c = compileOf(D, text), typed = { ...b, conflict: null, preview: null, feature: text, line: text.slice(0, at).split('\n').length };
+    const c = compileOf(D, text), typed = { ...b, scaffold:undefined, conflict: null, preview: null, feature: text, line: text.slice(0, at).split('\n').length };
     if (!c?.spec || (b.spec && canonical(c.spec) === canonical(b.spec))) return { ...s, form, build: typed };
     const from = workOf(b), before = sourcesOf(D, from)[0];
     const extra = from.extra.map((/** @type {any} */ e) => e.source === b.spec?.id ? { ...e, source: c.spec.id } : e);
-    const to = { ...from, spec: c.spec, extra }, after = sourcesOf(D, to)[0];
+    const to = { ...from, scaffold:undefined, spec: c.spec, extra }, after = sourcesOf(D, to)[0];
     // A parseable intermediate keystroke can still delete a provider row or
     // give its name to another call. Never save such a partial revision.
     const changed = before?.steps.find((/** @type {any} */ step) => {

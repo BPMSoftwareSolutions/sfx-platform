@@ -72,6 +72,30 @@ In a saved Build, run the fixtures from Circuit view. Scenario run shows each re
 
 For a transformed project, press **Verify** to load the fixture inputs and provider answers for this revision. Select a circuit in Explorer, choose a fixture, toggle a breakpoint in the gutter and press **Debug file**. Follow the same pause in Circuit or SEJ JSON. Check stepping, continue and Debug every fixture. The editor runs the current file against the recorded data. This does not call the repair agent or count as a new verification.
 
+## Check estate compilation
+
+Open the saved feature in a Build project and press **Compile feature**.
+Opening a project and typing in the editor use a local draft. Neither starts an estate run.
+The [editor scenarios](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
+are `estate-compiler` and `compiler-stopped`. The
+[Compile Gherkin project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=2c464eac-0eb7-a354-bcfd-9457ab3672f8&view=assembly)
+owns the provider's canonical feature. A project in the IDE alone establishes no active declaration.
+
+The editor resolves `compile-gherkin` from the estate. It sends the saved text including the final
+newline and its UTF-8 SHA-256 digest under `feature` in `compile-gherkin-request.v1`. Check the
+selected definition, the live run and its declared outcome. Only a confirmed `COMPILED` return
+in `compiled-feature.v1` can supply the specification and unbound scaffold. During migration
+the editor also requires parity with its draft grammar and replays existing edits and bindings.
+Compare the saved operations, guards and fixtures after reopening. A difference stops adoption.
+
+Open a scenario's **Evidence** and inspect **Runs** or `evidence/attempts.json`. Compilation
+attempts cover the whole feature. A stop at declaration resolution has no run ID. A compiler
+success gives no fixture credit. Check with the
+[reader](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=449f5740-77a1-ee64-f387-caee732777c6&view=assembly)
+and [extractor](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=8e12232b-b403-1118-3ad9-a0020aef8a25&view=assembly).
+The editor tests in `frontend/scenario-evidence.test.mjs` exercise the consumer. Qualify the
+provider separately on its own scenarios before publication and activation.
+
 ## Bind a Project code verb
 
 Use a Project code edit to keep `scenarios/providers.json`. The file belongs to project metadata and does not change the imported source digest. A file in a repository alone grants no binding. Set `contractId` to `project-providers.v1`, `project` to the current project ID and `sourceRevision` to the SHA-256 digest of the canonical project code, including the `sha256:` prefix. Under `verbs`, supply the roles the project uses.

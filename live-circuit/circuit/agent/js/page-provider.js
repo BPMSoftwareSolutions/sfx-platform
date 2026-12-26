@@ -1,7 +1,7 @@
 // @ts-check
 // The submitted page is a consumer of a published estate declaration. It has
 // no transport, executable templates or authority to choose a route.
-import { canonical } from '../../sej/js/declaration.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { validate } from '../../sej/js/schema.js';
 import { admissionOf, inputAdmissionOf, RUNS } from '../../workbench/js/runs.js';
 import { runSource } from '../../kernel/js/kernel.js';
@@ -108,11 +108,16 @@ export async function estatePort(binding, read) {
  * while the published declaration may require a transport envelope.
  * @param {string} provider @param {(url:string)=>Promise<any>} read */
 export async function buildPort(provider, read) {
+  return (await resolvedPort(provider, read)).port;
+}
+
+/** @param {string} provider @param {(url:string)=>Promise<any>} read */
+async function resolvedPort(provider, read) {
   if (!/^[a-z][a-z0-9-]{0,199}$/.test(provider)) throw Error('Invalid capability name');
   const d = await read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
   const options = d?.scenarios?.flatMap((/** @type {any} */ s) => s.authority?.state === 'RESOLVED'
     ? s.inputs.filter((/** @type {any} */ i) => i.state === 'RESOLVED' && i.schema && i.contract)
-      .map((/** @type {any} */ input) => ({ input, outcomes:s.outcomes })) : []) ?? [];
+      .map((/** @type {any} */ input) => ({ input, scenario:s, outcomes:s.outcomes })) : []) ?? [];
   const outputs = options[0]?.outcomes?.filter((/** @type {any} */ o) => o.terminal && o.contract);
   if (d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider || !/^[a-f0-9]{64}$/.test(d.digest)
       || options.length !== 1 || !outputs?.length || new Set(outputs.map((/** @type {any} */ o) => o.contract)).size !== 1)
@@ -122,7 +127,58 @@ export async function buildPort(provider, read) {
     schema?.properties?.contractId && schema.properties.payload ? schema.properties.payload : schema;
   const declared = { id:provider, definitionDigest:d.digest, inputContract:input.contract, resultContract:output.contract,
     request:payload(input.schema), answer:payload(output.schema) ?? { type:'object' } };
-  return { ...declared, declared };
+  return { port:{ ...declared, declared }, input, scenario:options[0].scenario };
+}
+
+/** Only an explicit Compile feature press reaches this boundary. The selected
+ * declaration owns the envelope and receipt. No feature bytes enter the log.
+ * @param {string} text exact saved bytes decoded as UTF-8
+ * @param {any} io @param {any} log */
+export async function compileSavedFeature(text, io, log) {
+  const provider = 'compile-gherkin', digest = sha256(text);
+  Object.assign(log, { kind:'compile', input:digest, stage:'declaration', admitted:false, runs:[], fixtures:[] });
+  const resolve = () => resolvedPort(provider, async path => {
+    const r = await io.read(path);
+    if (r.status !== 200) throw Error(r.code ?? 'HTTP_' + r.status);
+    return r.body;
+  });
+  const { port, input, scenario } = await resolve();
+  log.compiler = port.definitionDigest;
+  if (port.inputContract !== 'compile-gherkin-request.v1' || port.resultContract !== 'compiled-feature.v1' || !scenario.id)
+    throw Error('Unexpected compile-gherkin contracts.');
+  const ends = await declaredEnds(io.read, provider, scenario, port.definitionDigest);
+  if (!ends?.some(e => e.id === 'COMPILED' && e.classification === 'success')) throw Error('DECLARED_OUTCOMES_NOT_READ');
+  const admission = inputAdmissionOf(provider, RUNS.namespace, input, { feature:{ text, digest } });
+  log.stage = 'admission';
+  if (validate(input.schema, admission.input).length) throw Error('Saved feature does not match ' + port.inputContract);
+  const run = /** @type {any} */ ({ step:'compile', provider, run:null, ...outcomeReceipt(null, ends) });
+  const receipt = await io.invoke(admission, (/** @type {string} */ id) => {
+    run.run = id;
+    Object.assign(log, { stage:'run', admitted:true, runs:[run] });
+  });
+  log.stage = 'receipt';
+  if (!run.run || receipt.runId !== run.run || receipt.code) throw Error(receipt.code ?? 'RUN_NOT_CONFIRMED');
+  const end = receipt.returns?.findLast((/** @type {any} */ e) => e.semanticAddress === provider + '/scenario/' + scenario.id);
+  const stop = providerStop(receipt, end, port.resultContract);
+  if (stop) throw Error(run.code = stop);
+  const result = receipt.output;
+  Object.assign(run, outcomeReceipt(end, ends, { answer:result, contract:port.resultContract }));
+  if (run.code) throw Error(run.code);
+  log.stage = 'answer';
+  if (result?.contractId !== port.resultContract) throw Error('OUTCOME_CONTRACT_MISMATCH');
+  const answer = result.payload ?? result;
+  if (validate(port.answer, answer).length || answer.status !== run.outcome) throw Error('Compiler response disagrees with its declaration or receipt.');
+  if (run.outcome !== 'COMPILED' || run.classification !== 'success') {
+    const { line, message } = answer.diagnostic ?? {};
+    throw Error([run.outcome, Number.isInteger(line) && line > 0 ? 'Line ' + line : '', typeof message === 'string' ? message : ''].filter(Boolean).join(' · '));
+  }
+  if (answer.featureDigest !== digest || !answer.circuit || answer.circuitDigest !== sha256(canonical(answer.circuit)))
+    throw Error('Compiler returned a different feature or circuit digest.');
+  const again = await resolve();
+  if (again.port.definitionDigest !== log.compiler || again.scenario.id !== scenario.id)
+    throw Error('The selected compiler changed. Compile this feature again.');
+  log.scaffold = answer.circuitDigest;
+  return answer;
 }
 
 /** Every capability a feature calls, each resolved on its own, so a failure names the provider it belongs to. A step the project works out
