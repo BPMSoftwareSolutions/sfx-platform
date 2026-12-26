@@ -380,11 +380,14 @@ test('a live Build project is a build-project document: its edits make its SEJ, 
   assert.equal(buildResult(X, back).status, X.build.outcomes.built, 'read back, it is still BUILT');
   assert.equal(canonical(buildProject(X, back)), canonical(doc), 'read back, it is the same document');
   // Kept beside Build's words (D.projects) and named by the project, it builds the same project.
-  const id = 'p-live', Y = { ...X, projects: { [id]: { ...doc, project: id } } }, named = { ...s, build: { ...s.build, project: id } };
+  // Assembled under the id identity issued it, as every document names it.
+  const id = 'p-live', Y = { ...X, projects: { [id]: { ...doc, project: id } } }, named = buildPress(Y, { ...s, build: { ...s.build, project: id, assembled: false } }, 'assemble');
+  const others = (/** @type {any} */ f) => Object.fromEntries(Object.entries(digests(f)).filter(([p]) => p !== P.manifest));
   assert.equal(projectData(Y, id).build.name, doc.name, 'the project\'s own members over Build\'s');
   assert.equal(projectData(Y, id), projectData(Y, id), 'read once per project, so every cache keyed by it holds');
   assert.equal(projectData(Y, null), Y, 'no project named, and the data is as it was');
-  assert.deepEqual(digests(buildFiles(Y, named)), digests(buildFiles(X, s)), 'kept beside Build, the same files');
+  assert.deepEqual(others(buildFiles(Y, named)), others(buildFiles(X, s)), 'kept beside Build, the same files');
+  assert.deepEqual([buildManifest(Y, named).project, buildResult(Y, named).project], [id, id], 'and its manifest and result name it by its id');
   assert.equal(canonical(worldOf(Y, workOf(named.build))), canonical(worldOf(X, workOf(s.build))), 'kept beside Build, the same SEJ');
   assert.equal(buildResult(Y, named).status, X.build.outcomes.built);
 });
@@ -402,7 +405,7 @@ test('a provider named under several kernels is resolved by the first and drawn 
   assert.equal(K.kernel, ks[0], 'the run takes the project\'s kernel');
   assert.deepEqual(K.kernels.profiles['find-person'], { kernel: ks[1], kernels: [ks[1], ks[0]] }, 'the first named resolves it, drawn under each');
   const named = { ...s, build: { ...s.build, project: id, assembled: false } }, m = buildManifest(Y, named);
-  assert.equal(m.project, s.build.name);
+  assert.equal(m.project, id, 'named by the id identity issued, never its name');
   const f = buildFiles(Y, named), kept = Object.values(f).filter((x) => x.kind === 'provider').map((x) => x.text).sort();
   assert.deepEqual(kept, [`find ${ks[0]} broken\n`, `find ${ks[1]} fixed\n`].sort(), 'each implementation, the repaired one as written until it is repaired');
   assert.ok(Object.values(f).some((x) => x.kind === 'database'), 'the database it reaches');

@@ -37,7 +37,7 @@ const kinds = new Map(XP.consumers.map((/** @type {any} */ c) => [c.id, c.kind])
 const listable = new Set([...XP.consumers.filter((/** @type {any} */ c) => c.kind === 'capability' || c.kind === 'agent').map((/** @type {any} */ c) => c.id),
   ...A.resolutionNeeds.needs.flatMap((/** @type {any} */ n) => n.by).filter((/** @type {string} */ id) => !kinds.has(id))]);
 const flow = (/** @type {string} */ id) => { const c = contracts.get(`frontend/contracts/flow/${id}.schema.json`); return c ? inlined(c, contracts.values()) : null; };
-const RUN = 'scenario-run.v1', REACH = B.interfaces[0].id, ID = 'p-greeter';
+const RUN = 'scenario-run.v1', REACH = B.interfaces[0].id, ID = 'p-greeter', NAME = 'Greet a Person';
 /** The manifest the page writes for a new SEJ project (page.js makeProject): the project by the id identity issued it, how its user reaches it. */
 const madeManifest = `${JSON.stringify({ project: ID, interface: REACH, files: [] }, null, 2)}\n`;
 
@@ -90,10 +90,10 @@ const CONDITIONS = /** @type {Record<string, any>} */ ({ GREETED: found('greater
 /** A live project as the page opens it (frontendRead): its files read, its experience put together, served what the catalogue lists. @param {Record<string, string>} files @param {Set<string> | null} active */
 function opened(files, active) {
   const { build, code } = projectFilesOf(files);
-  const X = /** @type {any} */ (servedTo(projectExperience({ id: ID, name: 'greeter', glyph: A.resolutionGlyphs.build, entry: null, code, from: null, build }), active));
+  const X = /** @type {any} */ (servedTo(projectExperience({ id: ID, name: NAME, glyph: A.resolutionGlyphs.build, entry: null, code, from: null, build }), active));
   X.ports = PORTS;
   X.build = { ...X.build, run: RECORDED };
-  const s = buildOpened(X, initial(X, X.start), code, (y) => namedBuild(X, y, 'greeter', REACH));
+  const s = buildOpened(X, initial(X, X.start), code, (y) => namedBuild(X, y, NAME, REACH));
   return { X, s };
 }
 
@@ -157,12 +157,15 @@ test('rule: a project\'s files are read the same way wherever the page reads the
 test('test data: a new SEJ project, as the page makes it, opens in Build named and reached as chosen; opening keeps nothing, Create keeps every file', () => {
   const { X, s } = opened({ [P.manifest]: madeManifest }, null);
   assert.equal(X.start, s.scene);
-  assert.deepEqual([s.build.project, s.build.name, s.build.iface, s.build.created], [ID, 'greeter', REACH, false]);
+  assert.deepEqual([s.build.project, s.build.name, s.build.iface, s.build.created], [ID, NAME, REACH, false]);
   assert.deepEqual(buildChanges(X, s, null).changed, {}, 'opening keeps nothing');
   const listed = opened({ [P.manifest]: madeManifest }, listable), x = apply(listed.X, listed.s, 'build:create');
   assert.ok(x.build.created);
-  const { changed } = buildChanges(listed.X, x, buildChanges(listed.X, listed.s, null).kept);
-  assert.ok(buildProjectOf(/** @type {string} */ (changed[P.manifest])), 'Build\'s own manifest, so a reload opens it in Build again');
+  const { changed, kept } = buildChanges(listed.X, x, buildChanges(listed.X, listed.s, null).kept);
+  assert.deepEqual(buildProjectOf(kept.files[P.manifest]), { interface: REACH }, 'Build\'s own manifest, so a reload opens it in Build again');
+  assert.ok(!(P.manifest in changed), 'the manifest it was made with already names it by its id, so Create rewrites nothing in it');
+  const again = opened(/** @type {any} */ (kept.files), listable).s.build;
+  assert.deepEqual([again.project, again.name, again.iface, again.created], [ID, NAME, REACH, true], 'reloaded, it opens created');
   assert.ok(P.project in changed, 'the build-project document is kept');
   for (const st of B.stages) assert.ok(Object.keys(changed).some((p) => p.startsWith(`${P.edits}/${st.id}.`)), `${st.id}'s edits are kept`);
 });
@@ -177,6 +180,29 @@ test('page, with test data: Start a new SEJ project names only the project edito
     assert.ok(x.build.created, 'the project opens');
     assert.deepEqual(Object.keys(buildFiles(X, x)), [P.manifest], 'with only its manifest');
   }
+});
+
+test('page, with test data: a project is named as its engineer names it and known by the id identity issued: any name creates it, none doesn\'t, and every document names the id', () => {
+  const { X, s } = opened({ [P.manifest]: madeManifest }, listable);
+  for (const name of [NAME, 'Größe & Maß', '  spaced  ']) assert.ok(apply(X, buildType(X, s, 'input:build-name', name), 'build:create').build.created, name);
+  for (const name of ['', '   ']) {
+    const x = apply(X, buildType(X, s, 'input:build-name', name), 'build:create');
+    assert.ok(!x.build.created && x.build.invalid, 'a project with no name waits for one');
+    assert.match(ideScreen({ resolution: X }, { resolution: x }), new RegExp(B.words.invalid), 'and the form says so');
+  }
+  // The feature's file, named after the project until the feature compiles, keeps a path the project's code contract takes.
+  const path = new RegExp(/** @type {any} */ (contracts.get('contracts/project-code.schema.json')).properties.changes.items.properties.file.pattern);
+  for (const name of [NAME, 'Größe & Maß', '日本']) {
+    const x = apply(X, apply(X, buildType(X, s, 'input:build-name', name), 'build:create'), 'build:feature');
+    for (const p of Object.keys(buildKeptFiles(X, x))) assert.match(p, path, name);
+  }
+  const done = built(), docs = [buildResult(done.X, done.s), JSON.parse(buildFiles(done.X, done.s)[P.manifest].text), ...docsAt(done.X, done.s)];
+  const named = docs.filter((d) => d && 'project' in d);
+  assert.ok(named.length > 3);
+  for (const d of named) assert.equal(d.project, ID, d.contractId ?? 'the manifest');
+  // Reopened from its manifest with no build-project document, it keeps its own name, never its id.
+  const { [P.project]: _, ...kept } = buildKeptFiles(done.X, done.s), back = opened(/** @type {any} */ (kept), listable);
+  assert.deepEqual([back.s.build.project, back.s.build.name], [ID, NAME]);
 });
 
 test('page, with test data: built through its presses, every provider press goes through the served gate, and it ends BUILT', () => {
@@ -342,7 +368,7 @@ test('test data: the build-project document names the project as identity issued
   const docs = documents();
   for (const [at, doc] of docs) {
     assert.equal(doc.project, ID, `${at}: by the id identity issued it under`);
-    assert.equal(doc.name, 'greeter', `${at}: the name the engineer gave it`);
+    assert.equal(doc.name, NAME, `${at}: the name the engineer gave it`);
     assert.ok(typeof doc.about === 'string' && doc.about.length, `${at}: what it is about, from what the engineer typed`);
     assert.ok(!('extra' in doc), `${at}: nothing the contract doesn't declare`);
   }

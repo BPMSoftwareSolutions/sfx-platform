@@ -136,6 +136,13 @@ const untok = (k) => String(k).replace(/~1/g, '/').replace(/~0/g, '~');
 const fieldAt = (step, field) => `/steps/${tok(step)}/expression/fields/${tok(field)}`;
 /** An outcome's condition, by its pointer. @param {string} outcome */
 const whenAt = (outcome) => `/outcomes/${tok(outcome)}/when`;
+/**
+ * A project by the id identity issued it under, as every document names it (build-software.v1, input field `project`). Its name is the
+ * engineer's own words, never an id; only the design's own project, which identity never issued, is known by its name. @param {any} b
+ */
+export const issuedId = (b) => b.project ?? b.name;
+/** The project's name as a file is named by it, in the characters a project's code takes. @param {any} b */
+const fileOf = (b) => b.name.replace(/[^A-Za-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '') || issuedId(b);
 /** What the engineer's steps have written over the feature as it last compiled (each edit by its key, in the order written), and each change
  * accepted after (an expression edited in its language), the key a world is kept under. @param {any} b */
 export const workOf = (b) => ({ project: b.project ?? null, spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [] });
@@ -388,7 +395,7 @@ const sejOf = (text) => { try { return { value: JSON.parse(text), error: '' }; }
 // ------------------------------------------------------------------ the files, the request, the manifest and the result
 
 /** The feature file's path: named by the capability its feature declares, else, until it declares one, by the project's name. @param {any} D @param {any} b */
-export const buildFeaturePath = (D, b) => `${D.surface.workspace.paths.features}/${b.spec?.id ?? b.name}${extOf(D, specificationOf(D.languages))}`;
+export const buildFeaturePath = (D, b) => `${D.surface.workspace.paths.features}/${b.spec?.id ?? fileOf(b)}${extOf(D, specificationOf(D.languages))}`;
 
 const fileSets = new WeakMap();
 /** Every file the project holds, by path: its features, each circuit, its ports and fixtures, and its manifest. @param {any} D @param {any} b */
@@ -419,7 +426,7 @@ function filesOf(D, b) {
   if (D.build.database && shown.length) put(`${P.database}/${D.build.database.path.split('/').at(-1)}`, 'database', D.build.database.language, null, D.build.database.text);
   const listed = Object.values(files);
   // Once assembled, the manifest is the one the assembler kept, never rewritten by a later change: what was built stays what was built.
-  put(P.manifest, 'manifest', 'json', b.assembled ? b.assembled : { project: b.name, interface: b.iface, files: listed.map((f) => ({ path: f.path, kind: f.kind, digest: f.digest })) });
+  put(P.manifest, 'manifest', 'json', b.assembled ? b.assembled : { project: issuedId(b), interface: b.iface, files: listed.map((f) => ({ path: f.path, kind: f.kind, digest: f.digest })) });
   m.set(key, files);
   return files;
 }
@@ -466,12 +473,12 @@ const fixtureKeys = (D, w) => sourcesOf(D, w).flatMap((y) => (y.examples ?? []).
 /** The coverage verifier's run over a world, once it has been asked: the inputs it tried. @param {any} D @param {any} w */
 const coverKeys = (D, w) => sourcesOf(D, w).map((y) => `build|cover|${worldKey(D, w)}|${coverageOf(y).tried}`);
 /** Where cloud storage keeps a document of a project, by its digest. @param {any} D @param {any} b @param {string} kind @param {string} digest */
-const atOf = (D, b, kind, digest) => fill(D.build.store, { project: b.name, kind, hex: digest.replace(/^sha256:/, '') });
+const atOf = (D, b, kind, digest) => fill(D.build.store, { project: issuedId(b), kind, hex: digest.replace(/^sha256:/, '') });
 /** The built software's manifest: the entry its interface declares, every file by digest, and the kernel over each provider. @param {any} D @param {any} b @param {Record<string, any>} files */
 function manifestOf(D, b, files) {
   const P = D.surface.workspace.paths, F = b.spec, src = worldOf(D, workOf(b))[F.id], K = buildKernels(D);
   const iface = D.build.interfaces.find((/** @type {any} */ i) => i.id === b.iface);
-  return { contractId: D.build.contracts.manifest, project: b.name, interface: b.iface,
+  return { contractId: D.build.contracts.manifest, project: issuedId(b), interface: b.iface,
     entry: { kind: iface.entry, circuit: files[`${P.circuits}/${src.id}${P.sej}`].digest, takes: F.input.contract, answers: F.outcomeContract, kernel: K.kernel },
     files: Object.values(files).map((f) => ({ path: f.path, kind: f.kind, digest: f.digest, at: atOf(D, b, f.path.split('/')[0], f.digest) })),
     kernels: sourcesOf(D, workOf(b)).flatMap(providersOf).filter((p, i, a) => a.indexOf(p) === i).map((p) => { const k = kernelOfProvider(K.kernels, p, K.kernel); return { provider: p, kernel: k?.kernel, ...(k?.through === 'profile' ? {} : { through: k?.through }) }; }) };
@@ -538,7 +545,7 @@ export function buildHeld(D, s) {
   D = projectData(D, s.build?.project);
   const b = s.build;
   if (!b?.created) return [];
-  return [...sourcesOf(D, workOf(b)).map((src) => coverageDoc(D, src, b.project ?? b.name)), ...madeRuns(D, s)];
+  return [...sourcesOf(D, workOf(b)).map((src) => coverageDoc(D, src, issuedId(b))), ...madeRuns(D, s)];
 }
 /**
  * The runs an edit's check made (language.js langDocs runs: each fixture replayed on the circuit with the edit accepted), as their flow
@@ -590,11 +597,11 @@ function buildPageOf(D, s, src) {
 /** @param {any} D @param {any} s */
 export const buildPreview = (D, s) => s.build?.preview && asBuilt(projectData(D, s.build.project), s.build) ? s.build.preview : null;
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
-export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: s.build.name, interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
+export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: issuedId(s.build), interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
 
 /**
- * A Build project's state, rebuilt from the files it keeps, so a reopened project stands where it was: its name and interface from its
- * manifest (the assembled one, what was built, where it was assembled), its feature compiled again, its providers bound again by their ports
+ * A Build project's state, rebuilt from the files it keeps, so a reopened project stands where it was: its interface from its manifest (the
+ * assembled one, what was built, where it was assembled), its name the one the project is kept under, its feature compiled again, its providers bound again by their ports
  * where it keeps bindings, and every expression its circuit holds that the scaffold leaves otherwise: each one a completion gives, accepted
  * again under the stage that keeps it, each outcome's condition as written, each fixture in the order kept, and anything else as a change
  * accepted after; named by the id identity issued the project under, where it has one, and read over what is kept beside Build for it
@@ -606,7 +613,7 @@ export function reopenBuild(D, files, project = null) {
   const P = D.surface.workspace.paths, text = (/** @type {string} */ p) => { const f = files[p]; return f == null ? null : typeof f === 'string' ? f : f.text; };
   const json = (/** @type {string} */ p) => { const t = text(p); return t == null ? null : JSON.parse(t); };
   const manifest = json(P.manifest) ?? {}, paths = Object.keys(files), feature = paths.find((p) => p.startsWith(`${P.features}/`) && files[p] != null);
-  const b = { ...buildStart(project), name: manifest.project ?? '', iface: manifest.interface ?? null, created: true, assembled: manifest.contractId === D.build.contracts.manifest ? manifest : false, repaired: repairedIn(D, text), adapted: adaptedIn(D, text) };
+  const b = { ...buildStart(project), name: (project && D.project?.id === project ? D.project.name : null) ?? manifest.project ?? '', iface: manifest.interface ?? null, created: true, assembled: manifest.contractId === D.build.contracts.manifest ? manifest : false, repaired: repairedIn(D, text), adapted: adaptedIn(D, text) };
   if (!feature) return b;
   const typedText = /** @type {string} */ (text(feature)), spec = compileOf(D, typedText)?.spec ?? null;
   if (!spec) return { ...b, feature: typedText };
@@ -838,7 +845,7 @@ export function buildResult(D, s) {
   const changed = !!b.assembled && !same;
   const doc = (/** @type {string} */ contract, /** @type {any} */ v) => { const d = sha256(canonical(v)); return { contract, digest: d, at: atOf(D, b, contract, d) }; };
   const manifest = files[P.manifest].value;
-  return { contractId: C.result, status: built ? D.build.outcomes.built : D.build.outcomes.unbuilt, project: b.name, interface: b.iface, ...(built ? { manifest: sha256(canonical(manifest)) } : {}),
+  return { contractId: C.result, status: built ? D.build.outcomes.built : D.build.outcomes.unbuilt, project: issuedId(b), interface: b.iface, ...(built ? { manifest: sha256(canonical(manifest)) } : {}),
     features: feats.map(({ rs, src, ...f }) => f), fixtures: { total, held },
     ...(changed ? { kept: sha256(canonical(b.assembled)) } : {}),
     ...(built ? {} : { failed: changed ? { feature: feats[0]?.feature ?? b.spec?.id ?? b.name, fixture: '', step: '', side: D.build.outcomes.changed } : gaps ? { feature: feats[0].feature, fixture: '', step: '', side: D.build.outcomes.uncovered } : miss ? { feature: miss.f.feature, fixture: miss.r.label, step: miss.r.caught?.step ?? miss.r.steps.at(-1)?.name, side: miss.r.caught?.side ?? D.build.outcomes.missed } : { feature: feats[0]?.feature ?? b.spec?.id ?? b.name, fixture: '', step: '', side: D.build.outcomes.missed } }),
@@ -900,9 +907,9 @@ export function buildPress(D, s, id) {
   switch (cmd) {
     case 'interface': return set({ iface: arg, invalid: false });
     case 'create': {
-      // The name and the interface held to the Build feature's own input fields, as its request will be.
-      const given = { project: b.name, interface: b.iface }, fields = featureOf(D, s)?.input.fields ?? [];
-      const bad = fields.some((/** @type {any} */ f) => f.name in given && validate(f.schema, /** @type {any} */ (given)[f.name]).length);
+      // The project named, and its id and interface held to the Build feature's own input fields, as its request will be.
+      const given = { project: issuedId(b), interface: b.iface }, fields = featureOf(D, s)?.input.fields ?? [];
+      const bad = !b.name.trim() || fields.some((/** @type {any} */ f) => f.name in given && validate(f.schema, /** @type {any} */ (given)[f.name]).length);
       return bad ? set({ invalid: true }) : set({ created: true, invalid: false }, { ...open(P.manifest), quiet: false });
     }
     case 'feature': return set({ feature: b.feature ?? '', sel: null, focus: null }, open(buildFeaturePath(D, b)));
@@ -1401,7 +1408,7 @@ export function buildEvidence(D, s, ui) {
     const g = generationOf(D, src), f = g.fixtures[Number(b.focus.slice(4))];
     if (f) return ui.wrap(`${ui.head(GL.fixture, genName(src, f) || f.expect.outcome, `${W.slack} ${f.slack.join(' · ')}`)}${ui.block(E.generation, f, D.build.contracts.generation)}${ui.proc(E.processes.generation)}`);
   }
-  if (b.focus === 'coverage' && b.covered && src) { const doc = coverageDoc(D, src, b.name), cv = { tried: doc.tried, gaps: doc.gaps.length }; return ui.wrap(`${ui.head(GL.verify, W.coverage, fill(cv.gaps ? W.uncovered : W.covered, cv))}${ui.block(E.coverage, doc, D.build.contracts.coverage)}${ui.proc(E.processes.coverage)}`); }
+  if (b.focus === 'coverage' && b.covered && src) { const doc = coverageDoc(D, src, issuedId(b)), cv = { tried: doc.tried, gaps: doc.gaps.length }; return ui.wrap(`${ui.head(GL.verify, W.coverage, fill(cv.gaps ? W.uncovered : W.covered, cv))}${ui.block(E.coverage, doc, D.build.contracts.coverage)}${ui.proc(E.processes.coverage)}`); }
   if (b.focus === 'fixture' && b.fixture && src && b.ran) {
     const r = runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.fixture));
     const html = fixtureHtmlOf(r, { D: D.cm, W: D.cm.panels.fixture, paint: ui.paint, icon, kernels: D.cm.kernels.kernels });

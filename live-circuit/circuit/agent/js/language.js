@@ -33,7 +33,7 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { cutsOf, editOf, lineOf } from './syntax.js';
-import { worldOf, workOf, runOf, workingRevision, buildPress, buildFeaturePath, projectData } from './build.js';
+import { worldOf, workOf, runOf, workingRevision, buildPress, buildFeaturePath, projectData, issuedId } from './build.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -155,7 +155,7 @@ function pauseOf(D, src, f, step) {
 // ------------------------------------------------------------------ the documents each step answers
 
 /** Where cloud storage keeps a document of the project, by its digest. @param {any} D @param {any} s @param {string} contract @param {any} v */
-const docRef = (D, s, contract, v) => { const digest = sha256(canonical(v)); return { contract, digest, at: fill(D.build.store, { project: s.build.name, kind: contract, hex: digest.replace(/^sha256:/, '') }) }; };
+const docRef = (D, s, contract, v) => { const digest = sha256(canonical(v)); return { contract, digest, at: fill(D.build.store, { project: issuedId(s.build), kind: contract, hex: digest.replace(/^sha256:/, '') }) }; };
 /** The key a draft's runs, comparison and verification are kept under: the revision and the change. @param {any} D @param {any} s @param {any} r */
 const draftKey = (D, s, r) => `${workingRevision(D, s.build)}|${sha256(canonical([s.lang.draft?.pointer, r?.sej ?? null]))}`;
 
