@@ -42,7 +42,7 @@ leave the scenario evidence unresolved.
 The [first repair ticket](mp3-editor/first-repair.md) was reproduced on 2026-12-25 and has
 a workable shape. It is not repaired. Its project now exists in Project code and keeps the
 [feature](mp3-editor/resolve-project-module-exports.feature). The next stop is Bind providers, whose
-tool is not published. The record names each stop and what it needs.
+tool does not yet fit its button and is not in the estate. The record names each stop and what it needs.
 
 ## Inspect the recorded evidence
 

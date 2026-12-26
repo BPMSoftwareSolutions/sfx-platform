@@ -2,10 +2,10 @@
 
 [Transform Agent guide](../README.md) · [Repair plan](repair-plan.md) · [Project code contract](../../sla/product-contract.md#canonical-gherkin-starts-every-repair)
 
-**Status on 2026-12-25: the ticket is not repaired, and its project now exists.** The failure is
+**Status on 2026-12-26: the ticket is not repaired, and its project now exists.** The failure is
 reproduced and the `js/state.js` repair has a workable shape. Create project works in Project code,
 and the draft feature is typed and kept there. The next stop is Bind providers, whose tool is not
-published. mp3-editor, its saved candidate and every shared declaration are unchanged.
+declared in the estate. mp3-editor, its saved candidate and every shared declaration are unchanged.
 
 ## Create project, repaired
 
@@ -30,11 +30,31 @@ this checkout read back the same feature (`cdece226`). Create itself was pressed
 
 | Step | What happens | Why | How it was checked |
 | --- | --- | --- | --- |
-| Bind providers | The providers stay unbound, and nothing in the open windows says why. | `bind-provider-port` is not in the active catalogue. | Pressed in staging. The active index, revision 106, does not list it. |
+| Bind providers | The providers stay unbound, and nothing in the open windows says why. | The button looks for `bind-provider-port` in the API catalogue. The capability is a Project code project that is not declared anywhere yet, and the button and the project disagree on the request. See [The binder](#the-binder). | Pressed in staging. The disagreement was run locally on the saved project. |
 | Bind `project-store` | It would stay unbound. | Project code holds no flow contract for `project-document.v1`, which `project-store` answers. | The page's Build code, run locally on the draft feature. |
 | Write the `resolve` step | No press adds a step that calls no provider. Build keeps one that is already saved. | Build offers requests, conditions and fixtures only. | The same local run. It offered nothing to write. |
 | Check coverage, Generate fixtures, Assemble | Each would wait. | `verify-circuit-coverage`, `generate-fixtures` and `assemble-software` are not in the active catalogue. | The same index. Not pressed. |
 | Add the first fixture | Generate fixtures opens nothing. | It starts from a recorded run, and a new project has none. | The same local run. |
+
+## The binder
+
+**Decided by the owner on 2026-12-26.** Capabilities are created in Project code and declared in the
+estate database. The API catalogue is too expensive to be the capability surface.
+
+The binder is the project **Bind Provider Port** (`d6e6902e-28aa-262f-2098-0ebca008c322`). It is built,
+and its six fixtures reach their outcomes in a local run. It is not in the estate, whose list held
+889 capabilities on 2026-12-26. It cannot serve Build yet:
+
+| What differs | Build's button | The project |
+| --- | --- | --- |
+| Request | The circuit alone | `source`, `capabilityId`, `consumer`, `metadata` and `execution`, for one provider |
+| Answer | The bound circuit | `bind-provider-port-result.v1`. The page refuses it as `WRONG_ANSWER`. |
+| Page details | None for a command line, an API or an agent | Required. Without them the `bind` step fails. |
+| Where ports are read | Every document of the API catalogue | One capability's operations read, about 1.5 KB for `read-capability-details` |
+
+Its provider `read-capability-operations` and the repair project's `project-store` are API catalogue
+capabilities, not estate ones. Whether an estate capability can call them has not been tried.
+No press was found in Project code that declares a built project in the estate.
 
 ## What was reproduced
 
@@ -79,8 +99,8 @@ recovered. This is the gap the [checkpoint contract](../../sla/product-contract.
 
 ## Next
 
-1. Publish and activate the tools Build calls, starting with `bind-provider-port`. Each needs the
-   owner's word.
+1. Make Build's button and the Bind Provider Port project agree, build the project again in Project
+   code, and declare it in the estate. The other tools Build calls follow the same way.
 2. Give Project code the contracts for `project-store`, a way to write a local step and a way to
    write a first fixture. Say in the open window why a press waits.
 3. Build and prove the capability there. Then generate the repaired revision and count its 2,599
