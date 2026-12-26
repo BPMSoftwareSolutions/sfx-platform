@@ -44,6 +44,12 @@ a workable shape. It is not repaired. Its project now exists in Project code and
 [feature](mp3-editor/resolve-project-module-exports.feature). The next stop is Bind providers, whose
 tool does not yet fit its button and is not in the estate. The record names each stop and what it needs.
 
+## The repair tools
+
+Eight repair tools were built as Project code projects on 2026-12-26. The
+[analysis and evidence](mp3-editor/repair-tools/README.md) records what each one answered live,
+the page bug that stops three of them and what is still unproved. None is declared in the estate.
+
 ## Inspect the recorded evidence
 
 Open the [interactive guide](mp3-editor/index.html) from a checkout in a browser.

@@ -10,7 +10,7 @@ Use the recorded revision and outcome when assessing a claim.
 
 | Subject | Where to look |
 | --- | --- |
-| Transform Agent | [mp3-editor investigation](../transform-agent/README.md), [run comparison](../transform-agent/mp3-editor/run-comparison.csv) and [original rejection inventory](../transform-agent/mp3-editor/unsupported.json) |
+| Transform Agent | [mp3-editor investigation](../transform-agent/README.md), [repair tools, live results](../transform-agent/mp3-editor/repair-tools/README.md), [run comparison](../transform-agent/mp3-editor/run-comparison.csv) and [original rejection inventory](../transform-agent/mp3-editor/unsupported.json) |
 | Project code | [Fulfillment ledger](../fulfillment/project-code.ledger.json), [coding agent declarations and checks](../coding-agent/) and [read contracts](../coding-agent/reads/README.md) |
 | Frontend kernel | [Conversion records](../frontend-kernel/), [reading rules](../frontend-kernel/reading/), [writer history](../frontend-kernel/writing/history/) and [proofs](../frontend-kernel/proofs/) |
 | Page behavior | [Bridge contract](../contracts/sidefx-page-bridge.v1.schema.json), [coverage](../coverage/) and [Foundry design](../foundry/design/) |
