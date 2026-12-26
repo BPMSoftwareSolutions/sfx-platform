@@ -856,7 +856,7 @@ const WORK = new Set(['interface', 'create', 'feature', 'stage', 'edit', 'keep',
 /** Whether a press of Build's does the work, so the page counts it. @param {string} id the target after `build:` */
 export const buildWorks = (id) => WORK.has(id.split(':')[0]);
 /** The need each press of Build's that runs a provider waits on in a project, until the catalogue serves it (data/resolution/needs.json). */
-const NEEDS = /** @type {Record<string, string>} */ ({ create: 'store', 'run-fixtures': 'execute', drive: 'execute', debug: 'execute', 'debug-all': 'execute', run: 'execute', assemble: 'assemble', cover: 'cover', generate: 'generate-fixtures' });
+const NEEDS = /** @type {Record<string, string>} */ ({ 'run-fixtures': 'execute', drive: 'execute', debug: 'execute', 'debug-all': 'execute', run: 'execute', assemble: 'assemble', cover: 'cover', generate: 'generate-fixtures' });
 /** The presses of Build's that run the circuit: the fixtures, from the head or one where it stands, one fixture debugged, every fixture under a
  * condition, the built software. */
 const RUNS = new Set(['run-fixtures', 'drive', 'debug', 'debug-all', 'run']);
@@ -873,8 +873,8 @@ export function buildRunners({ needs, experience }) {
 }
 /**
  * The need a press of Build's waits on in a project until the catalogue serves its provider: the binder's stage (the one a press makes),
- * every run, the coverage verifier, the fixture generator, assembly, and the new project's manifest kept by digest; none for the rest.
- * Completions, conditions, fixtures' names and the feature's layout are the engineer's, written in the editor by rule. @param {any} D @param {string} id the target after `build:`
+ * every run, the coverage verifier, the fixture generator and assembly; none for the rest. Creating the project names only the project editor
+ * (build-software.v1 @scenario:new-project), so it waits on nothing: its files are kept as every written file is (page.js keepBuild). Completions, conditions, fixtures' names and the feature's layout are the engineer's, written in the editor by rule. @param {any} D @param {string} id the target after `build:`
  */
 export function buildNeedOf(D, id) {
   const [cmd, arg] = id.split(':');

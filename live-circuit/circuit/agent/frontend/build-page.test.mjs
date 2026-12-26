@@ -15,6 +15,7 @@
 //   - Save layout sends the workspace-arrangement.v1 its keeper's row takes; the workspace adapter forwards its route.
 // node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/build-page.test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { W as A, contracts } from '../js/data.js';
 import { problems, inlined } from '../../contract-check.js';
@@ -118,16 +119,15 @@ const offered = (X, s, group) => [...ideScreen({ resolution: X }, { resolution: 
 function built(active = listable) {
   let { X, s } = opened({ [P.manifest]: madeManifest }, active);
   const log = /** @type {any[]} */ ([]), circuit = () => /** @type {any} */ (Object.values(worldOf(X, workOf(s.build)))[0]);
-  // Create is taken by the page's rule (its store consumer's request is the owner's to declare; see the test below).
-  s = apply(X, s, 'build:create');
+  s = press(X, s, 'build:create', log);
   s = apply(X, s, 'build:feature');
   s = buildType(X, s, 'input:build-feature', FEATURE);
   s = press(X, s, `build:stage:${B.stages.find((/** @type {any} */ st) => st.how === 'press').id}`, log);
   for (const st of circuit().steps) { const k = offered(X, s, st.name); if (k) { s = apply(X, s, `build:edit:${k}:${st.name}`); s = apply(X, s, 'build:keep'); } }
   for (const o of circuit().outcomes) { s = apply(X, s, `build:edit:${offered(X, s, o.id)}:${o.id}`); s = buildType(X, s, 'input:build-sej', JSON.stringify(CONDITIONS[o.id])); s = apply(X, s, 'build:keep'); }
   s = press(X, s, 'build:cover', log);
-  // The fixture generator keeps a fixture for each path on the recorded answers, taken by the page's rule as Create is (its consumer's
-  // request is the owner's to declare; see the test below); the engineer names each.
+  // The fixture generator keeps a fixture for each path on the recorded answers, taken by the page's rule (its consumer's
+  // request is the owner's to declare); the engineer names each.
   s = apply(X, s, 'build:generate');
   generationOf(X, circuit()).fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { s = buildType(X, s, `input:build-fixture:${i}`, NAMES[f.expect.outcome]); });
   s = apply(X, s, 'build:keep');
@@ -159,8 +159,6 @@ test('test data: a new SEJ project, as the page makes it, opens in Build named a
   assert.equal(X.start, s.scene);
   assert.deepEqual([s.build.project, s.build.name, s.build.iface, s.build.created], [ID, 'greeter', REACH, false]);
   assert.deepEqual(buildChanges(X, s, null).changed, {}, 'opening keeps nothing');
-  // Unread, Create waits on what keeps the project, naming it.
-  assert.equal(canonical(apply(X, s, 'build:create').build), canonical(s.build), 'Create waits while its store is not served');
   const listed = opened({ [P.manifest]: madeManifest }, listable), x = apply(listed.X, listed.s, 'build:create');
   assert.ok(x.build.created);
   const { changed } = buildChanges(listed.X, x, buildChanges(listed.X, listed.s, null).kept);
@@ -169,11 +167,16 @@ test('test data: a new SEJ project, as the page makes it, opens in Build named a
   for (const st of B.stages) assert.ok(Object.keys(changed).some((p) => p.startsWith(`${P.edits}/${st.id}.`)), `${st.id}'s edits are kept`);
 });
 
-test('page, with test data: Create, its store listed, sends what its row takes', { todo: 'the owner\'s: project-store has no provider row in build-software.v1, so requestOf answers REQUEST_UNDECLARED and Create waits on the live page' }, () => {
-  const { X, s } = opened({ [P.manifest]: madeManifest }, listable), log = /** @type {any[]} */ ([]);
-  const x = press(X, s, 'build:create', log);
-  assert.ok(log[0].sent.every((/** @type {any} */ q) => 'request' in q), JSON.stringify(log[0].sent));
-  assert.ok(x.build.created);
+test('page, with test data: Start a new SEJ project names only the project editor, so Create waits on nothing and sends nothing, whatever the catalogue lists', () => {
+  const feature = readFileSync(new URL('data/resolution/features/build-software.v1.feature', import.meta.url), 'utf8');
+  assert.match(feature, /@scenario:new-project @providers:sej-editor\r?\n/, 'the scenario names the project editor alone');
+  for (const active of [null, new Set(), listable]) {
+    const { X, s } = opened({ [P.manifest]: madeManifest }, active), log = /** @type {any[]} */ ([]);
+    const x = press(X, s, 'build:create', log);
+    assert.deepEqual(log, [], 'no provider is asked');
+    assert.ok(x.build.created, 'the project opens');
+    assert.deepEqual(Object.keys(buildFiles(X, x)), [P.manifest], 'with only its manifest');
+  }
 });
 
 test('page, with test data: built through its presses, every provider press goes through the served gate, and it ends BUILT', () => {
