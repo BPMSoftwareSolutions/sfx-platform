@@ -337,8 +337,13 @@ function convertedWorkspace(D, state, data, text, kept) {
       }
       if (sej === null) continue;
       try {
-        const graph = JSON.parse(sej), whole = wholeGraph(graph), world = Object.create(null), linked = publishedWorldOf(whole);
+        const graph = JSON.parse(sej);
         add(D, state, pin.sej, { kind: 'declaration', text: kept[pin.sej] });
+        // A provider port has SEJ and no scenario, and some scenarios declare no event or contract: nothing runs those, so each is named.
+        const runs = (graph.scenarios ?? []).filter((/** @type {any} */ s) => s.event?.executionAuthorityId && s.input?.contract && s.outcome?.contract);
+        for (const s of graph.scenarios ?? []) if (!runs.includes(s)) say(s.scenarioId + ' · It declares no event or no contract, so nothing runs it.');
+        if (!runs.length) continue;
+        const whole = wholeGraph({ ...graph, scenarios: runs }), world = Object.create(null), linked = publishedWorldOf(whole);
         const cases = fixtures === null ? [] : JSON.parse(fixtures);
         if (fixtures !== null) add(D, state, pin.fixtures, { kind: 'cases', text: kept[pin.fixtures], forCircuit: circuit(root) });
         const { identity, scenarios, operations, fixtures: held } = readsOf(pin, whole, cases);

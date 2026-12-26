@@ -9,12 +9,13 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { sha256 } from '../../sej/js/declaration.js';
 import { inputAdmissionOf } from '../../workbench/js/runs.js';
-import { foldEdits } from '../js/ide.js';
+import { W } from '../js/data.js';
+import { foldEdits, ideChoose, ideTargets, selectShown, startRequest } from '../js/ide.js';
 import { saveSnapshot } from '../js/github-project.js';
 import { projectExperience } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
 import { apply, initial, shellHtml, targets } from '../js/resolution-view.js';
-import { CONVERTER, ESTATE_FILE, convertEstate, convertedSnapshot, debugEstate, debugInput, estateWorkspace, repairEdit, runConverted, runsOnKernel } from '../js/estate-project.js';
+import { CONVERTER, ESTATE_FILE, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runsOnKernel } from '../js/estate-project.js';
 
 const answer = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-26/estate-conversion/answer.json.gz', import.meta.url))).toString('utf8'));
 const pinOf = (/** @type {any} */ c) => ({ namespaceId: c.namespaceId, capabilityId: c.capabilityId, definitionDigest: c.definitionDigest, rootScenarioId: c.rootScenarioId });
@@ -50,6 +51,22 @@ async function saved(/** @type {any} */ snapshot) {
 /** A kept file's text as the estate has it: with the breaks a save adds taken out. @param {string} text */
 const own = (text) => [text.replace(/\n$/, ''), text.replaceAll('\n', '')];
 const circuit = 'circuits/adapt-job-market-intelligence-evidence.sej.json';
+
+test('select-shown: every capability the search shows is selected at once beside those before, and pressed again only those are cleared', () => {
+  const listed = estateChoices({ contractId: 'circuit-catalog.v1', capabilities: pins.map((/** @type {any} */ p) => ({ ...p, declaredRootScenarioId: p.rootScenarioId })) });
+  const D = { ide: W.frontendIde, places: { projects: [] }, estateChoices: listed }, before = listed.find((c) => c.pin.capabilityId === 'start-workflow-run'), shown = listed.filter((c) => c.search.includes('ad'));
+  assert.ok(shown.length > 1 && !shown.includes(before));
+  const S = (/** @type {string[]} */ keys) => ({ screen: 'ide', ide: null, dock: false, form: { start: 'estate', projectName: 'Several', estateSearch: 'ad', estateKeys: keys } });
+  const press = (/** @type {any} */ s) => /<button[^>]*data-t="estate:shown"[^>]*>([^<]*)</.exec(ideChoose(D, s))?.[1];
+  assert.equal(press(S([before.key])), W.frontendIde.projects.selectShown.replace('{n}', String(shown.length)));
+  const all = selectShown(D, S([before.key]).form);
+  assert.deepEqual(new Set(startRequest(D, { ...S([]), form: all })?.capabilities), new Set([before, ...shown].map((c) => c.pin)));
+  assert.equal(press({ ...S([]), form: all }), W.frontendIde.projects.clearShown.replace('{n}', String(shown.length)));
+  assert.deepEqual(selectShown(D, all).estateKeys, [before.key]);
+  const offered = new Set(); ideTargets(D, S([]), offered);
+  assert.ok(offered.has('estate:shown'));
+  assert.equal(press({ ...S([]), form: { ...all, estateSearch: 'nothing is named this' } }), undefined);
+});
 
 test('start-estate: one project keeps each capability\'s Gherkin, SEJ and fixtures exactly, with its revision and digests', async () => {
   const { files } = await saved(await convert()), D = open(files), { files: shown, notes } = D.estateProject;
@@ -183,4 +200,17 @@ test('a request goes in an envelope only where the contract declares one', () =>
   assert.deepEqual(sent(bare, { capabilities: [] }), { capabilities: [] });
   assert.deepEqual(sent(wrapped, { a: 1 }), { contractId: 'x.v1', payload: { a: 1 } });
   assert.deepEqual(sent(wrapped, { contractId: 'x.v1', payload: {} }), { contractId: 'x.v1', payload: {} });
+});
+
+test('name-estate-gaps: a scenario nothing runs and a port with no scenario are named, and what can run still opens', async () => {
+  const odd = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-26/estate-conversion/no-event.json.gz', import.meta.url))).toString('utf8'));
+  const { files } = await saved(convertedSnapshot('Odd', await convertEstate(odd.capabilities.map(pinOf), { current() {}, run: async () => ({ runId: 'run', output: structuredClone(odd) }) })));
+  const { files: shown, notes } = open(files).estateProject, id = 'operate-tooling-migration-verify', port = 'python-markdown-page-libraries-v1-port.v1';
+  const graph = JSON.parse(odd.files.find((/** @type {any} */ f) => f.path === 'circuits/' + id + '.graph.json').text), idle = graph.scenarios.filter((/** @type {any} */ s) => !s.event);
+  assert.equal(idle.length, 5);
+  for (const s of idle) assert.equal(notes.filter((/** @type {string} */ n) => n.startsWith(id + ' · ' + s.scenarioId + ' · ')).length, 1, s.scenarioId);
+  assert.deepEqual(notes.filter((/** @type {string} */ n) => n.startsWith(port)), [port + ' · It is a provider port. It has no scenario to run.']);
+  assert.ok(!notes.some((/** @type {string} */ n) => /undefined|not a function|Cannot read/.test(n)), notes.join('\n'));
+  assert.equal(shown['circuits/' + id + '.sej.json'].value.steps.length, 2);
+  assert.ok(shown['circuits/' + id + '.graph.json'] && shown['circuits/' + port + '.graph.json']);
 });

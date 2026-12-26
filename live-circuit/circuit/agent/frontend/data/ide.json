@@ -65,6 +65,8 @@
   "creating": "Making the project…",
   "converting": "Converting {done} of {all} capabilities…",
   "keeping": "Keeping {n} files…",
+  "selectShown": "Select the {n} shown",
+  "clearShown": "Clear the {n} shown",
   "made": "It opens here at once.",
   "refused": "The project couldn't be made: {code}.",
   "again": "Make it again",

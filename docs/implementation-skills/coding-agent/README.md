@@ -584,6 +584,20 @@ The owner found two interface problems, and each fix was written first as a Gher
     folded. On a project's Project code, the list folded. Both apps' parity recordings hold, 252 of 252 cells each.
 
 ### Qualify the shared Project code editor
+### Estate capabilities become one project (December 26, 2026)
+
+New project › Estate capabilities converts the capabilities chosen, and those they call, into one project. The estate capability
+[`convert-estate-capabilities`](../../../tools/estate-changes/convert-estate-capabilities/README.md) does the converting; the
+page asks it for up to 25 at a time, checks every text and saves the files.
+
+- **Scenarios.** `select-shown`, `start-estate`, `name-estate-gaps`, `nothing-converted` and `reopen-estate` in
+  `start-project.v1.feature`; `run-converted` and `converted-moved-on` in `run-page.v1.feature`.
+- **Source.** `estate-project.js` converts (`convertEstate`), opens (`convertedWorkspace`) and runs (`runConverted`).
+  `github-project.js` saves a large project in parts. `sej/js/published.js` `wholeGraph` reads a stored declaration on its own.
+- **Older projects.** One made before this keeps only its membership, and still reads the estate when it opens.
+- **Check it.** `converted-project.test.mjs` runs on rows staging answered. In the app, create a project, reopen it from the
+  list and press Run on the kernel on a capability that only reads.
+
 
 Every project follows [view-project-file.v1](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).
 Keep the editor, Explorer and source links independent of project identity. Compare every saved operation

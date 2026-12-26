@@ -45,6 +45,14 @@ Feature: Start a project in Project code
     When the engineer presses Create
     Then the repository is read at its commit into a project named after it, and it opens in Transform
 
+  @scenario:select-shown @providers:ide-js
+  Scenario: Select every capability my search shows
+    Given I choose Estate capabilities and my search shows several
+    When I press Select the shown
+    Then every capability shown is selected
+    And those I selected before stay selected
+    And pressing it again clears only the ones shown
+
   @scenario:start-estate @providers:ide-js,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
   Scenario: Convert several estate capabilities into one project
     Given I choose Estate capabilities and name my project
@@ -56,10 +64,10 @@ Feature: Start a project in Project code
 
   @scenario:name-estate-gaps @providers:ide-js,convert-estate-capabilities
   Scenario: Name what a converted capability is missing
-    Given a capability I select has no Gherkin of its own, or chooses what it calls while it runs
+    Given a capability I select has no Gherkin of its own, a scenario nothing runs, or a call it chooses while it runs
     When the project opens
     Then the project names the capability and says what is missing
-    And its SEJ is still in the project
+    And its SEJ is still in the project, and every scenario it can run opens
     And nothing is written in place of its Gherkin
 
   @scenario:nothing-converted @providers:ide-js,convert-estate-capabilities

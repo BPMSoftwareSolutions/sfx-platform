@@ -451,6 +451,7 @@ export function ideTargets(D, S, out) {
     out.add('input:project-name');
     for (const id of startsOf(D)) out.add(`start:${id}`);
     if (startOf(D, S) === 'software') for (const i of A.resolutionBuild.interfaces) out.add(`sej:reach:${i.id}`);
+    if (startOf(D, S) === 'estate' && D.making !== true && shownOf(D, S.form).length) out.add('estate:shown');
     if (startRequest(D, S) && D.making !== true && !D.github?.busy) out.add('project:create');
   }
   if (!I) return;
@@ -1069,18 +1070,32 @@ export function startRequest(D, S) {
   const capabilities = start === 'estate' ? picked(D, f).map((/** @type {any} */ c) => c.pin) : [];
   return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : null, repository: start === 'repository' ? String(f.repoUrl).trim() : null };
 }
+/** The capabilities the search shows, all of them while nothing is searched. @param {any} D @param {any} f @returns {any[]} */
+function shownOf(D, f) {
+  const words = String(f?.estateSearch ?? '').toLowerCase().trim().split(/\s+/);
+  return (D.estateChoices ?? []).filter((/** @type {any} */ c) => words.every(word => c.search.includes(word)));
+}
+/**
+ * The form once Select the shown is pressed (select-shown): every capability shown is selected beside those selected before, or, where
+ * each one shown already is, only those shown are cleared. @param {any} D @param {any} form
+ */
+export function selectShown(D, form) {
+  const shown = shownOf(D, form).map((c) => c.key), keys = new Set(form?.estateKeys);
+  const all = shown.every((key) => keys.has(key));
+  for (const key of shown) if (all) keys.delete(key); else keys.add(key);
+  return { ...form, estateKeys: [...keys] };
+}
 /** @param {any} D @param {any} f @param {string} off */
 function estateChooser(D, f, off) {
-  const words = String(f.estateSearch ?? '').toLowerCase().trim().split(/\s+/);
-  const all = D.estateChoices ?? [], selected = picked(D, f);
-  const results = all.filter((/** @type {any} */ c) => words.every(word => c.search.includes(word)));
+  const all = D.estateChoices ?? [], selected = picked(D, f), results = shownOf(D, f);
   const rows = results.map((/** @type {any} */ c) => {
     const { capabilityId, definitionDigest, namespaceId } = c.pin;
     return `<label><input type="checkbox" data-estate-key="${esc(c.key)}"${selected.includes(c) ? ' checked' : ''}${off}>
       <span><b>${esc(capabilityId)}</b> ${c.name === capabilityId ? '' : esc(c.name)}<small>${esc(namespaceId)} · ${esc(definitionDigest.slice(7, 19))}${c.pin.rootScenarioId ? '' : ' · Debug through a caller'}</small></span></label>`;
   }).join('');
   return `<div class="fk-estate"><div class="fk-ns-more"><input type="search" data-form="estateSearch" placeholder="Search estate capabilities" aria-label="Search estate capabilities" value="${esc(f.estateSearch ?? '')}"${off}>
-    <small role="status">${results.length} of ${all.length} · ${selected.length} selected</small></div>
+    <small role="status">${results.length} of ${all.length} · ${selected.length} selected</small>${results.length
+      ? btn('estate:shown', esc(fill(results.every((c) => selected.includes(c)) ? D.ide.projects.clearShown : D.ide.projects.selectShown, { n: results.length })), 'act', '', !!off) : ''}</div>
     <div class="fk-estate-list">${rows || esc(D.estateError || (D.estateChoices ? 'No matching capabilities' : 'Reading estate…'))}</div>
     ${selected.length ? `<small>${esc(selected.map((/** @type {any} */ c) => c.pin.capabilityId).join(', '))}</small>` : ''}</div>`;
 }

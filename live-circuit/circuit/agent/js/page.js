@@ -65,7 +65,7 @@ import { fixturesRan, requestEnded, saysOf, withAttempt } from './scenario-evide
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
-import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, startRequest } from './ide.js';
+import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, selectShown, startRequest } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
@@ -2853,6 +2853,7 @@ function frontendAction(t, onBoard) {
     if (t === 'start:estate') void chooseEstate();
     return;
   }
+  if (t === 'estate:shown') { fk.S = { ...fk.S, form: selectShown(fk.D, fk.S.form) }; return drawFrontend(); }
   if (t.startsWith('sej:reach:')) { fk.S = { ...fk.S, form: { ...fk.S.form, sejReach: t.slice(10) } }; return drawFrontend(); }
   if (t === 'project:create') {
     const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);

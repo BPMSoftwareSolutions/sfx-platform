@@ -161,7 +161,10 @@ from its runs before it was built ([the request](../request-maintenance-backends
   again's run on staging, 4f83d856, was refused `HOST_CATALOG_OPERATION_INVALID`, reading a command inside a command.
   `workbench/admission.test.mjs` holds each admission to the inputs each capability accepted and refused, and reads
   where the host places what was sent from the runs the pages admitted (`evidence/2026-12-07/host-capability-inputs/`).
-  Run it on an estate capability keeps the envelope.
+  Run it on an estate capability keeps the envelope where its input contract declares one. Since 2026-12-26 a capability
+  whose contract takes its fields at the root is sent them there (`inputAdmissionOf`, `workbench/admission.test.mjs`): the
+  envelope had made `compile-capability-dsl` and [`convert-estate-capabilities`](../../tools/estate-changes/convert-estate-capabilities/README.md)
+  refuse or answer nothing.
 
 - **The graph read answers every graph of a run in one answer.** Its shape is `{ status, runId, graphs: [{
   rootExecutionId, projection }] }`. The readers took it for one graph, so run 8de5b103 was refused ("its events name

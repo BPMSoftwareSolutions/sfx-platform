@@ -282,13 +282,13 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
   const kernel = local && runsOnKernel(estate, f);
   const input = local ? `<details class="ed-estate-input" open><summary>My debug input · ${esc(f.program.doc.given.contract)} · ${f.cases.length - 1} saved fixtures</summary>
     <small>${kernel ? 'Run input stays in this session. Run on the kernel sends given to the estate.' : 'Use test data only. Nothing leaves this session.'}${providers.length ? ' Supply answers by step name · ' + esc(providers.join(', ')) : ''}</small>
-    <textarea data-estate-input="${esc(f.path)}" aria-label="My debug input" spellcheck="false" autocomplete="off">${esc(ide.estateInputs?.[f.path] ?? debugInput(f))}</textarea>
-    <details><summary>Input schema</summary><pre>${esc(JSON.stringify(f.program.inputSchema, null, 2))}</pre></details>${kernel ? kernelHtml(D, f) : ''}</details>` : '';
+    ${kernel ? kernelHtml(D, f) : ''}<textarea data-estate-input="${esc(f.path)}" aria-label="My debug input" spellcheck="false" autocomplete="off">${esc(ide.estateInputs?.[f.path] ?? debugInput(f))}</textarea>
+    <details><summary>Input schema</summary><pre>${esc(JSON.stringify(f.program.inputSchema, null, 2))}</pre></details></details>` : '';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
     ${estate ? `<section class="ed-members"><h3>Estate capabilities · ${estate.pins.length}</h3>
       ${estate.pins.map((/** @type {any} */ p) => `<p><b>${esc(p.capabilityId)}</b> · ${esc(p.namespaceId)}${p.calledBy?.length ? ' · Called by ' + esc(p.calledBy.join(', ')) : ''}<br><code>${esc(p.definitionDigest)}</code></p>`).join('')}
       ${estate.loading ? '<p role="status">Reading canonical features, declarations and fixtures…</p>' :
-        estate.blocked ? `<p role="alert">${estate.converted ? estate.blocked + ' of ' + estate.pins.length + ' need canonical Gherkin of their own.' : `Compile blocked · ${estate.blocked} capabilities need canonical Gherkin for this revision.`}</p>` : ''}
+        estate.blocked ? `<p role="alert">${estate.converted ? 'Compile blocked · ' + estate.blocked + ' of ' + estate.pins.length + ' capabilities need canonical Gherkin of their own.' : `Compile blocked · ${estate.blocked} capabilities need canonical Gherkin for this revision.`}</p>` : ''}
       ${estate.notes.map((/** @type {string} */ note) => `<p role="status">${esc(note)}</p>`).join('')}</section>` : ''}
     ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(D,files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest.slice(7,19))+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
   return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
