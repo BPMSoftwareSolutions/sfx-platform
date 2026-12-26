@@ -1760,6 +1760,7 @@ async function openHistory(D,s,action) {
     }
     delete D.bindingEditor;
     D.verbRun = live;
+    fk.S.resolution = resolution.openProviderTrace(D, fk.S.resolution);
     projectStream(live, () => fk?.D.resolution === D && D.verbRun === live, events);
     drawFrontend();
     void live.render();
@@ -1777,19 +1778,35 @@ function projectStream(live, current, events = []) {
     scheduled = false;
     if (!current() || !events.length) return;
     const turn = ++generation;
+    const fresh = () => current() && generation === turn;
     try {
       const e = await circuitEngine();
+      if (!fresh()) return;
       const read = e.read.forTurn(() => current() ? 0 : -1);
       const trace = live.trace;
-      const at = trace && !trace.follow ? trace.rows[trace.index]?.cursor : null;
-      await e.runCircuits(read, live.id, e.W, { project: true, shared: e.shared, emblems: e.emblems,
-        events: at ? events.filter(e => e.cursor <= at) : events.slice(), cache: cache ??= e.circuitCache(), wait: false, explore: W.surface.circuit.explore,
+      const selected = trace?.rows[trace.index];
+      const at = trace && !trace.follow ? selected?.cursor : null;
+      const prefix = at ? events.filter(e => e.cursor <= at) : events.slice();
+      const drawing = await e.runCircuits(read, live.id, e.W, { project: true, shared: e.shared, emblems: e.emblems,
+        events: prefix, working: !prefix.some(e => e.kind === 'run.exited'), focusRoot: selected?.root,
+        cache: cache ??= e.circuitCache(), wait: false, explore: W.surface.circuit.explore,
         drawn: (/** @type {any} */ drawing) => {
-          if (!current() || generation !== turn || !drawing?.svg) return;
+          if (!fresh() || !drawing?.svg) return;
+          delete live.drawingError;
           live.svg = drawing.svg;
           drawFrontend();
         } });
-    } catch { /* The run link and live operation remain available independently of the drawing. */ }
+      if (!drawing && fresh() && trace) {
+        delete live.svg;
+        live.drawingError = live.pending && !selected ? '' : 'Circuit evidence unavailable at this step';
+        drawFrontend();
+      }
+    } catch {
+      if (!fresh() || !live.trace) return;
+      delete live.svg;
+      live.drawingError = 'Could not draw the circuit for this run';
+      drawFrontend();
+    }
   }
   live.render = render;
   return (/** @type {string} */ path, /** @type {any} */ on, /** @type {AbortSignal} */ signal) =>
@@ -1798,8 +1815,19 @@ function projectStream(live, current, events = []) {
       if (!current() || !event || event.cursor <= cursor || !Number.isSafeInteger(event.cursor)) return;
       cursor = event.cursor;
       events.push(event);
-      if (live.trace) observeProvider(live, event);
-      else if (event.payload?.cellId?.startsWith('cell:mechanic:')) live.operation = event.payload.cellId.slice(14);
+      if (live.trace) {
+        const before = live.trace.rows.length;
+        observeProvider(live, event);
+        // Paint the observed calls at display cadence. Expression spans still belong
+        // to the timeline, but they must not each rebuild the entire workspace.
+        if (scheduled || (before === live.trace.rows.length && !['run.admitted','graph.captured','run.exited'].includes(event.kind))) return;
+        scheduled = true;
+        requestAnimationFrame(() => {
+          if (scheduled && current() && live.pending) { drawFrontend(); void render(); }
+        });
+        return;
+      }
+      if (event.payload?.cellId?.startsWith('cell:mechanic:')) live.operation = event.payload.cellId.slice(14);
       if (!scheduled) { scheduled = true; setTimeout(() => { if (current() && live.pending) { drawFrontend(); void render(); } }, LOOK.circuit.live); }
     }, signal);
 }
@@ -1813,10 +1841,17 @@ async function projectVerb(D, verb) {
   const show = (/** @type {string} */ phase) => { live.phase = phase; if (current()) drawFrontend(); };
   const invoke = async (/** @type {any} */ request) => {
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
-      call, current, stream: projectStream(live, current),
+      call, current, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
       proposal: (/** @type {any} */ request) => { live.proposal = request; },
       stage: (/** @type {string} */ phase) => { if (phase === 'Requesting admission') live.admitting = true; show(phase); },
-      admitted: (/** @type {string} */ id) => { live.id = id; if (verb === 'transform') live.trace = traceOf(); show('Running'); }
+      admitted: (/** @type {string} */ id) => {
+        live.id = id;
+        if (verb === 'transform') {
+          live.trace = traceOf();
+          if (current()) fk.S.resolution = resolution.openProviderTrace(D,state());
+        }
+        show('Running');
+      }
     });
     if (run) live.outcome = run.output.status;
     return run;
@@ -1846,7 +1881,7 @@ async function projectVerb(D, verb) {
       live.pending = false;
       live.phase = live.outcome;
       result.data.verbRun = live;
-      showProject(result.data, result.state);
+      showProject(result.data, resolution.openProviderTrace(result.data, result.state));
       return;
     }
     const run = await invoke(verb === 'build' ? { ...buildRequest(D, s), project: D.project.id } : null);
@@ -3011,6 +3046,8 @@ function projectPress(t) {
   if (t.startsWith('provider:')) return void editBinding(D, t.slice(9));
   if (t.startsWith('trace:') && D.verbRun?.trace) {
     stepTrace(D.verbRun.trace, t.slice(6));
+    if (t === 'trace:show') fk.S.resolution = resolution.openProviderTrace(D,s);
+    if (t === 'trace:hide' && s.windowTab === 'circuit') fk.S.resolution = { ...s, windowTab:null };
     drawFrontend();
     void D.verbRun.render?.();
     return;

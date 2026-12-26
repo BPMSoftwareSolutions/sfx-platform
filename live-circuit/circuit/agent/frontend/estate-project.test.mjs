@@ -7,7 +7,8 @@ import { ideChoose, startRequest, startWaits, foldEdits } from '../js/ide.js';
 import { saveSnapshot } from '../js/github-project.js';
 import { projectExperience } from '../js/project-experience.js';
 import { openWorkspace } from '../js/project-files.js';
-import { initial, apply, shellHtml, targets } from '../js/resolution-view.js';
+import { initial, apply, shellHtml, targets, openProviderTrace, drawnOf } from '../js/resolution-view.js';
+import { traceOf, observeProvider, stepTrace } from '../js/transform-debug.js';
 import { estateChoices, estateSnapshot, estateWorkspace, loadEstate, debugEstate, ESTATE_FILE } from '../js/estate-project.js';
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
 import { sha256 } from '../../sej/js/declaration.js';
@@ -190,6 +191,37 @@ test('inspect-platform-provider opens the exact operation at a caller, without i
   const next = apply(D, s, link);
   assert.equal(next.ide.file, path);
   assert.equal(next.ide.focus, 'plan');
+});
+
+test('watch-transform opens the circuit over a maximized window without replacing the Assembly or editor', async () => {
+  for (const D of [project(), await open()]) {
+    const start = initial(D, D.start);
+    const s = D.estateProject ? { ...start, ide: openWorkspace(D,path) } : start;
+    const behind = s.ide.enabled ? 'file:' + s.ide.file : 'page';
+    const before = apply(D, s, 'lay:max:explorer');
+    const saved = JSON.stringify(before.lay);
+    const live = D.verbRun = { verb:'transform', id:'observed', provider:'parent', pending:true, trace:traceOf() };
+    const shown = openProviderTrace(D,before);
+    assert.equal(drawnOf(D,shown,'circuit'),true);
+    assert.equal(JSON.stringify(before.lay),saved);
+    assert.equal(shown.ide,before.ide);
+    const waiting = shellHtml(D,shown);
+    assert.match(waiting,/Integrated circuit/);
+    assert.match(waiting,/Run observed/);
+    assert.match(waiting,/aria-label="Estate circuit"/);
+    assert.doesNotMatch(waiting,/class="sr-call"/, 'the full-height binding card would collapse the circuit');
+    observeProvider(live,{cursor:1,kind:'observation',payload:{rootExecutionId:'r',cellId:'cell:mechanic:parent.read'}});
+    live.pending = false;
+    live.error = 'UNTRANSFORMED';
+    live.svg = '<svg class="estate"></svg>';
+    const stopped = shellHtml(D,shown);
+    assert.match(stopped,/svg class="estate"/);
+    assert.match(stopped,/parent.read/);
+    assert.match(stopped,/UNTRANSFORMED/);
+    stepTrace(live.trace,'hide');
+    assert.equal(drawnOf(D,shown,behind),true);
+    assert.doesNotMatch(shellHtml(D,shown),/aria-label="Provider trace"/);
+  }
 });
 
 test('inspect-failure differentiates binding checks from an admitted provider and omits private requests', () => {

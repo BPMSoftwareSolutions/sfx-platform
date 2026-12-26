@@ -162,7 +162,8 @@ export function providerPanel(D, esc) {
   if (!t?.visible) return '';
   const selected = t.rows[t.index], btn = (/** @type {string} */ id, /** @type {string} */ label) =>
     `<button type="button" class="tb" data-t="trace:${id}">${label}</button>`;
-  const status = t.wait ? 'Waiting for ' + t.wait : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : 'Recorded';
+  const status = t.wait ? 'Waiting for ' + t.wait : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : live.recorded ? 'Recorded' : 'Ended';
+  const message = live.drawingError || (live.pending ? 'Waiting for circuit evidence' : 'No circuit evidence available');
   return `<section class="sr-trace" aria-label="Provider trace">
     <header><strong>${esc(status)} · ${t.index + 1} / ${t.rows.length}</strong>
       ${btn('start','First') + btn('into','Step into') + btn('over','Step over') + btn('out','Step out')}
@@ -170,12 +171,14 @@ export function providerPanel(D, esc) {
       ${live.pending ? t.follow ? btn('hold','Hold') : btn('live','Follow live') : btn('live','Last')}
       ${!live.pending && selected?.type === 'Step' ? btn('repair','Repair provider') : ''}
       ${btn('hide','Close trace')}</header>
-    <div class="sr-call">${live.recorded ? `<div>Run ${esc(live.id)} · ${esc(live.phase)}</div>` : ''}
+    <div class="sr-trace-summary" role="status"><div>Run ${esc(live.id)} · ${esc(live.outcome || live.error || live.phase)}</div>
       ${t.notice ? `<p role="status">${esc(t.notice)}</p>` : ''}${selected ? `<strong>${esc(selected.stack.join(' → '))}</strong>
       <div>${esc([selected.type,selected.operation,selected.status,selected.reason,Number.isFinite(selected.duration) ? selected.duration.toFixed(1) + ' ms' : ''].filter(Boolean).join(' · '))}</div>` : 'Waiting for operation evidence'}
       ${live.error ? `<p role="alert">${esc([live.error,live.failed?.operation,live.failed?.reason].filter(Boolean).join(' · '))}</p>` : ''}</div>
     <div class="sr-trace-body"><div class="sr-steps">${t.rows.map((/** @type {any} */ r, /** @type {number} */ i) =>
       `<button type="button" data-t="trace:${i}" aria-current="${i === t.index}"><small>${i+1} · ${r.type} · ${esc(r.name)}</small><br>${esc(r.operation || r.status)}${r.reason ? `<br><strong>${esc(r.reason)}</strong>` : ''}</button>`).join('')}</div>
-      ${live.svg ? `<div class="ca-circuit wb-surface sr-live-provider" aria-label="Estate circuit">${String(live.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>` : ''}
+      <div class="ca-circuit wb-surface sr-live-provider" role="group" aria-label="Estate circuit">
+        ${live.svg ? String(live.svg).replace(/ data-cmd="[^"]*"/g, '') : `<p role="status">${esc(message)}</p>`}
+      </div>
     </div></section>`;
 }

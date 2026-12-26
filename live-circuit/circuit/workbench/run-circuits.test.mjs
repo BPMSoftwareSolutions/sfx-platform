@@ -57,6 +57,24 @@ test('Explorer links follow the displayed execution and leave Maintenance action
   }
 });
 
+test('watch-transform lights the selected invocation on the shared estate drawing, including repeated providers', async () => {
+  const repeated = capabilitiesOf(built).find(c => c.roots.length > 1);
+  const cache = circuitCache();
+  for (const root of repeated.roots.slice(0,2)) {
+    const at = events.findIndex(e => e.payload?.rootExecutionId === root && e.kind === 'nested-capability-invocation.v1');
+    assert.ok(at > 0);
+    const frame = await runCircuits(kept, R.id, W, {
+      events:events.slice(0,at+1), cache, focusRoot:root, explore:'Explorer'
+    });
+    assert.deepEqual([...frame.svg.matchAll(/data-t="chip:([^"]+)" aria-current="step"/g)].map(m => m[1]),[repeated.capability]);
+    const links = [...frame.svg.matchAll(/<a class="chip-explore" href="([^"]+)"/g)];
+    const href = links[frame.reached.indexOf(repeated.capability)][1].replaceAll('&amp;', '&');
+    assert.equal(new URL(href,'https://workspace.invalid').searchParams.get('child'), root);
+  }
+  const end = await runCircuits(kept,R.id,W,{events,cache,working:false,focusRoot:'unrelated'});
+  assert.doesNotMatch(end.svg,/aria-current="step"/);
+});
+
 test('a run that ended is drawn with every capability it reached, each lit by its circuit', async () => {
   const { read } = counted();
   const all = [];

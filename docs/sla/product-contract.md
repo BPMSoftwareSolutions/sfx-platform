@@ -123,6 +123,15 @@ Build, Transform, Verify, Publish, Execute and Debug are consumer roles. A proje
 
 An explicit press admits one estate run and follows its own events. Opening or reloading a project admits none. The engineer can run Transform again from Assembly. Keep the last verified result until its replacement passes the project checks and its edit is acknowledged. Saving project documents is a separate operation. The API catalogue supplies transport and storage independently of the project's choice of provider.
 
+**Transform is observable in Project code.** On every admission, including a repeat
+from Assembly, open [Integrated circuit](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
+in the foreground. Show the run ID and follow its actual provider calls, lighting
+the current invocation as evidence arrives. Preserve the circuit's space while
+the call list scrolls. Holding or stepping changes only the observer's position.
+Follow live returns to the latest evidence. Keep the circuit and result available
+after success or failure. Identify missing evidence explicitly. Showing a circuit
+must never start another run or discard the engineer's edits or saved layout.
+
 For Verify, Project code draws Fixtures hold and the scenario evidence from the same `scenario-verification.v1` answer. Match the revision, scenarios and working manifest to the displayed assembly. A pinned import uses the repository name in its working manifest so that a display label cannot change its digest. Each declared scenario and case pair must have exactly one result for its bound kernel and expected outcome. Count a case only when it holds and its observed outcome matches. Rendering a result runs no fixtures. Only a complete VERIFIED answer supplies the verification digest for Publish.
 
 ## Canonical Gherkin starts every repair

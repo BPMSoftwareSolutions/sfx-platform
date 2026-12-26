@@ -198,6 +198,17 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then I see its revision, contracts and the project revision
     And Bind keeps my choice for this revision without starting Transform
 
+  @scenario:watch-transform @providers:ide-js
+  Scenario: Watch Transform run across the estate
+    Given I have an imported repository or a saved Assembly
+    When I press Transform
+    Then the integrated circuit opens automatically in Project code
+    And I see the run ID and the active call beside the circuit
+    And each provider lights up as it runs
+    And I can tell repeated calls to the same provider apart
+    And the list of calls scrolls without pushing the circuit out of view
+    And the circuit stays visible with the outcome or failure when the run ends
+
   @scenario:step-live-provider @providers:ide-js
   Scenario: Step into the actual calls of a project command
     Given I press Transform with a bound provider
@@ -205,6 +216,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then I see the called provider and the operation that called it
     And I can step over a call or step out to the caller
     And holding my place lets the estate continue running
+    And the circuit follows the call I select until I choose Follow live
     And I can inspect the same trace after the command stops
     And First failure selects the failed operation and shows its failure code
 
@@ -213,6 +225,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Given I have a bound Transform provider or an imported estate capability
     When I choose Run history and open a recorded run
     Then I see its run ID, recorded result and calls in order
+    And the integrated circuit stays visible as I step through the recorded calls
     And the trace selects the first failed operation even when the command completed
     And I can step through the calls and choose Repair provider
     And Compare proposal uses recorded input only when the run and operation digests both match

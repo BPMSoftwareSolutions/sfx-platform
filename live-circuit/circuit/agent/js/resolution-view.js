@@ -2685,9 +2685,12 @@ const outputShown = (D, s) => s.ide.enabled && !s.build && s.executed.includes(s
  * alongside the preview and the proof when either is in use.
  * @param {any} D @param {any} s */
 const showBuildCircuit = (D, s) => !s.ide.diagram || s.ide.diagram !== s.ide.file || !!buildPreview(D, s) || s.lang?.active || !!proveActive(D, s);
+/** The trace owns a document alongside the files and Assembly. @param {any} D @param {any} s */
+const traceDocument = (D, s) => !s.build && !D.bindingEditor && D.verbRun?.trace?.visible;
 /** Every window the state draws, by id: one for each file open. @param {any} D @param {any} s @returns {string[]} */
 export function presentOf(D, s) {
   const mode = modeOf(D, s), out = s.ide.hidden ? [] : ['explorer'];
+  if (traceDocument(D,s)) out.push('circuit');
   if (mode === 'preview') return [...out, 'application', 'page', ...(s.dock ? ['agent'] : [])];
   if (mode === 'assembly') return [...out, 'page', 'scenario', ...(s.dock ? ['agent'] : [])];
   const files = projectFiles(D, workspaceApi(D, s));
@@ -2696,6 +2699,17 @@ export function presentOf(D, s) {
     return [...out, ...(showBuildCircuit(D, s) ? ['circuit'] : []), ...open, ...(buildPreview(D, s) ? ['application'] : []), ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
   }
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), 'scenario', ...(s.dock ? ['agent'] : [])];
+}
+/** Bring the run forward once. Subsequent events respect the engineer's choice of tab.
+ * @param {any} D @param {any} s */
+export function openProviderTrace(D, s) {
+  if (!traceDocument(D,s)) return s;
+  const mode = modeOf(D,s), present = presentOf(D,s), active = 'circuit';
+  const a = settled(D.windows,s.lay,mode,present,active);
+  let lay = s.lay;
+  if (a.maxed && a.maxed !== active) lay = pressWindows(D.windows,lay,mode,'lay:max:' + a.maxed,{present,active});
+  if (a.hidden.includes(active)) lay = pressWindows(D.windows,lay,mode,'lay:show:circuit',{present,active});
+  return { ...s, windowTab:active, lay:{ ...lay, menu:null, peek:null } };
 }
 /** Is a window on the screen: drawn by the mode, not hidden, folded away (but the one slid out), behind another tab or the one maximized. @param {any} D @param {any} s @param {string} id */
 export function drawnOf(D, s, id) {
@@ -2873,7 +2887,8 @@ export function resolutionPage(D, s) {
   // same circuit as the coding agent, in the active work pane.
   const host = wins.find(w => w.id === (s.build ? 'circuit' : s.ide.enabled ? 'file:' + s.ide.file : 'page'));
   const panel = providerPanel(D,esc);
-  if (host && panel) host.html = panel;
+  if (traceDocument(D,s)) add('circuit', { title:'Integrated circuit', sub:D.verbRun.id.slice(0,8), html:panel, close:'trace:hide' });
+  else if (host && panel) host.html = panel;
   else if (host && !D.verbRun?.trace && D.verbRun?.pending && D.verbRun.svg) {
     host.html = `<div class="ca-circuit wb-surface sr-live-provider">${String(D.verbRun.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>`;
   }

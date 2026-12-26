@@ -98,27 +98,30 @@ export function drawEstate(S, D) {
   list.forEach((ch, i) => {
     const c = S.E.circuits[ch.cap];
     const first = ch.runs[0];
-    const worst = ch.runs.find((/** @type {any} */ z) => z.outcome.classification === ch.end) ?? first;
-    const own = c ? worst.r : null;
+    // A stepped trace selects an invocation, even when the same chip has several calls.
+    const focus = D.focusKey == null ? null : ch.runs.find((/** @type {any} */ z) => z.key === D.focusKey);
+    const shown = focus ?? ch.runs.find((/** @type {any} */ z) => z.outcome.classification === ch.end) ?? first;
+    if (focus && ch.end !== 'unread') ch.end = focus.outcome.classification;
+    const own = c ? shown.r : null;
     const lights = own && ch.lay ? lightsOf(S.E, D, ch.cap, own, null) : new Map();
     // The chip's observation band says what the run recorded of it, as the circuit it opens says it.
     const observed = own ? fill(D.surface.circuit.observed, { id: own.outcome.id, n: own.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: own.steps.length }) : null;
     const words = W.ends[ch.end];
     // The chip names the scenario its circuit draws when its capability has more than one, and how many.
     const sx = scenarioOf(D, S.E, ch.cap), many = sx.scenarios.length > 1, said = many ? fill(W.scenario, { scenario: sx.scenario, n: sx.scenarios.length, cap: sx.cap }) : ch.cap;
-    out.push(`<g class="chip end-${ch.end}" style="--i:${i}" data-t="chip:${esc(ch.cap)}" data-cmd="${cmd({ open: ch.cap })}" tabindex="0" role="button" aria-label="${esc(fill(W.chipAria, { id: said, end: fill(words, { id: own ? own.outcome.id : first.outcome.id }) }))}">${many ? `<title>${esc(said)}</title>` : ''}`);
+    out.push(`<g class="chip end-${ch.end}" style="--i:${i}" data-t="chip:${esc(ch.cap)}"${focus ? ' aria-current="step"' : ''} data-cmd="${cmd({ open: ch.cap })}" tabindex="0" role="button" aria-label="${esc(fill(W.chipAria, { id: said, end: fill(words, { id: shown.outcome.id }) }))}">${many ? `<title>${esc(said)}</title>` : ''}`);
     out.push(`<rect class="chip-box" x="${ch.x}" y="${ch.y}" width="${ch.w}" height="${ch.h}" rx="12"/>`);
     if (c?.emblem) out.push(`<image href="${esc(fill(D.look.art, c.emblem))}" x="${ch.x + 10}" y="${ch.y + 7}" width="22" height="22"/>`);
     else out.push(glyph(D.kinds.kinds.capability.glyph, ch.x + 12, ch.y + 9, 18, 'chip-g'));
     out.push(`<text class="chip-name" x="${ch.x + 40}" y="${ch.y + 23}">${esc(cut(many ? fill(W.scenarioName, { scenario: sx.scenario, n: sx.scenarios.length }) : ch.cap, ch.w - 140, 14))}</text>`);
     out.push(`<text class="chip-go" x="${ch.x + ch.w - 12}" y="${ch.y + 22}" text-anchor="end">${esc(W.maintain)}</text>`);
     if (ch.lay) out.push(`<svg x="${ch.x + L.chip.inset}" y="${ch.y + L.chip.head}" width="${ch.w - L.chip.inset * 2}" height="${L.chip.body}" viewBox="0 0 ${ch.lay.w} ${ch.lay.h}" preserveAspectRatio="xMidYMid meet">${drawCircuit(ch.lay, { D, c, cap: ch.cap, mini: true, lights, observed }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>`);
-    const endId = own ? own.outcome.id : first.outcome.id;
+    const endId = shown.outcome.id;
     out.push(`<text class="chip-end" x="${ch.x + 14}" y="${ch.y + L.chip.head + L.chip.body + 18}">${esc(fill(words, { id: endId }))}</text>`);
     out.push(`<text class="chip-n" x="${ch.x + 14}" y="${ch.y + L.chip.head + L.chip.body + 33}">${esc(fill(ch.runs.length === 1 ? W.one : W.many, { n: ch.runs.length }))}</text>`);
     out.push('</g>');
     // A sibling keeps the link out of the Maintenance button and its delegated click handler.
-    const link = D.explorerLink?.(worst);
+    const link = D.explorerLink?.(shown);
     if (link) {
       const x = ch.x + ch.w - 12, y = ch.y + L.chip.head + L.chip.body + 33;
       out.push(`<a class="chip-explore" href="${esc(link.href)}" aria-label="${esc(ch.cap + ' ' + link.label)}"><rect x="${x - 84}" y="${y - 16}" width="90" height="24" rx="4" fill="transparent"/><text class="chip-go" x="${x}" y="${y}" text-anchor="end">${esc(link.label)}</text></a>`);
