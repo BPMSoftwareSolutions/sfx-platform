@@ -72,6 +72,31 @@ In a saved Build, run the fixtures from Circuit view. Scenario run shows each re
 
 For a transformed project, press **Verify** to load the fixture inputs and provider answers for this revision. Select a circuit in Explorer, choose a fixture, toggle a breakpoint in the gutter and press **Debug file**. Follow the same pause in Circuit or SEJ JSON. Check stepping, continue and Debug every fixture. The editor runs the current file against the recorded data. This does not call the repair agent or count as a new verification.
 
+## Generate expressions from canonical rule rows
+
+The [generator project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=ccf77eba-cfb2-d57a-30e3-eada820c3fb3&view=assembly)
+owns generation from typed feature rows. Its first revision uses the shared editor bootstrap
+described by `feature-rule` and `feature-case` in the
+[editor feature](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).
+In Build put these directives on separate lines of the feature. They are ordinary comments for
+a Gherkin reader outside Project code. The editor reserves the prefix `#@` and refuses unknown rows.
+
+| Row | Meaning |
+| --- | --- |
+| `#@const step.field = JSON` | Set a request field to that value, keeping its type. |
+| `#@map step.field = expression` | Read an input or earlier step, or compose the field. |
+| `#@rule step.name = expression` | Name an intermediate value within that local step. |
+| `#@rule step = expression` | Return the step's value. Put its named rows first. |
+| `#@answer JSON` | Provide an object schema whose contractId property fixes the feature's result contract. |
+| `#@case JSON` | Supply a named example's label, given, optional answers, outcome and check. The check object maps result paths to expected values. |
+
+Use dotted references, JSON scalars, lists, records and the pure operations in the
+[shared reader](../../../live-circuit/circuit/sej/js/feature-rules.js). For example,
+`map(items,item,item.name)` returns the name of each item. A quoted expression produced
+by `pathOf`, `literalOf`, `objectOf` or `equalTo` is data. A row cannot execute text or start a
+provider. Resolve the first named error before saving, then reopen the project and run its
+fixtures. A scaffold and an estate admission are separate evidence.
+
 ## Check estate compilation
 
 Open the saved feature in a Build project and press **Compile feature**.

@@ -96,6 +96,48 @@ function whole(...fixtures) {
 }
 const of = (D, s, scenario) => scenarioEvidence(D, s).scenarios.find(x => x.id === scenario);
 
+test('feature-rule: declarative mappings, objects, collections and checked cases survive a Build round trip', () => {
+  const rows = [
+    '#@const revision.method = "GET"',
+    '#@map tree.url = concat("https://example.org/",revision.rootTreeSha)',
+    '#@rule inventory.paths = map([revision,tree],item,item.httpStatus)',
+    '#@rule inventory.ok = every(paths,code,equals(code,200))',
+    '#@rule inventory = {status:if(ok,"RETURNED","REFUSED"),codes:paths,request:objectOf(object-from-entries(map(["url"],field,{key:field,value:pathOf(field)}))),check:equalTo(pathOf("tree.httpStatus"),literalOf(200))}',
+    '#@case ' + JSON.stringify({label:'Exact public commit',given,answers:answers(200),outcome:'RETURNED',check:{'codes.1':200,'request.fields.url.path':'url','check.right.value':200}})
+  ];
+  const text = reader + '\n' + rows.join('\n') + '\n', p = open(files(text));
+  const s = bind(p.D,p.s), src = sourceOf(p.D,s), f = src.examples[0];
+  assert.deepEqual(src.steps.map(st=>st.name),['revision','tree','inventory']);
+  const result = buildPress(p.D,s,'run-fixtures');
+  assert.equal(result.build.ran != null,true);
+  const back = open(buildKeptFiles(p.D,result));
+  assert.deepEqual(sourceOf(back.D,back.s),src);
+  assert.equal(src.examples.length,1);
+  assert.equal(buildPress(back.D,back.s,'run-fixtures').build.ran != null,true);
+  assert.equal(f.expect.check['codes.1'],200);
+  assert.equal(of(p.D,result,'read-pinned-commit').status,'passed');
+  const wrong = open(files(text.replace('"codes.1":200','"codes.1":404'))), bound = bind(wrong.D,wrong.s);
+  assert.equal(of(wrong.D,buildPress(wrong.D,bound,'run-fixtures'),'read-pinned-commit').status,'failed');
+});
+
+test('feature-rule: bad rows refuse at the source and preserve the previous circuit', () => {
+  const {D,s} = whole(['Exact public commit',200,'RETURNED']);
+  const earlier = sourceOf(D,s);
+  for (const row of ['#@map revision.url = tree.url','#@rule inventory = call("provider")',
+    '#@rule unknown = 1','#@map tree.method = revision.constructor','#@const tree.url = bad',
+    '#@rule inventory = {a:1,a:2}', '#@map revision.bad = commit', '#@rule inventory = missing',
+    '#@rule inventory = 1\n#@rule inventory = 2', '#@rule inventory = {status:1} window()']) {
+    const text = reader + row, result = compileOf(D,text);
+    assert.ok(result.refused, row);
+    assert.equal(result.line,text.split('\n').length,row);
+    assert.deepEqual(sourceOf(D,buildType(D,s,'input:build-feature',text)),earlier);
+  }
+  const clash = reader + '#@case ' + JSON.stringify({label:'Exact public commit',given,answers:answers(404),outcome:'REFUSED',check:{status:'REFUSED'}});
+  const typed = buildType(D,s,'input:build-feature',clash);
+  assert.match(typed.build.conflict.refused,/fixture differs/);
+  assert.deepEqual(sourceOf(D,typed),earlier);
+});
+
 // Transport doubles exercise the editor boundary only. No test result here qualifies an estate compiler.
 const compilerId = 'compile-gherkin', resultId = 'compiled-feature.v1', pin = 'c'.repeat(64);
 const compilerCase = ({ D, s }, change = {}) => {

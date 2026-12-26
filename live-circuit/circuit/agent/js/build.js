@@ -35,6 +35,7 @@
  */
 import { applySejEdits, fixtureRunOf, circuitDocOfSej, addressOf } from '../../sej/js/from-sej.js';
 import { specOfPart, featureOfGherkin, formatGherkin, conditionOf, WORKED_OUT } from '../../sej/js/feature.js';
+import { featureRules } from '../../sej/js/feature-rules.js';
 import { coverageOf, inputWords } from '../../sej/js/coverage.js';
 import { trialsOf, recordedRunOf, fixturesOf, leastOf } from '../../sej/js/paths.js';
 import { preview } from '../../sej/js/sej.js';
@@ -490,7 +491,9 @@ export function compileOf(D, text) {
   // A scenario names only providers its rows declare: refused at its tag.
   const rows = new Set((p.spec?.providers ?? []).map((/** @type {any} */ r) => r.id));
   const named = (p.spec?.scenarios ?? []).flatMap((/** @type {any} */ sc) => (sc.providers ?? []).filter((/** @type {string} */ id) => !rows.has(id)).map((/** @type {string} */ provider) => ({ refused: fill(W.undeclared, { provider }), line: lines.findIndex((l) => l.includes(`@scenario:${sc.id} `)) + 1 })));
-  const first = [p.refused ? p : null, row, ...named].filter(Boolean).sort((a, z) => a.line - z.line)[0];
+  const rules = p.spec ? featureRules(p.spec, WORKED_OUT, lines) : {};
+  if (rules.rows) p.spec.ruleRows = rules.rows;
+  const first = [p.refused ? p : null, row, ...named, rules.refused ? rules : null].filter(Boolean).sort((a, z) => a.line - z.line)[0];
   const spec = p.spec, missing = !spec ? null : !spec.input?.fields?.length ? W.noInput : !spec.outcomes?.length ? W.noOutcomes : !spec.providers?.length ? W.noProviders : null;
   const incomplete = !spec?.title || !spec.input?.contract || !spec.event?.responsibility || !spec.outcomeContract ||
     !spec.scenarios?.length || spec.scenarios.some((/** @type {any} */ s) => !s.given.length || !s.when.length || !s.then.length) ||
@@ -1307,6 +1310,17 @@ export function buildType(D, s, t, text) {
     const from = workOf(b), before = sourcesOf(D, from)[0];
     const extra = from.extra.map((/** @type {any} */ e) => e.source === b.spec?.id ? { ...e, source: c.spec.id } : e);
     const to = { ...from, scaffold:undefined, spec: c.spec, extra }, after = sourcesOf(D, to)[0];
+    if (c.spec.ruleRows) {
+      const generated = worldOf(D,{ spec:c.spec, done:[], typed:{} })[c.spec.id];
+      for (const example of generated.examples ?? []) {
+        const prior = before?.examples?.find((/** @type {any} */ f) => f.label === example.label);
+        const original = b.spec?.ruleRows && worldOf(D,{ spec:b.spec, done:[], typed:{} })[b.spec.id].examples?.find((/** @type {any} */ f) => f.label === example.label);
+        const retained = after.examples?.find((/** @type {any} */ f) => f.label === example.label);
+        if ((prior && canonical(prior) !== canonical(original) && canonical(prior) !== canonical(example)) ||
+            canonical(retained) !== canonical(example))
+          return { ...s, form, build:{ ...typed, conflict:{ refused:'Saved fixture differs from #@case · ' + example.label, line:typed.line } } };
+      }
+    }
     // A parseable intermediate keystroke can still delete a provider row or
     // give its name to another call. Never save such a partial revision.
     const changed = before?.steps.find((/** @type {any} */ step) => {

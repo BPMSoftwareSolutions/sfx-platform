@@ -17,6 +17,10 @@
     "levels"
   ],
   "properties": {
+    "ruleRows": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^#@(rule|map|const|case|answer) " }
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9.-]*$",

@@ -90,6 +90,7 @@ import { callsOf, endReached, passedOf } from './published.js';
 // The engine's declared operators (redact), so every preview and fixture run meets them.
 import './operators.js';
 import { validate } from './schema.js';
+import { applyFeatureRules, matchesResult } from './feature-rules.js';
 import { scaffoldOfFeature, undecidedOf, featureOfSource, conditionOf, WORKED_OUT } from './feature.js';
 
 /**
@@ -445,7 +446,7 @@ export function applySejEdits(world, edits = []) {
     else if (e.feature && !next[k]) {
       // A capability begins with its feature spec: its first SEJ is scaffolded from it, the outcomes the spec leaves undecided left open.
       const { open, ...s } = scaffoldSej(scaffoldOfFeature(e.feature, { world: next }));
-      next[k] = { ...undecidedOf(e.feature, s).source, feature: structuredClone(e.feature) };
+      next[k] = { ...applyFeatureRules(e.feature, undecidedOf(e.feature, s).source, WORKED_OUT), feature: structuredClone(e.feature) };
     } else if (e.scaffold) {
       const { open, ...s } = scaffoldSej(e.scaffold);
       next[k] = s;
@@ -736,7 +737,8 @@ export function* fixtureSteps(source, fixture, o = {}, path = []) {
   const outcome = caught ? null : ((source.outcomes ?? []).find((/** @type {any} */ x) => preview(x.when, { input }, named).value === true)?.id ?? null);
   const expect = fixture.expect ?? null;
   // It holds only when it reaches the outcome it expects: a caught run, or one that ends at no outcome, never holds. Testing takes no refusal as a pass.
-  const holds = !caught && outcome !== null && (expect ? outcome === expect.outcome : true);
   const last = steps.filter((x) => !x.skipped).at(-1);
-  return { label: fixture.label, given: fixture.given ?? {}, kernel: runKernel, steps, caught, outcome, expect, holds, result: last ? input[last.name] ?? null : null };
+  const result = last ? input[last.name] ?? null : null;
+  const holds = !caught && outcome !== null && (!expect || (outcome === expect.outcome && matchesResult(result, expect.check)));
+  return { label: fixture.label, given: fixture.given ?? {}, kernel: runKernel, steps, caught, outcome, expect, holds, result };
 }

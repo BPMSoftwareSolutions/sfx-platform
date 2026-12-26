@@ -130,6 +130,7 @@ export function gherkinOf(spec) {
     L.push('      ' + rowOf(['step', 'provider', 'kind', 'takes', 'spec', 'what it is asked for']));
     for (const p of spec.providers) L.push('      ' + rowOf([p.step, p.id, p.kind ?? '', (p.takes ?? []).join(', '), p.spec ?? '', p.says ?? '']));
   }
+  if (spec.ruleRows?.length) L.push('', ...spec.ruleRows.map((/** @type {string} */ row) => '  ' + row));
   for (const sc of spec.scenarios ?? []) {
     L.push('');
     L.push('  ' + ['@scenario:' + sc.id, ...(sc.status ? ['@status:' + sc.status] : []), ...(sc.providers?.length ? ['@providers:' + sc.providers.join(',')] : [])].join(' '));

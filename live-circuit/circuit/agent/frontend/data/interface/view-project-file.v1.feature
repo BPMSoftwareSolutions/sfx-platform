@@ -504,6 +504,25 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a late answer for different text or a changed compiler cannot replace my circuit
     And a local preview is never evidence of estate compilation
 
+  @scenario:feature-rule @providers:sej-editor,ide-js
+  Scenario: Generate the first expressions from declared rule rows
+    Given I name a local calculation or a request field in my canonical feature
+    When I save a #@rule, #@map or #@const row for that target
+    Then the editor generates its expression and shows it in SEJ JSON
+    And the rule can use inputs, earlier results, constants, objects and lists
+    And a duplicate, unknown or forward source points to its line and leaves the last good circuit intact
+    And a rule cannot run code, call a provider or change a binding
+    And reopening the feature restores its rules without starting a run
+
+  @scenario:feature-case @providers:sej-editor,run-scenario-circuit
+  Scenario: Keep a proving case with its canonical feature
+    Given my feature names the example and its expected outcome
+    When I supply the example input and recorded provider answers in a #@case row
+    Then I can run the generated fixture in Project code
+    And a different saved fixture with the same label is reported as a conflict
+    And the expected result is checked independently of the outcome name
+    And a refusal is never counted as a success
+
   @scenario:invalid-file @providers:sej-editor
   Scenario: Correct an invalid edit
     Given the working file has an error
