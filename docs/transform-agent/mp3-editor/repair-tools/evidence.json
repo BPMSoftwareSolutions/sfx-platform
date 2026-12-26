@@ -971,6 +971,415 @@
    }
   ]
  },
+ "afterTheFix": {
+  "release": "bb2c10a5",
+  "alteredInTheBrowser": "nothing",
+  "captures": [
+   {
+    "tool": "diagnose-run-failure",
+    "project": "dffcf3ca-c917-b4e0-0963-af5f567c9ad8",
+    "opened": "2026-12-26T11:27:27.458Z",
+    "page": "https://sidefx-web-staging.azurewebsites.net release bb2c10a5",
+    "savedFiles": {
+     "count": 11,
+     "identicalToSent": 11,
+     "digests": {
+      "features/diagnose-run-failure.feature": "sha256:fca22edb0e5c130b2d91ec445768ded8800591f8cf41c1ef3244f16c6d62d257",
+      "circuits/diagnose-run-failure.sej.json": "sha256:529b71a2d2d502ed2617cee6ce968bb4abda5725d11b274218c8676c097fbafb",
+      "bindings/read-run-evidence.json": "sha256:f2ad7157bc754dd76163a431f3a6771dc8d35b5846c8a88218d36afe5ca26871",
+      "fixtures/diagnose-run-failure.json": "sha256:ce985dd29c2834cc3a12b4a8f60f2a6ca0ffd2612cfc514bbc3d52434ec6303b",
+      "project.json": "sha256:f472f290144cc13d9df6e5af30128366df3772bb4e0206c365accaafa33611e4",
+      "edits/bind.json": "sha256:a61faad4205a03fadd598ef365246463cd60f9f88e18b51cf58696e3af92cd4c",
+      "edits/complete.json": "sha256:45732e7cd84a6e5be86ba91ac1aaddc7bbf94119855b14adc025f3ce67425c99",
+      "edits/conditions.json": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "edits/fixtures.json": "sha256:dd4bf12c4334bc836b5ee9ac95e8a01eb3f639937cfeda564d4f8eb3e2154d5e",
+      "edits/repair.json": "sha256:64034fd7a9f3e41f890037491dec09cc280b29690575a07e2811587990594421",
+      "build-project.json": "sha256:d5f25c4421aa6713aa587aafd17996cbacb9cd6ef842b0ad53ba5e7dafecf0ed"
+     }
+    },
+    "fixtures": {
+     "page": "Fixtures hold · 21 of 21",
+     "cases": 21,
+     "listed": 21
+    },
+    "live": {
+     "input": "run 5e6f372f, the null request at cursor 776 ahead of cursor 2270",
+     "expected": "BROKEN_CONTRACT_FOUND",
+     "pageShowed": "BROKEN_CONTRACT_FOUND",
+     "seconds": 15,
+     "calls": [
+      {
+       "provider": "read-run-evidence",
+       "run": "7777e1c9-a86d-ac28-1c2a-850b0822a28b",
+       "sentDigest": "sha256:00711ddda395612fb2055e33df97c9af59c91db0e94eac8dcd5f70eb377cd282",
+       "sent": "{\"principalId\":\"<person>\",\"runId\":\"5e6f372f-1e0d-d2bb-eb24-8b71cf3c9f2c\"}",
+       "received": {
+        "members": [
+         "status",
+         "runId",
+         "capabilityId",
+         "namespaceId",
+         "admittedAt",
+         "sessionId",
+         "captureStatus",
+         "traceComplete",
+         "latestCursor",
+         "materialDigest",
+         "run",
+         "graph",
+         "graphs",
+         "output",
+         "trust"
+        ],
+        "status": "READ",
+        "bytes": 914,
+        "digest": "sha256:6164261c496f58e731683356902bb59f8cfbb7d1c6ab4b921f84e7751318f33c",
+        "itsOwnOutputMember": {
+         "status": "UNTRANSFORMED",
+         "code": null
+        }
+       },
+       "storedAnswerIdentical": true
+      }
+     ],
+     "refusedByTheSession": []
+    },
+    "pageErrors": []
+   },
+   {
+    "tool": "compare-repair-results",
+    "project": "f758ac06-63a5-91e9-ced1-f42197743273",
+    "opened": "2026-12-26T11:27:27.449Z",
+    "page": "https://sidefx-web-staging.azurewebsites.net release bb2c10a5",
+    "savedFiles": {
+     "count": 12,
+     "identicalToSent": 12,
+     "digests": {
+      "features/compare-repair-results.feature": "sha256:3c1754560d59f8b85713e5a77d47b0de191ec6d97716fb06597f8db861fd87ae",
+      "circuits/compare-repair-results.sej.json": "sha256:183092dba33c36fb4409374677ceb1e99aa42c494bd118739aae6dc6d06270e7",
+      "bindings/read-run-evidence.json": "sha256:a53a3423641e67534f54970935d652bda2b366a495eaece3e1089d3588da2e6a",
+      "bindings/read-declared-capability-document.json": "sha256:50d374d03d57df2e7be672fd6cebfcacff965d8273338010b7dbd8dac4a822ad",
+      "fixtures/compare-repair-results.json": "sha256:74082046ddb5f854a89b287530276c45284523fee04e231f88c1f847e0c7bb10",
+      "project.json": "sha256:e11857f7966f89653b6c524830390575a03079f2c78dbc806815644c14c42ed8",
+      "edits/bind.json": "sha256:cc7718863c7318767b19c7bb601606a69ec42ee8c05e668ae293816c8eff5704",
+      "edits/complete.json": "sha256:6a6aec23515eb442acadde9ce05ce1c3b4fcc37648d9178797794e13c547ebaf",
+      "edits/conditions.json": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "edits/fixtures.json": "sha256:cec8e0b1c61f0967013bc8cbca75aa91d8da548225676145dd9056c6c5288f0e",
+      "edits/repair.json": "sha256:7c202c4d050bbcefaa32806d8fb4ba156beab8efca9f1aac22efb7a256496635",
+      "build-project.json": "sha256:e8044a815183c2efccd40a7b5ef385379a895790e2d5a77ee22a684bfb1f51d1"
+     }
+    },
+    "fixtures": {
+     "page": "Fixtures hold · 17 of 17",
+     "cases": 17,
+     "listed": 17
+    },
+    "live": {
+     "input": "run 5e6f372f and a stand-in repaired result",
+     "expected": "FIXED",
+     "pageShowed": "RESULT_MISSING",
+     "seconds": 29,
+     "calls": [
+      {
+       "provider": "read-run-evidence",
+       "run": "72302f9a-0d78-7c1d-adf6-70a39aa9b320",
+       "sentDigest": "sha256:00711ddda395612fb2055e33df97c9af59c91db0e94eac8dcd5f70eb377cd282",
+       "sent": "{\"principalId\":\"<person>\",\"runId\":\"5e6f372f-1e0d-d2bb-eb24-8b71cf3c9f2c\"}",
+       "received": {
+        "members": [
+         "status",
+         "runId",
+         "capabilityId",
+         "namespaceId",
+         "admittedAt",
+         "sessionId",
+         "captureStatus",
+         "traceComplete",
+         "latestCursor",
+         "materialDigest",
+         "run",
+         "graph",
+         "graphs",
+         "output",
+         "trust"
+        ],
+        "status": "READ",
+        "bytes": 914,
+        "digest": "sha256:6164261c496f58e731683356902bb59f8cfbb7d1c6ab4b921f84e7751318f33c",
+        "itsOwnOutputMember": {
+         "status": "UNTRANSFORMED",
+         "code": null
+        }
+       },
+       "storedAnswerIdentical": true
+      },
+      {
+       "provider": "read-run-evidence",
+       "run": "e78a62af-7afc-8230-ee71-5f28e1597aff",
+       "sentDigest": "sha256:94762c4343c48c1dfb33011778cb5a5f1717dd02692e7066c08a2342da0faa6e",
+       "sent": "{\"principalId\":\"<person>\",\"runId\":\"00000000-0000-4000-8000-000000000002\"}",
+       "received": {
+        "members": [
+         "status"
+        ],
+        "status": "NOT_FOUND",
+        "bytes": 22,
+        "digest": "sha256:0b406207a1affa3dd7941cabebeebf981c5b95ced35ddd7b35fb6e1b29b7b05e"
+       },
+       "storedAnswerIdentical": true
+      },
+      {
+       "provider": "read-declared-capability-document",
+       "run": "991b4a0a-08f3-dfde-d7bb-4b3028d973f1",
+       "sentDigest": "sha256:1336ea0ca2f19f7a3b07ce4d9fec4d49557a71d3e81fb7e925c35f6f16e2dbb2",
+       "sent": "{\"capabilityId\":\"transform-bind-feature-obligation\"}",
+       "received": {
+        "members": [
+         "capabilityId",
+         "documentInstalled",
+         "documentDigest",
+         "document"
+        ],
+        "status": null,
+        "bytes": 20190,
+        "digest": "sha256:a9f396b8378c3abedb671fd5cc2df41f7dd68ea333c6f27d3f1079bdab3a2da6"
+       },
+       "storedAnswerIdentical": true
+      }
+     ],
+     "refusedByTheSession": []
+    },
+    "pageErrors": []
+   },
+   {
+    "tool": "replay-provider-call",
+    "project": "8e5f14a5-80be-01c6-5aa3-d41166ddc8b0",
+    "opened": "2026-12-26T11:27:27.439Z",
+    "page": "https://sidefx-web-staging.azurewebsites.net release bb2c10a5",
+    "savedFiles": {
+     "count": 15,
+     "identicalToSent": 15,
+     "digests": {
+      "features/replay-provider-call.feature": "sha256:d6e43e1154ebf1d7600b092b55a76c33c53257440793f4b4f655f60a837a3231",
+      "circuits/replay-provider-call.sej.json": "sha256:179bd99ba7f00895d3d275df6cdedcaf6d3b2ca362d574502e2f1161c6ed21ae",
+      "bindings/read-run-evidence.json": "sha256:4ade76b08f2182fbbe836181ac2bfc92f070ae8150c00d696116cfc8d9f75dc0",
+      "bindings/read-run-trace-chunks.json": "sha256:ea6699c16ab36506ce8b1cc7caffb498e65aaf38d3c5970a30befe433f2a3b08",
+      "bindings/decode-trace-chunk.json": "sha256:bec1c82b1729e8979398e8d79e0caa0cc2bfd7d000a31cd6d17745e772836cb4",
+      "bindings/read-declared-capability-document.json": "sha256:52eb66b4d7da5c0631186b7bd9c5751a3c014a400a38b873277c06cb5ee5e391",
+      "bindings/run-declared-graph.json": "sha256:f82db43ca686c6bf635b3f35ac1fd6e1f6d6f73d37d27bfad42098388edf194a",
+      "fixtures/replay-provider-call.json": "sha256:398dfd7137014eb19c8b279e432296dc520aa7fefcc8422baf886e320168d007",
+      "project.json": "sha256:31ec084b08ba3d5c309af1ed4aebaf1073b74e1ead621f69442897bf3d30f1ba",
+      "edits/bind.json": "sha256:d3d682672c774d21119c5b15ed01566b962505ba1da64f514ce231fb78c42568",
+      "edits/complete.json": "sha256:8ec7ecebd12f40a7d8bf1f2bec2993d9c5a795c674d855fd3f3d47397d1732df",
+      "edits/conditions.json": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "edits/fixtures.json": "sha256:525a9ddf03848251d1024b3d3a5258839e078d94e1cfb5659ea3342b5f1ae2b8",
+      "edits/repair.json": "sha256:8343d6e02fc48a3044764cad0191af7a72ad73f94c8f7a3286016a24e948d39a",
+      "build-project.json": "sha256:5c67e6bf0c270ed495f0531cf1de29f959d8edc5d5c70c1e643f8d5141ad46d3"
+     }
+    },
+    "fixtures": {
+     "page": "Fixtures hold · 13 of 13",
+     "cases": 13,
+     "listed": 13
+    },
+    "live": {
+     "input": "decide at cursor 1001 as recorded, its input kept by digest only",
+     "expected": "EVIDENCE_INCOMPLETE",
+     "pageShowed": "EVIDENCE_INCOMPLETE",
+     "seconds": 62,
+     "calls": [
+      {
+       "provider": "read-run-evidence",
+       "run": "e8ac37ab-1ca7-a08f-7b68-18a9a5fd0310",
+       "sentDigest": "sha256:d76d3f0966b1e5beb5c70d360ce79edd2d5cce4e6cacec0129ee91ab15221572",
+       "sent": "{\"runId\":\"5e6f372f-1e0d-d2bb-eb24-8b71cf3c9f2c\",\"principalId\":\"<person>\"}",
+       "received": {
+        "members": [
+         "status",
+         "runId",
+         "capabilityId",
+         "namespaceId",
+         "admittedAt",
+         "sessionId",
+         "captureStatus",
+         "traceComplete",
+         "latestCursor",
+         "materialDigest",
+         "run",
+         "graph",
+         "graphs",
+         "output",
+         "trust"
+        ],
+        "status": "READ",
+        "bytes": 914,
+        "digest": "sha256:6164261c496f58e731683356902bb59f8cfbb7d1c6ab4b921f84e7751318f33c",
+        "itsOwnOutputMember": {
+         "status": "UNTRANSFORMED",
+         "code": null
+        }
+       },
+       "storedAnswerIdentical": true
+      },
+      {
+       "provider": "read-run-trace-chunks",
+       "run": "b6bf1769-6574-3d93-e7a0-3575dc59f8da",
+       "sentDigest": "sha256:d76d3f0966b1e5beb5c70d360ce79edd2d5cce4e6cacec0129ee91ab15221572",
+       "sent": "{\"runId\":\"5e6f372f-1e0d-d2bb-eb24-8b71cf3c9f2c\",\"principalId\":\"<person>\"}",
+       "received": {
+        "members": [
+         "status",
+         "runId",
+         "chunkCount",
+         "lastCursor",
+         "chunks"
+        ],
+        "status": "READ",
+        "bytes": 587687,
+        "digest": "sha256:88d4c2df5ac246f3755cd23f31c32b49d2e61634af1497da83d8b4574aeecb40"
+       },
+       "storedAnswerIdentical": true
+      },
+      {
+       "provider": "decode-trace-chunk",
+       "run": "14e9f60c-60dc-5bdb-2e33-f8bbb99c085f",
+       "sentDigest": "sha256:fa19f8985422337e325963232e5e3a43f3cf85adbce4cfdc703e5213f9592fe9",
+       "sent": "{\"content\":\"W7oAyIhEfQjQCB0+5+33n6r1qz2ml+JzVd1KF7uJscMPESRBmyOa0gEhefr08V9m2pvLRrmSrLdGd99nn5n4I/3skF003TtVIkAGBL8T+SNAFvdl3XTP9Htc3JrPknZlAdmDLFZ2V5aUfKRSZFyuJPc2SBRKQa7q9/qpanoxwQ6OwYFyR8oSssRFKuWJy0KZyD7f5Gz/tHf/5MES8GiQPLah/n7v+/9v0vPu/Xp2JKvNFpgCosGajCUUtLv3dZ+/p7WYZEiIiIA/s//6aVrf1/v++/M0T2/bfX5c/nVYXq/z9nY//L9/rM2x5gVll4Oucj6c7Xg8rEfzQx9LTxeceLHTXB3T0yQp8LM8zdXxNC37NE8mlge1g8V32jN6FhtU/Of0…",
+       "received": {
+        "members": [
+         "contractId",
+         "status",
+         "events"
+        ],
+        "status": "DECODED",
+        "bytes": 524549,
+        "digest": "sha256:cc15ca49a42ce4725cf699ee29c90295c10df64d9229f4711da45a04a650beca"
+       },
+       "storedAnswerIdentical": true
+      },
+      {
+       "provider": "decode-trace-chunk",
+       "run": "a4a85382-f2b8-0161-0208-edbcc62b5f99",
+       "sentDigest": "sha256:fa19f8985422337e325963232e5e3a43f3cf85adbce4cfdc703e5213f9592fe9",
+       "sent": "{\"content\":\"W7oAyIhEfQjQCB0+5+33n6r1qz2ml+JzVd1KF7uJscMPESRBmyOa0gEhefr08V9m2pvLRrmSrLdGd99nn5n4I/3skF003TtVIkAGBL8T+SNAFvdl3XTP9Htc3JrPknZlAdmDLFZ2V5aUfKRSZFyuJPc2SBRKQa7q9/qpanoxwQ6OwYFyR8oSssRFKuWJy0KZyD7f5Gz/tHf/5MES8GiQPLah/n7v+/9v0vPu/Xp2JKvNFpgCosGajCUUtLv3dZ+/p7WYZEiIiIA/s//6aVrf1/v++/M0T2/bfX5c/nVYXq/z9nY//L9/rM2x5gVll4Oucj6c7Xg8rEfzQx9LTxeceLHTXB3T0yQp8LM8zdXxNC37NE8mlge1g8V32jN6FhtU/Of0…",
+       "received": {
+        "members": [
+         "contractId",
+         "status",
+         "events"
+        ],
+        "status": "DECODED",
+        "bytes": 524549,
+        "digest": "sha256:cc15ca49a42ce4725cf699ee29c90295c10df64d9229f4711da45a04a650beca"
+       },
+       "storedAnswerIdentical": true
+      },
+      {
+       "provider": "read-declared-capability-document",
+       "run": "6dc4e404-2aef-be21-2c8d-86e221946663",
+       "sentDigest": "sha256:1336ea0ca2f19f7a3b07ce4d9fec4d49557a71d3e81fb7e925c35f6f16e2dbb2",
+       "sent": "{\"capabilityId\":\"transform-bind-feature-obligation\"}",
+       "received": {
+        "members": [
+         "capabilityId",
+         "documentInstalled",
+         "documentDigest",
+         "document"
+        ],
+        "status": null,
+        "bytes": 20190,
+        "digest": "sha256:a9f396b8378c3abedb671fd5cc2df41f7dd68ea333c6f27d3f1079bdab3a2da6"
+       },
+       "storedAnswerIdentical": true
+      }
+     ],
+     "refusedByTheSession": []
+    },
+    "pageErrors": []
+   },
+   {
+    "tool": "validate-provider-handoff",
+    "project": "8de28223-4b73-c799-abe8-8c777c416c2b",
+    "opened": "2026-12-26T11:27:27.444Z",
+    "page": "https://sidefx-web-staging.azurewebsites.net release bb2c10a5",
+    "savedFiles": {
+     "count": 12,
+     "identicalToSent": 12,
+     "digests": {
+      "features/validate-provider-handoff.feature": "sha256:5f1817d987ee7168ba844748c08095e878fd71e4cf5dee3e0346ecbec3659524",
+      "circuits/validate-provider-handoff.sej.json": "sha256:003a2ce1d7ab620ca66d6b1bc3792b501346d093038c1a93266582be9e6f7549",
+      "bindings/read-declared-capability-document.json": "sha256:7d82a02d62cbc6ed783ca35036257bf2984175ab723d36dc9a5827d18aca05c6",
+      "bindings/read-declared-contracts.json": "sha256:e2e63c534843ed25eb83fd7f45adb9923e47442b2ad81d0ea49718d4160e6fed",
+      "fixtures/validate-provider-handoff.json": "sha256:5dbeeb7c091399cc0cfaa65e787dcf1e6d24c39a5b93ca682d812d991c8c42c9",
+      "project.json": "sha256:0838c2002a9b5684c02b6e2e47244a3e99f2000af575ff4e419a790f54d5b6bf",
+      "edits/bind.json": "sha256:4f380a6638c6320151692c40778df1d54bee51030ccfe3c53bba4c673ce4e840",
+      "edits/complete.json": "sha256:a3ea7c2f2bc9d191fbc1ade719f5fe89c61707e1b746fb84bd4692dde60247ca",
+      "edits/conditions.json": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "edits/fixtures.json": "sha256:83197463b0b4f925b74eda71dd37fc9de27c339cb262822901eb0254dff9163a",
+      "edits/repair.json": "sha256:17cce71657913647159e9cebd6a8dce2fb000acbef5903e7c53b8d1b060a9e8d",
+      "build-project.json": "sha256:94f1408f9f2234983f408f15c0b44fb36c8b509a4291d357374f0a12da419f4f"
+     }
+    },
+    "fixtures": {
+     "page": "Fixtures hold · 8 of 8",
+     "cases": 8,
+     "listed": 8
+    },
+    "live": {
+     "input": "the null request of run 5e6f372f, cursor 776",
+     "expected": "HANDOFF_BROKEN",
+     "pageShowed": "HANDOFF_BROKEN",
+     "seconds": 20,
+     "calls": [
+      {
+       "provider": "read-declared-capability-document",
+       "run": "12b29a2b-7b73-b15f-1ee7-b0441399424d",
+       "sentDigest": "sha256:1336ea0ca2f19f7a3b07ce4d9fec4d49557a71d3e81fb7e925c35f6f16e2dbb2",
+       "sent": "{\"capabilityId\":\"transform-bind-feature-obligation\"}",
+       "received": {
+        "members": [
+         "capabilityId",
+         "documentInstalled",
+         "documentDigest",
+         "document"
+        ],
+        "status": null,
+        "bytes": 20190,
+        "digest": "sha256:a9f396b8378c3abedb671fd5cc2df41f7dd68ea333c6f27d3f1079bdab3a2da6"
+       },
+       "storedAnswerIdentical": true
+      },
+      {
+       "provider": "read-declared-contracts",
+       "run": "57c0ed66-9981-de42-404e-b3f19d5009be",
+       "sentDigest": "sha256:9c64d667ff4efe8716bb72768e0b7ed44155d05e68056cdc1178db4645c32582",
+       "sent": "{\"contractId\":\"transform-bind-feature-obligation-request.v1\"}",
+       "received": {
+        "members": [
+         "contractId",
+         "status",
+         "estateModelPk",
+         "catalogDigest",
+         "catalogCount",
+         "matchingCount",
+         "returnedCount",
+         "offset",
+         "limit",
+         "contracts"
+        ],
+        "status": "READ",
+        "bytes": 798,
+        "digest": "sha256:6fcd231eb6d2ef665e9d66b12e7c0546c8d5950dc5a45097efb0b9117ce64f49"
+       },
+       "storedAnswerIdentical": true
+      }
+     ],
+     "refusedByTheSession": []
+    },
+    "pageErrors": []
+   }
+  ]
+ },
  "independentChecks": [
   {
    "claim": "the trace is whole",

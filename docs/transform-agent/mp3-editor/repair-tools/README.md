@@ -2,7 +2,7 @@
 
 [Transform Agent](../../README.md) · [Repair plan](../repair-plan.md) · [Documentation index](../../../README.md)
 
-Recorded on 2026-12-26 from the signed-in web app on staging, release `e0a4a34a`. This is a dated record. It changes no requirement.
+Recorded on 2026-12-26 from the signed-in web app on staging, release `e0a4a34a`. The page bug found here was fixed the same day in `bb2c10a5`, and the affected tools were run again. This is a dated record. It changes no requirement.
 
 ## Result
 
@@ -11,7 +11,7 @@ All eight tools exist as projects in Project code. Every saved file matches what
 Live, with one loaded input each:
 
 - **Four give the expected answer:** Validate Provider Handoff, Qualify Capability Revision, Prepare Transform Evidence and Resume Transform.
-- **Three are stopped by one bug in the page:** Diagnose Run Failure, Compare Repair Results and Replay Provider Call. With that one line changed in the tester's browser, all three answer correctly.
+- **Three were stopped by one bug in the page, now fixed:** Diagnose Run Failure, Compare Repair Results and Replay Provider Call. All three answer correctly on release `bb2c10a5`.
 - **One was not run to the end:** Publish Capability Repair writes to the estate, so the test session refused the write.
 
 None of the tools is declared in the estate, and mp3-editor itself is not repaired.
@@ -20,7 +20,7 @@ None of the tools is declared in the estate, and mp3-editor itself is not repair
 
 ## Each tool, live
 
-Each project was opened from the project list. **Run**, **Load input** and **Send request** were then pressed as an engineer would.
+Each project was opened from the project list. **Run**, **Load input** and **Send request** were then pressed as an engineer would. These are the results before the fix.
 
 | Tool | Fixtures | Input sent | Page showed | Provider runs |
 | --- | --- | --- | --- | --- |
@@ -37,37 +37,38 @@ Each project was opened from the project list. **Run**, **Load input** and **Sen
 
 ## The page bug
 
-A provider's answer can have a member called `output`. The page takes that member for a wrapper and throws the rest away. `read-run-evidence` answers with the run's record and puts the run's own result in `output`, so the three tools receive `{"status":"UNTRANSFORMED","code":null}` and never see the run.
+A provider's answer can have a member called `output`. The page took that member for the answer and threw the rest away. `read-run-evidence` answers with the run's record and puts the run's own result in `output`, so the three tools received `{"status":"UNTRANSFORMED","code":null}` and never saw the run.
 
-The line is [runs.js:171](../../../../live-circuit/circuit/workbench/js/runs.js#L171):
+The line was in [runs.js](../../../../live-circuit/circuit/workbench/js/runs.js), in `follow`:
 
 ```js
+// before
 const output = body && Object.hasOwn(body, 'output') ? body.output : body;
+// after
+const output = body && Object.hasOwn(body, 'output') && (body.runId ?? runId) === runId ? body.output : body;
 ```
 
-A wrapper names the run that was just started. Checking for that separates the two cases:
+An answer that names another run is that run's record, so it now arrives whole. Every other envelope is still opened.
 
-```js
-const output = body && Object.hasOwn(body, 'output') && body.runId === runId ? body.output : body;
-```
+| Tool | Before the fix | After the fix, on staging | Is that right? | Provider runs after |
+| --- | --- | --- | --- | --- |
+| Diagnose Run Failure | `EVIDENCE_INCOMPLETE` | `BROKEN_CONTRACT_FOUND` at cursor 776 | Yes. The raw trace has its first null request there. | `7777e1c9` |
+| Compare Repair Results | Stopped | `RESULT_MISSING` | Yes. The stand-in repaired run does not exist. | `72302f9a` `e78a62af` `991b4a0a` |
+| Replay Provider Call | Stopped | `EVIDENCE_INCOMPLETE` | Yes. The run kept that input only as a digest. | `e8ac37ab` `b6bf1769` `14e9f60c` `a4a85382` `6dc4e404` |
 
-The second line was served to the test browser only. The saved projects, inputs and providers were the same.
+Validate Provider Handoff was sent again too and still answers `HANDOFF_BROKEN`.
 
-| Tool | Page as served | One line changed | Is that right? |
-| --- | --- | --- | --- |
-| Diagnose Run Failure | `EVIDENCE_INCOMPLETE` | `BROKEN_CONTRACT_FOUND` at cursor 776 | Yes. The raw trace has its first null request there. |
-| Compare Repair Results | Stopped | `RESULT_MISSING` | Yes. The stand-in repaired run does not exist. |
-| Replay Provider Call | Stopped | `EVIDENCE_INCOMPLETE` | Yes. The run kept that input only as a digest. |
-
-As served:
+Before:
 
 ![Diagnose Run Failure showing EVIDENCE_INCOMPLETE](diagnose-as-served.png)
 
-With the one line changed:
+After:
 
-![Diagnose Run Failure showing BROKEN_CONTRACT_FOUND](diagnose-one-line-changed.png)
+![Diagnose Run Failure showing BROKEN_CONTRACT_FOUND](diagnose-after-fix.png)
 
-**Status:** not fixed. Nothing in the repository or on staging was changed to show this. A fix needs its own test, because other pages that start runs use this function too.
+**The line first proposed here was wrong.** It opened an envelope only when the envelope named the run just started. Transform's result arrives as `{contractId, status, output}` with no run id, so Transform, Verify and the other project verbs would have failed. Their tests caught it before anything shipped. The proposal had been tried only on the three stopped tools.
+
+The [scenario](../../../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature) is `provider-answer`. [Its page test](../../../../live-circuit/circuit/agent/frontend/run-page.test.mjs) and [the envelope cases](../../../../live-circuit/circuit/workbench/follow.test.mjs) fail with the old line and pass with the new one.
 
 ## Two earlier failures, both closed
 
@@ -83,7 +84,7 @@ The second one shows the limit of fixtures: they can all hold while a live call 
 | Check | Result |
 | --- | --- |
 | Can the fixture count fail? One expected outcome was changed in the test browser only. | The page said **7 of 8** and named the case: "Expected HANDOFF_COMPLETE · Reached HANDOFF_BROKEN" ([screenshot](wrong-fixture-7-of-8.png)). |
-| Did the page receive what the providers answered? All 21 provider runs were read again from the run store with the CLI. | 21 of 21 identical. |
+| Did the page receive what the providers answered? All 32 provider runs, before and after the fix, were read again from the run store with the CLI. | 32 of 32 identical. |
 | Are the live answers right? The expected values were worked out in plain code from the raw trace, contracts and provider answers, without using any tool's circuit. | 13 of 13 hold. |
 
 Three of those 13 checks missed on their first run because they looked in the wrong place. Two expected the whole step answer to be null, but only its `dispatchRequest` is. One counted a capability the estate lists as `resolved: false`. The checks were corrected; no tool was changed.
@@ -92,6 +93,8 @@ Three of those 13 checks missed on their first run because they looked in the wr
 
 ## What this does not prove
 
+- **An answer with an `output` field and no run id is still opened as an envelope.** Its shape cannot be told from Transform's. Fixing that means the project verbs open their own envelope.
+- **Transform has not been run live since the fix.** Its envelopes are covered by tests.
 - **The fixtures' expected outcomes were written with the rules they test.** They show each tool does what was intended. The independent checks cover one input for each of seven tools. Publish has none.
 - **Qualify has only passed a small example.** A real project fails today, because Project code's bindings do not keep each provider's digest.
 - **Diagnose does not read the trace itself.** The caller supplies the calls and accepted outcomes. From the trace alone it answers `EVIDENCE_INCOMPLETE`.
@@ -114,10 +117,9 @@ No step was found that takes a Project code `.sej.json` directly, and none of th
 
 ## Next steps
 
-1. Fix the page bug with a test, then send the same three inputs again on staging.
-2. Add a control in Project code for a decision step.
-3. Try one tool, Validate Provider Handoff, through an existing route to an estate document. Installing it needs the owner's word.
-4. Use Diagnose and Validate on the real mp3-editor failure and repair the null requests at cursors 776, 1090, 1594 and 2266.
+1. Add a control in Project code for a decision step.
+2. Try one tool, Validate Provider Handoff, through an existing route to an estate document. Installing it needs the owner's word.
+3. Use Diagnose and Validate on the real mp3-editor failure and repair the null requests at cursors 776, 1090, 1594 and 2266.
 
 ## Check it yourself
 
@@ -125,7 +127,7 @@ No step was found that takes a Project code `.sej.json` directly, and none of th
 2. Open Validate Provider Handoff. Select **Fixtures** on the circuit and read the count under **Scenario run**.
 3. Press **Run**, choose the first case under **Load input**, then press **Send request**.
 4. Compare the outcome and provider answers with [evidence.json](evidence.json). Each new call gets its own run id.
-5. Repeat with Diagnose Run Failure. Until the page bug is fixed, it shows `EVIDENCE_INCOMPLETE`.
+5. Repeat with Diagnose Run Failure. It should show `BROKEN_CONTRACT_FOUND` with the first break at cursor 776.
 
 | Project | Id |
 | --- | --- |

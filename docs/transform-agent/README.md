@@ -48,7 +48,7 @@ tool does not yet fit its button and is not in the estate. The record names each
 
 Eight repair tools were built as Project code projects on 2026-12-26. The
 [analysis and evidence](mp3-editor/repair-tools/README.md) records what each one answered live,
-the page bug that stops three of them and what is still unproved. None is declared in the estate.
+the page bug that stopped three of them, its fix and what is still unproved. None is declared in the estate.
 
 ## Inspect the recorded evidence
 
