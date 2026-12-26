@@ -166,3 +166,11 @@ Feature: Run an SEJ project in Project code
     When I try to run it
     Then I see what needs fixing and how to proceed
     And no old response or fixture answer stands in for the result
+
+  @scenario:provider-input @providers:run-scenario-circuit,invocation-join
+  Scenario: Send each provider the fields its input declares
+    Given a circuit step asks a provider for a document by capabilityId
+    When I press Send request
+    Then the provider receives capabilityId where its contract expects it
+    And the run evidence shows the request wrapped only when its input declares a wrapper
+    And a response missing a required field identifies the provider and field

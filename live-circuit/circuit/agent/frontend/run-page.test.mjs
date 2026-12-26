@@ -303,7 +303,7 @@ test('view-circuit: a built file switches in place without executing or changing
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page', 'project-run', 'run-request', 'watch-request', 'explain-run']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page', 'project-run', 'run-request', 'watch-request', 'explain-run', 'provider-input']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);
@@ -522,7 +522,7 @@ test('run-request, watch-request, explain-run: use current input, call the decla
   const r = await runRequest(page, '{"email":"edited"}',io);
   assert.deepEqual(events,['input','call','answer']);
   assert.equal(calls.length,1);
-  assert.deepEqual(calls[0].input.payload,{email:'edited'});
+  assert.deepEqual(calls[0].input,{email:'edited'});
   assert.equal(r.outcome,'CORRECT');
   assert.equal(r.result.valid,false);
   open.build.preview.result = r;
@@ -531,6 +531,31 @@ test('run-request, watch-request, explain-run: use current input, call the decla
   ops.body.scenarios[0].authority.state = 'STALE';
   await assert.rejects(runRequest(page,preview.text.replace('""','"new"'),io),/declaration/);
   assert.equal(calls.length,1);
+});
+
+test('provider-input: the submitted object matches the declared shape, including an explicit envelope', async () => {
+  // In 84563848-ec72-d4ca-8a63-7906c1638056, cursor 10, a second payload hid
+  // capabilityId. Exercise the transport on an independent compiled circuit.
+  const { kept } = await buildPage(address);
+  const code = Object.fromEntries(Object.entries(kept).filter(([name]) => /^(features|circuits|bindings|fixtures)\//.test(name)));
+  code['project.json'] = JSON.stringify({project:id,interface:'api',files:[]});
+  const { D, s } = reopen(code);
+  const { page } = apply(D,s,'build:run').build.preview;
+  const ops = operations(address), scenario = ops.body.scenarios[0], input = scenario.inputs[0];
+  scenario.outcomes = [{terminal:true,contract:'email-address-validation.v1'}];
+  const request = {email:'edited'}, calls = [];
+  const send = () => runRequest(page,JSON.stringify(request),{
+    read: async () => ops, observe: async () => {},
+    invoke: async a => { calls.push(a.input); return {output:{contractId:'email-address-validation.v1',status:'INVALID'}}; }
+  });
+  await assert.rejects(send(),/validate-email-address.*lacks valid/);
+  assert.deepEqual(calls,[request]);
+  input.schema = {type:'object',required:['contractId','payload'],properties:{contractId:{const:input.contract},payload:input.schema}};
+  await assert.rejects(send(),/validate-email-address.*lacks valid/);
+  assert.deepEqual(calls[1],{contractId:input.contract,payload:request});
+  input.schema.properties.contractId.const = 'different.v1';
+  await assert.rejects(send(),/does not match/);
+  assert.equal(calls.length,2);
 });
 const lookup = await buildPage(stock);
 

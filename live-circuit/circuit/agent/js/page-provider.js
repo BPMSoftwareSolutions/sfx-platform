@@ -3,7 +3,7 @@
 // no transport, executable templates or authority to choose a route.
 import { canonical } from '../../sej/js/declaration.js';
 import { validate } from '../../sej/js/schema.js';
-import { admissionOf, RUNS } from '../../workbench/js/runs.js';
+import { admissionOf, hostAdmissionOf, RUNS } from '../../workbench/js/runs.js';
 import { runSource } from '../../kernel/js/kernel.js';
 import { problems } from '../../contract-check.js';
 import { contracts } from './data.js';
@@ -135,15 +135,22 @@ export async function runRequest(page, text, io) {
         !d.digest || matches.length !== 1 || (port.definitionDigest && port.definitionDigest !== d.digest && port.definitionDigest !== 'sha256:' + d.digest))
         throw Error('Check the active declaration and binding for ' + provider + ' · expected one matching input.');
       const [input] = matches;
-      const admission = admissionOf(provider, RUNS.namespace, input.contract, request);
+      // Submit exactly the object we validate. A bare input is wrapped by
+      // its receiver. A contractId field alone can be ordinary request data.
       const envelope = input.schema.properties?.contractId && input.schema.properties?.payload;
-      if (validate(input.schema, envelope ? admission.input : request).length)
+      const admission = envelope && !(request?.contractId === input.contract && Object.hasOwn(request,'payload'))
+        ? admissionOf(provider, RUNS.namespace, input.contract, request)
+        : hostAdmissionOf(provider, RUNS.namespace, request);
+      if (validate(input.schema, admission.input).length)
         throw Error('Request does not match ' + input.contract + ' · check the binding.');
       const receipt = await io.invoke(admission, event);
       if (!Object.hasOwn(receipt, 'output')) throw Error(provider + ' · ' + (receipt.code ?? 'No confirmed response. Check Run history.'));
       const answer = receipt.output;
-      if ((expected && answer?.contractId !== expected) || validate(port.answer,answer).length)
-        throw Error('Unexpected response from ' + provider + ' · check the answer contract.');
+      const issue = validate(port.answer,answer)[0];
+      if ((expected && answer?.contractId !== expected) || issue) {
+        const problem = issue ? [issue.at,issue.message].filter(Boolean).join(' ') : 'check the answer contractId';
+        throw Error('Unexpected response from ' + provider + ' · ' + problem);
+      }
       await io.observe({ ...event, phase:'answer' });
       return { answer };
     }
