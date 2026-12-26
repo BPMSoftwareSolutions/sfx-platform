@@ -125,6 +125,20 @@ Feature: Run an SEJ project in Project code
     When I submit the form
     Then Live preview explains that the binding needs review and starts no run
 
+  @scenario:run-converted @providers:ide-js,convert-estate-capabilities,run-scenario-circuit
+  Scenario: Run a converted capability through the kernel
+    Given my project keeps a converted capability and the estate still has the same SEJ
+    When I enter its input and press Run on the kernel
+    Then the kernel runs that capability by name
+    And I see its run, the outcome it reached and its answer
+
+  @scenario:converted-moved-on @providers:ide-js,convert-estate-capabilities
+  Scenario: Start no run when the estate has moved on
+    Given the estate's SEJ differs from my project's, for the capability or one it calls
+    When I press Run on the kernel
+    Then the page names each capability that changed
+    And it starts no run
+
   @scenario:changed-page @providers:ide-js
   Scenario: A changed build needs assembly
     Given a file has changed since assembly

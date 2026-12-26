@@ -1,0 +1,52 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sidefx.io/schemas/coding-agent/estate-project.v2.json",
+ "title": "The estate capabilities a project was converted from",
+ "description": "Kept with a project as scenarios/estate.json: the capabilities chosen and those they call, each with its revision, the files it became and the digest of each, and what each is missing. The files are the project's own, so it opens without reading the estate.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contractId", "estateModel", "runs", "capabilities", "gaps"],
+ "properties": {
+  "contractId": { "const": "estate-project.v2" },
+  "estateModel": { "type": "integer" },
+  "runs": { "type": "array", "minItems": 1, "description": "The runs of convert-estate-capabilities that made it.", "items": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,80}$" } },
+  "capabilities": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["namespaceId", "capabilityId", "definitionDigest", "rootScenarioId", "chosen", "calls", "calledBy", "feature", "featureDigest", "sej", "sejDigest", "fixtures", "fixturesDigest"],
+    "properties": {
+     "namespaceId": { "type": "string", "minLength": 1, "maxLength": 400 },
+     "capabilityId": { "type": "string", "minLength": 1, "maxLength": 400 },
+     "definitionDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+     "rootScenarioId": { "type": ["string", "null"] },
+     "chosen": { "type": "boolean", "description": "Whether the person chose it. The rest are there because one chosen calls them." },
+     "calls": { "type": "array", "items": { "type": "string" } },
+     "calledBy": { "type": "array", "items": { "type": "string" } },
+     "feature": { "type": ["string", "null"], "description": "Its canonical Gherkin, word for word." },
+     "featureDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+     "sej": { "type": ["string", "null"], "description": "Its SEJ. The file has a line break after each part; without them it is the estate's text, which the digest names." },
+     "sejDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+     "fixtures": { "type": ["string", "null"] },
+     "fixturesDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+    }
+   }
+  },
+  "gaps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["capabilityId", "namespaceId", "gap", "says"],
+    "properties": {
+     "capabilityId": { "type": "string" },
+     "namespaceId": { "type": "string" },
+     "gap": { "type": "string", "pattern": "^[A-Z][A-Z_]{1,40}$" },
+     "says": { "type": "string", "minLength": 1 }
+    }
+   }
+  }
+ }
+}

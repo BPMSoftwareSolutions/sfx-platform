@@ -304,7 +304,7 @@ test('view-circuit: a built file switches in place without executing or changing
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page', 'project-run', 'run-request', 'watch-request', 'explain-run', 'provider-input', 'provider-answer']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'run-converted', 'converted-moved-on', 'changed-page', 'unsupported-page', 'project-run', 'run-request', 'watch-request', 'explain-run', 'provider-input', 'provider-answer']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);

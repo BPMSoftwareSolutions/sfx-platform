@@ -1,6 +1,6 @@
 // @ts-check
 import { icon } from '../../workbench/js/lens.js';
-import { debugInput } from './estate-project.js';
+import { debugInput, runsOnKernel } from './estate-project.js';
 import { linesOf, valuesOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf, fileSource, sejOutline, selectedFixture } from './project-files.js';
@@ -279,15 +279,16 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
     <option value="">Expected success</option>${successes.map((/** @type {any} */ o) =>
       `<option value="${esc(o.id)}"${ide.repairExpected === o.id ? ' selected' : ''}>${esc(o.id)}</option>`).join('')}</select>` : '';
   const providers = local ? f.value.steps.filter((/** @type {any} */ step) => step.provider).map((/** @type {any} */ step) => step.name) : [];
+  const kernel = local && runsOnKernel(estate, f);
   const input = local ? `<details class="ed-estate-input" open><summary>My debug input · ${esc(f.program.doc.given.contract)} · ${f.cases.length - 1} saved fixtures</summary>
-    <small>Use test data only. Nothing leaves this session.${providers.length ? ' Supply answers by step name · ' + esc(providers.join(', ')) : ''}</small>
+    <small>${kernel ? 'Run input stays in this session. Run on the kernel sends given to the estate.' : 'Use test data only. Nothing leaves this session.'}${providers.length ? ' Supply answers by step name · ' + esc(providers.join(', ')) : ''}</small>
     <textarea data-estate-input="${esc(f.path)}" aria-label="My debug input" spellcheck="false" autocomplete="off">${esc(ide.estateInputs?.[f.path] ?? debugInput(f))}</textarea>
-    <details><summary>Input schema</summary><pre>${esc(JSON.stringify(f.program.inputSchema, null, 2))}</pre></details></details>` : '';
+    <details><summary>Input schema</summary><pre>${esc(JSON.stringify(f.program.inputSchema, null, 2))}</pre></details>${kernel ? kernelHtml(D, f) : ''}</details>` : '';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
     ${estate ? `<section class="ed-members"><h3>Estate capabilities · ${estate.pins.length}</h3>
-      ${estate.pins.map((/** @type {any} */ p) => `<p><b>${esc(p.capabilityId)}</b> · ${esc(p.namespaceId)}<br><code>${esc(p.definitionDigest)}</code></p>`).join('')}
+      ${estate.pins.map((/** @type {any} */ p) => `<p><b>${esc(p.capabilityId)}</b> · ${esc(p.namespaceId)}${p.calledBy?.length ? ' · Called by ' + esc(p.calledBy.join(', ')) : ''}<br><code>${esc(p.definitionDigest)}</code></p>`).join('')}
       ${estate.loading ? '<p role="status">Reading canonical features, declarations and fixtures…</p>' :
-        estate.blocked ? `<p role="alert">Compile blocked · ${estate.blocked} capabilities need canonical Gherkin for this revision.</p>` : ''}
+        estate.blocked ? `<p role="alert">${estate.converted ? estate.blocked + ' of ' + estate.pins.length + ' need canonical Gherkin of their own.' : `Compile blocked · ${estate.blocked} capabilities need canonical Gherkin for this revision.`}</p>` : ''}
       ${estate.notes.map((/** @type {string} */ note) => `<p role="status">${esc(note)}</p>`).join('')}</section>` : ''}
     ${f.value.files.map((/** @type {any} */ v)=>button('open:'+v.path,badge(D,files[v.path])+'<span>'+esc(v.path)+'</span><code>'+esc(v.digest.slice(7,19))+'</code>','ed-entry',v.digest)).join('')}</div>`:'';
   return `<div class="ed-layout${frame?' debugging':''}${passive?' passive':''}">
@@ -315,6 +316,22 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
        <span>${esc(api.world.label)} · ${esc(f.digest.slice(7,19))}</span>
        ${manifest||passive||ide.diagram===f.path?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(ide.diagram===f.path&&!passive?W.circuitView:f.language.toUpperCase())}</span></footer>
     </div></div>`;
+}
+
+/** A converted capability's run through the kernel: its press, then its run, the outcome it reached and its answer. @param {any} D @param {any} f */
+function kernelHtml(D, f) {
+  const r = D.kernelRun?.path === f.path ? D.kernelRun : null;
+  const run = r?.run ? `<a href="/circuit/run-analysis?run=${encodeURIComponent(r.run)}">Run ${esc(r.run.slice(0, 8))}</a>` : '';
+  const said = !r ? '' : r.pending ? `<span role="status">${run || 'Checking the estate’s SEJ…'}${run ? ' · Running…' : ''}</span>`
+    : r.failure ? `<span role="alert" class="ed-fail">${esc(r.failure)}</span>${run}`
+    : `<span role="status"><strong class="${r.classification === 'failure' ? 'ed-fail' : 'ed-pass'}">${esc(r.outcome ?? r.says ?? 'No declared outcome')}</strong></span>${run}`;
+  return `<div class="ed-actions">${r?.pending ? '' : button('run-kernel', icon(GL.run) + '<span>Run on the kernel</span>', 'ed-action', 'Run on the kernel')}${said}</div>${
+    r && Object.hasOwn(r, 'answer') ? `<details open><summary>Its answer</summary><pre>${esc(answerText(r.answer))}</pre></details>` : ''}`;
+}
+/** An answer as far as a person reads it here; the run keeps all of it. @param {any} answer */
+function answerText(answer) {
+  const text = JSON.stringify(answer, null, 2) ?? 'null';
+  return text.length > 20000 ? text.slice(0, 20000) + '\n… ' + (text.length - 20000) + ' more characters are in the run.' : text;
 }
 
 /** @param {any} D @param {any} s @param {any} f */

@@ -261,6 +261,8 @@
     "name",
     "create",
     "creating",
+    "converting",
+    "keeping",
     "made",
     "refused",
     "again",
@@ -297,6 +299,12 @@
      "$ref": "#/$defs/words"
     },
     "creating": {
+     "$ref": "#/$defs/words"
+    },
+    "converting": {
+     "$ref": "#/$defs/words"
+    },
+    "keeping": {
      "$ref": "#/$defs/words"
     },
     "made": {

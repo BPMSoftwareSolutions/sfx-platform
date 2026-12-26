@@ -19,6 +19,7 @@
  *     operations  in order: { name, kind, platform, configuration, calls?, runs? }
  *   publishedSourceOf(doc, configurationOf)   the same from a circuit document whose steps keep their binding
  *   publishedWorldOf(graph)                   every scenario of a capability's whole declaration, each with the one it goes on to
+ *   wholeGraph(graph)                         a stored declaration read on its own: each rule beside the port that names it, each step named
  *   declaredWith(graph)                       what it says beyond the scenario a board draws, for that board
  *   stepsOf(source, world)                    every step that can run, by the name an answer is given under
  *   endReached(value, ends)                        the end a circuit reached, by its answer
@@ -77,6 +78,31 @@ export function publishedSourceOf(doc, configurationOf) {
 export function declaredWith(graph) {
   const root = graph.scenarios.find((/** @type {any} */ s) => s.scenarioId === graph.rootScenarioId), contracts = graph.contractAuthorities?.contracts ?? {};
   return { graph, inputSchema: contracts[root?.input.contract.contractId]?.schema, outputSchema: contracts[root?.outcome.contract.contractId]?.schema };
+}
+
+/**
+ * A stored declaration read on its own, with no other read beside it: a port that names one of the declaration's own transformations gets
+ * its expression, a step the declaration doesn't name takes the name of what it calls, and outcomes it doesn't declare are none. Nothing
+ * else changes, and the graph given is left as it is. @param {any} graph
+ */
+export function wholeGraph(graph) {
+  const rules = new Map((graph.semanticTransformations ?? []).map((/** @type {any} */ t) => [t.id, t.expression]));
+  const portBindings = graph.interfaceAuthority.portBindings.map((/** @type {any} */ b) => {
+    const c = b.configuration, expression = c && !c.expression ? rules.get(c.transformationId) : null;
+    return expression ? { ...b, configuration: { ...c, expression } } : b;
+  });
+  const executionAuthorities = graph.executionAuthorities.map((/** @type {any} */ a) => {
+    const names = new Set(a.operations.map((/** @type {any} */ op) => op.operationId).filter(Boolean));
+    return { ...a, operations: a.operations.map((/** @type {any} */ op) => {
+      if (op.operationId) return op;
+      const name = a.owningScenarioId + '.' + (op.scenarioId ?? op.portId ?? op.bodyCapabilityId);
+      let operationId = name;
+      for (let n = 2; names.has(operationId); n++) operationId = name + '-' + n;
+      names.add(operationId);
+      return { ...op, operationId };
+    }) };
+  });
+  return { ...graph, scenarioOutcomes: graph.scenarioOutcomes ?? [], executionAuthorities, interfaceAuthority: { ...graph.interfaceAuthority, portBindings } };
 }
 
 /** @param {any} graph a declaration's graphSource @returns {Record<string, any>} */

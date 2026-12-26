@@ -1,0 +1,186 @@
+// @ts-check
+// Convert several estate capabilities into one project (start-project.v1.feature) and run one through the kernel (run-page.v1.feature),
+// held scenario by scenario on what convert-estate-capabilities answered on staging, 2026-12-26: five real rows of an eleven-capability
+// answer. No account, provider call or network.
+// node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/converted-project.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { sha256 } from '../../sej/js/declaration.js';
+import { inputAdmissionOf } from '../../workbench/js/runs.js';
+import { foldEdits } from '../js/ide.js';
+import { saveSnapshot } from '../js/github-project.js';
+import { projectExperience } from '../js/project-experience.js';
+import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
+import { apply, initial, shellHtml, targets } from '../js/resolution-view.js';
+import { CONVERTER, ESTATE_FILE, convertEstate, convertedSnapshot, debugEstate, debugInput, estateWorkspace, repairEdit, runConverted, runsOnKernel } from '../js/estate-project.js';
+
+const answer = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-26/estate-conversion/answer.json.gz', import.meta.url))).toString('utf8'));
+const pinOf = (/** @type {any} */ c) => ({ namespaceId: c.namespaceId, capabilityId: c.capabilityId, definitionDigest: c.definitionDigest, rootScenarioId: c.rootScenarioId });
+const pins = answer.capabilities.map(pinOf), names = answer.capabilities.map((/** @type {any} */ c) => c.capabilityId);
+const byName = (/** @type {string} */ id) => answer.capabilities.find((/** @type {any} */ c) => c.capabilityId === id);
+const textOf = (/** @type {string} */ path) => answer.files.find((/** @type {any} */ f) => f.path === path).text;
+/** The converter as it answers: the rows asked for, from the kept answer. */
+const converter = (over = (/** @type {any} */ a) => a) => {
+  const asked = /** @type {any[]} */ ([]);
+  return { asked, run: async (/** @type {any} */ admission) => {
+    asked.push(admission);
+    const want = new Set(admission.input.capabilities.map((/** @type {any} */ c) => c.capabilityId)), capabilities = answer.capabilities.filter((/** @type {any} */ c) => want.has(c.capabilityId));
+    const paths = new Set(capabilities.flatMap((/** @type {any} */ c) => [c.feature, c.sej, c.fixtures]));
+    return { runId: 'run-' + asked.length, output: over(structuredClone({ ...answer, capabilities, gaps: answer.gaps.filter((/** @type {any} */ g) => want.has(g.capabilityId)), files: answer.files.filter((/** @type {any} */ f) => paths.has(f.path)) })) };
+  } };
+};
+const io = (over) => { const c = converter(over); return { ...c, current() {} }; };
+const convert = async () => convertedSnapshot('Several', await convertEstate(pins, io()));
+const open = (/** @type {Record<string, string>} */ files) => {
+  const D = projectExperience({ id: '12345678-0000-4567-bbbb-123456789abc', name: 'Several', glyph: 'folder', code: {}, from: null, entry: null });
+  D.estateProject = estateWorkspace(D, files[ESTATE_FILE], files);
+  return D;
+};
+/** What a project reads back once it is saved and reopened. */
+async function saved(/** @type {any} */ snapshot) {
+  const sent = /** @type {any[]} */ ([]);
+  await saveSnapshot(snapshot, { color: 'blue', current() {}, progress() {}, async run(/** @type {any} */ request) {
+    sent.push(request);
+    return { runId: 'id', output: { status: 'KEPT', command: request.subject, project: { name: snapshot.name }, projectId: 'id', conversationId: 'talk' } };
+  } });
+  return { sent, files: sent.slice(1).reduce((files, r) => foldEdits(files, r.input.edit), {}) };
+}
+/** A kept file's text as the estate has it: with the breaks a save adds taken out. @param {string} text */
+const own = (text) => [text.replace(/\n$/, ''), text.replaceAll('\n', '')];
+const circuit = 'circuits/adapt-job-market-intelligence-evidence.sej.json';
+
+test('start-estate: one project keeps each capability\'s Gherkin, SEJ and fixtures exactly, with its revision and digests', async () => {
+  const { files } = await saved(await convert()), D = open(files), { files: shown, notes } = D.estateProject;
+  assert.deepEqual(D.estateProject.pins.map((/** @type {any} */ p) => p.capabilityId), names);
+  for (const c of answer.capabilities) {
+    assert.equal(shown[c.feature].text, textOf(c.feature), c.capabilityId + ' Gherkin is word for word');
+    assert.ok(own(files[c.sej]).includes(textOf(c.sej)), c.capabilityId + ' SEJ is the estate\'s own text');
+    assert.ok(own(files[c.sej]).some((text) => sha256(text) === c.sejDigest));
+    if (c.fixtures) assert.equal(files[c.fixtures].replaceAll('\n', ''), textOf(c.fixtures));
+    const pin = D.estateProject.pins.find((/** @type {any} */ p) => p.capabilityId === c.capabilityId);
+    assert.deepEqual([pin.definitionDigest, pin.featureDigest, pin.sejDigest], [c.definitionDigest, c.featureDigest, c.sejDigest]);
+  }
+  assert.ok(Object.values(files).every((text) => text.split('\n').every((/** @type {string} */ line) => line.length < 100000)), 'no line is longer than a save takes');
+  assert.ok(!notes.some((/** @type {string} */ n) => /no longer|not in this project|could not/.test(n)), notes.join('\n'));
+});
+
+test('start-estate: every scenario of every capability opens as a circuit with its rules, and drawing it runs nothing', async () => {
+  const D = open((await convert()).files), circuits = Object.values(D.estateProject.files).filter((f) => f.kind === 'circuit');
+  const scenarios = answer.capabilities.flatMap((/** @type {any} */ c) => JSON.parse(textOf(c.sej)).scenarios.map((/** @type {any} */ s) => s.scenarioId));
+  assert.deepEqual(circuits.map((f) => f.scenario).sort(), scenarios.sort());
+  assert.ok(circuits.every((f) => f.value.steps.length && !f.value.unread), 'no step is left without its rule');
+  const s = { ...initial(D, D.start), ide: openWorkspace(D, circuit) };
+  assert.match(shellHtml(D, s), /adapt-job-market-intelligence-evidence/);
+  assert.ok(targets(D, s).size);
+});
+
+test('start-estate: what a chosen capability calls says who calls it, and one brought in by two runs is kept once', async () => {
+  const caller = byName('start-workflow-run');
+  assert.ok(caller.calls.length && !caller.chosen, 'a real capability that was brought in');
+  const D = open((await convert()).files);
+  const html = shellHtml(D, { ...initial(D, D.start), ide: openWorkspace(D, D.surface.workspace.paths.manifest) });
+  assert.match(html, /start-workflow-run<\/b>[^]*?Called by design-missing-fulfillment-workflow/);
+  const many = Array.from({ length: 30 }, (_, i) => ({ ...pins[0], capabilityId: 'capability-' + i }));
+  const c = converter((a) => ({ ...a, capabilities: [structuredClone(caller)], files: answer.files.filter((/** @type {any} */ f) => [caller.feature, caller.sej].includes(f.path)), gaps: [] }));
+  const both = await convertEstate(many, { ...c, current() {} });
+  assert.deepEqual(c.asked.map((a) => a.input.capabilities.length), [25, 5], 'at most twenty-five a run');
+  assert.ok(c.asked.every((a) => a.subject === CONVERTER));
+  assert.equal(both.capabilities.length, 1);
+  assert.deepEqual(both.runs, ['run-1', 'run-2']);
+  let n = 0;
+  const changed = converter((a) => ({ ...a, estateModel: a.estateModel + n++ }));
+  await assert.rejects(convertEstate(many, { ...changed, current() {} }), /ESTATE_CHANGED/);
+});
+
+test('start-estate: a text that is not what its digest names makes no project', async () => {
+  const broken = io((/** @type {any} */ a) => { a.files[0].text += ' '; return a; });
+  await assert.rejects(convertEstate(pins, broken), /CONVERTED_TEXT_CHANGED/);
+  await assert.rejects(convertEstate(pins, { ...io(), run: async () => ({ code: 'CAPABILITY_NOT_FOUND' }) }), /CAPABILITY_NOT_FOUND/);
+});
+
+test('start-estate: a large project is saved in parts, into the one conversation', async () => {
+  const snapshot = await convert(), big = { ...snapshot, files: { ...snapshot.files, ...Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`circuits/large-${i}.graph.json`, ('x'.repeat(900) + '\n').repeat(500)])) } };
+  const { sent, files } = await saved(big), saves = sent.slice(1);
+  assert.ok(saves.length > 1);
+  assert.deepEqual(files, big.files);
+  assert.deepEqual(saves.map((r) => [r.input.conversationId, r.input.project ?? null]), saves.map((_, i) => (i ? ['talk', null] : [null, 'id'])));
+  assert.equal(saves[0].input.edit[0].file, ESTATE_FILE, 'the membership goes first');
+});
+
+test('name-estate-gaps: each gap names its capability in the project, whose SEJ is still there', async () => {
+  const D = open((await convert()).files), html = shellHtml(D, { ...initial(D, D.start), ide: openWorkspace(D, D.surface.workspace.paths.manifest) });
+  for (const g of answer.gaps) {
+    assert.ok(D.estateProject.notes.includes(g.capabilityId + ' · ' + g.says), g.says);
+    assert.ok(html.includes(g.capabilityId + ' · ' + g.says.replaceAll("'", '&#39;')) || html.includes(g.says));
+    assert.ok(D.estateProject.files[byName(g.capabilityId).sej]);
+  }
+  // The template text is shown as what it is: the estate's own, marked as not describing the capability.
+  const mismatched = answer.gaps.find((/** @type {any} */ g) => g.gap === 'GHERKIN_MISMATCH');
+  const feature = D.estateProject.files[byName(mismatched.capabilityId).feature];
+  assert.equal(feature.text, textOf(byName(mismatched.capabilityId).feature));
+  assert.equal(feature.canonical.issue, mismatched.says);
+});
+
+test('nothing-converted: no project is made, and each reason is said', async () => {
+  const says = 'It is a provider port. It has no scenario to run.';
+  const none = io((/** @type {any} */ a) => ({ ...a, status: 'NOT_CONVERTED', files: [], gaps: a.capabilities.map((/** @type {any} */ c) => ({ capabilityId: c.capabilityId, namespaceId: c.namespaceId, gap: 'NO_SCENARIO', says })),
+    capabilities: a.capabilities.map((/** @type {any} */ c) => ({ ...c, feature: null, featureDigest: null, sej: null, sejDigest: null, fixtures: null })) }));
+  const converted = await convertEstate(pins.slice(0, 2), none);
+  assert.throws(() => convertedSnapshot('None', converted), (/** @type {any} */ e) => names.slice(0, 2).every((/** @type {string} */ n) => e.message.includes(n + ' · ' + says)));
+});
+
+test('reopen-estate: it opens and debugs from what it keeps, and a changed or missing file is named', async () => {
+  const { files } = await convert(), D = open(files), file = D.estateProject.files[circuit];
+  const draft = JSON.parse(debugInput(file));
+  assert.equal(draft.given.contractId ?? file.program.doc.given.contract, file.program.doc.given.contract);
+  const fixture = file.cases.find((/** @type {any} */ c) => c.example)?.example;
+  assert.ok(fixture, 'its fixtures are there');
+  const ran = debugEstate(file, null, JSON.stringify({ given: fixture.given, answers: {} }));
+  assert.ok(ran.steps.length, 'the page\'s kernel runs the kept SEJ');
+  const [first, second] = answer.capabilities;
+  const damaged = open({ ...files, [first.sej]: files[first.sej].replace('"', "'") });
+  assert.ok(damaged.estateProject.notes.some((/** @type {string} */ n) => n.startsWith(first.capabilityId) && n.includes('no longer')));
+  assert.ok(Object.values(damaged.estateProject.files).some((f) => f.scenario === second.rootScenarioId), 'the others still open');
+  const { [second.feature]: _, ...without } = files;
+  assert.ok(open(without).estateProject.notes.some((/** @type {string} */ n) => n.startsWith(second.capabilityId) && n.includes('not in this project')));
+  // A draft of its expressions is kept in the project without asking the estate.
+  const step = file.value.steps.find((/** @type {any} */ x) => x.expression && !x.provider), edited = structuredClone(file.value);
+  edited.steps.find((/** @type {any} */ x) => x.name === step.name).expression = { op: 'literal', value: 1 };
+  const buffer = bufferOf(D, D.estateProject.files, editBuffer({ ide: { ...openWorkspace(D, circuit), repairPath: circuit } }, JSON.stringify(edited)).ide, circuit);
+  assert.match((await repairEdit(buffer, async () => { throw Error('read the estate'); })).file, /^scenarios\/repairs\//);
+});
+
+test('run-converted: the kernel runs the capability by name once the estate says it holds the same SEJ', async () => {
+  const D = open((await convert()).files), file = D.estateProject.files[circuit], id = file.estate.capabilityId;
+  assert.ok(runsOnKernel(D.estateProject, file));
+  const given = file.cases.find((/** @type {any} */ c) => c.example).example.given, runs = /** @type {string[]} */ ([]), c = converter();
+  const result = await runConverted(D.estateProject, file, JSON.stringify({ given, answers: {} }), { admitted: (run) => runs.push(run), run: async (admission, admitted) => {
+    if (admission.subject === CONVERTER) return c.run(admission);
+    assert.deepEqual([admission.subject, admission.input], [id, given], 'the request as its contract declares it');
+    admitted?.('kernel-run');
+    return { runId: 'kernel-run', output: { status: 'ADAPTED_EVIDENCE_BINDING' } };
+  } });
+  assert.deepEqual([result.run, result.outcome, result.classification, runs], ['kernel-run', 'ADAPTED_EVIDENCE_BINDING', 'success', ['kernel-run']]);
+  const s = apply(D, { ...initial(D, D.start), ide: openWorkspace(D, circuit) }, 'ide:fixture:input');
+  assert.match(shellHtml(D, s), /data-t="ide:run-kernel"/);
+  D.kernelRun = { path: circuit, ...result };
+  assert.match(shellHtml(D, s), /kernel-r[^]*ADAPTED_EVIDENCE_BINDING/);
+});
+
+test('converted-moved-on: where the estate\'s SEJ differs, each capability is named and no run starts', async () => {
+  const D = open((await convert()).files), file = D.estateProject.files[circuit], given = file.cases.find((/** @type {any} */ c) => c.example).example.given;
+  const moved = converter((a) => { a.capabilities[0].sejDigest = 'sha256:' + '0'.repeat(64); return a; }), asked = /** @type {string[]} */ ([]);
+  await assert.rejects(runConverted(D.estateProject, file, JSON.stringify({ given }), { run: async (admission) => { asked.push(admission.subject); return moved.run(admission); } }), /Nothing was run[^]*adapt-job-market-intelligence-evidence/);
+  assert.deepEqual(asked, [CONVERTER]);
+  await assert.rejects(runConverted(D.estateProject, file, JSON.stringify({ given: { contractId: 'another.v1' } }), { run: async () => assert.fail('nothing is asked for a wrong input') }));
+});
+
+test('a request goes in an envelope only where the contract declares one', () => {
+  const bare = { type: 'object', properties: { capabilities: { type: 'array' } } }, wrapped = { type: 'object', properties: { contractId: {}, payload: {} } };
+  const sent = (/** @type {any} */ schema, /** @type {any} */ request) => inputAdmissionOf('x', 'sidefx:capabilities', { contract: 'x.v1', schema }, request).input;
+  assert.deepEqual(sent(bare, { capabilities: [] }), { capabilities: [] });
+  assert.deepEqual(sent(wrapped, { a: 1 }), { contractId: 'x.v1', payload: { a: 1 } });
+  assert.deepEqual(sent(wrapped, { contractId: 'x.v1', payload: {} }), { contractId: 'x.v1', payload: {} });
+});

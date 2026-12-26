@@ -57,7 +57,7 @@ import { transformRequestOf } from './project-experience.js';
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { ESTATE_FILE, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runConverted, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts } from './page-provider.js';
@@ -850,12 +850,13 @@ async function frontendRead() {
       const lay = keptLayout();
       if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
       if (data.estateText !== undefined) {
-        const workspace = X.estateProject = estateWorkspace(X, data.estateText);
+        const workspace = X.estateProject = estateWorkspace(X, data.estateText, data.snapshot.files);
         const P = X.surface.workspace.paths;
         state.ide = { ...openWorkspace(X, P.manifest), expanded: [P.features, P.circuits] };
         showProject(X, state);
         const current = () => fk?.D.resolution === X;
-        await loadEstate(X, workspace, estateRead, current);
+        // A converted project is already open, from its own files.
+        if (!workspace.converted) await loadEstate(X, workspace, estateRead, current);
         if (current()) drawFrontend();
         return;
       }
@@ -1173,13 +1174,13 @@ async function createEstate(asked) {
   drawFrontend();
   try {
     const { saveSnapshot } = await import('./github-project.js');
-    const features = [];
-    for (const pin of asked.capabilities) if (pin.rootScenarioId) {
-      current();
-      features.push(await readFeature(pin, estateRead));
-    }
+    const say = (/** @type {string} */ words, /** @type {any} */ filled) => { page.D.makingSays = fill(page.D.ide.projects[words], filled); drawFrontend(); };
+    // The estate converts them: their Gherkin, SEJ and fixtures, and those of what they call.
+    const converted = await convertEstate(asked.capabilities, { current, said: (done, all) => say('converting', { done, all }),
+      run: (/** @type {any} */ request) => started(call, keptStream, request) });
     current();
-    const snapshot = estateSnapshot(asked, features);
+    const snapshot = convertedSnapshot(asked.name, converted);
+    say('keeping', { n: Object.keys(snapshot.files).length });
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
       color: colors[page.D.places.projects.length % colors.length], current, progress: () => {},
@@ -1197,6 +1198,7 @@ async function createEstate(asked) {
     await frontendRead();
   } catch (err) {
     page.D.making = codeOf(err);
+    page.D.makingSays = '';
     if (fk === page) drawFrontend();
   }
 }
@@ -3211,6 +3213,17 @@ async function openRepair(D, s) {
   finally { trace.opening = false; }
 }
 
+/** Run the converted capability on the kernel, once at a time, with the input written for it. @param {any} D @param {any} s */
+async function runOnKernel(D, s) {
+  if (D.kernelRun?.pending) return;
+  const path = s.ide.file, file = bufferOf(D, D.estateProject.files, s.ide, path);
+  const show = (/** @type {any} */ run) => { D.kernelRun = { path, ...run }; if (fk?.D.resolution === D) drawFrontend(); };
+  show({ pending:true });
+  try {
+    show(await runConverted(D.estateProject, file, s.ide.estateInputs?.[path] ?? debugInput(file), {
+      run: (admission, admitted) => started(call, keptStream, admission, admitted), admitted: run => show({ pending:true, run }) }));
+  } catch (err) { show({ failure:codeOf(err), run:D.kernelRun?.run }); }
+}
 /** One Send owns one session. A repaint, tab switch or layout change cannot
  * submit it twice. Closing or editing the circuit retires outstanding replies.
  * @param {any} D @param {any} s */
@@ -3291,6 +3304,7 @@ function projectPress(t) {
     const ide = { ...next.ide, estateInputs:{ ...next.ide.estateInputs, [s.ide.file]:D.repair.input } };
     return showProject(D,{ ...next, ide });
   }
+  if (t === 'ide:run-kernel' && D.estateProject?.converted) return void runOnKernel(D, s);
   if (D.repair && t === 'ide:compare-proposal') {
     const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
     try {

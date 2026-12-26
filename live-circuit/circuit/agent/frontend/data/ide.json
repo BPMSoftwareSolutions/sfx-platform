@@ -63,6 +63,8 @@
   "name": "Name it",
   "create": "Create",
   "creating": "Making the project…",
+  "converting": "Converting {done} of {all} capabilities…",
+  "keeping": "Keeping {n} files…",
   "made": "It opens here at once.",
   "refused": "The project couldn't be made: {code}.",
   "again": "Make it again",
@@ -84,7 +86,7 @@
     "word": "Estate capabilities",
     "glyph": "route",
     "opens": "Opens in the debugger",
-    "about": "Choose one or more revisions. Debug with fixtures or your own input. Opening the project runs nothing."
+    "about": "Choose one or more. The project keeps their Gherkin, SEJ and fixtures, and those of what they call. Opening it runs nothing."
    },
    "empty": {
     "word": "Empty",

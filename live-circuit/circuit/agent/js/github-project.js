@@ -113,6 +113,20 @@ export async function githubSnapshot({ url, entry, call, run, savedPage, progres
   return { files, github, entry: selected, name: repository.slice(0,48) + ' · ' + repo.commit.slice(0,8) };
 }
 
+// A save takes a hundred files and a million characters. A larger project is
+// kept in several, each into the conversation the first one opened.
+function savesOf(edits) {
+  const saves = [[]];
+  let length = 0;
+  for (const edit of edits) {
+    const more = edit.write.reduce((n, line) => n + line.length + 1, 0);
+    if (saves.at(-1).length === 100 || (saves.at(-1).length && length + more > 1000000)) { saves.push([]); length = 0; }
+    saves.at(-1).push(edit);
+    length += more;
+  }
+  return saves;
+}
+
 // Persist a single set of ordinary edit lines. The IDE checks the reloaded draft
 // against the snapshot before admitting any conversion.
 export async function saveSnapshot(snapshot, { color, run, current, progress }) {
@@ -126,13 +140,20 @@ export async function saveSnapshot(snapshot, { color, run, current, progress }) 
     throw Error(made.output?.code ?? made.code ?? 'PROJECT_NOT_CREATED');
   current();
   progress(id);
-  const kept = await run(hostAdmissionOf('send-agent-message', RUNS.namespace, {
-    conversationId: null, messageId: crypto.randomUUID(), text: snapshot.message ?? ('Import ' + snapshot.github.organization + '/' +
-      snapshot.github.repository + ' at ' + snapshot.github.commit), attach: null, as: 'edit', about: null, project: id, edit: edits,
-  }));
-  if (!kept.runId || kept.output?.status !== 'KEPT' || kept.output.command !== 'send-agent-message' ||
-      (kept.output.projectId && kept.output.projectId !== id))
-    throw Error(kept.output?.code ?? kept.code ?? 'NOT_KEPT');
+  const saves = savesOf(edits);
+  let into = null;
+  for (const [i, edit] of saves.entries()) {
+    current();
+    const kept = await run(hostAdmissionOf('send-agent-message', RUNS.namespace, {
+      conversationId: into, messageId: crypto.randomUUID(), text: snapshot.message ?? ('Import ' + snapshot.github.organization + '/' +
+        snapshot.github.repository + ' at ' + snapshot.github.commit), attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit,
+    }));
+    if (!kept.runId || kept.output?.status !== 'KEPT' || kept.output.command !== 'send-agent-message' ||
+        (kept.output.projectId && kept.output.projectId !== id) || (into && kept.output.conversationId !== into))
+      throw Error(kept.output?.code ?? kept.code ?? 'NOT_KEPT');
+    into ??= kept.output.conversationId ?? null;
+    if (!into && i < saves.length - 1) throw Error('NOT_KEPT');
+  }
   return id;
 }
 

@@ -8,6 +8,10 @@ import { fixtureCircuits, declarationsOf } from '../../sej/js/fixture-circuits.j
 import { estateExamples, resolveTransformations, verifyFixture } from '../../sej/js/inspection.js';
 import { fixtureRunOf } from '../../sej/js/from-sej.js';
 import { validate } from '../../sej/js/schema.js';
+import { endReached, publishedWorldOf, wholeGraph } from '../../sej/js/published.js';
+import { problems } from '../../contract-check.js';
+import { hostAdmissionOf, inputAdmissionOf, RUNS } from '../../workbench/js/runs.js';
+import { contracts } from './data.js';
 import { sourceText } from './project-files.js';
 import { valuesOf, specificationOf } from './syntax.js';
 import { compileOf } from './build.js';
@@ -15,6 +19,10 @@ import { evaluate } from '../../sej/js/sej.js';
 
 export const ESTATE_FILE = 'scenarios/estate.json';
 const contractId = 'estate-project.v1';
+/** The estate capability that converts others into the files of one project (tools/estate-changes/convert-estate-capabilities). */
+export const CONVERTER = 'convert-estate-capabilities';
+const CONVERTED = 'estate-project.v2', AT_ONCE = 25;
+const convertedContract = contracts.get('frontend/contracts/estate-project.schema.json');
 const keyOf = (/** @type {any} */ p) => p.namespaceId + '/' + p.capabilityId;
 const safe = (/** @type {any} */ s) => typeof s === 'string' && /^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,399}$/.test(s);
 /** @param {any} p */
@@ -65,13 +73,24 @@ function add(D, workspace, path, attrs) {
   if (Object.hasOwn(workspace.files, path)) throw Error('AMBIGUOUS_ESTATE_FILE');
   workspace.files[path] = { path, name: path.split('/').at(-1), language: valuesOf(D.languages), ...attrs, text, digest: sha256(text) };
 }
-/** @param {any} D @param {string} text */
-export function estateWorkspace(D, text) {
+/** A scenario's circuit and its fixtures, as the debugger opens them. @param {any} D @param {any} state @param {any} x */
+function addScenario(D, state, { view, world, value, link, pin, scenario, circuit, tests, repair }) {
+  const examples = view.examples.map((/** @type {any} */ example, /** @type {number} */ n) =>
+    ({ id: 'fixture-' + n, label: example.label, given: example.given, example }));
+  if (tests && !Object.hasOwn(state.files, tests)) add(D, state, tests, { kind: 'cases', value: view.examples, forCircuit: circuit(scenario) });
+  const calls = value.steps.filter((/** @type {any} */ s) => s.runs).map((/** @type {any} */ s) => ({ operation: s.name, target: circuit(s.runs) }));
+  add(D, state, circuit(scenario), { kind: 'circuit', value, tests, calls, canonical: link, scenario, repair,
+    program: { ...view, world, kernels: D.cm.kernels }, estate: pin,
+    cases: [...examples, { id: 'input', label: 'My debug input', example: null }] });
+}
+/** @param {any} D @param {string} text @param {Record<string, string>} [kept] the project's files, which a converted project opens from */
+export function estateWorkspace(D, text, kept = {}) {
   const state = { files: /** @type {Record<string,any>} */ ({}), pins: /** @type {any[]} */ ([]),
     features: /** @type {any[] | undefined} */ (undefined), blocked: 0,
     notes: /** @type {string[]} */ ([]), digest: sha256(text), loading: false };
   try {
     const data = JSON.parse(text);
+    if (data.contractId === CONVERTED) return convertedWorkspace(D, state, data, text, kept);
     if (data.contractId !== contractId) throw Error();
     state.pins = members(data);
     state.features = data.features;
@@ -142,18 +161,10 @@ export async function loadEstate(D, state, read, current) {
         const view = estateExamples(context, context.pin, fixtures, ops);
         if (!view.source || !view.source.steps.length) throw Error(view.notice || 'No executable operations');
         const value = world[sc.id] = view.source;
-        const examples = view.examples.map((/** @type {any} */ example, /** @type {number} */ n) =>
-          ({ id: 'fixture-' + n, label: example.label, given: example.given, example }));
-        const tests = paths.fixtures + '/' + dir(sc.id) + json;
-        add(D, state, tests, { kind: 'cases', value: view.examples, forCircuit: circuit(sc.id) });
-        const calls = value.steps.filter((/** @type {any} */ s) => s.runs).map((/** @type {any} */ s) =>
-          ({ operation: s.name, target: circuit(s.runs) }));
         // Project edit paths admit neither ':' nor '%'. Keep the full identity, including the scenario revision.
         const key = sha256(canonical([namespace, capability, sc.id, String(sc.versionPk)])).slice(7);
-        const repair = 'scenarios/repairs/' + pin.definitionDigest.slice(7) + '/' + key + paths.sej;
-        add(D, state, circuit(sc.id), { kind: 'circuit', value, tests, calls, canonical: link, scenario: sc.id, repair,
-          program: { ...view, world, kernels: D.cm.kernels }, estate: pin,
-          cases: [...examples, { id: 'input', label: 'My debug input', example: null }] });
+        addScenario(D, state, { view, world, value, link, pin, scenario: sc.id, circuit, tests: paths.fixtures + '/' + dir(sc.id) + json,
+          repair: 'scenarios/repairs/' + pin.definitionDigest.slice(7) + '/' + key + paths.sej });
         if (view.missing) state.notes.push(prefix + sc.id + ' · ' + view.missing);
       } catch (err) { state.notes.push(prefix + sc.id + ' · ' + (err instanceof Error ? err.message : 'Scenario unavailable')); }
     }
@@ -196,6 +207,187 @@ export async function loadEstate(D, state, read, current) {
   manifest.value.files = Object.values(state.files).filter(f => f !== manifest).sort((a,b) => a.path.localeCompare(b.path))
     .map(({ path, digest }) => ({ path, digest }));
   state.loading = false;
+}
+
+/** SEJ and fixtures are one long line in the estate. A break after each part keeps the lines readable and within what a save takes. JSON
+ * allows a break there, so the text without its breaks is the estate's own. @param {string} text */
+const spread = (text) => text.includes('\n') ? text : text.replace(/"(?:[^"\\]|\\.)*"|[,{[]/g, (part) => part.length === 1 ? part + '\n' : part);
+/** The estate's exact text of a kept file, or null when it is no longer that. @param {string | undefined} saved @param {string} digest */
+function exact(saved, digest) {
+  if (typeof saved !== 'string') return null;
+  return [saved, saved.replace(/\n$/, ''), saved.replace(/\n/g, '')].find((text) => sha256(text) === digest) ?? null;
+}
+const gapOf = (/** @type {any} */ g) => g.namespaceId + '/' + g.capabilityId + '/' + g.gap;
+
+/**
+ * Convert the capabilities chosen, and those they call, through the estate's own converter: at most twenty-five a run, one run at a time.
+ * Two runs that disagree on a capability mean the estate changed between them, and nothing is made of a mixture.
+ * @param {any[]} pins @param {{ run: (admission: any) => Promise<any>, current: () => void, said?: (done: number, all: number) => void }} io
+ */
+export async function convertEstate(pins, { run, current, said = () => {} }) {
+  const chosen = members({ capabilities: pins });
+  const rows = new Map(), gaps = new Map(), texts = /** @type {Record<string, string>} */ ({}), runs = [];
+  let estateModel = null;
+  for (let at = 0; at < chosen.length; at += AT_ONCE) {
+    current();
+    said(at, chosen.length);
+    const capabilities = chosen.slice(at, at + AT_ONCE).map(({ namespaceId, capabilityId, definitionDigest }) => ({ namespaceId, capabilityId, definitionDigest }));
+    const { runId, output, code } = await run(hostAdmissionOf(CONVERTER, RUNS.namespace, { capabilities }));
+    if (!runId || output?.contractId !== CONVERTER + '-result.v1' || !Array.isArray(output.files)) throw Error(code ?? output?.code ?? 'NOT_CONVERTED');
+    if (estateModel !== null && estateModel !== output.estateModel) throw Error('ESTATE_CHANGED');
+    estateModel = output.estateModel;
+    runs.push(runId);
+    const files = new Map(output.files.map((/** @type {any} */ f) => [f.path, f.text]));
+    for (const row of output.capabilities ?? []) {
+      const was = rows.get(keyOf(row));
+      if (was && was.sejDigest !== row.sejDigest) throw Error('ESTATE_CHANGED');
+      if (was) { Object.assign(was, { chosen: was.chosen || row.chosen, calledBy: [...new Set([...was.calledBy, ...row.calledBy])].sort() }); continue; }
+      const kept = { ...row, fixturesDigest: row.fixtures ? sha256(files.get(row.fixtures)) : null };
+      for (const [kind, digest] of [['feature', row.featureDigest], ['sej', row.sejDigest], ['fixtures', kept.fixturesDigest]]) {
+        if (!row[kind]) continue;
+        const text = files.get(row[kind]);
+        // What came must be what its digest names, as sent and as it will be read back.
+        if (typeof text !== 'string' || sha256(text) !== digest) throw Error('CONVERTED_TEXT_CHANGED · ' + row.capabilityId);
+        // One name in two namespaces keeps two files, told apart as the converter does.
+        const path = Object.hasOwn(texts, row[kind]) ? row[kind].replace('/', '/' + row.namespaceId.replaceAll(':', '-') + '/') : row[kind];
+        if (Object.hasOwn(texts, path) || !/^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/.test(path) || path.length > 200) throw Error('CONVERTED_FILE_NAME · ' + row.capabilityId);
+        kept[kind] = path;
+        texts[path] = (kind === 'feature' ? text : spread(text)).replace(/\n?$/, '\n');
+        if (exact(texts[path], digest) === null) throw Error('CONVERTED_TEXT_CHANGED · ' + row.capabilityId);
+      }
+      rows.set(keyOf(row), kept);
+    }
+    for (const gap of output.gaps ?? []) gaps.set(gapOf(gap), gap);
+  }
+  said(chosen.length, chosen.length);
+  return { estateModel, runs, capabilities: [...rows.values()], gaps: [...gaps.values()], texts };
+}
+
+/** What New project keeps of a conversion. The membership goes first, so a project whose saving stopped names what it lacks.
+ * @param {string} name @param {Awaited<ReturnType<typeof convertEstate>>} converted */
+export function convertedSnapshot(name, { estateModel, runs, capabilities, gaps, texts }) {
+  if (!capabilities.some((c) => c.sej)) throw Error(gaps.map((g) => g.capabilityId + ' · ' + g.says).join(' ') || 'NOT_CONVERTED');
+  const membership = { contractId: CONVERTED, estateModel, runs, capabilities, gaps };
+  const departed = problems(convertedContract, membership);
+  if (departed.length) throw Error('INVALID_ESTATE_PROJECT · ' + departed[0]);
+  return { name, message: 'Convert estate capabilities into one project', files: { [ESTATE_FILE]: JSON.stringify(membership, null, 2) + '\n', ...texts } };
+}
+
+/** What the two published reads say of a capability, said by its own SEJ: its fixtures are then read by the one law (inspection.js).
+ * @param {any} row @param {any} graph @param {any[]} fixtures */
+function readsOf(row, graph, fixtures) {
+  const digest = row.definitionDigest.slice(7), { capabilityId } = row, model = 'kept';
+  const contract = (/** @type {string} */ id) => graph.contractAuthorities?.contracts?.[id]?.schema;
+  const ports = new Map(graph.interfaceAuthority.portBindings.map((/** @type {any} */ b) => [b.portId, b]));
+  const scenarios = graph.scenarios.map((/** @type {any} */ s) => {
+    const authority = graph.executionAuthorities.find((/** @type {any} */ a) => a.id === s.event.executionAuthorityId) ?? { id: s.event.executionAuthorityId, operations: [] };
+    const revision = sha256(canonical([s, authority])).slice(7), taken = s.input.contract.contractId, returned = s.outcome.contract.contractId;
+    const used = authority.operations.flatMap((/** @type {any} */ op) => ports.get(op.portId) ?? []);
+    const variants = (graph.scenarioOutcomes.find((/** @type {any} */ o) => o.scenarioId === s.scenarioId)?.variants ?? []).map((/** @type {any} */ v) => ({ id: v.variantId, classification: v.classification }));
+    return { id: s.scenarioId, digest: revision, versionPk: revision, inputs: [{ contract: taken, schema: contract(taken) }],
+      outcomes: [{ id: s.outcome.outcomeId, contract: returned, terminal: s.outcome.terminal }],
+      authority: { id: authority.id, operations: authority.operations },
+      ports: used.map((/** @type {any} */ b) => ({ id: b.portId, platform: b.platformCapabilityId, configuration: b.configuration ?? {} })),
+      doc: { id: s.scenarioId, given: { contract: taken, fields: Object.entries(contract(taken)?.properties ?? {}).map(([name, schema]) => ({ name, type: /** @type {any} */ (schema).type, schema })) },
+        then: { contract: returned, variants }, source: { authority: { id: authority.id } },
+        operations: authority.operations.map((/** @type {any} */ op) => ({ name: op.operationId.replace(s.scenarioId + '.', ''), slot: op.portId, calls: op.scenarioId })) } };
+  });
+  const cases = fixtures.map((/** @type {any} */ f) => {
+    const x = f.document?.fixture ?? {}, expected = x.expected ?? {};
+    return { id: f.fixtureId, fixture: { expected }, cases: [{ input: x.input, scenarios: expected.scenarioSequence, terminalScenario: expected.terminalScenarioId, expectedDisposition: expected.disposition,
+      mocks: Object.entries(x.portOutcomes ?? {}).map(([port, answer]) => ({ port, answer: /** @type {any} */ (answer)?.output })) }] };
+  });
+  return { identity: { capabilityId, namespaceId: row.namespaceId, estateModelId: model, definitionDigest: digest, capabilityVersionPk: digest, rootScenarioId: row.rootScenarioId }, scenarios,
+    operations: { contractId: 'capability-operations.v1', capabilityId, model, digest, versionPk: digest, scenarios },
+    fixtures: { contractId: 'capability-fixtures.v1', capabilityId, model, fixtures: cases } };
+}
+
+/** A converted project opens from the files it keeps. Nothing is read from the estate, and a file that is no longer what its digest names
+ * is said. @param {any} D @param {any} state @param {any} data @param {string} text @param {Record<string, string>} kept */
+function convertedWorkspace(D, state, data, text, kept) {
+  const { paths } = D.surface.workspace;
+  state.converted = true;
+  const wrong = problems(convertedContract, data);
+  if (wrong.length) state.notes.push('Invalid estate project membership in ' + ESTATE_FILE + ' · ' + wrong[0]);
+  else {
+    state.pins = data.capabilities;
+    const twice = new Set(state.pins.map((/** @type {any} */ p) => p.capabilityId).filter((/** @type {string} */ id, /** @type {number} */ i, /** @type {string[]} */ ids) => ids.indexOf(id) !== i));
+    for (const pin of state.pins) {
+      const { capabilityId: capability, namespaceId: namespace, rootScenarioId: root } = pin;
+      const stem = twice.has(capability) ? namespace.replaceAll(':', '-') + '/' + capability : capability;
+      const say = (/** @type {string} */ what) => state.notes.push(capability + ' · ' + what);
+      const said = data.gaps.filter((/** @type {any} */ g) => keyOf(g) === keyOf(pin));
+      for (const g of said) say(g.says);
+      const read = (/** @type {'feature' | 'sej' | 'fixtures'} */ kind, /** @type {string} */ word) => {
+        if (!pin[kind]) return null;
+        const own = exact(kept[pin[kind]], pin[kind + 'Digest']);
+        if (own === null) say(typeof kept[pin[kind]] === 'string' ? word + ' in this project no longer matches its digest.' : word + ' is not in this project.');
+        return own;
+      };
+      const dir = (/** @type {string} */ id) => stem + (id === root ? '' : '/' + encodeURIComponent(id));
+      const circuit = (/** @type {string} */ id) => paths.circuits + '/' + dir(id) + paths.sej;
+      const link = { featurePath: '', circuitPath: circuit(root), revision: pin.featureDigest?.slice(7, 19) ?? '',
+        issue: said.filter((/** @type {any} */ g) => g.gap.startsWith('GHERKIN_')).map((/** @type {any} */ g) => g.says).join(' ') };
+      const feature = read('feature', 'Its Gherkin'), sej = read('sej', 'Its SEJ'), fixtures = read('fixtures', 'Its fixtures');
+      if (feature === null && pin.feature) link.issue ||= 'Canonical Gherkin unavailable or changed';
+      if (pin.sej && link.issue) state.blocked++;
+      if (feature !== null) {
+        add(D, state, pin.feature, { kind: 'feature', language: specificationOf(D.languages), text: feature, canonical: link });
+        link.featurePath = pin.feature;
+      }
+      if (sej === null) continue;
+      try {
+        const graph = JSON.parse(sej), whole = wholeGraph(graph), world = Object.create(null), linked = publishedWorldOf(whole);
+        add(D, state, pin.sej, { kind: 'declaration', text: kept[pin.sej] });
+        const cases = fixtures === null ? [] : JSON.parse(fixtures);
+        if (fixtures !== null) add(D, state, pin.fixtures, { kind: 'cases', text: kept[pin.fixtures], forCircuit: circuit(root) });
+        const { identity, scenarios, operations, fixtures: held } = readsOf(pin, whole, cases);
+        for (const sc of scenarios) {
+          const view = estateExamples({ doc: sc.doc }, { identity, version: { id: sc.id, versionPk: sc.versionPk, definitionDigest: sc.digest } }, held, operations);
+          if (!view.source?.steps.length) { say(sc.id + ' · ' + (view.notice || 'No executable operations')); continue; }
+          // The scenario it goes on to is in the same SEJ.
+          const goesOn = linked[sc.id]?.goesOn, value = world[sc.id] = goesOn ? { ...view.source, goesOn } : view.source;
+          const key = sha256(canonical([namespace, capability, sc.id, sc.versionPk])).slice(7);
+          addScenario(D, state, { view: { ...view, source: value, kept: pin.sejDigest }, world, value, link, pin, scenario: sc.id, circuit, tests: fixtures === null ? null : pin.fixtures,
+            repair: 'scenarios/repairs/' + pin.definitionDigest.slice(7) + '/' + key + paths.sej });
+          if (view.source.unread?.length) say('Its SEJ leaves out the rule of ' + view.source.unread.join(', ') + '.');
+        }
+      } catch (err) { say(err instanceof Error ? err.message : 'Its SEJ could not be read'); }
+    }
+  }
+  const files = Object.values(state.files);
+  for (const file of files) for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
+  add(D, state, paths.manifest, { kind: 'manifest', text, value: { capabilities: state.pins, files: files.map(({ path, digest }) => ({ path, digest })).sort((a, b) => a.path.localeCompare(b.path)) } });
+  return state;
+}
+
+/** What can run on the kernel by name: a converted capability's own entry, as the estate has it. @param {any} project @param {any} file */
+export const runsOnKernel = (project, file) => !!project?.converted && !!file?.estate && file.scenario === file.estate.rootScenarioId;
+
+/**
+ * Run a converted capability through the kernel, by name. The estate's converter says first which SEJ the estate holds now, for it and for
+ * all it calls: where any differs from the project's, each is named and no run starts.
+ * @param {any} project @param {any} file @param {string} input
+ * @param {{ run: (admission: any, admitted?: (id: string) => void) => Promise<any>, admitted?: (id: string) => void }} io
+ */
+export async function runConverted(project, file, input, { run, admitted = () => {} }) {
+  if (!runsOnKernel(project, file)) throw Error('Open a converted circuit to run it.');
+  if (file.error || canonical(file.value) !== canonical(file.program.source)) throw Error('The kernel runs the published SEJ. Revert this draft to run it.');
+  let given;
+  try { given = JSON.parse(input).given; } catch { throw Error('Check the JSON in My debug input'); }
+  const { inputSchema: schema, doc } = file.program, { capabilityId, namespaceId } = file.estate;
+  if (!schema) throw Error('No input schema for this revision');
+  const wrong = validate(schema, given);
+  if (wrong.length) throw Error([doc.given.contract, wrong[0].at, wrong[0].message].filter(Boolean).join(' · '));
+  const now = (await run(hostAdmissionOf(CONVERTER, RUNS.namespace, { capabilities: [{ namespaceId, capabilityId }] })));
+  if (now.output?.contractId !== CONVERTER + '-result.v1' || !Array.isArray(now.output.capabilities)) throw Error('The estate’s SEJ could not be read, so nothing was run. ' + (now.code ?? ''));
+  const moved = now.output.capabilities.filter((/** @type {any} */ c) => c.sejDigest !== project.pins.find((/** @type {any} */ p) => keyOf(p) === keyOf(c))?.sejDigest);
+  if (moved.length || !now.output.capabilities.length) throw Error('Nothing was run. The estate’s SEJ has changed since this project was made · ' + moved.map((/** @type {any} */ c) => c.capabilityId).join(', '));
+  const receipt = await run(inputAdmissionOf(capabilityId, namespaceId, { contract: doc.given.contract, schema }, given), admitted);
+  if (!receipt.runId) throw Error(receipt.code ?? 'The run was not admitted');
+  if (!Object.hasOwn(receipt, 'output')) return { run: receipt.runId, outcome: null, classification: null, says: receipt.code ?? 'No confirmed response' };
+  const outcome = endReached(receipt.output, doc.then.variants);
+  return { run: receipt.runId, outcome, classification: doc.then.variants.find((/** @type {any} */ v) => v.id === outcome)?.classification ?? null, answer: receipt.output };
 }
 
 /** Inputs and controlled port answers live only in this editor session. @param {any} file */
@@ -254,6 +446,8 @@ export async function repairWorkspace(D, row, read, current) {
  * @param {any} file @param {(path:string)=>Promise<any>} read */
 export async function repairEdit(file, read) {
   if (file.error || !file.repair || canonical(file.program.source) === canonical(file.value)) throw Error('No valid repair changes');
+  // A converted project's draft is made against the SEJ the project keeps, which its digest already fixes.
+  if (file.program.kept) return { file:file.repair, write:file.text.replace(/\n$/, '').split('\n') };
   const ops = await read('/workspace/circuits/' + encodeURIComponent(file.estate.capabilityId) + '/operations');
   if (ops?.capabilityId !== file.estate.capabilityId || 'sha256:' + ops.digest !== file.estate.definitionDigest ||
       !ops.scenarios?.some((/** @type {any} */ sc) => sc.id === file.scenario &&

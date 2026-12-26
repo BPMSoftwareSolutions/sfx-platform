@@ -1108,7 +1108,7 @@ function newProjectHtml(D, S) {
       : '';
   const note = start ? `<p class="fk-ns-note">${esc(W.start[start].about)}</p>` : '';
   const go = `<div class="fk-ns-go">${btn('project:create', `${icon('plus')}<span>${esc(again ? W.again : W.create)}</span>`, 'act primary', '', busy || waits !== null)}${waits ? `<small class="fk-waits">${esc(fill(W.waits.said, { what: waits }))}</small>` : ''}</div>`;
-  const making = D.making === true ? `<p class="ed-note" role="status">${icon('stopwatch')}<span>${esc(W.creating)}</span></p>`
+  const making = D.making === true ? `<p class="ed-note" role="status">${icon('stopwatch')}<span>${esc(D.makingSays || W.creating)}</span></p>`
     : again ? `<p class="ed-note is-red" role="alert">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
   const said = gh.error ? G[gh.error] ?? fill(G.failed, { code: gh.error }) : gh.message;
   const read = said ? `<p class="fk-ns-said${gh.error ? ' is-error' : ''}" role="${gh.error ? 'alert' : 'status'}">${esc(said)}${gh.run ? ` <a href="/circuit/run-analysis?run=${encodeURIComponent(gh.run)}">${esc(G.run)}</a>` : ''}</p>` : '';

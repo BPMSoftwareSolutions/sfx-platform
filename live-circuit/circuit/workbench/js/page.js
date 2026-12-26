@@ -48,7 +48,7 @@ import { runOf, resultOf } from './run-of.js';
 import { mcpOf, REGISTRY_CAPABILITY } from './mcp-of.js';
 import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
 import { reviewOf } from './review-of.js';
-import { RUNS, admissionOf, hostAdmissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
+import { RUNS, admissionOf, declaredInputOf, hostAdmissionOf, inputAdmissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
 import { authorRequestOf, authoredAnswerOf, dockHtmlOf, keptRepairOf } from './repairs.js';
 import { agentDockOf } from './agentview.js';
 import { fill } from '../../sej/js/model.js';
@@ -615,7 +615,10 @@ async function runIt() {
   S = { ...S, panel: 'run', toast: null };
   render({ glide: false });
   toast(fill(P.admitting, { cap }));
-  const r = await started(call, stream, admissionOf(cap, c.namespace, c.given?.contract ?? null, payloadOf()), (id) => toast(fill(P.following, { cap, run: id.slice(0, 8) })));
+  // Its declared input says whether the request goes in an envelope. A contract that can't be read keeps the envelope it always had.
+  const contract = c.given?.contract ?? null, given = payloadOf();
+  const declared = declaredInputOf(await fetched('/workspace/circuits/' + encodeURIComponent(cap) + '/operations').catch(() => null), contract);
+  const r = await started(call, stream, declared ? inputAdmissionOf(cap, c.namespace, declared, given) : admissionOf(cap, c.namespace, contract, given), (id) => toast(fill(P.following, { cap, run: id.slice(0, 8) })));
   if (!r.runId) return toast(fill(P.refused, { cap, code: r.code ?? '' }));
   const ran = await runRead(fetched, r.runId).catch(() => null);
   if (!ran?.built || ran.built.refused) return toast(fill(P.runUnread, { run: r.runId.slice(0, 8) }));

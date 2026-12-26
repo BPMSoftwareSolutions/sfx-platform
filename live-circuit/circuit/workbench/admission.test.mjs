@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { RUNS, SETS, admissionOf, declarationsAdmission, reviewAdmission } from './js/runs.js';
+import { RUNS, SETS, admissionOf, declaredInputOf, inputAdmissionOf, declarationsAdmission, reviewAdmission } from './js/runs.js';
 import { submitAdmission } from './js/submission.js';
 import { publisherAdmission } from '../api-catalogue/js/catalogue-of.js';
 
@@ -97,4 +97,13 @@ test('Activate, Roll back and Read again admit publish-host-capabilities with th
   const runs = accepted('publish-host-capabilities');
   assert(runs.length > 0);
   for (const r of runs) holds(publisherAdmission(r.input.command), 'publish-host-capabilities', r);
+});
+
+test('Run it sends the request as the capability declares it: bare where its contract is no envelope', () => {
+  const schema = { type: 'object', additionalProperties: false, required: ['source'], properties: { source: { type: 'string' } } };
+  const operations = { scenarios: [{ id: 'compile', inputs: [{ contract: 'compile.v1', state: 'RESOLVED', schema }] }] };
+  const declared = declaredInputOf(operations, 'compile.v1');
+  assert.deepEqual(inputAdmissionOf('compile', RUNS.namespace, declared, { source: 'capability x' }).input, { source: 'capability x' });
+  assert.equal(declaredInputOf(operations, 'another.v1'), null);
+  assert.equal(declaredInputOf(null, 'compile.v1'), null);
 });

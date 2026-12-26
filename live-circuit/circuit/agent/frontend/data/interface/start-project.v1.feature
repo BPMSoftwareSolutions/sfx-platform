@@ -4,14 +4,14 @@ Feature: Start a project in Project code
   I want one way to start a project, saying what it starts from
   So that I know what I am making before I press Create, and where it opens.
 
-  Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities opens the selected revisions together in the debugger. Create says what it waits for. Identity issues the project ID. If creation fails I can see why and try again with my choices intact.
+  Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities converts the ones I select, and those they call, into one project that keeps their Gherkin, SEJ and fixtures. Create says what it waits for. Identity issues the project ID. If creation fails I can see why and try again with my choices intact.
 
   Background:
     Given the input project-start-request.v1
       | field      | type   | what it is                                                                                 | schema                                                                  |
       | name       | string | The project's name, as the engineer types it; null for a repository named after itself.     | {"type":["string","null"],"minLength":1,"maxLength":80}             |
       | start      | string | What the engineer chose in Starts from.                                                    | {"type":"string","enum":["software","repository","estate","empty"]}     |
-      | capabilities | array | The estate declarations selected together, empty for other starts.                        | {"type":"array","uniqueItems":true,"items":{"type":"object","required":["capabilityId","namespaceId","definitionDigest"]}} |
+      | capabilities | array | The estate capabilities selected together, empty for other starts.                        | {"type":"array","uniqueItems":true,"items":{"type":"object","required":["capabilityId","namespaceId","definitionDigest"]}} |
       | interface  | string | How new software's user reaches it; null for any other start.                               | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}       |
       | repository | string | The public GitHub repository's address, at a full commit if given; null for any other start. | {"type":["string","null"],"maxLength":300}                              |
     When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
@@ -23,6 +23,8 @@ Feature: Start a project in Project code
       | step   | provider                      | kind       | takes                     | spec                          | what it is asked for                                                                       |
       | form   | ide-js                        | module     | project-start-request.v1  | ide-js                        | Draw New project: its name, what it starts from, where each start opens, and Create with what it waits for. |
       | make   | arrange-agent-conversation    | capability | project-start-request.v1  | arrange-agent-conversation    | Make the project, its id issued by identity.                                               |
+      | convert | convert-estate-capabilities  | capability | project-start-request.v1  | convert-estate-capabilities   | Convert the estate capabilities selected, and those they call, into the project's files.   |
+      | keep   | send-agent-message            | capability | project-start-request.v1  | send-agent-message            | Keep the project's files.                                                                  |
       | read   | read-public-source-repository | capability | project-start-request.v1  | read-public-source-repository | Read the public repository at its commit into the project, every file pinned by digest.     |
 
   @scenario:one-way-in @providers:ide-js
@@ -43,22 +45,37 @@ Feature: Start a project in Project code
     When the engineer presses Create
     Then the repository is read at its commit into a project named after it, and it opens in Transform
 
-  @scenario:start-estate @providers:ide-js,arrange-agent-conversation
-  Scenario: Open several estate capabilities in one project
+  @scenario:start-estate @providers:ide-js,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
+  Scenario: Convert several estate capabilities into one project
     Given I choose Estate capabilities and name my project
-    When I search, select one or more declarations and press Create
-    Then Project code keeps the selected identities and revisions together
-    And Explorer opens their canonical Gherkin, circuits and fixtures without running them
-    And each feature keeps its own source digest and scenario revisions
-    And a missing or mismatched feature names the affected capability and blocks compilation
+    When I search, select one or more capabilities and press Create
+    Then one project keeps each one's canonical Gherkin, SEJ and fixtures, exactly as the estate has them
+    And every capability they call by name is in the project too, with the capability that calls it
+    And each one keeps its revision and the digests of its Gherkin and its SEJ
+    And Explorer opens them without running them
+
+  @scenario:name-estate-gaps @providers:ide-js,convert-estate-capabilities
+  Scenario: Name what a converted capability is missing
+    Given a capability I select has no Gherkin of its own, or chooses what it calls while it runs
+    When the project opens
+    Then the project names the capability and says what is missing
+    And its SEJ is still in the project
+    And nothing is written in place of its Gherkin
+
+  @scenario:nothing-converted @providers:ide-js,convert-estate-capabilities
+  Scenario: Make no project when nothing can be converted
+    Given none of the capabilities I select has a scenario to run
+    When I press Create
+    Then New project says why for each one
+    And no project is made
 
   @scenario:reopen-estate @providers:ide-js
   Scenario: Keep a project on the revisions I chose
-    Given a selected estate declaration changed or cannot be read
+    Given the estate has changed since I created the project
     When I reopen the project
-    Then Explorer identifies the affected capability and the missing revision
-    And I can read the original feature even if the estate has moved on
-    And I can still debug the other declarations
+    Then it opens the Gherkin, SEJ and fixtures it keeps
+    And I can debug every capability in it without reading the estate
+    And a kept file that no longer matches its digest is named
 
   @scenario:start-empty @providers:ide-js,arrange-agent-conversation
   Scenario: An empty project waits for code from a conversation

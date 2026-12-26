@@ -10,6 +10,8 @@
  *
  *   admissionOf(subject, namespace, contractId, payload)   the admission POST /sfx/v1/runs takes for an estate capability
  *   hostAdmissionOf(subject, namespace, request)           the admission it takes for a host capability
+ *   inputAdmissionOf(subject, namespace, declared, request)  the one its declared input takes: in an envelope only where its contract is one
+ *   declaredInputOf(operations, contract)                  the input contract of a capability's operations read, with its schema, or null
  *   declarationsAdmission(ids)                             read-ontology-declaration-set, for a page of the sample
  *   reviewAdmission(review)                                keep-ontology-review, for the review as it is kept
  *   sampleOf(catalogue, C)                                  the declarations the checks sample (review-checks.json sample)
@@ -46,6 +48,17 @@ export const admissionOf = (subject, namespace, contractId, payload) => {
 
 /** @param {string} subject @param {string} namespace @param {Record<string, any>} request */
 export const hostAdmissionOf = (subject, namespace, request) => ({ object: 'capability', operation: 'observe', subject, namespace, input: request });
+
+/** @param {any} operations @param {string | null | undefined} contract @returns {{ contract: string, schema: any } | null} */
+export const declaredInputOf = (operations, contract) => operations?.scenarios?.flatMap((/** @type {any} */ s) => s.inputs ?? [])
+  .find((/** @type {any} */ i) => i.contract === contract && i.state === 'RESOLVED' && i.schema) ?? null;
+
+/** A capability whose contract declares an envelope takes the request in one, unless it is one already. Any other takes the request as its
+ * contract declares it: a field its contract doesn't name is refused. @param {string} subject @param {string} namespace
+ * @param {{ contract: string, schema: any }} declared @param {any} request */
+export const inputAdmissionOf = (subject, namespace, { contract, schema }, request) =>
+  schema?.properties?.contractId && schema.properties.payload && !(request?.contractId === contract && Object.hasOwn(request, 'payload'))
+    ? admissionOf(subject, namespace, contract, request) : hostAdmissionOf(subject, namespace, request);
 
 /** @param {string[]} ids */
 export const declarationsAdmission = (ids) => hostAdmissionOf(RUNS.declarations.capability, RUNS.namespace, { capabilityIds: ids, sets: [...SETS] });
