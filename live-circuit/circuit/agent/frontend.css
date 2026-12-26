@@ -1933,6 +1933,8 @@
 @scope (.sr-surface) {
   :scope.sr-main { height: 100%; min-height: 0; min-width: 0; }
   :scope.sr-main > .sr-app { grid-template-rows: auto minmax(0,1fr); }
+  .sr-file-issues { max-height: 20vh; overflow: auto; overflow-wrap: anywhere; padding: 4px 12px; border-bottom: 1px solid var(--line); }
+  .sr-file-issues p { margin: 4px 0; font-size: 13px; }
   .fk-idbody .lens.sr-run { min-height: 100%; padding: 8px; }
   .fk-idbody .sr-run .sr-canvas { min-height: 230px; }
   .fk-idbody .sr-cam { display: flex; align-self: flex-end; }

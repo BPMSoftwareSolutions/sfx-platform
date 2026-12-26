@@ -45,7 +45,7 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
-import { linesOf, editOf, specificationOf, valuesOf } from './syntax.js';
+import { linesOf, editOf, languageOf, specificationOf, valuesOf } from './syntax.js';
 import { fileSource, stepLines } from './project-files.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
@@ -458,7 +458,7 @@ export function buildCircuitPath(D, s) {
   return src ? P.circuits + '/' + src.id + P.sej : '';
 }
 const editorSets = new WeakMap();
-/** Also show SEJ that the project keeps outside this build. Reading these
+/** Also show files that the project keeps outside this build. Reading these
  * files must not enroll them in assembly, persistence or a run.
  * @param {any} D @param {any} s */
 export function buildEditorFiles(D, s) {
@@ -467,18 +467,24 @@ export function buildEditorFiles(D, s) {
   const cached = editorSets.get(files);
   if (cached && cached.code === D.code) return cached.out;
   const out = { ...files }, P = D.surface.workspace.paths;
+  for (const path of D.fileIssues?.keys() ?? []) delete out[path];
   // Keep the debugger's fixture choices out of the manifest and saved files.
   for (const program of sourcesOf(projectData(D, s.build.project), workOf(s.build))) {
     const path = P.circuits + '/' + program.id + P.sej;
+    if (!out[path]) continue;
     const cases = (program.examples ?? []).map((/** @type {any} */ example) =>
       ({ id: example.label, label: example.label, given: example.given, example }));
     out[path] = { ...files[path], cases, program };
   }
   for (const [path, text] of Object.entries(D.code ?? {})) {
-    if (Object.hasOwn(files, path) || !path.endsWith(P.sej) || typeof text !== 'string') continue;
+    if (Object.hasOwn(files, path) || D.fileIssues?.has(path) || typeof text !== 'string') continue;
+    const language = languageOf(D.languages, path) ?? valuesOf(D.languages);
+    const kind = path.endsWith(P.sej) ? 'sej' : path.startsWith(P.fixtures + '/') ? 'cases' : 'saved';
     let value = null;
-    try { value = JSON.parse(text); } catch { /* keep the file readable as received */ }
-    out[path] = { path, name: path.split('/').at(-1), kind: 'sej', language: 'json', text, value, digest: sha256(text) };
+    if (language === valuesOf(D.languages)) {
+      try { value = JSON.parse(text); } catch { /* keep the file readable as received */ }
+    }
+    out[path] = { path, name: path.split('/').at(-1), kind, language, text, value, digest: sha256(text) };
   }
   editorSets.set(files, { code: D.code, out });
   return out;

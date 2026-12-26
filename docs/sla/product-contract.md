@@ -61,9 +61,16 @@ document or a missing evidence reference leaves the change incomplete.
 
 ## Project code independence
 
-Two foundational invariants apply to every project, engineer, agent and harness.
+These foundational invariants apply to every project, engineer, agent and harness.
 [Every repair starts with canonical Gherkin in Project code](#canonical-gherkin-starts-every-repair).
 [Every Transform checkpoint supports deterministic resumption](#deterministic-transform-checkpoints).
+
+The [Project code file scenarios](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
+govern every project, including projects with several capabilities.
+
+- **A confirmed save reopens.** Apply the same edit contract on write and read. Confirm the project, conversation and saved files by readback before clearing pending edits. Keep every accepted line intact, including compact JSON, Unicode and whitespace. Explorer exposes companion files independently of the active build. Opening a project neither writes files nor runs fixtures.
+- **One unreadable file stays isolated.** Validate the project identity and response structure before using any changes. If one edit fails, withhold the entire affected file, including older copies. Leave the other files and project list accessible. A partial read grants no authority to overwrite evidence or certify a revision.
+- **A failure tells the engineer how to recover.** Show the path, failed constraint and corrective action in Project code. Identify an unnamed edit by position. Keep rejected payloads out of diagnostics. If the project identity or response structure fails validation, retain the project list and identify the project that could not open.
 
 Each imported estate capability with scenarios carries the estate's canonical Gherkin into Project code. Keep the source bytes, digest and scenario revisions alongside the selected declaration. Explorer links the feature and its circuits in both directions. A missing, invalid or mismatched feature is an explicit compile failure. A saved spec, an executable declaration and a passing fixture cannot replace the feature. Debugging an existing declaration remains available and grants no build credit. A platform port without a scenario is inspected at its caller.
 

@@ -10,7 +10,8 @@ const file = 'frontend/data/interface/view-project-file.v1.feature';
 test('the shared editor publishes its view and navigation scenarios', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
   const { spec } = featureOfGherkin(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
-  assert.deepEqual(spec.scenarios.map(s => s.id), ['open-project', 'recompile-project', 'revise-fixture', 'debug-file',
+  assert.deepEqual(spec.scenarios.map(s => s.id), ['open-project', 'reopen-saved-files', 'isolate-file', 'explain-file-error',
+    'recompile-project', 'revise-fixture', 'debug-file',
     'editor-shortcuts', 'toggle-breakpoint', 'find-definition', 'find-references', 'highlight-component', 'debug-shortcuts',
     'open-source', 'inspect-declaration', 'scroll-file', 'view-circuit', 'return-json', 'locate-operation', 'locate-component', 'follow-uses', 'explore-sej', 'gherkin-source', 'canonical-feature', 'keep-provider-binding', 'bind-transform-provider', 'transform-feature-first', 'resume-feature-first', 'recover-transform', 'resume-transform', 'resume-admitted-call', 'watch-transform', 'step-live-provider', 'debug-prior-run', 'repair-provider', 'save-repair', 'rerun-repair', 'confirm-estate-repair', 'debug-estate', 'inspect-platform-provider', 'inspect-failure', 'invalid-file']);
 });

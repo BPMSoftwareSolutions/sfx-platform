@@ -34,7 +34,7 @@ import { W as A } from './data.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
 import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
 import { SCENARIOS, readScenarios } from './scenarios.js';
-import { inlined } from '../../contract-check.js';
+import { inlined, problems } from '../../contract-check.js';
 import { contracts as held, W as agent } from './data.js';
 import { resolutionPage, savedDrawing, projectTabs } from './resolution-view.js';
 
@@ -164,8 +164,10 @@ function edited(D, I, files, tab) {
 function edit(files, e) {
   if (e.write) return { ...files, [e.file]: `${e.write.join('\n')}\n` };
   if (e.drop) { const { [e.file]: _, ...rest } = files; return rest; }
-  const text = files[e.file] ?? '', find = e.find.join('\n');
-  if (text.split(find).length !== 2) throw new Error(`${e.file}: the edit's place is there ${text.split(find).length - 1} times: ${find.slice(0, 80)}`);
+  const text = Object.hasOwn(files, e.file) ? files[e.file] : '', find = e.find.join('\n');
+  const start = text.indexOf(find);
+  if (!find || start < 0 || text.indexOf(find, start + find.length) >= 0)
+    throw new Error(matchProblem(e.file));
   return { ...files, [e.file]: text.replace(find, () => e.put.join('\n')) };
 }
 /** @param {any} D @param {any} S */
@@ -205,6 +207,76 @@ const keptHtml = (D) => { const k = D.keeping; if (!k) return ''; const inner = 
 const addsHtml = (D, cls, worded) => (!D.adds ? '' : [['files', 'clip'], ['folder', 'folder-plus']].map(([k, g]) => btn(`add:${k}`, `${icon(g)}${worded ? `<span>${esc(D.ide.tree.add[k])}</span>` : ''}`, cls, D.ide.tree.add[k])).join(''));
 /** The files with each edit folded over them in order: the draft, from what a project holds and its edit lines. @param {Record<string, string>} files @param {any[]} edits */
 export const foldEdits = (files, edits) => edits.reduce(edit, files);
+
+// A read identifies one project. Only its individual files can be recovered
+// independently. Never interpolate validator messages containing rejected data.
+const projectSchema = held.get('contracts/project-code.schema.json');
+const changeSchema = projectSchema.properties.changes.items;
+/** @param {string} path */
+const matchProblem = path => `${path} requires one matching passage. Correct the search text or save the whole file again.`;
+/** @param {any} change @param {number} index */
+export function projectChangeProblem(change, index) {
+  const [failure] = problems(changeSchema, change);
+  if (!failure) return '';
+  const file = change?.file;
+  if (typeof file !== 'string' || problems(changeSchema.properties.file, file).length) {
+    const name = typeof file === 'string' && file ? ' (' + file.slice(0, 200) + ')' : '';
+    return `Edit ${index + 1}${name} needs a valid file path. Use up to 200 letters, digits, dots, dashes, underscores or folder separators.`;
+  }
+  const field = /^\$\.(write|find|put)\b/.exec(failure)?.[1];
+  if (field) return `${file} needs a nonempty list of text lines for ${field}. Correct the lines and save the file again.`;
+  if (failure.startsWith('$.fixtures')) return `${file} needs fixtures with valid IDs. Give each fixture a lowercase ID and save again.`;
+  return `${file} has an invalid edit. Save a whole file, one find and replace pair, or a deletion without extra fields.`;
+}
+
+/** Validate the envelope before using even one edit. Quarantine a failed
+ * path including any base file or earlier edits. Never bind a partial file.
+ * @param {string} id @param {any} body @param {Record<string,string>} base */
+export function readProjectCode(id, body, base) {
+  if (body?.projectId !== id || !Array.isArray(body.changes) ||
+      problems(projectSchema, { ...body, changes: [] }).length) return null;
+  /** @type {Map<string, string>} */
+  const issues = new Map();
+  /** @type {any[]} */
+  const changes = [];
+  let files = base;
+  for (const [i, change] of body.changes.entries()) {
+    const path = change?.file;
+    if (issues.has(path)) continue;
+    const problem = projectChangeProblem(change, i);
+    if (problem) issues.set(typeof path === 'string' ? path : '#' + i, problem);
+    else {
+      try {
+        files = edit(files, change);
+        changes.push(change);
+      } catch {
+        issues.set(path, matchProblem(path));
+      }
+    }
+  }
+  if (issues.size) {
+    files = { ...files };
+    for (const path of issues.keys()) delete files[path];
+  }
+  return { files, edits: changes.filter(e => !issues.has(e.file)), issues };
+}
+
+/** A receipt alone cannot confirm the next open. Compare the exact stored
+ * lines, including whitespace and empty lines, through the normal reader.
+ * @param {string} id @param {string} conversation @param {any} body @param {any[]} changes */
+export function projectSaveProblem(id, conversation, body, changes) {
+  const read = readProjectCode(id, body, {});
+  if (!read || !conversation || body.conversationId !== conversation)
+    return 'The saved project could not be confirmed. Reload the project and check your changes before retrying.';
+  for (const change of changes) {
+    const path = change.file, issue = read.issues.get(path);
+    if (issue) return issue;
+    if (change.drop ? !read.edits.some(e => e.file === path && e.drop) || Object.hasOwn(read.files, path)
+        : read.files[path] !== change.write.join('\n') + '\n')
+      return `${path} differs from the submitted edit. Reload the project and compare your changes before retrying.`;
+  }
+  return '';
+}
 /** A beat begins: the agent's edits land in the files, and any fixture it adds. @param {any} D @param {any} s @param {any} b */
 export function ideBegin(D, s, b) {
   let I = s.ide;
@@ -962,7 +1034,8 @@ export function ideChoose(D, S) {
   const body = L.code ? `<p class="ed-note">${icon('alert')}<span>${esc(fill(W.failed, { code: L.code }))}</span></p>`
     : !L.projects.length ? `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`
     : `<ul class="fk-tree">${L.projects.map((/** @type {any} */ p) => `<li class="fk-tf"><button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(W.open, { name: p.name }))}">${icon('cube')}<span>${esc(p.name)}</span></button></li>`).join('')}</ul>`;
-  const waits = D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
+  const waits = L.openError ? `<p class="ed-note" role="alert">${esc(L.openError)}</p>`
+    : D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
   return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${newProjectHtml(D, S)}${body}</section></div>`;
 }
 

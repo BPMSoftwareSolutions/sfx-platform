@@ -63,7 +63,10 @@ export function projectFrom(record, files, contract, kernels) {
   let own = {};
   const refused = [];
   if (DECLARED in files) {
-    try { own = JSON.parse(files[DECLARED]); } catch { refused.push(DECLARED); own = {}; }
+    try {
+      own = JSON.parse(files[DECLARED]);
+      if (!own || typeof own !== 'object' || Array.isArray(own)) throw Error('Invalid project document');
+    } catch { refused.push(DECLARED); own = {}; }
   }
   for (const k of DECLARES) if (k in own && problems({ $defs: contract.$defs, ...contract.properties[k] }, own[k]).length) { refused.push(k); delete own[k]; }
   // The files the IDE opens: its code, and its declaration, which the person edits like any other.

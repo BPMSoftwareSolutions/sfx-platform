@@ -44,24 +44,21 @@
       "type": "array",
       "minItems": 1,
       "items": {
-       "type": "string",
-       "maxLength": 100000
+       "type": "string"
       }
      },
      "find": {
       "type": "array",
       "minItems": 1,
       "items": {
-       "type": "string",
-       "maxLength": 100000
+       "type": "string"
       }
      },
      "put": {
       "type": "array",
       "minItems": 1,
       "items": {
-       "type": "string",
-       "maxLength": 100000
+       "type": "string"
       }
      },
      "drop": {

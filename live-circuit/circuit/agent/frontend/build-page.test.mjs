@@ -20,14 +20,14 @@ import test from 'node:test';
 import { W as A, contracts } from '../js/data.js';
 import { problems, inlined } from '../../contract-check.js';
 import { canonical } from '../../sej/js/declaration.js';
-import { canonicalBuild, buildPress, compileOf } from '../js/build.js';
+import { canonicalBuild, buildPress, compileOf, buildEditorFiles } from '../js/build.js';
 import { editorShortcuts } from '../js/resolution-view.js';
 import { projectExperience, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, keptPortsOf, portsWith, docsAt, servedTo, buildProjectOf } from '../js/project-experience.js';
-import { initial, apply, namedBuild, typeIn, needOfPress } from '../js/resolution-view.js';
+import { initial, apply, namedBuild, typeIn, needOfPress, targets } from '../js/resolution-view.js';
 import { buildType, buildFiles, buildKeptFiles, buildProject, buildResult, buildData, worldOf, workOf, buildFeaturePath, generationOf } from '../js/build.js';
 import { langStart, langDocs } from '../js/language.js';
 import { requestOf, producedOf, catalogued } from '../js/served.js';
-import { ideScreen } from '../js/ide.js';
+import { ideChoose, ideScreen, foldEdits, readProjectCode, projectSaveProblem, projectChangeProblem } from '../js/ide.js';
 import { DECLARED } from '../js/project.js';
 import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs';
 
@@ -252,6 +252,109 @@ test('canonical-feature refuses an absent, incomplete or substituted feature eve
     assert.equal(buildPress(X, draft, 'assemble').build.assembled, s.build.assembled);
     assert.notEqual(buildResult(X, draft).status, B.outcomes.built);
   }
+});
+
+// Retained staging write 88547bcd-fe71-3b5e-4215-60ac8a9bc7fe. Reproduce the shape
+// and exact line length without shipping the engineer's project or its requests.
+const fixturePath = 'fixtures/transform-derive-project-events.json';
+const pair = JSON.stringify([{ label: 'first', given: { source: '' } }, { label: 'second' }]);
+const fixtureLine = pair.replace('""', '"' + 'x'.repeat(201872 - pair.length) + '"');
+const projectBody = (/** @type {any[]} */ changes) => ({ contractId: 'agent-project-code.v1', projectId: ID, conversationId: 'one', changes });
+test('reopen-saved-files · the project and conversation both admit each complete saved line', () => {
+  const schema = contracts.get('contracts/project-code.schema.json');
+  const change = /** @type {any} */ (contracts.get('contracts/conversation.schema.json')).$defs.line.properties.change;
+  const write = { file: fixturePath, write: [fixtureLine] };
+  const replace = { file: fixturePath, find: [fixtureLine], put: [fixtureLine + ' '] };
+  assert.equal(fixtureLine.length, 201872);
+  assert.deepEqual(problems(schema, projectBody([write, replace])), []);
+  for (const edit of [write, replace]) assert.deepEqual(problems(change, edit), []);
+  assert.equal(foldEdits({}, [write, replace])[fixturePath], fixtureLine + ' \n');
+  assert.equal(projectChangeProblem(write, 0), '');
+  assert.equal(projectSaveProblem(ID, 'one', projectBody([write]), [write]), '');
+  assert.match(projectSaveProblem(ID, 'one', projectBody([write, replace]), [write]), /differs/);
+  assert.match(projectSaveProblem(ID, 'other', projectBody([write]), [write]), /could not be confirmed/);
+  const drop = { file: fixturePath, drop: true };
+  assert.equal(projectSaveProblem(ID, 'one', projectBody([drop]), [drop]), '');
+  assert.match(projectSaveProblem(ID, 'one', projectBody([]), [drop]), /differs/);
+  assert.match(projectChangeProblem({ file: 'x'.repeat(201), write: ['ok'] }, 0), /path/);
+});
+
+test('reopen-saved-files · inspect the companion fixtures without rewriting or executing them', () => {
+  const base = built(), original = buildKeptFiles(base.X, base.s);
+  const files = foldEdits(original, [{ file: fixturePath, write: [fixtureLine] }]);
+  const { X, s } = opened(files, listable);
+  const expanded = s.ide.expanded.includes(P.fixtures) ? s : apply(X, s, 'ide:folder:' + P.fixtures);
+  assert.ok(ideScreen({ resolution: X }, { resolution: expanded }).includes('data-t="ide:open:' + fixturePath + '"'));
+  assert.ok(targets(X, expanded).has('ide:open:' + fixturePath));
+  const selected = apply(X, expanded, 'ide:open:' + fixturePath);
+  assert.equal(selected.ide.file, fixturePath);
+  const file = buildEditorFiles(X, selected)[fixturePath];
+  assert.equal(file.text, fixtureLine + '\n');
+  assert.deepEqual(file.value.map((/** @type {any} */ x) => x.label), ['first', 'second']);
+  assert.equal(selected.build.ran, null);
+  assert.equal(buildKeptFiles(X, selected)[fixturePath], undefined);
+  assert.deepEqual(buildChanges(X, selected, buildChanges(X, s, null).kept).changed, {});
+  const html = ideScreen({ resolution: X }, { resolution: selected });
+  assert.ok(html.includes('Project editor · ' + fixturePath));
+  assert.ok(!html.includes('build:revise-fixture:first'));
+});
+
+test('isolate-file · neither a base copy nor an earlier partial edit stands in for a broken file', () => {
+  const body = projectBody([
+    { file: 'a', write: ['kept'] }, { file: 'bad', write: ['partial'] },
+    { file: 'bad', put: ['invalid'] }, { file: 'bad', find: ['partial'], put: ['later'] },
+    { file: 'b', write: ['also kept'] }, { file: 'a', find: ['kept'], put: ['updated'] },
+    { file: 'gone', drop: true }, null, { file: 'invalid path', write: ['no'] }
+  ]);
+  const base = { bad: 'base', gone: 'old' };
+  const read = readProjectCode(ID, body, base);
+  assert.ok(read);
+  assert.deepEqual(read.files, { a: 'updated\n', b: 'also kept\n' });
+  assert.deepEqual(read.edits.map(e => e.file), ['a','b','a','gone']);
+  assert.equal(read.issues.size, 3);
+  assert.deepEqual(base, { bad: 'base', gone: 'old' });
+  for (const bad of [null, { ...body, extra: 1 }, { ...body, projectId: 'wrong' },
+    { ...body, changes: {} }, { ...body, contractId: 'wrong' }]) assert.equal(readProjectCode(ID, bad, base), null);
+  const html = ideChoose({ ide: A.frontendIde, places: { projects: [{ projectId: ID, name: NAME }], openError: 'Read failed' } }, { form: {} });
+  assert.match(html, /Read failed/);
+  assert.ok(html.includes('data-t="project:' + ID + '"'));
+});
+
+test('isolate-file · malformed Build JSON neither prevents opening nor gets silently regenerated', () => {
+  const base = built(), original = buildKeptFiles(base.X, base.s);
+  for (const path of [P.project, ...Object.keys(original).filter(p => p.startsWith(P.circuits + '/') || p.startsWith(P.fixtures + '/'))]) {
+    const { X, s } = opened({ ...original, [path]: '{invalid-secret' }, listable);
+    assert.ok(X.fileIssues.get(path).includes(path + ' requires valid JSON'));
+    const editor = buildEditorFiles(X, s);
+    assert.equal(editor[path], undefined);
+    assert.ok(editor[buildFeaturePath(X, s.build)]);
+    const kept = buildChanges(X, s, null).kept;
+    assert.ok(!kept.paths.includes(path));
+    assert.deepEqual(buildChanges(X, s, kept).changed, {});
+    const html = ideScreen({ resolution: X }, { resolution: s });
+    assert.ok(html.includes('requires valid JSON'));
+    assert.ok(!html.includes('invalid-secret'));
+  }
+});
+
+test('explain-file-error · a visible, actionable message identifies the path without quoting content', () => {
+  const read = readProjectCode(ID, projectBody([
+    { file: 'fixtures/provider.json', write: [4] },
+    { file: 'broken', find: ['private text'], put: ['private replacement'] },
+    { file: 'repeat', find: ['private text'], put: ['other'] },
+    { file: 'bad<script>', write: ['private'] },
+    { file: 'ok', write: ['visible'] }
+  ]), { repeat: 'private text private text' });
+  assert.ok(read);
+  assert.deepEqual(read.files, { ok: 'visible\n' });
+  const { X, s } = built();
+  X.fileIssues = read.issues;
+  const html = ideScreen({ resolution: X }, { resolution: s });
+  assert.match(html, /role="alert".*fixtures\/provider.json needs a nonempty list of text lines for write/);
+  assert.match(html, /broken requires one matching passage. Correct the search text/);
+  assert.match(html, /repeat requires one matching passage/);
+  assert.doesNotMatch(html, /private text|private replacement|bad<script>/);
+  assert.ok(html.includes('bad&lt;script&gt;'));
 });
 
 test('gherkin-source lands at the corresponding declaration without admitting a run', () => {

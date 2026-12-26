@@ -2911,7 +2911,10 @@ export function resolutionPage(D, s) {
     host.html = `<div class="ca-circuit wb-surface sr-live-provider">${String(D.verbRun.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>`;
   }
   const html = windowsHtml(D.windows, s.lay, mode, wins, { ...I, active: activeWindowOf(D, s) });
-  return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${viewbar(D,s)}<main class="stage sr-stage sr-arranged">${html}</main></div>`;
+  const issues = Array.from(D.fileIssues?.values() ?? [], message => `<p>${esc(message)}</p>`).join('');
+  const failed = D.keeping?.state === 'failed' ? `<p>${esc(D.keeping.why)} ${btn('keep:again', esc(D.keeping.words), 'tb')}</p>` : '';
+  const bar = issues || failed ? `<div>${viewbar(D,s)}<div class="sr-file-issues" role="alert">${issues}${failed}</div></div>` : viewbar(D,s);
+  return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${bar}<main class="stage sr-stage sr-arranged">${html}</main></div>`;
 }
 
 /** What the shell draws: the page, its dock one of the workspace's windows. @param {any} D @param {any} s */

@@ -31,6 +31,30 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a field with more than one allowed type keeps its declared types
     And opening the project runs no fixture
 
+  @scenario:reopen-saved-files @providers:sej-editor,ide-js
+  Scenario: Reopen every file that Project code reports as saved
+    Given Propose Project Scenarios saved two fixtures on one line of 201872 characters
+    When I reopen the project
+    Then Explorer opens fixtures/transform-derive-project-events.json with both fixtures unchanged
+    And every other saved file is still available
+    And opening the project runs no fixture
+
+  @scenario:isolate-file @providers:sej-editor,ide-js
+  Scenario: Keep working when one file cannot be read
+    Given one saved file has an invalid edit
+    When I open the project
+    Then I can still open the other files in Explorer
+    And Project code keeps the unreadable file out of the working copy
+    And the project list remains available
+
+  @scenario:explain-file-error @providers:sej-editor,ide-js
+  Scenario: See what needs repair
+    Given a saved edit cannot be applied
+    When I open the project
+    Then Project code names the affected file
+    And I see the rule that failed and how to correct the edit
+    And the message does not disclose the file contents
+
   @scenario:recompile-project @providers:sej-editor,ide-js
   Scenario: Keep every operation when the feature compiles again
     Given a saved circuit has provider calls and local operations

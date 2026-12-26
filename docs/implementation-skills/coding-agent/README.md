@@ -578,6 +578,19 @@ with the result of recompiling, including local operations, full expressions and
 Check the executable circuit and the file that Build would save. A display of the original alone cannot
 establish that the compiler kept the operations.
 
+Exercise [the file invariants](../../sla/product-contract.md#project-code-independence)
+with [the Build page checks](../../../live-circuit/circuit/agent/frontend/build-page.test.mjs).
+The retained Propose Project Scenarios edit `88547bcd-fe71-3b5e-4215-60ac8a9bc7fe`
+saved both cases in `fixtures/transform-derive-project-events.json` on one line
+of 201,872 characters. The former 100,000-character client limit rejected the
+whole response. Open the project from the list, expand Fixtures and compare
+the saved line and both cases with the original write. The UTF-8 SHA-256 of
+the line before the editor's final newline is
+`616e9ee546944945523f89497ef4841e44384b33089573c5694ad056f74ddd07`.
+Check an invalid edit
+separately for isolation, a useful message and absence of payload text.
+Reopening alone provides no evidence that either fixture passed.
+
 With the staging CLI signed in, run
 `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/project-ux.mjs`.
 It reads the visible project list and edit history, checks the saved Build files in memory and follows

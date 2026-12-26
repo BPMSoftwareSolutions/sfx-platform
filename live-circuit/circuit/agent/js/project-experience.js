@@ -121,13 +121,26 @@ export const portsWith = (kept, more) => [...kept, ...more.filter((p) => !kept.s
 export function buildOpened(D, s, files, named) {
   const P = D.surface.workspace.paths, own = Object.keys(files).filter((p) => p !== MANIFEST && files[p] != null);
   if (!own.length) return named(s);
+  // Check Build's interpreted documents independently. Source files do not
+  // have to parse as JSON. Do not expose rejected bytes in parser errors.
+  files = { ...files };
+  for (const path of own) {
+    const list = path.startsWith(P.edits + '/') || path.startsWith(P.fixtures + '/');
+    const circuit = path.startsWith(P.circuits + '/') && path.endsWith(P.sej);
+    if (path !== P.project && !circuit && !(list && languageOf(D.languages, path) === valuesOf(D.languages))) continue;
+    const issue = buildDocumentProblem(P, path, files[path], list);
+    if (issue) {
+      (D.fileIssues ??= new Map()).set(path, `${path} requires ${issue}. Correct the document and save it again.`);
+      delete files[path];
+    }
+  }
   const kept = keptPortsOf(D, files);
   if (kept.length) D.ports = portsWith(kept, D.ports ?? []);
   const doc = P.project && files[P.project] ? JSON.parse(files[P.project]) : null, manifest = buildProjectOf(files[MANIFEST]) ? JSON.parse(files[MANIFEST]) : null;
   const b = doc ? reopenProject(D, doc, manifest, files) : reopenBuild(D, files, D.project.id);
   // Check the saved bytes too. Compiling the feature again can reconstruct a missing or modified file.
   const stale = !!b.assembled && ((b.assembled.entry?.kind === 'page' && b.assembled.project !== D.project.id) || !Array.isArray(b.assembled.files) || b.assembled.files.some(
-    (/** @type {any} */ f) => typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest));
+    (/** @type {any} */ f) => !f || typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest));
   const opened = { ...s, build: { ...b, project: D.project.id, stale } };
   const x = b.feature != null ? buildPress(D, opened, `open:${buildFeaturePath(D, opened.build)}`) : opened;
   // Keep the feature in its tab. A saved circuit opens beside the drawing
@@ -136,6 +149,20 @@ export function buildOpened(D, s, files, named) {
   if (!circuit) return x;
   return { ...(files[circuit] != null ? buildPress(D, x, 'open:' + circuit) : x), lang: langStart() };
 }
+/** @param {any} P @param {string} path @param {string} text @param {boolean} list */
+function buildDocumentProblem(P, path, text, list) {
+  let doc;
+  try { doc = JSON.parse(text); } catch { return 'valid JSON'; }
+  const object = (/** @type {any} */ x) => x && typeof x === 'object' && !Array.isArray(x);
+  const records = (/** @type {any} */ xs) => Array.isArray(xs) && xs.every(object);
+  if (list) return records(doc) ? '' : 'a list of objects';
+  if (path === P.project) return object(doc) && records(doc.stages ?? []) && Array.isArray(doc.features ?? []) &&
+    (doc.stages ?? []).every((/** @type {any} */ st) => typeof st.edits === 'string' || records(st.edits ?? []))
+    ? '' : 'a build document with lists of features and stages';
+  return object(doc) && records(doc.steps ?? []) && records(doc.outcomes ?? [])
+    ? '' : 'a circuit with lists of operations and outcomes';
+}
+
 /** Page inputs use Build's language profiles. @param {any} D */
 export const pageExtensions = D => [specificationOf(D.languages), valuesOf(D.languages)].map(id => D.languages[id].extensions[0]);
 
@@ -201,6 +228,8 @@ export async function assemblePageFiles(D, s, files, read) {
  */
 export function buildChanges(D, s, kept) {
   const now = buildKeptFiles(D, s), line = (/** @type {string} */ t) => t.replace(/\n$/, '');
+  // A regenerated file cannot silently replace a quarantined one.
+  for (const path of D.fileIssues?.keys() ?? []) delete now[path];
   if (kept && s.build?.feature != null && (s.build.conflict || compileOf(projectData(D, s.build.project), s.build.feature)?.refused)) return { kept, changed: {} };
   if (!kept) return { kept: { files: { ...D.code, ...now }, paths: Object.keys(now) }, changed: {} };
   /** @type {Record<string, string | null>} */ const changed = {};

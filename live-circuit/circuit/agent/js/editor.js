@@ -74,7 +74,7 @@ export function explorerHtml(D, ide, files, o = {}) {
   };
   const folders = [P.features,P.circuits,P.fixtures,P.bindings];
   const extra = new Set(Object.keys(files).filter(p => p.includes('/') && !p.startsWith(P.repository+'/')).map(p => p.split('/')[0]));
-  const roots = Object.values(files).filter(f => !f.path.includes('/') && f.path.endsWith(P.sej));
+  const roots = Object.values(files).filter(f => !f.path.includes('/') && (f.kind === 'saved' || f.path.endsWith(P.sej)));
   return `<aside id="project-explorer" class="ed-layout ed-explorer" aria-label="${esc(W.explorer)}">
     ${o.framed ? '' : `<header><span>${esc(W.explorer)}</span><button class="ed-button" data-t="explorer" type="button" title="${esc(W.collapseExplorer)} · ${esc(W.sidebarKey)}" aria-label="${esc(W.collapseExplorer)}">${icon(GL.close)}</button></header>`}
     <div class="ed-tree">${Object.values(files).some(f=>f.path.startsWith(P.repository+'/')) ? group(P.repository,W.imported) : ''}

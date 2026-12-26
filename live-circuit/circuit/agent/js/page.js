@@ -64,7 +64,7 @@ import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, buildPor
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
-import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, startRequest } from './ide.js';
+import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, startRequest } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
@@ -828,6 +828,8 @@ async function frontendRead() {
       // The import pins its files by digest: its commit names the revision only while every one of them stands.
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
+      X.fileIssues = data.fileIssues;
+      X.keeping = data.keeping;
       Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       if (data.checkpointText !== undefined) X.checkpoint = checkpointOf(X,data.checkpointText);
       if (pin && X.providerText && data.transformIndexes?.length) {
@@ -931,15 +933,21 @@ async function projectRead(data, id, kernels, code) {
   const record = listed && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
   if (!record) return;
   // What it keeps is known before any of it is drawn: a project whose code couldn't be read is never shown as one with none.
-  const c = code ? await code : null, known = c?.status === 200 ? held('contracts/project-code.schema.json', c.body) : null;
-  if (code && (!known?.ok || c.body.projectId !== id)) { data.places = { code: known?.code ?? failureOf(c).code, projects: data.places.projects }; return; }
+  const c = code ? await code : null;
   /** @type {Record<string, string>} */
   const files = {};
   const holding = record.repository?.repo ? programOf(await read(OUTPUT_PATH('repository', record.repository.repo))) : null;
   if (holding && held('contracts/repository.schema.json', holding).ok) for (const f of holding.files) files[f.path] = f.text.replace(/\r\n/g, '\n');
-  const edits = c?.body.changes ?? [];
-  let draft = files, unfolded = '';
-  try { draft = foldEdits(files, edits); } catch (err) { unfolded = String(/** @type {any} */ (err)?.message ?? err); }
+  const openedCode = !code ? { files, edits: [], issues: new Map() }
+    : c.status === 200 ? readProjectCode(id, c.body, files) : null;
+  if (!openedCode) {
+    data.places.openError = `${record.name} could not be opened. ${c.status === 200
+      ? 'The response does not identify this project and its saved changes.' : failureOf(c).code} Refresh and try opening the project again.`;
+    return;
+  }
+  const { edits, issues } = openedCode;
+  let draft = openedCode.files;
+  data.fileIssues = issues;
   // What the conversation keeps is the draft on every device, with what this device has written since and not kept over it (all it has,
   // where nothing is kept yet).
   // Drawings are data, kept separately from the executable draft and its digest.
@@ -956,7 +964,7 @@ async function projectRead(data, id, kernels, code) {
   data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
   data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;
-  if (!edits.length && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
+  if (!edits.length && !issues.size && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
   if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
   data.adds = true;
@@ -965,7 +973,8 @@ async function projectRead(data, id, kernels, code) {
   // A project made in Build keeps Build's manifest where the Frontend kernel keeps its declaration: never read as one, never stripped.
   const opened = projectFilesOf(draft), built = !!opened.build, declared = opened.declared;
   const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), kernels);
-  const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
+  if (refused.length) issues.set(DECLARED, `${DECLARED} requires a valid project declaration. Correct ${refused.join(', ')} and save again.`);
+  const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : [])].join(' ');
   data.projectCode = Object.fromEntries(Object.entries(draft).filter(([path]) =>
     (built || path !== DECLARED) && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
   data.projects = { [id]: P };
@@ -1084,7 +1093,7 @@ async function keepWritten(id) {
   if (onWay.has(id)) return;
   onWay.add(id);
   notKept = '';
-  const K = W.frontendIde.tree.kept, said = () => { if (fk?.S.ide?.project !== id) return; fk.D.keeping = keepingOf(id); drawFrontend(); };
+  const K = W.frontendIde.tree.kept, said = () => { if (fk?.S.ide?.project !== id) return; held().keeping = keepingOf(id); drawFrontend(); };
   // A project's own address keeps its data in the resolution's place: the conversation it keeps edits in is that data's.
   const held = () => fk?.D.resolution ?? fk?.D;
   let into = fk?.S.ide?.project === id ? held().editsIn ?? null : null;
@@ -1096,15 +1105,29 @@ async function keepWritten(id) {
     for (const [file, text] of Object.entries(unkeptOf(id))) { size += text?.length ?? 0; if (some.length === 100 || (some.length && size > 1000000)) break; some.push([file, text]); }
     if (!some.length) break;
     const changes = some.map(([file, text]) => (text === null ? { file, drop: true } : { file, write: text.replace(/\n$/, '').split('\n') })), [first] = changes;
+    const refused = changes.map(projectChangeProblem).find(Boolean);
+    if (refused) { notKept = refused; break; }
     const text = changes.length > 1 ? fill(K.many, { n: changes.length }) : fill('drop' in first ? K.dropped : K.wrote, { file: first.file });
     const request = { conversationId: into, messageId: crypto.randomUUID(), text, attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit: changes.length > 1 ? changes : first };
     said();
     const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }))), out = r.output;
-    if (out?.status !== 'KEPT') { notKept = out?.detail ?? out?.code ?? r.code ?? 'NOT_KEPT'; break; }
+    if (out?.status !== 'KEPT' || out.command !== 'send-agent-message') {
+      const reason = out?.code ?? r.code;
+      notKept = `${first.file} was not saved. Check the edit and retry. (${/^[A-Z][A-Z_0-9]{1,95}$/.test(reason) ? reason : 'NOT_KEPT'})`;
+      break;
+    }
+    if (!out.conversationId || (into && into !== out.conversationId) || (out.projectId && out.projectId !== id)) {
+      notKept = 'The save receipt does not identify this project. Reload and check your changes.';
+      break;
+    }
     into ??= out.conversationId;
+    if (fk?.S.ide?.project === id) held().editsIn ??= into;
+    const saved = await call('/workspace/agent-projects/' + encodeURIComponent(id)).catch(() => null);
+    const mismatch = projectSaveProblem(id, into, saved?.status === 200 ? saved.body : null, changes);
+    if (mismatch) { notKept = mismatch; break; }
     if (fk?.S.ide?.project === id) {
       const project = held();
-      project.editsIn ??= into;
+      for (const change of changes) project.fileIssues?.delete(change.file);
       if (project.snapshot) project.snapshot.files = foldEdits(project.snapshot.files, changes);
     }
     // Written again since, the later text is still to keep.
@@ -1163,7 +1186,8 @@ async function createEstate(asked) {
     });
     current();
     const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
-    if (saved?.projectId !== id || foldEdits({}, saved.changes)[ESTATE_FILE] !== snapshot.files[ESTATE_FILE])
+    const read = readProjectCode(id, saved, {});
+    if (!read || read.issues.size || Object.keys(snapshot.files).some(path => read.files[path] !== snapshot.files[path]))
       throw Error('ESTATE_PROJECT_CHANGED');
     await readList();
     current();
@@ -1196,9 +1220,9 @@ async function importGithub() {
     const id = matches[0].projectId;
     if (Object.keys(unkeptOf(id)).length) return null;
     const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
-    if (r.status !== 200 || !held('contracts/project-code.schema.json', r.body).ok || r.body.projectId !== id)
-      throw Error('SAVED_PAGE_UNAVAILABLE');
-    const files = foldEdits({}, r.body.changes);
+    const saved = r.status === 200 && readProjectCode(id, r.body, {});
+    if (!saved || saved.issues.size) throw Error('SAVED_PAGE_UNAVAILABLE');
+    const files = saved.files;
     // A reused caller never imports the person's drawings.
     for (const name of drawingFiles(files).keys()) delete files[drawingPath(name)];
     return { id, files };
@@ -1605,10 +1629,10 @@ async function drawingPress(action) {
   drawFrontend();
   const read = async (/** @type {string} */ file) => {
     const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
-    if (r.status !== 200 || !held('contracts/project-code.schema.json', r.body).ok || r.body.projectId !== id)
-      throw Error('unavailable');
+    const saved = r.status === 200 && readProjectCode(id, r.body, {});
+    if (!saved || saved.issues.has(file)) throw Error('unavailable');
     if (current()) page.D.editsIn = r.body.conversationId;
-    return foldEdits({}, r.body.changes.filter((/** @type {any} */ change) => change.file === file))[file];
+    return saved.files[file];
   };
   const write = async (/** @type {any} */ edit) => {
     const into = page.D.editsIn ?? null;
@@ -1658,13 +1682,20 @@ async function restoreProvider(D, receipt) {
   drawFrontend();
 }
 
+/** Full revision operations must never certify a partially reopened project.
+ * @param {any} D @param {any} body @param {string|null} conversation @param {Record<string,string>} expected */
+function confirmSnapshot(D, body, conversation, expected) {
+  const read = readProjectCode(D.project.id, body, D.snapshot.base);
+  if (!read || read.issues.size || body.conversationId !== conversation || canonical(read.files) !== canonical(expected))
+    throw Error('PROJECT_CHANGED_RELOAD');
+}
+
 /** The snapshot includes project-only metadata, even though the executable
  * source digest excludes it. Never save over a different imported revision.
  * @param {any} D */
 async function checkSnapshot(D) {
   const body = await fetched('/workspace/agent-projects/' + encodeURIComponent(D.project.id));
-  if (body.projectId !== D.project.id || body.conversationId !== D.editsIn ||
-      canonical(foldEdits(D.snapshot.base, body.changes)) !== canonical(D.snapshot.files)) throw Error('PROJECT_CHANGED_RELOAD');
+  confirmSnapshot(D, body, D.editsIn, D.snapshot.files);
 }
 
 /** A project edit is acknowledged only after the server returns the complete expected revision.
@@ -1679,8 +1710,7 @@ async function keepVerified(D, edits, current) {
       (receipt.projectId && receipt.projectId !== id) || (D.editsIn && D.editsIn !== receipt.conversationId))
     throw Error(receipt?.code ?? 'NOT_KEPT');
   const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
-  if (saved?.projectId !== id || saved.conversationId !== receipt.conversationId ||
-      canonical(foldEdits(D.snapshot.base,saved.changes)) !== canonical(files)) throw Error('PROJECT_CHANGED_RELOAD');
+  confirmSnapshot(D, saved, receipt.conversationId, files);
   D.snapshot.files = files;
   D.editsIn = receipt.conversationId;
   return receipt;
@@ -1768,8 +1798,7 @@ async function editBinding(D, action) {
         (base.editsIn && base.editsIn !== receipt.conversationId)) throw Error('NOT_KEPT');
     const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(base.project.id));
     const files = { ...base.snapshot.files, [PROVIDERS]: providerText };
-    if (saved?.projectId !== base.project.id || saved.conversationId !== receipt.conversationId ||
-        canonical(foldEdits(base.snapshot.base, saved.changes)) !== canonical(files)) throw Error('PROJECT_CHANGED_RELOAD');
+    confirmSnapshot(base, saved, receipt.conversationId, files);
     base.snapshot.files = files;
     for (const target of [base,D]) Object.assign(target, { providerText, editsIn: receipt.conversationId });
     if (current()) {
@@ -3086,8 +3115,7 @@ async function saveRepair(D,s) {
       throw Error(/^[A-Z][A-Z_0-9]{1,95}$/.test(receipt?.code) ? receipt.code : 'NOT_KEPT');
     const body = await estateRead('/workspace/agent-projects/' + encodeURIComponent(base.project.id));
     const files = foldEdits(base.snapshot.files,[edit]);
-    if (body.projectId !== base.project.id || body.conversationId !== base.editsIn ||
-        canonical(foldEdits(base.snapshot.base,body.changes)) !== canonical(files)) throw Error('PROJECT_CHANGED_RELOAD');
+    confirmSnapshot(base, body, base.editsIn, files);
     base.snapshot.files = files;
     if (here()) {
       const next = fk.S.resolution;
@@ -3285,6 +3313,7 @@ function pressProject(e) {
   const el = e.target.closest('[data-t]');
   if (!el || el.matches('input,textarea,:disabled')) return;
   const t = el.dataset.t;
+  if (t === 'keep:again') return keepAgain();
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);
   if (t && resolution.targets(fk.D.resolution, fk.S.resolution).has(t)) projectPress(t);
 }
