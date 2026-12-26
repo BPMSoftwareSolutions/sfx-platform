@@ -450,8 +450,8 @@ export const pointsOf = (ide) => Object.entries(ide.points).flatMap(([path, step
  * @param {any} D @param {any} ide @param {any} files */
 function debugData(D, ide, files) {
   const all = pointsOf(ide), kept = all.find((p) => p.condition), file = kept && bufferOf(D, files, ide, kept.path);
-  const reads = kept && conditionOf(D, file, kept.step, kept.condition).reads;
-  const editing = ide.editing && conditionOf(D, bufferOf(D, files, ide, ide.editing.path), ide.editing.step, ide.editing.text);
+  const reads = kept && breakpointConditionOf(D, file, kept.step, kept.condition).reads;
+  const editing = ide.editing && breakpointConditionOf(D, bufferOf(D, files, ide, ide.editing.path), ide.editing.step, ide.editing.text);
   const screen = screenAt(ide), runs = ide.frames.length ? ide.results.length + 1 : ide.results.length;
   return { points: all.length, pointSteps: all.map((p) => p.step).join(' · '), conditional: all.filter((p) => p.condition).length,
     condition: kept?.condition, conditionOp: kept && JSON.parse(kept.condition).op, conditionReads: reads?.join(' · '), editing: !!ide.editing, conditionError: editing && ide.editing.text.trim() ? editing.error : undefined,
@@ -604,7 +604,7 @@ function advance(ide, command) {
 
 /** A breakpoint's condition, read by rule: an SEJ expression of the kernel's operators, reading only the circuit's given and the steps
  * before the breakpoint's. @param {any} D @param {any} file @param {string} step @param {string} text */
-export function conditionOf(D, file, step, text) {
+function breakpointConditionOf(D, file, step, text) {
   const W = D.surface.workspace.words;
   /** @type {any} */ let x;
   try { x = JSON.parse(text); } catch { return { error: W.conditionInvalid, reads: [] }; }
@@ -798,7 +798,7 @@ export function workspaceAction(D, s, api, target) {
     case 'keep': {
       const e = ide.editing;
       if (!e) return s;
-      const c = conditionOf(D, bufferOf(D,files,ide,e.path), e.step, e.text);
+      const c = breakpointConditionOf(D, bufferOf(D,files,ide,e.path), e.step, e.text);
       if (e.text.trim() && c.error) return s;
       return change({ points: { ...ide.points, [e.path]: { ...ide.points[e.path], [e.step]: e.text.trim() ? { condition: JSON.stringify(c.expression) } : {} } }, editing: null });
     }
@@ -806,3 +806,5 @@ export function workspaceAction(D, s, api, target) {
     default: throw Error('Unknown editor action '+command);
   }
 }
+
+export { breakpointConditionOf as conditionOf };

@@ -17,7 +17,7 @@ const folder = 'scenarios/transform-checkpoints/';
 /** @param {any} x */
 const hash = x => sha256(canonical(x));
 /** @param {any} D @param {any} binding */
-export const scopeOf = (D,binding) => ({
+const transformScopeOf = (D,binding) => ({
   project:D.project.id, repository:D.project.from.repo, commit:D.project.from.commit,
   sourceRevision:D.project.revisions[0].id, binding:hash(binding)
 });
@@ -166,7 +166,7 @@ async function original(record,io) {
  * Keep even a stopped run separate from the last assembled project.
  * @param {any} D @param {any} request @param {any} record @param {any} io */
 export async function recoverTransform(D,request,record,io) {
-  const b = bindingOf(D,'transform'), scope = scopeOf(D,b);
+  const b = bindingOf(D,'transform'), scope = transformScopeOf(D,b);
   if (record.scope && hash(scope) !== hash(record.scope)) throw Error('Transform project or binding changed');
   if (!record.run) throw Error('Unconfirmed Transform admission · reconcile in Run history');
   const evidence = await original({provider:b.provider,run:record.run},io);
@@ -355,3 +355,5 @@ export async function continueTransform(session,prior,io) {
   if (prior.status !== doc.status || prior.next !== null) await io.save(doc);
   return {runId:doc.run,output:result};
 }
+
+export { transformScopeOf as scopeOf };

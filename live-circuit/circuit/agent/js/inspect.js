@@ -269,7 +269,7 @@ const caseOf = (D, S) => (S.insp.applied ? insOf(D, S).cases.find((/** @type {an
 // ------------------------------------------------------------------ the address
 
 /** The address of what is open: the file, the pair, the selection, the step, the case and the visit, by reference. @param {any} D @param {any} S */
-export function addressOf(D, S) {
+function inspectionAddressOf(D, S) {
   const I = insOf(D, S), X = S.insp, A = D.inspect.address, sel = X.sel, line = sel ? linesOf(D, I).starts[sel.line - 1] : 0;
   const q = [['frontend','inspect'], [A.frontend, encodeURIComponent(I.listing)], ['pair', pairKey(D, X, X.pair)]];
   if (sel) q.push(['at', sel.whole ? `${sel.line}` : `${sel.line}:${sel.s - line + 1}-${sel.e - line}`]);
@@ -431,7 +431,7 @@ export function inspectApply(D, s, k, id, t) {
   else if (t === 'changed') X.changed = !X.changed;
   else if (t === 'ack') { const c = caseOf(D, s); if (c) X.acked = [...new Set([...X.acked, `${c.id}:${c.observations[c.first]?.id}`])]; }
   else if (t === 'link:copy') X.link = 'copied';
-  else if (t === 'link:open') { const kept = { hist: X.hist, fwd: X.fwd, acked: X.acked, store: X.store, decisions: X.decisions, mode: X.mode, uc: X.uc, scenario: X.scenario, uvisit: X.uvisit, prop: X.prop }; const R = fromAddress(D, X, addressOf(D, s)); Object.assign(X, R, kept, { link: R.link ?? 'reopened', draft: null, editing: false }); }
+  else if (t === 'link:open') { const kept = { hist: X.hist, fwd: X.fwd, acked: X.acked, store: X.store, decisions: X.decisions, mode: X.mode, uc: X.uc, scenario: X.scenario, uvisit: X.uvisit, prop: X.prop }; const R = fromAddress(D, X, inspectionAddressOf(D, s)); Object.assign(X, R, kept, { link: R.link ?? 'reopened', draft: null, editing: false }); }
   else if (k === 'precision') { X.precision = id; if (X.sel && !X.sel.none && id === 'line') { X.hist = [...X.hist, { sel: X.sel, step: X.step, circuit: X.circuit, dest: X.dest }]; X.sel = selectLine(D, I, X.sel.line); X.step = null; X.dest = 0; } }
   else if (k === 'wide') X.wide = X.wide === id ? null : id;
   else if (k === 'pair') {
@@ -1370,7 +1370,7 @@ export function inspectBar(D, S) {
     + chip(W.file.incomplete, !E.retained ? W.absent.scope : fill(W.file.incomplete.says, { ...E.retained, list: E.unobserved.map((/** @type {any} */ u) => `${u.word}: ${u.says}`).join(' ') }), 'incomplete');
   const pair = guide(W.pair.glyph, W.pair.word, fill(W.pair.says, { path: I.original.path, bytes: `${I.original.bytes} bytes`, original: I.original.full, writing: I.writing.digest, run: I.writing.reader.run, rules: I.writing.reader.rules }), 'icon-only');
   const pos = !I.exact ? guide('rows', W.questions.where.states.line.word, W.absent.ranges) : `<span class="seg fk-pos" role="radiogroup" aria-label="${esc(B.precision)}"><small>${esc(B.precision)}</small>${['exact', 'line'].map((p) => btn(`precision:${p}`, `${icon(p === 'exact' ? 'target' : 'rows')}<span>${esc(B[p])}</span>`, `seg-b${X.precision === p ? ' on' : ''}`, B[`${p}Says`])).join('')}</span>`;
-  const link = X.link === 'copied' ? `<span class="fk-link is-copied">${icon('check')}<span>${esc(B.copied)}</span><code>${esc(addressOf(D, S))}</code>${btn('link:open', `${icon('replay')}<span>${esc(B.reload)}</span>`, 'act', B.linkSays)}</span>` : X.link === 'reopened' ? `<span class="fk-link is-reopened">${icon('replay')}<span>${esc(B.reopened)}</span></span>` : '';
+  const link = X.link === 'copied' ? `<span class="fk-link is-copied">${icon('check')}<span>${esc(B.copied)}</span><code>${esc(inspectionAddressOf(D, S))}</code>${btn('link:open', `${icon('replay')}<span>${esc(B.reload)}</span>`, 'act', B.linkSays)}</span>` : X.link === 'reopened' ? `<span class="fk-link is-reopened">${icon('replay')}<span>${esc(B.reopened)}</span></span>` : '';
   const P = D.inspect.pairs, pairs = (X.pairs ?? []).length > 1 ? `<span class="seg fk-pairs" role="radiogroup" aria-label="${esc(P.head)}"><small>${esc(P.head)}</small>${X.pairs.map((/** @type {string} */ id) => { const p = I.pairs.find((/** @type {any} */ x) => x.id === id), st = P.states[p.comparison.state]; return btn(`pair:${id}`, `${icon(st.glyph)}<span>${esc(p.word)}</span><small>${esc(p.on)}</small>`, `seg-b tone-${st.tone}${X.pair === id ? ' on' : ''}`, `${p.says ?? p.word} ${st.word}: ${p.comparison.says}`); }).join('')}</span>` : '';
   const V = I.variant ? (I.variants ?? []).find((/** @type {any} */ v) => v.id === I.variant) : null;
   const variant = V ? `<span class="chips fk-g"><span class="chip tone-${W.variant.tone} fk-variant" tabindex="0" data-t="fv:variant" aria-label="${esc(V.word)}">${icon(W.variant.glyph)}<span class="chip-w">${esc(V.word)}</span><span class="pop" role="tooltip"><b>${esc(V.word)}</b><span>${esc(V.says)}</span></span></span></span>` : '';
@@ -1398,3 +1398,5 @@ export function inspectionOfFile(D, S, file) {
   return I.listing === file ? I : null;
 }
 export { answersOf };
+
+export { inspectionAddressOf as addressOf };

@@ -113,7 +113,7 @@ export function checkProviderStop(D, src, f) {
   return { ...missed, reached, holds: reached === expected };
 }
 /** What each fixture reached on the circuit as it stands. @param {any} D @param {any} src @param {any} b */
-const reachedOf = (D, src, b) => (src.examples ?? []).map((/** @type {any} */ f) => {
+const scenarioFixtureResults = (D, src, b) => (src.examples ?? []).map((/** @type {any} */ f) => {
   const r = runOf(D, src, f);
   return { label: f.label, expected: f.expect?.outcome ?? null, reached: r.outcome ?? null, holds: !!r.holds,
     success: !!r.holds && src.outcomes.find((/** @type {any} */ o) => o.id === r.outcome)?.classification === 'success', ...(r.caught ? { caught: r.caught.step } : {}) };
@@ -123,7 +123,7 @@ const reachedOf = (D, src, b) => (src.examples ?? []).map((/** @type {any} */ f)
 export function fixturesRan(D, was, s, at) {
   const b = s.build;
   if (!b?.created || !b.ran || b.ran === was.build?.ran || !buildData(D, s)?.ran) return s;
-  const Dp = projectData(D, b.project), src = sourceOf(Dp, b), fixtures = src ? reachedOf(Dp, src, b) : [], revision = workingRevision(Dp, b);
+  const Dp = projectData(D, b.project), src = sourceOf(Dp, b), fixtures = src ? scenarioFixtureResults(Dp, src, b) : [], revision = workingRevision(Dp, b);
   const last = attemptsOf(b).find((a) => a.kind === 'fixtures');
   if (!fixtures.length || (last?.revision === revision && JSON.stringify(last.fixtures) === JSON.stringify(fixtures))) return s;
   return withAttempt(D, s, { at, kind: 'fixtures', status: fixtures.every((/** @type {any} */ f) => f.holds) ? 'passed' : 'failed', stage: 'fixtures', admitted: false, findings: [], runs: [], fixtures });
@@ -146,7 +146,7 @@ export function scenarioEvidence(D, s) {
     why: `${x.provider ? 'Its request is written' : 'Its rule is written'}${x.when ? ', and it runs only on its condition' : ''}.`, status: 'ready', open: circuit, write: 'build:write:' + x.name }));
   // The fixtures as they ran here, else as they were last kept for this same revision.
   const ran = !!b.ran && !!buildData(D, s)?.ran, kept = attempts.find((a) => a.kind === 'fixtures' && a.revision === revision)?.fixtures ?? [];
-  const reached = new Map((ran && src ? reachedOf(D, src, b) : kept).map((/** @type {any} */ f) => [f.label, f]));
+  const reached = new Map((ran && src ? scenarioFixtureResults(D, src, b) : kept).map((/** @type {any} */ f) => [f.label, f]));
   const saved = new Set((src?.examples ?? []).map((/** @type {any} */ f) => f.label)), fixtureFile = Object.values(files).find((/** @type {any} */ f) => f.kind === 'fixtures' && f.path !== STOP_CASES);
 
   const scenarios = (spec.scenarios ?? []).map((/** @type {any} */ sc) => {

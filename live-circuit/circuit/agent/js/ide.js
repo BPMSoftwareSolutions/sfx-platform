@@ -451,7 +451,7 @@ export function ideTargets(D, S, out) {
     out.add('input:project-name');
     for (const id of startsOf(D)) out.add(`start:${id}`);
     if (startOf(D, S) === 'software') for (const i of A.resolutionBuild.interfaces) out.add(`sej:reach:${i.id}`);
-    if (startOf(D, S) === 'estate' && D.making !== true && shownOf(D, S.form).length) out.add('estate:shown');
+    if (startOf(D, S) === 'estate' && D.making !== true && matchingEstateChoices(D, S.form).length) out.add('estate:shown');
     if (startRequest(D, S) && D.making !== true && !D.github?.busy) out.add('project:create');
   }
   if (!I) return;
@@ -1071,7 +1071,7 @@ export function startRequest(D, S) {
   return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : null, repository: start === 'repository' ? String(f.repoUrl).trim() : null };
 }
 /** The capabilities the search shows, all of them while nothing is searched. @param {any} D @param {any} f @returns {any[]} */
-function shownOf(D, f) {
+function matchingEstateChoices(D, f) {
   const words = String(f?.estateSearch ?? '').toLowerCase().trim().split(/\s+/);
   return (D.estateChoices ?? []).filter((/** @type {any} */ c) => words.every(word => c.search.includes(word)));
 }
@@ -1080,14 +1080,14 @@ function shownOf(D, f) {
  * each one shown already is, only those shown are cleared. @param {any} D @param {any} form
  */
 export function selectShown(D, form) {
-  const shown = shownOf(D, form).map((c) => c.key), keys = new Set(form?.estateKeys);
+  const shown = matchingEstateChoices(D, form).map((c) => c.key), keys = new Set(form?.estateKeys);
   const all = shown.every((key) => keys.has(key));
   for (const key of shown) if (all) keys.delete(key); else keys.add(key);
   return { ...form, estateKeys: [...keys] };
 }
 /** @param {any} D @param {any} f @param {string} off */
 function estateChooser(D, f, off) {
-  const all = D.estateChoices ?? [], selected = picked(D, f), results = shownOf(D, f);
+  const all = D.estateChoices ?? [], selected = picked(D, f), results = matchingEstateChoices(D, f);
   const rows = results.map((/** @type {any} */ c) => {
     const { capabilityId, definitionDigest, namespaceId } = c.pin;
     return `<label><input type="checkbox" data-estate-key="${esc(c.key)}"${selected.includes(c) ? ' checked' : ''}${off}>

@@ -507,7 +507,7 @@ export function reach(D, S, t) {
   return s;
 }
 /** The address the state stands at: its screen, and the folder, the file or the document open. @param {any} S */
-export function addressOf(S) {
+function workspaceAddressOf(S) {
   if (S.screen === 'inspect' && S.reviewUrl) return S.reviewUrl;
   // The IDE stands at Project, with the project it opened.
   const q = new URLSearchParams({ frontend: S.screen === 'ide' ? 'project' : S.screen });
@@ -1397,3 +1397,5 @@ export function inspectFile(D, S, id, url) {
   return { ...S, file: id, screen: 'inspect', insp, form: {}, ide: null, conversion: null };
 }
 export { inspectKey, reviewAddress };
+
+export { workspaceAddressOf as addressOf };
