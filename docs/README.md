@@ -80,6 +80,7 @@ product acceptance or change the governing boundary and lifecycle contracts.
 ## Proposals and designs
 
 Not current behavior until an owner implements and verifies them:
+[Gherkin editor research and proposed SEJ authoring features](coding-agent/gherkin-authoring.md),
 [circuit-driven UI strategy](sidefx-circuit-driven-ui-strategy.md),
 [requested workspace reads](declared-workspace-reads.md),
 [observation altitudes ideation](observation-altitudes-intent.md),
