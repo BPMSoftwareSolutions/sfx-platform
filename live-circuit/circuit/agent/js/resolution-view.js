@@ -205,6 +205,8 @@ function checkedSession(D, s, press = '') {
 
 /** @param {any} D @param {any} s @param {string} t */
 function applyTarget(D, s, t) {
+  if (t === 'project:run-help') return { ...s, runHelp: !s.runHelp };
+  if (s.runHelp) s = { ...s, runHelp:false };
   // Layout gestures preserve an explicit tab selection. A new editor or
   // application command takes focus back from the selected tool window.
   if (s.windowTab && /^(ide:(?!folder:)|build:|lang:|prove:|page:stop|lay:(reset|apply|hide):?)/.test(t))
@@ -535,6 +537,7 @@ function press(D, s, t) {
  * press that runs nothing outside the page. @param {any} D @param {any} s @param {string} t
  */
 export function needOfPress(D, s, t) {
+  if (D.takes && t === 'build:run' && s.build?.iface !== 'ui') return null;
   const [kind, ...rest] = pressedAs(D, s, t).split(':'), id = rest.join(':');
   const key = kind === 'build' ? buildNeedOf(D, id) : kind === 'lang' ? langNeedOf(D, id) : kind === 'lay' ? LAY_NEEDS[rest[0]] ?? null : null;
   return key && D.needs.some((/** @type {any} */ n) => n.id === key) ? key : null;
@@ -949,7 +952,7 @@ export function previewFrames(D, s, progress) {
   if (!preview || preview.result || preview.error) return [];
   const src = worldOf(D, workOf(s.build))[s.build.spec.id], K = buildKernels(D);
   const { phase, name, provider } = progress;
-  const steps = phase === 'input' ? [] : [...(before?.steps ?? [])];
+  const steps = phase === 'input' ? [] : progress.steps ?? [...(before?.steps ?? [])];
   if (phase === 'call') steps.push({ name });
   const E = { circuits: { [src.id]: laid(D, src, K.kernel, K.kernels).doc }, roles: [] };
   const route = routeOf(E, { ...D.cm, kernels: K.kernels }, src.id, litOf({ steps }, src, K.kernel), { kernel: K.kernel });
@@ -957,14 +960,14 @@ export function previewFrames(D, s, progress) {
   const last = phase === 'input' ? route.findIndex(x => x.t === 'event')
     : phase === 'call' ? route.findLastIndex(x => x.cls === 'lt-busy')
     : route.findIndex(x => x.t === 'then') - 1;
-  const status = fill(phase === 'call' ? W.pageCalling : W.pageAnswer, { step: name, provider });
+  const status = phase === 'finish' ? '' : fill(phase === 'call' ? W.pageCalling : W.pageAnswer, { step: name, provider });
   const frames = [];
   let from = before?.t;
   for (let i = start; i <= last; i++) {
     const { t, stop } = route[i];
     if (!stop && i !== last) continue;
     const text = phase === 'input' ? (t === 'given' ? W.pageInput : W.pageEvent) : status;
-    frames.push({ steps, t, from, upTo: i, text, phase });
+    frames.push({ steps, t, from, upTo: i, text: phase === 'finish' ? t.replace(/^operation:/,'') : text, phase });
     from = t;
   }
   return frames;
@@ -1511,7 +1514,7 @@ function chipDrawing(D, s, sc) {
  * @param {any} D @param {any} s */
 export function canPreview(D, s) {
   return !!D.pageText && D.answered?.status === 'TRANSFORMED' && s.rev === D.answered.world.id &&
-    s.resolved.includes(s.rev) && !s.ide.enabled && !s.build && !s.livePage &&
+    s.resolved.includes(s.rev) && !s.build && !s.livePage &&
     !D.verbRun?.pending && !Object.keys(s.ide.edits).length;
 }
 
@@ -1754,7 +1757,11 @@ function viewbar(D, s) {
   const W = D.surface.workspace.words;
   const toggle = (s.ide.hidden ? W.expandExplorer : W.collapseExplorer)+' · '+W.sidebarKey;
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
-  if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.repair ?
+  const runButton = (/** @type {string} */ action) => btn(action, icon(GL.execute) + esc(W.runPage), 'tb sr-go');
+  const explain = (/** @type {string} */ why) => runButton('project:run-help') +
+    (s.runHelp ? `<span class="hint" role="status">${esc(why)}</span>` : '');
+  if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.estateProject.files[s.ide.file]?.program
+    ? runButton('ide:fixture:input') : explain('Open an SEJ circuit in Explorer to choose the capability to run.')}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '')}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
@@ -1771,18 +1778,23 @@ function viewbar(D, s) {
   const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
   // Build is a new project of its own: none of the transformed project's views stand over it.
   const windows = menuButton(D.windows, s.lay, { icon });
-  if (s.livePage) return `<div class="viewbar">${sidebar}${windows}${btn('page:stop', icon(GL.close) + esc(W.stopPage), 'tb sr-go')}<span class="hint">${esc(D.project.name)} · ${esc(short(D.answered.world.digest))}</span></div>`;
-  const launch = canPreview(D, s) ? btn('page:run', icon(GL.execute) + esc(W.runPage), 'tb sr-go') : '';
-  const page = D.takes && s.build?.assembled?.entry?.kind === 'page';
-  const run = page && buildData(D, s)?.built
-    ? btn('build:run', icon(GL.execute) + esc(W.runPage), 'tb sr-go')
-    : page ? `<span class="hint">${esc(W.stalePreview)}</span>` : '';
+  if (s.livePage) return `<div class="viewbar">${sidebar}${windows}${runButton('lay:tab:application')}${btn('page:stop', icon(GL.close) + esc(W.stopPage), 'tb')}<span class="hint">${esc(D.project.name)} · ${esc(short(D.answered.world.digest))}</span></div>`;
+  const launch = canPreview(D, s) ? runButton('page:run') : !D.takes || s.build ? '' :
+    D.answered?.status === 'TRANSFORMED' && !D.pageText && !D.verbRun?.pending && !Object.keys(s.ide.edits).length && D.providerText
+      ? runButton('execute') : explain(D.verbRun?.pending ? 'Wait for the current operation to finish.' :
+        Object.keys(s.ide.edits).length ? 'Save your edits and transform the current revision.' :
+        D.answered?.status === 'TRANSFORMED' ? 'Bind Execute or supply a linked page entry for this revision.' :
+        'Transform the repository to produce a runnable entry.');
+  const run = !D.takes || !s.build ? '' : !s.build.created || !s.build.spec ?
+    explain('Open or create the canonical feature and compile its circuit.') :
+    s.build.iface !== 'ui' || (s.build.assembled?.entry?.kind === 'page' && buildData(D,s)?.built)
+      ? runButton('build:run') : explain(W.stalePreview);
   if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
       ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';
   const trace = D.verbRun?.trace && !D.verbRun.trace.visible && !D.bindingEditor ? btn('trace:show', 'Show trace', 'tb') : '';
-  return `<div class="viewbar">${sidebar}${windows}<div class="seg">${views}</div>${launch}${bind}${trace}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
+  return `<div class="viewbar">${sidebar}${windows}${launch}<div class="seg">${views}</div>${bind}${trace}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
 }
 
 /** What the project's state counts, as the status line under the view: each item worked out from the resolution, and pressed, its record. @param {any} D @param {any} s */
@@ -2336,6 +2348,33 @@ function dock(D, s, framed = false) {
   return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(D.shell.dock.label)}">${framed ? '' : head}${src}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
 
+/** @param {any} p */
+function requestPanel(p) {
+  const { page, text, pending, calls, problem, failure, result } = p;
+  const label = page.iface === 'cli' ? 'Command input' : page.iface === 'agent' ? 'Agent input' : 'Request';
+  const status = problem || failure || result?.outcome || p.trace?.text || (pending ? 'Running…' : 'Ready');
+  const providers = page.providers.map((/** @type {any} */ v) => v.id).join(' · ');
+  const inputs = page.source?.examples ?? [];
+  const disabled = pending ? ' disabled' : '';
+  return `<section class="sr-request" aria-label="Run circuit">
+    <header><strong>${esc(page.title)}</strong><span role="status">${esc(status)}</span></header>
+    ${providers ? `<div class="sr-request-meta">Providers · ${esc(providers)}</div>` : ''}
+    ${problem ? '' : `<section>
+      <div class="sr-request-actions"><label for="sr-request-body">${label} · JSON</label>
+        ${inputs.length ? `<details><summary>Load input</summary>${inputs.map((/** @type {any} */ f, /** @type {number} */ i) =>
+          `<button type="button" data-t="build:request-example:${i}"${disabled}>${esc(f.label)}</button>`).join('')}</details>` : ''}
+        <button type="button" data-t="build:send-request" class="tb sr-go"${disabled}>${pending ? 'Running…' : 'Send request'}</button>
+      </div>
+      <textarea id="sr-request-body" data-project-request spellcheck="false" autocomplete="off"${disabled}>${esc(text)}</textarea>
+    </section>`}
+    <section class="sr-request-response"><strong>Response</strong>
+      ${calls.map((/** @type {any} */ c) => `<div class="sr-request-meta">${esc(c.name)} · ${esc(c.provider)} · Run ${esc(c.id)}</div>`).join('')}
+      ${failure ? `<p role="alert">${esc(failure)}</p>` : result ? `<pre>${esc(JSON.stringify(result.result,null,2))}</pre>` :
+        `<p class="sr-request-meta">${pending ? esc(status) : problem ? esc(problem) : 'Send a request to see the result.'}</p>`}
+    </section>
+  </section>`;
+}
+
 /** The signed-in workspace owns both the submit control and the receipt.
  * The result becomes visible only after the entry has selected its outcome.
  * @param {any} W @param {any} preview */
@@ -2378,6 +2417,10 @@ function scenarioRun(D, s) {
   const preview = buildPreview(D, s);
   if (preview) {
     const W = D.surface.workspace.words, r = preview.result;
+    if (preview.page.request) {
+      const state = preview.failure || preview.problem || (r ? [...r.steps.filter((/** @type {any} */ x) => !x.skipped).map((/** @type {any} */ x) => x.name), r.outcome].join(' → ') : preview.trace?.text ?? 'Enter a request in Live preview.');
+      return `<div class="sr-scen"><p class="ed-note" role="status">${esc(state)}</p></div>`;
+    }
     const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : preview.trace?.text ?? (preview.page.form && !preview.pending ? W.pageReady : W.starting);
     return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
@@ -2799,8 +2842,8 @@ export function resolutionPage(D, s) {
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     const preview = buildPreview(D, s);
     if (preview) {
-      const body = preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
-      add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
+      const body = preview.page.request ? requestPanel(preview) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
+      add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.request ? preview.page.title : preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
     }
     add('changes', { html: bw.changes });
     add('scenario', { html: scenarioRun(D, s) });

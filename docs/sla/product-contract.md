@@ -95,6 +95,28 @@ A new SEJ project is data. Its canonical feature defines its inputs, event, prov
 - The platform projects only the declared answer fields. The SEJ circuit selects its outcome. The page presents only the matching result and the run identity. Edits clear prior answers. A late response cannot populate a different page.
 - Qualify the same unchanged consumer with independent project declarations and adverse cases. Keep project-specific cases in tests and the projects themselves. A regression that introduces application-specific dispatch, fields or copy in a shared client requires extraction.
 
+### Run in every SEJ project
+
+**Foundational UX invariant.** Every SEJ project exposes **Run** beside **Window**
+in the project toolbar, across interfaces, origins, files and window layouts.
+The [canonical Run feature](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature)
+governs that experience. Opening the project starts no execution. A missing
+entry, stale revision, invalid request or unresolved binding must leave Run
+discoverable and explain what the engineer can correct.
+
+A page opens its application. A command, API or agent accepts the input its
+entry declares. A project with multiple capabilities lets the engineer select
+the entry. A working circuit can be exercised without claiming assembly,
+verification or publication. Running a saved application still checks its
+manifest. The engineer may load a saved case's input and edit it before submitting.
+Only explicit submission admits the requested provider calls. Fixture answers
+cannot supply a live result.
+
+Keep the request, circuit and response available together. Show only the
+operations reached, each observed provider run and the circuit's actual outcome.
+Editing or resubmitting clears the previous response. Changing views or moving a
+window preserves the current input and execution without repeating it.
+
 ### Project code verb providers
 
 Build, Transform, Verify, Publish, Execute and Debug are consumer roles. A project binds a role to a provider in `scenarios/providers.json`, outside the source revision. The estate owns the executable declaration. Each press checks the project, revision, capability, operations digest, resolved input contract and terminal result contract. A missing or stale binding grants no provider call. A project cannot choose a route or an admission operation. Local editing, compilation and fixture checks remain available independently of a remote provider.

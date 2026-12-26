@@ -1135,6 +1135,23 @@
   .sr-project .sr-obs .chip-w { max-width: none; }
   .sr-project .sr-obs .pop { display: none; }
   .wl-body > .sr-preview { flex: 1; min-width: 0; min-height: 0; background: white; }
+  .sr-request { flex: 1; min-width: 0; min-height: 0; padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 12px; color: var(--text); background: var(--bg); }
+  .sr-request header,.sr-request-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .sr-request header strong { font-size: 14px; overflow-wrap: anywhere; }
+  .sr-request header span { color: var(--blue); font-weight: 600; }
+  .sr-request-meta { color: var(--muted); overflow-wrap: anywhere; font-size: 12px; }
+  .sr-request-actions { margin-bottom: 8px; }
+  .sr-request-actions label,.sr-request-response strong { font-weight: 600; }
+  .sr-request-actions details { margin-left: auto; color: var(--blue); }
+  .sr-request-actions summary { cursor: pointer; padding: 5px; }
+  .sr-request-actions details button { display: block; text-align: left; color: inherit; background: transparent; border: 0; padding: 5px; cursor: pointer; }
+  .sr-request-actions details button:hover { text-decoration: underline; }
+  .sr-request-actions .sr-go { padding: 7px 12px; border-radius: 6px; background: var(--blue); color: var(--bg); }
+  .sr-request textarea,.sr-request pre { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid color-mix(in srgb,var(--blue) 30%,transparent); border-radius: 6px; font: 12px/1.55 Consolas, monospace; color: inherit; background: color-mix(in srgb,var(--blue) 5%,var(--bg)); tab-size: 2; }
+  .sr-request textarea { height: clamp(120px,22vh,320px); resize: vertical; }
+  .sr-request pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .sr-request-response { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .sr-request [role=alert] { color: var(--red); overflow-wrap: anywhere; }
   .wl-body > .sr-form-page { flex: 1; min-height: 0; overflow: auto; padding: clamp(14px, 5%, 36px); background: #f6f9fc; color: #152942; font: 14px/1.45 system-ui; overflow-wrap: anywhere; }
   .sr-form-page > * { max-width: 480px; margin: 0 auto 20px; }
   .sr-form-page h2 { font: 650 23px/1.2 system-ui; letter-spacing: -.03em; }

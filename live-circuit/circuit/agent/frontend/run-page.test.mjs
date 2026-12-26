@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges, assemblePageFiles } from '../js/project-experience.js';
-import { providerOf, pageResult, pageAnswer, pageAdmission } from '../js/page-provider.js';
+import { providerOf, pageResult, pageAnswer, pageAdmission, runRequest } from '../js/page-provider.js';
 import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf, editorShortcuts } from '../js/resolution-view.js';
 import { reopenBuild, reopenProject, buildProject } from '../js/build.js';
 import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
@@ -303,7 +303,7 @@ test('view-circuit: a built file switches in place without executing or changing
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page', 'project-run', 'run-request', 'watch-request', 'explain-run']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);
@@ -414,6 +414,23 @@ test('arrange-live: dock, float, resize and switch tabs without losing the appli
   assert.ok(drawnOf(D, x, 'circuit'));
 });
 
+test('project-run: the same Run opens a working request before assembly or fixture execution', () => {
+  for (const iface of ['api', 'cli', 'agent']) {
+    const { D, s } = reopen({ ...files, 'project.json': JSON.stringify({ project: id, interface: iface, files: [] }) });
+    assert.equal(s.build.assembled, false);
+    assert.equal(s.build.ran, null);
+    for (const tab of ['ide:open:features/morning.feature', 'ide:open:circuits/morning.sej.json', 'ide:circuit']) {
+      const current = apply(D,s,tab);
+      const html = shellHtml(D,current);
+      assert.equal(html.match(/data-t="build:run"/g)?.length, 1, iface + ' ' + tab);
+      const opened = apply(D,current,'build:run');
+      assert.match(shellHtml(D,opened), /Send request/);
+      assert.equal(opened.build.ran, null);
+      assert.deepEqual(buildKeptFiles(D,opened), buildKeptFiles(D,current));
+    }
+  }
+});
+
 test('changed-page: changed or missing bytes and a refused edit cannot run the previous revision', async () => {
   for (const name of Object.keys(files).filter(p => p !== 'project.json')) {
     const { D, s } = reopen({ ...files, [name]: files[name] + ' ' });
@@ -474,6 +491,47 @@ async function buildPage(bundle, read = async () => operations(bundle)) {
   const submit = x => apply(saved.D, x, 'build:submit-page');
   return { ...saved, ready, type, submit, kept };
 }
+
+test('run-request, watch-request, explain-run: use current input, call the declared provider and observe the actual reply', async () => {
+  const { kept } = await buildPage(address);
+  const code = Object.fromEntries(Object.entries(kept).filter(([name]) => /^(features|circuits|bindings|fixtures)\//.test(name)));
+  code['project.json'] = JSON.stringify({project:id,interface:'api',files:[]});
+  const { D, s } = reopen(code);
+  let open = apply(D,s,'build:run');
+  const preview = open.build.preview, { page } = preview;
+  assert.equal(preview.problem,'');
+  assert.ok(!preview.text.includes('person@example.org'));
+  open = apply(D,open,'build:request-example:0');
+  assert.deepEqual(JSON.parse(open.build.preview.text),address.fixtures[0].given);
+  const ops = operations(address), events = [], calls = [];
+  ops.body.scenarios[0].outcomes = [{terminal:true,contract:'email-address-validation.v1'}];
+  const io = {
+    read: async () => ops,
+    invoke: async admission => {
+      calls.push(admission);
+      return {output:{contractId:'email-address-validation.v1',status:'INVALID',valid:false}};
+    },
+    observe: async progress => {
+      events.push(progress.phase);
+      for (const step of previewFrames(D,open,progress)) open.build.preview.trace = step;
+    }
+  };
+  for (const invalid of ['{', '{}', '{"email":[]}', '{"email":"a","answers":{}}'])
+    await assert.rejects(runRequest(page,invalid,io));
+  assert.equal(events.length,0);
+  const r = await runRequest(page, '{"email":"edited"}',io);
+  assert.deepEqual(events,['input','call','answer']);
+  assert.equal(calls.length,1);
+  assert.deepEqual(calls[0].input.payload,{email:'edited'});
+  assert.equal(r.outcome,'CORRECT');
+  assert.equal(r.result.valid,false);
+  open.build.preview.result = r;
+  assert.match(shellHtml(D,open),/is-lit[^>]*data-t="build:part:variant:CORRECT"/);
+  assert.equal(open.build.ran,null);
+  ops.body.scenarios[0].authority.state = 'STALE';
+  await assert.rejects(runRequest(page,preview.text.replace('""','"new"'),io),/declaration/);
+  assert.equal(calls.length,1);
+});
 const lookup = await buildPage(stock);
 
 test('build-page-files: revise the UI, input, outcome and fixtures, reject a stale expectation and run the rebuilt entry', async () => {

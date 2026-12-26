@@ -595,7 +595,32 @@ function buildPageOf(D, s, src) {
   return { entry, source: circuit.text, bindings, given };
 }
 /** @param {any} D @param {any} s */
-export const buildPreview = (D, s) => s.build?.preview && asBuilt(projectData(D, s.build.project), s.build) ? s.build.preview : null;
+export function buildPreview(D, s) {
+  const b = s.build, p = b?.preview;
+  if (!p) return null;
+  if (p.page.request) return p.page.revision === workingRevision(projectData(D, b.project), b) ? p : null;
+  return asBuilt(projectData(D, b.project), b) ? p : null;
+}
+
+/** Run a working circuit without marking it assembled. Examples contribute only
+ * explicitly chosen input. Provider replies and fixture verdicts stay in Debug.
+ * @param {any} D @param {any} b @param {any} src */
+function requestPreview(D, b, src) {
+  const file = buildFiles(D,{build:b})[buildCircuitPath(D,{build:b})];
+  const page = { request: true, revision: workingRevision(D,b), iface: b.iface, entry:{circuit:file?.digest},
+    title: b.spec?.id ?? b.name, source: src, providers: b.spec?.providers ?? [] };
+  const problem = !src || !canonicalBuild(D, b) ? 'Open the canonical feature and resolve the compilation or synchronization errors.'
+    : !src.steps?.length ? 'Complete the circuit in the SEJ editor before running it.'
+    : b.stale ? 'The saved build has changed. Assemble this revision again.'
+    : '';
+  const given = Object.fromEntries((src?.given ?? []).map((/** @type {any} */ f) => {
+    const schema = f.schema ?? {};
+    return [f.name, Object.hasOwn(schema,'const') ? schema.const : schema.type === 'object' ? {} :
+      schema.type === 'array' ? [] : schema.type === 'boolean' ? false :
+      ['integer','number'].includes(schema.type) ? 0 : ''];
+  }));
+  return { page, front:true, problem, text:JSON.stringify(given,null,2), calls:[], pending:false };
+}
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
 export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: issuedId(s.build), interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
 
@@ -1039,7 +1064,17 @@ export function buildPress(D, s, id) {
       return set({ preview: { page: { ...p.page, given }, values, front: true, pending: true } });
     }
     case 'close-preview': return set({ preview: null });
+    case 'request-example': {
+      const p = buildPreview(D,s), sample = src?.examples?.[Number(arg)];
+      if (!p?.page.request || p.pending || !sample) return s;
+      return set({ preview: { ...p, text: JSON.stringify(sample.given, null, 2), result:null, trace:null, failure:'', calls:[] } });
+    }
     case 'run': {
+      if (D.takes && b.iface !== 'ui') {
+        const current = buildPreview(D,s);
+        const preview = current?.page.request ? { ...current, front: true } : requestPreview(D,b,src);
+        return set({ preview, executed:false, fixture:null, debug:null, pauses:null, sel:null, focus:null }, {focus:null});
+      }
       if (D.takes && D.build.interfaces.some((/** @type {any} */ i) => i.id === b.iface && i.entry === 'page')) {
         if (!buildData(D, s)?.built) return s;
         const page = buildPageOf(D, s, src);
@@ -1348,7 +1383,7 @@ export function buildWindows(D, s, ui) {
   const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
   for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
   if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
-  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview ? (preview.error ? D.surface.workspace.words[preview.error] : preview.page.form && !preview.pending ? D.surface.workspace.words.pageReady : D.surface.workspace.words.starting) : null);
+  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview?.page.request ? preview.failure || preview.problem || D.surface.workspace.words.pageReady : preview ? (preview.error ? D.surface.workspace.words[preview.error] : preview.page.form && !preview.pending ? D.surface.workspace.words.pageReady : D.surface.workspace.words.starting) : null);
   // Both views read the same observation. A different file, even a copy of
   // the same SEJ in the project, has no claim on this run.
   const activity = { lights, outcome: outcome ?? lit?.outcome, cursor: preview?.trace };
@@ -1367,7 +1402,7 @@ export function buildWindows(D, s, ui) {
     + (b.condition && !d.built && src ? C('build:debug-all', GL.condition, W.debugAll, W.debugAllAbout, !!b.pauses) : '')
     // Once built, the project is what was built until it changes: a change offers the assembly again, and a refused feature never assembles.
     + (d.ran && d.total && d.held === d.total && !d.built && d.sync.inSync && !d.uncovered ? C('build:assemble', GL.assemble, W.assemble, W.assembleAbout) : '')
-    + (d.built && !(D.takes && d.entry === 'page') ? C('build:run', GL.execute, W.run, W.runAbout) : '');
+    + (d.built && !D.takes ? C('build:run', GL.execute, W.run, W.runAbout) : '');
   const bar = ui.cbar(fill(W.circuitTitle, d), cmds + (ui.acts ? `<span class="sr-sep" aria-hidden="true"></span>${ui.acts}` : ''), `${ui.gain ?? ''}${ui.camBar}`);
   // The project editor: the file open, in colour; the feature always typed into it, compiled as it is typed; and what stands under it.
   const file = (/** @type {string} */ path) => {

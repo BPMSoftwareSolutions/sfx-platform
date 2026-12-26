@@ -293,7 +293,12 @@ function built() {
   assert.equal(buildResult(X, s).status, X.build.outcomes.built, 'the project is BUILT');
   s = press(X, s, 'run');
   d = buildData(X, s);
-  assert.ok(d.run?.holds && d.run.outcome === 'GREETED', `the built software runs on the engineer's own input: ${JSON.stringify(d.run)}`);
+  assert.equal(d.run, null, 'opening Run must not pass a recorded answer off as live');
+  assert.ok(s.build.preview?.page.request && !s.build.preview.problem && !s.build.preview.pending);
+  assert.deepEqual(s.build.preview.calls, []);
+  assert.ok(!s.build.preview.text.includes(RECORDED.answers.greet.greeting));
+  const replay = runOf(X, circuit(), { label: 'Recorded greeting', ...RECORDED });
+  assert.ok(replay.holds && replay.outcome === 'GREETED', 'the assembled circuit still replays the recorded greeting');
   assert.ok(!Object.values(buildFiles(X, s)).some((f) => /transformation|tiny-svg/.test(f.text)), 'nothing of the design\'s example is in the project');
   void W;
   return { X, s };

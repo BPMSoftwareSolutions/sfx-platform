@@ -8,7 +8,7 @@ For publication status and observed results, consult the corresponding guide and
 
 ## Project code and the shell
 
-- [Run a saved page in Project code](../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature)
+- [Run an SEJ project in Project code](../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature)
 - [Start a project in Project code](../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature)
 - [Read a project file as SEJ JSON or as a circuit](../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
 - [Arrange the windows of the workspace](../live-circuit/circuit/agent/frontend/data/resolution/features/arrange-workspace.v1.feature)

@@ -52,6 +52,15 @@ This form covers a single direct estate call with scalar inputs and a structured
 
 ## Check a project revision
 
+Check [Run in every SEJ project](../../sla/product-contract.md#run-in-every-sej-project)
+against the [canonical Run scenarios](../../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature).
+For an API, open the feature, SEJ JSON and Circuit view in turn. **Run** belongs
+beside **Window**. Choose **Load input** to copy a case's request or enter JSON
+directly. Check the provider names before **Send request**. Compare the lit
+operations, provider run IDs and response with the expected outcome. Try invalid
+JSON and a changed input. Check that no stale answer survives and that moving a
+window does not start another call.
+
 Right-click an operation, its expression or its line number in SEJ JSON. Choose **Set breakpoint** or click the gutter dot. **F9** does the same at the caret. Choose **Debug file** to pause on the selected fixture, then **Run to cursor** on a later operation. An earlier breakpoint still takes precedence. **Shift+F10** opens the menu from the keyboard and **Escape** dismisses it.
 
 Use **Go to definition** on a path to see the value it reads. **Go to references** lists the uses in that file. Choose a line, then move between uses. **Go to circuit component** highlights the owner of the line in the same editor tab. These actions preserve a paused run. The [editor feature](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature) defines each interaction.

@@ -1,8 +1,8 @@
 @capability:run-page.v1
-Feature: Run a saved page in Project code
+Feature: Run an SEJ project in Project code
   As an engineer
-  I want to open my built project and press Run
-  So that I can use the application without running the fixtures again.
+  I want Run in the same place in every project
+  So that I can give the circuit my input and see its response without running fixtures.
 
   Run opens the saved page entry in Live preview. Opening a project checks the manifest without starting the application. A built page can draw a view or ask for input to its bound estate capability. A transformed page links its current SEJ to the saved module boundaries and runs on the frontend kernel. Fixtures keep their own results.
 
@@ -136,3 +136,33 @@ Feature: Run a saved page in Project code
     Given the entry needs a provider the preview cannot call
     When the engineer presses Run
     Then Live preview explains which binding it needs
+
+  @scenario:project-run @providers:ide-js
+  Scenario: Find Run in every project
+    Given I open an SEJ project of any interface or origin
+    When I switch between the feature, the circuit and the SEJ
+    Then Run stays beside Window in the project toolbar
+    And opening the project starts no run
+
+  @scenario:run-request @providers:ide-js,run-scenario-circuit,invocation-join
+  Scenario: Send my own request to a circuit
+    Given my saved circuit has a canonical feature and declared inputs
+    When I press Run
+    Then I can edit the request beside the circuit
+    And I see the providers the request can call
+    And no provider runs before I submit
+
+  @scenario:watch-request @providers:run-scenario-circuit,invocation-join,sej-editor
+  Scenario: Watch the circuit answer my request
+    Given I have entered a valid request
+    When I press Send request
+    Then the circuit lights the input and each operation it reaches
+    And I see each live provider run and the outcome
+    And I can read the response and change the request without running fixtures
+
+  @scenario:explain-run @providers:ide-js,run-scenario-circuit
+  Scenario: Understand why my request cannot run
+    Given my entry, binding or input is missing or invalid
+    When I try to run it
+    Then I see what needs fixing and how to proceed
+    And no old response or fixture answer stands in for the result

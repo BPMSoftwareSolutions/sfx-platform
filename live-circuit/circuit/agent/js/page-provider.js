@@ -4,6 +4,7 @@
 import { canonical } from '../../sej/js/declaration.js';
 import { validate } from '../../sej/js/schema.js';
 import { admissionOf, RUNS } from '../../workbench/js/runs.js';
+import { runSource } from '../../kernel/js/kernel.js';
 import { problems } from '../../contract-check.js';
 import { contracts } from './data.js';
 
@@ -92,6 +93,66 @@ export async function estatePort(binding, read) {
 }
 
 const used = new WeakSet();
+
+/** Only the saved SEJ can construct a provider request. The editor supplies
+ * Given values, never a route, provider name, answer or fixture expectation.
+ * @param {any} page @param {string} text @param {any} io */
+export async function runRequest(page, text, io) {
+  const src = page.source;
+  let given;
+  try { given = JSON.parse(text); } catch { throw Error('Enter a valid JSON request.'); }
+  if (!given || typeof given !== 'object' || Array.isArray(given)) throw Error('Enter a JSON object.');
+  const fields = new Set(src.given.map((/** @type {any} */ f) => f.name));
+  for (const name of Object.keys(given)) if (!fields.has(name)) throw Error('Unknown input field · ' + name);
+  for (const f of src.given) {
+    const errors = validate(f.schema ?? { type:f.type }, given[f.name]);
+    if (!Object.hasOwn(given, f.name) || errors.length)
+      throw Error('Check ' + f.name + ' · ' + (errors[0]?.message ?? 'required input'));
+  }
+  const ports = new Map();
+  for (const step of src.steps) {
+    if (!step.provider) continue;
+    const row = page.providers.find((/** @type {any} */ p) => p.step === step.name && p.id === step.provider);
+    const port = src.providers?.find((/** @type {any} */ p) => p.id === step.provider);
+    if (row?.kind !== 'capability' || !port?.request || !port.answer || !/^[a-z][a-z0-9-]{0,199}$/.test(step.provider))
+      throw Error('Bind the capability in Project code · ' + step.provider);
+    ports.set(step.provider, port);
+  }
+  await io.observe({ phase:'input' });
+  const run = await runSource(src, given, {
+    contractsOf: id => ports.get(id),
+    async resolve(step, request) {
+      const provider = step.provider, port = ports.get(provider);
+      const event = { name:step.name, provider };
+      await io.observe({ ...event, phase:'call' });
+      const r = await io.read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
+      const d = r.body;
+      const expected = port.answer.properties?.contractId?.const;
+      const matches = d?.scenarios?.flatMap((/** @type {any} */ s) =>
+        s.authority?.state === 'RESOLVED' && (!expected || s.outcomes?.some((/** @type {any} */ o) => o.terminal && o.contract === expected))
+          ? s.inputs.filter((/** @type {any} */ i) => i.state === 'RESOLVED' && i.schema && i.contract) : []) ?? [];
+      if (r.status !== 200 || d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider ||
+        !d.digest || matches.length !== 1 || (port.definitionDigest && port.definitionDigest !== d.digest && port.definitionDigest !== 'sha256:' + d.digest))
+        throw Error('Check the active declaration and binding for ' + provider + ' · expected one matching input.');
+      const [input] = matches;
+      const admission = admissionOf(provider, RUNS.namespace, input.contract, request);
+      const envelope = input.schema.properties?.contractId && input.schema.properties?.payload;
+      if (validate(input.schema, envelope ? admission.input : request).length)
+        throw Error('Request does not match ' + input.contract + ' · check the binding.');
+      const receipt = await io.invoke(admission, event);
+      if (!Object.hasOwn(receipt, 'output')) throw Error(provider + ' · ' + (receipt.code ?? 'No confirmed response. Check Run history.'));
+      const answer = receipt.output;
+      if ((expected && answer?.contractId !== expected) || validate(port.answer,answer).length)
+        throw Error('Unexpected response from ' + provider + ' · check the answer contract.');
+      await io.observe({ ...event, phase:'answer' });
+      return { answer };
+    }
+  });
+  if (run.caught) throw Error(run.caught.step + ' · ' + run.caught.side + ' · ' + run.caught.errors[0]?.message);
+  if (run.outcome == null) throw Error('No outcome matched. Check the outcome conditions.');
+  return { ...run, kernel:'node-page', given };
+}
+
 /** @param {any} page @param {any} call @param {any} input */
 export function checkRequest(page, call, input) {
   const { bindings: [b], form, given } = page;

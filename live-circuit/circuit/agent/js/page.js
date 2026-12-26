@@ -58,7 +58,7 @@ import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, reco
 import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { providerOf, pageAdmission, pageAnswer, pageResult } from './page-provider.js';
+import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
@@ -2142,7 +2142,7 @@ function startPage(frame, run) {
 function placePreview() {
   const D = fk?.D.resolution, live = fk?.S.resolution?.livePage, preview = live ?? (D && buildPreview(D, fk?.S.resolution));
   if (live && !live.page) return removePreview();
-  if (preview?.page.form && !preview.pending) return removePreview();
+  if (preview?.page.request || (preview?.page.form && !preview.pending)) return removePreview();
   const box = /** @type {HTMLElement | null} */ (D ? root.querySelector('.sr-preview')
     : fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
   // Switching tabs or maximizing another window hides the same frame. A layout change never admits a new run.
@@ -2655,6 +2655,17 @@ if (FRONTEND) {
   };
   root.addEventListener('input', (e) => {
     const el = e.target;
+    if (el instanceof HTMLTextAreaElement && el.hasAttribute('data-project-request')) {
+      const p = fk?.S.resolution?.build?.preview;
+      if (p?.page.request && !p.pending) {
+        p.text = el.value;
+        if (p.result || p.failure) {
+          Object.assign(p, { result:null, trace:null, failure:'', calls:[] });
+          drawFrontend();
+        }
+      }
+      return;
+    }
     if (el instanceof HTMLTextAreaElement && el.dataset.estateInput && fk?.D.resolution?.estateProject) {
       const ide = fk.S.resolution.ide;
       if (!ide.frames.length && ide.file === el.dataset.estateInput) {
@@ -2923,9 +2934,49 @@ async function openRepair(D, s) {
   finally { trace.opening = false; }
 }
 
+/** One Send owns one session. A repaint, tab switch or layout change cannot
+ * submit it twice. Closing or editing the circuit retires outstanding replies.
+ * @param {any} D @param {any} s */
+async function sendProjectRequest(D, s) {
+  const p = buildPreview(D,s);
+  if (!p?.page.request || p.problem || p.pending) return;
+  const token = {};
+  Object.assign(p, { token, pending:true, calls:[], result:null, trace:null, failure:'' });
+  drawFrontend();
+  const current = () => fk?.D.resolution === D && fk.S.resolution?.build?.preview?.token === token;
+  const update = (/** @type {any} */ fields) => {
+    if (!current()) throw Error('Request closed');
+    Object.assign(fk.S.resolution.build.preview, fields);
+    drawFrontend();
+  };
+  const observe = async (/** @type {any} */ progress) => {
+    if (!current()) throw Error('Request closed');
+    for (const trace of resolution.previewFrames(D, fk.S.resolution, progress)) {
+      update({ trace });
+      await new Promise(next => setTimeout(next, D.look.player.gap));
+    }
+  };
+  try {
+    const result = await runRequest(p.page, p.text, {
+      read: call, observe,
+      invoke: (/** @type {any} */ admission, /** @type {any} */ event) => {
+        if (!current()) throw Error('Request closed');
+        return started(call, keptStream, admission, id => {
+          if (current()) update({ calls:[...fk.S.resolution.build.preview.calls, { ...event,id }] });
+        });
+      }
+    });
+    await observe({ phase:'finish', steps:result.steps });
+    update({ result, trace:null, pending:false });
+  } catch (err) {
+    if (current()) update({ pending:false, failure:codeOf(err), trace:null });
+  }
+}
+
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t === 'build:send-request') return void sendProjectRequest(D,s);
   if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
   if (t === 'trace:repair') return void openRepair(D,s);
   if (t === 'repair:back' && D.repair) {
