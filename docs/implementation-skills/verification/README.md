@@ -27,6 +27,9 @@ Cases 3 and 4 did not fail on their own terms. Both reached `RETURNED`, the outc
 Under the claim rules, that claims nothing. The COUNTEREXAMPLE both show was an error in the verifier. Since `26c1f26b`
 the obligation stands at Nothing claimed, with the reason `EXPECTED_REFUSAL`, and the attempt is recorded as checked.
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 Read the [contract-driven workflow](../contract-driven/README.md) and the [product contract](../../sla/product-contract.md).
 Verification is two views of Explorer, Verify and Ledger, drawn by `live-circuit/circuit/verification.html` at
 `/circuit/verification` and `/circuit/ledger` in both clients. The [record](../../verification/README.md) says what has landed and what has been

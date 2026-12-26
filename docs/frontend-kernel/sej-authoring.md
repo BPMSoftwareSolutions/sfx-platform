@@ -4,6 +4,10 @@ Start with the canonical feature spec. Use the [SEJ schema](../../.sej.schema.js
 single source while you work, then check the assembled module when its other sources are available.
 The [product contract](../sla/product-contract.md) governs migration and retirement.
 
+Every new tool that reads or writes SEJ as a step of the work is a
+[deterministic SEJ project in Project code](../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code). The commands
+below are existing scripts. They keep this documented use until a project replaces them. Build nothing new on them.
+
 ## Generate SEJ from one JavaScript file
 
 Use the [coding agent's conversion loop](../../live-circuit/circuit/agent/js/frontend-loop.js).

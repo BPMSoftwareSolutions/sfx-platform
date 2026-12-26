@@ -3,6 +3,9 @@
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its rows
 *Run analysis* and *One shell*.
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 Run analysis is every run the platform kept, read the way an engineer reads a database. It is a place of the one shell,
 *Run analysis*, at `/circuit/run-analysis`, the same in the browser and the desktop app. The record of its adoption is
 [docs/run-analysis/README.md](../../run-analysis/README.md), and what it asks of the backend is

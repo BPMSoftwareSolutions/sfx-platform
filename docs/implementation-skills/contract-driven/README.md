@@ -33,6 +33,19 @@ The harness needs a way to drive the signed-in app visibly, run repository check
 inspect the selected revision and observe the delivery system. Use the controls and
 permissions the operator provides. Keep one guide for the sequence across harnesses.
 
+## Every tool is an SEJ project
+
+When the work needs a tool, build it as a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+This includes a converter, a generator, a gatherer, a binder or a one-time fix.
+
+1. Write the canonical Gherkin for what the tool does.
+2. Compile its circuit, bind its providers and make its fixtures by rule. Write no SEJ by hand.
+3. Declare it in the estate database once its fixtures hold. Prove it with a live run.
+
+Use a script only to check work that is already done. If deleting the script would stop a step, or leave a saved
+file or a declaration that nobody could make again, it is doing a tool's job. Build the project instead, or
+report the gap. In the report say which tool did each step.
+
 ## Before the first edit
 
 For every repair, first open the [canonical Gherkin in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
@@ -120,7 +133,8 @@ to test one hypothesis at a time. Check the real provider identity after an oper
 probe, since their permissions may differ.
 
 Keep investigations in the app and in memory. Query tabs are transient. Keep reusable
-checks, declaration sources and tests in the repository. Keep authoritative revisions
+checks, declaration sources and tests in the repository. Keep every tool that does a step
+as an SEJ project in Project code. Keep authoritative revisions
 in the estate and runs and evidence in the identity database. Do not depend on scratch
 directories, private scripts, exports, screenshots, direct database connections, API
 keys or access to a different agent's machine. The signed-in CLI and published reads

@@ -62,6 +62,7 @@ document or a missing evidence reference leaves the change incomplete.
 ## Project code independence
 
 These foundational invariants apply to every project, engineer, agent and harness.
+[Every tool is an SEJ project in Project code](#every-tool-is-an-sej-project-in-project-code).
 [Every repair starts with canonical Gherkin in Project code](#canonical-gherkin-starts-every-repair).
 [Every Transform checkpoint supports deterministic resumption](#deterministic-transform-checkpoints).
 [Transform writes the features from the code](#transform-writes-the-features-from-the-code).
@@ -141,6 +142,34 @@ after success or failure. Identify missing evidence explicitly. Showing a circui
 must never start another run or discard the engineer's edits or saved layout.
 
 For Verify, Project code draws Fixtures hold and the scenario evidence from the same `scenario-verification.v1` answer. Match the revision, scenarios and working manifest to the displayed assembly. A pinned import uses the repository name in its working manifest so that a display label cannot change its digest. Each declared scenario and case pair must have exactly one result for its bound kernel and expected outcome. Count a case only when it holds and its observed outcome matches. Rendering a result runs no fixtures. Only a complete VERIFIED answer supplies the verification digest for Publish.
+
+## Every tool is an SEJ project in Project code
+
+Owner's decision, 2026-12-26: “The tools we should be writing are deterministic tools in SEJ as project code.”
+
+A tool is anything that does a step of SideFX's work: reading code, writing a feature, compiling, binding,
+making fixtures, repairing, accounting for steps, assembling or declaring. The rule holds for every
+engineer, agent and harness, and for a tool needed only once.
+
+1. **Write the Gherkin first.** Create the project in Project code. Its canonical feature says what the tool does.
+2. **Generate the rest by rule.** The compiler makes the circuit from the feature, and each declared port is bound
+   to its provider. Nobody writes the SEJ by hand, and no model writes it.
+3. **Keep it deterministic.** The same input gives the same answer. Where a step needs a model's judgment, the
+   circuit calls a declared provider, keeps its answer and checks it by rule.
+4. **Prove it, then declare it.** Its fixtures hold and reach every outcome. Then it is declared in the estate
+   database. A live run shows that it works.
+
+**A script may only check.** It may compare, measure or test work that is already done. No step,
+hand-off, fixture value, saved project or declaration may depend on one, wherever the script is kept: in this
+repository, a scratch folder or one agent's machine.
+
+**A missing tool is the next thing to build.** Build its project, or name the gap and the step it stops.
+Never fill the gap with a script.
+
+**An existing script is no precedent.** A script that does a step today is a gap to close. It keeps its documented
+use until a project replaces it. Don't extend it, copy it or build anything new on it.
+
+This repository's own tests, release builds and documentation checks are not steps of SideFX's work. They stay scripts.
 
 ## Transform writes the features from the code
 
@@ -532,6 +561,7 @@ grants no authority this section does not.
 | Declared dependency realization | An invocation that requires an admitted dependency can load it in the declared language without changing the runtime kernel or image or writing the dependency | The language's declared realization, from the estate's dependency declarations | A run identifies each artifact read, its verified digest and the provider step in that same run that loaded the dependency in memory. |
 | API-only consumer dependency | The SFX platform reaches estate and identity data only through API projections, with no database client, credential or data-access library | SFX platform build and API host admission | SFX platform dependency manifests and deployed configuration free of database access; API receipts for every read and change |
 | <a id="project-documents-in-identity"></a>Project documents in identity | A project's documents are a Build project's `build-project` document, its features, SEJ, fixtures and kept layouts, and Transform's documents. The identity database keeps each one by the SHA-256 digest of its UTF-8 bytes, for the signed-in caller, under its project and kind. It writes a document only where none is kept under the same four, reads it back and answers the digest of what it read. The declared catalogue command `project-store` keeps and reads them, and the platform reaches them only through it. The API host's cloud storage bucket holds only the catalogue's objects ([capability catalogue](capability-catalogue.md#terms)), and no project document is kept in cloud storage (owner's decision, 2026-12-23) | `project-store` and the identity database's procedures it runs | Each answer names the digest the identity database read back from the bytes it holds, under the caller, project and kind asked for |
+| Tools are SEJ projects | Every tool that does a step of SideFX's work is a [deterministic SEJ project in Project code](#every-tool-is-an-sej-project-in-project-code), made by rule from its canonical feature. No step, hand-off, fixture value, saved project or declaration depends on a script | Review before the tool is declared in the estate. No automatic check enforces this yet | The project and its revision, its feature, its fixture results, its declaration and the live run that proves it |
 | Projection fidelity | The SFX platform shows only API projections and what the user enters. It ships no synthetic, example or fixture data and simulates no execution. Every listed capability can be inspected and invoked through its declared operations, subject to admission. If an input query fails, the user can still enter the input and request invocation | SFX platform build | Shipped client sources free of example, fixture and simulation data; acceptance checks driven by API reads or retained API evidence |
 | Circuit identity in Explorer | An SEJ file, an API catalogue capability and an estate declaration are all circuits. Estate membership is never a condition for opening one. The shared console preserves the selected source and, for a run, its admission and nested invocation identities. When the run alone supplies the circuit, it shows the steps and outcomes the run recorded and identifies their source. Missing declarations, conflicting identities and access refusals remain explicit. Opening a circuit admits no run. | SFX platform build | Both clients open the same circuit from the same selection. The retained publisher opens on its own steps even when the only captured graph belongs to a child. A selected run cannot be replaced by the latest run or active document (`console-sources.test.mjs`). |
 | One observability surface | A run and its nested invocations are observed in Explorer's capability console, whose estate look draws every capability the run executed. With no capability selected, and none preselected, the console is the estate home: it follows every run the API host's live channel carries, of any capability, and lists runs across the estate from that channel and from the runs the identity database retains, read through the API host. Any listed run, and any run named by its ID, opens on the capability it executed and can be replayed. No second estate, topology or flight workspace runs beside it | SFX platform build | Hosted and desktop routes serve no run view but the console and the capability experience (`/circuit/experience`); `/circuit/estate` is not served; the console opens with no capability, follows and lists runs of every capability, and replays a run opened from the list or by its ID on that run's own capability |

@@ -8,6 +8,9 @@ description: Inspect the running SideFX desktop and web app before UI design or 
 This is repo-owned implementation guidance. It supplements the installed Computer Use
 or browser tool instructions. It does not install a tool or register an estate skill.
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 ## Establish the actual baseline
 
 Read AGENTS.md, the relevant feature skill and current source. Check the branch, source

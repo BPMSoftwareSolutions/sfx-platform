@@ -4,6 +4,9 @@
 
 ## Before editing or resuming
 
+Every tool Transform needs is a [deterministic SEJ project in Project code](../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check. No step of Transform, and nothing it saves or declares, may depend on one.
+
 Start every repair with [canonical Gherkin in Project code](../sla/product-contract.md#canonical-gherkin-starts-every-repair).
 The draft cases below guide authoring. Open the owning project's actual feature,
 scope the failing case to its scenario and preserve that evidence before editing.
@@ -52,6 +55,10 @@ tool does not yet fit its button and is not in the estate. The record names each
 Eight repair tools were built as Project code projects on 2026-12-26. The
 [analysis and evidence](mp3-editor/repair-tools/README.md) records what each one answered live,
 the page bug that stopped three of them, its fix and what is still unproved. None is declared in the estate.
+
+**What still falls short.** The files of these eight projects were put together by a private script that called
+Build's own functions, then saved in Project code. They were not made by pressing Build. Remaking them with SEJ tools
+is open work, and no later project should follow that route.
 
 ## Inspect the recorded evidence
 

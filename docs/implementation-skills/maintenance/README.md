@@ -6,6 +6,9 @@ shared engine, catalogue and owner checks before resuming an older work list.
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its rows
 *Maintenance* and *The API catalogue*.
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 Maintenance and the API catalogue are two places in the one shell, the same in the browser and the desktop app.
 
 - **Maintenance** maintains the estate's circuits, one page with three ways in:

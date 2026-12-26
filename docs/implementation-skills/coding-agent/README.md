@@ -3,6 +3,9 @@
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its rows
 *The coding agent* and *One shell*.
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 Start every repair with the [owning scenario in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
 For Transform, follow the [checkpoint contract](../../sla/product-contract.md#deterministic-transform-checkpoints)
 and [test resumption](../../sla/authoring-sla.md#repair-and-resumption-evidence).

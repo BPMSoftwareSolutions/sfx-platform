@@ -10,6 +10,9 @@ For a Node.js-to-SEJ request, start with [one file and the coding agent's turn c
 Use the rule reader for every executable form. The [SEJ authoring guide](../../frontend-kernel/sej-authoring.md) also covers source drafts,
 operator operands and validating a single module against the [JSON Schema](../../../.sej.schema.json).
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 The console's own files become SEJ, and a kernel runs that SEJ in the page. That kernel is the frontend kernel,
 `node-page`, and it is part of the SFX platform. Its design follows the Node law:
 

@@ -9,6 +9,13 @@ Start at the [shared documentation index](docs/README.md). Follow the
 in every harness. Link new and moved documents and their evidence in the same change.
 Stage the files and run `node docs/check-discovery.mjs` before delivery.
 
+**Every tool is a [deterministic SEJ project in Project code](docs/sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).**
+The owner, 2026-12-26: “The tools we should be writing are deterministic tools in SEJ as project code.”
+- Write the tool's canonical Gherkin first. Generate its circuit by rule, prove it on fixtures, then declare it in the estate database.
+- A script may only check. No step, hand-off, fixture value, saved project or declaration may depend on one, in this repository or anywhere else.
+- If a tool is missing, build its project or name the gap. Never fill the gap with a script.
+- An existing script that does a step is a gap to close. Never extend it, copy it or build on it.
+
 Every repair starts with [canonical Gherkin in Project code](docs/sla/product-contract.md#canonical-gherkin-starts-every-repair).
 Open the owning scenario and preserve the failing case before editing the implementation.
 Build reusable repair providers as SEJ projects there. Keep [every Transform checkpoint

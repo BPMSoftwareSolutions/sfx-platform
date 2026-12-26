@@ -4,6 +4,10 @@ These Markdown sources preserve the implementation guidance used by SideFX front
 They belong in Git with their supporting contracts, so a fresh checkout does not depend
 on a chat, a local plugin cache or an ignored design ZIP.
 
+**One rule covers every skill below.** A tool that does a step of the work is a
+[deterministic SEJ project in Project code](../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code), made by rule from
+its canonical Gherkin. A script may only check.
+
 | Skill | Use |
 | --- | --- |
 | [Contract-driven development](contract-driven/README.md) | Start with the governing contract. Use visible engineering probes, independent behavioral comparisons, declared changes and live verification after reload. |

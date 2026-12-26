@@ -4,6 +4,9 @@ Every engineer, agent and harness starts here. Browse the [Gherkin features](fea
 [implementation guides](implementation-skills/README.md), [evidence by subject](evidence/README.md)
 or [Transform Agent repair and evidence](transform-agent/README.md).
 
+**Every tool is a [deterministic SEJ project in Project code](sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).**
+A script may only check. No step, hand-off, fixture value, saved project or declaration may depend on one.
+
 For repairs, start with [canonical Gherkin in Project code](sla/product-contract.md#canonical-gherkin-starts-every-repair).
 For interrupted transformations, see [deterministic checkpoints](sla/product-contract.md#deterministic-transform-checkpoints)
 and [how to prove a repair and resume](sla/authoring-sla.md#repair-and-resumption-evidence).

@@ -3,6 +3,7 @@
 The product contract governs [canonical Gherkin for every repair](product-contract.md#canonical-gherkin-starts-every-repair)
 and [deterministic Transform checkpoints](product-contract.md#deterministic-transform-checkpoints).
 The authoring SLA defines the [required evidence](authoring-sla.md#repair-and-resumption-evidence).
+The product contract also requires that [every tool is a deterministic SEJ project in Project code](product-contract.md#every-tool-is-an-sej-project-in-project-code). A script may only check.
 
 | File | Purpose |
 | --- | --- |

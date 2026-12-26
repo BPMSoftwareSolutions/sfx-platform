@@ -4,6 +4,9 @@ Read the [contract-driven workflow](../contract-driven/README.md) and the [produ
 Both clients use /circuit/estate-foundry and the same navigation, agent dock and splitters.
 The place lives in live-circuit/circuit/estate-foundry. The [record](../../foundry/README.md) distinguishes inspection from delivery.
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 ## Feature
 
 As an engineer I can account for a GitHub owner’s repositories, open a commit, work on it

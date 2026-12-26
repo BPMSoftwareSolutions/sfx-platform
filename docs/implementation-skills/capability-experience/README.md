@@ -1,7 +1,7 @@
 # The capability experience
 
 Implementation guide. The [product contract](../../sla/product-contract.md) governs
-(its row *The capability experience*).
+(its row *The capability experience*). Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code). A script may only check.
 
 The capability experience shows a run the way the person who asked for it lives it. Each
 capability the run executes stands as a UI component under its own **UI/UX contract**: a JSON

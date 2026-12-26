@@ -2,6 +2,9 @@
 
 Implementation guide. The [product contract](../../sla/product-contract.md) governs.
 
+Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
+A script may only check.
+
 Explorer is the capability console, in the browser and the desktop alike. No
 legacy Explorer presentation runs beside it: no capability tree, side panes,
 splitters, Paged/Linear switch, execution player or separate design preview.
