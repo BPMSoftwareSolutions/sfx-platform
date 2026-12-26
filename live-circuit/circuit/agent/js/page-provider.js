@@ -3,7 +3,7 @@
 // no transport, executable templates or authority to choose a route.
 import { canonical } from '../../sej/js/declaration.js';
 import { validate } from '../../sej/js/schema.js';
-import { admissionOf, hostAdmissionOf, RUNS } from '../../workbench/js/runs.js';
+import { admissionOf, inputAdmissionOf, RUNS } from '../../workbench/js/runs.js';
 import { runSource } from '../../kernel/js/kernel.js';
 import { problems } from '../../contract-check.js';
 import { contracts } from './data.js';
@@ -132,6 +132,21 @@ export async function bindPorts(rows, read) {
     catalogue: rows.some(r => r.kind !== 'capability' && r.id !== WORKED_OUT) };
 }
 
+/** The outcomes a scenario declares, each with its classification, from the scenario read Explorer draws its Then of. The operations read names
+ * only the result it ends in. Null where that read is of another revision or can't be made: an outcome is then not established, never guessed.
+ * @param {(path:string)=>Promise<any>} read @param {string} provider @param {any} scenario the operations read's scenario
+ * @param {string} digest the capability's definition digest the run is held to @returns {Promise<{ id: string, classification: string | null }[] | null>} */
+export async function declaredEnds(read, provider, scenario, digest) {
+  const bare = (/** @type {any} */ d) => String(d ?? '').replace(/^sha256:/, '');
+  try {
+    const r = await read('/workspace/circuits/' + encodeURIComponent(provider) + '/scenario?' + new URLSearchParams({ scenarioId: scenario.id }));
+    const deck = r.body, map = deck?.observationMap, ends = map?.boundaries?.find((/** @type {any} */ b) => b.scenarioId === scenario.id)?.variants;
+    if (r.status !== 200 || deck.identity?.capabilityId !== provider || bare(deck.identity.definitionDigest) !== bare(digest) || !deck.snapshotDigest
+      || map?.snapshotDigest !== deck.snapshotDigest || !ends?.length) return null;
+    return ends.map((/** @type {any} */ v) => ({ id: v.variantId, classification: v.classification ?? null }));
+  } catch { return null; }
+}
+
 const used = new WeakSet();
 
 /** Only the saved SEJ can construct a provider request. The editor supplies
@@ -150,7 +165,7 @@ export async function runRequest(page, text, io) {
     if (!Object.hasOwn(given, f.name) || errors.length)
       throw Error('Check ' + f.name + ' · ' + (errors[0]?.message ?? 'required input'));
   }
-  const ports = new Map();
+  const ports = new Map(), ends = new Map();
   log.stage = 'binding';
   for (const step of src.steps) {
     if (!step.provider) continue;
@@ -184,19 +199,19 @@ export async function runRequest(page, text, io) {
       log.stage = 'admission';
       // Submit exactly the object we validate. A bare input is wrapped by
       // its receiver. A contractId field alone can be ordinary request data.
-      const envelope = input.schema.properties?.contractId && input.schema.properties?.payload;
-      const admission = envelope && !(request?.contractId === input.contract && Object.hasOwn(request,'payload'))
-        ? admissionOf(provider, RUNS.namespace, input.contract, request)
-        : hostAdmissionOf(provider, RUNS.namespace, request);
+      const admission = inputAdmissionOf(provider, RUNS.namespace, input, request);
       if (validate(input.schema, admission.input).length)
         throw Error('Request does not match ' + input.contract + ' · check the binding.');
+      const address = provider + '/scenario/' + scenario.id;
+      if (!ends.has(address)) ends.set(address, declaredEnds(io.read, provider, scenario, d.digest));
       const run = /** @type {any} */ ({ step: step.name, provider, run: null, outcome: null, reported: null, declared: [], classification: null, code: 'RUN_NOT_CONFIRMED' });
       const receipt = await io.invoke(admission, event, (/** @type {string} */ id) => { run.run = id; if (!log.runs.includes(run)) log.runs.push(run); log.stage = 'run'; });
       if (receipt.runId) { run.run = receipt.runId; if (!log.runs.includes(run)) log.runs.push(run); log.stage = 'run'; }
       if (!Object.hasOwn(receipt, 'output')) throw Error(provider + ' · ' + (receipt.code ?? 'No confirmed response. Check Run history.'));
       const answer = receipt.output;
-      const address = provider + '/scenario/' + scenario.id, ends = (scenario.outcomes ?? []).filter((/** @type {any} */ o) => o.terminal && o.id);
-      Object.assign(run, outcomeReceipt(receipt.returns?.findLast((/** @type {any} */ t) => t.semanticAddress === address) ?? null, ends, { answer, contract: resultContract ?? null }));
+      const declared = await ends.get(address), end = receipt.returns?.findLast((/** @type {any} */ t) => t.semanticAddress === address) ?? null;
+      Object.assign(run, outcomeReceipt(end, declared ?? [], { answer, contract: resultContract ?? null }));
+      if (!declared && end && run.code === 'OUTCOME_VARIANT_NOT_DECLARED') run.code = 'DECLARED_OUTCOMES_NOT_READ';
       log.stage = 'answer';
       const issue = validate(port.answer,answer)[0];
       if ((expected && answer?.contractId !== expected) || issue) {

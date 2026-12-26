@@ -277,7 +277,12 @@ test('retain-attempt: a fixture run is kept for its revision, so a reopened proj
 // declaration names EXCHANGED and HTTP_ERROR.
 const outcomes = [{ id: 'EXCHANGED', classification: 'success', terminal: true, contract: port.resultContract }, { id: 'HTTP_ERROR', classification: 'failure', terminal: true, contract: port.resultContract }];
 const operations = () => ({ contractId: 'capability-operations.v1', capabilityId: HTTP, digest: port.definitionDigest,
-  scenarios: [{ id: HTTP, authority: { state: 'RESOLVED' }, inputs: [{ state: 'RESOLVED', contract: port.inputContract, schema: port.request }], outcomes: outcomes.map(o => ({ ...o, schema: port.answer })) }] });
+  scenarios: [{ id: HTTP, authority: { state: 'RESOLVED' }, inputs: [{ state: 'RESOLVED', contract: port.inputContract, schema: port.request }],
+    // As staging serves it: one terminal result. The outcomes it can be are the scenario read's.
+    outcomes: [{ id: HTTP + '-outcome', terminal: true, contract: port.resultContract, schema: port.answer }] }] });
+const scenarioRead = (more = {}) => ({ identity: { capabilityId: HTTP, definitionDigest: port.definitionDigest }, scenarioId: HTTP, snapshotDigest: 'x',
+  observationMap: { snapshotDigest: 'x', boundaries: [{ scenarioId: HTTP, variants: outcomes.map(o => ({ variantId: o.id, classification: o.classification })) }] }, ...more });
+const estate = (scenario = scenarioRead()) => async path => path.includes('/scenario?') ? scenario ? { status: 200, body: scenario } : { status: 503, body: null } : { status: 200, body: operations() };
 const exchanged = { disposition: 'completed', status: 'EXCHANGED', httpStatus: 200, body: '{}', rootTreeSha: 'd'.repeat(40) };
 const returnOf = (answer, more = {}) => ({ cellAltitude: 'scenario', semanticAddress: HTTP + '/scenario/' + HTTP, disposition: 'completed', outcomeVariant: 'completed',
   outcomeContractId: port.resultContract, outcomeShape: { contractId: port.resultContract, payloadRef: { digest: sha256(JSON.stringify(answer)) } }, ...more });
@@ -296,13 +301,17 @@ test('provider-receipt: a generic receipt counts only with the retained response
 test('provider-receipt: the request result carries each provider run with its declared outcome or the failed check', async () => {
   const { D, s } = whole(), { page, problem } = apply(D, s, 'build:run').build.preview;
   assert.equal(problem, '');
-  const send = async (returns, log = {}) => ({ log, r: await runRequest(page, JSON.stringify(given), { log, read: async () => ({ status: 200, body: operations() }), observe: async () => {},
+  const send = async (returns, log = {}, read = estate()) => ({ log, r: await runRequest(page, JSON.stringify(given), { log, read, observe: async () => {},
     invoke: async (_a, _e, admitted) => { admitted?.('run-1'); return { runId: 'run-1', output: exchanged, returns }; } }) });
   const good = await send([returnOf(exchanged)]);
   assert.equal(good.r.outcome, 'RETURNED');
   assert.deepEqual(good.r.receipts.map(x => [x.step, x.provider, x.run, x.outcome, x.code]), [['revision', HTTP, 'run-1', 'EXCHANGED', null], ['tree', HTTP, 'run-1', 'EXCHANGED', null]]);
   const bare = await send([]);
   assert.ok(bare.r.receipts.every(x => x.code === 'OUTCOME_RETURN_NOT_OBSERVED'));
+  assert.deepEqual(good.r.receipts[0].declared, ['EXCHANGED', 'HTTP_ERROR']);
+  // The declared outcomes unread, or read of another revision: the outcome isn't established, and says so.
+  for (const scenario of [null, scenarioRead({ identity: { capabilityId: HTTP, definitionDigest: 'b'.repeat(64) } })])
+    assert.ok((await send([returnOf(exchanged)], {}, estate(scenario))).r.receipts.every(x => x.code === 'DECLARED_OUTCOMES_NOT_READ' && x.outcome === null));
   // A stop before admission says where it stopped.
   const log = {};
   await assert.rejects(runRequest(page, JSON.stringify(given), { log, read: async () => ({ status: 200, body: { ...operations(), digest: '0'.repeat(64) } }), observe: async () => {}, invoke: async () => assert.fail('admitted') }));

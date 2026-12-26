@@ -35,7 +35,7 @@ const SAYS = /** @type {Record<string, string>} */ ({
   PROJECT_CHANGED_RELOAD: 'The saved project changed since it was opened. Reload it.',
   CAPABILITY_NOT_FOUND: 'It is not declared in the estate.', HTTP_404: 'It is not declared in the estate.',
   OUTCOME_VARIANT_NOT_DECLARED: 'Its receipt names no outcome it declares.', OUTCOME_CONTRACT_MISMATCH: 'Its receipt names another result contract.',
-  OUTCOME_RETURN_NOT_OBSERVED: 'Its receipt was not read.', RUN_NOT_CONFIRMED: 'Its run returned no confirmed response.',
+  OUTCOME_RETURN_NOT_OBSERVED: 'Its receipt was not read.', DECLARED_OUTCOMES_NOT_READ: 'The outcomes it declares were not read.', RUN_NOT_CONFIRMED: 'Its run returned no confirmed response.',
 });
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** @param {string} code */
