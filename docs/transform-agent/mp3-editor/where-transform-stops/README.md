@@ -10,14 +10,15 @@ Today it can't turn legacy code into an SEJ project.
 ## What the platform recorded
 
 These values were read back from staging with the estate's own reads (`read-run-trace-chunks`, `read-run-output`,
-`read-run-state`) or seen in Explorer. No script worked any of them out.
+`read-run-state`), with the CLI's `run --events`, or seen in Explorer. No script worked any of them out.
 
 | What was sent | Run | Where it was decided | What the run recorded |
 | --- | --- | --- | --- |
 | What the Transform button sends | [`7ace4796`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=7ace4796-e8ba-b2cb-f856-7118eed4e197&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate) | `transform-propose-project-scenarios.bind`, event 941 | It chose `transform-bind-feature-obligation`, called at event 943. `transform-check-project-decisions` was never called. The output is `UNTRANSFORMED`, `SCENARIO_EVIDENCE_REQUIRED`, with 0 of 6,894 steps claimed. |
 | The same request, plus the one decision kept in the project | [`8893647c`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=8893647c-a658-1cb0-f53d-249dbf246f78&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate) | `transform-account-project-steps.account`, event 4126 | It called `transform-check-project-decisions` at event 943. Event 4126 is `{"status":"UNASSIGNED","code":"UNACCOUNTED_STEPS"}`. The output at event 5030 is `UNTRANSFORMED`, `UNACCOUNTED_STEPS`. |
+| Only the repository and the commit, which is all the [canonical feature](../../../../live-circuit/circuit/agent/frontend/data/resolution/features/transform-repository.v1.feature) asks for | [`8c71a866`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=8c71a866-831a-6fe9-afc6-0bff93a0662f&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate) | `transform-agent.propose`, event 98 | It failed with `REQUEST_NAMED_INVOCATION_CAPABILITY_ID_MISSING:executionTarget`. The step before it, `transform-agent.read` at event 96, passed the request on unchanged. The run ended `failed` at event 106 with no output, so it reached none of its outcomes. |
 
-The second run was started from the CLI to test one change. It was not a press of the Transform button.
+The second and third runs were started from the CLI to test one thing each. Neither was a press of the Transform button.
 
 ## Where the code expects a feature
 
@@ -25,6 +26,7 @@ The second run was started from the CLI to test one change. It was not a press o
 | --- | --- |
 | `project-verbs.js`, `candidateInput` | Stops with `Missing or changed feature` when the conversion holds no feature file. No run starts. |
 | `transform-feature.js`, `prepareTransformFeatures` | Stops with `Canonical Gherkin required for this revision` when it is handed no feature. |
+| `transform-agent.read` | Doesn't read code. Its declared rule only checks a reading the page sends in `payload.reading`. Without one, the next step has nothing to call. |
 | `transform-agent` and the four capabilities it called in run `7ace4796` | Their declared operations contain no Gherkin. No step writes a feature. |
 
 The original repository holds no `.feature` file at this commit. The `features/mp3-editor.feature` in the request was
