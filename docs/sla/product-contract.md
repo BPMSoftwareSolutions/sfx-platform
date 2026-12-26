@@ -64,6 +64,7 @@ document or a missing evidence reference leaves the change incomplete.
 These foundational invariants apply to every project, engineer, agent and harness.
 [Every repair starts with canonical Gherkin in Project code](#canonical-gherkin-starts-every-repair).
 [Every Transform checkpoint supports deterministic resumption](#deterministic-transform-checkpoints).
+[Transform writes the features from the code](#transform-writes-the-features-from-the-code).
 
 The [Project code file scenarios](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
 govern every project, including projects with several capabilities.
@@ -140,6 +141,21 @@ after success or failure. Identify missing evidence explicitly. Showing a circui
 must never start another run or discard the engineer's edits or saved layout.
 
 For Verify, Project code draws Fixtures hold and the scenario evidence from the same `scenario-verification.v1` answer. Match the revision, scenarios and working manifest to the displayed assembly. A pinned import uses the repository name in its working manifest so that a display label cannot change its digest. Each declared scenario and case pair must have exactly one result for its bound kernel and expected outcome. Count a case only when it holds and its observed outcome matches. Rendering a result runs no fixtures. Only a complete VERIFIED answer supplies the verification digest for Publish.
+
+## Transform writes the features from the code
+
+Owner's decision, 2026-12-26. Transform's job is to understand legacy code and turn it into an SEJ project.
+A legacy project has no features, so Transform never expects, looks for or requires one before it starts.
+
+1. **Read the code.** The imported source is the only thing an engineer has to supply.
+2. **Write the Gherkin.** Transform works out what a person can do in the code and writes the canonical features itself.
+   It names anything it can't work out, with the reason. It never fills the gap with a stand-in.
+3. **Compile and scaffold.** The Gherkin compiler turns each feature into its circuit by rule.
+4. **Bind and prove.** Deterministic tools bind the providers, check the cases and account for every step.
+
+A missing feature is work for Transform to do, never a reason to stop. A feature the project already has is evidence
+to compare with the code. The [mp3-editor record](../transform-agent/mp3-editor/where-transform-stops/README.md)
+shows where the current implementation falls short of this.
 
 ## Canonical Gherkin starts every repair
 

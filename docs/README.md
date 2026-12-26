@@ -104,6 +104,7 @@ Investigations, incidents, releases and requests. Each describes what was true o
   and inspect [6,894 operations](transform-agent/mp3-editor/all-steps.csv) and
   [2,599 rejected sites](transform-agent/mp3-editor/rejected-sites.csv).
 - [The eight Transform repair tools, live results and evidence, 2026-12-26](transform-agent/mp3-editor/repair-tools/README.md).
+- [Where Transform stops on mp3-editor, from its recorded runs, 2026-12-26](transform-agent/mp3-editor/where-transform-stops/README.md).
 - [Tool selection and working network evidence, 2026-11-09](sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/README.md).
 - [Hugging Face Circuit Workbench, 2026-09-10](../deploy/huggingface/README.md) and its [deployment record](huggingface-verification.json).
 - Generated component acceptance records for [charts](../tools/live-circuit/generated/chart/chart.acceptance.md),

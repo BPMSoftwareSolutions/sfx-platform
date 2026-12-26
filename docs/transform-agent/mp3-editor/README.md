@@ -31,7 +31,7 @@ The current agent reaches the proposal path. Its partial branch receives no revi
 3. **Close the remaining operation families.** Turn supported data operations into permitted expressions by rule. Route external effects through compatible declared capabilities. Name missing browser support explicitly. Retain every replaced step and its evidence.
 4. **Resolve and prove the scenarios.** Bind current ranges to real triggers, run discriminating cases, retain the resolver's decisions and attach consumer evidence. Resolve the 15 uncalled steps explicitly. A proposed link alone earns no credit.
 5. **Continue from the last valid receipt.** Keep verified stages and recompute changed work and its dependants. Produce a new transformation result, read back the project edit, run Verify and exercise the actual application beside its live circuit.
-6. **Prove reuse.** Repeat on tiny-svg-editor and an unrelated project. Remove fixture-only data from the path. A new project supplies its own feature, bindings, source and evidence through the same contracts.
+6. **Prove reuse.** Repeat on tiny-svg-editor and an unrelated project. Remove fixture-only data from the path. A new project supplies its source. Transform [writes its features from that code](../../sla/product-contract.md#transform-writes-the-features-from-the-code), and the bindings and evidence follow through the same contracts.
 
 ## What the engineer should experience
 
@@ -41,6 +41,7 @@ A failed Transform opens the exact provider call. The engineer can move between 
 
 ## Read next
 
+- [Where Transform stops](where-transform-stops/README.md) names the exact step in each recorded run, what is hard-coded and what has to change.
 - [Engineering gaps](engineering-gaps.md) gives the triage order, evidence and acceptance test for each gap.
 - [Repair plan](repair-plan.md) traces the count to exact operations and describes the first implementable slice.
 - [Project code capabilities](project-code-capabilities.md) defines proposed projects, existing providers, contracts and negative tests.

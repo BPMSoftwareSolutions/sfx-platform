@@ -18,6 +18,9 @@ requires targeted recovery. Keep every unrelated verified operation.
 
 ## Why mp3-editor stopped
 
+**Start with [where Transform stops](mp3-editor/where-transform-stops/README.md), 2026-12-26.** It names the deciding step in
+each recorded run and shows that Transform expects a feature it should be writing.
+
 The [staging investigation recorded on 2026-12-25](mp3-editor/README.md) compared the saved
 checkpoint with a fresh Transform on source `a00e534f`. Both runs bound the entry
 and returned `UNTRANSFORMED` with `SCENARIO_EVIDENCE_REQUIRED`. The agent accepted
