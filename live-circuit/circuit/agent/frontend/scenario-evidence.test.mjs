@@ -2,7 +2,7 @@
 // owner's projects Read Public Source Repository and Extract Code Mechanics (2026-12-26): their provider rows and contracts are verbatim.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { projectExperience, projectFilesOf, buildOpened, buildChanges } from '../js/project-experience.js';
+import { projectExperience, projectFilesOf, buildOpened, buildChanges, savedProjectInput, projectInputShape } from '../js/project-experience.js';
 import { bindPorts, runRequest, compileSavedFeature } from '../js/page-provider.js';
 import { initial, apply, drawnOf, shellHtml } from '../js/resolution-view.js';
 import { buildType, buildPress, buildKeptFiles, compileOf, compileTransformFeature, estateCompiled, openOf, syncOf, workOf, worldOf, workingRevision } from '../js/build.js';
@@ -95,6 +95,33 @@ function whole(...fixtures) {
   return { D, s: x };
 }
 const of = (D, s, scenario) => scenarioEvidence(D, s).scenarios.find(x => x.id === scenario);
+
+test('saved-project-input: only saved bytes and the matching fixture run may cross the project boundary', () => {
+  const { D, s } = whole(['Exact public commit', 200, 'RETURNED']);
+  const kept = buildKeptFiles(D, fixturesRan(D,s,apply(D,s,'build:part:fixtures'),'2026-12-26T18:00:00.000Z'));
+  const before = structuredClone(kept);
+  const load = (fields, files = kept) => savedProjectInput({ id, name:'Reader', files,
+    given:Object.entries(fields).map(([name,required]) => ({ name,schema:{ type:'object',required } })) });
+  const fields = { revision:['capabilityId','digest','files'], feature:['spec','digest'], circuit:['sej','digest'], bindings:[], runs:[], fixtures:[] };
+  const { input, digest } = load(fields);
+  assert.equal(digest,workingRevision(D,s.build));
+  assert.equal(input.feature.digest,sha256(kept[input.feature.path]));
+  assert.deepEqual(input.circuit.sej,JSON.parse(kept[input.circuit.path]));
+  assert.deepEqual(input.runs,[{ label:'Exact public commit',revision:digest,reached:'RETURNED' }]);
+  assert.equal(input.bindings[0].bound,port.definitionDigest);
+  assert.deepEqual(input.fixtures.examples,JSON.parse(kept[input.fixtures.path]));
+  assert.equal(input.revision.declaration,null);
+  assert.deepEqual(load({ feature:['text','digest'] }).input.feature,{ text:settledTree, digest:sha256(settledTree) });
+  assert.equal(load({ feature:['id','input','providers','outcomes'] }).input.feature.providers.length,3);
+  assert.deepEqual(load({ circuit:['id','steps','answer'], spec:['input','scenarios'] }).input.circuit,input.circuit.sej);
+  assert.deepEqual(load({ revision:['capabilityId','digest','document'] }).input,{ revision:{ capabilityId:input.circuit.sej.id,digest,base:null,document:null } });
+  assert.equal(projectInputShape([{ name:'feature',schema:{ type:'object' } }]),'');
+  assert.throws(() => load(fields,{ ...kept,[ATTEMPTS]:undefined }),/Run the fixtures/);
+  assert.throws(() => load(fields,{ ...kept,[ATTEMPTS]:kept[ATTEMPTS].replace(digest,sha256('other')) }),/Run the fixtures/);
+  assert.throws(() => load(fields,{ ...kept,[input.circuit.path]:undefined }));
+  assert.throws(() => load(fields,{ ...kept,[input.circuit.path]:kept[input.circuit.path] + ' ' }));
+  assert.deepEqual(kept,before);
+});
 
 test('feature-rule: declarative mappings, objects, collections and checked cases survive a Build round trip', () => {
   const rows = [

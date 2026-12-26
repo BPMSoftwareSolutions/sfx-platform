@@ -64,6 +64,14 @@ operations, provider run IDs and response with the expected outcome. Try invalid
 JSON and a changed input. Check that no stale answer survives and that moving a
 window does not start another call.
 
+For a request that takes a project, select **Saved project** and press **Load saved project**.
+Check the displayed digest and inspect the JSON. The picker reads the saved Build project once.
+The input contract selects exact feature text, typed rows, source files, qualification evidence
+or the revision. Qualification requires matching files and a held result for every saved example
+at that revision. Rerun fixtures in the source project if that evidence is missing. Loading clears
+any previous action, document and qualification. Supply those separately and review them before
+**Send request**. Loading never sends a request to a provider or changes the source project.
+
 Right-click an operation, its expression or its line number in SEJ JSON. Choose **Set breakpoint** or click the gutter dot. **F9** does the same at the caret. Choose **Debug file** to pause on the selected fixture, then **Run to cursor** on a later operation. An earlier breakpoint still takes precedence. **Shift+F10** opens the menu from the keyboard and **Escape** dismisses it.
 
 Use **Go to definition** on a path to see the value it reads. **Go to references** lists the uses in that file. Choose a line, then move between uses. **Go to circuit component** highlights the owner of the line in the same editor tab. These actions preserve a paused run. The [editor feature](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature) defines each interaction.

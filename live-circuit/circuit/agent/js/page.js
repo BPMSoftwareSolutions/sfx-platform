@@ -53,7 +53,7 @@ import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress, canonicalBuild, buildFeaturePath, estateCompiled, workingRevision } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
-import { transformRequestOf } from './project-experience.js';
+import { transformRequestOf, savedProjectInput, projectInputShape } from './project-experience.js';
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
@@ -830,6 +830,9 @@ async function frontendRead() {
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
       X.fileIssues = data.fileIssues;
+      X.inputProjects = (data.places?.projects ?? []).filter((/** @type {any} */ p) => p.projectId !== P.id && !p.repository?.repo)
+        .map((/** @type {any} */ p) => ({ id:p.projectId, name:p.name }));
+      X.projectInputShape = projectInputShape;
       X.keeping = data.keeping;
       Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       if (data.checkpointText !== undefined) X.checkpoint = checkpointOf(X,data.checkpointText);
@@ -3025,8 +3028,8 @@ if (FRONTEND) {
       const p = fk?.S.resolution?.build?.preview;
       if (p?.page.request && !p.pending) {
         p.text = el.value;
-        if (p.result || p.failure) {
-          Object.assign(p, { result:null, trace:null, failure:'', calls:[] });
+        if (p.result || p.failure || p.loaded || p.loading) {
+          Object.assign(p, { result:null, trace:null, failure:'', calls:[], loaded:null, loading:null });
           drawFrontend();
         }
       }
@@ -3359,6 +3362,35 @@ async function sendProjectRequest(D, s) {
   }
 }
 
+/** Read only on the engineer's press. A closed or edited request cannot take a late read.
+ * @param {any} D @param {any} s */
+async function loadProjectInput(D,s) {
+  const p = buildPreview(D,s), id = /** @type {HTMLSelectElement | null} */ (root.querySelector('[data-saved-project]'))?.value;
+  const project = D.inputProjects?.find((/** @type {any} */ x) => x.id === id);
+  if (!p?.page.request || p.problem || p.pending || p.loading || !project) return;
+  const loading = {};
+  Object.assign(p, { loading, selected:id, loaded:null, result:null, trace:null, failure:'', calls:[] });
+  drawFrontend();
+  const current = () => fk?.D.resolution === D && fk.S.resolution?.build?.preview?.loading === loading;
+  try {
+    const body = await estateRead('/workspace/agent-projects/' + encodeURIComponent(project.id));
+    if (!current()) return;
+    const read = readProjectCode(project.id,body,{});
+    if (!read || read.issues.size) throw Error('The saved project could not be read in full.');
+    const given = p.page.source.given;
+    const { input, digest } = savedProjectInput({ ...project, files:read.files, given });
+    // Start fresh. A previous action, declaration or qualification belongs to another request.
+    const empty = Object.fromEntries(given.map((/** @type {any} */ f) => [f.name,f.schema?.const ?? null]));
+    Object.assign(fk.S.resolution.build.preview, { loading:null, text:JSON.stringify({ ...empty,...input },null,2), loaded:{ name:project.name, digest } });
+  } catch (error) {
+    if (!current()) return;
+    const message = error instanceof Error && !(error instanceof SyntaxError) ? error.message : '';
+    Object.assign(fk.S.resolution.build.preview, { loading:null, failure:'Input unchanged. ' +
+      (/^(The saved|Run the fixtures|Choose a saved|Save the project)/.test(message) ? message : 'Could not load the saved project.') });
+  }
+  drawFrontend();
+}
+
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
@@ -3367,6 +3399,7 @@ function projectPress(t) {
   if (t === 'build:stage:bind' && D.takes && s.build?.spec?.providers?.some((/** @type {any} */ p) => p.kind === 'capability'))
     return void bindBuildPorts(D,s);
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
+  if (t === 'build:load-project') return void loadProjectInput(D,s);
   if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
   if (t === 'trace:repair') return void openRepair(D,s);
   if (t === 'repair:back' && D.repair) {

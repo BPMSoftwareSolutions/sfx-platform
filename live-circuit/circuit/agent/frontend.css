@@ -1166,6 +1166,7 @@
   .sr-request header span { color: var(--blue); font-weight: 600; }
   .sr-request-meta { color: var(--muted); overflow-wrap: anywhere; font-size: 12px; }
   .sr-request-actions { margin-bottom: 8px; }
+  .sr-request-actions select { max-width: min(100%, 26ch); color: inherit; background: var(--bg); padding: 5px; border-radius: 5px; }
   .sr-request-actions label,.sr-request-response strong { font-weight: 600; }
   .sr-request-actions details { margin-left: auto; color: var(--blue); }
   .sr-request-actions summary { cursor: pointer; padding: 5px; }

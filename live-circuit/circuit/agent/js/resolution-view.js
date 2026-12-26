@@ -2379,8 +2379,8 @@ function dock(D, s, framed = false) {
   return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(D.shell.dock.label)}">${framed ? '' : head}${src}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
 
-/** @param {any} p */
-function requestPanel(p) {
+/** @param {any} p @param {any} D */
+function requestPanel(p,D) {
   const { page, text, pending, calls, problem, failure, result } = p;
   const label = page.iface === 'cli' ? 'Command input' : page.iface === 'agent' ? 'Agent input' : 'Request';
   // A provider whose receipt establishes no declared outcome is said beside the answer: the answer alone never certifies the call.
@@ -2388,16 +2388,21 @@ function requestPanel(p) {
   const status = problem || failure || [result?.outcome, ...receipts].filter(Boolean).join(' · ') || p.trace?.text || (pending ? 'Running…' : 'Ready');
   const providers = page.providers.map((/** @type {any} */ v) => v.id).join(' · ');
   const inputs = page.source?.examples ?? [];
-  const disabled = pending ? ' disabled' : '';
+  const disabled = pending || p.loading ? ' disabled' : '';
+  const choices = D.projectInputShape?.(page.source?.given ?? []) ? D.inputProjects : null;
   return `<section class="sr-request" aria-label="Run circuit">
     <header><strong>${esc(page.title)}</strong><span role="status">${esc(status)}</span></header>
     ${providers ? `<div class="sr-request-meta">Providers · ${esc(providers)}</div>` : ''}
     ${problem ? '' : `<section>
       <div class="sr-request-actions"><label for="sr-request-body">${label} · JSON</label>
+        ${choices?.length ? `<select aria-label="Saved project" data-saved-project${disabled}>${choices.map((/** @type {any} */ c) =>
+          `<option value="${esc(c.id)}"${p.selected === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+          <button type="button" data-t="build:load-project" class="tb"${disabled}>${p.loading ? 'Loading…' : 'Load saved project'}</button>` : ''}
         ${inputs.length ? `<details><summary>Load input</summary>${inputs.map((/** @type {any} */ f, /** @type {number} */ i) =>
           `<button type="button" data-t="build:request-example:${i}"${disabled}>${esc(f.label)}</button>`).join('')}</details>` : ''}
         <button type="button" data-t="build:send-request" class="tb sr-go"${disabled}>${pending ? 'Running…' : 'Send request'}</button>
       </div>
+      ${p.loaded ? `<div role="status" class="sr-request-meta">${esc(p.loaded.name)} · ${esc(p.loaded.digest)} · Review before sending</div>` : ''}
       <textarea id="sr-request-body" data-project-request spellcheck="false" autocomplete="off"${disabled}>${esc(text)}</textarea>
     </section>`}
     <section class="sr-request-response"><strong>Response</strong>
@@ -2908,7 +2913,7 @@ export function resolutionPage(D, s) {
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     const preview = buildPreview(D, s);
     if (preview) {
-      const body = preview.page.request ? requestPanel(preview) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
+      const body = preview.page.request ? requestPanel(preview,D) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
       add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.request ? preview.page.title : preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
     }
     add('changes', { html: bw.changes });

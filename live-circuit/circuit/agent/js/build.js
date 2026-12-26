@@ -1256,7 +1256,7 @@ export function buildPress(D, s, id) {
     case 'request-example': {
       const p = buildPreview(D,s), sample = src?.examples?.[Number(arg)];
       if (!p?.page.request || p.pending || !sample) return s;
-      return set({ preview: { ...p, text: JSON.stringify(sample.given, null, 2), result:null, trace:null, failure:'', calls:[] } });
+      return set({ preview: { ...p, text: JSON.stringify(sample.given, null, 2), result:null, trace:null, failure:'', calls:[], loaded:null, loading:null } });
     }
     case 'run': {
       if (D.takes && b.iface !== 'ui') {

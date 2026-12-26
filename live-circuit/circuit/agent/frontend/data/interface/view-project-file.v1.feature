@@ -523,6 +523,15 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And the expected result is checked independently of the outcome name
     And a refusal is never counted as a success
 
+  @scenario:saved-project-input @providers:sej-editor,ide-js
+  Scenario: Load the saved project as my request input
+    Given I am preparing a request in Live preview
+    When I select a saved project and press Load saved project
+    Then I see its feature, circuit, port files, examples and fixture evidence at the saved revision in the fields this request accepts
+    And I see the revision and can check the request before sending it
+    And a changed or incomplete project cannot supply evidence for a different revision
+    And loading the input never edits the source project or sends the request
+
   @scenario:invalid-file @providers:sej-editor
   Scenario: Correct an invalid edit
     Given the working file has an error

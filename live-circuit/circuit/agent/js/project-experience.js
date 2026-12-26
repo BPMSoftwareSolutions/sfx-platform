@@ -25,12 +25,13 @@ import { navigation as N } from '../../shell-data.js';
 import { languageOf, specificationOf, valuesOf } from './syntax.js';
 import { problems, inlined } from '../../contract-check.js';
 import { proposalEdits, SCENARIOS } from './scenarios.js';
-import { ctx, scenarioSej, heldDocs, needOfPress } from './resolution-view.js';
+import { ctx, scenarioSej, heldDocs, needOfPress, initial } from './resolution-view.js';
+import { conditionOf } from '../../sej/js/feature.js';
 import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
-import { STOP_CASES, isStopCase } from './build.js';
+import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision } from './build.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
@@ -73,6 +74,68 @@ const without = (files, path) => Object.fromEntries(Object.entries(files).filter
 export function projectFilesOf(files) {
   const build = buildProjectOf(files[MANIFEST]);
   return { build, declared: build ? without(files, MANIFEST) : files, code: build ? files : without(files, DECLARED) };
+}
+
+/** Only project-shaped contracts offer the picker. In particular a request with an unrelated
+ * field called "feature" or "revision" must never receive the contents of a project.
+ * @param {any[]} given */
+export function projectInputShape(given) {
+  const wants = (/** @type {string} */ name, /** @type {string[]} */ keys) => {
+    const s = given.find(f => f.name === name)?.schema;
+    return s?.type === 'object' && keys.every(k => s.required?.includes(k));
+  };
+  if (wants('feature',['text','digest'])) return 'text';
+  if (wants('feature',['id','input','providers','outcomes'])) return 'rows';
+  if (wants('circuit',['id','steps','answer']) && wants('spec',['input','scenarios'])) return 'source';
+  if (wants('revision',['capabilityId','digest','files']) && wants('feature',['spec','digest']) && wants('circuit',['sej','digest'])) return 'evidence';
+  if (wants('revision',['capabilityId','digest','document'])) return 'revision';
+  return '';
+}
+
+/** Reopen an independent, read-only snapshot. Never use reconstructed files as saved evidence.
+ * The return value contains no previous request, fixture answers outside the examples, or implicit action.
+ * @param {{id:string,name:string,files:Record<string,string>,given:any[]}} source */
+export function savedProjectInput({ id, name, files, given }) {
+  const shape = projectInputShape(given), { code, build } = projectFilesOf(files);
+  if (!build || !shape) throw Error('Choose a saved Build project for this request.');
+  const D = projectExperience({ id, name, glyph:'cube', entry:null, code, from:null, build });
+  const s = buildOpened(D, initial(D,D.start), code, () => { throw Error('Save the project feature first.'); });
+  const b = s.build, featurePath = buildFeaturePath(D,b), text = files[featurePath];
+  if (!text || D.fileIssues?.size) throw Error('The saved project has missing or unreadable files.');
+  if (shape === 'text') return { digest:sha256(text), input:{ feature:{ text, digest:sha256(text) } } };
+  if (!canonicalBuild(D,b)) throw Error('Save the project with a synchronized feature and circuit first.');
+  const spec = b.spec, digest = workingRevision(D,b);
+  if (shape === 'rows') {
+    const providers = spec.providers.map((/** @type {any} */ p) => {
+      const guard = conditionOf(p.says);
+      return guard ? { ...p, guard } : p;
+    });
+    return { digest, input:{ feature:{ ...spec, providers } } };
+  }
+  const docs = Object.values(buildFiles(D,s)).filter(f => f.kind !== 'manifest');
+  if (b.stale || docs.some(f => files[f.path] !== f.text) || docs.filter(f => f.kind === 'circuit').length !== 1)
+    throw Error('The saved files do not match a single working circuit. Reopen and save the source project.');
+  const circuit = docs.find(f => f.kind === 'circuit'), examples = docs.find(f => f.kind === 'fixtures' && f.path !== STOP_CASES);
+  if (shape === 'source') return { digest, input:{ spec, circuit:circuit.value } };
+  const revision = { capabilityId:spec.id, digest, base:null };
+  if (shape === 'revision') return { digest, input:{ revision:{ ...revision, document:null } } };
+  const attempt = b.attempts.find((/** @type {any} */ a) => a.kind === 'fixtures' && a.revision === digest);
+  if (!examples || !examples.value.length || b.attemptsUnread || !attempt ||
+      examples.value.some((/** @type {any} */ f) => {
+        const found = attempt.fixtures?.filter((/** @type {any} */ r) => r.label === f.label);
+        return found?.length !== 1 || !found[0].holds || !found[0].reached || found[0].reached !== f.expect?.outcome;
+      })) throw Error('Run the fixtures on this saved revision and resolve any failed checks first.');
+  const ref = (/** @type {any} */ f) => ({ path:f.path, digest:f.digest });
+  const data = {
+    revision:{ ...revision, declaration:null, files:docs.map(f => ({ ...ref(f), kind:f.kind })) },
+    feature:{ path:featurePath, digest:sha256(text), spec },
+    circuit:{ ...ref(circuit), sej:circuit.value },
+    bindings:docs.filter(f => f.kind === 'binding').map(f => ({ ...ref(f), port:f.value, bound:f.value.definitionDigest ?? null })),
+    fixtures:{ ...ref(examples), examples:examples.value },
+    runs:attempt.fixtures.filter((/** @type {any} */ r) => examples.value.some((/** @type {any} */ f) => f.label === r.label))
+      .map((/** @type {any} */ r) => ({ label:r.label, revision:digest, reached:r.reached }))
+  };
+  return { digest, input:Object.fromEntries(given.filter(f => Object.hasOwn(data,f.name)).map(f => [f.name,Reflect.get(data,f.name)])) };
 }
 /** Whether an edit changed the Frontend kernel's declaration, so the project is worked out again from it: never where the file at its path
  * is Build's manifest. @param {Record<string, any> | null} was the files before @param {Record<string, any>} files the files after */
