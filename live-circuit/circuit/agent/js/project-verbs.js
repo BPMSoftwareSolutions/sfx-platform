@@ -179,7 +179,7 @@ async function candidateInput(D, binding, request, io) {
     }
   }
   if (!app || Object.keys(sources).length !== packed.sources || steps !== packed.steps || a.sources !== packed.sources || a.steps !== steps) throw stale();
-  const proposal = proposalRequestOf({ project, requestId: crypto.randomUUID(), entry, files: D.code,
+  const proposal = proposalRequestOf({ project, requestId: io.requestId ?? crypto.randomUUID(), entry, files: D.code,
     revision: { digest: scenarioRevision(sources), app, sources } });
   if (problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), proposal).length) throw Error('INVALID_PROPOSAL');
   io.proposal?.(proposal);
@@ -230,9 +230,12 @@ export async function runProjectVerb(D, verb, request, io) {
       invalid = verb === 'transform' && r.body?.status === 'UNTRANSFORMED' ? 'UNTRANSFORMED' : 'WRONG_PROVIDER_RESULT';
     return r;
   };
+  if (verb === 'transform') await io.beforeTransform?.(admission);
+  if (!io.current()) return null;
   io.stage?.('Requesting admission');
   const run = await started(call, io.stream, admission, io.admitted);
   if (!io.current()) return null;
+  if (verb === 'transform' && run.runId) await io.afterTransform?.(run);
   if (invalid) throw Error(invalid);
   if (!run.runId || !run.output) throw Error(run.code ?? 'RUN_FAILED');
   io.stage?.('Checking provider result');

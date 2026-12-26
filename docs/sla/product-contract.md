@@ -162,6 +162,19 @@ diagnosis, even when the feature is missing.
    publish and activate separately under the applicable authority. Check the selected
    revision, then prove both the capability and the original caller on fresh runs.
 
+## Project code provider bindings
+
+The canonical [Project code scenarios](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
+govern binding, recovery and resume in every project. **Bind providers** resolves
+each capability the feature calls against its estate declaration. Persist the
+provider identity, definition digest and resolved input and terminal result
+contracts with the project. Keep the binding visible in Explorer. A stage flag,
+a local cache or a successful lookup cannot establish that the binding was saved.
+Confirm the complete edit by independent project readback. A failed or ambiguous
+bind must identify the affected provider and preserve the previous selection.
+On reopen use the saved contracts. Before admission check the selected revision
+and contracts again. Never silently switch providers or call a different revision.
+
 ## Deterministic Transform checkpoints
 
 An authorized engineer or agent must be able to reopen **any saved checkpoint**
@@ -192,6 +205,15 @@ Link each save to its predecessor and expected project revision. Advance the
 checkpoint only after a conditional save and independent readback verify the
 revision and its referenced material. Preserve the last verified assembly separately.
 Opening the project starts no run.
+
+**Recover checkpoint** checks a retained run against the project's exact admission
+and the ordered operation receipts. Recovery admits no Transform work. A recovery
+plan identifies possible reuse. It proves neither a save nor an execution.
+**Resume Transform** is the engineer's instruction to continue. Show the source
+run, which results were reused, the next operation and every new provider run.
+Record the pending call before admission. After interruption reconcile it with
+the original receipt. A terminal refusal is evidence of a call, never a successful
+Assembly. An unresolved decision remains visible until the project supplies it.
 
 On an explicit Transform, validate the checkpoint and current dependencies.
 Reuse every valid result. Resume the first unfinished operation. If a revision

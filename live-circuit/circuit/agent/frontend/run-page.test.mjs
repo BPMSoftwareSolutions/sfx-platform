@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges, assemblePageFiles } from '../js/project-experience.js';
-import { providerOf, pageResult, pageAnswer, pageAdmission, runRequest } from '../js/page-provider.js';
+import { buildPort, providerOf, pageResult, pageAnswer, pageAdmission, runRequest } from '../js/page-provider.js';
 import { started } from '../../workbench/js/runs.js';
 import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf, editorShortcuts } from '../js/resolution-view.js';
 import { reopenBuild, reopenProject, buildProject } from '../js/build.js';
@@ -492,6 +492,33 @@ async function buildPage(bundle, read = async () => operations(bundle)) {
   const submit = x => apply(saved.D, x, 'build:submit-page');
   return { ...saved, ready, type, submit, kept };
 }
+
+test('keep-provider-binding: a fresh API project can bind, reopen the saved files and reject provider drift', async () => {
+  const ops = operations(address), { body } = ops;
+  body.scenarios[0].outcomes = [{terminal:true,contract:'email-address-validation.v1'}];
+  const port = await buildPort(body.capabilityId,async () => body);
+  const files = { 'project.json':JSON.stringify({project:id,interface:'api',files:[]}), 'features/check-address.feature':address.feature };
+  const {D,s} = reopen(files);
+  const before = buildChanges(D,s,null).kept;
+  const data = {...D, ports:[port]};
+  const bound = buildPress(data,s,'stage:bind');
+  const saved = buildChanges(data,bound,before);
+  const file = Object.keys(saved.changed).find(path => path.startsWith('bindings/'));
+  assert.ok(file,JSON.stringify([Object.keys(saved.changed),s.build.spec?.providers,s.build.done,bound.build.done]));
+  assert.deepEqual(JSON.parse(saved.changed[file]),port.declared);
+  const fresh = reopen({...files,...saved.changed});
+  const {page} = apply(fresh.D,fresh.s,'build:run').build.preview;
+  assert.equal(page.source.providers[0].definitionDigest,body.digest);
+  let calls = 0;
+  const send = () => runRequest(page,'{"email":"edited"}',{ read:async () => ops, observe:async () => {},
+    invoke:async () => { calls++; return {output:{contractId:'email-address-validation.v1',status:'INVALID',valid:false}}; } });
+  await send();
+  body.digest = '0'.repeat(64);
+  await assert.rejects(send(),/declaration/);
+  assert.equal(calls,1);
+  body.scenarios.push(body.scenarios[0]);
+  await assert.rejects(buildPort(body.capabilityId,async () => body),/resolved input/);
+});
 
 test('run-request, watch-request, explain-run: use current input, call the declared provider and observe the actual reply', async () => {
   const { kept } = await buildPage(address);

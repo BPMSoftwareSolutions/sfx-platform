@@ -166,7 +166,8 @@ function bindingsOf(D, src) {
   const bound = new Set((src.providers ?? []).map((/** @type {any} */ p) => p.id));
   return providersOf(src).filter((id) => !bound.has(id)).flatMap((id) => {
     const p = declaredOf(D, id);
-    return p ? [{ source: src.id, provider: { id: p.id, request: p.request, answer: p.answer } }] : [];
+    return p ? [{ source: src.id, provider: { id: p.id, request: p.request, answer: p.answer,
+      ...(p.definitionDigest ? { definitionDigest:p.definitionDigest, inputContract:p.inputContract, resultContract:p.resultContract } : {}) } }] : [];
   });
 }
 

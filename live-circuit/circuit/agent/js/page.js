@@ -54,11 +54,12 @@ import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, buildPress, canonicalBuild } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
 import { transformRequestOf } from './project-experience.js';
+import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, estateChoices, estateSnapshot, estateWorkspace, loadEstate, readFeature, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest } from './page-provider.js';
+import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, buildPort } from './page-provider.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
@@ -827,6 +828,7 @@ async function frontendRead() {
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
       Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
+      if (data.checkpointText !== undefined) X.checkpoint = checkpointOf(X,data.checkpointText);
       if (data.pageText) Object.assign(X, { pageText: data.pageText, pageKernel: data.kernel });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
@@ -937,6 +939,7 @@ async function projectRead(data, id, kernels, code) {
   data.snapshot = { base: files, files: draft };
   // An imported repository cannot grant itself a provider binding.
   data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
+  if (edits.some((/** @type {any} */ e) => e.file === CHECKPOINT)) data.checkpointText = draft[CHECKPOINT] ?? '';
   // Only an identity-kept project edit can select estate reads. A repository file cannot.
   if (!record.repository?.repo && !draft[DECLARED] && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
   data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
@@ -1088,7 +1091,11 @@ async function keepWritten(id) {
     const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }))), out = r.output;
     if (out?.status !== 'KEPT') { notKept = out?.detail ?? out?.code ?? r.code ?? 'NOT_KEPT'; break; }
     into ??= out.conversationId;
-    if (fk?.S.ide?.project === id) held().editsIn ??= into;
+    if (fk?.S.ide?.project === id) {
+      const project = held();
+      project.editsIn ??= into;
+      if (project.snapshot) project.snapshot.files = foldEdits(project.snapshot.files, changes);
+    }
     // Written again since, the later text is still to keep.
     const left = unkeptOf(id);
     for (const [file, was] of some) if (left[file] === was) delete left[file];
@@ -1649,6 +1656,57 @@ async function checkSnapshot(D) {
       canonical(foldEdits(D.snapshot.base, body.changes)) !== canonical(D.snapshot.files)) throw Error('PROJECT_CHANGED_RELOAD');
 }
 
+/** A project edit is acknowledged only after the server returns the complete expected revision.
+ * @param {any} D @param {any[]} edits @param {()=>boolean} current */
+async function keepVerified(D, edits, current) {
+  const id = D.project.id;
+  await checkSnapshot(D);
+  if (!current() || onWay.has(id) || Object.keys(unkeptOf(id)).length) throw Error('PROJECT_CHANGED_RELOAD');
+  const files = foldEdits(D.snapshot.files, edits);
+  const receipt = await projectCommands(D,call,keptStream).keep(edits);
+  if (receipt?.command !== 'send-agent-message' || receipt.status !== 'KEPT' || !receipt.conversationId ||
+      (receipt.projectId && receipt.projectId !== id) || (D.editsIn && D.editsIn !== receipt.conversationId))
+    throw Error(receipt?.code ?? 'NOT_KEPT');
+  const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
+  if (saved?.projectId !== id || saved.conversationId !== receipt.conversationId ||
+      canonical(foldEdits(D.snapshot.base,saved.changes)) !== canonical(files)) throw Error('PROJECT_CHANGED_RELOAD');
+  D.snapshot.files = files;
+  D.editsIn = receipt.conversationId;
+  return receipt;
+}
+
+/** Resolve the feature's estate calls together. No successful prefix of a failed bind becomes the working project.
+ * @param {any} D @param {any} s */
+async function bindBuildPorts(D,s) {
+  if (D.bindingBusy) return;
+  D.bindingBusy = true;
+  const current = () => fk?.D.resolution === D && fk.S.resolution === s;
+  try {
+    D.bindingNotice = 'Checking estate declarations…';
+    drawFrontend();
+    const rows = s.build.spec.providers;
+    const ids = [...new Set(/** @type {string[]} */ (rows.filter((/** @type {any} */ r) => r.kind === 'capability').map((/** @type {any} */ r) => r.id)))];
+    const ports = await Promise.all(ids.map(id => buildPort(id,estateRead)));
+    const data = { ...D, bindingBusy:false, ports:portsWith(ports,D.ports ?? []) };
+    if (rows.some((/** @type {any} */ r) => r.kind !== 'capability')) await readPorts(data);
+    const next = buildPress(data,s,'stage:bind');
+    const { kept, changed } = buildChanges(data,next,D.keptBuild);
+    const folder = D.surface.workspace.paths.bindings;
+    for (const p of ports) if (!Object.entries(kept.files).some(([path,text]) =>
+      path.startsWith(folder + '/') && typeof text === 'string' && text.includes(p.definitionDigest) && JSON.parse(text).id === p.id))
+      throw Error('Binding missing for ' + p.id);
+    const edits = Object.entries(changed).map(([file,t]) => t == null ? { file, drop:true } : { file, write:t.replace(/\n$/,'').split('\n') });
+    if (!edits.length) throw Error('No binding changes to save');
+    if (!current()) return;
+    D.bindingNotice = 'Saving provider bindings…';
+    drawFrontend();
+    await keepVerified(data,edits,current);
+    if (current()) showProject({ ...data, keptBuild:kept, bindingNotice:'Saved binding · ' + ids.join(', ') },
+      { ...next, ide:{ ...next.ide, hidden:false, expanded:[...new Set([...(next.ide.expanded ?? []),folder])] } });
+  } catch (err) { D.bindingNotice = 'Binding not saved · ' + codeOf(err); }
+  finally { D.bindingBusy = false; if (current()) drawFrontend(); }
+}
+
 /** @param {any} D @param {string} action */
 async function editBinding(D, action) {
   if (D.verbRun?.pending || D.bindingEditor?.saving) return;
@@ -1833,15 +1891,70 @@ function projectStream(live, current, events = []) {
 }
 
 /** @param {any} D @param {string} verb */
-async function projectVerb(D, verb) {
+async function projectVerb(D, verb, recover = false) {
   if (D.verbRun?.pending || D.bindingEditor) return;
   const state = () => fk.S.resolution, s = state(), base = D.imported ?? D;
+  const history = recover ? D.verbRun : null;
   const live = D.verbRun = { verb, pending: true, phase: 'Checking provider' };
   const current = () => fk?.D.resolution === D && D.verbRun === live && state().rev === s.rev;
   const show = (/** @type {string} */ phase) => { live.phase = phase; if (current()) drawFrontend(); };
+  const save = async (/** @type {any} */ doc) => {
+    show('Checking checkpoint readback');
+    await saveCheckpoint(base,doc,edits => keepVerified(base,edits,current));
+    D.editsIn = base.editsIn;
+    D.checkpoint = base.checkpoint;
+  };
+  const follow = (/** @type {any} */ source, /** @type {any[]} */ events) => {
+    Object.assign(live,{ id:source.id,provider:source.provider,trace:source.trace,recorded:source.recorded });
+    if (!current()) return;
+    fk.S.resolution = resolution.openProviderTrace(D,state());
+    projectStream(live,current,events);
+    void live.render();
+  };
+  const resume = async (/** @type {any} */ request, /** @type {any} */ record, /** @type {boolean} */ execute) => {
+    if (record.error) throw Error(record.error);
+    show('Checking retained run and inputs');
+    const session = await recoverTransform(base,request,record,{call,read:estateRead});
+    if (!current()) return null;
+    follow(session.evidence.live,session.evidence.events);
+    live.origin = record.run;
+    const result = await continueTransform(session,record,{
+      read:estateRead, save, execute,
+      progress(/** @type {string[]} */ reused, /** @type {string} */ next) {
+        live.progress = 'Reused ' + (reused.join(', ') || 'no earlier results') + (next ? ' · Next ' + next : '');
+        show(execute ? 'Resuming Transform' : 'Recovering checkpoint');
+      },
+      async invoke(/** @type {any} */ admission, /** @type {string} */ operation) {
+        await checkSnapshot(base);
+        if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
+        live.provider = admission.subject;
+        live.recorded = false;
+        live.trace = traceOf();
+        show(operation);
+        return started(call,projectStream(live,current),admission,id => {
+          live.id = id;
+          if (current()) fk.S.resolution = resolution.openProviderTrace(D,state());
+          show(operation);
+        });
+      }
+    });
+    show(result?.output?.status ?? 'Checkpoint saved');
+    return result;
+  };
   const invoke = async (/** @type {any} */ request) => {
+    if (verb === 'transform' && base.checkpoint && !base.checkpoint.complete) return resume(request,base.checkpoint,true);
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
       call, current, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
+      async beforeTransform(/** @type {any} */ admission) {
+        await save({ scope:scopeOf(base,bindingOf(base,'transform')),run:null,requestId:live.proposal?.requestId ?? null,
+          admission:sha256(JSON.stringify(admission.input)),stages:[],calls:[],next:'Confirm admission' });
+      },
+      async afterTransform(/** @type {any} */ receipt) {
+        await live.admissionSave;
+        if (receipt.output?.contractId !== 'repository-transformation-result.v1') {
+          await resume(request,base.checkpoint,false);
+        } else await save({ ...base.checkpoint, next:null, status:receipt.output.status, complete:true });
+      },
       proposal: (/** @type {any} */ request) => { live.proposal = request; },
       stage: (/** @type {string} */ phase) => { if (phase === 'Requesting admission') live.admitting = true; show(phase); },
       admitted: (/** @type {string} */ id) => {
@@ -1849,6 +1962,8 @@ async function projectVerb(D, verb) {
         if (verb === 'transform') {
           live.trace = traceOf();
           if (current()) fk.S.resolution = resolution.openProviderTrace(D,state());
+          live.admissionSave = save({ ...base.checkpoint,run:id,next:'Check retained evidence' });
+          void live.admissionSave.catch(() => {});
         }
         show('Running');
       }
@@ -1861,17 +1976,22 @@ async function projectVerb(D, verb) {
     live.provider = bindingOf(D, verb).provider;
     show('Checking revision');
     if (Object.keys(s.ide.edits).length) throw Error('UNSAVED_EDITS');
-    await checkSnapshot(D);
+    await checkSnapshot(base);
     if (!current()) return;
     show('Resolving provider');
     if (verb === 'transform') {
+      if (recover) {
+        if (!history?.recorded || !history.id || base.checkpoint?.run && history.id !== base.checkpoint.run)
+          throw Error('Select the original Transform run');
+        follow(history,[]);
+        await resume(transformRequestOf(base),{ ...base.checkpoint,run:history.id },false);
+        return;
+      }
       const result = await transformTurn(base, {
         current, invoke, state: () => ({ ...state(), verified: [], published: [], executed: [], chip: null, trigger: null, run: null }),
         async keep(/** @type {any[]} */ edits) {
           show('Saving Assembly');
-          await checkSnapshot(D);
-          if (!current()) return null;
-          return projectCommands(D, call, keptStream).keep(edits);
+          return keepVerified(base,edits,current);
         }
       });
       if (!result || !current()) return;
@@ -3011,6 +3131,9 @@ async function sendProjectRequest(D, s) {
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t === 'checkpoint:recover') return void projectVerb(D,'transform',true);
+  if (t === 'build:stage:bind' && D.takes && s.build?.spec?.providers?.some((/** @type {any} */ p) => p.kind === 'capability'))
+    return void bindBuildPorts(D,s);
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
   if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
   if (t === 'trace:repair') return void openRepair(D,s);

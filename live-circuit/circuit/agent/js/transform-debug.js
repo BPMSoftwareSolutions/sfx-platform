@@ -37,7 +37,7 @@ export async function recordedRun(scope, id, read) {
   if (!live.trace.rows.length) throw Error('No provider operations were recorded for this run');
   stepTrace(live.trace, live.failed ? String(live.failed.index) : 'start');
   const input = matches(cap.probeInput, cap.inputDigest) ? cap.probeInput : null;
-  return { live, events, input };
+  return { live, events, input, output:row.output, admission:cap.inputDigest };
 }
 
 /** Rehydrate a proposal from the project's digest-checked documents and a recorded request ID.
@@ -170,8 +170,11 @@ export function providerPanel(D, esc) {
       ${live.failed ? btn(String(live.failed.index),'First failure') : ''}
       ${live.pending ? t.follow ? btn('hold','Hold') : btn('live','Follow live') : btn('live','Last')}
       ${!live.pending && selected?.type === 'Step' ? btn('repair','Repair provider') : ''}
+      ${live.recorded && !live.pending && live.verb === 'transform' && (!D.checkpoint?.run || D.checkpoint.run === live.id)
+        ? '<button type="button" class="tb" data-t="checkpoint:recover">Recover checkpoint</button>' : ''}
       ${btn('hide','Close trace')}</header>
     <div class="sr-trace-summary" role="status"><div>Run ${esc(live.id)} · ${esc(live.outcome || live.error || live.phase)}</div>
+      ${live.progress ? `<div>${esc(live.progress)}</div>` : ''}
       ${t.notice ? `<p role="status">${esc(t.notice)}</p>` : ''}${selected ? `<strong>${esc(selected.stack.join(' → '))}</strong>
       <div>${esc([selected.type,selected.operation,selected.status,selected.reason,Number.isFinite(selected.duration) ? selected.duration.toFixed(1) + ' ms' : ''].filter(Boolean).join(' · '))}</div>` : 'Waiting for operation evidence'}
       ${live.error ? `<p role="alert">${esc([live.error,live.failed?.operation,live.failed?.reason].filter(Boolean).join(' · '))}</p>` : ''}</div>

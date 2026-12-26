@@ -106,7 +106,7 @@ export function keptPortsOf(D, files) {
     if (!kept || typeof kept.id !== 'string') return [];
     const request = portContract(kept.request), answer = portContract(kept.answer);
     if (!request || !answer) return [];
-    return [request === kept.request && answer === kept.answer && !kept.page ? kept : { id: kept.id, request, answer, declared: kept }];
+    return [request === kept.request && answer === kept.answer && !kept.page ? kept : { ...kept, request, answer, declared: kept }];
   });
 }
 /** The ports the binder binds by: those a project kept, then any other the catalogue declares. @param {any[]} kept @param {any[]} more */

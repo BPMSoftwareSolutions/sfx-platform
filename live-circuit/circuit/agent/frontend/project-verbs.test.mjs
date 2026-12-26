@@ -5,6 +5,8 @@ import { bindingOf, runProjectVerb, projectVerbOf } from '../js/project-verbs.js
 import { sha256 } from '../../sej/js/declaration.js';
 import { transformBinding, transformInput } from '../js/project-verbs.js';
 import { observeProvider, traceOf, stepTrace, providerHistory, recordedRun, recordedProposal, providerPanel } from '../js/transform-debug.js';
+import { CHECKPOINT, checkpointOf, continueTransform, retainedCall, restoreAdmission, saveCheckpoint } from '../js/transform-checkpoint.js';
+import { foldEdits } from '../js/ide.js';
 
 const project = '12345678-0000-4567-bbbb-123456789abc', revision = sha256('source'), runId = '11111111-1111-4111-8111-111111111111';
 const requests = {
@@ -17,6 +19,70 @@ const requests = {
   debug: { contractId: 'scenario-debug-request.v1', revision, circuit: revision,
     evidence: { kind: 'fixture', id: 'case', input: {}, answers: {}, expected: 'READY', observed: { outcome: null, effects: [] } } }
 };
+
+test('recover-transform checks the original documents, including the request identity in both serialized inputs', () => {
+  const binding = {candidate:revision,inputContract:'request.v1'};
+  const payload = id => ({ reading:JSON.stringify({request:{project,requestId:id}}), evidence:JSON.stringify({request:{project,requestId:id}}) });
+  const evidence = {events:[{payload:{outcomeShape:{payload:runId}}}],
+    admission:sha256(JSON.stringify({contractId:binding.inputContract,payload:payload(runId)}))};
+  assert.deepEqual(restoreAdmission(evidence,binding,payload(crypto.randomUUID())).payload,payload(runId));
+  assert.throws(() => restoreAdmission(evidence,binding,{...payload(runId),repository:'elsewhere'}),/admission/);
+});
+
+test('resume-transform acknowledges content before moving the pointer and keeps Assembly and the last readable revision', async () => {
+  const D = { project:{id:project},snapshot:{files:{'assembly.json':'unchanged'}} };
+  const keep = async edits => { D.snapshot.files = foldEdits(D.snapshot.files,edits); };
+  const doc = { scope:{project},run:runId,stages:[],calls:[],next:'bind' };
+  await saveCheckpoint(D,doc,keep);
+  const before = D.checkpoint;
+  const fresh = () => checkpointOf(structuredClone(D),D.snapshot.files[CHECKPOINT]);
+  assert.deepEqual(fresh(),before);
+  const next = {...doc,next:'resolve'};
+  await assert.rejects(saveCheckpoint(D,next,async () => {}),/readback/);
+  await assert.rejects(saveCheckpoint(D,next,async edits => {
+    if (edits[0].file === CHECKPOINT) throw Error('interrupted');
+    await keep(edits);
+  }),/interrupted/);
+  assert.deepEqual(fresh(),before);
+  await saveCheckpoint(D,next,keep);
+  assert.equal(fresh().previous,before.digest);
+  assert.equal(fresh().next,'resolve');
+  assert.equal(D.snapshot.files['assembly.json'],'unchanged');
+  assert.match(checkpointOf(D,'{}').error,/corrupt/);
+  await assert.rejects(saveCheckpoint({...D,checkpoint:before},doc,keep),/reload/);
+});
+
+test('resume-transform requires the exact child and a confirmed return before another call', () => {
+  const call = {provider:'child',scenario:'first'};
+  const rows = [{type:'Call',operation:'observe',parent:'parent',root:'child-1',namespace:'sidefx:capabilities',name:'child',scenario:'first'},
+    {type:'Step',root:'child-1',cursor:1}];
+  const evidence = {live:{trace:{rows}},events:[{payload:{outcomeShape:{payload:{status:'DERIVED'}}}}]};
+  assert.throws(() => retainedCall(evidence,'parent','observe',call),/Reconcile/);
+  rows.push({type:'Return',root:'child-1',cursor:2,operation:'DERIVED'});
+  assert.equal(retainedCall(evidence,'parent','observe',call).answer.status,'DERIVED');
+  assert.throws(() => retainedCall(evidence,'parent','observe',{...call,scenario:'elsewhere'}),/Reconcile/);
+  evidence.events[0].payload.outcomeShape = {};
+  assert.throws(() => retainedCall(evidence,'parent','observe',call),/Missing verified result/);
+});
+
+test('resume-transform stops recovery at the first missing value and continues the declared rule without dispatching the parent', async () => {
+  const step = { name:'scenario.derive',expression:{op:'path',path:'items'} };
+  const next = { name:'scenario.bind',expression:{op:'length',value:{op:'path',path:''}} };
+  const session = { doc:{stages:[],calls:[],run:runId},agent:{steps:[{bound:{result:'count'}}]},at:0,carrier:{},
+    plan:{steps:[step,next]},root:{items:[1,2]},parent:'parent',evidence:{live:{trace:{rows:[
+      {root:'parent',operation:step.name,type:'Step',status:'completed',cursor:1}]}},events:[{payload:{outcomeShape:{payload:[1,2]}}}]} };
+  const saves = [], io = {save:async d => saves.push(structuredClone(d))};
+  await continueTransform(structuredClone(session),{},io);
+  assert.equal(saves.length,1);
+  assert.equal(saves[0].next,'scenario.bind');
+  const result = await continueTransform(structuredClone(session),saves[0],{...io,execute:true});
+  assert.equal(result.output.count,2);
+  assert.equal(saves.at(-1).next,null);
+  assert.equal(saves.at(-1).stages.length,2);
+  const changed = structuredClone(session);
+  changed.root.items.pop();
+  await assert.rejects(continueTransform(changed,saves[0],{...io,execute:true}),/dependency/);
+});
 
 test('bind-transform-provider keeps unrelated roles and rejects changed or ambiguous declarations', async () => {
   const { D:base, port, scenario, b } = fixture('transform');

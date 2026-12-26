@@ -191,12 +191,44 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a missing, invalid or conflicting feature prevents Build from replacing the last assembly
     And I can still inspect the running declaration
 
+  @scenario:keep-provider-binding @providers:ide-js
+  Scenario: Keep the provider I bind in Build
+    Given my feature calls a declared estate capability
+    When I press Bind providers
+    Then I see the saved binding in Explorer
+    And the project identifies its own feature and binding edits by their paths in Explorer
+    And the binding names the provider revision and its input and result contracts
+    And I can reopen the project and send a request without binding again
+    And a failed save keeps my previous bindings and tells me what failed
+    And a changed declaration stops the request before it runs
+
   @scenario:bind-transform-provider @providers:ide-js
   Scenario: Bind Transform to a reviewed estate declaration
     Given I open an imported repository
     When I choose Bind provider and review the Transform provider
     Then I see its revision, contracts and the project revision
     And Bind keeps my choice for this revision without starting Transform
+
+  @scenario:recover-transform @providers:ide-js
+  Scenario: Recover progress from a retained Transform run
+    Given I open a stopped Transform run in Run history
+    When I press Recover checkpoint
+    Then Project code checks the original request and each retained result against the run
+    And I see the verified checkpoint only after the project reads it back
+    And recovery starts no Transform provider
+    And a plan without a saved result cannot advance the checkpoint
+
+  @scenario:resume-transform @providers:ide-js
+  Scenario: Continue Transform at the first unfinished operation
+    Given a Transform run stopped after some providers returned
+    When I reopen the project
+    Then I see the last verified checkpoint without starting a run
+    And Resume Transform checks the saved inputs and provider revisions
+    And I see which results it reuses and which operation runs next
+    And I see the live circuit for each new provider call
+    And an unconfirmed call requires reconciliation before retry
+    And missing evidence identifies the blocked operation without restarting Transform
+    And a failed save keeps the previous checkpoint and Assembly
 
   @scenario:watch-transform @providers:ide-js
   Scenario: Watch Transform run across the estate
@@ -207,6 +239,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And each provider lights up as it runs
     And I can tell repeated calls to the same provider apart
     And the list of calls scrolls without pushing the circuit out of view
+    And a long checkpoint summary scrolls inside its own area
     And the circuit stays visible with the outcome or failure when the run ends
 
   @scenario:step-live-provider @providers:ide-js

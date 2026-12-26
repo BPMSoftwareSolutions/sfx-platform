@@ -1236,17 +1236,16 @@
   .sr-trace { display: flex; flex-direction: column; }
   .sr-trace header, .sr-trace-summary { padding: 8px 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   .sr-trace header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .sr-trace-summary { max-height: 25%; overflow: auto; }
+  .sr-trace-summary { flex: 0 1 auto; min-height: 0; overflow: auto; }
   .sr-trace-summary strong { display: block; color: var(--blue); margin-block: 3px; }
   .sr-trace-summary p { margin: 2px 0; }
-  .sr-trace-body { display: flex; flex: 1; min-height: 12rem; min-width: 0; }
+  .sr-trace-body { display: flex; flex: 1 0 65%; min-height: 12rem; min-width: 0; }
   .sr-steps { overflow: auto; flex: 1; min-width: 0; max-width: 22rem; border-right: 1px solid var(--line); }
   .sr-steps button { display: block; width: 100%; padding: 9px 14px; background: var(--bg); color: inherit; text-align: left; border: 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   .sr-steps button:hover, .sr-steps button[aria-current="true"] { background: color-mix(in srgb, var(--blue) 18%, var(--bg)); }
   .sr-steps button[aria-current="true"] { box-shadow: inset 3px 0 var(--blue); }
   .sr-steps button strong { color: var(--red); font-size: 12px; }
   .sr-app .sr-trace .sr-live-provider { flex: 2; min-width: 0; margin: 0; }
-  .sr-trace .sr-live-provider > svg.estate { width: 100%; height: 100%; }
   .sr-trace .sr-live-provider > p { margin: 1rem; color: var(--ink3); }
   .sr-trace .chip[aria-current="step"] > .chip-box {
     stroke: var(--blue); stroke-width: 3; vector-effect: non-scaling-stroke;

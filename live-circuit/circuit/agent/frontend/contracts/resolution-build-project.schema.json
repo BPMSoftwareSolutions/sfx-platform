@@ -17,6 +17,24 @@
   "stages",
   "implementations"
  ],
+ "oneOf": [
+  {
+   "description": "A bundled project owns its provider implementations and has an issued identity.",
+   "properties": {
+    "project": { "type": "string" },
+    "features": { "items": { "pattern": "^data/projects/" } },
+    "stages": { "items": { "properties": { "edits": { "pattern": "^data/projects/" } } } },
+    "implementations": { "minItems": 1 }
+   }
+  },
+  {
+   "description": "Build writes project-relative files. The design rehearsal has no issued ID. Estate calls require no local implementation.",
+   "properties": {
+    "features": { "items": { "pattern": "^features/" } },
+    "stages": { "items": { "properties": { "edits": { "pattern": "^edits/" } } } }
+   }
+  }
+ ],
  "properties": {
   "$schema": {
    "type": "string"
@@ -27,7 +45,7 @@
    "maxLength": 400
   },
   "project": {
-   "type": "string",
+   "type": ["string", "null"],
    "pattern": "^[A-Za-z0-9-]{1,80}$",
    "maxLength": 80,
    "description": "The project, by the id identity issues it under: letters, digits and hyphens, up to 80, a digit or a capital allowed first. The one pattern every contract holds a project id to."
@@ -54,7 +72,7 @@
    "minItems": 1,
    "items": {
     "type": "string",
-    "pattern": "^data/projects/[a-z0-9-]+/[a-z0-9.-]+\\.feature$"
+    "pattern": "^(?:data/projects/[a-z0-9-]+|features)/[a-z0-9-][a-z0-9.-]*\\.feature$"
    }
   },
   "kernel": {
@@ -130,7 +148,7 @@
      },
      "edits": {
       "type": "string",
-      "pattern": "^data/projects/[a-z0-9-]+/[a-z0-9.-]+\\.json$"
+      "pattern": "^(?:data/projects/[a-z0-9-]+|edits)/[a-z0-9-][a-z0-9.-]*\\.json$"
      }
     }
    }
@@ -196,7 +214,6 @@
   },
   "implementations": {
    "type": "array",
-   "minItems": 1,
    "description": "Each port's implementation in each kernel's language: the file the project keeps, or the port's recipe, which the adapter generator writes in that kernel's language by its adapter rules (data/adapters/<kernel>.json), every line credited to its rule.",
    "items": {
     "type": "object",

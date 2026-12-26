@@ -92,6 +92,27 @@ export async function estatePort(binding, read) {
   return matches[0];
 }
 
+/** Resolve one unambiguous estate input. The working SEJ sends the payload,
+ * while the published declaration may require a transport envelope.
+ * @param {string} provider @param {(url:string)=>Promise<any>} read */
+export async function buildPort(provider, read) {
+  if (!/^[a-z][a-z0-9-]{0,199}$/.test(provider)) throw Error('Invalid capability name');
+  const d = await read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
+  const options = d?.scenarios?.flatMap((/** @type {any} */ s) => s.authority?.state === 'RESOLVED'
+    ? s.inputs.filter((/** @type {any} */ i) => i.state === 'RESOLVED' && i.schema && i.contract)
+      .map((/** @type {any} */ input) => ({ input, outcomes:s.outcomes })) : []) ?? [];
+  const outputs = options[0]?.outcomes?.filter((/** @type {any} */ o) => o.terminal && o.contract);
+  if (d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider || !/^[a-f0-9]{64}$/.test(d.digest)
+      || options.length !== 1 || !outputs?.length || new Set(outputs.map((/** @type {any} */ o) => o.contract)).size !== 1)
+    throw Error('Check the resolved input and terminal result for ' + provider);
+  const { input } = options[0], output = outputs[0];
+  const payload = (/** @type {any} */ schema) =>
+    schema?.properties?.contractId && schema.properties.payload ? schema.properties.payload : schema;
+  const declared = { id:provider, definitionDigest:d.digest, inputContract:input.contract, resultContract:output.contract,
+    request:payload(input.schema), answer:payload(output.schema) ?? { type:'object' } };
+  return { ...declared, declared };
+}
+
 const used = new WeakSet();
 
 /** Only the saved SEJ can construct a provider request. The editor supplies
@@ -128,9 +149,11 @@ export async function runRequest(page, text, io) {
       const r = await io.read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
       const d = r.body;
       const expected = port.answer.properties?.contractId?.const;
+      const resultContract = port.resultContract ?? expected;
       const matches = d?.scenarios?.flatMap((/** @type {any} */ s) =>
-        s.authority?.state === 'RESOLVED' && (!expected || s.outcomes?.some((/** @type {any} */ o) => o.terminal && o.contract === expected))
-          ? s.inputs.filter((/** @type {any} */ i) => i.state === 'RESOLVED' && i.schema && i.contract) : []) ?? [];
+        s.authority?.state === 'RESOLVED' && (!resultContract || s.outcomes?.some((/** @type {any} */ o) => o.terminal && o.contract === resultContract))
+          ? s.inputs.filter((/** @type {any} */ i) => i.state === 'RESOLVED' && i.schema && i.contract &&
+            (!port.inputContract || i.contract === port.inputContract)) : []) ?? [];
       if (r.status !== 200 || d?.contractId !== 'capability-operations.v1' || d.capabilityId !== provider ||
         !d.digest || matches.length !== 1 || (port.definitionDigest && port.definitionDigest !== d.digest && port.definitionDigest !== 'sha256:' + d.digest))
         throw Error('Check the active declaration and binding for ' + provider + ' · expected one matching input.');

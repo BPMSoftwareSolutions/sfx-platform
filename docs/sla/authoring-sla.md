@@ -105,6 +105,8 @@ continues the work.
 
 | Check | Evidence required |
 | --- | --- |
+| Retain a binding | Bind an estate capability in Build. Read the binding file in a fresh session and run the same request. Change the declared revision and prove no call is admitted. Reject ambiguous ports and failed writes without replacing the previous selection. |
+| Recover a prior run | Match the exact project, request, provider and ordered receipts. Show independent readback and no provider admission during recovery. A proposed continuation, a confirmed save and a new run each require separate evidence. |
 | Start a repair | Show the selected feature and scenario revision before the first repair edit. A missing or mismatched feature permits diagnosis and restoration only. A correct feature keeps its digest. A changed promise carries the approved feature revision. |
 | Prove the same case | Show the failure before the edit and the expected success after reopening the saved revision on the same verified input. Compare affected consumers and fixture expectations. Keep local results, activation readback and fresh caller evidence distinct. |
 | Resume independently | Interrupt after a completed stage and again partway through a stage. Reopen each checkpoint in a clean session with only authorized project and evidence reads. Before pressing Transform, confirm zero new runs and the same next operation. |

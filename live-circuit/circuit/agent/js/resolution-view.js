@@ -856,7 +856,7 @@ function verbOf(D, s) {
   return !s.executed.includes(s.rev) && D.assembly.runs.traces.some((/** @type {any} */ x) => ctx(D).trace(s, x.test)) ? 'execute' : null;
 }
 /** The button for the next verb, where there is one. @param {any} D @param {any} s */
-const verbBtn = (D, s) => { const v = verbOf(D, s), V = v ? D.surface.verbs[v] : null; return V ? btn(v, `${icon(GL[v])}<span>${esc(V.label)}</span>`, 'tb sr-go', V.about) : ''; };
+const verbBtn = (D, s) => { const v = verbOf(D, s), V = v ? D.surface.verbs[v] : null; return V && !(v === 'transform' && (D.imported ?? D).checkpoint) ? btn(v, `${icon(GL[v])}<span>${esc(V.label)}</span>`, 'tb sr-go', V.about) : ''; };
 
 // ------------------------------------------------------------------ small parts
 
@@ -1765,8 +1765,13 @@ function viewbar(D, s) {
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '')}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
-  const repeat = D.takes && D.answered && !Object.keys(s.ide.edits).length && !D.verbRun?.pending
-    ? btn('transform', icon(GL.transform) + esc(D.surface.verbs.transform.label), 'tb sr-go', D.surface.verbs.transform.about) : '';
+  const saved = (D.imported ?? D).checkpoint;
+  const checkpoint = saved?.complete ? null : saved;
+  const summary = checkpoint?.error ?? (checkpoint ? [checkpoint.run?.slice(0,8), checkpoint.stages.length + ' saved',
+    checkpoint.pending ? 'Reconcile ' + checkpoint.pending.operation : checkpoint.next ?? checkpoint.status].filter(Boolean).join(' · ') : '');
+  const repeat = D.takes && (D.answered || saved) && !Object.keys(s.ide.edits).length && !D.verbRun?.pending
+    ? btn('transform', icon(GL.transform) + esc(checkpoint ? 'Resume Transform' : D.surface.verbs.transform.label), 'tb sr-go', summary || D.surface.verbs.transform.about) +
+      (summary ? `<span class="hint" title="${esc(summary)}">${esc(summary)}</span>` : '') : '';
   const command = s.ide.enabled ? verbBtn(D,s) : '';
   let debug = '';
   if (repeat && verbOf(D, s) !== 'debug') {
@@ -1789,7 +1794,7 @@ function viewbar(D, s) {
     explain('Open or create the canonical feature and compile its circuit.') :
     s.build.iface !== 'ui' || (s.build.assembled?.entry?.kind === 'page' && buildData(D,s)?.built)
       ? runButton('build:run') : explain(W.stalePreview);
-  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint">${esc(s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle)}</span>${gain}</div>`;
+  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || (s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle))}</span>${gain}</div>`;
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
       ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';
