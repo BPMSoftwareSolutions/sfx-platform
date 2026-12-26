@@ -328,7 +328,8 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   (`frontend/contracts/project-attempts.schema.json`), outside the revision it is about. A run's outcome is read by the
   shared engine's `outcomeReceipt` (`sej/js/estate-fixtures.js`), here and in Explorer. The Gherkin compiler leaves a step
   the project works out itself with no provider and an open rule (`build:write:<step>`), and writes a request's method and
-  url from the address its row gives. The governing text is
+  url from the address its row gives. A row that begins `Only when checked.status is "MATCHED"` has its request sent only on
+  that answer (`sej/js/feature.js` `conditionOf`). The governing text is
   [scenario evidence in Project code](../../sla/product-contract.md#scenario-evidence-in-project-code). The proof is
   `frontend/scenario-evidence.test.mjs`.
 - **Classified values are redacted, never refused.** A value a declaration classifies reaches a model only through
@@ -583,7 +584,6 @@ The owner found two interface problems, and each fix was written first as a Gher
     pressing in the page folded it again. Pinned, it stayed open on another project and after a reload. Unpinned, it
     folded. On a project's Project code, the list folded. Both apps' parity recordings hold, 252 of 252 cells each.
 
-### Qualify the shared Project code editor
 ### Estate capabilities become one project (December 26, 2026)
 
 New project › Estate capabilities converts the capabilities chosen, and those they call, into one project. The estate capability
@@ -598,6 +598,7 @@ page asks it for up to 25 at a time, checks every text and saves the files.
 - **Check it.** `converted-project.test.mjs` runs on rows staging answered. In the app, create a project, reopen it from the
   list and press Run on the kernel on a capability that only reads.
 
+### Qualify the shared Project code editor
 
 Every project follows [view-project-file.v1](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).
 Keep the editor, Explorer and source links independent of project identity. Compare every saved operation

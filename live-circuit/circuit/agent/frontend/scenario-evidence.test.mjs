@@ -154,6 +154,66 @@ test('request-address: an input that could change the address, or a later step, 
   }
 });
 
+const checkedRow = `| checked | ${TRANSFORM} | platform | commit, revision | ${TRANSFORM} | Check the commit and give its root tree SHA. |`;
+const conditioned = reader.replace('Only after a matching commit, GET', 'Only when checked.status is "MATCHED", GET').replace('{rootTreeSha}', '{checked.rootTreeSha}').replace('      | tree |', `      ${checkedRow}\n      | tree |`);
+const matched = { op: 'equals', left: { op: 'path', path: 'checked.status' }, right: { op: 'literal', value: 'MATCHED' } };
+const check = x => ({ ...x, expression: { op: 'object', fields: { status: { op: 'if', when: { op: 'equals', left: { op: 'path', path: 'revision.httpStatus' }, right: { op: 'literal', value: 200 } },
+  then: { op: 'literal', value: 'MATCHED' }, else: { op: 'literal', value: 'REFUSED' } }, rootTreeSha: { op: 'path', path: 'revision.rootTreeSha' } } } });
+
+test('request-condition: a row that begins with Only when sends its request only on that answer', () => {
+  const { D, s } = open(files(conditioned)), src = sourceOf(D, s);
+  assert.deepEqual(stepOf(src, 'tree').when, matched);
+  assert.ok(!('when' in stepOf(src, 'revision')));
+  assert.deepEqual(openOf(src, s.build.spec).map(x => x.name), ['checked', 'inventory']);
+  // With both rules written, a commit read that failed leaves the tree unread, and the fixture needs no answer for it.
+  let x = type(D, type(D, bind(D, s), 'checked', check), 'inventory', rule);
+  x = buildType(D, buildPress(D, x, 'fixture-for:Commit mismatch'), 'input:build-sej', JSON.stringify({ label: 'Commit mismatch', given, answers: { revision: answers(404).revision }, expect: { outcome: 'REFUSED' } }));
+  x = buildPress(D, buildPress(D, x, 'keep'), 'run-fixtures');
+  assert.equal(part(of(D, x, 'wrong-revision'), 'fixtures').items[0].status, 'refusal');
+});
+
+test('request-condition: a condition on a step that is not earlier is named, and a project saved without it reopens with it', () => {
+  const late = open(files(conditioned.replace('Only when checked.status', 'Only when inventory.status'))), why = openOf(sourceOf(late.D, late.s), late.s.build.spec).find(x => x.step === 'tree');
+  assert.equal(stepOf(sourceOf(late.D, late.s), 'tree').when, undefined);
+  assert.match(why.why, /inventory/);
+  assert.equal(of(late.D, late.s, 'read-pinned-commit').status, 'blocked');
+  const { D, s } = open(files(conditioned)), at = 'circuits/read-public-source-repository.sej.json', kept = buildKeptFiles(D, s), saved = JSON.parse(kept[at]);
+  const reopen = when => { const again = open({ ...kept, [at]: JSON.stringify({ ...saved, steps: saved.steps.map(({ when: was, ...x }) => (x.name === 'tree' && when ? { ...x, when } : x)) }) }); return stepOf(sourceOf(again.D, again.s), 'tree').when; };
+  assert.deepEqual(reopen(null), matched);
+  const own = { ...matched, right: { op: 'literal', value: 'CHECKED' } };
+  assert.deepEqual(reopen(own), own);
+});
+
+test('write-step: a step already written is listed, and Write opens it as it stands and keeps the change', () => {
+  const { D, s } = whole(), step = 'inventory', items = part(of(D, s, 'read-pinned-commit'), 'circuit').items;
+  assert.deepEqual(items.slice(1).map(x => [x.name, x.status, x.write]), ['revision', 'tree', step].map(x => [x, 'ready', 'build:write:' + x]));
+  assert.match(shellHtml(D, buildPress(D, s, 'scenario:read-pinned-commit')), /data-t="build:write:inventory"/);
+  const again = buildPress(D, s, 'write:' + step);
+  assert.deepEqual(JSON.parse(again.build.writing.text), stepOf(sourceOf(D, s), step));
+  const next = type(D, s, step, x => ({ ...x, expression: { op: 'object', fields: { status: { op: 'literal', value: 'REFUSED' } } } }));
+  assert.equal(stepOf(sourceOf(D, next), step).expression.fields.status.value, 'REFUSED');
+});
+
+test('write-scenario-fixture: the field comes in front of Live preview, with the last request kept behind it', () => {
+  const { D, s } = whole(), sent = apply(D, apply(D, s, 'build:scenario:read-pinned-commit'), 'build:run');
+  assert.equal(sent.build.preview.front, true);
+  for (const press of ['build:fixture-for:Exact public commit', 'build:write:inventory']) {
+    const x = apply(D, sent, press);
+    assert.ok(x.build.writing, press);
+    assert.equal(x.build.preview.front, false, press);
+    assert.match(shellHtml(D, x), /data-writing/);
+  }
+});
+
+test('write-scenario-fixture: a saved fixture that has not run offers Run fixtures in the scenario, and its result stands there after', () => {
+  const { D, s } = whole(['Exact public commit', 200, 'RETURNED']), x = apply(D, s, 'build:scenario:read-pinned-commit');
+  const trail = html => /<section class="sr-scen se-trail".*<\/section>/s.exec(html)[0];
+  assert.match(trail(shellHtml(D, x)), /data-t="build:part:fixtures"/);
+  const ran = apply(D, x, 'build:part:fixtures'), e = of(D, ran, 'read-pinned-commit');
+  assert.deepEqual([e.status, e.why], ['passed', 'Its fixture holds.']);
+  assert.doesNotMatch(trail(shellHtml(D, ran)), /data-t="build:part:fixtures"/);
+});
+
 test('write-step: the engineer writes a rule no contract completes, and the step keeps its name and provider', () => {
   const { D, s } = open(files(settledTree)), bound = bind(D, s);
   assert.match(shellHtml(D, apply(D, bound, 'ide:open:circuits/read-public-source-repository.sej.json')), /data-t="build:write:inventory"/);
@@ -181,7 +241,7 @@ test('scenario-evidence: open rules and unbound providers block a scenario, each
   assert.equal(e.status, 'blocked');
   assert.deepEqual(e.parts.map(p => p.part), ['feature', 'circuit', 'bindings', 'fixtures', 'runs']);
   assert.equal(part(e, 'feature').line, reader.split('\n').findIndex(l => l.includes('@scenario:read-pinned-commit')) + 1);
-  assert.deepEqual(part(e, 'circuit').items.map(x => x.name), ['tree.url', 'inventory']);
+  assert.deepEqual(part(e, 'circuit').items.map(x => [x.name, x.status]), [['tree.url', 'blocked'], ['inventory', 'blocked'], ['revision', 'ready']]);
   assert.ok(part(e, 'circuit').items.every(x => x.open === 'ide:open:circuits/read-public-source-repository.sej.json' && x.why));
   assert.deepEqual(part(e, 'bindings').items.map(x => [x.name, x.status]), [[HTTP, 'blocked']]);
   assert.deepEqual(part(e, 'fixtures').items.map(x => [x.name, x.status]), [['Exact public commit', 'untested']]);
@@ -296,6 +356,14 @@ test('provider-receipt: a generic receipt counts only with the retained response
   assert.equal(read(returnOf(exchanged, { outcomeContractId: 'other.v1' }), exchanged).code, 'OUTCOME_CONTRACT_MISMATCH');
   assert.equal(read(null, exchanged).code, 'OUTCOME_RETURN_NOT_OBSERVED');
   assert.equal(read(returnOf(exchanged, { outcomeVariant: 'EXCHANGED' })).outcome, 'EXCHANGED');
+});
+
+test('provider-receipt: a failure the provider declares is named, held to the same retained response, and never passes', () => {
+  const ends = outcomes.map(({ id, classification }) => ({ id, classification })), failed = { ...exchanged, disposition: 'http-error', status: 'HTTP_ERROR', httpStatus: 404 };
+  const read = (end, answer) => outcomeReceipt(end, ends, { answer, contract: port.resultContract }), end = returnOf(failed, { outcomeVariant: 'http-error', disposition: 'http-error' });
+  assert.deepEqual(read(end, failed), { outcome: 'HTTP_ERROR', reported: 'http-error', declared: ['EXCHANGED', 'HTTP_ERROR'], classification: 'failure', code: null });
+  for (const [e, answer] of [[end, { ...failed, httpStatus: 500 }], [end, undefined], [{ ...end, outcomeVariant: 'completed' }, failed], [{ ...end, outcomeClassification: 'success' }, failed], [returnOf({ ...failed, status: 'EXCHANGED' }, { outcomeVariant: 'http-error' }), { ...failed, status: 'EXCHANGED' }]])
+    assert.equal(read(e, answer).code, 'OUTCOME_VARIANT_NOT_DECLARED');
 });
 
 test('provider-receipt: the request result carries each provider run with its declared outcome or the failed check', async () => {

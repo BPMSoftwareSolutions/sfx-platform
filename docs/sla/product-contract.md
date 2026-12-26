@@ -306,8 +306,9 @@ govern it: `scenario-evidence`, `write-scenario-fixture`, `retain-attempt` and
   its provider, reason, stage and project revision. It keeps a digest of the input
   and never its values. An attempt counts only for the revision it was made on.
 - Project code and Explorer read a run's outcome by one rule. The receipt names a
-  declared outcome, or its digest matches the retained response that names the
-  declared success. Anything else is a failed check, shown beside the response.
+  declared outcome, or its digest matches the retained response that names one.
+  A declared failure is named as a failure. Anything else is a failed check, shown
+  beside the response.
 - Evidence never changes the revision it describes.
 
 ## Architecture components and vocabulary

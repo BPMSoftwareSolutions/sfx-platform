@@ -243,12 +243,21 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a name nothing supplies leaves the url open and is shown as the reason
     And an input that could change the address leaves the url open
 
+  @scenario:request-condition @providers:sej-editor
+  Scenario: Send a request only when the feature says so
+    Given a provider row begins with Only when and gives an earlier answer and its value
+    When the Gherkin compiler writes the scaffold
+    Then the request is sent only when that answer has that value
+    And a condition on a step that does not come earlier is shown as the reason
+    And a project saved without the condition reopens with it
+
   @scenario:write-step @providers:sej-editor
   Scenario: Write a rule no contract completes
     Given a step has an open expression
     When I choose Write in SEJ for that step
     Then I can edit the step and keep it in the project
     And the step keeps the name and provider its feature gives it
+    And I can open a step I already wrote and change it the same way
 
   @scenario:scenario-evidence @providers:sej-editor,ide-js
   Scenario: See the evidence behind a scenario
@@ -266,7 +275,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     When I choose Write fixture
     Then I can enter its input, provider answers and expected outcome
     And it starts from the input and answers of my last request when I have one
-    And the scenario shows its result after I run the fixtures
+    And I can run the saved fixtures from the scenario and see each result there
 
   @scenario:retain-attempt @providers:ide-js
   Scenario: Keep what stopped before a run started

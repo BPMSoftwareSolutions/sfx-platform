@@ -187,11 +187,14 @@ export function apply(D, s, t) {
   const next = checkedSession(D, applyTarget(D, s, t), t);
   // Document tabs use editor and preview commands instead of lay:tab.
   // Keep their selection in their own group before another group takes focus.
-  if (next === s || !/^(ide:(open:|jump:|source:|locate:|circuit$|json$)|build:(open:|part:|preview$|run$|revise-fixture:|debug:))/.test(t)) return next;
+  if (next === s || !(writes(s, next) || /^(ide:(open:|jump:|source:|locate:|circuit$|json$)|build:(open:|part:|preview$|run$|revise-fixture:|debug:))/.test(t))) return next;
   const mode = modeOf(D, next);
   const lay = { ...next.lay, modes: { ...next.lay.modes, [mode]: arrangedOf(D, next) } };
   return { ...next, lay };
 }
+
+/** Whether a press opened a field for writing: the field stands in the file's window. @param {any} s @param {any} x */
+const writes = (s, x) => !!x.build?.writing && x.build.writing !== s.build?.writing;
 
 /** A change to the executable or its fixtures invalidates the old frame.
  * Browsing another tab never invalidates a pause. @param {any} D @param {any} s @param {string} [press] */
@@ -287,7 +290,7 @@ function applyTarget(D, s, t) {
     const peek = a.auto.some((/** @type {any} */ f) => f.window === 'application') ? 'application' : null;
     return { ...x, lay: { ...lay, peek, menu: null } };
   }
-  if (/^(ide:open:|build:open:|build:revise-fixture:|lang:|lay:tab:)/.test(t))
+  if (writes(s, x) || /^(ide:open:|build:open:|build:revise-fixture:|lang:|lay:tab:)/.test(t))
     return { ...x, build: { ...x.build, preview: { ...x.build.preview, front: false } } };
   return x;
 }

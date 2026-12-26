@@ -242,12 +242,14 @@ function bindAnswers(execution, output, digest, tree, agrees, decoded) {
   return found;
 }
 
+/** The response a return retained: held in its shape, or the one answered whose digest its shape names. @param {any} end @param {any} [answer] */
+const retainedBy = (end, answer) => payload(end.outcomeShape) ?? (answer && end.outcomeShape?.payloadRef && agrees(answer, end.outcomeShape) ? answer : undefined);
+
 /** A transport disposition alone proves nothing. Only use a separate
  * declared status if the scenario itself retained that exact response.
  * @param {any} end @param {any[]} variants @param {any} [answer] */
 export function recordedVariant(end, variants, answer) {
-  const raw = end.outcomeVariant, value = payload(end.outcomeShape) ??
-    (answer && end.outcomeShape?.payloadRef && agrees(answer, end.outcomeShape) ? answer : undefined);
+  const raw = end.outcomeVariant, value = retainedBy(end, answer);
   if (raw !== 'completed' || end.disposition !== 'completed' || end.outcomeClassification === 'failure' ||
       variants.some(v => v.id === raw) || value?.disposition !== raw || typeof value.status !== 'string' || unsuccessful(value))
     return raw;
@@ -257,8 +259,9 @@ export function recordedVariant(end, variants, answer) {
 
 /**
  * The outcome of a run, read from its scenario's own return beside the ends the capability declares: the one it names, or, where the kernel
- * reported only that the transport completed, the declared success the retained response names (recordedVariant). Explorer and Project code
- * both read a run by this, so they never disagree on one. `code` is null only where a declared outcome is established.
+ * reported only its transport, the declared outcome the retained response names: a success (recordedVariant), or a failure that response says
+ * for itself. Explorer and Project code both read a run by this, so they never disagree on one. `code` is null only where a declared outcome is
+ * established.
  * @param {any} end the scenario's return testimony, or null where none was read @param {{ id: string, classification?: string | null }[]} ends
  * @param {{ answer?: any, contract?: string | null }} [o] the run's retained response, and the outcome contract the scenario declares
  * @returns {{ outcome: string | null, reported: string | null, declared: string[], classification: string | null, code: string | null }}
@@ -267,7 +270,8 @@ export function outcomeReceipt(end, ends, { answer, contract } = {}) {
   const declared = ends.map((e) => e.id), base = { outcome: null, reported: end?.outcomeVariant ?? null, declared, classification: null };
   if (!end) return { ...base, code: 'OUTCOME_RETURN_NOT_OBSERVED' };
   if (contract && end.outcomeContractId !== contract) return { ...base, reported: end.outcomeContractId ?? null, declared: [contract], code: 'OUTCOME_CONTRACT_MISMATCH' };
-  const id = recordedVariant(end, ends, answer), found = single(ends.filter((e) => e.id === id));
+  const id = recordedVariant(end, ends, answer), said = retainedBy(end, answer), failure = end.outcomeClassification !== 'success' && said?.disposition === end.outcomeVariant && said?.status;
+  const found = single(ends.filter((e) => e.id === id)) ?? single(ends.filter((e) => e.id === failure && e.classification === 'failure'));
   return found ? { ...base, outcome: found.id, classification: found.classification ?? null, code: null } : { ...base, code: 'OUTCOME_VARIANT_NOT_DECLARED' };
 }
 

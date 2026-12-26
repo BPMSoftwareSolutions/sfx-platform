@@ -34,7 +34,7 @@
  *   buildHeld(D, s) · scenarioRunDoc(D, b, src, f, r) · editRunDocs(D, s, edit, runs): what a served press sends and predicts by
  */
 import { applySejEdits, fixtureRunOf, circuitDocOfSej, addressOf } from '../../sej/js/from-sej.js';
-import { specOfPart, featureOfGherkin, formatGherkin, WORKED_OUT } from '../../sej/js/feature.js';
+import { specOfPart, featureOfGherkin, formatGherkin, conditionOf, WORKED_OUT } from '../../sej/js/feature.js';
 import { coverageOf, inputWords } from '../../sej/js/coverage.js';
 import { trialsOf, recordedRunOf, fixturesOf, leastOf } from '../../sej/js/paths.js';
 import { preview } from '../../sej/js/sej.js';
@@ -248,6 +248,8 @@ export function openOf(src, spec) {
     const say = (/** @type {string | undefined} */ field, /** @type {string} */ why) => out.push({ step: st.name, ...(field ? { field } : {}), name: field ? st.name + '.' + field : st.name, why });
     if (unwritten(st.expression)) return say(undefined, st.provider ? 'Its request is not written.' : 'Its rule is not written.');
     if (!st.provider) return;
+    const only = conditionOf(rows.get(st.name)?.says);
+    if (only && !st.when) say('when', `It runs only when ${only.step}.${only.path} is ${JSON.stringify(only.is)}, and ${only.step} is no earlier step.`);
     const fields = st.expression?.fields ?? {}, port = portOf(src, st), asked = addressOf(rows.get(st.name)?.says, given, src.steps.slice(0, i).map((/** @type {any} */ x) => x.name));
     for (const [f, v] of Object.entries(fields)) {
       if (unwritten(v)) {
@@ -277,23 +279,25 @@ function admittedBy(schema) {
 export const unboundOf = (src) => (src ? providersOf(src).filter((id) => !(src.providers ?? []).some((/** @type {any} */ p) => p.id === id)) : []);
 /**
  * A kept circuit as the compiler now writes it: a call to the transformation port, which older revisions wrote for a step the project works
- * out itself, has its provider taken away, and what was kept open takes what the scaffold now writes there. What the engineer wrote stands.
+ * out itself, has its provider taken away, and what was kept open, or a call's condition it doesn't hold, takes what the scaffold now writes
+ * there. What the engineer wrote stands.
  * @param {any} kept @param {any} base the circuit the scaffold and the stages' edits make
  */
 function reconciled(kept, base) {
   if (!Array.isArray(kept?.steps)) return kept;
-  return { ...kept, steps: kept.steps.map((/** @type {any} */ st) => {
-    const now = base?.steps.find((/** @type {any} */ x) => x.name === st.name);
-    if (!now) return st;
+  return { ...kept, steps: kept.steps.map((/** @type {any} */ was) => {
+    const now = base?.steps.find((/** @type {any} */ x) => x.name === was.name);
+    if (!now) return was;
+    const st = now.when && !was.when && was.provider === now.provider ? { ...was, when: now.when } : was;
     if (st.provider === WORKED_OUT && !now.provider) {
       const { provider, ...own } = st;
       // The old call held only what it takes by name. That is no rule, so the step is open.
       const named = Object.entries(st.expression?.fields ?? {}).every(([f, v]) => unwritten(v) || (v?.op === 'path' && v.path === f));
       return named ? now : own;
     }
-    const fields = st.expression?.fields, was = now.expression?.fields;
-    if (!fields || !was || !Object.keys(fields).some((f) => unwritten(fields[f]) && f in was)) return st;
-    return { ...st, expression: { ...st.expression, fields: Object.fromEntries(Object.entries(fields).map(([f, v]) => [f, unwritten(v) && f in was ? was[f] : v])) } };
+    const fields = st.expression?.fields, due = now.expression?.fields;
+    if (!fields || !due || !Object.keys(fields).some((f) => unwritten(fields[f]) && f in due)) return st;
+    return { ...st, expression: { ...st.expression, fields: Object.fromEntries(Object.entries(fields).map(([f, v]) => [f, unwritten(v) && f in due ? due[f] : v])) } };
   }) };
 }
 /** The providers a circuit calls, once each, in order. @param {any} src */

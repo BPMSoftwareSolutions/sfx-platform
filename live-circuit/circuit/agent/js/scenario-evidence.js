@@ -102,6 +102,9 @@ export function scenarioEvidence(D, s) {
   const refused = b.conflict ?? compileOf(D, b.feature), drift = syncOf(D, b).drift, unbound = new Set(unboundOf(src)), attempts = attemptsOf(b);
   const open = [...openOf(src, spec).map((x) => ({ name: x.name, why: x.why, status: 'blocked', open: circuit, ...(x.step ? { write: 'build:write:' + x.step } : {}) })),
     ...drift.map((/** @type {string} */ name) => ({ name, why: 'The feature and the SEJ disagree on it.', status: 'blocked', open: circuit }))];
+  // What is written stays the engineer's to change: each step, with what it holds.
+  const waits = new Set(openOf(src, spec).map((x) => x.step)), written = (src?.steps ?? []).filter((/** @type {any} */ x) => !waits.has(x.name)).map((/** @type {any} */ x) => ({ name: x.name,
+    why: `${x.provider ? 'Its request is written' : 'Its rule is written'}${x.when ? ', and it runs only on its condition' : ''}.`, status: 'ready', open: circuit, write: 'build:write:' + x.name }));
   // The fixtures as they ran here, else as they were last kept for this same revision.
   const ran = !!b.ran && !!buildData(D, s)?.ran, kept = attempts.find((a) => a.kind === 'fixtures' && a.revision === revision)?.fixtures ?? [];
   const reached = new Map((ran && src ? reachedOf(D, src) : kept).map((/** @type {any} */ f) => [f.label, f]));
@@ -121,7 +124,7 @@ export function scenarioEvidence(D, s) {
     const fixtures = (sc.fixtures ?? []).map((/** @type {string} */ label) => {
       if (!saved.has(label)) return { name: label, why: 'This fixture is not saved in the project.', status: 'untested', write: 'build:fixture-for:' + label };
       const f = reached.get(label), at = { open: fixtureFile ? 'ide:open:' + fixtureFile.path : circuit };
-      if (!f) return { name: label, why: 'It has not run on this revision.', status: 'untested', ...at };
+      if (!f) return { name: label, why: 'It has not run on this revision.', status: 'untested', run: 'build:part:fixtures', ...at };
       if (!f.holds) return { name: label, why: f.caught ? `A contract stopped it at ${f.caught}.` : `It expects ${f.expected} and reached ${f.reached ?? 'no outcome'}.`, status: 'failed', ...at };
       return { name: label, why: f.success ? `It reached ${f.reached}.` : `It reached ${f.reached}, a refusal, as it expects.`, status: f.success ? 'passed' : 'refusal', ...at };
     });
@@ -131,7 +134,7 @@ export function scenarioEvidence(D, s) {
       kind: a.kind, status: a.revision !== revision ? 'earlier' : a.kind === 'bind' && a.status === 'passed' ? 'ready' : a.status, runs: a.runs, ...(b.attemptsUnread ? {} : { open: 'ide:open:' + ATTEMPTS }),
       why: [a.status === 'failed' ? (a.admitted ? 'Failed.' : 'Stopped before a run started.') : `Reached ${a.outcome}.`,
         ...a.findings.map((/** @type {any} */ f) => [f.provider ?? f.step, saysOf(f.code)].filter(Boolean).join(' · ')), ...(a.revision === revision ? [] : ['Made on another revision, so it does not count here.'])].join(' ') }));
-    const parts = [{ part: 'feature', line, items: gherkin }, { part: 'circuit', items: open.length || !src ? open : [{ name: src.id, why: `${src.steps.length} steps and ${src.outcomes.length} outcomes, nothing left to write.`, status: 'ready', open: circuit }] },
+    const parts = [{ part: 'feature', line, items: gherkin }, { part: 'circuit', items: [...(open.length || !src ? open : [{ name: src.id, why: `${src.steps.length} steps and ${src.outcomes.length} outcomes, nothing left to write.`, status: 'ready', open: circuit }]), ...written] },
       { part: 'bindings', items: bindings }, { part: 'fixtures', items: fixtures }, { part: 'runs', items: runs }];
     return { id: sc.id, title: sc.title, ...verdictOf(parts), parts: parts.map((p) => ({ ...p, status: worst(p.items) })) };
   });
@@ -153,8 +156,8 @@ function verdictOf(parts) {
   if (!fixtures.length) return { status: 'untested', why: 'It names no fixture.' };
   const waiting = fixtures.filter((/** @type {any} */ x) => x.status === 'untested');
   if (waiting.length) return { status: 'untested', why: first(waiting) };
-  return fixtures.some((/** @type {any} */ x) => x.status === 'passed') ? { status: 'passed', why: `All ${fixtures.length} of its fixtures hold.` }
-    : { status: 'refusal', why: 'Its fixtures hold, and none of them ends in a success.' };
+  return fixtures.some((/** @type {any} */ x) => x.status === 'passed') ? { status: 'passed', why: fixtures.length === 1 ? 'Its fixture holds.' : `All ${fixtures.length} of its fixtures hold.` }
+    : { status: 'refusal', why: fixtures.length === 1 ? 'Its fixture holds, and it ends in a refusal.' : 'Its fixtures hold, and none of them ends in a success.' };
 }
 
 // ------------------------------------------------------------------ what the workspace shows
@@ -178,7 +181,7 @@ export function trailHtml(D, s) {
   const mark = (/** @type {string} */ status) => `<b class="se-mark" data-status="${status}">${esc(WORDS[status])}</b>`;
   const button = (/** @type {string} */ t, /** @type {string} */ word, title = word) => `<button type="button" class="ed-button se-act" data-t="${esc(t)}" title="${esc(title)}">${esc(word)}</button>`;
   const row = (/** @type {any} */ x, /** @type {string} */ part) => `<li>${mark(x.status)}<div><strong>${esc(x.name)}</strong> <span>${esc(x.why)}</span>${(x.runs ?? []).map((/** @type {any} */ r) => `<p class="se-run">${runLink(r)}</p>`).join('')}</div>`
-    + `<span class="se-acts">${x.write ? button(x.write, part === 'fixtures' ? 'Write fixture' : 'Write in SEJ', `${part === 'fixtures' ? 'Write fixture' : 'Write in SEJ'} · ${x.name}`) : ''}${x.open ? button(x.open, 'Open', `Open · ${x.name}`) : ''}</span></li>`;
+    + `<span class="se-acts">${x.write ? button(x.write, part === 'fixtures' ? 'Write fixture' : 'Write in SEJ', `${part === 'fixtures' ? 'Write fixture' : 'Write in SEJ'} · ${x.name}`) : ''}${x.run ? button(x.run, 'Run fixtures') : ''}${x.open ? button(x.open, 'Open', `Open · ${x.name}`) : ''}</span></li>`;
   const none = /** @type {Record<string, string>} */ ({ fixtures: 'It names no fixture. Name one under Examples in the feature.', bindings: 'It calls no provider.', runs: 'No attempt to bind or send a request is kept for it.', circuit: 'The feature has not compiled yet.' });
   return `<section class="sr-scen se-trail" data-evidence="${esc(e.id)}" aria-label="${esc(e.title)}"><header>${mark(e.status)}<strong>${esc(e.title)}</strong>${button('build:scenario:' + e.id, 'Close')}</header><p role="status">${esc(e.why)}</p>`
     + e.parts.map((/** @type {any} */ p) => `<section data-part="${p.part}"><h4>${esc(headOf(D, p.part))}</h4>${p.items.length ? `<ol>${p.items.map((/** @type {any} */ x) => row(x, p.part)).join('')}</ol>` : `<p class="ed-note">${esc(none[p.part] ?? '')}</p>`}</section>`).join('')

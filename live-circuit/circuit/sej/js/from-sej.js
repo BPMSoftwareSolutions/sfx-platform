@@ -90,7 +90,7 @@ import { callsOf, endReached, passedOf } from './published.js';
 // The engine's declared operators (redact), so every preview and fixture run meets them.
 import './operators.js';
 import { validate } from './schema.js';
-import { scaffoldOfFeature, undecidedOf, featureOfSource, WORKED_OUT } from './feature.js';
+import { scaffoldOfFeature, undecidedOf, featureOfSource, conditionOf, WORKED_OUT } from './feature.js';
 
 /**
  * Where an expression's step, call and value land: the ports and slots, as data/sej.json derives holds them. Every caller hands the document's
@@ -336,8 +336,8 @@ export function bindAsProvider(doc, step, provider, V = DERIVES) {
  *                       pointers the person still has to complete (each field no given field fills)
  *
  * A call may carry what it is asked for (`says`). Where that names an address (GET https://host/{input}/{step.path}) and the step takes a
- * method and a url, both are written from it by rule (addressOf). A call to the transformation port asks for no provider: the step is the
- * capability's own rule, left open whole.
+ * method and a url, both are written from it by rule (addressOf); where it begins with “Only when”, the call is made only on that answer of an
+ * earlier step (conditionOf). A call to the transformation port asks for no provider: the step is the capability's own rule, left open whole.
  */
 /** @param {any} spec */
 export function scaffoldSej(spec) {
@@ -348,10 +348,12 @@ export function scaffoldSej(spec) {
       open.push('/steps/' + c.name + '/expression');
       return { name: c.name, expression: { op: 'literal', value: null } };
     }
-    const asked = ['method', 'url'].every((f) => (c.takes ?? []).includes(f)) ? addressOf(c.says, spec.given ?? [], (spec.calls ?? []).slice(0, i).map((/** @type {any} */ x) => x.name)) : null;
+    const earlier = (spec.calls ?? []).slice(0, i).map((/** @type {any} */ x) => x.name), only = conditionOf(c.says);
+    const asked = ['method', 'url'].every((f) => (c.takes ?? []).includes(f)) ? addressOf(c.says, spec.given ?? [], earlier) : null;
     return {
     name: c.name,
     provider: c.provider,
+    ...(only && earlier.includes(only.step) ? { when: { op: 'equals', left: { op: 'path', path: only.step + '.' + only.path }, right: { op: 'literal', value: only.is } } } : {}),
     expression: {
       op: 'object',
       fields: Object.fromEntries(
