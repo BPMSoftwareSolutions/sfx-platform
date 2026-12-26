@@ -4,6 +4,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges, assemblePageFiles } from '../js/project-experience.js';
 import { providerOf, pageResult, pageAnswer, pageAdmission, runRequest } from '../js/page-provider.js';
+import { started } from '../../workbench/js/runs.js';
 import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf, editorShortcuts } from '../js/resolution-view.js';
 import { reopenBuild, reopenProject, buildProject } from '../js/build.js';
 import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
@@ -303,7 +304,7 @@ test('view-circuit: a built file switches in place without executing or changing
 
 test('reopen-page: the saved build offers Run without making a new observation or writing to the project', () => {
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8']);
-  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page', 'project-run', 'run-request', 'watch-request', 'explain-run', 'provider-input']);
+  assert.deepEqual(spec.scenarios.map(sc => sc.id), ['reopen-page', 'preview-page', 'watch-page', 'arrange-live', 'watch-interactions', 'watch-assembly', 'inspect-live', 'step-live', 'build-page-files', 'ask-input', 'show-result', 'clear-result', 'stale-binding', 'changed-page', 'unsupported-page', 'project-run', 'run-request', 'watch-request', 'explain-run', 'provider-input', 'provider-answer']);
   const { D, s } = reopen();
   const data = buildData(D, s);
   assert.equal(data.built, true);
@@ -556,6 +557,29 @@ test('provider-input: the submitted object matches the declared shape, including
   input.schema.properties.contractId.const = 'different.v1';
   await assert.rejects(send(),/does not match/);
   assert.equal(calls.length,2);
+});
+
+test('provider-answer: the circuit reads the whole record of another run, its output among the fields', async () => {
+  const { kept } = await buildPage(address);
+  const code = Object.fromEntries(Object.entries(kept).filter(([name]) => /^(features|circuits|bindings|fixtures)\//.test(name)));
+  code['project.json'] = JSON.stringify({project:id,interface:'api',files:[]});
+  const { D, s } = reopen(code);
+  const { page } = apply(D,s,'build:run').build.preview, ops = operations(address);
+  ops.body.scenarios[0].outcomes = [{terminal:true,contract:'email-address-validation.v1'}];
+  // As the gateway serves it: the provider's answer alone, already out of the host's envelope. This provider's contract admits a run's record.
+  page.source = structuredClone(page.source);
+  page.source.providers[0].answer.additionalProperties = true;
+  const answer = {contractId:'email-address-validation.v1',status:'INVALID',valid:false,runId:'run-0',output:{status:'UNTRANSFORMED',code:null}};
+  const call = async (path, init) => init ? {status:202,body:{runId:'run-1'}} : {status:200,body:path.endsWith('/output') ? answer : {state:'completed'}};
+  const stream = async (_path, on) => on('run.exited',{kind:'run.exited',cursor:1,payload:{state:'completed'}});
+  const seen = [];
+  const r = await runRequest(page,'{"email":"edited"}',{
+    read: async () => ops, observe: async () => {},
+    invoke: async a => { const receipt = await started(call,stream,a); seen.push(receipt.output); return receipt; }
+  });
+  assert.deepEqual(seen,[answer]);
+  assert.equal(r.outcome,'CORRECT');
+  assert.equal(r.result.valid,false);
 });
 const lookup = await buildPage(stock);
 

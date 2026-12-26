@@ -83,6 +83,26 @@ test('a completed stream waits for the retained answer without another admission
   assert.equal(h.read.filter(path => path === '/workspace/runs').length, 1);
 });
 
+test('an answer about another run arrives whole, and every envelope of this run is still opened', async () => {
+  const answered = async (/** @type {any} */ body) => {
+    const h = hosted({ streams: [{ frames: [event('run.exited', 1, { state: 'completed' })] }] });
+    return (await started(async (path, init) => path === AT + '/output' ? { status: 200, body } : h.call(path, init), h.stream, {}, () => {}, quick)).output;
+  };
+  // read-run-evidence about run 5e6f372f, as it answered in run de7e3a73-4eef-cbd5-8d6a-4c2a712a4ecd on 2026-12-26, cut to the fields a circuit
+  // reads. The page kept only its inner output, so three circuits saw UNTRANSFORMED in place of READ.
+  const other = '5e6f372f-1e0d-d2bb-eb24-8b71cf3c9f2c';
+  const evidence = { status: 'READ', runId: other, captureStatus: 'complete', traceComplete: true, latestCursor: 4183, run: { runId: other, state: 'completed' }, output: { status: 'UNTRANSFORMED', code: null }, trust: 'NOT_EVALUATED' };
+  for (const record of [evidence, { status: 'READ', runId: other, output: { status: 'UNTRANSFORMED' } }, { status: 'READ', runId: other, output: null }]) {
+    assert.deepEqual(await answered(record), record);
+    assert.deepEqual(await answered({ status: 'READ', runId: RUN, output: record }), record);
+  }
+  // The host's own envelope, and the two transform-agent declares: with its result, and refused.
+  const result = { contractId: 'repository-transformation-result.v1', status: 'TRANSFORMED' }, refused = { status: 'UNTRANSFORMED', code: 'STALE_REVISION' };
+  for (const [envelope, inside] of [[{ output: result }, result], [{ status: 'READ', runId: RUN, output: result }, result],
+    [{ contractId: 'transform-agent-result.v1', status: 'TRANSFORMED', output: result }, result],
+    [{ contractId: 'transform-agent-result.v1', status: 'UNTRANSFORMED', code: 'STALE_REVISION', output: refused }, refused]]) assert.deepEqual(await answered(envelope), inside);
+});
+
 test('an output that stays empty cannot confirm a command', async () => {
   const h = hosted({ streams: [{ frames: [event('run.exited', 1, { state: 'completed' })] }], output: null });
   assert.deepEqual(await started(h.call, h.stream, {}, () => {}, quick), { runId: RUN, code: 'RUN_UNFINISHED' });

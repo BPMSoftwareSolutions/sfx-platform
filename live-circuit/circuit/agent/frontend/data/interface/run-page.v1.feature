@@ -174,3 +174,10 @@ Feature: Run an SEJ project in Project code
     Then the provider receives capabilityId where its contract expects it
     And the run evidence shows the request wrapped only when its input declares a wrapper
     And a response missing a required field identifies the provider and field
+
+  @scenario:provider-answer @providers:run-scenario-circuit,invocation-join
+  Scenario: Read a provider's record of another run
+    Given a provider answers with another run's record, which holds that run's output
+    When I press Send request
+    Then the circuit reads every field of the record
+    And the outcome comes from the provider's own status

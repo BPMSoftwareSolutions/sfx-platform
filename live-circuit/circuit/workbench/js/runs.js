@@ -168,7 +168,8 @@ async function follow(call, stream, admission, admitted, pause, completed) {
     if (out?.status === 200) {
       // A completed stream can precede the retained output. Never present its empty read envelope as the answer.
       const body = out.body;
-      const output = body && Object.hasOwn(body, 'output') ? body.output : body;
+      // An answer that names another run is that run's record, and its output is one of the record's fields.
+      const output = body && Object.hasOwn(body, 'output') && (body.runId ?? runId) === runId ? body.output : body;
       if (output != null) return { runId, output };
     }
     if (wait < 4) await pause(500 * (wait + 1));
