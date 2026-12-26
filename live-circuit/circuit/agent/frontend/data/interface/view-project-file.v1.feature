@@ -276,6 +276,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then I can enter its input, provider answers and expected outcome
     And it starts from the input and answers of my last request when I have one
     And I can run the saved fixtures from the scenario and see each result there
+    And each result is still there after I reopen the project
 
   @scenario:retain-attempt @providers:ide-js
   Scenario: Keep what stopped before a run started

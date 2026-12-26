@@ -1725,10 +1725,10 @@ function attempted(D, s, attempt) {
   try { return withAttempt(D, s, attempt); }
   catch (err) { D.bindingNotice = codeOf(err); return s; }
 }
-/** The fixtures a press of Build's just ran, kept for the revision they ran on. @param {any} D @param {any} s @param {string} t */
-function fixturesKept(D, s, t) {
-  if (!D.takes || !/^build:(run-fixtures|debug-all|drive)(:|$)/.test(t)) return s;
-  try { return fixturesRan(D, s, new Date().toISOString()); }
+/** The fixtures a press of Build's just ran, kept for the revision they ran on. @param {any} D @param {any} was the state before it @param {any} s */
+function fixturesKept(D, was, s) {
+  if (!D.takes) return s;
+  try { return fixturesRan(D, was, s, new Date().toISOString()); }
   catch (err) { D.bindingNotice = codeOf(err); return s; }
 }
 /** A save already on its way finishes first, so the next one starts from what the project then keeps. @param {string} id */
@@ -2203,7 +2203,7 @@ async function needPress(D, t, need) {
   const current = () => fk?.D.resolution === D;
   if (!D.served.includes(need)) { await readServed(D, false); if (!current()) return; }
   const s = fk.S.resolution, N = D.needs.find((/** @type {any} */ n) => n.id === need);
-  const settle = (/** @type {any} */ x) => { if (t.startsWith('lay:')) keepLayout(x.lay); showProject(D, fixturesKept(D, x, t), x.view !== s.view); };
+  const settle = (/** @type {any} */ x) => { if (t.startsWith('lay:')) keepLayout(x.lay); showProject(D, fixturesKept(D, s, x), x.view !== s.view); };
   const said = (/** @type {string[]} */ lacks) => settle(resolution.waitedOn(D, s, N, N.title, lacks));
   // The binder binds each provider by the port its capability declares: read, on its press, from the active catalogue's published documents
   // (a synchronous query: it admits nothing), over the ports the project already keeps. Unread, the press waits and says why.
@@ -3349,7 +3349,7 @@ function projectPress(t) {
   const need = D.takes ? resolution.needOfPress(D, s, t) : null;
   if (need) return void needPress(D, t, need);
   if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
-  const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, resolution.apply(D, s, t), t);
+  const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, s, resolution.apply(D, s, t));
   showProject(D, x, x.view !== s.view);
   if (/^build:(write|fixture-for):/.test(t) && x.build?.writing && x.build.writing !== s.build?.writing) revealWriting();
   if (x.inspection && x.inspection !== s.inspection) {

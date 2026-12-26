@@ -6,7 +6,7 @@
  *
  *   scenarioEvidence(D, s)        → { revision, scenarios: [{ id, title, status, why, parts: [{ part, status, line?, items }] }] }
  *   trailHtml(D, s, ui)           the evidence behind the scenario selected, drawn where the workspace shows the Scenario run
- *   attemptsOf(b) · withAttempt(D, s, attempt) · requestEnded(o) · fixturesRan(D, s, at) · readAttempts(text)
+ *   attemptsOf(b) · withAttempt(D, s, attempt) · requestEnded(o) · fixturesRan(D, was, s, at) · readAttempts(text)
  *
  * A scenario is proved by the fixtures it names, on the revision as it stands, and by nothing else:
  *   blocked   something is still to write, or a provider isn't bound
@@ -80,10 +80,11 @@ const reachedOf = (D, src) => (src.examples ?? []).map((/** @type {any} */ f) =>
   return { label: f.label, expected: f.expect?.outcome ?? null, reached: r.outcome ?? null, holds: !!r.holds,
     success: !!r.holds && src.outcomes.find((/** @type {any} */ o) => o.id === r.outcome)?.classification === 'success', ...(r.caught ? { caught: r.caught.step } : {}) };
 });
-/** The fixtures the page just ran, kept for their revision, once for the same results. @param {any} D @param {any} s @param {string} at */
-export function fixturesRan(D, s, at) {
+/** The fixtures a press just ran, kept for their revision, once for the same results: whichever control ran them. @param {any} D @param {any} was
+ * the state before the press @param {any} s @param {string} at */
+export function fixturesRan(D, was, s, at) {
   const b = s.build;
-  if (!b?.created || !b.ran || !buildData(D, s)?.ran) return s;
+  if (!b?.created || !b.ran || b.ran === was.build?.ran || !buildData(D, s)?.ran) return s;
   const Dp = projectData(D, b.project), src = sourceOf(Dp, b), fixtures = src ? reachedOf(Dp, src) : [], revision = workingRevision(Dp, b);
   const last = attemptsOf(b).find((a) => a.kind === 'fixtures');
   if (!fixtures.length || (last?.revision === revision && JSON.stringify(last.fixtures) === JSON.stringify(fixtures))) return s;

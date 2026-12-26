@@ -325,9 +325,13 @@ test('retain-attempt: a stop before admission is kept with its reason and revisi
 });
 
 test('retain-attempt: a fixture run is kept for its revision, so a reopened project still shows what passed', () => {
-  const { D, s } = whole(['Exact public commit', 200, 'RETURNED']), ran = fixturesRan(D, buildPress(D, s, 'run-fixtures'), '2026-12-26T18:00:00.000Z');
-  assert.equal(attemptsOf(ran.build).length, 1);
-  assert.equal(fixturesRan(D, ran, '2026-12-26T18:01:00.000Z'), ran);
+  const { D, s } = whole(['Exact public commit', 200, 'RETURNED']), at = '2026-12-26T18:00:00.000Z';
+  // Whatever runs them keeps the run: the scenario's Run fixtures, and the chip and a fixture on the circuit.
+  for (const press of ['build:run-fixtures', 'build:part:fixtures', 'build:part:fixture:Exact public commit'])
+    assert.equal(attemptsOf(fixturesRan(D, s, apply(D, s, press), at).build).length, 1, press);
+  const ran = fixturesRan(D, s, apply(D, s, 'build:part:fixtures'), at);
+  assert.equal(fixturesRan(D, ran, ran, '2026-12-26T18:01:00.000Z'), ran);
+  assert.equal(fixturesRan(D, s, ran, '2026-12-26T18:01:00.000Z'), ran);
   const back = open(buildKeptFiles(D, ran));
   assert.equal(back.s.build.ran, null);
   assert.equal(of(back.D, back.s, 'read-pinned-commit').status, 'passed');
