@@ -294,17 +294,26 @@ define the evidence required to claim either invariant holds.
 
 Every canonical scenario has a discoverable evidence trail, from its Gherkin
 through the compiled SEJ, bindings, fixtures and execution results. Selecting a
-scenario in Explorer shows what passed, what failed, what remains untested and
+scenario in Explorer or choosing **Evidence** beside its title in the feature
+editor opens the same Scenario run window, even if hidden. Selection executes
+nothing. The window shows what passed, what failed, what remains untested and
 the exact evidence behind each. The canonical
 [Project code scenarios](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
-govern it: `scenario-evidence`, `write-scenario-fixture`, `retain-attempt` and
-`provider-receipt`.
+govern it through `scenario-evidence`, `write-scenario-fixture`, `retain-attempt`,
+`run-preflight`, `keep-project-evidence` and `provider-receipt`.
 
 - A scenario passes only when every fixture it names holds on the current
   revision and at least one ends in a success. A refusal never counts as a pass.
-- A bind or request that stops before a run is admitted is saved with the project:
-  its provider, reason, stage and project revision. It keeps a digest of the input
-  and never its values. An attempt counts only for the revision it was made on.
+- Pressing Run can stop at preflight before a request exists. Keep the unfinished
+  steps and unbound providers with the project. Never invent a request or run ID.
+  For a submitted request keep a digest of the input and never its values.
+- Runs identifies each attempt by scope, stage, reason and project revision.
+  Bindings reports only the current revision. An earlier failure remains visible
+  in Runs. Only a request for the selected scenario on this revision can change
+  its verdict. Project-wide requests remain visible as context.
+- While saving, show progress and request a browser warning on unload. Show Saved
+  only after reading the changes back from the same project. A failed save
+  preserves the edits and offers retry.
 - Project code and Explorer read a run's outcome by one rule. The receipt names a
   declared outcome, or its digest matches the retained response that names one.
   A declared failure is named as a failure. Anything else is a failed check, shown

@@ -264,6 +264,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Given I open a built project
     When I expand its feature in Explorer and select a scenario
     Then I see its Gherkin, compiled SEJ, bindings, fixtures and runs in that order
+    And I can open the same evidence beside the scenario title in the feature editor
     And I see Passed, Failed, Blocked, Untested or Refusal only with the reason
     And each finding opens the file or the run it comes from
     And a fixture that ends in a refusal never counts as a pass
@@ -285,6 +286,25 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then the scenario still shows the attempt with its provider, reason and project revision
     And the attempt keeps a digest of my input and never its values
     And an attempt on an earlier revision does not count for the current one
+    And Bindings shows only failures on this revision
+    And Runs shows the stage and revision of each attempt
+    And a request for another scenario cannot change this verdict
+
+  @scenario:run-preflight @providers:ide-js,sej-editor
+  Scenario: See why Run stopped before I could enter a request
+    Given my circuit has unfinished steps or unbound providers
+    When I press Run
+    Then Runs shows which steps and providers stopped me at preflight
+    And the attempt survives reopening without a request or a run identifier
+    And a later successful request on this revision clears the failure and keeps its history
+
+  @scenario:keep-project-evidence @providers:ide-js
+  Scenario: Know when my project changes are safe to close
+    Given I keep a change or record a scenario result
+    When I try to leave while the save is still in progress
+    Then I get a warning before closing the page
+    And I see Saved only after the project returns the changes
+    And I can retry a failed save without losing the change
 
   @scenario:provider-receipt @providers:ide-js,run-scenario-circuit
   Scenario: Read the same provider outcome as Explorer

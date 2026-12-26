@@ -186,7 +186,7 @@
    "many": "Wrote {n} files",
    "dropped": "Dropped {file}",
    "saving": "Keeping {n}…",
-   "saved": "Kept",
+   "saved": "Saved",
    "failed": "Not kept yet ({code})",
    "again": "{n} not kept yet. Keep now"
   },

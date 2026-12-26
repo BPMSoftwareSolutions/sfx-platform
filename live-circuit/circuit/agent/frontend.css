@@ -1121,6 +1121,8 @@
   .se-trail li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 3px 0; border-top: 1px solid var(--line2); }
   .se-trail li > div { min-width: 0; overflow-wrap: anywhere; }
   .se-trail li strong { font-weight: 600; }
+  .se-scope { display: block; color: var(--ink3); margin: 2px 0; }
+  .se-saving { font-size: 11px; white-space: nowrap; color: var(--ink2); }
   .se-trail li span { color: var(--ink2); }
   .se-run { margin: 2px 0 0; }
   .se-run a { color: var(--blue); margin-right: 6px; }
@@ -1863,6 +1865,10 @@
   /* The feature, typed into the project editor and painted as it is typed: the field fills the pane and scrolls in it. */
   .sr-output > .sr-bfeature { flex: 1 1 40%; min-height: 0; overflow: auto; border-top: 1px solid var(--line); background: var(--bg); scrollbar-width: thin; }
   .sr-bfeature > .ca-edit { min-height: 100%; max-height: none; border: 0; border-radius: 0; }
+  .sr-bfeature:has(> .se-gutter) { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: stretch; }
+  .se-gutter { position: relative; border-right: 1px solid var(--line); font: 400 12.5px/1.6 var(--mono); }
+  .se-gutter > button { position: absolute; left: 3px; top: calc(9px + var(--row) * 20px); height: 20px; width: 61px; padding: 0; border: 1px solid var(--line2); border-radius: 4px; color: var(--blue); background: var(--panel); font: 600 11px/1.2 system-ui, sans-serif; cursor: pointer; }
+  .se-gutter > button:is(:hover,:focus-visible,[aria-pressed="true"]) { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 15%, var(--bg)); }
   .sr-bfeature > .ca-edit > .ca-edit-paint, .sr-bfeature > .ca-edit > textarea.ca-edit-ta[data-form] { white-space: pre; overflow-wrap: normal; }
   /* What is being written: the completions the bound ports' contracts give, or SEJ typed into a field, with Accept or Keep. */
   .sr-bwrite { display: grid; gap: 8px; min-width: 0; }

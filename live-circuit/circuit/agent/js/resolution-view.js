@@ -278,6 +278,10 @@ function applyTarget(D, s, t) {
   const x = t.startsWith('lay:') ? applied(D, s, t) : peeked(D, s, t, applied(D, s, t));
   if (s.ide.source && x !== s && (x.ide.file !== s.ide.file || /^(ide:(?!folder:)|part:operation:|build:|lang:)/.test(t)))
     x.ide = { ...x.ide, source: null };
+  if (t.startsWith('build:scenario:') && x.build?.scenario) {
+    const build = x.build.preview?.front ? { ...x.build, preview: { ...x.build.preview, front: false } } : x.build;
+    return bringForward(D, { ...x, build }, 'scenario');
+  }
   if (!x.build?.preview) return x;
   if (!buildPreview(D, x) || /^build:(run-fixtures|drive|debug|debug-all)(:|$)/.test(pressedAs(D, s, t)))
     return { ...x, build: { ...x.build, preview: null } };
@@ -1798,7 +1802,9 @@ function viewbar(D, s) {
     explain('Open or create the canonical feature and compile its circuit.') :
     s.build.iface !== 'ui' || (s.build.assembled?.entry?.kind === 'page' && buildData(D,s)?.built)
       ? runButton('build:run') : explain(W.stalePreview);
-  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || (s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle))}</span>${gain}</div>`;
+  const save = D.takes && D.keeping && D.keeping.state !== 'failed'
+    ? `<span class="se-saving" role="status">${esc(D.keeping.words)}</span>` : '';
+  if (s.build) return `<div class="viewbar">${sidebar}${windows}${run}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || (s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle))}</span>${gain}</div>`;
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
       ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';
@@ -2729,13 +2735,17 @@ export function openTransformFeature(D,s,draft) {
 /** Bring the run forward once. Subsequent events respect the engineer's choice of tab.
  * @param {any} D @param {any} s */
 export function openProviderTrace(D, s) {
-  if (!traceDocument(D,s)) return s;
-  const mode = modeOf(D,s), present = presentOf(D,s), active = 'circuit';
+  return traceDocument(D,s) ? bringForward(D, s, 'circuit') : s;
+}
+/** @param {any} D @param {any} s @param {string} active */
+function bringForward(D, s, active) {
+  const mode = modeOf(D,s), present = presentOf(D,s);
   const a = settled(D.windows,s.lay,mode,present,active);
   let lay = s.lay;
   if (a.maxed && a.maxed !== active) lay = pressWindows(D.windows,lay,mode,'lay:max:' + a.maxed,{present,active});
-  if (a.hidden.includes(active)) lay = pressWindows(D.windows,lay,mode,'lay:show:circuit',{present,active});
-  return { ...s, windowTab:active, lay:{ ...lay, menu:null, peek:null } };
+  if (a.hidden.includes(active)) lay = pressWindows(D.windows,lay,mode,'lay:show:' + active,{present,active});
+  const peek = a.auto.some((/** @type {any} */ f) => f.window === active) ? active : null;
+  return { ...s, windowTab:active, lay:{ ...lay, menu:null, peek } };
 }
 /** Is a window on the screen: drawn by the mode, not hidden, folded away (but the one slid out), behind another tab or the one maximized. @param {any} D @param {any} s @param {string} id */
 export function drawnOf(D, s, id) {

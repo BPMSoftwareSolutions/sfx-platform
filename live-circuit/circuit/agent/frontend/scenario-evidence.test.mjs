@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectExperience, projectFilesOf, buildOpened, buildChanges } from '../js/project-experience.js';
 import { bindPorts, runRequest } from '../js/page-provider.js';
-import { initial, apply, shellHtml } from '../js/resolution-view.js';
+import { initial, apply, drawnOf, shellHtml } from '../js/resolution-view.js';
 import { buildType, buildPress, buildKeptFiles, compileOf, openOf, syncOf, workOf, worldOf, workingRevision } from '../js/build.js';
-import { ATTEMPTS, attemptsOf, fixturesRan, scenarioEvidence, withAttempt, requestEnded } from '../js/scenario-evidence.js';
+import { ATTEMPTS, attemptsOf, fixturesRan, scenarioEvidence, withAttempt, requestEnded, runPreflight } from '../js/scenario-evidence.js';
 import { outcomeReceipt } from '../../sej/js/estate-fixtures.js';
 import { joinFlow } from '../../deck-trace.js';
 import { sha256 } from '../../sej/js/declaration.js';
@@ -284,6 +284,13 @@ test('scenario-evidence: Explorer lists each scenario with its status, and selec
   assert.equal(chosen.build.scenario, 'read-pinned-commit');
   assert.equal(chosen.ide.file, path);
   assert.match(shown, /data-evidence="read-pinned-commit"/);
+  assert.equal((shown.match(/aria-label="Show evidence · /g) ?? []).length, 3);
+  const hidden = apply(D, chosen, 'lay:hide:scenario');
+  assert.equal(drawnOf(D, hidden, 'scenario'), false);
+  const again = apply(D, hidden, 'build:scenario:read-pinned-commit');
+  assert.equal(drawnOf(D, again, 'scenario'), true);
+  assert.match(shellHtml(D, again), /data-evidence="read-pinned-commit"/);
+  assert.equal(apply(D, again, 'build:close-evidence').build.scenario, null);
   assert.match(shown, /data-t="build:fixture-for:Exact public commit"/);
   assert.match(shown, /data-t="build:write:inventory"/);
   assert.deepEqual(buildKeptFiles(D, chosen), before);
@@ -318,10 +325,58 @@ test('retain-attempt: a stop before admission is kept with its reason and revisi
   // Another revision's attempt is still shown, and never counted.
   const next = buildType(back.D, back.s, 'input:build-feature', reader.replace('See every file', 'Read every file'));
   assert.equal(part(of(back.D, next, 'read-pinned-commit'), 'runs').items[0].status, 'earlier');
+  assert.match(part(of(back.D, back.s, 'read-pinned-commit'), 'bindings').items[0].why, /CAPABILITY_NOT_FOUND/);
+  assert.equal(part(of(back.D, next, 'read-pinned-commit'), 'bindings').items[0].why, 'It is not bound yet.');
   // A file that isn't this contract's is neither trusted nor written over.
   const bad = open({ ...buildKeptFiles(D, s), [ATTEMPTS]: '{"attempts":"x"}' });
   assert.equal(attemptsOf(bad.s.build).length, 0);
   assert.equal(buildKeptFiles(bad.D, withAttempt(bad.D, bad.s, attempt))[ATTEMPTS], undefined);
+});
+
+test('run-preflight: Run stops before input, keeps the actual open step and missing port, and survives reopening', () => {
+  const { D, s } = open(files(reader)), at = '2026-12-26T18:23:00.000Z';
+  const selected = apply(D, s, 'build:scenario:read-pinned-commit');
+  assert.equal(runPreflight(D, selected, at), selected);
+  const run = apply(D, selected, 'build:run'), stopped = runPreflight(D, run, at);
+  const back = open(buildKeptFiles(D, stopped)), [attempt] = attemptsOf(back.s.build);
+  assert.equal(attempt.stage, 'preflight');
+  assert.equal(attempt.input, undefined);
+  assert.equal(attempt.admitted, false);
+  assert.deepEqual(attempt.runs, []);
+  assert.ok(attempt.findings.some(x => x.step === 'inventory'));
+  assert.ok(attempt.findings.some(x => x.provider === HTTP));
+  assert.equal(attempt.revision, workingRevision(back.D, back.s.build));
+  assert.equal(part(of(back.D, back.s, 'wrong-revision'), 'runs').items.length, 0);
+  const html = shellHtml(back.D, apply(back.D, back.s, 'build:scenario:read-pinned-commit'));
+  assert.ok(html.includes('Scenario · preflight · revision ' + attempt.revision.slice(7,17)));
+  assert.match(html, /Stopped before a run started/);
+  assert.match(html, /data-t="build:stage:bind"/);
+  const ready = whole(), preview = apply(ready.D, ready.s, 'build:run');
+  assert.equal(runPreflight(ready.D, preview, at), preview);
+});
+
+test('retain-attempt: a project request is visible without changing a different scenario verdict', () => {
+  const { D, s } = whole(['Exact public commit', 200, 'RETURNED']);
+  const failed = { at: '2026-12-26T18:30:00.000Z', ...requestEnded({ log: {}, outcomes: [], error: 'Invalid request' }) };
+  const ran = buildPress(D, s, 'run-fixtures'), project = withAttempt(D, ran, failed);
+  assert.equal(part(of(D, project, 'read-pinned-commit'), 'runs').items.length, 1);
+  assert.equal(of(D, project, 'read-pinned-commit').status, 'passed');
+  const other = withAttempt(D, project, { ...failed, scenario: 'wrong-revision' });
+  assert.equal(of(D, other, 'read-pinned-commit').status, 'passed');
+  assert.equal(of(D, other, 'wrong-revision').status, 'failed');
+});
+
+test('keep-project-evidence: pending, confirmed and retryable saves are distinct in the workspace', () => {
+  const { D, s } = open(files(reader));
+  D.keeping = { state: 'saving', words: 'Keeping 1…' };
+  assert.match(shellHtml(D, s), /role="status">Keeping 1…/);
+  D.keeping = { state: 'saved', words: 'Saved' };
+  assert.match(shellHtml(D, s), /role="status">Saved</);
+  D.keeping = { state: 'failed', why: 'Readback failed', words: 'Retry' };
+  const failed = shellHtml(D, s);
+  assert.match(failed, /Readback failed/);
+  assert.match(failed, /data-t="keep:again"/);
+  assert.doesNotMatch(failed, /role="status">Saved</);
 });
 
 test('retain-attempt: a fixture run is kept for its revision, so a reopened project still shows what passed', () => {

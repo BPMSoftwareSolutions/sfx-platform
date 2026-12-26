@@ -61,7 +61,7 @@ import { ESTATE_FILE, estateChoices, estateWorkspace, loadEstate, convertEstate,
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts } from './page-provider.js';
-import { fixturesRan, requestEnded, saysOf, withAttempt } from './scenario-evidence.js';
+import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
@@ -1075,10 +1075,28 @@ async function makeProject(again = null, sej = null) {
 /** The projects whose files are on their way to being kept, and why the last that wasn't kept wasn't. @type {Set<string>} */
 const onWay = new Set();
 let notKept = '';
+// A quota error must never turn a change into an empty queue and a false Saved.
+/** @type {Map<string, Record<string, string | null>>} */
+const pendingInMemory = new Map();
 /** What this device has written to a project that its conversation doesn't keep yet: each file's text, or null where it was dropped. @param {string} id @returns {Record<string, string | null>} */
-const unkeptOf = (id) => { try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.unkept`) ?? '{}') ?? {}; } catch { return {}; } };
+const unkeptOf = (id) => {
+  if (pendingInMemory.has(id)) return { ...pendingInMemory.get(id) };
+  try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.unkept`) ?? '{}') ?? {}; } catch { return {}; }
+};
 /** @param {string} id @param {Record<string, string | null>} files */
-const setUnkept = (id, files) => { try { localStorage.setItem(`sfx.project.${id}.unkept`, JSON.stringify(files)); } catch { /* the device keeps nothing more */ } };
+const setUnkept = (id, files) => {
+  try {
+    localStorage.setItem(`sfx.project.${id}.unkept`, JSON.stringify(files));
+    pendingInMemory.delete(id);
+  } catch { pendingInMemory.set(id, files); }
+};
+window.addEventListener('beforeunload', event => {
+  const id = fk?.S.ide?.project;
+  if (!onWay.size && ![...pendingInMemory.values()].some(files => Object.keys(files).length)
+    && !(id && fk?.D.resolution?.keeping?.state === 'failed' && Object.keys(unkeptOf(id)).length)) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
 /** What the Files header says of the edits: on their way, not kept (a press keeps them), or kept. @param {string} id */
 function keepingOf(id) {
   const K = W.frontendIde.tree.kept, left = Object.keys(unkeptOf(id)).length, one = born.get(id), Q = W.frontendIde.projects;
@@ -2264,6 +2282,7 @@ function keepBuild(D, s) {
   if (!Object.keys(changed).length) return;
   setUnkept(id, { ...unkeptOf(id), ...changed });
   void keepWritten(id);
+  D.keeping = keepingOf(id);
 }
 /** @param {any} page */
 function runProjectPreview(page) {
@@ -3349,7 +3368,11 @@ function projectPress(t) {
   const need = D.takes ? resolution.needOfPress(D, s, t) : null;
   if (need) return void needPress(D, t, need);
   if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
-  const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, s, resolution.apply(D, s, t));
+  let x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, s, resolution.apply(D, s, t));
+  if (D.takes && t === 'build:run') {
+    try { x = runPreflight(D, x, new Date().toISOString()); }
+    catch (err) { D.bindingNotice = codeOf(err); }
+  }
   showProject(D, x, x.view !== s.view);
   if (/^build:(write|fixture-for):/.test(t) && x.build?.writing && x.build.writing !== s.build?.writing) revealWriting();
   if (x.inspection && x.inspection !== s.inspection) {

@@ -704,17 +704,22 @@ function requestPreview(D, b, src) {
   const file = buildFiles(D,{build:b})[buildCircuitPath(D,{build:b})];
   const page = { request: true, revision: workingRevision(D,b), iface: b.iface, entry:{circuit:file?.digest},
     title: b.spec?.id ?? b.name, source: src, providers: b.spec?.providers ?? [] };
-  const problem = !src || !canonicalBuild(D, b) ? 'Open the canonical feature and resolve the compilation or synchronization errors.'
+  const stop = !src || !canonicalBuild(D, b) ? 'Open the canonical feature and resolve the compilation or synchronization errors.'
     : !src.steps?.length ? 'Complete the circuit in the SEJ editor before running it.'
-    : b.stale ? 'The saved build has changed. Assemble this revision again.'
-    : [openOf(src, b.spec), unboundOf(src)].map((x, i) => (x.length ? `${i ? 'Bind providers' : 'Still to write'} · ${x.map((/** @type {any} */ y) => y.name ?? y).join(', ')}` : '')).filter(Boolean).join(' · ');
+    : b.stale ? 'The saved build has changed. Assemble this revision again.' : '';
+  const open = stop ? [] : openOf(src, b.spec), unbound = stop ? [] : unboundOf(src);
+  const blockers = stop ? [{ code: stop }] : [
+    ...open.map(x => ({ step: x.name, code: x.why })),
+    ...unbound.map(provider => ({ provider, code: 'It is not bound yet.' }))];
+  const problem = stop || [open.length ? 'Still to write · ' + open.map(x => x.name).join(', ') : '',
+    unbound.length ? 'Bind providers · ' + unbound.join(', ') : ''].filter(Boolean).join(' · ');
   const given = Object.fromEntries((src?.given ?? []).map((/** @type {any} */ f) => {
     const schema = f.schema ?? {};
     return [f.name, Object.hasOwn(schema,'const') ? schema.const : schema.type === 'object' ? {} :
       schema.type === 'array' ? [] : schema.type === 'boolean' ? false :
       ['integer','number'].includes(schema.type) ? 0 : ''];
   }));
-  return { page, front:true, problem, text:JSON.stringify(given,null,2), calls:[], pending:false };
+  return { page, front:true, problem, blockers, text:JSON.stringify(given,null,2), calls:[], pending:false };
 }
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
 export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: issuedId(s.build), interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
@@ -1070,8 +1075,9 @@ export function buildPress(D, s, id) {
     }
     case 'gen': return set({ focus: b.focus === `gen:${arg}` ? null : `gen:${arg}`, sel: null }, { dock: true, quiet: false, focus: null });
     // A scenario of the feature selected: its feature opens at its line, and the evidence behind it shows (scenario-evidence.js). Nothing runs.
+    case 'close-evidence': return set({ scenario: null });
     case 'scenario': {
-      if (!b.spec?.scenarios?.some((/** @type {any} */ x) => x.id === arg) || b.scenario === arg) return set({ scenario: null });
+      if (!b.spec?.scenarios?.some((/** @type {any} */ x) => x.id === arg)) return s;
       const line = b.feature.split('\n').findIndex((/** @type {string} */ l) => l.trim().split(/\s+/).includes('@scenario:' + arg)) + 1;
       return set({ scenario: arg, line, sel: null, focus: null }, open(buildFeaturePath(D, b)));
     }
@@ -1360,6 +1366,24 @@ function groupLines(source) {
   return at;
 }
 
+/** A separate control beside each compiled title leaves text selection and typing alone.
+ * Use the tag, since two scenarios can have the same caption. @param {any} b */
+function evidenceGutter(b) {
+  const known = new Set((b.spec?.scenarios ?? []).map((/** @type {any} */ sc) => sc.id));
+  let id = '', buttons = '';
+  for (const [index, line] of (b.feature ?? '').split('\n').entries()) {
+    if (line.trimStart().startsWith('@')) id = line.match(/(?:^|\s)@scenario:([^\s]+)/)?.[1] ?? id;
+    const title = line.match(/^\s*Scenario(?: Outline)?:\s*(.+)$/)?.[1];
+    if (!title) continue;
+    if (known.has(id)) {
+      const label = esc('Show evidence · ' + title);
+      buttons += `<button type="button" data-t="build:scenario:${esc(id)}" style="--row:${index}" aria-pressed="${b.scenario === id}" aria-label="${label}" title="${label}">Evidence</button>`;
+    }
+    id = '';
+  }
+  return buttons ? `<div class="se-gutter">${buttons}</div>` : '';
+}
+
 /**
  * The project editor's code: line numbers, the painted text, each open expression marked with what writes it, a breakpoint on the
  * condition's step, the step paused at and the lines being written. @param {any} D @param {any} f @param {any} b @param {any[]} offers @param {any} site @param {any} ide
@@ -1547,7 +1571,7 @@ export function buildWindows(D, s, ui) {
     const f = files[path];
     if (!f) return null;
     const pane = f.kind === 'feature'
-      ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${editOf(D.languages, specificationOf(D.languages), b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
+      ? `<div class="sr-bfeature" data-path="${esc(f.path)}" data-line="${d.refused?.line ?? b.line ?? ''}">${D.takes ? evidenceGutter(b) : ''}${editOf(D.languages, specificationOf(D.languages), b.feature ?? '', `data-t="input:build-feature" data-form="build-feature" aria-label="${esc(f.path)}" placeholder="${esc(W.featureHint)}"`)}</div>`
       : codeHtml(D, f, b, offers, fileSource(s.ide, f)?.site, s.ide);
     const observed = src && f.kind === 'circuit' && f.path === P.circuits + '/' + src.id + P.sej &&
       (!preview || preview.page.entry.circuit === f.digest);

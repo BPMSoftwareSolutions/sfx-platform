@@ -20,7 +20,7 @@
      "kind": { "enum": ["bind", "request", "fixtures"] },
      "revision": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "The working revision it was made on, by the digest of every file the project keeps but its manifest and this one." },
      "status": { "enum": ["passed", "failed"] },
-     "stage": { "enum": ["bind", "save", "input", "binding", "declaration", "admission", "run", "answer", "outcome", "receipt", "fixtures"], "description": "How far it got." },
+     "stage": { "enum": ["preflight", "bind", "save", "input", "binding", "declaration", "admission", "run", "answer", "outcome", "receipt", "fixtures"], "description": "How far it got. Preflight stops at Run before the request editor opens." },
      "admitted": { "type": "boolean", "description": "Whether the estate admitted a run." },
      "scenario": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The scenario selected when it was made." },
      "input": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },

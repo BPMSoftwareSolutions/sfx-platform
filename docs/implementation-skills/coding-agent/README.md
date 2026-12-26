@@ -323,7 +323,11 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   `keep-layout`.
 - **Each scenario shows its evidence.** `agent/js/scenario-evidence.js` works out what a scenario of a Build project has behind
   it: its Gherkin, compiled SEJ, bindings, fixtures and runs, and one status with its reason. Explorer lists the scenarios
-  under the feature file, and selecting one (`build:scenario:<id>`) draws the trail in the Scenario window and runs nothing.
+  under the feature file. Selecting one or pressing **Evidence** beside its title in the editor
+  (`build:scenario:<id>`) reveals Scenario run without executing anything. Pressing **Run** on an
+  unfinished circuit records a preflight even before the input editor opens. Inspect **Runs** for the stage,
+  revision and scope. A historical bind failure cannot explain a missing binding on a new revision.
+  Wait for **Saved** after readback or retry the failed save. Reopen to verify persistence.
   What was tried is kept in the project as `evidence/attempts.json`
   (`frontend/contracts/project-attempts.schema.json`), outside the revision it is about. A run's outcome is read by the
   shared engine's `outcomeReceipt` (`sej/js/estate-fixtures.js`), here and in Explorer. The Gherkin compiler leaves a step
