@@ -230,6 +230,35 @@ test('estate-compiler: compile exact saved text, retain edited rule, binding and
   assert.throws(() => estateCompiled(D,edited,answer), /different feature/);
 });
 
+// Reader run 1cf768cd returned intent after outcomes and when after expression.
+// The editor used to mark its own successful run as an earlier revision on reload.
+test('estate-compiler: equivalent object order keeps the saved circuit bytes and the current receipt', async () => {
+  const p = open(files(conditioned.replace('  Background:', '  Use only the public GitHub API.\n\n  Background:')));
+  const { D, s } = p, before = buildKeptFiles(D,s), revision = workingRevision(D,s.build);
+  const { result, log, run } = compilerCase(p);
+  const { intent, ...fields } = result.circuit;
+  assert.ok(intent);
+  result.circuit = { ...fields, intent };
+  const tree = result.circuit.steps.findIndex(x => x.name === 'tree');
+  const { when, ...rest } = result.circuit.steps[tree];
+  assert.ok(when);
+  result.circuit.steps[tree] = { ...rest, when };
+  const answer = await run();
+  const next = estateCompiled(D,s,answer);
+  assert.equal(workingRevision(D,next.build),revision);
+  assert.deepEqual(buildKeptFiles(D,next),before);
+  const complete = withAttempt(D,next,{ ...log, status:'passed', stage:'outcome', outcome:'COMPILED', findings:[] });
+  const back = open(buildKeptFiles(D,complete));
+  assert.equal(attemptsOf(back.s.build)[0].revision,workingRevision(back.D,back.s.build));
+  assert.equal(part(of(back.D,back.s,'read-pinned-commit'),'runs').items[0].status,'ready');
+  const changed = structuredClone(answer);
+  delete changed.circuit.steps[tree].when;
+  assert.throws(() => estateCompiled(D,s,changed),/unbound scaffold/);
+  const reordered = structuredClone(answer);
+  reordered.circuit.steps.reverse();
+  assert.throws(() => estateCompiled(D,s,reordered),/unbound scaffold/);
+});
+
 test('compiler-stopped: missing declaration is kept for every scenario without sending the source or disturbing the circuit',async () => {
   const { D,s } = open(files(reader)), { io,log,run } = compilerCase({D,s});
   io.read = async () => ({ status:404, code:'CAPABILITY_NOT_FOUND' });

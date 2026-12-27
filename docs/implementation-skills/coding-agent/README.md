@@ -122,7 +122,10 @@ newline and its UTF-8 SHA-256 digest under `feature` in `compile-gherkin-request
 selected definition, the live run and its declared outcome. Only a confirmed `COMPILED` return
 in `compiled-feature.v1` can supply the specification and unbound scaffold. During migration
 the editor also requires parity with its draft grammar and replays existing edits and bindings.
-Compare the saved operations, guards and fixtures after reopening. A difference stops adoption.
+The editor keeps the file's field order when the returned JSON has equivalent object keys.
+A changed guard, reordered operation or changed working revision stops adoption before a write.
+Compare the saved operations, guards and fixtures after reopening. The successful compile
+should still say **Ready** in the scenario's evidence on that same revision.
 
 Open a scenario's **Evidence** and inspect **Runs** or `evidence/attempts.json`. Compilation
 attempts cover the whole feature. A stop at declaration resolution has no run ID. A compiler

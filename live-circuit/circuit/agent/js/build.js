@@ -251,6 +251,16 @@ export function compileTransformFeature(D, text) {
   return circuitOf(source);
 }
 
+/** A project revision hashes the pretty-printed bytes. After checking parity,
+ * take the compiler's values in the same object field order as a fresh open.
+ * Array order is part of the contract and is never repaired here.
+ * @param {any} value @param {any} layout @returns {any} */
+function inFileOrder(value, layout) {
+  if (Array.isArray(value)) return value.map((item, i) => inFileOrder(item, layout[i]));
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.keys(layout).map(key => [key, inFileOrder(value[key], layout[key])]));
+}
+
 /** Install only a verified compiler return. During migration, require parity
  * with the editor's draft grammar before replaying the engineer's own edits.
  * Reopening still reads the saved SEJ and stage files, never executable
@@ -267,10 +277,13 @@ export function estateCompiled(D, s, answer) {
     throw Error('An outcome refers to a missing step.');
   if (canonical(circuit) !== canonical(draft))
     throw Error('The unbound scaffold disagrees with the saved feature. Check operations, guards, inputs and outcomes.');
-  const build = { ...b, spec, scaffold:circuit };
+  const scaffold = JSON.stringify(circuit) === JSON.stringify(draft) ? circuit : inFileOrder(circuit,draft);
+  const build = { ...b, spec, scaffold };
   const before = worldOf(D, workOf(b)), after = worldOf(D, workOf(build));
   if (canonical(before) !== canonical(after) || !canonicalBuild(D, build))
     throw Error('Compilation would change saved operations, bindings, edits or fixtures.');
+  if (workingRevision(D,build) !== workingRevision(D,b))
+    throw Error('Compilation would change the saved project revision.');
   return { ...s, build };
 }
 /** The provider a feature's row gives its step: none for one the project works out itself, which has nothing to bind. @param {any} row */

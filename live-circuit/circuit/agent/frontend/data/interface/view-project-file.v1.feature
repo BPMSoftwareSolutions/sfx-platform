@@ -492,6 +492,9 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I can follow the provider run and open its evidence
     And the editor uses the returned specification and scaffold for the saved text
     And my compatible edits, bindings and fixtures survive reopening
+    And the saved SEJ keeps its revision when only the order of object fields differs
+    And after reopening I see Ready for that run in the scenario evidence
+    And a change to the order of steps or to a guard stops compilation
     And opening a feature starts no provider run
 
   @scenario:compiler-stopped @providers:sej-editor,compile-gherkin,ide-js
