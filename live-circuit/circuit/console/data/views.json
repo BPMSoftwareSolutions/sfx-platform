@@ -822,6 +822,7 @@
     "page": "rows",
     "statement": "database",
     "invocation": "connect",
+    "invoke-scenario": "stages",
     "transformation": "sparkle",
     "other": "layers",
     "port": "plug",
