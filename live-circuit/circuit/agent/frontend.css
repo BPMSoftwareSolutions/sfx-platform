@@ -1875,6 +1875,7 @@
   .sr-bwrite { display: grid; gap: 8px; min-width: 0; }
   /* The text and the field over it are one height and scroll as one, so a click lands on the text it shows. */
   .sr-bwrite > .ca-edit { max-height: 24em; grid-template-rows: max-content; }
+  textarea.sr-plain-fixture { box-sizing: border-box; min-width: 0; min-height: 0; width: 100%; flex: 1 1 40%; overflow: auto; resize: none; font: 13px/1.5 monospace; color: var(--ink); background: var(--bg); }
   .sr-bgen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
   .sr-bgen > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); min-width: 0; }
   .sr-bgen .sr-pcell { overflow-wrap: normal; }

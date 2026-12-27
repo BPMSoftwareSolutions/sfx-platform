@@ -231,8 +231,11 @@ export function trailHtml(D, s) {
   const row = (/** @type {any} */ x, /** @type {string} */ part) => `<li>${mark(x.status)}<div><strong>${esc(x.name)}</strong>${scope(x)} <span>${esc(x.why)}</span>${(x.runs ?? []).map((/** @type {any} */ r) => `<p class="se-run">${runLink(r)}</p>`).join('')}</div>`
     + `<span class="se-acts">${x.write ? button(x.write, part === 'fixtures' ? 'Write fixture' : 'Write in SEJ', `${part === 'fixtures' ? 'Write fixture' : 'Write in SEJ'} · ${x.name}`) : ''}${x.run ? button(x.run, 'Run fixtures') : ''}${x.open ? button(x.open, 'Open', `Open · ${x.name}`) : ''}</span></li>`;
   const none = /** @type {Record<string, string>} */ ({ fixtures: 'It names no fixture. Name one under Examples in the feature.', bindings: 'It calls no provider.', runs: 'No attempt to bind or send a request is kept for it.', circuit: 'The feature has not compiled yet.' });
-  const bind = !D.bindingBusy && e.parts.some((/** @type {any} */ p) => p.part === 'bindings' && p.status === 'blocked')
-    ? button('build:stage:bind', 'Bind providers') : '';
+  const bindings = e.parts.find((/** @type {any} */ p) => p.part === 'bindings');
+  const estate = bindings?.items.some((/** @type {any} */ item) =>
+    s.build.spec.providers.some((/** @type {any} */ p) => p.kind === 'capability' && p.id === item.name));
+  const bind = !D.bindingBusy && (bindings?.status === 'blocked' || estate)
+    ? button('build:stage:bind', bindings.status === 'blocked' ? 'Bind providers' : 'Rebind providers') : '';
   return `<section class="sr-scen se-trail" data-evidence="${esc(e.id)}" aria-label="${esc(e.title)}"><header>${mark(e.status)}<strong>${esc(e.title)}</strong>${bind}${button('build:close-evidence', 'Close')}</header><p role="status">${esc(e.why)}</p>`
     + e.parts.map((/** @type {any} */ p) => `<section data-part="${p.part}"><h4>${esc(headOf(D, p.part))}</h4>${p.items.length ? `<ol>${p.items.map((/** @type {any} */ x) => row(x, p.part)).join('')}</ol>` : `<p class="ed-note">${esc(none[p.part] ?? '')}</p>`}</section>`).join('')
     + (s.build.attemptsUnread ? `<p class="ed-note" role="alert">${esc(ATTEMPTS)} can’t be read, so nothing tried here is kept. Correct or remove it.</p>` : '') + '</section>';

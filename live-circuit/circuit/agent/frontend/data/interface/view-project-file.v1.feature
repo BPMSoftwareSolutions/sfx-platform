@@ -228,6 +228,24 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a failed bind names each provider it could not bind and why
     And a changed declaration stops the request before it runs
 
+  @scenario:rebind-providers @providers:ide-js
+  Scenario: Refresh the providers of a saved project
+    Given my scenario has a saved estate provider binding
+    When I press Rebind providers in its evidence
+    Then I see the current provider revision and contracts in the saved binding
+    And I can reopen the project and run it against that revision
+    And a failed rebind keeps the previous bindings and shows the reason
+    And a local calculation offers no provider to rebind
+
+  @scenario:large-fixture @providers:ide-js
+  Scenario: Keep a large provider answer without freezing the editor
+    Given my last request returned a large provider answer
+    When I press Write fixture
+    Then I can read and edit the full request and its answers as plain text
+    And Keep saves every value I reviewed
+    And I can reopen the fixture file and run its checks
+    And smaller files keep their syntax colours and line controls
+
   @scenario:worked-out-step @providers:sej-editor,ide-js
   Scenario: Compile a step the project works out itself
     Given a provider row names the transformation port

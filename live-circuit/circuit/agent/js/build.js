@@ -1462,6 +1462,8 @@ function evidenceGutter(b) {
  * condition's step, the step paused at and the lines being written. @param {any} D @param {any} f @param {any} b @param {any[]} offers @param {any} site @param {any} ide
  */
 function codeHtml(D, f, b, offers, site, ide) {
+  if (f.kind === 'fixtures' && largeFixture(f.text))
+    return `<textarea readonly class="sr-plain-fixture" wrap="off" spellcheck="false" data-path="${esc(f.path)}" aria-label="${esc(f.path)}">${esc(f.text)}</textarea>`;
   const W = D.build.words, lines = linesOf(D.languages, f.language, f.text, site), source = f.text.split('\n'), circuit = f.kind === 'circuit';
   const groups = circuit ? groupLines(source) : {}, lineOf = (/** @type {string} */ g) => groups[g]?.[0] ?? -1, w = workOf(b);
   const src = sourcesOf(D, w)[0], dbg = b.debug && src ? runOf(D, src, src.examples.find((/** @type {any} */ x) => x.label === b.debug)) : null;
@@ -1527,6 +1529,10 @@ function generationHtml(D, b, src, d, ui) {
     + `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.keepFixtures)}</span>`, 'act primary', W.keepFixturesAbout)}</div></section>`;
 }
 
+// Keep the original value. Building spans for every token in a large receipt can stall the editor before Keep appears.
+/** @param {string} text */
+const largeFixture = text => text.length > 256 * 1024;
+
 /** SEJ being typed: a field in colour as it is typed, what it reads or why it isn't SEJ yet, and Keep once it is. @param {any} D @param {any} b @param {any} ui */
 function typingHtml(D, b, ui) {
   const W = D.build.words, wr = b.writing, st = wr.condition ? null : stageOf(D, wr.stage), at = wr.condition ? breakAt(sourcesOf(D, workOf(b))[0] ?? null, b) : null;
@@ -1534,7 +1540,9 @@ function typingHtml(D, b, ui) {
   const v = wr.text.trim() ? sejOf(wr.text) : null;
   const note = wr.error || (!v ? W.sejHint : v.error ? fill(W.notSej, { says: v.error }) : wr.condition ? fill(W.reads, { reads: pathsRead(v.value).join(', ') || W.none }) : W.sejReady);
   return `<section class="sr-bdebug sr-bwrite" data-writing="${esc(wr.condition ? at : wr.group)}"><header>${icon(wr.condition ? GL.condition : GL.edit)}<b>${esc(title)}</b>${ui.btn('build:cancel', icon(GL.close), 'tb icon-only', W.cancel)}</header>`
-    + editOf(D.languages, 'json', wr.text, `data-t="input:build-sej" data-form="build-sej" aria-label="${esc(title)}" placeholder="${esc(W.sejHint)}"`)
+    + ((wr.kind === 'fixture' || wr.revising) && largeFixture(wr.text)
+      ? `<textarea class="sr-plain-fixture" rows="14" wrap="off" spellcheck="false" data-t="input:build-sej" data-form="build-sej" aria-label="${esc(title)}">${esc(wr.text)}</textarea>`
+      : editOf(D.languages, 'json', wr.text, `data-t="input:build-sej" data-form="build-sej" aria-label="${esc(title)}" placeholder="${esc(W.sejHint)}"`))
     + `<p class="sr-q"${v?.error || wr.error ? ' role="alert"' : ''}>${icon(v?.error || wr.error ? GL.counterexample : wr.condition ? GL.condition : GL.code)}<span>${esc(note)}</span></p>`
     + (v && !v.error && !wr.error ? `<div class="sr-bacts">${ui.btn('build:keep', `${icon(GL.accept)}<span>${esc(W.keep)}</span>`, 'act primary', W.keepAbout)}</div>` : '') + '</section>';
 }

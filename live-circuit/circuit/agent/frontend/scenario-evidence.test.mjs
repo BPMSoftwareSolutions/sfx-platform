@@ -96,6 +96,45 @@ function whole(...fixtures) {
 }
 const of = (D, s, scenario) => scenarioEvidence(D, s).scenarios.find(x => x.id === scenario);
 
+test('rebind-providers: only a bound estate call offers a refresh, which keeps edits and updates the saved pin', () => {
+  const show = (D, s) => shellHtml(D, apply(D,s,'build:scenario:read-pinned-commit'));
+  const fresh = open(files(settledTree));
+  assert.match(show(fresh.D, fresh.s), /title="Bind providers"/);
+  const { D, s } = whole(['Exact public commit', 200, 'RETURNED']);
+  assert.match(show(D,s), /data-t="build:stage:bind" title="Rebind providers"/);
+  assert.doesNotMatch(show({ ...D, bindingBusy:true },s), /title="Rebind providers"/);
+  const local = open(files(settledTree.replace('@providers:' + HTTP + ',' + TRANSFORM, '@providers:' + TRANSFORM)));
+  assert.doesNotMatch(show(local.D,bind(local.D,local.s)), /title="Rebind providers"/);
+  const next = { ...port, definitionDigest:'b'.repeat(64), resultContract:'refreshed.v1' };
+  const data = { ...D, ports:[{ ...next, declared:next }] };
+  const bound = buildPress(data,s,'stage:bind');
+  const back = open(buildKeptFiles(data,bound));
+  const reopened = sourceOf(back.D,back.s);
+  assert.equal(reopened.providers[0].definitionDigest, next.definitionDigest);
+  assert.equal(reopened.providers[0].resultContract, next.resultContract);
+  assert.deepEqual(reopened.examples,sourceOf(D,s).examples);
+  assert.equal(sourceOf(D,s).providers[0].definitionDigest, port.definitionDigest);
+});
+
+test('large-fixture: show the entire editable answer and reopen it without rendering a span per token', () => {
+  const { D, s } = whole();
+  const value = answers(200);
+  value.tree.body = 'x'.repeat(270000) + '</textarea>last';
+  const data = { ...D, build:{ ...D.build, run:{ given, answers:value } } };
+  const draft = buildPress(data,s,'fixture-for:Exact public commit');
+  const html = shellHtml(data,draft);
+  assert.match(html, /<textarea class="sr-plain-fixture"[^>]*data-form="build-sej"/);
+  assert.ok(html.includes('&lt;/textarea&gt;last'));
+  const f = JSON.parse(draft.build.writing.text);
+  f.expect.outcome = 'RETURNED';
+  const kept = buildPress(data,buildType(data,draft,'input:build-sej',JSON.stringify(f)),'keep');
+  const back = open(buildKeptFiles(data,kept));
+  const edit = buildPress(back.D,back.s,'revise-fixture:Exact public commit');
+  assert.deepEqual(JSON.parse(edit.build.writing.text).answers,value);
+  assert.match(shellHtml(back.D,edit), /<textarea readonly class="sr-plain-fixture"/);
+  assert.doesNotMatch(shellHtml(D,buildPress(D,s,'fixture-for:Exact public commit')), /sr-plain-fixture/);
+});
+
 test('saved-project-input: only saved bytes and the matching fixture run may cross the project boundary', () => {
   const { D, s } = whole(['Exact public commit', 200, 'RETURNED']);
   const kept = buildKeptFiles(D, fixturesRan(D,s,apply(D,s,'build:part:fixtures'),'2026-12-26T18:00:00.000Z'));
