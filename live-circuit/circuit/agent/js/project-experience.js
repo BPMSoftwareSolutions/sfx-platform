@@ -361,6 +361,9 @@ export function projectExperience(p) {
   const turn = A.resolutionExperience.consumers.find((/** @type {any} */ c) => c.kind === 'agent')?.id;
   // A project made in Build opens in Build, a new project exactly as the design starts it; any other on Transform.
   const build = p.build ? buildScene() : null;
+  // A project of converted estate capabilities can hold Build content of its own: Build runs there on the frontend kernel as in any Build
+  // project, so its runners and kernel are served before the first page is authored (run-page.v1 build-beside-estate).
+  const builds = build ?? (p.estate ? buildScene() : null);
   // The catalogue's commands Transform takes: every capability or agent of the experience contract that a need of its scene names.
   const catalogued = new Set(A.resolutionExperience.consumers.filter((/** @type {any} */ c) => ['capability', 'agent'].includes(c.kind)).map((/** @type {any} */ c) => c.id));
   const takes = [...new Set(needs.filter((/** @type {any} */ n) => n.beats.some((/** @type {string} */ b) => b.startsWith(`${scene}#`))).flatMap((/** @type {any} */ n) => n.by).filter((/** @type {string} */ id) => catalogued.has(id)))];
@@ -384,17 +387,17 @@ export function projectExperience(p) {
     // Every window of the workspace is laid out from the windows document; Build's words, stages and tiles are served, and its example isn't.
     // A project made in Build runs its circuit on the frontend kernel, node-page (kernel/data/kernel.json): the page's own run of the Node law, a
     // real execution with only its providers' answers taken from the fixture or the engineer's input, so what it runs is served (D.runs).
-    windows: A.resolutionWindows, build: build ? { ...A.resolutionBuild, kernel: FK.kernel.id } : A.resolutionBuild, language: editLanguage(),
+    windows: A.resolutionWindows, build: builds ? { ...A.resolutionBuild, kernel: FK.kernel.id } : A.resolutionBuild, language: editLanguage(),
     // What Transform's ask and the Rules view wait on, until the page itself sends the ask and reads the resolver (servedTo): Transform on
     // the agent's turn (the experience contract's consumer of kind agent), the Rules view on the resolver the ruleset names.
-    agent: turn, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)), runs: build ? buildRunners({ needs, experience: A.resolutionExperience }) : [],
+    agent: turn, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)), runs: builds ? buildRunners({ needs, experience: A.resolutionExperience }) : [],
     waits: { transform: needs.find((/** @type {any} */ n) => turn && n.by.includes(turn)) ?? null,
       [surface.views[1].id]: needs.find((/** @type {any} */ n) => n.by.includes(A.resolutionRuleset.capability)) ?? null },
     takes: { transform: takes },
     // It opens on its entry file, from the repository, with nothing done: no file at all where the project names none it holds.
     scenes: { [scene]: { id: scene, start: { view: surface.views[0].id, rev: rev.id, file: entry ? `${paths.repository}/${entry}` : '' }, chapters: [] },
       // Build's project is named by the id identity issued it under (build-project.v1 project).
-      ...(build ? { [build]: { id: build, start: { build: p.id, dock: true }, chapters: [] } } : {}) },
+      ...(builds ? { [builds]: { id: builds, start: { build: p.id, dock: true }, chapters: [] } } : {}) },
     start: build ?? scene,
     shell: { places: N.places, bar: N.bar, status: N.status, session: N.session, trail: N.trail, dock: N.dock, rail: N.rail },
   }, p.active ?? null);

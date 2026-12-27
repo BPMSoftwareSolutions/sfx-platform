@@ -828,7 +828,7 @@ async function frontendRead() {
       const { build, code } = projectFilesOf({ ...data.projectCode, ...fk.S.ide.files });
       // The import pins its files by digest: its commit names the revision only while every one of them stands.
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
-      const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build });
+      const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build, estate: data.estateText !== undefined });
       X.fileIssues = data.fileIssues;
       X.inputProjects = (data.places?.projects ?? []).filter((/** @type {any} */ p) => p.projectId !== P.id && !p.repository?.repo)
         .map((/** @type {any} */ p) => ({ id:p.projectId, name:p.name }));
@@ -846,20 +846,30 @@ async function frontendRead() {
       if (data.pageText) Object.assign(X, { pageText: data.pageText, pageKernel: data.kernel });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
+      // A project of converted estate capabilities keeps its estate workspace whatever else it holds.
+      const estate = data.estateText !== undefined ? (X.estateProject = estateWorkspace(X, data.estateText, data.snapshot.files)) : null;
       // Reopened where it was from the files it keeps, its feature and SEJ included; one that keeps nothing of Build's but its manifest opens
       // named and reached as the engineer chose when it was made: the presses Build's first beat makes, with their own name and interface.
-      if (build) state = buildOpened(X, state, code, (y) => resolution.namedBuild(X, y, P.name, build.interface));
+      // Build reopens only from its own files: the estate workspace's, named by its pins, are never read as Build's.
+      if (build) {
+        const wp = X.surface.workspace.paths;
+        const own = estate ? Object.fromEntries(Object.entries(code).filter(([p]) => p === wp.manifest || !(p in estate.files))) : code;
+        state = buildOpened(X, state, own, (y) => resolution.namedBuild(X, y, P.name, build.interface));
+      }
       // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
       const lay = keptLayout();
       if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
-      if (data.estateText !== undefined) {
-        const workspace = X.estateProject = estateWorkspace(X, data.estateText, data.snapshot.files);
-        const P = X.surface.workspace.paths;
-        state.ide = { ...openWorkspace(X, P.manifest), expanded: [P.features, P.circuits] };
+      if (estate) {
+        const wp = X.surface.workspace.paths;
+        const estateIde = { ...openWorkspace(X, wp.manifest), expanded: [wp.features, wp.circuits] };
+        // A converted project that keeps Build content opens in Build; the estate workspace stands one press away, its other face
+        // (run-page.v1 build-beside-estate).
+        if (build) state = { ...state, aside: { build: null, ide: estateIde } };
+        else state.ide = estateIde;
         showProject(X, state);
         const current = () => fk?.D.resolution === X;
         // A converted project is already open, from its own files.
-        if (!workspace.converted) await loadEstate(X, workspace, estateRead, current);
+        if (!estate.converted) await loadEstate(X, estate, estateRead, current);
         if (current()) drawFrontend();
         return;
       }
@@ -964,8 +974,9 @@ async function projectRead(data, id, kernels, code) {
   data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
   data.transformIndexes = edits.map((/** @type {any} */ e) => e.file).filter((/** @type {string} */ f) => f.startsWith('scenarios/transform-features/'));
   if (edits.some((/** @type {any} */ e) => e.file === CHECKPOINT)) data.checkpointText = draft[CHECKPOINT] ?? '';
-  // Only an identity-kept project edit can select estate reads. A repository file cannot.
-  if (!record.repository?.repo && !draft[DECLARED] && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
+  // Only an identity-kept project edit can select estate reads. A repository file cannot. Build's manifest is never read as the frontend
+  // kernel's declaration, so a converted project that keeps Build content keeps its estate workspace too.
+  if (!record.repository?.repo && (!draft[DECLARED] || !!projectFilesOf(draft).build) && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
   data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
   data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;

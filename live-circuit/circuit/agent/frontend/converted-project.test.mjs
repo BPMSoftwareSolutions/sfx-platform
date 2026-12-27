@@ -12,7 +12,7 @@ import { inputAdmissionOf } from '../../workbench/js/runs.js';
 import { W } from '../js/data.js';
 import { foldEdits, ideChoose, ideTargets, selectShown, startRequest } from '../js/ide.js';
 import { saveSnapshot } from '../js/github-project.js';
-import { projectExperience } from '../js/project-experience.js';
+import { projectExperience, projectFilesOf } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
 import { apply, initial, openProviderTrace, shellHtml, targets, typeIn } from '../js/resolution-view.js';
 import { CONVERTER, ESTATE_FILE, askFields, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
@@ -34,8 +34,10 @@ const converter = (over = (/** @type {any} */ a) => a) => {
 };
 const io = (over) => { const c = converter(over); return { ...c, current() {} }; };
 const convert = async () => convertedSnapshot('Several', await convertEstate(pins, io()));
-const open = (/** @type {Record<string, string>} */ files) => {
-  const D = projectExperience({ id: '12345678-0000-4567-bbbb-123456789abc', name: 'Several', glyph: 'folder', code: {}, from: null, entry: null });
+const open = (/** @type {Record<string, string>} */ files, /** @type {string | undefined} */ build = undefined) => {
+  const D = projectExperience({ id: '12345678-0000-4567-bbbb-123456789abc', name: 'Several', glyph: 'folder',
+    code: build ? { 'project.json': build } : {}, from: null, entry: null, estate: true,
+    build: build ? projectFilesOf({ 'project.json': build }).build : undefined });
   D.estateProject = estateWorkspace(D, files[ESTATE_FILE], files);
   return D;
 };
@@ -289,4 +291,36 @@ test('watch-request: the finished run owns a document with the circuit, the outc
   assert.match(traced, /Integrated circuit/, 'the run owns a document beside the files');
   assert.match(traced, /ADAPTED_EVIDENCE_BINDING/, 'the outcome it reached is shown');
   assert.match(traced, /Its answer/, 'the response is shown with the run');
+});
+
+test('build-beside-estate: Build opens beside the converted capabilities, and each face keeps its state', async () => {
+  const D = open((await convert()).files);
+  assert.ok(D.runs.length && D.build.kernel, 'Build runs on the frontend kernel in a converted project');
+  const estateFace = { ...initial(D, D.start), ide: { ...openWorkspace(D, circuit), expanded: ['features'] } };
+  assert.match(shellHtml(D, estateFace), /data-t="build:page"/, 'Build stands in the project toolbar');
+  const build = apply(D, estateFace, 'build:page');
+  assert.ok(build.build && !build.build.created, 'Build opens its own new-project editor');
+  const html = shellHtml(D, build);
+  assert.match(html, /data-t="build:workspace"/, 'Estate capabilities leads back to the circuits');
+  assert.doesNotMatch(html, /data-t="ide:ask"/, 'Build stands in front of the estate run');
+  const back = apply(D, build, 'build:workspace');
+  assert.equal(back.build, null, 'the estate workspace returns');
+  assert.equal(back.ide.file, circuit, 'the estate face keeps its open circuit');
+  assert.deepEqual(back.ide.expanded, ['features'], 'the estate face keeps its explorer');
+  assert.match(shellHtml(D, back), /data-t="ide:ask"/, 'the estate face keeps Run');
+  const again = apply(D, back, 'build:page');
+  assert.ok(again.build && again.ide.enabled, 'Build returns as it was left');
+});
+
+test('build-beside-estate: a converted project that keeps Build content opens in Build, the estate workspace one press away', async () => {
+  const manifest = JSON.stringify({ project: '12345678-0000-4567-bbbb-123456789abc', interface: 'ui', files: [] });
+  const D = open((await convert()).files, manifest);
+  const s0 = initial(D, D.start);
+  assert.ok(s0.build, 'the project opens in Build');
+  assert.ok(D.estateProject.pins.length, 'the estate capabilities stay with the project');
+  const back = apply(D, s0, 'build:workspace');
+  assert.equal(back.build, null, 'Estate capabilities opens the converted circuits');
+  assert.ok(D.estateProject.files[back.ide.file], 'the estate face opens on the estate manifest');
+  const again = apply(D, back, 'build:page');
+  assert.ok(again.build, 'Build returns with the project');
 });

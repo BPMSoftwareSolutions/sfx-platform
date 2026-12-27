@@ -139,6 +139,21 @@ Feature: Run an SEJ project in Project code
     Then the page names each capability that changed
     And it starts no run
 
+  @scenario:build-beside-estate @providers:ide-js
+  Scenario: Build the project's own page beside converted capabilities
+    Given my project keeps converted estate capabilities
+    When I press Build in the project toolbar
+    Then Build opens to author the project's own feature, circuit and page
+    And Estate capabilities returns me to the converted circuits and the local debugger
+    And each face keeps its open files while the other is in front
+
+  @scenario:reopen-beside-estate @providers:ide-js
+  Scenario: Reopen a converted project that keeps a page
+    Given my converted project keeps Build's manifest and files
+    When I open the project
+    Then it opens in Build with Run beside Window
+    And the estate capabilities stay in the project, one press away
+
   @scenario:changed-page @providers:ide-js
   Scenario: A changed build needs assembly
     Given a file has changed since assembly

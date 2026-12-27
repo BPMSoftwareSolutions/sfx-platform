@@ -357,6 +357,22 @@ const pressedAs = (D, s, t) => (s.build && t === 'build:part:fixtures' ? 'build:
   : s.build && t.startsWith('build:part:fixture:') ? (s.lang?.breaks?.length ? `lang:replay:${t.slice(19)}` : `build:drive:${t.slice(19)}`)
   : !s.build && (t === 'part:fixtures' || t.startsWith('part:fixture:')) ? fixtureTarget(D, s, t) ?? t : t);
 /** @param {any} D @param {any} s @param {string} t */
+/**
+ * The two faces of a converted project that holds Build content, swapped in place: Build, and the estate workspace with its circuits and
+ * local debugger. Each face keeps its open files, selection and language views while the other is in front, and the first press of Build
+ * opens Build's own new-project editor, exactly as a Build scene starts (run-page.v1 build-beside-estate). @param {any} D @param {any} s
+ * @param {string} id `workspace` to the estate workspace, `page` to Build
+ */
+function buildBeside(D, s, id) {
+  if (id === 'workspace' ? !s.build : s.build) return s;
+  const P = D.surface.workspace.paths;
+  const to = s.aside ?? (id === 'workspace'
+    ? { build: null, ide: { ...openWorkspace(D, P.manifest), expanded: [P.features, P.circuits] }, lang: null, prove: null }
+    : { build: buildStart(D.project.id), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] }, lang: null, prove: null });
+  return { ...s, ...SHUT, build: to.build ?? null, ide: to.ide, lang: to.lang ?? null, prove: to.prove ?? null,
+    aside: { build: s.build ?? null, ide: s.ide, lang: s.lang ?? null, prove: s.prove ?? null } };
+}
+
 function press(D, s, t) {
   t = pressedAs(D, s, t);
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
@@ -386,6 +402,8 @@ function press(D, s, t) {
   switch (kind) {
     case 'explorer': return workspaceAction(D,{...s,ide:{...s.ide,tracked:explorerPath(D,s)}},workspaceApi(D,s),'explorer');
     case 'build': {
+      // A converted project's two faces, swapped in place: Build, and the estate workspace (run-page.v1 build-beside-estate).
+      if (D.estateProject && (id === 'workspace' || id === 'page')) return buildBeside(D, s, id);
       // A part, a tile or a record of Build's pressed: the inspector shows it, in place of a language view's record.
       // In the proof, a kernel pressed above a provider opens that kernel's implementation of it (agent/js/prove.js).
       const x = proveOpened(D, s, buildPress(D, s, id), id), y = x.prove && /^(part|tile|show|strip):/.test(id) ? { ...x, prove: { ...x.prove, sel: null, focus: null } } : x;
@@ -1781,10 +1799,11 @@ function viewbar(D, s) {
   const runButton = (/** @type {string} */ action) => btn(action, icon(GL.execute) + esc(W.runPage), 'tb sr-go');
   const explain = (/** @type {string} */ why) => runButton('project:run-help') +
     (s.runHelp ? `<span class="hint" role="status">${esc(why)}</span>` : '');
-  if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.estateProject.files[s.ide.file]?.program
+  if (D.estateProject && !s.build) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.estateProject.files[s.ide.file]?.program
     ? runButton('ide:ask') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
-    ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '')}
+    ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '') +
+    btn('build:page', 'Build', 'tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build')}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
   const saved = (D.imported ?? D).checkpoint;
   const checkpoint = saved?.complete ? null : saved;
@@ -1820,7 +1839,9 @@ function viewbar(D, s) {
   if (s.build) {
     const compile = D.takes && s.build.feature ? compilationTools(D, s.build) : '';
     const label = s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle;
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    // The converted project's other face: its estate circuits and local debugger, kept as the engineer left them.
+    const beside = D.estateProject ? btn('build:workspace', 'Estate capabilities', 'tb', 'Back to the converted circuits and the local debugger') : '';
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${beside}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
@@ -2479,7 +2500,7 @@ function scenarioRun(D, s) {
     const frame = s.ide.frames.at(-1), result = s.ide.result;
     const status = s.ide.message || (frame ? [frame.fixture, D.surface.workspace.words.paused, frame.events[frame.index].name].join(' · ')
       : result ? [result.fixture, result.kernel, result.detail || result.outcome].join(' · ') : '');
-    if (D.estateProject && !status) return '<div class="sr-scen"><p class="ed-note">Open a circuit to debug a fixture or enter your own input. Provider answers are local to this session.</p></div>';
+    if (D.estateProject && !s.build && !status) return '<div class="sr-scen"><p class="ed-note">Open a circuit to debug a fixture or enter your own input. Provider answers are local to this session.</p></div>';
     if (status) return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
   const preview = buildPreview(D, s);
@@ -2675,15 +2696,17 @@ function page(D, s) {
 /** Use the same sources, bindings and fixture kernels as the assembly.
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
-  if (D.estateProject) return { files: D.estateProject.files, doc: null, issue: null, span: () => null,
-    world: { label: D.project.name, digest: D.estateProject.digest },
-    buildRun: (/** @type {any} */ file, /** @type {any} */ fixture) => debugEstate(file, fixture, s.ide.estateInputs?.[file.path]) };
-  const R = ctx(D);
+  // In a project that also keeps converted estate capabilities, Build's files drive while Build is in front; the estate workspace is the
+  // project's other face, one press away (run-page.v1 build-beside-estate).
   if (s.build) {
     const B = projectData(D, s.build.project);
     return { files: buildEditorFiles(D, s), doc: null, world: { label: s.build.name, digest: '' }, issue: null, span: () => null,
       buildRun: (/** @type {any} */ file, /** @type {any} */ fixture) => buildFixtureRun(B, file.program, fixture) };
   }
+  if (D.estateProject) return { files: D.estateProject.files, doc: null, issue: null, span: () => null,
+    world: { label: D.project.name, digest: D.estateProject.digest },
+    buildRun: (/** @type {any} */ file, /** @type {any} */ fixture) => debugEstate(file, fixture, s.ide.estateInputs?.[file.path]) };
+  const R = ctx(D);
   const doc = docOf(D, s);
   // The verified assembly supplies controlled inputs. Only the kernel
   // running the current buffer can supply the result of a file session.
