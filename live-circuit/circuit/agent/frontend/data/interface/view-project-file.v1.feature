@@ -255,6 +255,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then the capability and the port are each bound to their current estate revision
     And the port's binding says the estate declares no input or result contract for it
     And the provider the estate does not declare stays unbound and is named with the reason
+    And I can press Bind providers again until every provider is bound
     And an estate read that fails saves no binding
     And a request to a port stops before it runs and says to publish the circuit first
 

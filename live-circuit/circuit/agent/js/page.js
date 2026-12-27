@@ -1869,14 +1869,15 @@ async function bindBuildPorts(D,s) {
     const ids = estateProviders(rows).map(p => p.id);
     D.bindingNotice = 'Checking estate declarations · ' + ids.join(', ');
     drawFrontend();
-    const { ports, failed, missing, catalogue } = await bindPorts(rows, bindRead,
+    const { ports, failed, missing, rest } = await bindPorts(rows, bindRead,
       (D.ports ?? []).filter((/** @type {any} */ p) => p.definitionDigest).map((/** @type {any} */ p) => p.id));
     if (!current()) return;
     if (failed.length) return stopped([...failed, ...missing]);
     await savesDone(id);
     if (!current()) return;
     const data = { ...D, bindingBusy:false, ports:portsWith(ports,D.ports ?? []) };
-    if (catalogue) await readPorts(data);
+    // The catalogue's documents are one large read, made only where its index lists a provider the estate did not bind.
+    if (rest.length && (await catalogueListed()).some((/** @type {any} */ c) => rest.includes(c.id))) await readPorts(data);
     const held = ids.filter(name => data.ports.some((/** @type {any} */ p) => p.id === name)), lacks = missing.filter(f => !held.includes(f.provider));
     if (!held.length) return stopped(lacks);
     const bound = () => attempted(data, buildPress(data,fk.S.resolution,'stage:bind'), { ...attempt, status:'passed', outcome:'Bound', findings:lacks });
@@ -1895,7 +1896,8 @@ async function bindBuildPorts(D,s) {
     await keepVerified(data,edits,current);
     if (!current()) return;
     const shown = bound();
-    showProject({ ...data, keptBuild:kept, bindingNotice:['Saved binding · ' + held.join(', '), ...lacks.map(f => 'Not bound · ' + f.provider + ' · ' + saysOf(f.code))].join(' · ') },
+    showProject({ ...data, keptBuild:kept, bindingNotice:lacks.length ? `Saved ${held.length} of ${ids.length} · Not in the estate · ${lacks.map(f => f.provider).join(', ')}`
+      : 'Saved binding · ' + held.join(', ') },
       { ...shown, ide:{ ...shown.ide, hidden:false, expanded:[...new Set([...(shown.ide.expanded ?? []),folder])] } });
   } catch (err) { if (current()) stopped([{ code:codeOf(err) }], stage); }
   finally {
@@ -2284,6 +2286,13 @@ function sejOpens() {
   } catch { sejOpened = false; }
   return sejOpened;
 }
+/** The commands the active catalogue's index lists. */
+async function catalogueListed() {
+  const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
+  const r = await call(INDEX);
+  if (r.status !== 200) throw Error(failureOf(r).code);
+  return catalogueIndex(r.body).commands;
+}
 /**
  * What a project's page is served, from the active catalogue's index (a published read: it admits nothing, and is never polled). Read once
  * the panes stand, and again just before a press would wait; redrawn only where what is served changed. An index that can't be read lists
@@ -2292,10 +2301,7 @@ function sejOpens() {
 async function readServed(D, redraw = true) {
   /** @type {Set<string> | null} */ let active = null, code = '';
   try {
-    const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
-    const r = await call(INDEX);
-    if (r.status !== 200) throw Error(failureOf(r).code);
-    const listed = catalogueIndex(r.body).commands;
+    const listed = await catalogueListed();
     active = new Set(listed.map((/** @type {any} */ c) => c.id));
     // The route each listed command declares, as the index names it: the workspace's own presses send by it.
     D.routes = new Map(listed.map((/** @type {any} */ c) => [c.id, c.route]));

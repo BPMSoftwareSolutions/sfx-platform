@@ -215,10 +215,10 @@ export const estateProviders = (rows) => rows.filter((r, i) => ['capability', 'p
   && rows.findIndex(x => x.id === r.id && x.kind === r.kind) === i).map(({ id, kind }) => ({ id, kind }));
 
 /** Every provider a feature calls, each resolved on its own, so a failure names the provider it belongs to. One the estate does not declare
- * is `missing` and stays unbound; one that was bound before, or whose read failed, is `failed`. `catalogue` says whether a row still needs the
- * active catalogue's ports. @param {any[]} rows the feature's provider rows @param {(path:string)=>Promise<any>} read
+ * is `missing` and stays unbound; one that was bound before, or whose read failed, is `failed`. `rest` names every row no estate read bound,
+ * for the active catalogue to answer where it lists one. @param {any[]} rows the feature's provider rows @param {(path:string)=>Promise<any>} read
  * @param {string[]} [bound] the providers the project already keeps a binding for
- * @returns {Promise<{ ports: any[], failed: { provider: string, code: string }[], missing: { provider: string, code: string }[], catalogue: boolean }>} */
+ * @returns {Promise<{ ports: any[], failed: { provider: string, code: string }[], missing: { provider: string, code: string }[], rest: string[] }>} */
 export async function bindPorts(rows, read, bound = []) {
   const asked = estateProviders(rows);
   const body = async (/** @type {string} */ path) => {
@@ -232,7 +232,7 @@ export async function bindPorts(rows, read, bound = []) {
   const stops = tried.flatMap((t, i) => t.status === 'rejected' ? [{ provider: asked[i].id, code: String(t.reason?.message ?? t.reason) }] : []);
   const isMissing = (/** @type {{ provider: string, code: string }} */ f) => undeclared.has(f.code) && !bound.includes(f.provider);
   return { ports, failed: stops.filter(f => !isMissing(f)), missing: stops.filter(isMissing),
-    catalogue: rows.some(r => r.kind !== 'capability' && r.id !== WORKED_OUT && !ports.some(p => p.id === r.id)) };
+    rest: [...new Set(rows.filter(r => r.kind !== 'capability' && r.id !== WORKED_OUT && !ports.some(p => p.id === r.id)).map(r => r.id))] };
 }
 
 /** The outcomes a scenario declares, each with its classification, from the scenario read Explorer draws its Then of. The operations read names

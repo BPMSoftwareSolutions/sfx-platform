@@ -415,7 +415,7 @@ test('worked-out-step: Bind asks only for the capabilities, and a saved call to 
   const r = await bindPorts(spec.providers, async path => { asked.push(path); return { status: 200, body: operations() }; });
   assert.deepEqual(asked, ['/workspace/circuits/http-exchange-public/operations']);
   assert.deepEqual(r.failed, []);
-  assert.equal(r.catalogue, false);
+  assert.deepEqual(r.rest, []);
   // As the older compiler saved both owner projects: a call to the port, every field it takes left null.
   const old = { id: 'read-public-source-repository', given: compileOf(open(files(reader)).D, reader).spec.input.fields.map(({ name, type, schema }) => ({ name, type, schema })),
     steps: [...['revision', 'tree'].map(name => ({ name, provider: HTTP, expression: { op: 'object', fields: { method: { op: 'literal', value: null }, url: { op: 'literal', value: null } } } })),
@@ -541,6 +541,14 @@ test('keep-provider-binding: a failed bind names each provider it could not bind
   assert.deepEqual([again.missing, again.failed.map(f => f.provider)], [[], ['read-public-source-repository']]);
 });
 
+test('bind-estate-ports: Bind providers stays on the toolbar until every provider is bound', () => {
+  const { D, s } = open(files(reader)), offers = (/** @type {any[]} */ ports, press = true) => {
+    const data = { ...D, ports };
+    return /data-t="build:stage:bind"/.test(shellHtml(data, press ? buildPress(data, s, 'stage:bind') : s));
+  };
+  assert.deepEqual([offers([], false), offers([]), offers([declared])], [true, true, false]);
+});
+
 test('bind-estate-ports: a port binds to its listed estate revision, one the estate does not declare is named, and an unread estate binds none', async () => {
   // The estate's own declaration of the port, as staging serves it.
   const id = 'sfx-estate-data-source-port.v1', namespace = 'sidefx:platform-capabilities', digest = 'sha256:12a910e3c308d212854189b720087c0266ff75b2d7a82ce055dee1c35d935bed';
@@ -555,6 +563,7 @@ test('bind-estate-ports: a port binds to its listed estate revision, one the est
   assert.deepEqual(asked.toSorted(), ['/workspace/circuits', '/workspace/circuits/' + HTTP + '/operations', '/workspace/declarations/' + digest]);
   assert.deepEqual(r.ports.map(p => [p.id, p.definitionDigest]), [[HTTP, port.definitionDigest], [id, digest.slice(7)]]);
   assert.deepEqual([r.failed, r.missing], [[], [{ provider: 'sfx-mongodb-document-read-port.v1', code: 'CAPABILITY_NOT_FOUND' }]]);
+  assert.deepEqual(r.rest, ['sfx-mongodb-document-read-port.v1']);
   assert.deepEqual(r.ports[1].declared, { id, namespace, definitionDigest: digest.slice(7), inputContract: null, resultContract: null, request: { type: 'object' }, answer: { type: 'object' } });
   // A read that fails, or a declaration that is not the one listed, is a stop and never an undeclared provider.
   assert.deepEqual((await bindPorts(rows, read(null))).failed.map(f => f.code), ['UPSTREAM_BUSY', 'UPSTREAM_BUSY']);

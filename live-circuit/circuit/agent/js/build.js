@@ -1681,7 +1681,7 @@ export function buildWindows(D, s, ui) {
   // the circuit; the one in focus there, when caught, is debugged from here; the views each language writes the circuit in come after.
   const C = ui.cmd, focused = runs.find(({ f }) => f.label === (b.debug ?? b.fixture)), caught = focused && !focused.r.holds ? [focused.f.label] : [];
   const cmds = (b.feature == null ? C('build:feature', GL.serves, W.feature, W.featureAbout) : '')
-    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && !b.done.includes(st.id)).map((/** @type {any} */ st) => C(`build:stage:${st.id}`, st.glyph, st.act, st.about)).join('')
+    + D.build.stages.filter((/** @type {any} */ st) => st.how === 'press' && src && (!b.done.includes(st.id) || (D.takes && unboundOf(src).length))).map((/** @type {any} */ st) => C(`build:stage:${st.id}`, st.glyph, st.act, st.about)).join('')
     + D.build.stages.filter((/** @type {any} */ st) => st.how === 'generate' && src && !b.done.includes(st.id) && !d.open && d.conditioned).map((/** @type {any} */ st) => C('build:generate', st.glyph, st.act, st.about, !!b.writing?.generate)).join('')
     + offers.filter((o) => o.kind === 'fixture').map((o) => C(`build:edit:${o.stage}:${o.group}`, GL.fixture, fill(W.newFixture, o), fill(W.newFixtureAbout, o), b.writing?.group === o.group && b.writing?.stage === o.stage)).join('')
     + (d.conditioned && b.covered !== worldKey(D, w) ? C('build:cover', GL.verify, W.cover, W.coverAbout) : '')
