@@ -61,6 +61,11 @@ test('an omitted root graph never promotes the first child or loses repeated pro
     expected.layers.evidence.executions.map(x => [x.key,x.parent,x.capability,x.returned]));
   assert.equal(evidence.run.graphs, 11, 'the missing capture stays missing');
   assert.equal(playback.executions.length, 12);
+  for (const chip of playback.drawing.chips) {
+    const last = evidence.executions.findLast(x => x.capability === playback.cards.find(c => c.card === chip.card).capability);
+    assert(!chip.words.some(w => w.text.includes('Unobserved')));
+    assert(chip.words.some(w => w.text.endsWith(' · ' + last.outcome.variant)), last.capability);
+  }
   assert.deepEqual(playback.cards, expected.layers.playback.cards);
   assert.equal(verifyExport(doc).reproduces, true);
 });
@@ -79,7 +84,9 @@ test('replay-children and missing-evidence · seek across real calls and reject 
   assert.equal(invokingNode({ ...deck, namespaceId: null }, run.graph, first.invocation), null);
   assert.equal(runExecutions(prefix(first.admittedAt - 1)).length, 1);
   assert.equal(runExecutions(prefix(first.admittedAt))[1].key, first.key);
+  assert.equal(runExecutions(prefix(first.admittedAt))[1].outcome, null);
   assert.equal(runExecutions(prefix(first.returnedAt))[1].phase, 'returned');
+  assert(runExecutions(prefix(first.returnedAt))[1].outcome);
   assert.equal(runExecutions(prefix(first.admittedAt - 1)).length, 1);
   assert.equal(runExecutions(prefix(root.returnedAt)).length, 12);
 });

@@ -72,7 +72,7 @@ export function runExecutions(run, entry = null) {
   for (const { record } of run.events) {
     const fact = record.payload;
     if (fact?.observationType === 'execution-outcome-returned.v1' && fact.rootExecutionId && !returned.has(fact.rootExecutionId))
-      returned.set(fact.rootExecutionId, capturedTimestamp(fact.occurredAt ?? fact.observedAt));
+      returned.set(fact.rootExecutionId, fact);
   }
   for (const fact of run.cells.values()) if (fact.rootExecutionId) observed.add(fact.rootExecutionId);
   // The first captured graph can belong to a child. A verified admission
@@ -91,8 +91,12 @@ export function runExecutions(run, entry = null) {
   if (root.key) visit(root);
   const [first, ...rest] = all;
   rest.sort((a, b) => a.admittedAt - b.admittedAt);
-  return [first, ...rest].map(x => ({ ...x, returnedAt: returned.get(x.key) ?? null,
-    phase: returned.has(x.key) ? 'returned' : observed.has(x.key) || (!x.key && run.cells.size) ? 'pending' : 'received' }));
+  return [first, ...rest].map(x => {
+    const receipt = returned.get(x.key);
+    return { ...x, returnedAt: receipt ? capturedTimestamp(receipt.occurredAt ?? receipt.observedAt) : null,
+      outcome: receipt?.outcomeVariant ?? null, outcomeContract: receipt?.outcomeContractId ?? null,
+      phase: receipt ? 'returned' : observed.has(x.key) || (!x.key && run.cells.size) ? 'pending' : 'received' };
+  });
 }
 
 // The scenarios one execution ran, from its captured graph: its scenario cells

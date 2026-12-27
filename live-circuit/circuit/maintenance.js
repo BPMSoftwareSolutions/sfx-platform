@@ -531,7 +531,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const sig=[src?.id,src?.events.length,src?.ended,playback?.id ?? '',state.capability,recorded?.runId,followed?.error,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
     if(est.sig===sig) return est;
     const plan=src && ((!state.command && !followed) || recorded?.runId===runtime.runIdOf(src)) ? runEstate(src,{read,consoleOf,recorded}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
-    const key=JSON.stringify([state.capability,src?.id,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,[...x.calls]])]);
+    const key=JSON.stringify([state.capability,src?.id,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,x.phase,x.outcome,[...x.calls]])]);
     let drawing=est.key===key ? est.drawing : null,error=est.key===key ? est.error : null;
     // In the estate home the run's own chip is the root of its drawing.
     const root=scene ?? plan.chips.get(plan.kept[0]?.capability)?.scene;

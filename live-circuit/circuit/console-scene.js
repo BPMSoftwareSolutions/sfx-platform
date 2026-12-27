@@ -156,7 +156,11 @@ export function estateDrawing(root,model,scenes) {
     operations:decls.get(x.capability).authority.operations.map((o,i)=>x.calls.has(i)
       ? {id:o.name,role:'call',calls:x.calls.get(i)} : {id:o.name,role:'step'})}));
   const runs={runs:[{id:model.run.id,short:String(model.run.id).slice(0,8),state:model.run.state}]};
-  const d=estateView(root.cap,runs,{executions:X,ms:model.ms ?? null},decls,()=>({runs:[]}),new Set(decls.keys()));
+  // A chip represents the latest invocation reached on this clock. Its own
+  // receipt is independent of the outer run's state and of earlier calls.
+  const latest=new Map(model.executions.map(x=>[x.capability,x]));
+  const d=estateView(root.cap,runs,{executions:X,ms:model.ms ?? null},decls,
+    id=>({runs:[],short:runs.runs[0].short,execution:latest.get(id)}),new Set(decls.keys()));
   // One status word per chip: what that capability's latest execution has reached. All three are drawn, each named
   // by its chip and kind (cm-st-card-2-pending), and statusesOf says which one each chip shows: an execution moving
   // on to its next phase shows another word and redraws nothing.

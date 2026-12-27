@@ -1145,7 +1145,10 @@ function wideView(cap, runs, kernels = KS, kernel = null) {
     words: outLines.map((l, i) => A.t(tx + 58, ctop + 26 + i * 24 - (outLines.length === 1 ? -10 : 0), l, T.name, 'cm-w-name')),
     pop: [cap.then.contract ?? '', (cap.then.statuses?.join(', ') ?? W.unread)],
   });
-  const reached = (/** @type {any} */ v) => (run?.outcome != null ? v.id === run.outcome : run?.state === 'completed' && v.classification === 'success');
+  const execution = runs.execution;
+  const reached = (/** @type {any} */ v) => execution
+    ? execution.phase === 'returned' && execution.outcome != null && execution.outcomeContract === cap.then.contract && v.id === execution.outcome
+    : (run?.outcome != null ? v.id === run.outcome : run?.state === 'completed' && v.classification === 'success');
   [...cap.then.variants, null].forEach((v, i) => {
     const y = listTop + i * varStep, x = tx + 24, w = gw - 48, h = G.variant.height, kind = v ? (v.classification === 'success' ? 'success' : 'failure') : 'unmatched';
     const ended = !v && run?.state === 'failed' && run?.outcome == null;
@@ -1155,13 +1158,16 @@ function wideView(cap, runs, kernels = KS, kernel = null) {
       glyphs: [A.g(kind, x + 14, y + h / 2 - 12, 24, A.tone(kind))],
       words: [A.t(x + 48, y + h / 2 + 6, fit(v?.id ?? W.unmatched, w - 60, v ? T.name : T.small), v ? T.name : T.small, v ? 'cm-w-name' : 'cm-w-small')],
       pop: [v?.id ?? W.unmatched, v ? fill(W['pop-variant'], { class: W[`class-${v.classification ?? 'failure'}`] }) : W['legend-failure-about'],
-        ended ? fill(W['ended-unmatched'], { id: run.short, code: run.failure?.code }) : reached(v ?? {}) ? fill(W.reached, { id: run.short }) : W.unreached],
+        ended ? fill(W['ended-unmatched'], { id: run.short, code: run.failure?.code }) : reached(v ?? {}) ? fill(W.reached, { id: run?.short ?? runs.short }) : W.unreached],
     });
   });
 
   // Observation: each run recorded, completed or where it failed.
   let rx = gx + 18 + wide(W.observe, T.head) * 1.2 + 36;
-  if (!runs.runs.length) A.word(rx, obsTop + 70, W.unobserved, T.name, 'cm-w-name cm-w-quiet');
+  if (execution) {
+    const text = [W['estate-' + execution.phase], execution.phase === 'returned' && execution.outcome].filter(Boolean).join(' · ');
+    A.word(rx, obsTop + 70, fit(text, width - rx - gx - 22, T.name), T.name, 'cm-w-name');
+  } else if (!runs.runs.length) A.word(rx, obsTop + 70, W.unobserved, T.name, 'cm-w-name cm-w-quiet');
   for (const ru of runs.runs) {
     const words = ru.state === 'completed' ? fill(W[ru.seconds === undefined || ru.seconds === null ? 'run-completed-untimed' : 'run-completed'], { id: ru.short, s: ru.seconds }) : fill(W['run-failed'], { id: ru.short, op: ru.failure?.operation });
     const w = Math.max(G.observe.chip, wide(words, T.name) + 70);

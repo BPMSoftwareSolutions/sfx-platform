@@ -36,6 +36,7 @@ Feature: Replay a recorded run in Explorer
     And generated calls generate-expressions-from-gherkin and returns GENERATED
     And the clock returns to compile-gherkin and ends at COMPILED
     And I see three executions linked by their two calls
+    And each chip shows its own recorded outcome only after it returns
     And I can pause and seek without starting another run
 
   @scenario:complete-history @providers:run-context,nested-execution
