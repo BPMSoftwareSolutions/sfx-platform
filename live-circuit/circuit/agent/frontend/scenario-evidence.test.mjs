@@ -162,6 +162,47 @@ test('saved-project-input: only saved bytes and the matching fixture run may cro
   assert.deepEqual(kept,before);
 });
 
+test('review-provider-change: a deliberate switch preserves both operations, local edits and fixtures and expires the binding', () => {
+  const { D, s } = whole(['Exact public commit',200,'RETURNED']);
+  const before = sourceOf(D,s), text = s.build.feature.replaceAll(HTTP,HTTP + '-v2');
+  const review = buildType(D,s,'build-feature',text), key = review.build.conflict.review.key;
+  assert.deepEqual(sourceOf(D,review),before);
+  assert.deepEqual(buildChanges(D,review,buildChanges(D,s,null).kept).changed,{});
+  const html = shellHtml(D,apply(D,review,'build:open:features/read-public-source-repository.feature'));
+  assert.match(html,/Apply provider changes/);
+  for (const step of ['revision','tree']) assert.ok(html.includes(step + ' · ' + HTTP + ' → ' + HTTP + '-v2'));
+  const applyReview = state => apply(D,state,'build:apply-providers:' + key);
+  assert.ok(applyReview(buildType(D,review,'build-feature',text.replaceAll('-v2','-v3'))).build.conflict);
+  const lost = buildType(D,review,'build-feature',text.replaceAll('tree','renamed'));
+  assert.ok(!lost.build.conflict?.review);
+  assert.deepEqual(sourceOf(D,applyReview(lost)),before);
+  const changed = applyReview(review), after = sourceOf(D,changed);
+  assert.equal(changed.build.conflict,null);
+  assert.deepEqual(after.steps,before.steps.map(step => step.provider ? {...step,provider:HTTP+'-v2'} : step));
+  assert.deepEqual(after.examples,before.examples);
+  assert.equal(after.providers?.length ?? 0,0);
+  assert.ok(!changed.build.ran && !changed.build.covered);
+  const reopened = open(buildKeptFiles(D,changed));
+  assert.deepEqual(sourceOf(reopened.D,reopened.s).steps,after.steps);
+});
+
+test('map-each-request: one list drives both item fields and text rules round-trip', () => {
+  const feature = reader + '\n#@map tree.url = each(revision.files,"url",100)\n#@map tree.method = each(revision.files,"method",100)' +
+    '\n#@rule inventory.parts = matches-all(repository,"^([^/]+)/([^/]+)$")\n#@rule inventory = {ok:matches(commit,"[0-9a-f]{40}"),paths:slice(parts,0,1)}';
+  const {D,s} = open(files(feature)), src = sourceOf(D,s), tree = stepOf(src,'tree');
+  assert.deepEqual(tree.each,{op:'path',path:'revision.files'});
+  assert.equal(tree.limit,100);
+  assert.deepEqual(tree.expression.fields.method,{op:'path',from:tree.as,path:'method'});
+  assert.equal(stepOf(src,'inventory').expression.bindings.parts.pattern,'^([^/]+)/([^/]+)$');
+  const reopened = open(buildKeptFiles(D,s));
+  assert.deepEqual(sourceOf(reopened.D,reopened.s).steps,src.steps);
+  for (const bad of ['each(tree.files,"url",100)','each(revision.files,"url",0)','each(revision.files,"url",101)',
+    'each(revision.files,"url",99)','each(revision.other,"url",100)','each(revision.files,"constructor",100)',
+    'if(true,each(revision.files,"url",100),null)','matches(commit,repository)','matches(commit,"[")']) {
+    assert.ok(compileOf(D,feature.replace('each(revision.files,"url",100)',bad)).refused,bad);
+  }
+});
+
 test('feature-rule: declarative mappings, objects, collections and checked cases survive a Build round trip', () => {
   const rows = [
     '#@const revision.method = "GET"',

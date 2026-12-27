@@ -1088,6 +1088,8 @@ export function buildPress(D, s, id) {
       { ...open(at), ...kept([key, ...(b.ran ? fixtureKeys(D, to) : []), ...(b.covered ? coverKeys(D, to) : [])]) });
   };
   switch (cmd) {
+    case 'apply-providers':
+      return arg && arg === b.conflict?.review?.key ? buildType(D, s, 'build-feature', b.feature, arg) : s;
     case 'interface': return set({ iface: arg, invalid: false });
     case 'create': {
       // The project named, and its id and interface held to the Build feature's own input fields, as its request will be.
@@ -1304,7 +1306,7 @@ export function buildPress(D, s, id) {
  * a feature that compiles to another spec updates the SEJ in place, the strip showing what the compile changed, and every fixture already
  * run runs again on it. @param {any} D @param {any} s @param {string} t @param {string} text
  */
-export function buildType(D, s, t, text) {
+export function buildType(D, s, t, text, approval = '') {
   D = projectData(D, s.build?.project);
   const b = s.build, field = t.replace(/^input:/, ''), form = { ...s.form, [field]: text };
   if (field.startsWith('build-field:') && b.preview?.page.form) {
@@ -1322,7 +1324,38 @@ export function buildType(D, s, t, text) {
     if (!c?.spec || (b.spec && canonical(c.spec) === canonical(b.spec))) return { ...s, form, build: typed };
     const from = workOf(b), before = sourcesOf(D, from)[0];
     const extra = from.extra.map((/** @type {any} */ e) => e.source === b.spec?.id ? { ...e, source: c.spec.id } : e);
-    const to = { ...from, scaffold:undefined, spec: c.spec, extra }, after = sourcesOf(D, to)[0];
+    const to = { ...from, scaffold:undefined, spec: c.spec, extra };
+    // A review is only for an explicit capability-to-capability switch. The
+    // ordinary guard below still rejects deleted, renamed or shadowed steps.
+    const changes = new Map();
+    for (const old of before?.steps ?? []) {
+      const prior = b.spec?.providers.find((/** @type {any} */ p) => p.step === old.name);
+      const row = c.spec.providers.find((/** @type {any} */ p) => p.step === old.name);
+      if (row?.kind === 'capability' && prior?.kind === 'capability' && prior.id === old.provider &&
+          providerOfRow(row) && old.provider !== row.id) changes.set(old.name, { from:old.provider, to:row.id });
+    }
+    let review;
+    if (changes.size && c.spec.id === b.spec.id) {
+      const draft = worldOf(D, { spec:c.spec, done:[], typed:{} })[c.spec.id];
+      const rules = featureRules(c.spec, WORKED_OUT, c.spec.ruleRows ?? []);
+      // A whole-step edit also contains its previous provider. Keep the
+      // engineer's guard and fields unless a new mapping explicitly sets them.
+      const retarget = (/** @type {any} */ edit) => {
+        const st = edit.step, change = changes.get(st?.name);
+        if (!change || st.provider !== change.from) return edit;
+        const base = draft.steps.find((/** @type {any} */ x) => x.name === st.name);
+        if (!base || st.expression?.op !== 'object' || (st.each && canonical(st.each) !== canonical(base.each ?? null))) return edit;
+        const mapped = rules.steps?.get(st.name)?.fields ?? {};
+        return { ...edit, step:{ ...base, ...st, provider:change.to, expression:{ ...st.expression,
+          fields:{ ...base.expression.fields, ...st.expression.fields, ...mapped } } } };
+      };
+      to.typed = Object.fromEntries(Object.entries(from.typed).map(([k,e]) => [k,retarget(e)]));
+      to.extra = extra.map(retarget);
+      const presses = stagesBy(D, 'press').map((/** @type {any} */ st) => st.id);
+      to.done = from.done.filter((/** @type {string} */ k) => !presses.includes(k));
+      review = { key:sha256(canonical([from,text])), lines:[...changes].map(([name,c]) => name + ' · ' + c.from + ' → ' + c.to) };
+    }
+    const after = sourcesOf(D, to)[0];
     if (c.spec.ruleRows) {
       const generated = worldOf(D,{ spec:c.spec, done:[], typed:{} })[c.spec.id];
       for (const example of generated.examples ?? []) {
@@ -1339,17 +1372,21 @@ export function buildType(D, s, t, text) {
     const changed = before?.steps.find((/** @type {any} */ step) => {
       const next = after.steps.find((/** @type {any} */ x) => x.name === step.name);
       const row = c.spec.providers.find((/** @type {any} */ p) => p.step === step.name);
-      return !next || next.provider !== step.provider || providerOfRow(row) !== step.provider;
+      const expected = review && changes.has(step.name) ? changes.get(step.name).to : step.provider;
+      return !next || next.provider !== expected || providerOfRow(row) !== expected;
     });
     if (changed) return { ...s, form, build: { ...typed, conflict: {
       refused: fill(D.surface.workspace.words.operationConflict, { step: changed.name }), line: typed.line } } };
-    typed.extra = extra;
+    if (review && approval !== review.key) return { ...s, form, build:{ ...typed, conflict:{
+      refused:D.surface.workspace.words.reviewProviders, line:typed.line, review } } };
+    if (review) Object.assign(typed, { typed:to.typed, done:to.done, assembled:false, ran:null, covered:null });
+    typed.extra = to.extra;
     const size = (/** @type {any} */ x) => (x ? x.steps.length + x.outcomes.length : 0), ports = (after?.providers?.length ?? 0) - (before?.providers?.length ?? 0);
     const keys = [`build|${COMPILE}|${short(sha256(canonical(c.spec)))}|${Math.max(0, size(after) - size(before))}|${Math.max(0, ports)}`, ...(b.ran ? fixtureKeys(D, to) : []), ...(b.covered ? coverKeys(D, to) : [])];
     // The feature file takes the name of the capability it now declares: every tab open on it follows.
     const P = D.surface.workspace.paths, oldPath = buildFeaturePath(D, b), newPath = buildFeaturePath(D, { ...b, spec: c.spec }), moved = (/** @type {string} */ p) => (p === oldPath ? newPath : p);
     return { ...s, form, runs: [...s.runs, ...keys], ide: { ...s.ide, file: moved(s.ide.file), tabs: [...new Set(s.ide.tabs.map(moved))], expanded: [...new Set([...s.ide.expanded, P.circuits])] },
-      build: { ...typed, spec: c.spec, edit: { from, to, stage: COMPILE, group: '' }, ran: b.ran ? worldKey(D, to) : null, covered: b.covered ? worldKey(D, to) : null, debug: null, pauses: null, writing: null } };
+      build: { ...typed, spec: c.spec, edit: { from, to, stage: COMPILE, group: '' }, ran: typed.ran ? worldKey(D, to) : null, covered: typed.covered ? worldKey(D, to) : null, debug: null, pauses: null, writing: null } };
   }
   // A generated fixture's name, by its place among the generator's.
   const named = /^build-fixture:(\d+)$/.exec(field);
@@ -1586,6 +1623,8 @@ function belowHtml(D, s, d, f, ui) {
     return `<section class="sr-bdebug" data-run="${esc(d.run.outcome)}"><header>${icon(GL.run)}<b>${esc(W.user)}</b><small>${esc(d.run.input)}</small></header><p class="sr-q">${icon(d.run.holds ? GL.ok : GL.counterexample)}<b>${esc(d.run.outcome)}</b> · ${esc(d.run.says)}</p>${ui.json(r.result)}</section>`;
   }
   if (f.kind === 'feature') {
+    const review = b.conflict?.review, words = D.surface.workspace.words;
+    if (review) return `<div class="sr-diag" role="alert"><span>${esc(words.reviewProviders)}<br>${review.lines.map(esc).join('<br>')}</span>${ui.btn('build:apply-providers:' + review.key,esc(words.applyProviders),'tb',words.applyProviders)}</div>`;
     // The Gherkin compiler answers at every keystroke: a line it refuses stands under the editor as an IDE puts a problem, with the SEJ kept
     // as it last compiled; a feature it compiles needs nothing said, its SEJ updated in step.
     return d.refused ? `<p class="sr-diag" role="alert">${icon(GL.counterexample)}<b>${esc(fill(W.refusedAt, d.refused))}</b><span>${esc(d.refused.says)}</span>${d.sync.compiled ? `<small>${esc(fill(W.lastCompiledAbout, d))}</small>` : ''}</p>` : '';

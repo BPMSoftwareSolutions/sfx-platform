@@ -15,7 +15,8 @@ const ops = new Map([
   ['equals','left right'], ['structural-equals','left right'], ['greater-than','left right'],
   ['add','left right'], ['subtract','left right'], ['includes','in value'], ['lookup','value path'],
   ['if','when then else'], ['join','value'], ['map','from as value'], ['flat-map','from as value'],
-  ['filter','from as where'], ['find','from as where'], ['some','from as where'], ['every','from as where']
+  ['filter','from as where'], ['find','from as where'], ['some','from as where'], ['every','from as where'],
+  ['slice','value from to'], ['matches','value pattern'], ['matches-all','value pattern']
 ]);
 
 // Quoting is closed over named data constructors. No operation name comes from the request.
@@ -99,12 +100,28 @@ function formula(source, given, names) {
       need(')');
       return object(fields);
     }
+    // A collection belongs to the call, never to the value of a nested expression.
+    if (key === 'each' && !depth) {
+      const from = read(); need(',');
+      const field = read(); need(',');
+      const limit = read(); need(')');
+      if (from.op !== 'path' || from.from || field.op !== 'literal' || typeof field.value !== 'string' ||
+          (field.value && !field.value.split('.').every(word)) || limit.op !== 'literal' ||
+          !Number.isInteger(limit.value) || limit.value < 1 || limit.value > 100)
+        throw Error('Use each(list, "field", limit) with a source path and a limit from 1 to 100.');
+      return { collection:from, path:field.value, limit:limit.value };
+    }
     const args = ops.get(key)?.split(' ');
     if (!args) throw Error('Unknown rule function ' + key);
     const node = /** @type {any} */ ({ op:key });
     for (const [i, arg] of args.entries()) {
       if (i) need(',');
-      if (arg !== 'as') node[arg] = read();
+      if (arg === 'pattern') {
+        const pattern = token();
+        if (!pattern.startsWith('"')) throw Error('Use a fixed pattern string.');
+        node.pattern = JSON.parse(pattern);
+        try { new RegExp(node.pattern, 'u'); } catch { throw Error('Check the text pattern.'); }
+      } else if (arg !== 'as') node[arg] = read();
       else {
         const name = token();
         if (!word(name) || given.has(name) || scope.has(name) || name === 'input') throw Error('Invalid item name ' + name);
@@ -170,7 +187,14 @@ export function featureRules(spec, local, lines) {
       if (kind === 'rule' ? !own : own || !member || !step.row.takes?.includes(member))
         throw Error('Check the declared target ' + target);
       if (step.result) throw Error('Put named rows before the result of ' + name);
-      const expression = kind === 'const' ? fixed(JSON.parse(text)) : formula(text, step.scope, new Set(Object.keys(step.bindings)));
+      let expression = kind === 'const' ? fixed(JSON.parse(text)) : formula(text, step.scope, new Set(Object.keys(step.bindings)));
+      if (expression.collection) {
+        if (kind !== 'map' || step.row.kind !== 'capability') throw Error('Use each on a capability request field.');
+        const loop = { each:expression.collection, as:'item', limit:expression.limit };
+        if (step.loop && canonical(step.loop) !== canonical(loop)) throw Error('Use the same list and limit for every field of ' + name);
+        step.loop = loop;
+        expression = { op:'path', from:loop.as, path:expression.path };
+      }
       if (!own) step.fields[member] = expression;
       else if (member) {
         if (member === 'input' || step.scope.has(member)) throw Error('Ambiguous source ' + member);
@@ -190,6 +214,7 @@ export function applyFeatureRules(spec, src, local) {
   if (!rules.steps) throw Error(rules.refused);
   for (const st of src.steps) {
     const r = rules.steps.get(st.name);
+    if (r?.loop) Object.assign(st, r.loop);
     if (r?.result) st.expression = Object.keys(r.bindings).length ? { op:'let', bindings:r.bindings, value:r.result } : r.result;
     if (r && st.provider && Object.keys(r.fields).length) Object.assign(st.expression.fields, r.fields);
   }

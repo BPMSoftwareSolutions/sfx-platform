@@ -709,6 +709,8 @@
    "emptyProject": "This project has no files yet.",
    "noCircuit": "Circuit unavailable for this declaration.",
    "operationConflict": "Compiling this feature would remove or replace the operation {step}. The previous circuit is still open.",
+   "reviewProviders": "Review provider changes. The saved circuit stays in place until you apply them. Bind and test the new providers afterwards.",
+   "applyProviders": "Apply provider changes",
    "reviseFixture": "Edit fixture · {label}",
    "invalidFixture": "Keep the fixture name, supply input and provider answers as objects and choose a declared outcome.",
    "fixtureMismatch": "Expected {expected} · Reached {actual}",

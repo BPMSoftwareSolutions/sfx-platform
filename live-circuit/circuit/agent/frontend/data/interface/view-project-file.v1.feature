@@ -64,6 +64,26 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And an incompatible edit names the affected operation and keeps the last compiled circuit
     And the editor shows the same circuit that Build uses
 
+  @scenario:review-provider-change @providers:sej-editor,ide-js
+  Scenario: Change the provider without losing the operation
+    Given my saved feature calls a provider that the estate cannot resolve
+    When I change its name in the provider table
+    Then I see each affected operation with the old and new provider names
+    And the previous circuit stays saved until I press Apply provider changes
+    And applying keeps the operation names, compatible edits and fixture inputs
+    And the new providers need fresh bindings and evidence
+    And I cannot approve a missing operation or replace a local rule with a provider
+
+  @scenario:map-each-request @providers:sej-editor,compile-gherkin,ide-js
+  Scenario: Generate a bounded call for each verified item
+    Given my feature names an ordered list from an earlier step
+    When I map request fields from that list with each and an explicit limit
+    Then the circuit sends one request per item in order within the limit
+    And an empty list sends no request
+    And I see a line error for conflicting lists, invalid bounds or an unknown source
+    And I can derive fields from fixed text patterns and slices in my rule rows
+    And opening the generated circuit sends no request
+
   @scenario:revise-fixture @providers:sej-editor,ide-js
   Scenario: Correct a fixture after changing the feature
     Given a fixture expects an outcome the circuit no longer reaches
