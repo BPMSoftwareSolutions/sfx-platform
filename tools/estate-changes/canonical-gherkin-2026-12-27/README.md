@@ -96,8 +96,24 @@ conversion-time files, as a converted project records what the estate held when 
 - **Run on the kernel**, on a root circuit, runs live on staging behind the converter's current-SEJ check
   (`READ` run `4b64cc89` from this project; `READ` `07f25d70` and `SCORED` `9f6fef65` from `079a31d6`).
 
+## Build beside the estate workspace
+
+The remaining gap that walk named — a converted project could not hold a Stock-Price-style page of its own —
+is closed in `4a76e7dd` (run-page.v1 `build-beside-estate`, `reopen-beside-estate`): **Build** in the project
+toolbar opens Build's own new-project editor beside the converted circuits, **Estate capabilities** returns to
+them, each face keeps its open files, a kept Build manifest reopens the project in Build with the estate
+workspace one press away, and Build reopens only from its own files, never the estate pins'. Claim levels:
+rule and test (converted-project 19/19, Build/estate/scene suites green) and served (deploy `52149852453`
+success, staging healthz release `4a76e7dd`). The walk of the two faces in the live app, and authoring the
+MSFT page itself (a `ticker` form over `score-financial-performance`), are not yet walked: the saved staging
+session expired mid-session (`sfx login` answers `INTERACTIVE_LOGIN_REQUIRED`; with the stale cookie the
+projects list reads back empty and `/workspace/agent-projects/856cf51a…` answers `conversationId: null,
+changes: []`, so opening the project silently returns to the chooser). The walk resumes at the next login.
+
 ## What is not done
 
+- **The live walk of Build beside the estate** on project `856cf51a`, and the authored MSFT page (Build: name,
+  `ui`, feature over `score-financial-performance`, bind, fixtures, assemble, Run). Blocked on `sfx login`.
 - **No fixtures.** The estate holds no fixture for any of the eight; the converter answers `fixtures: null`.
   The live runs stand in their place until fixtures are declared.
 - **Declaring from Project code.** The feature declaration still has no Project code control.
