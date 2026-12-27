@@ -57,7 +57,7 @@ import { transformRequestOf, savedProjectInput, projectInputShape } from './proj
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { ESTATE_FILE, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runConverted, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { ESTATE_FILE, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, compileSavedFeature } from './page-provider.js';
@@ -1196,11 +1196,33 @@ async function createEstate(asked) {
   try {
     const { saveSnapshot } = await import('./github-project.js');
     const say = (/** @type {string} */ words, /** @type {any} */ filled) => { page.D.makingSays = fill(page.D.ide.projects[words], filled); drawFrontend(); };
+    let pins = asked.capabilities, origin = /** @type {any} */ (null), named = /** @type {any[]} */ ([]);
+    if (asked.start === 'run') {
+      // A run's kept evidence names the capabilities (start-run), through the published reads the console already makes: reading admits nothing.
+      say('readingRun', { run: asked.run.slice(0, 8) });
+      const [{ runRead }, { capabilitiesOf }] = await Promise.all([import('../../workbench/js/reads.js'), import('../../experience-timeline.js')]);
+      const read = async (/** @type {string} */ path) => {
+        const r = await call(path);
+        if (r.status !== 200) throw Object.assign(Error(r.body?.code ?? 'RUN_NOT_READ'), { status: r.status });
+        return r.body;
+      };
+      const { run, built } = await runRead(read, asked.run);
+      current();
+      if (!built || built.refused) throw Error('RUN_NOT_READ');
+      // The root execution is nothing's invocation, so its namespace comes from the run's own document.
+      const reached = capabilitiesOf(built).map((/** @type {any} */ c, /** @type {number} */ i) =>
+        i || c.namespace ? c : { ...c, namespace: run?.capability?.namespace ?? null });
+      const catalog = estateChoices(await estateRead('/workspace/circuits'));
+      current();
+      ({ pins, gaps: named } = runProjectPins(catalog, reached, asked.run));
+      origin = { runId: asked.run, capabilityId: run?.capability?.subject ?? reached[0]?.capability ?? null, namespaceId: run?.capability?.namespace ?? null };
+    }
     // The estate converts them: their Gherkin, SEJ and fixtures, and those of what they call.
-    const converted = await convertEstate(asked.capabilities, { current, said: (done, all) => say('converting', { done, all }),
+    const converted = await convertEstate(pins, { current, said: (done, all) => say('converting', { done, all }),
       run: (/** @type {any} */ request) => started(call, keptStream, request) });
     current();
-    const snapshot = convertedSnapshot(asked.name, converted);
+    converted.gaps.push(...named);
+    const snapshot = convertedSnapshot(asked.name, converted, origin);
     say('keeping', { n: Object.keys(snapshot.files).length });
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
@@ -2938,6 +2960,7 @@ function frontendAction(t, onBoard) {
     fk.S = { ...fk.S, form: { ...fk.S.form, start: t.slice(6) } };
     drawFrontend();
     if (t === 'start:repository') root.querySelector('input[data-form="repoUrl"]')?.focus();
+    if (t === 'start:run') root.querySelector('input[data-form="runId"]')?.focus();
     if (t === 'start:estate') void chooseEstate();
     return;
   }
@@ -2946,7 +2969,7 @@ function frontendAction(t, onBoard) {
   if (t === 'project:create') {
     const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);
     if (asked?.start === 'repository') return void importGithub();
-    if (asked?.start === 'estate') return void createEstate(asked);
+    if (asked?.start === 'estate' || asked?.start === 'run') return void createEstate(asked);
     if (asked) void makeProject(null, asked.interface);
     return;
   }
@@ -3067,10 +3090,10 @@ if (FRONTEND) {
       fk.S = { ...fk.S, form };
       return drawFrontend();
     }
-    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
+    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse','runId'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
-      // New project's Create lights, and says what it waits for, as its name or address is typed.
-      if (!fk.S.ide && fk.S.screen === 'ide' && (el.dataset.form === 'projectName' || el.dataset.form === 'repoUrl')) drawFrontend();
+      // New project's Create lights, and says what it waits for, as its name, address or run is typed.
+      if (!fk.S.ide && fk.S.screen === 'ide' && ['projectName', 'repoUrl', 'runId'].includes(el.dataset.form)) drawFrontend();
     }
   });
   root.addEventListener('change', (e) => {
@@ -3110,7 +3133,7 @@ if (FRONTEND) {
     if (el instanceof HTMLTextAreaElement && el.dataset.form === 'code' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); typed(el); }
     if (el instanceof HTMLInputElement && el.dataset.form === 'file' && e.key === 'Enter') { e.preventDefault(); frontendAction('new:go', false); }
     if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('github:run', false); }
-    if (el instanceof HTMLInputElement && el.dataset.form === 'projectName' && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
+    if (el instanceof HTMLInputElement && ['projectName', 'runId'].includes(el.dataset.form ?? '') && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
   });
   root.addEventListener('change', e => {
     const el = e.target;

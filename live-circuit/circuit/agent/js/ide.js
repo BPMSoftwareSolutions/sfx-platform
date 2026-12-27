@@ -1041,8 +1041,10 @@ export function ideChoose(D, S) {
 }
 
 /** The starts New project offers, in order (start-project.v1.feature): new software only where Build draws a project of the engineer's
- * own, then a public GitHub repository, then empty. @param {any} D */
-const startsOf = (D) => ['software', 'repository', 'estate', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
+ * own, then a public GitHub repository, estate capabilities, a run, then empty. @param {any} D */
+const startsOf = (D) => ['software', 'repository', 'estate', 'run', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
+/** The run entered, where it is one the published run reads can be asked for. @param {any} f */
+const runEntered = (f) => { const id = String(f?.runId ?? '').trim(); return /^[A-Za-z0-9-]{8,80}$/.test(id) ? id : null; };
 /** @param {any} D @param {any} form */
 const picked = (D, form) => (D.estateChoices ?? []).filter((/** @type {any} */ c) => form.estateKeys?.includes(c.key));
 /** The start chosen, where it is one New project offers. @param {any} D @param {any} S @returns {string | null} */
@@ -1057,6 +1059,7 @@ export function startWaits(D, S) {
   if (start === 'repository') return String(f.repoUrl ?? '').trim() ? null : W.repository;
   if (!String(f.projectName ?? '').trim()) return W.name;
   if (start === 'estate' && !picked(D, f).length) return W.estate;
+  if (start === 'run' && !runEntered(f)) return W.run;
   if (start === 'software' && !A.resolutionBuild.interfaces.some((/** @type {any} */ i) => i.id === f.sejReach)) return W.reach;
   return null;
 }
@@ -1068,7 +1071,8 @@ export function startRequest(D, S) {
   if (startWaits(D, S) !== null) return null;
   const f = S.form ?? {}, start = startOf(D, S);
   const capabilities = start === 'estate' ? picked(D, f).map((/** @type {any} */ c) => c.pin) : [];
-  return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : null, repository: start === 'repository' ? String(f.repoUrl).trim() : null };
+  return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : null,
+    repository: start === 'repository' ? String(f.repoUrl).trim() : null, run: start === 'run' ? runEntered(f) : null };
 }
 /** The capabilities the search shows, all of them while nothing is searched. @param {any} D @param {any} f @returns {any[]} */
 function matchingEstateChoices(D, f) {
@@ -1120,7 +1124,9 @@ function newProjectHtml(D, S) {
     ? `<div class="fk-ns-more"><span>${esc(W.reach)}</span><span class="seg" role="radiogroup" aria-label="${esc(W.reach)}">${B.interfaces.map((/** @type {any} */ i) => `<button type="button" class="seg-b${f.sejReach === i.id ? ' on' : ''}" data-t="sej:reach:${esc(i.id)}" role="radio" aria-checked="${f.sejReach === i.id}" title="${esc(`${W.reach} · ${i.word}`)}"${off}>${icon(i.glyph)}<span>${esc(i.word)}</span></button>`).join('')}</span></div>`
     : start === 'repository'
       ? `<div class="fk-ns-more fk-ns-repo">${field('repoUrl', G.label)}${field('repoEntry', G.entry)}<label class="fk-ns-reuse"><input type="checkbox" data-form="repoReuse"${f.repoReuse === false ? '' : ' checked'}${off}>${esc(G.reuse)}</label></div>`
-      : '';
+      : start === 'run'
+        ? `<div class="fk-ns-more fk-ns-repo">${field('runId', W.runId)}</div>`
+        : '';
   const note = start ? `<p class="fk-ns-note">${esc(W.start[start].about)}</p>` : '';
   const go = `<div class="fk-ns-go">${btn('project:create', `${icon('plus')}<span>${esc(again ? W.again : W.create)}</span>`, 'act primary', '', busy || waits !== null)}${waits ? `<small class="fk-waits">${esc(fill(W.waits.said, { what: waits }))}</small>` : ''}</div>`;
   const making = D.making === true ? `<p class="ed-note" role="status">${icon('stopwatch')}<span>${esc(D.makingSays || W.creating)}</span></p>`

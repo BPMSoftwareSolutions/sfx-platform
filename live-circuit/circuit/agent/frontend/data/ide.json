@@ -90,6 +90,12 @@
     "opens": "Opens in the debugger",
     "about": "Choose one or more. The project keeps their Gherkin, SEJ and fixtures, and those of what they call. Opening it runs nothing."
    },
+   "run": {
+    "word": "A run",
+    "glyph": "replay",
+    "opens": "Opens in the debugger",
+    "about": "Enter a run. Every estate capability the run reached becomes a circuit of one project, with its Gherkin, SEJ and fixtures, and the project records the run."
+   },
    "empty": {
     "word": "Empty",
     "glyph": "folder",
@@ -99,13 +105,16 @@
   },
   "reach": "Its user reaches it by",
   "named": "Named after the repository",
+  "runId": "Run id",
+  "readingRun": "Reading run {run}…",
   "waits": {
    "said": "Waits for {what}.",
    "start": "what it starts from",
    "name": "a name",
    "reach": "how its user reaches it",
    "repository": "the repository's address",
-   "estate": "at least one capability"
+   "estate": "at least one capability",
+   "run": "the run's id"
   }
  },
  "start": {

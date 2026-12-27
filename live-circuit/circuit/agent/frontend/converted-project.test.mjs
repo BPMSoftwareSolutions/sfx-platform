@@ -15,7 +15,7 @@ import { saveSnapshot } from '../js/github-project.js';
 import { projectExperience } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
 import { apply, initial, shellHtml, targets } from '../js/resolution-view.js';
-import { CONVERTER, ESTATE_FILE, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runsOnKernel } from '../js/estate-project.js';
+import { CONVERTER, ESTATE_FILE, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
 
 const answer = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-26/estate-conversion/answer.json.gz', import.meta.url))).toString('utf8'));
 const pinOf = (/** @type {any} */ c) => ({ namespaceId: c.namespaceId, capabilityId: c.capabilityId, definitionDigest: c.definitionDigest, rootScenarioId: c.rootScenarioId });
@@ -213,4 +213,50 @@ test('name-estate-gaps: a scenario nothing runs and a port with no scenario are 
   assert.ok(!notes.some((/** @type {string} */ n) => /undefined|not a function|Cannot read/.test(n)), notes.join('\n'));
   assert.equal(shown['circuits/' + id + '.sej.json'].value.steps.length, 2);
   assert.ok(shown['circuits/' + id + '.graph.json'] && shown['circuits/' + port + '.graph.json']);
+});
+
+test('start-run: the run names the pins; one the estate lists plainly becomes a pin, the rest are named gaps, never guessed', () => {
+  const runId = '47acf817-a698-445a-af1c-21ec42108ed4';
+  const listed = estateChoices({ contractId: 'circuit-catalog.v1', capabilities: pins.map((/** @type {any} */ p) => ({ ...p, declaredRootScenarioId: p.rootScenarioId })) });
+  const reached = [
+    { capability: pins[0].capabilityId, namespace: pins[0].namespaceId },
+    { capability: pins[1].capabilityId, namespace: null },
+    { capability: 'a-catalogue-only-command', namespace: null },
+  ];
+  const picked = runProjectPins(listed, reached, runId);
+  assert.deepEqual(picked.pins.map((/** @type {any} */ p) => p.capabilityId), [pins[0].capabilityId, pins[1].capabilityId], 'one listing decides a run that does not say the namespace');
+  assert.deepEqual(picked.gaps.map((/** @type {any} */ g) => [g.capabilityId, g.gap]), [['a-catalogue-only-command', 'NOT_IN_ESTATE']]);
+  assert.match(picked.gaps[0].says, /47acf817/, 'the gap names the run');
+  // One name in two namespaces, with no namespace from the run, is named, never guessed; the run\u2019s namespace decides it.
+  const twice = estateChoices({ contractId: 'circuit-catalog.v1', capabilities: [
+    { ...pins[0], declaredRootScenarioId: pins[0].rootScenarioId },
+    { ...pins[0], namespaceId: 'sidefx:elsewhere', declaredRootScenarioId: pins[0].rootScenarioId },
+    { ...pins[1], declaredRootScenarioId: pins[1].rootScenarioId }] });
+  const two = runProjectPins(twice, [{ capability: pins[0].capabilityId, namespace: null }, { capability: pins[1].capabilityId, namespace: pins[1].namespaceId }], runId);
+  assert.deepEqual(two.gaps.map((/** @type {any} */ g) => g.gap), ['AMBIGUOUS_IN_ESTATE']);
+  assert.deepEqual(two.pins.map((/** @type {any} */ p) => p.capabilityId), [pins[1].capabilityId]);
+  const decided = runProjectPins(twice, [{ capability: pins[0].capabilityId, namespace: 'sidefx:elsewhere' }], runId);
+  assert.deepEqual(decided.pins.map((/** @type {any} */ p) => [p.capabilityId, p.namespaceId]), [[pins[0].capabilityId, 'sidefx:elsewhere']]);
+  assert.deepEqual(decided.gaps, []);
+  // A run that reached nothing the estate lists makes no project.
+  assert.throws(() => runProjectPins(listed, [{ capability: 'a-catalogue-only-command', namespace: null }], runId), /RUN_CONVERTS_NOTHING/);
+});
+
+test('start-run: scenarios/estate.json records the run the project was made from, and the project opens with that record', async () => {
+  const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: 'request-capability-from-objective-v3', namespaceId: 'sidefx:capabilities' };
+  const converted = await convertEstate(pins, io());
+  converted.gaps.push({ capabilityId: 'a-catalogue-only-command', namespaceId: '', gap: 'NOT_IN_ESTATE',
+    says: 'Run 47acf817 reached it, and the estate\u2019s catalogue does not list it.' });
+  const snapshot = convertedSnapshot('MSFT executive report', converted, origin);
+  assert.match(snapshot.message, /47acf817/);
+  assert.deepEqual(JSON.parse(snapshot.files[ESTATE_FILE]).origin, origin);
+  const { files } = await saved(snapshot), D = open(files), { notes } = D.estateProject;
+  assert.ok(!notes.some((/** @type {string} */ n) => n.includes('Invalid estate project membership')), notes.join('\n'));
+  assert.ok(notes.includes('a-catalogue-only-command · Run 47acf817 reached it, and the estate\u2019s catalogue does not list it.'), 'name-run-gaps: the gap of no pin\u2019s own is named');
+  const manifest = Object.values(D.estateProject.files).find((/** @type {any} */ f) => f.kind === 'manifest');
+  assert.deepEqual(manifest.value.origin, origin);
+  // Without an origin nothing is recorded, as every project made so far reads.
+  const plain = convertedSnapshot('Several', await convertEstate(pins, io()));
+  assert.ok(!('origin' in JSON.parse(plain.files[ESTATE_FILE])));
+  assert.equal(plain.message, 'Convert estate capabilities into one project');
 });

@@ -31,8 +31,8 @@ test('the feature is Project code\'s own interface decision: registered, served 
   assert.deepEqual(registry.interface, [FILE, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature']);
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
-  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-empty', 'create-waits', 'start-refused']);
-  assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository']);
+  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused']);
+  assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository', 'run']);
 });
 
 test('one-way-in: Project code shows the engineer\'s projects and one New project: its name, what it starts from, and Create', () => {
@@ -40,7 +40,7 @@ test('one-way-in: Project code shows the engineer\'s projects and one New projec
   assert.equal(html.match(/data-form="projectName"/g)?.length, 1, 'one name field');
   assert.equal(create(html).length, 1, 'one Create');
   assert.ok(html.includes(W.new) && html.includes(W.starts), 'says New project and what it starts from');
-  for (const id of ['software', 'repository', 'estate', 'empty']) {
+  for (const id of ['software', 'repository', 'estate', 'run', 'empty']) {
     const o = W.start[id];
     assert.match(html, new RegExp(`data-t="start:${id}"`), `offers ${o.word}`);
     assert.ok(html.includes(o.word) && html.includes(o.opens), `${o.word} says where it opens: ${o.opens}`);
@@ -64,7 +64,7 @@ test('start-software: named, New software chosen and how its user reaches it, Cr
   assert.doesNotMatch(create(html)[0], /disabled/, 'Create is lit');
   assert.equal(startWaits(D, S), null);
   const r = startRequest(D, S);
-  assert.deepEqual(r, { name: 'orders', start: 'software', capabilities: [], interface: reach, repository: null });
+  assert.deepEqual(r, { name: 'orders', start: 'software', capabilities: [], interface: reach, repository: null, run: null });
   assert.deepEqual(held(r), []);
   const out = new Set();
   ideTargets(D, S, out);
@@ -79,7 +79,7 @@ test('start-repository: A GitHub repository chosen and its address entered, Crea
   assert.ok(html.includes(`placeholder="${W.named}"`), 'the name field says it is named after the repository');
   assert.doesNotMatch(create(html)[0], /disabled/);
   const r = startRequest(D, S);
-  assert.deepEqual(r, { name: null, start: 'repository', capabilities: [], interface: null, repository: url });
+  assert.deepEqual(r, { name: null, start: 'repository', capabilities: [], interface: null, repository: url, run: null });
   assert.deepEqual(held(r), []);
   assert.deepEqual(startRequest(D, { ...S, form: { ...S.form, projectName: 'my-repo' } })?.name, 'my-repo', 'a name typed is the project\'s');
   // What the import says as it reads is said in New project.
@@ -92,8 +92,23 @@ test('start-empty: named and Empty chosen, Create asks for a project that opens 
   const { D, S } = at({ projectName: 'scratch', start: 'empty' }), html = ideChoose(D, S);
   assert.ok(html.includes(W.start.empty.about) && html.includes(W.start.empty.opens));
   const r = startRequest(D, S);
-  assert.deepEqual(r, { name: 'scratch', start: 'empty', capabilities: [], interface: null, repository: null });
+  assert.deepEqual(r, { name: 'scratch', start: 'empty', capabilities: [], interface: null, repository: null, run: null });
   assert.deepEqual(held(r), []);
+});
+
+test('start-run: named, A run chosen and its id entered, Create asks for the run\'s capabilities converted into one project', () => {
+  const run = '47acf817-a698-445a-af1c-21ec42108ed4';
+  const { D, S } = at({ projectName: 'MSFT executive report', start: 'run', runId: ' ' + run + ' ' }), html = ideChoose(D, S);
+  assert.match(html, /data-form="runId"/, 'asks for the run\'s id');
+  assert.ok(html.includes(W.start.run.word) && html.includes(W.start.run.opens) && html.includes(W.start.run.about));
+  assert.doesNotMatch(create(html)[0], /disabled/, 'Create is lit');
+  assert.equal(startWaits(D, S), null);
+  const r = startRequest(D, S);
+  assert.deepEqual(r, { name: 'MSFT executive report', start: 'run', capabilities: [], interface: null, repository: null, run });
+  assert.deepEqual(held(r), []);
+  const out = new Set();
+  ideTargets(D, S, out);
+  assert.ok(out.has('start:run') && out.has('project:create'));
 });
 
 test('create-waits: while New project leaves something unsaid, Create stays unlit and says beside it what it waits for', () => {
@@ -103,6 +118,9 @@ test('create-waits: while New project leaves something unsaid, Create stays unli
     [{ projectName: 'orders', start: 'software' }, W.waits.reach],
     [{ start: 'repository' }, W.waits.repository],
     [{ start: 'empty', projectName: '   ' }, W.waits.name],
+    [{ start: 'run' }, W.waits.name],
+    [{ start: 'run', projectName: 'report' }, W.waits.run],
+    [{ start: 'run', projectName: 'report', runId: 'not a run id!' }, W.waits.run],
   ];
   for (const [form, what] of cases) {
     const { D, S } = at(form), html = ideChoose(D, S);

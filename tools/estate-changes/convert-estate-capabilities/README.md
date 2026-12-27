@@ -9,6 +9,11 @@ comes too, with the name of the capability that calls it.
 Project code uses it in New project › Estate capabilities. Search, press *Select the shown* or tick capabilities one by one,
 and press Create. The project keeps the files, opens from them, and runs a capability with *Run on the kernel*.
 
+Since 2026-12-27, New project › A run converts the same way from a run: the run's kept evidence names every capability it
+reached, each one the estate lists plainly becomes a pin the converter takes, each one it does not is a named gap of the
+project, and `scenarios/estate.json` records the run as the project's `origin`
+([start-project.v1 start-run](../../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature)).
+
 ## What is here
 
 | File | What it is |

@@ -272,6 +272,8 @@
     "start",
     "reach",
     "named",
+    "runId",
+    "readingRun",
     "waits"
    ],
    "description": "Project with no project chosen: the coding agent's own list of projects, each opened in Project, and one New project (frontend/data/interface/start-project.v1.feature): its name, what it starts from, where each start opens, and one Create that says what it waits for.",
@@ -335,11 +337,13 @@
       "software",
       "repository",
       "estate",
+      "run",
       "empty"
      ],
      "description": "Each start, in the order offered: what it is called, its glyph, where it opens and what it is.",
      "properties": {
       "estate": { "$ref": "#/properties/projects/properties/start/properties/software" },
+      "run": { "$ref": "#/properties/projects/properties/start/properties/software" },
       "software": {
        "type": "object",
        "additionalProperties": false,
@@ -425,6 +429,14 @@
      "$ref": "#/$defs/words",
      "description": "The name field's placeholder for a repository, named after it unless the engineer names it."
     },
+    "runId": {
+     "$ref": "#/$defs/words",
+     "description": "The run field's placeholder: the run whose reached capabilities the project converts."
+    },
+    "readingRun": {
+     "$ref": "#/$defs/words",
+     "description": "Said while the run's kept evidence is read, naming the run."
+    },
     "waits": {
      "type": "object",
      "additionalProperties": false,
@@ -434,7 +446,8 @@
       "name",
       "reach",
       "estate",
-      "repository"
+      "repository",
+      "run"
      ],
      "description": "What Create waits for, said beside it while it is unlit.",
      "properties": {
@@ -453,7 +466,8 @@
       "repository": {
        "$ref": "#/$defs/words"
       },
-      "estate": { "$ref": "#/$defs/words" }
+      "estate": { "$ref": "#/$defs/words" },
+      "run": { "$ref": "#/$defs/words" }
      }
     }
    }

@@ -10,6 +10,17 @@
   "contractId": { "const": "estate-project.v2" },
   "estateModel": { "type": "integer" },
   "runs": { "type": "array", "minItems": 1, "description": "The runs of convert-estate-capabilities that made it.", "items": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,80}$" } },
+  "origin": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["runId", "capabilityId", "namespaceId"],
+   "description": "The run the project was converted from (New project › A run): its reached capabilities are the project's. Absent for a project whose capabilities were chosen by hand.",
+   "properties": {
+    "runId": { "type": "string", "pattern": "^[A-Za-z0-9-]{8,80}$" },
+    "capabilityId": { "type": ["string", "null"], "maxLength": 400 },
+    "namespaceId": { "type": ["string", "null"], "maxLength": 400 }
+   }
+  },
   "capabilities": {
    "type": "array",
    "minItems": 1,

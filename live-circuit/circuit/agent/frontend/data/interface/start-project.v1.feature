@@ -4,16 +4,17 @@ Feature: Start a project in Project code
   I want one way to start a project, saying what it starts from
   So that I know what I am making before I press Create, and where it opens.
 
-  Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities converts the ones I select, and those they call, into one project that keeps their Gherkin, SEJ and fixtures. Create says what it waits for. Identity issues the project ID. If creation fails I can see why and try again with my choices intact.
+  Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities converts the ones I select, and those they call, into one project that keeps their Gherkin, SEJ and fixtures. A run converts every estate capability its kept evidence reached the same way, and the project records the run. Create says what it waits for. Identity issues the project ID. If creation fails I can see why and try again with my choices intact.
 
   Background:
     Given the input project-start-request.v1
       | field      | type   | what it is                                                                                 | schema                                                                  |
       | name       | string | The project's name, as the engineer types it; null for a repository named after itself.     | {"type":["string","null"],"minLength":1,"maxLength":80}             |
-      | start      | string | What the engineer chose in Starts from.                                                    | {"type":"string","enum":["software","repository","estate","empty"]}     |
+      | start      | string | What the engineer chose in Starts from.                                                    | {"type":"string","enum":["software","repository","estate","run","empty"]} |
       | capabilities | array | The estate capabilities selected together, empty for other starts.                        | {"type":"array","uniqueItems":true,"items":{"type":"object","required":["capabilityId","namespaceId","definitionDigest"]}} |
       | interface  | string | How new software's user reaches it; null for any other start.                               | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}       |
       | repository | string | The public GitHub repository's address, at a full commit if given; null for any other start. | {"type":["string","null"],"maxLength":300}                              |
+      | run        | string | The run whose reached capabilities the project converts; null for any other start.           | {"type":["string","null"],"pattern":"^[A-Za-z0-9-]{8,80}$"}             |
     When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
     Then it ends at one of its outcomes in project-start-result.v1
       | outcome | classification | what it means                                                                                                   | decided by |
@@ -24,6 +25,7 @@ Feature: Start a project in Project code
       | form   | ide-js                        | module     | project-start-request.v1  | ide-js                        | Draw New project: its name, what it starts from, where each start opens, and Create with what it waits for. |
       | make   | arrange-agent-conversation    | capability | project-start-request.v1  | arrange-agent-conversation    | Make the project, its id issued by identity.                                               |
       | convert | convert-estate-capabilities  | capability | project-start-request.v1  | convert-estate-capabilities   | Convert the estate capabilities selected, and those they call, into the project's files.   |
+      | reached | run-reads                     | published reads | project-start-request.v1 | workbench/js/reads.js runRead | Name every capability the run reached, from the run's kept events and graphs. Reading admits no run. |
       | keep   | send-agent-message            | capability | project-start-request.v1  | send-agent-message            | Keep the project's files.                                                                  |
       | read   | read-public-source-repository | capability | project-start-request.v1  | read-public-source-repository | Read the public repository at its commit into the project, every file pinned by digest.     |
 
@@ -84,6 +86,29 @@ Feature: Start a project in Project code
     Then it opens the Gherkin, SEJ and fixtures it keeps
     And I can debug every capability in it without reading the estate
     And a kept file that no longer matches its digest is named
+
+  @scenario:start-run @providers:ide-js,run-reads,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
+  Scenario: A run's capabilities become one project
+    Given I choose A run, name my project and enter a run's id
+    When I press Create
+    Then the run's kept evidence names every capability the run reached
+    And one project keeps each reached estate capability's canonical Gherkin, SEJ and fixtures, exactly as the estate has them
+    And every capability they call by name is in the project too, with the capability that calls it
+    And scenarios/estate.json records the run the project was made from
+
+  @scenario:name-run-gaps @providers:ide-js,run-reads,convert-estate-capabilities
+  Scenario: Name what the run reached that the estate does not list
+    Given the run reached a capability the estate's catalogue does not list plainly
+    When the project opens
+    Then the project names the capability and says what is missing
+    And nothing is written in its place
+
+  @scenario:run-reads-nothing @providers:ide-js,run-reads
+  Scenario: Make no project when the run cannot name a capability
+    Given the run cannot be read, or it reached no capability the estate lists
+    When I press Create
+    Then New project says why and keeps what was typed
+    And no project is made
 
   @scenario:start-empty @providers:ide-js,arrange-agent-conversation
   Scenario: An empty project waits for code from a conversation

@@ -264,13 +264,35 @@ export async function convertEstate(pins, { run, current, said = () => {} }) {
 }
 
 /** What New project keeps of a conversion. The membership goes first, so a project whose saving stopped names what it lacks.
- * @param {string} name @param {Awaited<ReturnType<typeof convertEstate>>} converted */
-export function convertedSnapshot(name, { estateModel, runs, capabilities, gaps, texts }) {
+ * A project made from a run records that run as its origin (start-project.v1 start-run).
+ * @param {string} name @param {Awaited<ReturnType<typeof convertEstate>>} converted
+ * @param {{ runId: string, capabilityId: string | null, namespaceId: string | null } | null} [origin] */
+export function convertedSnapshot(name, { estateModel, runs, capabilities, gaps, texts }, origin = null) {
   if (!capabilities.some((c) => c.sej)) throw Error(gaps.map((g) => g.capabilityId + ' · ' + g.says).join(' ') || 'NOT_CONVERTED');
-  const membership = { contractId: CONVERTED, estateModel, runs, capabilities, gaps };
+  const membership = { contractId: CONVERTED, estateModel, runs, capabilities, gaps, ...(origin ? { origin } : {}) };
   const departed = problems(convertedContract, membership);
   if (departed.length) throw Error('INVALID_ESTATE_PROJECT · ' + departed[0]);
-  return { name, message: 'Convert estate capabilities into one project', files: { [ESTATE_FILE]: JSON.stringify(membership, null, 2) + '\n', ...texts } };
+  return { name, message: origin ? 'Convert run ' + String(origin.runId).slice(0, 8) + ' into one project' : 'Convert estate capabilities into one project',
+    files: { [ESTATE_FILE]: JSON.stringify(membership, null, 2) + '\n', ...texts } };
+}
+
+/**
+ * The estate pins a run's reached capabilities select (start-project.v1 start-run): each one the catalog lists plainly becomes a pin the
+ * converter takes, and each one it does not is a named gap of the project, never filled (name-run-gaps). Nothing convertible refuses.
+ * @param {ReturnType<typeof estateChoices>} choices @param {{ capability: string, namespace: string | null }[]} reached @param {string} runId
+ */
+export function runProjectPins(choices, reached, runId) {
+  const short = String(runId).slice(0, 8);
+  const pins = /** @type {any[]} */ ([]), gaps = /** @type {any[]} */ ([]);
+  for (const c of reached) {
+    const matches = choices.filter((x) => x.pin.capabilityId === c.capability && (!c.namespace || x.pin.namespaceId === c.namespace));
+    if (matches.length === 1) pins.push(matches[0].pin);
+    else gaps.push({ capabilityId: c.capability, namespaceId: c.namespace ?? '', gap: matches.length ? 'AMBIGUOUS_IN_ESTATE' : 'NOT_IN_ESTATE',
+      says: matches.length ? 'Run ' + short + ' reached it, and the estate lists it in ' + matches.length + ' namespaces; the run does not say which.'
+        : 'Run ' + short + ' reached it, and the estate\u2019s catalogue does not list it.' });
+  }
+  if (!pins.length) throw Error('RUN_CONVERTS_NOTHING');
+  return { pins, gaps };
 }
 
 /** What the two published reads say of a capability, said by its own SEJ: its fixtures are then read by the one law (inspection.js).
@@ -311,6 +333,8 @@ function convertedWorkspace(D, state, data, text, kept) {
   if (wrong.length) state.notes.push('Invalid estate project membership in ' + ESTATE_FILE + ' · ' + wrong[0]);
   else {
     state.pins = data.capabilities;
+    // A gap of no pin's own, such as a capability a run reached that the estate does not list (name-run-gaps), is named here or nowhere.
+    for (const g of data.gaps) if (!state.pins.some((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(g))) state.notes.push(g.capabilityId + ' · ' + g.says);
     const twice = new Set(state.pins.map((/** @type {any} */ p) => p.capabilityId).filter((/** @type {string} */ id, /** @type {number} */ i, /** @type {string[]} */ ids) => ids.indexOf(id) !== i));
     for (const pin of state.pins) {
       const { capabilityId: capability, namespaceId: namespace, rootScenarioId: root } = pin;
@@ -362,7 +386,8 @@ function convertedWorkspace(D, state, data, text, kept) {
   }
   const files = Object.values(state.files);
   for (const file of files) for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
-  add(D, state, paths.manifest, { kind: 'manifest', text, value: { capabilities: state.pins, files: files.map(({ path, digest }) => ({ path, digest })).sort((a, b) => a.path.localeCompare(b.path)) } });
+  add(D, state, paths.manifest, { kind: 'manifest', text, value: { capabilities: state.pins, ...(data.origin ? { origin: data.origin } : {}),
+    files: files.map(({ path, digest }) => ({ path, digest })).sort((a, b) => a.path.localeCompare(b.path)) } });
   return state;
 }
 
