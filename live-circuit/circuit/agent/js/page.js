@@ -57,7 +57,7 @@ import { transformRequestOf, savedProjectInput, projectInputShape } from './proj
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { ESTATE_FILE, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
@@ -3335,16 +3335,45 @@ async function openRepair(D, s) {
   finally { trace.opening = false; }
 }
 
-/** Run the converted capability on the kernel, once at a time, with the input written for it. @param {any} D @param {any} s */
-async function runOnKernel(D, s) {
-  if (D.kernelRun?.pending) return;
-  const path = s.ide.file, file = bufferOf(D, D.estateProject.files, s.ide, path);
+/** Run the converted capability on the kernel, once at a time, with the input written for it. Its run is watched here as it
+ * executes: admitted, its trace opens over the circuit and the shared engine draws it live from the run's own events, as a
+ * recorded run from Run history is drawn, ending with the outcome it reached and its answer. @param {any} D @param {any} s
+ * @param {string} [at] */
+async function runOnKernel(D, s, at) {
+  if (D.kernelRun?.pending || D.verbRun?.pending) return;
+  const path = at ?? s.ide.file, file = bufferOf(D, D.estateProject.files, s.ide, path);
+  const live = D.verbRun = /** @type {any} */ ({ verb: 'debug', pending: true, phase: 'Checking the estate’s SEJ',
+    provider: file?.estate?.capabilityId, namespace: file?.estate?.namespaceId });
+  const current = () => fk?.D.resolution === D && D.verbRun === live;
+  const stream = projectStream(live, current);
   const show = (/** @type {any} */ run) => { D.kernelRun = { path, ...run }; if (fk?.D.resolution === D) drawFrontend(); };
   show({ pending:true });
   try {
-    show(await runConverted(D.estateProject, file, s.ide.estateInputs?.[path] ?? debugInput(file), {
-      run: (admission, admitted) => started(call, keptStream, admission, admitted), admitted: run => show({ pending:true, run }) }));
-  } catch (err) { show({ failure:codeOf(err), run:D.kernelRun?.run }); }
+    const r = await runConverted(D.estateProject, file, s.ide.estateInputs?.[path] ?? debugInput(file), {
+      run: (admission, admitted) => started(call, admitted ? stream : keptStream, admission, admitted),
+      admitted: run => {
+        live.id = run;
+        live.trace = traceOf();
+        live.phase = 'Running';
+        if (current()) fk.S.resolution = resolution.openProviderTrace(D, fk.S.resolution);
+        show({ pending:true, run });
+      } });
+    if (r.outcome) live.outcome = r.outcome; else live.phase = r.says ?? 'No confirmed response';
+    if (Object.hasOwn(r, 'answer')) live.answer = r.answer;
+    show(r);
+  } catch (err) {
+    live.error = codeOf(err);
+    show({ failure:codeOf(err), run:D.kernelRun?.run });
+  } finally {
+    live.pending = false;
+    if (live.trace) {
+      live.trace.ended = true;
+      live.trace.wait = '';
+      if (live.trace.follow && live.failed) stepTrace(live.trace, String(live.failed.index));
+      void live.render?.();
+    }
+    if (fk?.D.resolution === D) drawFrontend();
+  }
 }
 /** One Send owns one session. A repaint, tab switch or layout change cannot
  * submit it twice. Closing or editing the circuit retires outstanding replies.
@@ -3434,6 +3463,21 @@ function projectPress(t) {
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
   if (t === 'build:load-project') return void loadProjectInput(D,s);
   if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
+  // Send the request the engineer edited beside a converted circuit (run-page.v1 run-request, watch-request): the root scenario runs
+  // on the estate's kernel and is watched live on its circuit; any other runs in the local debugger. Nothing runs before this press.
+  if (t === 'run-request:send' && D.estateProject && s.ide.ask) {
+    const file = bufferOf(D, D.estateProject.files, s.ide, s.ide.ask);
+    if (!file?.program || D.kernelRun?.pending || D.verbRun?.pending) return;
+    const { given, errors } = askGiven(file, s.form);
+    if (errors.length) return;
+    let answers = {};
+    try { answers = JSON.parse(s.ide.estateInputs?.[file.path] ?? '{}').answers ?? {}; } catch { /* The kept debug input is not JSON: the request starts with no answers. */ }
+    const input = JSON.stringify({ given, answers }, null, 2);
+    fk.S.resolution = { ...s, ide: { ...s.ide, estateInputs: { ...s.ide.estateInputs, [file.path]: input } } };
+    if (runsOnKernel(D.estateProject, file)) return void runOnKernel(D, fk.S.resolution, file.path);
+    fk.S.resolution = resolution.apply(D, fk.S.resolution, 'ide:open:' + file.path);
+    return projectPress('ide:run');
+  }
   if (t === 'trace:repair') return void openRepair(D,s);
   if (t === 'repair:back' && D.repair) {
     const { data, state, index } = D.repair;

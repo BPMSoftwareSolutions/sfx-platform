@@ -1,6 +1,7 @@
 // @ts-check
 import { icon } from '../../workbench/js/lens.js';
 import { debugInput, runsOnKernel } from './estate-project.js';
+import { answerText } from './transform-debug.js';
 import { linesOf, valuesOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf, fileSource, sejOutline, selectedFixture } from './project-files.js';
@@ -327,11 +328,6 @@ function kernelHtml(D, f) {
     : `<span role="status"><strong class="${r.classification === 'failure' ? 'ed-fail' : 'ed-pass'}">${esc(r.outcome ?? r.says ?? 'No declared outcome')}</strong></span>${run}`;
   return `<div class="ed-actions">${r?.pending ? '' : button('run-kernel', icon(GL.run) + '<span>Run on the kernel</span>', 'ed-action', 'Run on the kernel')}${said}</div>${
     r && Object.hasOwn(r, 'answer') ? `<details open><summary>Its answer</summary><pre>${esc(answerText(r.answer))}</pre></details>` : ''}`;
-}
-/** An answer as far as a person reads it here; the run keeps all of it. @param {any} answer */
-function answerText(answer) {
-  const text = JSON.stringify(answer, null, 2) ?? 'null';
-  return text.length > 20000 ? text.slice(0, 20000) + '\n… ' + (text.length - 20000) + ' more characters are in the run.' : text;
 }
 
 /** @param {any} D @param {any} s @param {any} f */

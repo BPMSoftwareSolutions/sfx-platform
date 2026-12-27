@@ -418,6 +418,39 @@ export async function runConverted(project, file, input, { run, admitted = () =>
   return { run: receipt.runId, outcome, classification: doc.then.variants.find((/** @type {any} */ v) => v.id === outcome)?.classification ?? null, answer: receipt.output };
 }
 
+/**
+ * The input fields a converted circuit declares, for the request the engineer edits beside it (run-page.v1 ask-input, run-request):
+ * every required member of its input contract, and contractId where the contract admits it. Each is its own field: a fixed one the
+ * contract decides, a text one typed as it is, and any other entered as JSON. @param {any} file
+ */
+export function askFields(file) {
+  const { doc, inputSchema } = file.program;
+  const props = inputSchema?.properties ?? {}, required = inputSchema?.required ?? [];
+  return Object.keys(props).filter((k) => required.includes(k) || k === 'contractId').map((name) => {
+    const schema = props[name] ?? {};
+    const fixed = name === 'contractId' ? doc.given.contract : Object.hasOwn(schema, 'const') ? schema.const : undefined;
+    const kind = fixed !== undefined ? 'fixed' : schema.type === 'string' ? 'text' : 'json';
+    return { name, schema, kind, fixed };
+  });
+}
+/**
+ * The request those fields compose, validated against the circuit's own input contract, so nothing runs before it can
+ * (run-page.v1 explain-run). @param {any} file @param {Record<string, string>} [form] the typed fields, by `ask-field:<name>`
+ */
+export function askGiven(file, form = {}) {
+  const errors = /** @type {string[]} */ ([]), given = /** @type {any} */ ({});
+  for (const f of askFields(file)) {
+    if (f.fixed !== undefined) { given[f.name] = f.fixed; continue; }
+    const text = form['ask-field:' + f.name];
+    if (f.kind === 'text') { given[f.name] = text ?? ''; continue; }
+    const raw = (text ?? '').trim();
+    if (!raw) { given[f.name] = f.schema.type === 'array' ? [] : {}; continue; }
+    try { given[f.name] = JSON.parse(raw); } catch { errors.push(f.name + ' · not valid JSON'); }
+  }
+  const wrong = errors.length || !file.program.inputSchema ? [] : validate(file.program.inputSchema, given);
+  return { given, errors: [...errors, ...wrong.map((/** @type {any} */ w) => [w.at, w.message].filter(Boolean).join(' · '))] };
+}
+
 /** Inputs and controlled port answers live only in this editor session. @param {any} file */
 export function debugInput(file) {
   const { doc, inputSchema } = file.program;

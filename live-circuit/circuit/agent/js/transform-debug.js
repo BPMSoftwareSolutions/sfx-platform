@@ -121,6 +121,12 @@ export function observeProvider(live, event) {
   else if (t.wait) stepTrace(t, t.wait);
 }
 
+/** An answer as far as a person reads it here; the run keeps all of it. @param {any} answer */
+export function answerText(answer) {
+  const text = JSON.stringify(answer, null, 2) ?? 'null';
+  return text.length > 20000 ? text.slice(0, 20000) + '\n… ' + (text.length - 20000) + ' more characters are in the run.' : text;
+}
+
 /** @param {any} D @param {(x:any)=>string} esc */
 export function providerPanel(D, esc) {
   const b = D.bindingEditor;
@@ -183,5 +189,6 @@ export function providerPanel(D, esc) {
       <div class="ca-circuit wb-surface sr-live-provider" role="group" aria-label="Estate circuit">
         ${live.svg ? String(live.svg).replace(/ data-cmd="[^"]*"/g, '') : `<p role="status">${esc(message)}</p>`}
       </div>
-    </div></section>`;
+    </div>
+    ${Object.hasOwn(live, 'answer') ? `<details open class="sr-trace-answer"><summary>Its answer</summary><pre>${esc(answerText(live.answer))}</pre></details>` : ''}</section>`;
 }

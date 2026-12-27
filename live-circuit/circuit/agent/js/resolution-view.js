@@ -27,7 +27,7 @@
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s) · gainOf(D, s)
  */
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
-import { debugEstate } from './estate-project.js';
+import { askFields, askGiven, debugEstate, runsOnKernel } from './estate-project.js';
 import { providerPanel } from './transform-debug.js';
 import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js';
 import { canonicalBuild } from './build.js';
@@ -1782,7 +1782,7 @@ function viewbar(D, s) {
   const explain = (/** @type {string} */ why) => runButton('project:run-help') +
     (s.runHelp ? `<span class="hint" role="status">${esc(why)}</span>` : '');
   if (D.estateProject) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.estateProject.files[s.ide.file]?.program
-    ? runButton('ide:fixture:input') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${D.repair ?
+    ? runButton('ide:ask') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '')}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
@@ -2442,6 +2442,33 @@ function formPage(W, preview) {
 }
 
 /**
+ * The request a converted circuit declares, edited beside it and sent on the engineer's press alone (run-page.v1 ask-input,
+ * run-request, explain-run): its declared input fields, the estate capability it binds, the request they compose, and what still
+ * needs fixing before it can run. Sent, the run is watched on the circuit as it executes (watch-request): by the kernel for the
+ * root scenario, by the local debugger for any other. @param {any} D @param {any} s @param {any} f
+ */
+function estateRequestPanel(D, s, f) {
+  if (!f || f.error || !f.program) return `<p class="ed-note sr-win-note" role="alert">${esc(f?.error ?? 'Open an SEJ circuit to run it.')}</p>`;
+  const fields = askFields(f), { given, errors } = askGiven(f, s.form);
+  const kernel = runsOnKernel(D.estateProject, f);
+  const pending = !!(D.kernelRun?.pending || D.verbRun?.pending);
+  const inputs = fields.map((/** @type {any} */ x) => {
+    const field = 'ask-field:' + x.name, value = s.form[field] ?? '';
+    if (x.kind === 'fixed') return `<label>${esc(x.name)}<input type="text" value="${esc(typeof x.fixed === 'string' ? x.fixed : JSON.stringify(x.fixed))}" readonly></label>`;
+    if (x.kind === 'text') return `<label>${esc(x.name)}<input type="text" data-t="input:${field}" data-form="${field}" autocomplete="off" spellcheck="false" value="${esc(value)}"${pending ? ' readonly' : ''}></label>`;
+    return `<label>${esc(x.name)} · JSON<textarea data-t="input:${field}" data-form="${field}" spellcheck="false" rows="3"${pending ? ' readonly' : ''}>${esc(value)}</textarea></label>`;
+  });
+  const r = D.kernelRun?.path === f.path ? D.kernelRun : null;
+  const run = r?.run ? `<a href="/circuit/run-analysis?run=${encodeURIComponent(r.run)}">Run ${esc(r.run.slice(0, 8))}</a>` : '';
+  return `<section class="sr-form-page sr-estate-ask"><h2>${esc(f.estate?.capabilityId ?? f.path)}</h2>
+    <div>${inputs.join('')}<button type="button" data-t="run-request:send" class="tb sr-go" aria-describedby="ask-target"${pending || errors.length ? ' disabled' : ''}>${pending ? 'Running…' : 'Send request'}</button></div>
+    ${errors.length ? `<p role="alert">${esc(errors[0])}</p>` : ''}
+    <footer id="ask-target"><strong>${esc(kernel ? `It runs on the estate's kernel · ${f.estate?.capabilityId ?? ''} · ${f.estate?.namespaceId ?? ''}` : 'It runs in the local debugger, with your provider answers by step name.')}</strong>
+    <span>Request · ${esc(JSON.stringify(given))}</span>${run}</footer>
+    ${r && !r.pending ? (r.failure ? `<p role="alert">${esc(r.failure)}</p>` : `<p role="status">${esc(r.outcome ?? r.says ?? '')}</p>`) : ''}</section>`;
+}
+
+/**
  * The Scenario run: the step as its scenario ran, in Gherkin, each clause with what the screen shows for it once the action lands, the
  * providers named where they act; before it lands, the scenario as its feature writes it. @param {any} D @param {any} s
  */
@@ -2739,8 +2766,11 @@ export function presentOf(D, s) {
   if (mode === 'build') {
     return [...out, ...(showBuildCircuit(D, s) ? ['circuit'] : []), ...open, ...(buildPreview(D, s) ? ['application'] : []), ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
   }
-  return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length ? ['application'] : []), 'scenario', ...(s.dock ? ['agent'] : [])];
+  return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length || estateAsk(D, s) ? ['application'] : []), 'scenario', ...(s.dock ? ['agent'] : [])];
 }
+
+/** The circuit whose request is being edited beside it (run-page.v1 run-request), where the project still holds it. @param {any} D @param {any} s */
+const estateAsk = (D, s) => (D.estateProject && s.ide.ask && D.estateProject.files[s.ide.ask]?.program ? s.ide.ask : null);
 /** Show the upstream contract in the ordinary file editor. The integrated
  * trace remains a separate document and so does any completed Assembly.
  * @param {any} D @param {any} s @param {any} draft */
@@ -2929,7 +2959,9 @@ export function resolutionPage(D, s) {
       const f = bufferOf(D, files, s.ide, p), dirty = s.ide.edits[p] != null && s.ide.saved[p] !== f.digest;
       add(`file:${p}`, { html: editorHtml(D, s, api, p === s.ide.file ? diagnosticHtml(D, s) : '', { path: p, tabs: false, fileViews }), title: `${p.split('/').at(-1)}${dirty ? ' ●' : ''}`, sub: f.digest.slice(7, 19), press: `ide:open:${p}`, close: s.ide.tabs.length > 1 ? `ide:close:${p}` : undefined });
     }
-    if (outputShown(D, s)) add('application', { html: besideOutput(D, s, '', true).side, title: D.project.name });
+    const asked = estateAsk(D, s);
+    if (asked) add('application', { html: estateRequestPanel(D, s, bufferOf(D, files, s.ide, asked)), title: W.preview, sub: files[asked]?.estate?.capabilityId ?? '', close: 'ide:ask-close' });
+    else if (outputShown(D, s)) add('application', { html: besideOutput(D, s, '', true).side, title: D.project.name });
     else if (s.ide.frames.length && !D.estateProject) add('application', { html: besideScreen(D, s, '', true).side, title: W.application });
     add('scenario', { html: scenarioRun(D, s) });
     if (s.dock) add('agent', { html: dock(D, s, true) });

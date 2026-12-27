@@ -80,8 +80,13 @@ conversion-time files, as a converted project records what the estate held when 
 **The engineer runs a circuit at three depths**, verified on project `856cf51a`
 (`C:\temp\evidence\2026-12-27-gherkin-8\run-circuit\`, `run-outcome\`):
 
-- The header **Run** picks the open circuit's debug input, and says *Open an SEJ circuit in Explorer to choose
-  what to run* when none is open.
+- The header **Run** opens the request beside the open circuit, as `run-page.v1` declares for every project
+  (`ask-input`, `run-request`): Live preview shows the circuit's own declared input fields, the estate capability
+  it binds and the request they compose, and nothing runs before Send request. On this project,
+  `score-financial-performance` prompts for its declared `ticker`; `MSFT` sent ran `c42177b2` on the kernel,
+  watched live on the Integrated circuit to **SCORED**, its `fpa-score.v1` answer read in place
+  (`C:\temp\evidence\2026-12-27-run-ui\ask-msft\`). With no circuit open, Run says *Open an SEJ circuit in
+  Explorer to choose what to run*.
 - **Run input** executes the circuit on the page's kernel with answers that stay in the session. An unanswered
   provider step stops the run and is named — on OV3's turn circuit, `request-capability-from-objective-v3.compose
   · Missing provider answer`; answering it carries the run to `select`, which refuses an empty answer with its

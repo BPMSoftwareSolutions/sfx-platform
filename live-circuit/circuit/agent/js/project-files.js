@@ -737,6 +737,9 @@ export function workspaceAction(D, s, api, target) {
       return change({edits,saved,highlight:null,result:null,frames:[],message:'',suggestions:[]});
     }
     case 'save': return change({saved:{...ide.saved,[file.path]:file.digest},message:W.stored});
+    // The request the engineer edits beside the circuit (run-page.v1 run-request): opened from Run, on the open circuit; nothing runs.
+    case 'ask': return file?.program ? change({ ask: ide.ask === file.path ? null : file.path }) : s;
+    case 'ask-close': return change({ ask: null });
     case 'fixture': return change({fixture:arg,compare:false,suggestions:[],highlight:null,result:null,frames:[],focus:'',last:null});
     case 'line': return change({focus:arg,highlight:null,compare:false,span:null,suggestions:[],frames:[],last:null});
     case 'run':

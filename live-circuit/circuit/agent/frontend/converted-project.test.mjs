@@ -14,8 +14,8 @@ import { foldEdits, ideChoose, ideTargets, selectShown, startRequest } from '../
 import { saveSnapshot } from '../js/github-project.js';
 import { projectExperience } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
-import { apply, initial, shellHtml, targets } from '../js/resolution-view.js';
-import { CONVERTER, ESTATE_FILE, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
+import { apply, initial, openProviderTrace, shellHtml, targets, typeIn } from '../js/resolution-view.js';
+import { CONVERTER, ESTATE_FILE, askFields, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
 
 const answer = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-26/estate-conversion/answer.json.gz', import.meta.url))).toString('utf8'));
 const pinOf = (/** @type {any} */ c) => ({ namespaceId: c.namespaceId, capabilityId: c.capabilityId, definitionDigest: c.definitionDigest, rootScenarioId: c.rootScenarioId });
@@ -259,4 +259,34 @@ test('start-run: scenarios/estate.json records the run the project was made from
   const plain = convertedSnapshot('Several', await convertEstate(pins, io()));
   assert.ok(!('origin' in JSON.parse(plain.files[ESTATE_FILE])));
   assert.equal(plain.message, 'Convert estate capabilities into one project');
+});
+
+test('run-request: Run opens the request beside the circuit, typed fields compose it, and nothing runs before Send', async () => {
+  const D = open((await convert()).files);
+  const opened = { ...initial(D, D.start), ide: openWorkspace(D, circuit) };
+  assert.match(shellHtml(D, opened), /data-t="ide:ask"/, 'Run stays beside Window in the project toolbar');
+  const s = apply(D, opened, 'ide:ask');
+  assert.equal(s.ide.ask, circuit, 'Run opens the request for the open circuit');
+  const html = shellHtml(D, s);
+  const file = D.estateProject.files[circuit];
+  for (const f of askFields(file)) assert.match(html, new RegExp(f.kind === 'fixed' ? 'readonly' : 'input:ask-field:' + f.name), f.name + ' is a field');
+  assert.match(html, /data-t="run-request:send"/, 'the request is sent on the engineer{0}s press alone'.replace('{0}', String.fromCharCode(8217)));
+  assert.match(html, /Request · /, 'the composed request is shown');
+  assert.match(html, new RegExp(file.estate.capabilityId), 'the capability it binds is named');
+  assert.ok(!s.ide.result && !D.kernelRun, 'no provider runs before Send');
+  const typed = typeIn(s, 'input:ask-field:' + askFields(file).find((/** @type {any} */ x) => x.kind !== 'fixed').name, 'typed-value', D);
+  assert.match(shellHtml(D, typed), /typed-value/, 'a typed field lands in the request');
+  const closed = apply(D, typed, 'ide:ask-close');
+  assert.equal(closed.ide.ask, null, 'the request closes without running');
+});
+
+test('watch-request: the finished run owns a document with the circuit, the outcome it reached and its answer', async () => {
+  const D = open((await convert()).files);
+  const s = apply(D, { ...initial(D, D.start), ide: openWorkspace(D, circuit) }, 'ide:ask');
+  D.verbRun = { verb: 'debug', id: 'kernel-run-12345678', pending: false, outcome: 'ADAPTED_EVIDENCE_BINDING', answer: { status: 'ADAPTED_EVIDENCE_BINDING' },
+    provider: 'adapt-job-market-intelligence-evidence', trace: { visible: true, rows: [], roots: new Map(), follow: true, index: -1, after: 0, ended: true } };
+  const traced = shellHtml(D, openProviderTrace(D, s));
+  assert.match(traced, /Integrated circuit/, 'the run owns a document beside the files');
+  assert.match(traced, /ADAPTED_EVIDENCE_BINDING/, 'the outcome it reached is shown');
+  assert.match(traced, /Its answer/, 'the response is shown with the run');
 });
