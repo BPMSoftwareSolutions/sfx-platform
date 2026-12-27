@@ -1,5 +1,9 @@
 // compile-gherkin's leaf: the engine's featureOfGherkin (sej/js/feature.js), then rule.js. Composed by parse.mjs; never edited by hand.
 const OPTIONAL = ' (optional)';
+function decisionIn(text) {
+  const m = /^([\w.-]+?)\.(.+) is (.+)$/.exec(text ?? '');
+  return m ? { step: m[1], path: m[2], is: JSON.parse(m[3]) } : null;
+}
 function featureOfGherkin(text) {
   const lines = String(text).replace(/\r\n/g, '\n').split('\n');
   const cells = (/** @type {string} */ l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
@@ -18,8 +22,8 @@ function featureOfGherkin(text) {
       if (!rows) { rows = true; continue; }
       if (table === 'fields') { const opt = c[1].endsWith(OPTIONAL), ty = opt ? c[1].slice(0, -OPTIONAL.length) : c[1]; spec.input.fields.push({ name: c[0], ...(ty ? { type: ty } : {}), ...(c[2] ? { says: c[2] } : {}), ...(c[3] ? { schema: JSON.parse(c[3]) } : {}), ...(opt ? { required: false } : {}) }); }
       else if (table === 'outcomes') {
-        const m = /^([\w.-]+?)\.(.+) is (.+)$/.exec(c[3] ?? '');
-        spec.outcomes.push({ id: c[0], classification: c[1] || null, ...(c[2] ? { says: c[2] } : {}), ...(m ? { decidedBy: { step: m[1], path: m[2], is: JSON.parse(m[3]) } } : {}) });
+        const decidedBy = decisionIn(c[3]);
+        spec.outcomes.push({ id: c[0], classification: c[1] || null, ...(c[2] ? { says: c[2] } : {}), ...(decidedBy ? { decidedBy } : {}) });
       } else if (table === 'providers') spec.providers.push({ step: c[0], id: c[1], ...(c[2] ? { kind: c[2] } : {}), ...(c[3] ? { takes: c[3].split(',').map((x) => x.trim()) } : {}), spec: c[4] || null, ...(c[5] ? { says: c[5] } : {}) });
       else if (table === 'fixtures') (sc.fixtures ??= []).push(c[0]);
       else if (table === 'level') spec.levels.push({ id: tags.slo, sli: c[0], slo: c[1], ...(c[2] ? { baseline: c[2] } : {}), measures: c[3] });

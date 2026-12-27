@@ -339,6 +339,32 @@ test('estate-compiler: equivalent object order keeps the saved circuit bytes and
   assert.throws(() => estateCompiled(D,s,reordered),/unbound scaffold/);
 });
 
+// Project Store MongoDB's run e4defb1b returned COMPILED for its saved text. The editor then refused it: the returned circuit carries no
+// fixtures, and the 12 its #@case rows supply were gone from the project built on it.
+test('compile-with-cases: the cases in the feature stay when the estate compiler returns its circuit', async () => {
+  const cases = [['Exact public commit',200,'RETURNED'],['Commit mismatch',404,'REFUSED']].map(([label,status,outcome]) =>
+    '#@case ' + JSON.stringify({ label,given,answers:answers(status),outcome,check:{ status:outcome } }));
+  const p = open(files(settledTree + ['#@rule inventory = {status:if(equals(revision.httpStatus,200),"RETURNED","REFUSED")}',...cases,''].join('\n')));
+  const { D } = p, s = bind(D,p.s), before = buildKeptFiles(D,s), saved = sourceOf(D,s).examples;
+  assert.deepEqual(saved.map(f => [f.label,f.expect.outcome]),[['Exact public commit','RETURNED'],['Commit mismatch','REFUSED']]);
+  const { run, log } = compilerCase({ D,s }), answer = await run();
+  assert.equal('examples' in answer.circuit,false);
+  const next = estateCompiled(D,s,answer);
+  assert.equal(next.build.scaffold,answer.circuit);
+  assert.deepEqual(sourceOf(D,next).examples,saved);
+  assert.deepEqual(buildKeptFiles(D,next),before);
+  const complete = withAttempt(D,next,{ ...log, status:'passed', stage:'outcome', outcome:'COMPILED', findings:[] });
+  const back = open(buildKeptFiles(D,complete));
+  assert.deepEqual(sourceOf(back.D,back.s).examples,saved);
+  for (const [data,state] of [[D,complete],[back.D,back.s]]) assert.match(shellHtml(data,state),/>Compiled · /);
+  const ran = buildPress(D,complete,'run-fixtures');
+  assert.equal(of(D,ran,'read-pinned-commit').status,'passed');
+  assert.equal(of(D,ran,'wrong-revision').status,'refusal');
+  // A returned circuit that brings its own fixtures, or none in their place, never replaces the saved ones.
+  for (const examples of [[],saved.slice(0,1),[{ ...saved[0],given:{ ...given,repository:'another' } },saved[1]]])
+    assert.throws(() => estateCompiled(D,s,{ ...answer,circuit:{ ...answer.circuit,examples } }),/unbound scaffold/);
+});
+
 test('compiler-stopped: missing declaration is kept for every scenario without sending the source or disturbing the circuit',async () => {
   const { D,s } = open(files(reader)), { io,log,run } = compilerCase({D,s});
   io.read = async () => ({ status:404, code:'CAPABILITY_NOT_FOUND' });

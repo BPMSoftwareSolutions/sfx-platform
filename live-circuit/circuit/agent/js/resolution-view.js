@@ -1758,13 +1758,14 @@ function providerStatus(D) {
 }
 
 
-/** A draft is never labelled as a successful estate run. @param {any} D @param {any} b */
+/** A draft is never labelled as a successful estate run. The compiler is the provider the compile need names. @param {any} D @param {any} b */
 function compilationTools(D, b) {
+  const [compiler] = D.needs.find((/** @type {any} */ n) => n.id === 'compile').by;
   const digest = sha256(b.feature.replace(/\n?$/, '\n'));
   const last = D.compiling ?? b.attempts?.find((/** @type {any} */ a) => a.kind === 'compile' && a.input === digest);
   const id = last?.runs?.[0]?.run;
-  const evidence = id ? `<a target="_blank" rel="noopener" href="/circuit/explorer?run=${encodeURIComponent(id)}&amp;capability=compile-gherkin&amp;namespace=sidefx%3Acapabilities&amp;at=observe&amp;look=estate">${D.compiling ? 'Live circuit' : 'Run evidence'} · ${esc(id.slice(0,8))}</a>` : '';
-  const label = D.compiling ? 'compile-gherkin' : last?.status === 'passed' && id && last.scaffold ? 'Compiled' : last ? 'Compile stopped' : 'Local draft';
+  const evidence = id ? `<a target="_blank" rel="noopener" href="/circuit/explorer?run=${encodeURIComponent(id)}&amp;capability=${encodeURIComponent(compiler)}&amp;namespace=sidefx%3Acapabilities&amp;at=observe&amp;look=estate">${D.compiling ? 'Live circuit' : 'Run evidence'} · ${esc(id.slice(0,8))}</a>` : '';
+  const label = D.compiling ? compiler : last?.status === 'passed' && id && last.scaffold ? 'Compiled' : last ? 'Compile stopped' : 'Local draft';
   const revision = last?.compiler ? ' · ' + short(last.compiler) : '';
   return `<button type="button" class="tb" data-t="build:compile"${D.bindingBusy ? ' disabled' : ''}>Compile feature</button>
     <div class="sr-provider"><span title="${esc(last?.compiler ?? label)}">${esc(label + revision)}</span>${evidence}</div>`;

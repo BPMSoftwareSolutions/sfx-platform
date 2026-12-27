@@ -535,6 +535,15 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a change to the order of steps or to a guard stops compilation
     And opening a feature starts no provider run
 
+  @scenario:compile-with-cases @providers:sej-editor,compile-gherkin,ide-js
+  Scenario: Keep the cases in my feature when the estate compiler returns its circuit
+    Given Project Store MongoDB names 12 examples and supplies each one in a #@case row
+    When I press Compile feature and compile-gherkin returns COMPILED for the saved text
+    Then I see Compiled beside the compiler's revision
+    And the circuit still shows 12 fixtures with the inputs, provider answers and expected results of those rows
+    And I see the same 12 fixtures when I reopen the project
+    And a compilation that would change or drop a saved fixture still stops
+
   @scenario:compiler-stopped @providers:sej-editor,compile-gherkin,ide-js
   Scenario: Keep my circuit when the estate compiler cannot confirm the feature
     Given my last compiled circuit is saved

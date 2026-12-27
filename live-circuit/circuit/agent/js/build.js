@@ -198,6 +198,12 @@ const worlds = new WeakMap();
  * @param {any} D @param {{ spec: any, done: string[], typed: Record<string, any>, extra?: any[] }} w
  */
 export const worldOf = (D, w) => writtenOf(D, w).world;
+/** The fixtures a feature's own #@case rows supply. A compiled circuit carries none, so they are read from the feature it was compiled from.
+ * @param {any} spec @returns {{ examples?: any[] }} */
+const casesOf = (spec) => {
+  const { cases } = spec?.ruleRows?.length ? featureRules(spec, WORKED_OUT, spec.ruleRows) : {};
+  return cases?.length ? { examples: cases } : {};
+};
 /**
  * What the engineer wrote, as SEJ edits: each stage's, in the order written, the edits that had their place when it was applied, and each
  * change accepted after; and the SEJ they make (worldOf). @param {any} D @param {{ project?: string | null, spec: any, done: string[], typed: Record<string, any>, extra?: any[], scaffold?:any }} w
@@ -209,7 +215,7 @@ function writtenOf(D, w) {
   const m = worlds.get(D), key = canonical([w.spec, w.done, w.typed, w.extra ?? [], w.scaffold]);
   if (!m.has(key)) {
     const id = w.spec?.id, stages = /** @type {Record<string, any[]>} */ ({});
-    let x = w.scaffold ? applySejEdits({}, [{ source:id, create:{ ...w.scaffold, feature:w.spec } }])
+    let x = w.scaffold ? applySejEdits({}, [{ source:id, create:{ ...w.scaffold, ...casesOf(w.spec), feature:w.spec } }])
       : w.spec ? applySejEdits({}, [{ source: id, feature: w.spec }]) : {};
     for (const st of D.build.stages) {
       if (!x[id]) break;

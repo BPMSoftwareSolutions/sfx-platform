@@ -120,7 +120,7 @@ export const ADMITTED_ELSEWHERE = [
   { id: 'verify-circuit-coverage-walk.js', bytes: 2446, digest: 'sha256:92f4ab57c30fa19c3f221dcdda68cc5c4ada0edba7f8b27a4136f1e905ee9b83', from: 'docs/coding-agent/verify-circuit-coverage/walk.js' },
   { id: 'verify-circuit-coverage-combine.js', bytes: 985, digest: 'sha256:6bd8c68907e566364a53ddb5eedcc44327102063f98e727fcd55f7301b15ac84', from: 'docs/coding-agent/verify-circuit-coverage/combine.js' },
   { id: 'assemble-software-texts.js', bytes: 1134, digest: 'sha256:56763d269860f2e596b4bda4754652614a9c34fabbcaa54e5c154e8cff812bfe', from: 'docs/coding-agent/assemble-software/texts.js' },
-  { id: 'compile-gherkin-gherkin.js', bytes: 6639, digest: 'sha256:465e2534fe5bc1497f5333f3a706b7f9f709a4fb15ff016091590d33c3f9a2f9', from: 'docs/coding-agent/compile-gherkin/gherkin.js' },
+  { id: 'compile-gherkin-gherkin.js', bytes: 6735, digest: 'sha256:d0cba6cc2e895ab6064b32255ccacd53bf38e6833b733dbd807bc716807e9427', from: 'docs/coding-agent/compile-gherkin/gherkin.js' },
 ];
 
 const TIMEOUT = 10000, options = { timeout: TIMEOUT, contextCodeGeneration: { strings: false, wasm: false } };
