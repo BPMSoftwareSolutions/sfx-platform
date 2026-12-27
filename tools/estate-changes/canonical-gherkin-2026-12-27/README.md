@@ -77,6 +77,20 @@ project ending `READ`, run `4b64cc89`, behind the converter's current-SEJ check
 (`C:\temp\evidence\2026-12-27-gherkin-8\project-v2b\`). The earlier project `079a31d6` keeps its
 conversion-time files, as a converted project records what the estate held when it was made.
 
+**The engineer runs a circuit at three depths**, verified on project `856cf51a`
+(`C:\temp\evidence\2026-12-27-gherkin-8\run-circuit\`, `run-outcome\`):
+
+- The header **Run** picks the open circuit's debug input, and says *Open an SEJ circuit in Explorer to choose
+  what to run* when none is open.
+- **Run input** executes the circuit on the page's kernel with answers that stay in the session. An unanswered
+  provider step stops the run and is named — on OV3's turn circuit, `request-capability-from-objective-v3.compose
+  · Missing provider answer`; answering it carries the run to `select`, which refuses an empty answer with its
+  own declared rule, `REQUEST_NAMED_INVOCATION_CAPABILITY_ID_MISSING: value.executionTarget is missing`. Answers
+  are keyed by the step's name as the run names it. With its one `read` step answered, the fingerprint circuit
+  reaches its declared **READ** outcome locally.
+- **Run on the kernel**, on a root circuit, runs live on staging behind the converter's current-SEJ check
+  (`READ` run `4b64cc89` from this project; `READ` `07f25d70` and `SCORED` `9f6fef65` from `079a31d6`).
+
 ## What is not done
 
 - **No fixtures.** The estate holds no fixture for any of the eight; the converter answers `fixtures: null`.
