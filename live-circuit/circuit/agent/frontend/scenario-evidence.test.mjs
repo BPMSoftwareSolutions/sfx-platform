@@ -534,7 +534,31 @@ test('keep-provider-binding: a failed bind names each provider it could not bind
   const r = await bindPorts(rows, async path => path.includes(HTTP) ? { status: 200, body: operations() }
     : path.includes('project-store') ? { status: 503, body: null, code: 'UPSTREAM_BUSY' } : { status: 404, body: null, code: 'CAPABILITY_NOT_FOUND' });
   assert.deepEqual(r.ports.map(p => p.id), [HTTP]);
-  assert.deepEqual(r.failed.map(f => [f.provider, f.code]), [['read-public-source-repository', 'CAPABILITY_NOT_FOUND'], ['project-store', 'UPSTREAM_BUSY']]);
+  assert.deepEqual(r.missing, [{ provider: 'read-public-source-repository', code: 'CAPABILITY_NOT_FOUND' }]);
+  assert.deepEqual(r.failed, [{ provider: 'project-store', code: 'UPSTREAM_BUSY' }]);
+  // One the project already keeps a binding for is not dropped as undeclared: the bind stops and the binding stays.
+  const again = await bindPorts(rows.slice(0, 1), async () => ({ status: 404, body: null, code: 'CAPABILITY_NOT_FOUND' }), ['read-public-source-repository']);
+  assert.deepEqual([again.missing, again.failed.map(f => f.provider)], [[], ['read-public-source-repository']]);
+});
+
+test('bind-estate-ports: a port binds to its listed estate revision, one the estate does not declare is named, and an unread estate binds none', async () => {
+  // The estate's own declaration of the port, as staging serves it.
+  const id = 'sfx-estate-data-source-port.v1', namespace = 'sidefx:platform-capabilities', digest = 'sha256:12a910e3c308d212854189b720087c0266ff75b2d7a82ce055dee1c35d935bed';
+  const rows = [{ step: 'a', id: HTTP, kind: 'capability' }, { step: 'b', id, kind: 'platform' }, { step: 'c', id: 'sfx-mongodb-document-read-port.v1', kind: 'platform' },
+    { step: 'd', id: TRANSFORM, kind: 'platform' }, { step: 'e', id, kind: 'platform' }];
+  const catalog = { contractId: 'circuit-catalog.v1', capabilities: [{ capabilityId: id, namespaceId: namespace, definitionDigest: digest }] };
+  const declaration = { contractId: 'agent-declaration.v1', kind: 'CAPABILITY', namespace, id, digest, current: true };
+  const asked = [], read = (listed = catalog, declared = declaration) => async path => { asked.push(path);
+    return path === '/workspace/circuits' ? listed ? { status: 200, body: listed } : { status: 503, body: null, code: 'UPSTREAM_BUSY' }
+      : path === '/workspace/declarations/' + digest ? { status: 200, body: declared } : { status: 200, body: operations() }; };
+  const r = await bindPorts(rows, read());
+  assert.deepEqual(asked.toSorted(), ['/workspace/circuits', '/workspace/circuits/' + HTTP + '/operations', '/workspace/declarations/' + digest]);
+  assert.deepEqual(r.ports.map(p => [p.id, p.definitionDigest]), [[HTTP, port.definitionDigest], [id, digest.slice(7)]]);
+  assert.deepEqual([r.failed, r.missing], [[], [{ provider: 'sfx-mongodb-document-read-port.v1', code: 'CAPABILITY_NOT_FOUND' }]]);
+  assert.deepEqual(r.ports[1].declared, { id, namespace, definitionDigest: digest.slice(7), inputContract: null, resultContract: null, request: { type: 'object' }, answer: { type: 'object' } });
+  // A read that fails, or a declaration that is not the one listed, is a stop and never an undeclared provider.
+  assert.deepEqual((await bindPorts(rows, read(null))).failed.map(f => f.code), ['UPSTREAM_BUSY', 'UPSTREAM_BUSY']);
+  assert.deepEqual((await bindPorts(rows, read(catalog, { ...declaration, digest: 'sha256:' + '0'.repeat(64) }))).failed.map(f => f.provider), [id]);
 });
 
 test('scenario-evidence: open rules and unbound providers block a scenario, each finding naming its file and reason', () => {

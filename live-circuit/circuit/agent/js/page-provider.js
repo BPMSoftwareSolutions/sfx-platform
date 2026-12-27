@@ -181,21 +181,58 @@ export async function compileSavedFeature(text, io, log) {
   return answer;
 }
 
-/** Every capability a feature calls, each resolved on its own, so a failure names the provider it belongs to. A step the project works out
- * itself asks for nothing. `catalogue` says whether a row of another kind still needs the active catalogue's ports.
- * @param {any[]} rows the feature's provider rows @param {(path:string)=>Promise<any>} read
- * @returns {Promise<{ ports: any[], failed: { provider: string, code: string }[], catalogue: boolean }>} */
-export async function bindPorts(rows, read) {
-  const ids = [...new Set(rows.filter(r => r.kind === 'capability').map(r => r.id))];
+/** Where the estate declares its ports. A port is a declaration with no scenario, so nothing can be admitted on it alone. */
+const PLATFORM = 'sidefx:platform-capabilities';
+/** What a read answers for a provider the estate does not declare. Any other failure leaves the estate unread. */
+const UNDECLARED = 'CAPABILITY_NOT_FOUND', undeclared = new Set([UNDECLARED, 'HTTP_404']);
+
+/** A port's own declaration, held to the identity and revision the estate catalogue lists it under.
+ * @param {{ capabilityId: string, namespaceId: string, definitionDigest: string }} pin @param {(path:string)=>Promise<any>} read */
+export async function portDeclaration(pin, read) {
+  const d = await read('/workspace/declarations/' + pin.definitionDigest);
+  if (d?.contractId !== 'agent-declaration.v1' || d.digest !== pin.definitionDigest || d.id !== pin.capabilityId ||
+      d.namespace !== pin.namespaceId || d.kind !== 'CAPABILITY') throw Error('Provider declaration unavailable or changed');
+  return d;
+}
+
+/** The estate port a platform row names, bound to its listed revision. The estate declares no input or result contract for a port, so its
+ * binding names none, and a request or an answer is held only to being an object.
+ * @param {string} id @param {any} catalog @param {(path:string)=>Promise<any>} read */
+async function estatePlatformPort(id, catalog, read) {
+  if (catalog?.contractId !== 'circuit-catalog.v1' || !Array.isArray(catalog.capabilities)) throw Error('INVALID_ESTATE_CATALOG');
+  const rows = catalog.capabilities.filter((/** @type {any} */ c) => c.capabilityId === id && c.namespaceId === PLATFORM);
+  if (!rows.length) throw Error(UNDECLARED);
+  if (rows.length > 1 || !/^sha256:[a-f0-9]{64}$/.test(rows[0].definitionDigest)) throw Error('Check the estate revision for ' + id);
+  await portDeclaration(rows[0], read);
+  const declared = { id, namespace: PLATFORM, definitionDigest: rows[0].definitionDigest.slice(7), inputContract: null, resultContract: null,
+    request: { type: 'object' }, answer: { type: 'object' } };
+  return { ...declared, declared };
+}
+
+/** The providers a feature has the estate answer for: its capabilities and its ports, each once. A step the project works out itself asks for
+ * nothing. @param {any[]} rows the feature's provider rows @returns {{ id: string, kind: string }[]} */
+export const estateProviders = (rows) => rows.filter((r, i) => ['capability', 'platform'].includes(r.kind) && r.id !== WORKED_OUT
+  && rows.findIndex(x => x.id === r.id && x.kind === r.kind) === i).map(({ id, kind }) => ({ id, kind }));
+
+/** Every provider a feature calls, each resolved on its own, so a failure names the provider it belongs to. One the estate does not declare
+ * is `missing` and stays unbound; one that was bound before, or whose read failed, is `failed`. `catalogue` says whether a row still needs the
+ * active catalogue's ports. @param {any[]} rows the feature's provider rows @param {(path:string)=>Promise<any>} read
+ * @param {string[]} [bound] the providers the project already keeps a binding for
+ * @returns {Promise<{ ports: any[], failed: { provider: string, code: string }[], missing: { provider: string, code: string }[], catalogue: boolean }>} */
+export async function bindPorts(rows, read, bound = []) {
+  const asked = estateProviders(rows);
   const body = async (/** @type {string} */ path) => {
     const r = await read(path);
     if (r.status !== 200) throw Error(r.code ?? 'HTTP_' + r.status);
     return r.body;
   };
-  const tried = await Promise.allSettled(ids.map(id => buildPort(id, body)));
-  return { ports: tried.flatMap(t => t.status === 'fulfilled' ? [t.value] : []),
-    failed: tried.flatMap((t, i) => t.status === 'rejected' ? [{ provider: ids[i], code: String(t.reason?.message ?? t.reason) }] : []),
-    catalogue: rows.some(r => r.kind !== 'capability' && r.id !== WORKED_OUT) };
+  const catalog = asked.some(p => p.kind === 'platform') ? body('/workspace/circuits') : null;
+  const tried = await Promise.allSettled(asked.map(async p => p.kind === 'platform' ? estatePlatformPort(p.id, await catalog, body) : buildPort(p.id, body)));
+  const ports = tried.flatMap(t => t.status === 'fulfilled' ? [t.value] : []);
+  const stops = tried.flatMap((t, i) => t.status === 'rejected' ? [{ provider: asked[i].id, code: String(t.reason?.message ?? t.reason) }] : []);
+  const isMissing = (/** @type {{ provider: string, code: string }} */ f) => undeclared.has(f.code) && !bound.includes(f.provider);
+  return { ports, failed: stops.filter(f => !isMissing(f)), missing: stops.filter(isMissing),
+    catalogue: rows.some(r => r.kind !== 'capability' && r.id !== WORKED_OUT && !ports.some(p => p.id === r.id)) };
 }
 
 /** The outcomes a scenario declares, each with its classification, from the scenario read Explorer draws its Then of. The operations read names
@@ -238,6 +275,7 @@ export async function runRequest(page, text, io) {
     Object.assign(log, { step: step.name, provider: step.provider });
     const row = page.providers.find((/** @type {any} */ p) => p.step === step.name && p.id === step.provider);
     const port = src.providers?.find((/** @type {any} */ p) => p.id === step.provider);
+    if (row?.kind === 'platform' && port) throw Error(step.provider + ' is an estate port, and a port runs only inside a published capability. Publish this circuit, then send it the request.');
     if (row?.kind !== 'capability' || !port?.request || !port.answer || !/^[a-z][a-z0-9-]{0,199}$/.test(step.provider))
       throw Error('Bind this provider in Project code · ' + step.provider);
     ports.set(step.provider, port);

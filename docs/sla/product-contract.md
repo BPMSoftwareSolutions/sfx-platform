@@ -220,9 +220,12 @@ diagnosis, even when the feature is missing.
 
 The canonical [Project code scenarios](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
 govern binding, recovery and resume in every project. **Bind providers** resolves
-each capability the feature calls against its estate declaration. Persist the
-provider identity, definition digest and resolved input and terminal result
-contracts with the project. Keep the binding visible in Explorer. A stage flag,
+each capability and each estate port the feature calls against its estate declaration.
+Persist the provider identity, definition digest and resolved input and terminal result
+contracts with the project. The estate declares no input or result contract for a port, so
+its binding says so and never supplies one. Bind every provider the estate declares. One it
+does not declare stays unbound and is named with that reason. A port runs only inside a
+published capability, so a request to one stops before admission. Keep the binding visible in Explorer. A stage flag,
 a local cache or a successful lookup cannot establish that the binding was saved.
 Confirm the complete edit by independent project readback. A failed or ambiguous
 bind must identify the affected provider and preserve the previous selection.

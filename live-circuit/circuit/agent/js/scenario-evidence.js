@@ -156,9 +156,9 @@ export function scenarioEvidence(D, s) {
       ...(refused?.refused ? [{ name: `Line ${refused.line}`, why: refused.refused, status: 'blocked', open: feature }] : [])];
     const bindings = calls.map((/** @type {string} */ id) => {
       const file = /** @type {any} */ (Object.values(files).find((/** @type {any} */ f) => f.kind === 'binding' && f.value?.id === id)), digest = file?.value.definitionDigest;
-      if (!unbound.has(id)) return { name: id, why: digest ? `Bound to revision ${digest.replace(/^sha256:/, '').slice(0, 10)}.` : 'Bound.', status: 'ready', open: file ? 'ide:open:' + file.path : circuit };
-      const last = attempts.find((a) => a.kind === 'bind' && a.revision === revision)?.findings.find((/** @type {any} */ f) => f.provider === id);
-      return { name: id, why: last ? `The last bind failed. ${saysOf(last.code)}` : 'It is not bound yet.', status: 'blocked', open: circuit };
+      if (!unbound.has(id)) return { name: id, why: digest ? `Bound to revision ${digest.replace(/^sha256:/, '').slice(0, 10)}.${file.value.inputContract === null && file.value.resultContract === null ? ' The estate declares no input or result contract for it.' : ''}` : 'Bound.', status: 'ready', open: file ? 'ide:open:' + file.path : circuit };
+      const tried = attempts.find((a) => a.kind === 'bind' && a.revision === revision), last = tried?.findings.find((/** @type {any} */ f) => f.provider === id);
+      return { name: id, why: last ? `${tried.status === 'passed' ? '' : 'The last bind failed. '}${saysOf(last.code)}` : 'It is not bound yet.', status: 'blocked', open: circuit };
     });
     const fixtures = (sc.fixtures ?? []).map((/** @type {string} */ label) => {
       if (b.stopCases?.some((/** @type {any} */ c) => c.label === label)) {
@@ -233,7 +233,7 @@ export function trailHtml(D, s) {
   const none = /** @type {Record<string, string>} */ ({ fixtures: 'It names no fixture. Name one under Examples in the feature.', bindings: 'It calls no provider.', runs: 'No attempt to bind or send a request is kept for it.', circuit: 'The feature has not compiled yet.' });
   const bindings = e.parts.find((/** @type {any} */ p) => p.part === 'bindings');
   const estate = bindings?.items.some((/** @type {any} */ item) =>
-    s.build.spec.providers.some((/** @type {any} */ p) => p.kind === 'capability' && p.id === item.name));
+    s.build.spec.providers.some((/** @type {any} */ p) => ['capability', 'platform'].includes(p.kind) && p.id === item.name));
   const bind = !D.bindingBusy && (bindings?.status === 'blocked' || estate)
     ? button('build:stage:bind', bindings.status === 'blocked' ? 'Bind providers' : 'Rebind providers') : '';
   return `<section class="sr-scen se-trail" data-evidence="${esc(e.id)}" aria-label="${esc(e.title)}"><header>${mark(e.status)}<strong>${esc(e.title)}</strong>${bind}${button('build:close-evidence', 'Close')}</header><p role="status">${esc(e.why)}</p>`

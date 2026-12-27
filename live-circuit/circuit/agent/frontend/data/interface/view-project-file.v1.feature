@@ -248,6 +248,16 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a failed bind names each provider it could not bind and why
     And a changed declaration stops the request before it runs
 
+  @scenario:bind-estate-ports @providers:ide-js
+  Scenario: Bind every provider the estate declares, ports included
+    Given my feature calls a capability, an estate port and a provider the estate does not declare
+    When I press Bind providers
+    Then the capability and the port are each bound to their current estate revision
+    And the port's binding says the estate declares no input or result contract for it
+    And the provider the estate does not declare stays unbound and is named with the reason
+    And an estate read that fails saves no binding
+    And a request to a port stops before it runs and says to publish the circuit first
+
   @scenario:rebind-providers @providers:ide-js
   Scenario: Refresh the providers of a saved project
     Given my scenario has a saved estate provider binding
@@ -271,7 +281,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Given a provider row names the transformation port
     When the Gherkin compiler writes the scaffold
     Then the step has no provider to bind and its rule is marked open
-    And Bind providers asks only for the capabilities the feature calls
+    And Bind providers asks only for the providers the feature calls
     And a project saved with a call to that port reopens with the step corrected
 
   @scenario:request-address @providers:sej-editor

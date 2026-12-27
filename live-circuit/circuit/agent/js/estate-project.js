@@ -15,6 +15,7 @@ import { contracts } from './data.js';
 import { sourceText } from './project-files.js';
 import { valuesOf, specificationOf } from './syntax.js';
 import { compileOf } from './build.js';
+import { portDeclaration } from './page-provider.js';
 import { evaluate } from '../../sej/js/sej.js';
 
 export const ESTATE_FILE = 'scenarios/estate.json';
@@ -113,10 +114,7 @@ export async function loadEstate(D, state, read, current) {
     const prefix = stem + ' · ' + pin.definitionDigest.slice(7, 19) + ' · ';
     if (!root) {
       // A platform port has no SEJ body. Its stepping boundary is the operation that calls it.
-      const result = await read('/workspace/declarations/' + pin.definitionDigest);
-      if (result?.contractId !== 'agent-declaration.v1' || result.digest !== pin.definitionDigest ||
-          result.id !== capability || result.namespace !== namespace || result.kind !== 'CAPABILITY')
-        throw Error('Provider declaration unavailable or changed');
+      const result = await portDeclaration(pin, read);
       const { authority, status, projectionTarget } = result.declaration.semantics;
       add(D, state, paths.bindings + '/' + encodeURIComponent(namespace) + '/' + capability + json,
         { kind: 'binding', port: true, value: { id: capability, namespace, definitionDigest: result.digest,

@@ -60,7 +60,7 @@ import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, reco
 import { ESTATE_FILE, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, compileSavedFeature } from './page-provider.js';
+import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { keyPress } from '../../sej/js/windows.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
@@ -1847,8 +1847,9 @@ async function compileProjectFeature(D, s) {
   }
 }
 
-/** Resolve the feature's estate calls together. No successful prefix of a failed bind becomes the working project. A bind that stops names each
- * provider it could not bind and why, and is kept with the project. @param {any} D @param {any} s */
+/** Resolve the feature's estate calls together, its ports included. Everything the estate declares is bound, and a provider it does not declare
+ * stays unbound and is named. An estate read that fails binds nothing: the bind names each provider it stopped at and why. Either is kept with
+ * the project. @param {any} D @param {any} s */
 async function bindBuildPorts(D,s) {
   if (D.bindingBusy) return;
   D.bindingBusy = true;
@@ -1865,17 +1866,20 @@ async function bindBuildPorts(D,s) {
   let stage = 'bind';
   try {
     const rows = s.build.spec.providers;
-    const ids = [...new Set(/** @type {string[]} */ (rows.filter((/** @type {any} */ r) => r.kind === 'capability').map((/** @type {any} */ r) => r.id)))];
+    const ids = estateProviders(rows).map(p => p.id);
     D.bindingNotice = 'Checking estate declarations · ' + ids.join(', ');
     drawFrontend();
-    const { ports, failed, catalogue } = await bindPorts(rows, bindRead);
+    const { ports, failed, missing, catalogue } = await bindPorts(rows, bindRead,
+      (D.ports ?? []).filter((/** @type {any} */ p) => p.definitionDigest).map((/** @type {any} */ p) => p.id));
     if (!current()) return;
-    if (failed.length) return stopped(failed);
+    if (failed.length) return stopped([...failed, ...missing]);
     await savesDone(id);
     if (!current()) return;
     const data = { ...D, bindingBusy:false, ports:portsWith(ports,D.ports ?? []) };
     if (catalogue) await readPorts(data);
-    const bound = () => attempted(data, buildPress(data,fk.S.resolution,'stage:bind'), { ...attempt, status:'passed', outcome:'Bound', findings:[] });
+    const held = ids.filter(name => data.ports.some((/** @type {any} */ p) => p.id === name)), lacks = missing.filter(f => !held.includes(f.provider));
+    if (!held.length) return stopped(lacks);
+    const bound = () => attempted(data, buildPress(data,fk.S.resolution,'stage:bind'), { ...attempt, status:'passed', outcome:'Bound', findings:lacks });
     const next = bound();
     const { kept, changed } = buildChanges(data,next,D.keptBuild);
     const folder = D.surface.workspace.paths.bindings;
@@ -1891,7 +1895,7 @@ async function bindBuildPorts(D,s) {
     await keepVerified(data,edits,current);
     if (!current()) return;
     const shown = bound();
-    showProject({ ...data, keptBuild:kept, bindingNotice:'Saved binding · ' + ids.join(', ') },
+    showProject({ ...data, keptBuild:kept, bindingNotice:['Saved binding · ' + held.join(', '), ...lacks.map(f => 'Not bound · ' + f.provider + ' · ' + saysOf(f.code))].join(' · ') },
       { ...shown, ide:{ ...shown.ide, hidden:false, expanded:[...new Set([...(shown.ide.expanded ?? []),folder])] } });
   } catch (err) { if (current()) stopped([{ code:codeOf(err) }], stage); }
   finally {
@@ -3419,7 +3423,7 @@ function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
   if (t === 'checkpoint:recover') return void projectVerb(D,'transform',true);
   if (t === 'build:compile' && D.takes) return void compileProjectFeature(D,s);
-  if (t === 'build:stage:bind' && D.takes && s.build?.spec?.providers?.some((/** @type {any} */ p) => p.kind === 'capability'))
+  if (t === 'build:stage:bind' && D.takes && estateProviders(s.build?.spec?.providers ?? []).length)
     return void bindBuildPorts(D,s);
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
   if (t === 'build:load-project') return void loadProjectInput(D,s);
