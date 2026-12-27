@@ -178,7 +178,10 @@ export function runFromEvidence(cap,scenes,e,source,{scoped=false}={}) {
   const ran=(e.operations ?? []).filter(i=>names.has(i.nodeId) && Number.isFinite(i.to-i.from)).sort((a,b)=>a.to-b.to);
   const t=e.terminal,outcome=t?.kind==='variant' ? t.variantId : null;
   const ended=(e.state!=null && e.state!=='running') || (scoped && Boolean(t));
-  const state=!ended ? 'running' : t?.kind==='variant' && t.classification==='success' ? 'completed' : 'failed';
+  // A replay can be held independently of the stored run's disposition.
+  // Child scenarios have their own returns and never inherit the outer exit.
+  const recorded=!scoped && (e.state==='completed' || e.state==='failed') ? e.state : null;
+  const state=recorded ?? (!ended ? 'running' : t?.kind==='variant' && t.classification==='success' ? 'completed' : 'failed');
   const last=ran.at(-1);
   return {id:String(e.runId),state,how:outcome ?? t?.code ?? e.state,source,
     ...(Number.isFinite(e.duration) ? {seconds:Math.max(0,Math.round(e.duration))/1000} : {}),

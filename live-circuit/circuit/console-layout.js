@@ -297,7 +297,9 @@ function traceOf(view, d, run, R, N, executions, timing = null) {
     way.forEach(add);
   }
   const end = visits[visits.length - 1];
-  if (end?.into && byId.has(end.id)) add(middleOf(byId.get(end.id)));
+  // A local operation has no provider excursion. A running trace can end
+  // right there, so carry the dot inside the operation it reached.
+  if (end && (end.into || running) && byId.has(end.id)) add(middleOf(byId.get(end.id)));
   if (pts.length < 2) return null;
   if (end) end.at = length;
   // Within one step's out-and-back, a part the dot visits twice called out and waits for the answer between the two: the step itself while its
@@ -409,8 +411,8 @@ function traceOf(view, d, run, R, N, executions, timing = null) {
   const starts = trace.marks.steps.map((/** @type {any} */ m) => m.t);
   for (const m of trace.marks.steps) {
     const to = Math.min(trace.marks.end, ...starts.filter((/** @type {number} */ x) => x > m.t));
-    // The step a run failed at ends the route: the dot comes to rest on it, under way until the moment it takes its failure.
-    if (failed && m.t >= trace.marks.end) {
+    // A failed step or a local operation still under way can end the route.
+    if ((failed || running) && m.t >= trace.marks.end) {
       const under = spans.filter(([, y]) => +y <= m.t + 1e-3).sort((p, q) => +q[1] - +p[1])[0];
       if (under) m.t = Math.round(((+under[0] + +under[1]) / 2) * 1e4) / 1e4;
       continue;

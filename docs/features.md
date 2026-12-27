@@ -6,6 +6,10 @@ Follow a behavior to its checked-in feature. The files under each application de
 its scenarios. The conversion designs and retained test inputs have their own sections.
 For publication status and observed results, consult the corresponding guide and run evidence.
 
+## Explorer
+
+- [Replay a recorded run in Explorer](../live-circuit/circuit/replay-estate-run.feature) · [Open the canonical feature in Project code](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=38421149-a920-d711-d74f-0a2a346d3329&view=assembly)
+
 ## Project code and the shell
 
 - [Run an SEJ project in Project code](../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature)

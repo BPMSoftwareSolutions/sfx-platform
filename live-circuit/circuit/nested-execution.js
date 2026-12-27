@@ -6,6 +6,7 @@ export const supportsNestedExecution = deck => (deck?.operationBindings ?? [])
   .some(binding => binding.providerId === 'ScenarioKernel.NodePlatform');
 
 export function executionGraph(run, capabilityId, rootExecutionId) {
+  if (!rootExecutionId && run?.entry?.capability === capabilityId) return run.graph;
   const graphs = [...(run?.graphs?.values() ?? [])];
   if (run?.graph && !graphs.includes(run.graph)) graphs.unshift(run.graph);
   const matches = graphs.filter(graph => graph.graphId === `graph:${capabilityId}` &&
@@ -120,6 +121,9 @@ export function executedScenarios(graph, deck) {
 export function invokingNode(deck, graph, invocation) {
   if (deck?.recorded && invocation?.parentRootExecutionId === deck.recorded.key)
     return deck.nodes.find(n=>n.kind==='operation' && n.id===invocation.invokingCellId)?.id ?? null;
+  if (graph?.basis === 'root-testimony' && (deck?.namespaceId !== graph.namespace ||
+      graph.rootExecutionId !== invocation?.parentRootExecutionId ||
+      graph.owners.get(invocation.invokingCellExecutionId) !== invocation.invokingCellId)) return null;
   let cell = graph?.cells?.find(candidate => candidate.cellId === invocation?.invokingCellId);
   const visited = new Set();
   while (cell && !visited.has(cell.cellId)) {
@@ -137,12 +141,19 @@ export function invokingNode(deck, graph, invocation) {
 // Use captured times, not elapsed browser time, and rebuild when seeking back.
 export function createExecutionPrefix(source) {
   const events = source.events.map(({ record }) => ({ record, at: capturedTimestamp(
-    record.payload?.completedAt ?? record.payload?.observedAt ?? record.payload?.at ?? record.receivedAt) }));
+    record.payload?.completedAt ?? record.payload?.observedAt ?? record.payload?.occurredAt ?? record.payload?.at ?? record.receivedAt) }));
   const invalid = events.some(event => !Number.isFinite(event.at));
   events.sort((a, b) => a.at - b.at);
   let run, cursor, previous = Infinity;
   return at => {
-    if (!run || at < previous) { run = newRun(source.startRecord); cursor = 0; }
+    if (!run || at < previous) {
+      run = newRun(source.startRecord);
+      run.entry = source.entry;
+      // The completed trace identifies the caller. Only the prefix admits a
+      // call, lights a cell or returns an outcome, including after a seek.
+      if (source.graph?.basis === 'root-testimony') run.graph = source.graph;
+      cursor = 0;
+    }
     previous = at;
     while (cursor < events.length && events[cursor].at <= at) applyRecord(run, events[cursor++].record);
     run.ambiguous ||= source.ambiguous || invalid;

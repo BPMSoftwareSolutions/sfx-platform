@@ -22,6 +22,17 @@ for (const r of records) observeRecord(runs, r, Date.parse(r.receivedAt));
 const run = runs.findLast(r => r.ended && r.graph?.graphId === 'graph:' + deck.capabilityId);
 const model = evidenceModel(deck, run, null);
 const { document: cap, scenes } = capabilityDocument([deck]);
+
+test('replay-estate-run.feature · root-status and missing-evidence are independent', () => {
+  const held = { ...model, state: 'completed', exitCode: 0, terminal: null, held: 'No matching mapping' };
+  const result = runFromEvidence(cap, scenes, held, 'observer');
+  assert.equal(result.state, 'completed');
+  assert.equal(result.outcome, undefined);
+  assert.equal(result.failure, undefined);
+  assert(runReport(held, { run, scenes }).notes.includes('held'));
+  assert.equal(runFromEvidence(cap, scenes, { ...model, state: 'failed', exitCode: 1 }, 'observer').state, 'failed');
+  assert.equal(runFromEvidence(cap, scenes, { ...held, state: 'running' }, 'observer').state, 'running');
+});
 const contract = name => contracts.get('contracts/' + name + '.schema.json');
 const enumOf = (root, path, at = root) => {
   const step = s => s?.$ref?.startsWith('#/$defs/') ? step(root.$defs[s.$ref.slice(8)]) : s?.items ? step(s.items) : s?.oneOf?.find(o => o.properties || o.$ref) ? step(s.oneOf.find(o => o.properties || o.$ref)) : s;

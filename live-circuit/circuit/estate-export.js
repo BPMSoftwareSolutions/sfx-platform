@@ -76,7 +76,8 @@ function sourcesOf({records,api,reads}) {
 // Every layer, from the sources alone.
 export function derive(sources) {
   const runs=[];
-  for(const r of sources.records) observeRecord(runs,r,Date.parse(r.receivedAt ?? '') || 0);
+  for(const r of sources.records) observeRecord(runs,r,Date.parse(r.receivedAt ?? '') || 0,
+    r.runId && r.runId===sources.run?.runId ? sources.run.capability : undefined);
   const id=sources.run?.runId;
   const run=(id && runs.find(r=>bare(r.id)===bare(id) || bare(r.startRecord.runId)===bare(id))) ?? runs[0] ?? null;
   const decks=new Map(sources.scenarios.map(s=>[s.capability+'\n'+s.scenario,s.read]));

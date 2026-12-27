@@ -2,6 +2,25 @@
 
 Implementation guide. The [product contract](../../sla/product-contract.md) governs.
 
+For [retained replay](../../sla/product-contract.md#explorer-replay-follows-the-admitted-execution)
+start with [Replay a recorded run](../../../live-circuit/circuit/replay-estate-run.feature)
+in [Project code](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=38421149-a920-d711-d74f-0a2a346d3329&view=assembly).
+The regression is [run 4d0c7618](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=4d0c7618-1fac-1dec-928d-1d5790bfa7a1&capability=compile-gherkin&namespace=sidefx%3Acapabilities&at=observe&look=estate).
+Its 3,000 events include the admission, two captured provider graphs and no
+root graph. The original Explorer called it failed and drew just the SQL reader.
+Check the recorded calls against these event cursors and seek back before each one.
+
+| Execution | Called by | Invocation | Return | Outcome |
+| --- | --- | ---: | ---: | --- |
+| compile-gherkin | Admission | 1 | 2999 | COMPILED |
+| sql-database-reader | lines | 31 | 54 | READ |
+| generate-expressions-from-gherkin | generated | 2027 | 2396 | GENERATED |
+
+Event 3000 records completion with exit code zero. Check the strip, Runs
+and In the estate together. The playback export must keep the two actual
+captures separate from the three executions. The missing capture stays
+visible in the evidence checks. Use Replay without admitting another run.
+
 Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
 A script may only check.
 

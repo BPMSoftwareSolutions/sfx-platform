@@ -2,21 +2,24 @@ import { outcomeReceipt } from './sej/js/estate-fixtures.js';
 
 // Identity joins only. The database supplies the component/address mapping.
 // Testimony remains verbatim; an observed component is not a success verdict.
-export function newRun(record) {
+export function newRun(record, capability) {
+  const subject = capability?.subject ?? record.api?.subject?.capabilityId;
+  const namespace = capability?.namespace ?? record.api?.subject?.namespaceId;
   return { id: record.runId ?? record.observationKey, startedAt: record.payload?.at ?? record.receivedAt, startRecord: record, graph: null,
+    entry: subject && namespace ? { capability: subject, namespace, key: 'execution:graph:' + subject } : null,
     graphs: new Map(), cells: new Map(), edges: new Map(), other: [], events: [], ended: false, ambiguous: false };
 }
 // Shared observers can carry concurrent invocations. Only a producer-supplied
 // envelope ID separates them; graph/cell identities and arrival order cannot.
 // Older, unattributed producers retain the fail-closed overlap behaviour.
-export function observeRecord(runs, record, at = Date.now()) {
+export function observeRecord(runs, record, at = Date.now(), capability) {
   const runId = record.runId;
   if (record.kind === 'run-start') {
     const existing = runId && runs.find(run => run.startRecord.runId === runId);
     if (existing) { existing.ambiguous = true; return existing; }
     const overlapping = runId ? [] : runs.filter(run => !run.startRecord.runId && !run.ended);
     for (const run of overlapping) run.ambiguous = true;
-    const run = newRun(record); run.ambiguous = overlapping.length > 0;
+    const run = newRun(record, capability); run.ambiguous = overlapping.length > 0;
     runs.push(run);
     return run;
   }
@@ -25,6 +28,37 @@ export function observeRecord(runs, record, at = Date.now()) {
   if (run) applyRecord(run, record, at);
   return run;
 }
+
+// Large runs can retain the root's ingress and receipts but only the children's
+// graph captures. Index the cells the admitted root actually executed. This
+// projection has no declared edges or digest and never enters run.graphs.
+function rootTestimony(run) {
+  const entry = run.entry;
+  if (!entry || run.ambiguous || !run.events.some(({record:{payload:p}}) =>
+    p?.observationType === 'execution-ingress-capture.v1' && p.rootExecutionId === entry.key)) return null;
+  const cells = new Map(), owners = new Map();
+  for (const fact of run.cells.values()) {
+    if (fact.rootExecutionId !== entry.key) continue;
+    const { cellId, semanticAddress, cellAltitude:altitude, cellExecutionId, parentCellExecutionId } = fact;
+    if (!cellId || !semanticAddress || !altitude || !cellExecutionId) continue;
+    const previous = cells.get(cellId);
+    if (previous && (previous.semanticAddress !== semanticAddress || previous.altitude !== altitude)) {
+      run.ambiguous = true;
+      return null;
+    }
+    if (!previous) cells.set(cellId, {cellId, semanticAddress, altitude, parentCellExecutionId});
+    // A scenario return can share the final operation's execution ID.
+    if (altitude === 'scenario') continue;
+    owners.set(cellExecutionId, owners.has(cellExecutionId) && owners.get(cellExecutionId) !== cellId ? null : cellId);
+  }
+  for (const cell of cells.values()) {
+    const parent = owners.get(cell.parentCellExecutionId);
+    if (parent && parent !== cell.cellId && cell.altitude !== 'scenario') cell.parentCellId = parent;
+  }
+  return cells.size ? { basis:'root-testimony', graphId:'graph:' + entry.capability, rootExecutionId:entry.key,
+    namespace:entry.namespace, cells:[...cells.values()], edges:[], owners } : null;
+}
+
 export function applyRecord(run, record, at = Date.now()) {
   // Launcher bookkeeping may arrive after run-end. It belongs outside the
   // invocation envelope and must not extend its recorded execution clock.
@@ -34,7 +68,9 @@ export function applyRecord(run, record, at = Date.now()) {
   if (record.kind === 'run-end') {
     const processId = payload.processId ?? payload.pid, startedProcess = run.startRecord?.payload?.processId ?? run.startRecord?.payload?.pid;
     if (processId != null && startedProcess != null && processId !== startedProcess) run.ambiguous = true;
-    run.ended = true; run.exitCode = payload.exitCode; return;
+    run.ended = true; run.exitCode = payload.exitCode;
+    if (!run.graph && !run.graphs.has(run.entry?.key)) run.graph = rootTestimony(run);
+    return;
   }
   if (payload.observationType === 'execution-graph-captured.v1') {
     // One graph per root execution: the parent graph and each request-named
@@ -46,7 +82,8 @@ export function applyRecord(run, record, at = Date.now()) {
     const key = payload.rootExecutionId ?? payload.graphId ?? `graph:${run.graphs.size}`;
     if (run.graphs.has(key)) run.ambiguous = true;
     else run.graphs.set(key, payload);
-    run.graph ??= payload;
+    if (!run.entry || (payload.graphId === 'graph:' + run.entry.capability &&
+        (!payload.rootExecutionId || payload.rootExecutionId === run.entry.key))) run.graph ??= payload;
   } else if (payload.testimonyType === 'cell-execution-testimony.v1') {
     // Keep every observer receipt: some emitters reuse a cellExecutionId for
     // the enclosing scenario return. That must not erase the operation receipt.
@@ -55,10 +92,15 @@ export function applyRecord(run, record, at = Date.now()) {
     run.edges.set(record.observationKey, payload);
   } else if (String(payload.observationType ?? '').includes('failure')) run.other.push(payload);
 }
+function mapsExecution(deck, graph) {
+  return graph?.graphId === 'graph:' + deck.capabilityId &&
+    (graph.basis !== 'root-testimony' || graph.namespace === deck.namespaceId) &&
+    deck.observationMap && deck.observationMap.snapshotDigest === deck.snapshotDigest;
+}
+
 export function joinTestimony(deck, run) {
   const nodes = new Map(), unmatched = [], unaddressed = [];
-  if (!run?.graph || !deck.observationMap || run.ambiguous ||
-      run.graph.graphId !== `graph:${deck.capabilityId}` || deck.observationMap.snapshotDigest !== deck.snapshotDigest)
+  if (!mapsExecution(deck, run?.graph) || run.ambiguous)
     return { nodes, unmatched, unaddressed };
   const planned = new Map(run.graph.cells.map((cell) => [cell.cellId, cell]));
   const addresses = new Map();
@@ -84,8 +126,7 @@ export function joinTestimony(deck, run) {
 export function joinFlow(deck, run) {
   const result = { ...joinTestimony(deck, run), activity: new Map(), routes: new Map(), rejectedEdges: [], boundaryFindings: [] };
   const policy = deck.observationMap?.flowPolicy;
-  if (!policy || !run?.graph || run.ambiguous || run.graph.graphId !== `graph:${deck.capabilityId}` ||
-      deck.observationMap.snapshotDigest !== deck.snapshotDigest) return result;
+  if (!policy || !mapsExecution(deck,run?.graph) || run.ambiguous) return result;
   const cells = new Map(run.graph.cells.map(cell => [cell.cellId, cell]));
   const edges = new Map(run.graph.edges.map(edge => [edge.edgeId, edge]));
   const addresses = new Map();
@@ -125,7 +166,7 @@ export function joinFlow(deck, run) {
         if (node.id === policy.providerIdentityPrefix + fact.providerProfileId)
           set(node.id, phase === 'failed' ? 'failed' : 'observed', event, fact, false, 'exact provider identity in cell receipt');
       }
-    } else if (fact.testimonyType === 'edge-execution-testimony.v1') {
+    } else if (fact.testimonyType === 'edge-execution-testimony.v1' && run.graph.basis !== 'root-testimony') {
       const edge = edges.get(fact.edgeId), destination = cells.get(fact.destinationCellId);
       const source = receipts.get(fact.sourceCellExecutionId);
       if (!edge || !destination || !cells.has(edge.from.cellId) || edge.to.cellId !== fact.destinationCellId || destination.semanticAddress !== fact.semanticAddress ||
@@ -154,7 +195,8 @@ export function joinFlow(deck, run) {
       event.record.payload.semanticAddress === scenario.semanticAddress);
     // Input participation is observable before a completion receipt. Individual
     // field presence is claimed only if a matching input shape was published.
-    if (scenario.ports?.input?.contractId === boundary.inputContractId) {
+    const addressed = run.graph.basis === 'root-testimony';
+    if ((addressed ? ownEvents.at(-1)?.record.payload.inputShape?.contractId : scenario.ports?.input?.contractId) === boundary.inputContractId) {
       const shapeEvent = ownEvents.findLast(event => event.record.payload.inputShape?.contractId === boundary.inputContractId);
       const shape = shapeEvent?.record.payload.inputShape;
       result.activity.set(boundary.inputNodeId, { ...activity, phase: 'input-observed', own: false,
@@ -175,11 +217,11 @@ export function joinFlow(deck, run) {
     // One rule reads a run's outcome, here and in Project code: the variant its receipt names, or the declared success its retained
     // response names where the receipt says only that the transport completed.
     const receipt = outcomeReceipt(fact, (boundary.variants ?? []).map(v => ({ id: v.variantId, classification: v.classification })), { answer: run.output });
-    if (fact.outcomeContractId !== boundary.outcomeContractId || scenario.ports?.outcome?.contractId !== boundary.outcomeContractId) {
+    if (fact.outcomeContractId !== boundary.outcomeContractId || (!addressed && scenario.ports?.outcome?.contractId !== boundary.outcomeContractId)) {
       result.boundaryFindings.push({ scenarioId: boundary.scenarioId, code: 'OUTCOME_CONTRACT_MISMATCH', reported: fact.outcomeContractId }); continue;
     }
     const variant = (boundary.variants ?? []).find(variant => variant.variantId === receipt.outcome &&
-      scenario.ports.outcome.variants?.includes(variant.variantId));
+      (addressed || scenario.ports.outcome.variants?.includes(variant.variantId)));
     const phase = variant ? variant.classification === policy.boundaryPolicy.failureClassification ? 'outcome-failure' : 'completed' : 'variant-unmapped';
     set(boundary.outcomeNodeId, phase, returned, fact, false, 'own scenario return receipt');
     if (variant) set(variant.nodeId, phase, returned, fact, false, 'exact scenario outcome variant');
@@ -272,7 +314,7 @@ export function invocationTiming(deck, run, intervals = [], now = Date.now(), bo
 export function replayTimeline(deck, run) {
   if (!run?.ended || run.ambiguous) throw new Error('A complete, unambiguous capture is required');
   const policy = deck.observationMap?.flowPolicy;
-  if (!run.graph || run.graph.graphId !== `graph:${deck.capabilityId}` || deck.snapshotDigest !== deck.observationMap?.snapshotDigest)
+  if (!mapsExecution(deck,run.graph))
     throw new Error('Captured graph and declared mapping must match');
   if (policy?.replayClock !== 'captured-execution-timestamps' || policy?.replayIntervals !== 'own-operation-timestamps' || policy?.replayRates?.normal !== 1)
     throw new Error('Captured execution clock policy is not declared; refresh declaration checks');

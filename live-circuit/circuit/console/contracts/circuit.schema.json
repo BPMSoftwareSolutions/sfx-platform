@@ -108,6 +108,9 @@
      "minimum": 8,
      "maximum": 80
     },
+    "section": {
+     "enum": ["given", "event", "then"]
+    },
     "class": {
      "type": "string",
      "pattern": "^[a-z][a-z0-9 -]*$",

@@ -68,7 +68,8 @@ export function evidenceModel(deck, run, api = null) {
   try { timeline = runReplayTimeline(deck, run, api); } catch (error) { held = error.message; }
   const traversal = buildTraversal(deck, run, timeline);
   const start = capturedTimestamp(run.startedAt);
-  const end = run.events.findLast(e => e.record.kind === 'run-end')?.record.payload?.at;
+  const exit = run.events.findLast(e => e.record.kind === 'run-end')?.record.payload;
+  const end = exit?.at;
   const duration = timeline?.duration ?? (end ? capturedTimestamp(end) - start : null);
   const operations = timeline?.intervals ?? [];
   const providers = traversal.segments.filter(s => s.kind === 'operation' && s.call === 'provider').map(s => {
@@ -80,7 +81,7 @@ export function evidenceModel(deck, run, api = null) {
       basis: dwell?.basis ?? 'Owning operation interval; exchange timing not captured' };
   });
   return { runId: api?.runId ?? run.id, capabilityId: deck.capabilityId, namespaceId: deck.namespaceId,
-    state: api?.state ?? (run.ended ? 'ended' : 'running'), exitCode: api?.exitCode ?? run.exitCode,
+    state: api?.state ?? exit?.state ?? (run.ended ? 'ended' : 'running'), exitCode: api?.exitCode ?? run.exitCode,
     startedAt: timeline?.startedAt ?? run.startedAt, endedAt: timeline?.endedAt ?? end, duration,
     terminal: traversal.terminal, timeline, operations, providers,
     timing: timeline?.invocation ?? invocationTiming(deck, run), held,

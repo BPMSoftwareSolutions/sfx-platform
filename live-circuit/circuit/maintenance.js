@@ -537,7 +537,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const root=scene ?? plan.chips.get(plan.kept[0]?.capability)?.scene;
     if(est.key!==key && plan.kept.length && root) try {
       const decls=new Map(plan.kept.map(x=>[x.capability,plan.chips.get(x.capability).scene]));
-      drawing=estateDrawing(root,{run:{id:runtime.state.apiId ?? runtime.runIdOf(src) ?? src.id,state:recorded?.model.state ?? (src.ended?'completed':'running')},ms:plan.ms,executions:plan.kept},decls);
+      const result=recorded?.model.state ?? runtime.evidence?.()?.state;
+      drawing=estateDrawing(root,{run:{id:runtime.state.apiId ?? runtime.runIdOf(src) ?? src.id,state:!src.ended ? 'running' : result==='failed' ? 'failed' : 'completed'},ms:plan.ms,executions:plan.kept},decls);
     } catch(e) { drawing=null; error=e.message; }
     est={...plan,sig,runId:src?.id,key,drawing,error:followed?.error ?? error,source:src,playback,recorded};
     return est;
@@ -762,6 +763,10 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function traced(lk,drawing) {
     const cap=scene?.cap ?? homed.cap;
     if(!opened || !drawing || !cap) return drawing;
+    if(opened.state!=='running' && evidence()?.held) {
+      drawing.trace=null; drawing.lights=[];
+      return drawing;
+    }
     try {
       const estate=lk==='estate' && Boolean(drawing.executions);
       const executions=estate ? drawing.executions : executionsOf(cap,null);

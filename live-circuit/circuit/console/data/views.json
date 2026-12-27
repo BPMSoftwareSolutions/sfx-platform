@@ -114,19 +114,24 @@
         ],
         "step": [
           {
-            "part": "call"
+            "part": "call",
+            "optional": true
           },
           {
-            "part": "provider"
+            "part": "provider",
+            "optional": true
           },
           {
-            "part": "kernel"
+            "part": "kernel",
+            "optional": true
           },
           {
-            "part": "provider"
+            "part": "provider",
+            "optional": true
           },
           {
-            "part": "call"
+            "part": "call",
+            "optional": true
           },
           {
             "part": "operation"
@@ -651,13 +656,16 @@
         ],
         "step": [
           {
-            "part": "call"
+            "part": "call",
+            "optional": true
           },
           {
-            "part": "provider"
+            "part": "provider",
+            "optional": true
           },
           {
-            "part": "kernel"
+            "part": "kernel",
+            "optional": true
           }
         ],
         "call": [
@@ -675,10 +683,12 @@
         ],
         "next": [
           {
-            "part": "provider"
+            "part": "provider",
+            "optional": true
           },
           {
-            "part": "call"
+            "part": "call",
+            "optional": true
           },
           {
             "part": "operation"

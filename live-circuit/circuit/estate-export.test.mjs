@@ -14,6 +14,7 @@ import { problems } from './contract-check.js';
 import * as layout from './console-layout.js';
 import * as scene from './console-scene.js';
 import { observeRecord } from './deck-trace.js';
+import { createExecutionPrefix, invokingNode, runExecutions } from './nested-execution.js';
 
 const retained = new URL('../../docs/estate-playback-export/evidence/ebf2933f/', import.meta.url);
 const json = async url => JSON.parse(await readFile(url, 'utf8'));
@@ -45,6 +46,43 @@ const rule = (doc, id) => doc.tieOut.rules.find(r => r.id === id);
 const found = (doc, id) => doc.tieOut.findings.filter(f => f.rule === id);
 const keyOf = (doc, capability, n = 0) => doc.layers.evidence.executions.filter(x => x.capability === capability)[n].key;
 const payloads = (s, type) => s.records.map(r => r.payload).filter(p => p?.observationType === type || p?.testimonyType === type);
+
+// replay-estate-run.feature · replay-children / complete-history. Keep the
+// recorded invocations, clocks and declarations. Withhold only the root graph.
+test('an omitted root graph never promotes the first child or loses repeated provider calls', async () => {
+  const expected = await exported();
+  const doc = await changed(s => {
+    const root = s.records.find(r => r.payload?.graphId === 'graph:' + ROOT);
+    delete root.payload;
+  });
+  const { evidence, playback } = doc.layers;
+  assert.equal(doc.run.capability, ROOT);
+  assert.deepEqual(evidence.executions.map(x => [x.key,x.parent,x.capability,x.returned]),
+    expected.layers.evidence.executions.map(x => [x.key,x.parent,x.capability,x.returned]));
+  assert.equal(evidence.run.graphs, 11, 'the missing capture stays missing');
+  assert.equal(playback.executions.length, 12);
+  assert.deepEqual(playback.cards, expected.layers.playback.cards);
+  assert.equal(verifyExport(doc).reproduces, true);
+});
+
+test('replay-children and missing-evidence · seek across real calls and reject a mismatched caller', async () => {
+  const { records, api, reads } = await source;
+  const runs = [];
+  for (const r of records) if (r.payload?.graphId !== 'graph:' + ROOT)
+    observeRecord(runs, r, Date.parse(r.receivedAt), api.capability);
+  const [run] = runs, prefix = createExecutionPrefix(run);
+  const [root, first, second] = runExecutions(run);
+  assert.equal(root.capability, ROOT);
+  const deck = reads.find(d => d.capabilityId === ROOT && d.scenarioId === ROOT + '-turn');
+  assert(invokingNode(deck, run.graph, first.invocation));
+  assert.equal(invokingNode(deck, run.graph, { ...first.invocation, invokingCellExecutionId: second.invocation.invokingCellExecutionId }), null);
+  assert.equal(invokingNode({ ...deck, namespaceId: null }, run.graph, first.invocation), null);
+  assert.equal(runExecutions(prefix(first.admittedAt - 1)).length, 1);
+  assert.equal(runExecutions(prefix(first.admittedAt))[1].key, first.key);
+  assert.equal(runExecutions(prefix(first.returnedAt))[1].phase, 'returned');
+  assert.equal(runExecutions(prefix(first.admittedAt - 1)).length, 1);
+  assert.equal(runExecutions(prefix(root.returnedAt)).length, 12);
+});
 
 test('the retained run exports every layer, held to its contract', async () => {
   const doc = await exported();

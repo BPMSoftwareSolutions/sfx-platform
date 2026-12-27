@@ -325,6 +325,22 @@ govern it through `scenario-evidence`, `write-scenario-fixture`, `retain-attempt
   beside the response.
 - Evidence never changes the revision it describes.
 
+## Explorer replay follows the admitted execution
+
+The [Explorer replay scenarios](../../live-circuit/circuit/replay-estate-run.feature)
+govern opening and replaying a retained run in both clients. The strip and run
+details retain the recorded run status. Keep the root's declared outcome,
+each provider's result and any gaps in replay evidence distinct. A missing
+mapping cannot turn a completed run into a failure or a failed run into a success.
+
+Use the admitted identity and the run's own execution IDs across every event
+page. A provider's graph belongs only to its execution. When the root graph
+was omitted, use its own addressed receipts and recorded times against the
+scenario bindings. Never claim an absent graph or infer activity from a
+declaration. Match each call to its caller and each return to its execution.
+Pause and seek show only the evidence reached on the original clock.
+Opening, replaying and exporting the record admit no run.
+
 ## Architecture components and vocabulary
 
 The product has five architecture components. There are no others.
