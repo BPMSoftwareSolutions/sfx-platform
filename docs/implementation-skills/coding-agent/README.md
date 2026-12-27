@@ -101,7 +101,10 @@ a Gherkin reader outside Project code. The editor reserves the prefix `#@` and r
 Use dotted references, JSON scalars, lists, records and the pure operations in the
 [shared reader](../../../live-circuit/circuit/sej/js/feature-rules.js). For example,
 `map(items,item,item.name)` returns the name of each item. A quoted expression produced
-by `pathOf`, `literalOf`, `objectOf` or `equalTo` is data. A row cannot execute text or start a
+by `pathOf`, `literalOf`, `objectOf` or `equalTo` is data. Use `formatOf(template,values)`
+to keep a template with its named values, `fromOf(name,path)` to read a named value,
+`letOf(bindings,value)` to give a calculation its own scope and `whenOf(test,yes,no)`
+to preserve its condition. All four also produce data. A row cannot execute text or start a
 provider. Resolve the first named error before saving, then reopen the project and run its
 fixtures. A scaffold and an estate admission are separate evidence.
 

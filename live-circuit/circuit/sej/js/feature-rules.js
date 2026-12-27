@@ -18,6 +18,13 @@ const ops = new Map([
   ['filter','from as where'], ['find','from as where'], ['some','from as where'], ['every','from as where']
 ]);
 
+// Quoting is closed over named data constructors. No operation name comes from the request.
+const quotes = new Map([
+  ['pathOf','path path'], ['literalOf','literal value'], ['objectOf','object fields'],
+  ['equalTo','equals left right'], ['formatOf','format template values'],
+  ['fromOf','path from path'], ['letOf','let bindings value'], ['whenOf','if when then else']
+]);
+
 /** A reference is an input or earlier result, a previous row, or an enclosing
  * collection's item. Object and list delimiters construct data, never code.
  * @param {string} source @param {Set<string>} given @param {Set<string>} names */
@@ -81,12 +88,16 @@ function formula(source, given, names) {
       return values.reduceRight((tail, when) => ({ op:'if', when, then:key === 'and' ? tail : fixed(true), else:key === 'and' ? fixed(false) : tail }));
     }
     // Quote one primitive as data. A quoted reference is never evaluated.
-    if (['pathOf','literalOf','objectOf','equalTo'].includes(key)) {
-      const first = read();
-      if (key === 'equalTo') { need(','); const right = read(); need(')'); return object({ op:fixed('equals'), left:first, right }); }
+    const quote = quotes.get(key);
+    if (quote) {
+      const [op,...keys] = quote.split(' ');
+      const fields = /** @type {Record<string,any>} */ ({ op:fixed(op) });
+      for (const [i,k] of keys.entries()) {
+        if (i) need(',');
+        fields[k] = read();
+      }
       need(')');
-      const op = key.slice(0, -2);
-      return object({ op:fixed(op), [op === 'object' ? 'fields' : op === 'path' ? 'path' : 'value']:first });
+      return object(fields);
     }
     const args = ops.get(key)?.split(' ');
     if (!args) throw Error('Unknown rule function ' + key);

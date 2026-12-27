@@ -147,6 +147,20 @@ test('feature-rule: declarative mappings, objects, collections and checked cases
   assert.equal(of(wrong.D,buildPress(wrong.D,bound,'run-fixtures'),'read-pinned-commit').status,'failed');
 });
 
+test('quote-rule: the compiler can return an unevaluated template and a scoped provider request', () => {
+  const rows = [
+    '#@rule inventory.template = formatOf("https://api.github.com/repos/{owner}/{tree}",{owner:pathOf("organization"),tree:fromOf("checked","rootTreeSha")})',
+    '#@rule inventory = {status:"RETURNED",request:letOf({url:template},whenOf(pathOf("matched"),fromOf("url",""),literalOf(null)))}',
+    '#@case ' + JSON.stringify({label:'Exact public commit',given,answers:answers(200),outcome:'RETURNED',
+      check:{ 'request.op':'let','request.bindings.url.op':'format','request.bindings.url.values.owner.path':'organization',
+        'request.bindings.url.values.tree.from':'checked','request.value.op':'if','request.value.then.from':'url' }})
+  ];
+  const {D,s} = open(files(settledTree + '\n' + rows.join('\n') + '\n'));
+  const ran = buildPress(D,bind(D,s),'run-fixtures');
+  assert.equal(of(D,ran,'read-pinned-commit').status,'passed');
+  assert.ok(compileOf(D,reader + '\n#@rule inventory = formatOf("no values")').refused);
+});
+
 test('feature-rule: bad rows refuse at the source and preserve the previous circuit', () => {
   const {D,s} = whole(['Exact public commit',200,'RETURNED']);
   const earlier = sourceOf(D,s);

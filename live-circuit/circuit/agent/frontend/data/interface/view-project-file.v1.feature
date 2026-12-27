@@ -532,6 +532,14 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a changed or incomplete project cannot supply evidence for a different revision
     And loading the input never edits the source project or sends the request
 
+  @scenario:quote-rule @providers:sej-editor,ide-js
+  Scenario: Generate a request template and pass the values its next step reads
+    Given my feature declares an address with input and earlier result names
+    When I generate the expressions for a provider request
+    Then I see its template and each named value in the generated circuit
+    And a rule can name the input, local values and condition of a generated calculation
+    And generating the expression never evaluates it or sends a request
+
   @scenario:invalid-file @providers:sej-editor
   Scenario: Correct an invalid edit
     Given the working file has an error
