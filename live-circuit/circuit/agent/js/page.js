@@ -59,6 +59,7 @@ import { featureIndex, prepareTransformFeatures, readTransformFeatures } from '.
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
+import { changeReport, reportInput, reportDocument, replayReport } from './report-page.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
@@ -2064,7 +2065,7 @@ function projectStream(live, current, events = []) {
       const read = e.read.forTurn(() => current() ? 0 : -1);
       const trace = live.trace;
       const selected = trace?.rows[trace.index];
-      const at = trace && !trace.follow ? selected?.cursor : null;
+      const at = trace && (!trace.follow || live.fixture) ? selected?.cursor : null;
       const prefix = at ? events.filter(e => e.cursor <= at) : events.slice();
       const drawing = await e.runCircuits(read, live.id, e.W, { project: true, shared: e.shared, emblems: e.emblems,
         events: prefix, working: !prefix.some(e => e.kind === 'run.exited'), focusRoot: selected?.root,
@@ -3081,6 +3082,24 @@ if (FRONTEND) {
   };
   root.addEventListener('input', (e) => {
     const el = e.target;
+    if (el instanceof HTMLInputElement && el.hasAttribute('data-report-ticker')) {
+      const p = fk?.S.resolution?.build?.preview;
+      if (p?.report && !p.pending) {
+        const clear = p.result || p.failure || p.calls.length;
+        changeReport(p,el.value,p.mode);
+        if (clear) drawFrontend();
+      }
+      return;
+    }
+    if (el instanceof HTMLSelectElement && el.hasAttribute('data-report-section')) {
+      if (/^\d+$/.test(el.value)) {
+        const section = /** @type {HTMLElement|null} */ (el.closest('.rp-paper')?.querySelector('[data-section="' + el.value + '"]'));
+        section?.focus({ preventScroll:true });
+        section?.scrollIntoView({ block:'start' });
+      }
+      el.value = '';
+      return;
+    }
     if (el instanceof HTMLTextAreaElement && el.hasAttribute('data-project-request')) {
       const p = fk?.S.resolution?.build?.preview;
       if (p?.page.request && !p.pending) {
@@ -3142,6 +3161,11 @@ if (FRONTEND) {
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
   root.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target instanceof HTMLInputElement && ev.target.hasAttribute('data-report-ticker')) {
+      ev.preventDefault();
+      if (!ev.repeat && !ev.isComposing) projectPress('build:send-request');
+      return;
+    }
     const on = /** @type {HTMLElement} */ (ev.target).closest?.('[data-t]');
     if (!fk || !on || !on.closest('.fk-ins')) return;
     const key = `${ev.ctrlKey ? 'Ctrl+' : ''}${ev.altKey ? 'Alt+' : ''}${ev.shiftKey && ev.key.length > 1 ? 'Shift+' : ''}${ev.key === ' ' ? 'Space' : ev.key}`;
@@ -3409,6 +3433,12 @@ async function runOnKernel(D, s, at) {
 async function sendProjectRequest(D, s) {
   const p = buildPreview(D,s);
   if (!p?.page.request || p.problem || p.pending) return;
+  if (p.report) {
+    try {
+      const { ticker } = reportInput(p);
+      changeReport(p,ticker,p.mode);
+    } catch (err) { p.failure = codeOf(err); drawFrontend(); return; }
+  }
   const token = {};
   Object.assign(p, { token, pending:true, calls:[], result:null, trace:null, failure:'' });
   drawFrontend();
@@ -3418,6 +3448,27 @@ async function sendProjectRequest(D, s) {
     Object.assign(fk.S.resolution.build.preview, fields);
     drawFrontend();
   };
+  if (p.report && p.mode !== 'live') {
+    try {
+      const result = await replayReport(D.estateProject,s.aside?.ide ?? s.ide,p,{
+        current,
+        open(/** @type {any} */ live, /** @type {any[]} */ evidence) {
+          projectStream(live,current,evidence);
+          update({ calls:[live] });
+        },
+        async progress(/** @type {any} */ live) {
+          if (!current()) throw Error('Request closed');
+          drawFrontend();
+          if (live.trace.follow) void live.render();
+          await new Promise(next => setTimeout(next,D.look.player.gap));
+        }
+      });
+      update({ result, document:reportDocument(p,result), pending:false });
+    } catch (err) {
+      if (current()) update({ pending:false, failure:codeOf(err) });
+    }
+    return;
+  }
   // Where the request stands, kept with the project when it ends or stops, before a run is admitted included.
   const log = /** @type {any} */ ({}), from = { at:new Date().toISOString(), input:sha256(p.text), ...(s.build.scenario ? { scenario:s.build.scenario } : {}) };
   const ended = (/** @type {{ outcome?: string, error?: string }} */ end) =>
@@ -3453,7 +3504,7 @@ async function sendProjectRequest(D, s) {
       }
     });
     await observe({ phase:'finish', steps:result.steps });
-    update({ result, trace:null, pending:false });
+    update({ result, trace:null, pending:false, ...(p.report ? { document:reportDocument(p,result) } : {}) });
     // A fixture can be written from this input and these answers, by the engineer's own press. Nothing of them is kept until then.
     D.build = { ...D.build, run:{ given:result.given, answers:log.answers } };
     ended({ outcome:result.outcome });
@@ -3519,6 +3570,14 @@ function projectPress(t) {
   if (t === 'build:stage:bind' && D.takes && estateProviders(s.build?.spec?.providers ?? []).length)
     return void bindBuildPorts(D,s);
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
+  if (t.startsWith('report:')) {
+    const p = buildPreview(D,s);
+    if (!p?.report || p.pending) return;
+    if (t === 'report:download') {
+      if (p.document && !p.document.issue) downloadText(p.ticker + '-executive-report.md',p.document.answer.delivery.content,'text/markdown');
+    } else if (t.slice(7) !== p.mode) { changeReport(p,p.ticker,t.slice(7)); drawFrontend(); }
+    return;
+  }
   if (t === 'build:load-project') return void loadProjectInput(D,s);
   if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
   // Send the request the engineer edited beside a converted circuit (run-page.v1 run-request, watch-request): the root scenario runs

@@ -442,6 +442,14 @@ test('bind-assembler accepts only the enriched request contract and the build re
     inputContract: 'assemble-software-request.v1', resultContract: 'software-build-result.v1' });
   assert.deepEqual(JSON.parse(providerText).verbs.verify, prior.verbs.verify);
   assert.equal(bindingOf({ ...D, providerText }, 'build').provider, 'assemble-software');
+  const changed = { ...D, project:{ id:project, revisions:[{ id:'sha256:' + '9'.repeat(64) }] } };
+  const stale = { ...changed, providerText:JSON.stringify({ ...prior, verbs:{ build:binding } }) };
+  assert.throws(() => bindingOf(stale,'build'), /STALE_PROJECT_BINDINGS/);
+  const reviewed = assembleBinding(stale,pin,ops);
+  assert.deepEqual(bindingOf({ ...changed, providerText:reviewed.providerText },'build'),binding);
+  assert.throws(() => bindingOf(stale,'build'), /STALE_PROJECT_BINDINGS/);
+  assert.throws(() => assembleBinding({ ...changed, providerText },pin,ops), /STALE_PROJECT_BINDINGS/);
+  assert.throws(() => assembleBinding({ ...stale, project:{ ...changed.project, id:'foreign' } },pin,ops), /STALE_PROJECT_BINDINGS/);
   const spoil = (s) => assert.throws(() => assembleBinding(D, pin, { ...ops, scenarios: [s] }), /MISMATCH/);
   spoil({ ...scenario, inputs: [{ ...input, contract: 'software-build-request.v1' }] });
   spoil({ ...scenario, outcomes: [{ contract: 'repository-transformation-result.v1', terminal: true }] });

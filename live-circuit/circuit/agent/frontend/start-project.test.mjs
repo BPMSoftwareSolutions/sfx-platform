@@ -41,6 +41,8 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
   const schema = contracts.get('frontend/contracts/run-project.schema.json');
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + RUN), ['agent/' + RUN, 'text/plain; charset=utf-8']);
   assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/run-project.js'));
+  assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/report-page.js'));
+  assert.ok(CIRCUIT_FILES.has('/circuit/agent/frontend/contracts/executive-report-page.schema.json'));
   assert.equal(run.id, 'run-project.v1');
   assert.ok(schema.$id.endsWith('/' + run.input.contract + '.json'));
   assert.deepEqual(schema.required, run.input.fields.map((/** @type {any} */ f) => f.name));
@@ -54,12 +56,17 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'linked-replay': ['sej-editor'],
     'incomplete-run': ['run-reads','sej-editor'],
     'assemble-page': ['sej-editor','assemble-software'],
+    'review-assembler': ['ide-js','assemble-software'],
     'bound-coverage': ['ide-js','sej-editor'],
     'built-page': ['ide-js','run-scenario-circuit'],
     'import-page': ['ide-js','sej-editor'],
     'live-input': ['ide-js','run-scenario-circuit'],
     'working-circuit': ['ide-js','run-scenario-circuit'],
     'live-children': ['run-scenario-circuit','run-stream'],
+    'report-page': ['ide-js','run-scenario-circuit'],
+    'report-replay': ['run-reads','sej-editor'],
+    'report-live': ['run-scenario-circuit','run-stream'],
+    'report-result': ['ide-js'],
   });
   assert.deepEqual(new Set(Object.values(uses).flat()), new Set(run.providers.map((/** @type {any} */ p) => p.id)));
 });

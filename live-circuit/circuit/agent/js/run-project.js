@@ -40,7 +40,7 @@ export async function loadRunFixtures(project, read, current) {
     return read(path);
   };
   try {
-    const capture = await estateFixtures({ runId, boards }, checkedRead, controller.signal, async board => board);
+    const capture = await estateFixtures({ runId, boards, follow:true }, checkedRead, controller.signal, async board => board);
     if (!current()) return;
     if (capture.input.capability !== project.origin.capabilityId ||
         (project.origin.namespaceId && capture.input.namespace !== project.origin.namespaceId))
@@ -72,7 +72,7 @@ export async function loadRunFixtures(project, read, current) {
         given: v.example.given, example: v.example }));
       f.cases = [...cases, ...f.cases.filter((/** @type {any} */ c) => !c.id.startsWith('run-'))];
     }
-    project.suite = { runId, visits, total: capture.recorded.length,
+    project.suite = { runId, visits, events:capture.events, total: capture.recorded.length,
       issue: missing.length ? 'No scenario visits · ' + missing.join(', ') : '' };
   } catch (error) {
     if (current()) project.suite = { runId, visits: [], total: 0,

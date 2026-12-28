@@ -179,13 +179,13 @@ export function tracePanel(live, esc, scope, checkpoint) {
   if (!t?.visible) return '';
   const selected = t.rows[t.index], btn = (/** @type {string} */ id, /** @type {string} */ label) =>
     `<button type="button" class="tb" data-t="${scope}:${id}">${label}</button>`;
-  const status = t.wait ? 'Waiting for ' + t.wait : live.recorded ? 'Recorded' : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : 'Ended';
+  const status = t.wait ? 'Waiting for ' + t.wait : live.fixture ? 'Fixture replay' : live.recorded ? 'Recorded' : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : 'Ended';
   const message = live.drawingError || (live.pending ? 'Waiting for circuit evidence' : 'No circuit evidence available');
   return `<section class="sr-trace" aria-label="Provider trace">
     <header><strong>${esc(status)} · ${t.index + 1} / ${t.rows.length}</strong>
       ${btn('start','First') + btn('into','Step into') + btn('over','Step over') + btn('out','Step out')}
       ${live.failed ? btn(String(live.failed.index),'First failure') : ''}
-      ${live.pending ? t.follow ? btn('hold','Hold') : btn('live','Follow live') : btn('live','Last')}
+      ${live.pending ? t.follow ? btn('hold','Hold') : btn('live',live.fixture ? 'Follow replay' : 'Follow live') : btn('live','Last')}
       ${!live.pending && selected?.type === 'Step' ? btn('repair','Repair provider') : ''}
       ${live.recorded && !live.pending && live.verb === 'transform' && (!checkpoint?.run || checkpoint.run === live.id)
         ? '<button type="button" class="tb" data-t="checkpoint:recover">Recover checkpoint</button>' : ''}

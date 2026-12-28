@@ -41,6 +41,7 @@ import { trialsOf, recordedRunOf, fixturesOf, leastOf } from '../../sej/js/paths
 import { preview } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
 import { formOf, formInput } from './page-provider.js';
+import { reportInterface } from './report-page.js';
 import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
@@ -802,7 +803,9 @@ function requestPreview(D, b, src) {
       schema.type === 'array' ? [] : schema.type === 'boolean' ? false :
       ['integer','number'].includes(schema.type) ? 0 : ''];
   }));
-  return { page, front:true, problem, blockers, text:JSON.stringify(given,null,2), calls:[], pending:false };
+  const report = D.estateProject?.origin && b.iface === 'ui' && reportInterface(b.spec, src);
+  return { page, front:true, problem:problem || report?.issue || '', blockers, text:JSON.stringify(given,null,2), calls:[], pending:false,
+    ...(report ? { report, mode:'live', ticker:'' } : {}) };
 }
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
 export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: issuedId(s.build), interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
@@ -1324,7 +1327,7 @@ export function buildPress(D, s, id) {
       if (cmd === 'run-live' && (!D.takes || !D.estateProject?.origin || b.iface !== 'ui' || !src)) return s;
       if (D.takes && (b.iface !== 'ui' || cmd === 'run-live')) {
         const current = buildPreview(D,s);
-        const preview = current?.page.request ? { ...current, front: true } : requestPreview(D,b,src);
+        const preview = current?.page.request && (!current.report || current.pending) ? { ...current, front: true } : requestPreview(D,b,src);
         return set({ preview, executed:false, fixture:null, debug:null, pauses:null, sel:null, focus:null }, {focus:null});
       }
       if (D.takes && D.build.interfaces.some((/** @type {any} */ i) => i.id === b.iface && i.entry === 'page')) {
@@ -1335,6 +1338,7 @@ export function buildPress(D, s, id) {
           const pinned = { ...JSON.parse(page.source), providers:page.bindings.map((/** @type {any} */ p) => p.port) };
           const preview = requestPreview(D,b,pinned);
           preview.page.entry = page.entry;
+          if (preview.report) preview.mode = 'fixtures';
           return set({ preview, executed:false, fixture:null, debug:null, pauses:null, sel:null, focus:null }, {focus:null});
         }
         const preview = { page, front: true, error: page.invalid ? 'pageInvalidBinding' : null };

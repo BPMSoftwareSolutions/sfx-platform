@@ -672,5 +672,7 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
     e.payload?.testimonyType === 'cell-execution-testimony.v1' && e.payload.cellAltitude === 'scenario' &&
     !reviewedCursors.has(e.cursor)).map(e => ({ cursor: e.cursor, scenario: e.payload.cellId.slice('cell:scenario:'.length),
       issue: W.childMissing }));
-  return { input, rows: groups.flat(), recorded, unmatched };
+  // A Project code replay can follow the same validated evidence without a
+  // second trace read. The fixture documents never carry the event stream.
+  return { input, rows: groups.flat(), recorded, unmatched, ...(estate.follow ? { events } : {}) };
 }

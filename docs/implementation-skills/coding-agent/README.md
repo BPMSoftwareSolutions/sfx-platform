@@ -702,6 +702,19 @@ with the saved manifest and every file it names. It compares the 29 child calls 
 with the viewer's rows. Report generation, retention and delivery have separate evidence from financial validation.
 This report's validator returned four errors and four warnings.
 
+### Generate an executive report in Project code
+
+Open [MSFT Executive Report UI](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=06172575-7edd-fef3-21b5-110e9c9675ba&view=assembly).
+The project's canonical feature owns the ticker, action, ten scenarios and three outcomes.
+The [page consumer contract](../../../live-circuit/circuit/agent/frontend/contracts/executive-report-page.schema.json)
+checks these against the [report interface](../../../live-circuit/circuit/agent/js/report-page.js) and the bound provider.
+
+1. After editing, run the page fixtures. If the assembler belongs to an earlier revision, choose **Bind assembler**, review the current source revision and declaration, then **Bind** and **Assemble**. Review cannot renew unrelated roles.
+2. Press **Run**. Enter **MSFT** in **Ticker** with **Fixtures** selected and press **Generate report**. The page runs its own SEJ and the matching report invocation with its linked children. **Fixture replay** shows the original save and delivery results. It makes no new delivery. An absent or ambiguous fixture stops here.
+3. Choose **Live** and enter a ticker. **Generate report** checks the request and binding before calling the report provider. **Run live** opens the working page directly in this mode.
+4. Follow the child calls and returns, select a visit, or use **Hold** and **Step into**. The report trace starts at the report provider. **Run fixtures** in Estate capabilities still covers the complete source run, including the planner.
+5. Inspect **Validation findings**, jump to a section or download the Markdown. A generated report can have failed checks. A ticker or mode change clears the report and trace.
+
 ### Qualify the shared Project code editor
 
 Every project follows [view-project-file.v1](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).

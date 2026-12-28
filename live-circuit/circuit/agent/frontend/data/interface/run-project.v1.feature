@@ -59,6 +59,14 @@ Feature: Build and run the software from a source run
     And the assembler must return the digest of this page's manifest with every fixture accounted for
     And I see why a blocked build stopped
 
+  @scenario:review-assembler @providers:ide-js,assemble-software
+  Scenario: Review the assembler after editing a page
+    Given this project's only binding is an assembler for an earlier revision
+    When I review the assembler in Bind assembler
+    Then I see the current source revision and the selected declaration
+    And only Bind saves the new choice
+    And Assemble still refuses a stale binding
+
   @scenario:bound-coverage @providers:ide-js,sej-editor
   Scenario: Check every status on the bound provider
     Given the binding names a provider revision and its input and result contracts
@@ -68,7 +76,7 @@ Feature: Build and run the software from a source run
 
   @scenario:built-page @providers:ide-js,run-scenario-circuit
   Scenario: Run the assembled page
-    Given the assembled page takes a request and has no custom form
+    Given the assembled page takes a request and has no declared form or report interface
     When I press Run
     Then I see the input for the circuit named by the manifest
     And only Send request calls its bound providers
@@ -106,3 +114,35 @@ Feature: Build and run the software from a source run
     And Follow live returns to the latest event
     And the response keeps the trace until I change the request
     And missing circuit evidence is shown as unavailable
+
+  @scenario:report-page @providers:ide-js,run-scenario-circuit
+  Scenario: Use the executive report page
+    Given the page declares the executive report request, result and report provider
+    When I press Run
+    Then I see Ticker and Generate report with Fixtures selected
+    And Run live opens the same page with Live selected
+    And changing the ticker or data source clears the previous report and calls
+
+  @scenario:report-replay @providers:run-reads,sej-editor
+  Scenario: Generate the report from a matching source fixture
+    Given I entered a ticker in Fixtures
+    When I press Generate report
+    Then the saved report circuit runs its linked child fixtures on the kernel
+    And I can follow every call, scenario and return in Fixture replay
+    And a missing or ambiguous fixture stops the request without calling a live provider
+
+  @scenario:report-live @providers:run-scenario-circuit,run-stream
+  Scenario: Generate the report with live data
+    Given I entered a ticker in Live
+    When I press Generate report
+    Then the page checks the uppercase ticker and binding before sending one request
+    And I can follow every child circuit while it runs
+
+  @scenario:report-result @providers:ide-js
+  Scenario: Read the report beside its evidence
+    Given the report provider returned a result for my ticker
+    When the page reaches its outcome
+    Then I see the company, score, grade, save and delivery results
+    And I can read the report sections and tables
+    And Validation findings shows the errors and warnings even when the report is ready
+    And missing report content is shown as unavailable

@@ -134,7 +134,13 @@ export function assembleBinding(D, pin, ops) {
       inputs?.length !== 1 || outputs?.length !== 1 || inputs[0].contract !== ASSEMBLE) throw Error('PROVIDER_CONTRACT_MISMATCH');
   const file = D.providerText === undefined ? { contractId: 'project-providers.v1', project: D.project.id,
     sourceRevision: D.project.revisions[0].id, verbs: {} } : JSON.parse(D.providerText);
-  for (const verb of Object.keys(file.verbs)) bindingOf(D, verb);
+  // Review may replace the sole assembler for this project. Never carry another
+  // role forward on that review, or change the saved choice until Bind.
+  const verbs = Object.keys(file.verbs);
+  if (verbs.length === 1 && verbs[0] === 'build' && file.project === D.project.id && digest.test(file.sourceRevision)) {
+    file.sourceRevision = D.project.revisions[0].id;
+    bindingOf({ ...D, providerText:JSON.stringify(file) }, 'build');
+  } else for (const verb of verbs) bindingOf(D, verb);
   file.verbs.build = { provider, definitionDigest: ops.digest, inputContract: inputs[0].contract, resultContract: answers };
   const providerText = JSON.stringify(file, null, 2) + '\n';
   return { providerText, binding: bindingOf({ ...D, providerText }, 'build') };

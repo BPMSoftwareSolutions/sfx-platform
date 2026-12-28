@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sidefx.io/schemas/coding-agent/executive-report-page.v1.json",
+ "title": "Generate an executive financial performance report",
+ "description": "Project code consumes the page's compiled feature, event, outcomes and bound capability. The saved project owns the canonical scenarios. The interface requires all ten, each driven by the report provider.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["request","result","action","fields","step","providerInput","answer","outcomes","scenarios"],
+ "properties": {
+  "request": { "const": "executive-report-page-request.v1" },
+  "result": { "const": "executive-report-page-result.v1" },
+  "action": { "const": "Generate report" },
+  "fields": { "const": ["ticker"] },
+  "step": { "const": "report" },
+  "providerInput": { "const": "executive-financial-report-request.v3" },
+  "answer": { "const": "executive-financial-report.v1" },
+  "outcomes": { "const": { "GENERATED": "success", "PARTIAL": "success", "NOT_RETAINED": "failure" } },
+  "scenarios": {
+   "type": "array", "uniqueItems": true, "minItems": 10,
+   "items": { "enum": ["ticker-input","invalid-ticker","fixture-report","unavailable-fixture","live-report","watch-children","generated","validation-findings","partial","not-retained"] }
+  }
+ }
+}

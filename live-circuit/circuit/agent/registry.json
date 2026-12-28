@@ -157,6 +157,7 @@
   "frontend/contracts/page-request.schema.json",
   "frontend/contracts/ide.schema.json",
   "frontend/contracts/run-project.schema.json",
+  "frontend/contracts/executive-report-page.schema.json",
   "frontend/contracts/look.schema.json",
   "frontend/contracts/mechanics.schema.json",
   "frontend/contracts/project.schema.json",

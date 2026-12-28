@@ -29,6 +29,7 @@
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { askFields, askGiven, debugEstate, runsOnKernel } from './estate-project.js';
 import { liveEntry } from './run-project.js';
+import { reportPanel } from './report-page.js';
 import { providerPanel, tracePanel } from './transform-debug.js';
 import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js';
 import { canonicalBuild } from './build.js';
@@ -2432,6 +2433,9 @@ function dock(D, s, framed = false) {
 /** @param {any} p @param {any} D */
 function requestPanel(p,D) {
   const { page, text, pending, calls, problem, failure, result } = p;
+  const trace = calls.map((/** @type {any} */ c, /** @type {number} */ i) => `<div class="sr-request-meta">${esc(c.fixture ? 'Fixture replay' : c.name)} · ${esc(c.provider)} · Run ${esc(c.id)}</div>` +
+    (c.trace?.visible ? tracePanel(c,esc,'request-trace:' + i) : c.trace ? `<button type="button" class="tb" data-t="request-trace:${i}:show">Show trace</button>` : '')).join('');
+  if (p.report) return reportPanel(p,D.estateProject,trace,esc);
   const label = page.iface === 'cli' ? 'Command input' : page.iface === 'agent' ? 'Agent input' : 'Request';
   // A provider whose receipt establishes no declared outcome is said beside the answer: the answer alone never certifies the call.
   const receipts = (result?.receipts ?? []).filter((/** @type {any} */ r) => r.code).map((/** @type {any} */ r) => `${r.provider} · ${saysOf(r.code)}${r.reported ? ` It reported ${r.reported}.` : ''}`);
@@ -2456,8 +2460,7 @@ function requestPanel(p,D) {
       <textarea id="sr-request-body" data-project-request spellcheck="false" autocomplete="off"${disabled}>${esc(text)}</textarea>
     </section>`}
     <section class="sr-request-response"><strong>Response</strong>
-      ${calls.map((/** @type {any} */ c, /** @type {number} */ i) => `<div class="sr-request-meta">${esc(c.name)} · ${esc(c.provider)} · Run ${esc(c.id)}</div>` +
-        (c.trace?.visible ? tracePanel(c,esc,'request-trace:' + i) : c.trace ? `<button type="button" class="tb" data-t="request-trace:${i}:show">Show trace</button>` : '')).join('')}
+      ${trace}
       ${failure ? `<p role="alert">${esc(failure)}</p>` : result ? `<pre>${esc(JSON.stringify(result.result,null,2))}</pre>` :
         `<p class="sr-request-meta">${pending ? esc(status) : problem ? esc(problem) : 'Send a request to see the result.'}</p>`}
     </section>

@@ -10,6 +10,7 @@ import { readProjectCode } from '../js/ide.js';
 import { buildOpened, checkRunBuild, projectExperience, projectFilesOf } from '../js/project-experience.js';
 import { ESTATE_FILE, estateWorkspace } from '../js/estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
+import { changeReport, reportInput, reportDocument, replayReport, reportInterface } from '../js/report-page.js';
 import { apply, initial, namedBuild, shellHtml } from '../js/resolution-view.js';
 import { openWorkspace } from '../js/project-files.js';
 import { assembleRequest, buildRequest, buildData, buildPress } from '../js/build.js';
@@ -141,10 +142,54 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     const opened = buildPress(D, page, 'run').build.preview;
     assert.equal(opened.page.entry.circuit,payload.candidate.entry.circuit);
     assert.deepEqual(JSON.parse(opened.text),{ ticker:'' });
+    assert.equal(opened.mode,'fixtures');
+    assert.equal(opened.report.label,'Ticker');
+    assert.equal(opened.report.action,'Generate report');
+    const spec = ready.build.spec;
+    assert.ok(reportInterface({ ...spec,scenarios:spec.scenarios.slice(1) },opened.page.source).issue);
+    const panel = () => shellHtml(D,{ ...page, build:{ ...page.build, preview:opened } });
+    assert.ok(panel().includes('data-report-ticker') && panel().includes('report:live'));
+    for (const value of ['', '  ', 'A B', 'A'.repeat(25), '<x>']) {
+      changeReport(opened,value,'fixtures');
+      assert.throws(() => reportInput(opened), /valid ticker/);
+    }
+    changeReport(opened,'OTHER','fixtures');
+    await assert.rejects(replayReport(project,ide,opened,{}),/No fixture matches/);
+    changeReport(opened,' msft ','fixtures');
+    assert.deepEqual(reportInput(opened),{ ticker:'MSFT' });
+    let following = 0;
+    const fixture = await replayReport(project,ide,opened,{
+      open:live => opened.calls.push(live), current:() => true, progress:() => following++
+    });
+    const root = report.example.evidence.rootExecutionId, roots = new Set([root]);
+    const linked = events.filter(e => {
+      const p = e.payload;
+      if (p?.kind === 'admission' && roots.has(p.parentRootExecutionId)) roots.add(p.rootExecutionId);
+      return roots.has(p?.rootExecutionId) && ((p.kind === 'admission' && p.rootExecutionId !== root) ||
+        p.cellAltitude === 'scenario' || e.kind === 'execution-outcome-returned.v1');
+    });
+    const recorded = opened.calls[0].trace.rows;
+    assert.deepEqual(recorded.map(r => r.cursor),linked.map(e => e.cursor));
+    assert.deepEqual([following,roots.size,recorded.length],[29,30,89]);
+    assert.equal(fixture.outcome,'GENERATED');
+    assert.equal(sha256(fixture.result.delivery.content),report.example.evidence.response.report.contentDigest);
+    opened.document = reportDocument(opened,fixture);
+    opened.result = fixture;
+    const htmlFixture = panel();
+    for (const part of ['Fixture replay','Validation findings','Executive summary','<table>','Download Markdown','30 scenario visits'])
+      assert.ok(htmlFixture.includes(part),part);
+    for (const c of fixture.result.validation.checks.filter(c => !c.passed)) assert.ok(htmlFixture.includes(c.id));
+    const spoiled = { ...fixture.result,delivery:{ ...fixture.result.delivery,content:'<img onerror=alert()>' } };
+    assert.ok(reportDocument(opened,{ ...fixture,result:spoiled }).issue);
+    assert.throws(() => reportDocument(opened,{ ...fixture,given:{ ticker:'OTHER' } }),/does not match/);
+    changeReport(opened,'MSFT','live');
+    assert.ok(!opened.document && !opened.result && !opened.calls.length);
+    await assert.rejects(replayReport(project,ide,opened,{}),/before replay/);
     assert.ok(shellHtml(D, page).includes('Run live'));
     const draft = apply(D, page, 'build:run-live');
     const preview = draft.build.preview;
     assert.equal(preview.problem, '');
+    assert.equal(preview.mode,'live');
     assert.deepEqual(JSON.parse(preview.text), { ticker: '' });
     assert.ok(shellHtml(D, draft).includes('build:send-request'));
     assert.equal(draft.build.assembled, page.build.assembled);
@@ -162,6 +207,8 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.equal(result.status, 'GENERATED');
     assert.equal(result.retentionDisposition, 'COMMITTED');
     assert.equal(result.deliveryDisposition, 'DELIVERED');
+    const liveDoc = reportDocument(preview,{ result,given:{ ticker:'MSFT' },outcome:result.status });
+    assert.ok(!liveDoc.issue && liveDoc.blocks.length);
     assert.equal(observed.at(-1).payload.state, 'completed');
     for (const event of observed) observeProvider(fresh,event);
     const childCalls = observed.filter(e => e.kind === 'nested-capability-invocation.v1' && e.payload.kind === 'admission');
