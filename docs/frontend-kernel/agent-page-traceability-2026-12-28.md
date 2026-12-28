@@ -1,29 +1,29 @@
 # The coding agent's page.js: contracts, sides and scenarios
 
-**Audit record · December 28, 2026.** Read at commit `182f1c72`. No code was changed.
+**Audit record · December 28, 2026.** Read at commit `9e3c8deb`. No code was changed.
 
-[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,103 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which Gherkin scenario each line serves. It is the groundwork for deciding whether to convert it to SEJ.
+[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,157 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which Gherkin scenario each line serves. It is the groundwork for deciding whether to convert it to SEJ.
 
 ## What it found
 
 - **It is two pages in one file.** Lines 1–744 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
-- **All of it runs in the browser, and 30% of it does work that has to hold after the tab closes.** Saving a project is the main case.
+- **All of it runs in the browser, and 29% of it does work that has to hold after the tab closes.** Saving a project is the main case.
 - **57% of the lines serve a canonical scenario.** The conversation has no experience contract or feature in this repository.
 - **319 lines belong to the project screen used before December 22.** From the code, no normal path opens it. This was not checked in the running app.
-- **It can't be converted as it stands.** The rule reader writes no circuit from it: 424 places are left as code and 45 dependencies are unresolved.
+- **It can't be converted as it stands.** The rule reader writes no circuit from it: 428 places are left as code and 45 dependencies are unresolved.
 
 ## Every line, by what covers it
 
 | Covered by | Lines | Share |
 | --- | ---: | ---: |
-| A canonical scenario of Project code | 2,329 | 56.8% |
-| Nothing until now. A scenario is proposed below. | 811 | 19.8% |
-| The older project screen | 319 | 7.8% |
+| A canonical scenario of Project code | 2,383 | 57.3% |
+| Nothing until now. A scenario is proposed below. | 811 | 19.5% |
+| The older project screen | 319 | 7.7% |
 | Shared plumbing, covered through what calls it | 244 | 5.9% |
-| A draft feature under `docs/` only | 243 | 5.9% |
+| A draft feature under `docs/` only | 243 | 5.8% |
 | sfx-api's feature only, as the provider | 157 | 3.8% |
 
-The [line map](agent-page-traceability-2026-12-28/map.json) holds 138 ranges. Each line is in exactly one, and every scenario it names was found in its feature file. The links are a reading of the code against the scenarios. They don't show that a scenario is fulfilled; the [fulfillment gate](../fulfillment/README.md) decides that.
+The [line map](agent-page-traceability-2026-12-28/map.json) holds 139 ranges. Each line is in exactly one, and every scenario it names was found in its feature file. The links are a reading of the code against the scenarios. They don't show that a scenario is fulfilled; the [fulfillment gate](../fulfillment/README.md) decides that.
 
 Only five places in the file name their scenario today. No default test runs `page.js`. The contracts' `implementation` and `proof` links all name the modules it calls.
 
@@ -59,11 +59,11 @@ The commands are listed in [`commands.json`](../../live-circuit/circuit/agent/da
 
 | Side | Lines | Share |
 | --- | ---: | ---: |
-| Screen: draws, or turns a press into what is shown | 1,191 | 29.0% |
-| Browser: storage, frames, files, the address, timers | 611 | 14.9% |
-| Calls: asks a capability and shows its answer | 972 | 23.7% |
-| Process: decides something that must outlast the tab | 1,220 | 29.7% |
-| Shared | 109 | 2.7% |
+| Screen: draws, or turns a press into what is shown | 1,204 | 29.0% |
+| Browser: storage, frames, files, the address, timers | 611 | 14.7% |
+| Calls: asks a capability and shows its answer | 1,013 | 24.4% |
+| Process: decides something that must outlast the tab | 1,220 | 29.3% |
+| Shared | 109 | 2.6% |
 
 The process lines are where backend work sits in the page:
 
@@ -120,11 +120,11 @@ Convert it by responsibility, never whole. The [migration rules](../implementati
 
 | Responsibility | Lines | Of which process |
 | --- | ---: | ---: |
-| Project screen: open, draw, edit, debug, arrange | 721 | 77 |
-| The verbs and their providers | 655 | 424 |
+| Project screen: open, draw, edit, debug, arrange | 729 | 77 |
+| The verbs and their providers | 676 | 424 |
 | Conversation | 591 | 36 |
 | Console files and inspection | 580 | 183 |
-| Running a page, requests and reports | 448 | 0 |
+| Running a page, requests and reports | 473 | 0 |
 | New project | 323 | 190 |
 | Older project screen | 319 | 120 |
 | Shared | 244 | 0 |
