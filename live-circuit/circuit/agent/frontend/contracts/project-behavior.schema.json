@@ -11,7 +11,7 @@
   "interface": {
    "type":"object","required":["report","inspector","circuit","experience"],"additionalProperties":false,
    "properties":{
-    "experience":{"type":"object","additionalProperties":false,"required":["scenario","handler","file","contractId","renderer","creation","label","request","loading","unavailable","controls","source","application","expand","restore"],"properties":{
+    "experience":{"type":"object","additionalProperties":false,"required":["scenario","handler","file","contractId","renderer","creation","label","request","loading","unavailable","controls","source","application","download","expand","restore"],"properties":{
      "controls":{"type":"object","additionalProperties":false,"required":["scenario","handler","feature","capability"],"properties":{
       "scenario":{"const":"experience-controls"},"handler":{"const":"project-experience.js#generatePage"},
       "feature":{"const":"agent/frontend/data/interface/executive-report-ui.feature"},"capability":{"const":"generate-executive-financial-report"}
@@ -20,6 +20,11 @@
       "scenario":{"const":"experience-source"},"handler":{"const":"run-experience.js#experienceSources"},
       "label":{"type":"string","minLength":1},"save":{"type":"string","minLength":1},
       "files":{"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string","pattern":"^[a-z][a-z0-9/-]*[.](v1[.])?(js|json|css|feature|html)$"}}
+     }},
+     "download":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","library","index","suffix"],"properties":{
+      "scenario":{"const":"application-source-tree"},"handler":{"const":"application-source.js#applicationSource"},
+      "label":{"type":"string","minLength":1},"library":{"const":"/circuit/agent/application-library.json"},
+      "index":{"const":"project/files.json"},"suffix":{"const":".tar"}
      }},
      "application":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","path"],"properties":{
       "scenario":{"const":"standalone-application"},"handler":{"const":"application.js#openApplication"},

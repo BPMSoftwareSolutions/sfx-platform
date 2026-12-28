@@ -43,7 +43,7 @@ const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 // A contract of the shared engine's its registry names (../sej/contracts/) is the engine's, served at the engine's address.
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts.filter(f => !f.startsWith('../'))];
-const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','drawings','github-project','estate-project','run-project','run-experience','application','report-page','request-debug','transform-debug','transform-checkpoint','transform-feature','playback','scenarios','resolution','resolution-view','build','page-provider','project-verbs','language','prove','served','project-experience','resolution-camera','resolution-trials','project-files','editor','scenario-evidence'];
+const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','drawings','github-project','estate-project','run-project','run-experience','application-source','application','report-page','request-debug','transform-debug','transform-checkpoint','transform-feature','playback','scenarios','resolution','resolution-view','build','page-provider','project-verbs','language','prove','served','project-experience','resolution-camera','resolution-trials','project-files','editor','scenario-evidence'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
@@ -313,6 +313,38 @@ export function resolveModules(routes, root) {
   stand('/circuit/.sej.schema.json', 'sej/contracts/sej-source.schema.json', schemaText);
 }
 resolveModules(CIRCUIT_FILES, assetRoot);
+
+// The download is built from the same registered, immutable browser assets
+// that serve the application. No workspace URL, run, session or local path
+// is a source. Include the data registries read through computed URLs.
+function applicationLibrary() {
+  const files = new Map();
+  function include(route) {
+    if (files.has(route)) return;
+    const entry = CIRCUIT_FILES.get(route);
+    if (!entry) throw Error('Unregistered application dependency · '+route);
+    const [file,type,generated] = entry;
+    if (!/\.(js|mjs|css|json|feature|html)$/.test(route)) throw Error('Invalid application dependency · '+route);
+    let text = (generated ?? readFileSync(new URL(file,assetRoot))).toString('utf8').replace(/\r\n/g,'\n');
+    // The packaged browser image already adds its session check to protected HTML.
+    if (type.startsWith('text/html') && !text.includes('/circuit/session-guard.js'))
+      text = text.replace('</head>','<script type="module" src="/circuit/session-guard.js"></script></head>');
+    files.set(route,text);
+    if (type.includes('javascript')) {
+      for (const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]((?:\.{1,2}\/|\/circuit\/)[^'"]+)['"]/g))
+        include(new URL(match[1],'https://local.invalid'+route).pathname);
+      // A converted module reads its document by registered URL at startup.
+      if (file.endsWith('.sej.json')) include('/circuit/'+file);
+    }
+  }
+  include('/circuit/agent/application.html');
+  for (const match of files.get('/circuit/agent/application.html').matchAll(/(?:src|href)="(\/circuit\/[^"]+)"/g)) include(match[1]);
+  for (const route of CIRCUIT_FILES.keys()) {
+    if (/^\/circuit\/(?:agent|console|experience|kernel|sej|shell|workbench|verification)\/.+\.(?:json|feature)$/.test(route)) include(route);
+  }
+  return Buffer.from(JSON.stringify(Object.fromEntries(files)));
+}
+CIRCUIT_FILES.set('/circuit/agent/application-library.json',['agent/registry.json',jsonType,applicationLibrary()]);
 // Serve the catalogue's static design inputs together. Only group files already
 // shipped by both clients, resolving cross-registry references at their own URL.
 // No workspace, operator or active catalogue data belongs in this asset.

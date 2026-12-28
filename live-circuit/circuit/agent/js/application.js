@@ -14,6 +14,8 @@ import { runRequest } from './page-provider.js';
 import { started } from '../../workbench/js/runs.js';
 import { readEventStream } from '../../observe-panel.js';
 import { morph } from '../../workbench/js/morph.js';
+import { sha256 } from '../../sej/js/declaration.js';
+import { projectPath } from './application-source.js';
 
 /** @param {string} id @param {(path:string)=>Promise<any>} read */
 export async function openApplication(id,read) {
@@ -21,7 +23,27 @@ export async function openApplication(id,read) {
       !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw Error('Missing application or project identity.');
   const saved = readProjectCode(id,await read('/workspace/agent-projects/'+id),{});
   if (!saved || saved.issues.size) throw Error('Cannot read the complete project revision.');
-  const {files} = saved, {build} = projectFilesOf(files);
+  return openBuild(id,saved.files,read);
+}
+
+/** The downloaded application reads the extracted sources directly.
+ * @param {(path:string)=>Promise<string>} text @param {(path:string)=>Promise<any>} read */
+export async function openSourceTree(text,read) {
+  const index = JSON.parse(await text('/'+experience.download.index));
+  if (!Array.isArray(index.files) || !index.files.length || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(index.project))
+    throw Error('Invalid project source index.');
+  const sources = new Map();
+  await Promise.all(index.files.map(async (/** @type {{path:string,digest:string}} */ row)=>{
+    const source = await text('/'+projectPath(row.path));
+    if (sha256(source) !== row.digest || sources.has(row.path)) throw Error('Missing or changed project source · '+row.path);
+    sources.set(row.path,source);
+  }));
+  return openBuild(index.project,Object.fromEntries(sources),read);
+}
+
+/** @param {string} id @param {Record<string,string>} files @param {(path:string)=>Promise<any>} read */
+async function openBuild(id,files,read) {
+  const {build} = projectFilesOf(files);
   if (build?.interface !== 'ui' || !files[ESTATE_FILE] || !files[experience.file] || !JSON.parse(files[experience.file]).source)
     throw Error('Missing application sources · '+experience.file);
   const data = projectExperience({id,name:id,glyph:'desktop',code:files,from:null,entry:null,estate:true,build});
@@ -145,6 +167,12 @@ function start(root,{project,ide,preview:p}) {
 }
 
 const root = globalThis.document?.getElementById('standalone-application');
-if (root) openApplication(new URLSearchParams(location.search).get('project') ?? '',read)
-  .then(application=>start(root,application))
-  .catch(err=>{ root.setAttribute('role','alert'); root.textContent = err.message; });
+if (root) {
+  const application = root.hasAttribute('data-source-tree') ? openSourceTree(async path=>{
+    const response = await fetch(path,{redirect:'error',cache:'no-store'});
+    if (!response.ok) throw Error('Missing project source · '+path);
+    return response.text();
+  },read) : openApplication(new URLSearchParams(location.search).get('project') ?? '',read);
+  application.then(value=>start(root,value))
+    .catch(err=>{ root.setAttribute('role','alert'); root.textContent = err.message; });
+}

@@ -1909,9 +1909,11 @@ function viewbar(D, s) {
           : btn('build:run-fixtures','Run fixtures','tb','Run the page fixtures')) : '';
     const application = source && s.build.assembled && d?.built && projectHandler(experience.application)
       ? `<a class="tb" href="${esc(experience.application.path)}?project=${encodeURIComponent(D.project.id)}" target="_blank" rel="noopener">${esc(experience.application.label)}</a>` : '';
+    const download = application && projectHandler(experience.download) && !D.downloading
+      ? btn('experience:download',experience.download.label,'tb') : '';
     const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
       ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${beside}${bindBuild}${check}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${download}${beside}${bindBuild}${check}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +

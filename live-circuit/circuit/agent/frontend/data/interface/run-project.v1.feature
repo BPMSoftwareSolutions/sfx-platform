@@ -67,6 +67,17 @@ Feature: Build and run the software from a source run
     And only Generate report in Live sends the validated ticker to the bound provider
     And a missing source or a changed revision stops the application and names the problem
 
+  @scenario:application-source-tree @providers:ide-js,explorer-experience,run-reads,sej-editor
+  Scenario: Develop the assembled application outside SideFX
+    Given I have saved and assembled the generated project
+    When I press Download source
+    Then I get the entry page, editable renderer, styles and client dependencies
+    And I get the Gherkin, JSON contracts, component bindings, SEJ, fixtures and checked build
+    And I can serve the files on a web server and change the UI code without changing Explorer
+    And the application reads its own files without opening Project code or fetching a saved project
+    And the setup guide explains authenticated access to recorded evidence and live providers
+    And the download contains no session credentials, request history or recorded provider answers
+
   @scenario:experience-review @providers:ide-js,explorer-experience
   Scenario: Review the behavior of the generated application
     Given the application has a canonical feature and a JSON behavior contract

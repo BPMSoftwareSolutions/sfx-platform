@@ -70,6 +70,7 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'experience-controls': ['ide-js','explorer-experience','run-reads','sej-editor'],
     'experience-source': ["ide-js","explorer-experience","sej-editor"],
     'standalone-application': ["ide-js","explorer-experience","run-reads","sej-editor"],
+    'application-source-tree': ['ide-js','explorer-experience','run-reads','sej-editor'],
     'experience-review': ["ide-js","explorer-experience"],
     'request-experience': ['explorer-experience','run-stream'],
     'automatic-fixtures': ['run-reads','sej-editor'],

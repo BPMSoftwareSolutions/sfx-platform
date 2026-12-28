@@ -5,21 +5,21 @@
    "id":"ide-js","word":"Project code","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1","executive-report-page-request.v1","executive-financial-report.v1","software-build-result.v1"],
    "produces":["run-project-result.v1","executive-report-page-result.v1","executive-financial-report-request.v3","assemble-software-request.v1"],
-   "serves":["all-scenarios","run-experience","experience-controls","experience-source","standalone-application","experience-review","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
+   "serves":["all-scenarios","run-experience","experience-controls","experience-source","standalone-application","application-source-tree","experience-review","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
    "given":["I open a project from a run."],"when":["I choose a circuit or report."],"then":["I can see its result and inspect the evidence behind it."],
    "never":["Treat a missing result as a success."],"proven":{"by":"render","says":"Run opens the checked page and matching circuits."}
   },
   {
    "id":"run-reads","word":"Run evidence","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["all-scenarios","run-experience","experience-controls","standalone-application","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-fixtures","report-replay"],
+   "serves":["all-scenarios","run-experience","experience-controls","standalone-application","application-source-tree","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-fixtures","report-replay"],
    "given":["The project identifies a saved run."],"when":["I open its evidence."],"then":["Every retained invocation has its own identity."],
    "never":["Admit a run on a read."],"proven":{"by":"render","says":"The project accounts for each visit or identifies the gap."}
   },
   {
    "id":"sej-editor","word":"SEJ editor","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["experience-controls","experience-source","standalone-application","automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-fixtures","report-replay"],
+   "serves":["experience-controls","experience-source","standalone-application","application-source-tree","automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-fixtures","report-replay"],
    "given":["I have the recorded answers."],"when":["I run or debug a fixture."],"then":["The kernel evaluates the project SEJ with its linked answers."],
    "never":["Fall back to a live request."],"proven":{"by":"fixtures","says":"Each invocation reaches its expected outcome or reports a mismatch."}
   },
@@ -47,7 +47,7 @@
   {
    "id":"explorer-experience","word":"Explorer Experience","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["run-experience","experience-controls","experience-source","standalone-application","experience-review","request-experience"],
+   "serves":["run-experience","experience-controls","experience-source","standalone-application","application-source-tree","experience-review","request-experience"],
    "given":["The project identifies the run and its components."],"when":["I view the experience."],"then":["Explorer renders the stages and evidence from that run."],
    "never":["Render another request's output."],"proven":{"by":"render","says":"The project binds the same components and evidence as Explorer."}
   },
@@ -76,6 +76,7 @@
    "label":"Run experience",
    "controls":{"scenario":"experience-controls","handler":"project-experience.js#generatePage","feature":"agent/frontend/data/interface/executive-report-ui.feature","capability":"generate-executive-financial-report"},
    "source":{"scenario":"experience-source","handler":"run-experience.js#experienceSources","label":"Experience source","save":"Save component","files":["experience.js","experience-stage.js","experience-values.js","retirement/experience-document.js","retirement/experience-fill.js","experience-timeline.js","experience-derive.js","experience-align.js","experience-export.js","experience-print.js","experience-pdf.js","experience-data.js","agent/js/page-provider.js","agent/js/run-project.js","experience-chart.js","experience.css","experience/data/blocks/stage.json","experience/data/kinds.json","agent/js/report-page.js","agent/js/run-experience.js","agent/js/application.js","agent/application.html","agent/frontend.css","agent/frontend/data/interface/run-project.v1.feature","agent/frontend/data/project-behavior.json"]},
+   "download":{"scenario":"application-source-tree","handler":"application-source.js#applicationSource","label":"Download source","library":"/circuit/agent/application-library.json","index":"project/files.json","suffix":".tar"},
    "application":{"scenario":"standalone-application","handler":"application.js#openApplication","label":"Open application","path":"/circuit/agent/application.html"},
    "expand":"Expand experience","restore":"Show beside trace",
    "request":{"scenario":"request-experience","handler":"run-experience.js#requestExperience","label":"Experience"},
@@ -176,6 +177,14 @@
    "providers":["ide-js","explorer-experience","run-reads","sej-editor"],
    "implementation":["application.js#openApplication","report-page.js#replayReport","page-provider.js#runRequest"],
    "proof":"run-project.staging.test.mjs"
+  },
+  "application-source-tree": {
+   "given":"I have saved and assembled the generated project",
+   "when":"I press Download source",
+   "then":["I get the entry page, editable renderer, styles and client dependencies","I get the Gherkin, JSON contracts, component bindings, SEJ, fixtures and checked build","I can serve the files on a web server and change the UI code without changing Explorer","the application reads its own files without opening Project code or fetching a saved project","the setup guide explains authenticated access to recorded evidence and live providers","the download contains no session credentials, request history or recorded provider answers"],
+   "providers":["ide-js","explorer-experience","run-reads","sej-editor"],
+   "implementation":["application-source.js#applicationSource","application.js#openSourceTree"],
+   "proof":"application-source.test.mjs"
   },
   "experience-review": {
    "given":"the application has a canonical feature and a JSON behavior contract",

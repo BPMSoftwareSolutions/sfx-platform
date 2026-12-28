@@ -60,6 +60,7 @@ import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, reco
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
 import { experience, experienceView, readApplicationSource, componentChange } from './run-experience.js';
+import { applicationSource, sourceArchive } from './application-source.js';
 import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf } from './project-files.js';
@@ -735,7 +736,7 @@ function resetCircuits() {
 document.addEventListener('pp-signed-out', () => { signedOut = true; resetCircuits(); draw(); });
 document.addEventListener('pp-signed-in', (e) => { signedOut = false; resetCircuits(); e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); if (!FRONTEND) void follow(true); });
 
-/** Hands text to the browser (or the desktop's download folder) as a file. @param {string} file @param {string} text @param {string} type */
+/** Hands source to the browser or the desktop download folder. @param {string} file @param {BlobPart} text @param {string} type */
 function downloadText(file, text, type) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: file });
   a.click();
@@ -3742,10 +3743,37 @@ async function saveComponent(D) {
   }
 }
 
+/** Download only the build the engineer opened and saved. No provider is admitted.
+ * @param {any} D */
+async function downloadApplication(D) {
+  if (D.downloading) return;
+  const id = D.project.id;
+  D.downloading = true;
+  D.bindingNotice = 'Checking saved application…';
+  drawFrontend();
+  try {
+    const ready = () => fk?.D.resolution === D && !onWay.has(id) && !Object.keys(unkeptOf(id)).length;
+    if (!ready()) throw Error('Save the project before downloading.');
+    const snapshot = D.snapshot.files;
+    const [,library] = await Promise.all([checkSnapshot(D),fetched(experience.download.library)]);
+    const tree = await applicationSource(id,snapshot,D.estateProject,library);
+    if (!ready() || snapshot !== D.snapshot.files) throw Error('PROJECT_CHANGED_RELOAD');
+    const archive = sourceArchive(tree);
+    downloadText(id+experience.download.suffix,archive,archive.type);
+    D.bindingNotice = 'Source archive · '+tree.size+' files';
+  } catch (err) {
+    D.bindingNotice = err instanceof Error && !(err instanceof SyntaxError) ? err.message : 'Cannot read the saved application.';
+  } finally {
+    D.downloading = false;
+    if (fk?.D.resolution === D) drawFrontend();
+  }
+}
+
 /** @param {string} t */
 function projectPress(t) {
   if (t === 'experience:source') fk.D.resolution.componentEditor = {};
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t === 'experience:download' && s.build?.assembled) return void downloadApplication(D);
   if (t === 'ide:replay-source' && D.estateProject?.origin && !s.build) return void runSourceFixtures(D, s);
   if (t === 'ide:live' && !D.kernelRun?.pending) delete D.kernelRun;
   if (t === 'checkpoint:recover') return void projectVerb(D,'transform',true);

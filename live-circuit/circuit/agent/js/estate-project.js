@@ -211,7 +211,7 @@ export async function loadEstate(D, state, read, current) {
  * allows a break there, so the text without its breaks is the estate's own. @param {string} text */
 const spread = (text) => text.includes('\n') ? text : text.replace(/"(?:[^"\\]|\\.)*"|[,{[]/g, (part) => part.length === 1 ? part + '\n' : part);
 /** The estate's exact text of a kept file, or null when it is no longer that. @param {string | undefined} saved @param {string} digest */
-function exact(saved, digest) {
+export function exact(saved, digest) {
   if (typeof saved !== 'string') return null;
   return [saved, saved.replace(/\n$/, ''), saved.replace(/\n/g, '')].find((text) => sha256(text) === digest) ?? null;
 }
