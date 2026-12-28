@@ -59,8 +59,8 @@ import { featureIndex, prepareTransformFeatures, readTransformFeatures } from '.
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
-import { changeReport, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
-import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationDrawing, previousRequests } from './request-debug.js';
+import { changeReport, checkReportFixtures, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
+import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
@@ -2055,6 +2055,8 @@ async function openHistory(D,s,action) {
  * @param {any} live @param {()=>boolean} current @param {any[]} [events] */
 function projectStream(live, current, events = []) {
   if (live.request) live.evidence = events;
+  if (live.request && live.pending && !live.fixture && W.projectBehavior.interface.circuit.transitions === 'in-order')
+    live.trace.frames = [];
   let scheduled = false, cursor = 0, generation = 0;
   /** @type {any} */ let cache;
   async function render() {
@@ -2074,6 +2076,7 @@ function projectStream(live, current, events = []) {
       const prefix = at ? events.filter(e => e.cursor <= at) : events.slice();
       const drawing = await e.runCircuits(read, live.id, e.W, { project: true, shared: e.shared, emblems: e.emblems,
         events: prefix, working: !prefix.some(e => e.kind === 'run.exited'), focusRoot: lens?.root ?? selected?.root, individual:!!lens,
+        provisional: lens ? invocationCircuit(fk?.D.resolution.estateProject,live) : null,
         cache: cache ??= e.circuitCache(), wait: false, explore: W.surface.circuit.explore,
         drawn: (/** @type {any} */ drawing) => {
           if (!fresh()) return;
@@ -2102,7 +2105,17 @@ function projectStream(live, current, events = []) {
       drawFrontend();
     }
   }
-  live.render = render;
+  // Never block ingestion. Paint each distinct execution, even if it entered
+  // and returned between two screen refreshes or immediately before exit.
+  let painting = false;
+  async function paintInvocation() {
+    if (!current() || !nextInvocation(live.trace)) { painting = false; return; }
+    drawFrontend();
+    await render();
+    if (current() && live.trace.frames.length) requestAnimationFrame(paintInvocation);
+    else painting = false;
+  }
+  live.render = () => live.trace?.frames?.length && painting ? undefined : render();
   return (/** @type {string} */ path, /** @type {any} */ on, /** @type {AbortSignal} */ signal) =>
     runStream(path, (kind, event, id) => {
       on(kind, event, id);
@@ -2112,6 +2125,13 @@ function projectStream(live, current, events = []) {
       if (live.trace) {
         const before = live.trace.rows.length;
         observeProvider(live, event);
+        if (live.trace.frames && live.trace.inspect?.following) {
+          if (live.trace.frames.length && !painting) {
+            painting = true;
+            requestAnimationFrame(paintInvocation);
+          }
+          return;
+        }
         // Paint the observed calls at display cadence. Expression spans still belong
         // to the timeline, but they must not each rebuild the entire workspace.
         if (scheduled || (before === live.trace.rows.length && !['run.admitted','graph.captured','run.exited'].includes(event.kind) &&
@@ -3116,6 +3136,11 @@ if (FRONTEND) {
       }
       return;
     }
+    if (el instanceof HTMLInputElement && el.hasAttribute('data-fixture-run')) {
+      const p = fk?.S.resolution?.build?.preview;
+      if (p?.report && !p.pending && !p.reading) p.fixtureId = el.value;
+      return;
+    }
     if (el instanceof HTMLInputElement && el.hasAttribute('data-report-ticker')) {
       const p = fk?.S.resolution?.build?.preview;
       if (p?.report && !p.pending) {
@@ -3602,6 +3627,26 @@ async function runSourceFixtures(D, s) {
   if (fk?.D.resolution === D) drawFrontend();
 }
 
+/** @param {any} D @param {any} s @param {any} p */
+async function loadReportFixtures(D,s,p) {
+  const id = p.fixtureId?.trim() || '';
+  const current = () => fk?.D.resolution === D && fk.S.resolution?.build?.preview === p && p.checking === true;
+  p.reading = p.checking = true;
+  p.readError = p.failure = '';
+  drawFrontend();
+  try {
+    const candidate = await checkReportFixtures(D.estateProject,s.aside?.ide ?? s.ide,p,id,estateRead,current);
+    if (current()) {
+      changeReport(p,p.ticker,p.mode);
+      p.fixtureProject = candidate;
+    }
+  } catch (error) {
+    if (current()) p.readError = codeOf(error);
+  } finally {
+    if (current()) { p.reading = p.checking = false; drawFrontend(); }
+  }
+}
+
 /** @param {any} D @param {any} s @param {string} id */
 async function openReportTrace(D,s,id) {
   const p = buildPreview(D,s);
@@ -3665,7 +3710,15 @@ function projectPress(t) {
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
   if (t.startsWith('report:')) {
     const p = buildPreview(D,s);
-    if (!p?.report || p.pending) return;
+    if (!p?.report || p.pending || p.reading) return;
+    if (t === 'report:load-fixtures') return void loadReportFixtures(D,s,p);
+    if (t === 'report:restore-fixtures') {
+      changeReport(p,p.ticker,p.mode);
+      delete p.fixtureProject;
+      delete p.fixtureId;
+      drawFrontend();
+      return;
+    }
     if (t === 'report:return') { p.recalled = null; drawFrontend(); return; }
     if (t === 'report:download') {
       if (p.document && !p.document.issue) downloadText(p.ticker + '-executive-report.md',p.document.answer.delivery.content,'text/markdown');
@@ -3746,7 +3799,7 @@ function projectPress(t) {
     if (live.trace.inspect) {
       const panel = root.querySelector('.si-detail');
       if (panel) panel.scrollTop = 0;
-      if (action.startsWith('inspect-watch-')) root.querySelector('.sr-inspect')?.scrollIntoView({block:'nearest'});
+      if (action.startsWith('inspect-watch-')) root.querySelector('.sr-inspect')?.scrollIntoView({block:'start'});
       void live.render();
       return;
     }

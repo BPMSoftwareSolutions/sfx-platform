@@ -1193,6 +1193,9 @@
   .rp-form label { display: flex; gap: 9px; align-items: center; font-weight: 600; }
   .rp-form input, .rp-tools select { padding: 7px 10px; border: 1px solid var(--line); color: inherit; background: var(--bg); border-radius: 6px; }
   .rp-form input { width: 13ch; text-transform: uppercase; font: 600 15px/1.35 ui-monospace,monospace; letter-spacing: .06em; }
+  .rp-fixtures { margin-block: 6px; font-size: 13px; overflow-wrap: anywhere; }
+  .rp-fixtures summary { cursor: pointer; }
+  .rp-fixtures input[data-fixture-run] { min-width: 0; width: min(40ch,52cqw); font-size: 13px; letter-spacing: normal; text-transform: none; }
   .rp-form select, .si-filter :is(input,select) { color: inherit; border: 1px solid var(--line); border-radius: 5px; padding: 7px; background: var(--bg); min-width: 0; }
   .rp-form select { max-width: min(30ch,45cqw); }
   .rp-form label { max-width: 100%; }
@@ -1220,9 +1223,10 @@
   .sr-inspect :is(header,nav) { border-bottom: 1px solid var(--line); }
   .sr-inspect header strong { margin-inline-start: auto; color: var(--muted); font-weight: 500; }
   .sr-inspect nav { color: var(--blue); }
-  .si-circuit { padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  .si-circuit [role="status"] { padding-bottom: 6px; color: var(--ink); }
-  .sr-app .si-circuit .sr-live-provider { height: clamp(210px, 34vh, 440px); min-height: 150px; resize: vertical; overflow: auto; margin: 0; }
+  .sr-app .si-circuit.lens { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .si-circuit > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; color: var(--ink); }
+  .si-circuit .sr-cam { margin: 0; }
+  .sr-app .si-circuit .sr-live-provider { height: clamp(300px, 55vh, 720px); min-height: 150px; resize: vertical; overflow: hidden; margin: 0; }
   .si-circuit [data-t^="operation:"] { cursor: pointer; }
   .si-circuit [data-t^="operation:"]:focus-visible { outline: 2px solid var(--blue); }
   .rp-behavior { margin: 6px 10px; font-size: 13px; }

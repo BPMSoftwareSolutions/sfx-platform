@@ -67,6 +67,11 @@ test('watch-invocation draws only the exact execution on the chip, including a r
     assert.match(own.svg,/data-t="operation:/);
     assert.doesNotMatch(own.svg,/class="chip |data-cmd=/);
     assert.equal(own.root,focusRoot);
+    const provisional = { id:repeated.capability, circuit:cache.circuits[repeated.capability] };
+    const frames = [];
+    await runCircuits(kept,R.id,W,{events,focusRoot,individual:true,working:false,provisional,drawn:d=>frames.push(d)});
+    assert.equal(frames[0].svg,own.svg);
+    assert.equal(frames.at(-1).svg,own.svg);
   }
   const absent = await runCircuits(kept,R.id,W,{events,cache,individual:true,focusRoot:'unrelated'});
   assert.equal(absent.svg,'');

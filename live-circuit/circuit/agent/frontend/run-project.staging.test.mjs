@@ -10,7 +10,7 @@ import { readProjectCode } from '../js/ide.js';
 import { buildOpened, checkRunBuild, projectExperience, projectFilesOf } from '../js/project-experience.js';
 import { ESTATE_FILE, estateWorkspace } from '../js/estate-project.js';
 import { behaviorIssues, loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
-import { changeReport, reportInput, reportDocument, replayReport, reportInterface } from '../js/report-page.js';
+import { changeReport, checkReportFixtures, matchesReportRequest, reportInput, reportDocument, replayReport, reportInterface } from '../js/report-page.js';
 import { apply, initial, namedBuild, shellHtml, openInspectedStep } from '../js/resolution-view.js';
 import { openWorkspace } from '../js/project-files.js';
 import { assembleRequest, buildRequest, buildData, buildPress } from '../js/build.js';
@@ -21,7 +21,7 @@ import { runEvents } from '../../sej/js/estate-fixtures.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { PROVIDERS } from '../js/project-verbs.js';
 import { runRequest } from '../js/page-provider.js';
-import { callsOfTrace, locateStep, inspectAction, sourceVisit, previousRequests, projectAtStep, invocationAtChip, invocationDrawing } from '../js/request-debug.js';
+import { callsOfTrace, locateStep, inspectAction, sourceVisit, previousRequests, projectAtStep, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation } from '../js/request-debug.js';
 import findings from './fixtures/report-findings.json' with { type:'json' };
 
 const endpoint = 'https://api-staging.sidefx.io';
@@ -251,6 +251,40 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.ok(reportInterface({ ...spec,scenarios:spec.scenarios.slice(1) },opened.page.source).issue);
     const panel = () => shellHtml(D,{ ...page, build:{ ...page.build, preview:opened } });
     assert.ok(panel().includes('data-report-ticker') && panel().includes('report:live'));
+    assert.ok(panel().includes('data-fixture-run') && panel().includes('report:load-fixtures'));
+    await assert.rejects(checkReportFixtures(project,ide,opened,'../wrong',read,()=>true),/Invalid source run/);
+    await assert.rejects(checkReportFixtures(project,ide,opened,runId,read,()=>false),/unavailable/);
+    const alternate = process.env.SFX_REPORT_FIXTURE_RUN;
+    if (alternate) {
+      assert.notEqual(alternate,runId);
+      const originalCases = project.files[report.path].cases;
+      const picked = await checkReportFixtures(project,ide,opened,alternate,read,()=>true);
+      assert.equal(picked.replay.outcome,'READY');
+      assert.equal(picked.origin.runId,alternate);
+      assert.equal(project.suite.runId,runId);
+      assert.equal(project.files[report.path].cases,originalCases);
+      assert.notEqual(picked.files[report.path].cases,originalCases);
+      const given = picked.suite.visits.find(v => v.capability === report.capability).example.given;
+      assert.equal(matchesReportRequest(picked,given,{ticker:'MSFT'}),true);
+      assert.equal(matchesReportRequest(picked,{...given,ownerPrincipalId:'foreign'},{ticker:'MSFT'}),false);
+      assert.equal(matchesReportRequest(picked,{...given,trial:true},{ticker:'MSFT'}),false);
+      assert.equal(matchesReportRequest(picked,given,{ticker:'OTHER'}),false);
+      const view = {...opened, fixtureProject:picked};
+      changeReport(view,'MSFT','fixtures');
+      const result = await replayReport(project,ide,view,{
+        open:(live,evidence)=>{ live.evidence=evidence; view.calls.push(live); },
+        current:()=>true, progress:()=>{}
+      });
+      assert.equal(result.outcome,'GENERATED');
+      assert.equal(view.calls[0].id,alternate);
+      assert.equal(callsOfTrace(view.calls[0]).length,30);
+      checkFindings(result.result);
+      view.document = reportDocument(view,result);
+      assert.ok(!view.document.issue && view.document.blocks.length);
+      const html = shellHtml(D,{...page,build:{...page.build,preview:view}});
+      for (const text of [alternate,picked.replay.summary,'Project fixtures','Fixture replay','30 scenario visits'])
+        assert.ok(html.includes(text),text);
+    }
     for (const value of ['', '  ', 'A B', 'A'.repeat(25), '<x>']) {
       changeReport(opened,value,'fixtures');
       assert.throws(() => reportInput(opened), /valid ticker/);
@@ -331,6 +365,20 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
       }
     }
     assert.equal(watched.size,30);
+    // Simulate a single stream delivery of the entire retained request.
+    // Compare against the roots of the original testimonies, in order.
+    const batch = { ...watching, trace:{ ...traceOf(), frames:[] } };
+    for (const e of observed) {
+      observeProvider(batch,e);
+      if (!batch.trace.inspect && e.kind === 'execution-graph-captured.v1')
+        inspectAction(batch,invocationAtChip(batch,report.capability,e.payload.rootExecutionId));
+    }
+    const expectedRoots = observed.filter(e => e.payload?.testimonyType === 'cell-execution-testimony.v1' ||
+      (e.kind === 'nested-capability-invocation.v1' && e.payload.kind === 'admission'))
+      .map(e => e.payload.rootExecutionId).filter((root,i,roots) => root !== roots[i-1]);
+    const displayed = [];
+    while (nextInvocation(batch.trace)) displayed.push(invocationDrawing(batch).root);
+    assert.deepEqual(displayed,expectedRoots);
     const result = await read('/workspace/runs/' + liveRun + '/output');
     assert.equal(result.ticker, 'MSFT');
     assert.equal(result.status, 'GENERATED');
@@ -348,6 +396,20 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
       const scope = project.pins.find(p => p.capabilityId === findings.provider);
       const {live:run} = await recordedRun(scope,candidate,read,true);
       assert.equal(run.trace.ended,true);
+      const completedCalls = callsOfTrace(run);
+      const admissions = run.evidence.filter(e => e.kind === 'nested-capability-invocation.v1' && e.payload.kind === 'admission');
+      assert.equal(completedCalls.length,1+admissions.length);
+      assert.ok(admissions.length && completedCalls.every(c => c.visits.length && c.steps.length && c.end));
+      const inspector = { ...run, pending:true, evidence:[], trace:{ ...traceOf(), frames:[] } };
+      for (const event of run.evidence) {
+        inspector.evidence.push(event);
+        observeProvider(inspector,event);
+        if (!inspector.trace.inspect && event.kind === 'execution-graph-captured.v1')
+          inspectAction(inspector,invocationAtChip(inspector,run.provider,event.payload.rootExecutionId));
+      }
+      const displayedRoots = new Set();
+      while (nextInvocation(inspector.trace)) displayedRoots.add(invocationDrawing(inspector).root);
+      assert.deepEqual(displayedRoots,new Set(completedCalls.map(c=>c.root)));
       const answer = await read('/workspace/runs/' + candidate + '/output');
       assert.deepEqual([answer.ticker,answer.status,answer.retentionDisposition,answer.deliveryDisposition],
         ['MSFT','GENERATED','COMMITTED','DELIVERED']);
@@ -393,6 +455,12 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
       const visit = sourceVisit(project,callsByRoot,call);
       assert.ok(visit?.example,call.name);
       assert.equal(visit.capability,call.name);
+      const selected = { ...fresh, trace:{ ...fresh.trace, inspect:{ root:call.root } } };
+      const pinned = invocationCircuit(project,selected);
+      assert.equal(pinned?.id,call.name,call.name);
+      assert.equal(pinned.circuit.id,call.name,call.name);
+      assert.ok(pinned.circuit.operations.length);
+      assert.equal(invocationCircuit({ ...project, suite:{...project.suite,events:[]} },selected),null);
       sourceCursors.add(visit.cursor);
       for (const e of call.steps) {
         const position = locateStep(project,call,e);
@@ -419,6 +487,7 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.equal(position.visit.cursor,sourceVisit(project,callsByRoot,first).cursor);
     const viewing = { ...page,aside:{ide}, build:{ ...page.build, preview:{ ...opened,calls:[fresh] } } };
     const inspected = shellHtml(D,viewing);
+    assert.ok(inspected.includes('cam:zoom-in') && inspected.includes('cam:fit'));
     assert.ok(inspected.includes('Project SEJ') && inspected.includes('Canonical feature') && inspected.includes('Debug source fixture'));
     const source = openInspectedStep(D,viewing,fresh,'source');
     assert.equal(source.ide.focus,position.step.name);

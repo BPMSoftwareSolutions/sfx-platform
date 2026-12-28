@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { W, contracts, holds } from '../js/data.js';
 import { projectHandler } from '../js/run-project.js';
 import { reportSource, reportMode } from '../js/report-page.js';
-import { evidenceText, inspectAction, inspectFilter, inspectionControls, inspectionPanel, invocationAtChip, invocationDrawing } from '../js/request-debug.js';
+import { evidenceText, inspectAction, inspectFilter, inspectionControls, inspectionPanel, invocationAtChip, invocationDrawing, nextInvocation } from '../js/request-debug.js';
 import { observeProvider, recordedRun, traceOf } from '../js/transform-debug.js';
 
 const contract = W.projectBehavior;
 test('each provider serves exactly the scenarios that require it, and each port resolves once', () => {
   const scenarios = Object.entries({...contract['run-project.v1'],...contract['executive-report-page-request.v1']});
-  assert.equal(scenarios.length,31);
+  assert.equal(scenarios.length,32);
   const consumers = contract.consumers.map(c => c.id);
   assert.deepEqual(new Set(consumers),new Set(scenarios.flatMap(([,s]) => s.providers)));
   assert.equal(new Set(consumers).size,consumers.length);
@@ -18,7 +18,7 @@ test('each provider serves exactly the scenarios that require it, and each port 
   }
   const buttons = Object.values(contract.interface.inspector).flat();
   assert.equal(new Set(buttons.map(b => b.action)).size,buttons.length);
-  for (const b of [...buttons,...Object.values(contract.interface.report.sources)])
+  for (const b of [...buttons,contract.interface.report.fixtureRun,...Object.values(contract.interface.report.sources)])
     assert.equal(projectHandler(b),b.handler,b.action || b.scenario);
 });
 
@@ -61,6 +61,8 @@ test('watch-invocation follows the exact chip, crosses calls, holds for SEJ and 
   inspectAction(live,click);
   assert.deepEqual([at().root,at().cursor,at().following],['child',5,true]);
   assert.match(html(),/Invocation circuit/);
+  const frame = inspectionPanel({},live,'request-trace:0',String,contract,'<button data-t="cam:fit">Fit</button>');
+  assert.match(frame,/si-circuit lens[\s\S]+cam:fit[\s\S]+sr-canvas" data-drawing="child"/);
   live.individual = { root:'child',svg:'<svg id="first-call"></svg>' };
   assert.match(html(),/first-call/);
   push({cursor:6,kind:'execution-outcome-returned.v1',payload:{rootExecutionId:'child',outcomeVariant:'DONE'}});
@@ -87,6 +89,31 @@ test('watch-invocation follows the exact chip, crosses calls, holds for SEJ and 
   assert.equal(invocationAtChip(live,'lookup','child',altered),null);
   inspectAction(live,'overview');
   assert.equal(at(),null);
+});
+
+test('watch-invocation gives every transition in a single delivery its own frame, even at exit', () => {
+  const live = {...trace(),request:true,pending:true,trace:{...traceOf(),frames:[]}};
+  const burst = live.evidence;
+  live.evidence = burst.slice(0,2);
+  for (const e of live.evidence) observeProvider(live,e);
+  inspectAction(live,'watch-1');
+  for (const e of [...burst.slice(2),{...burst[1],cursor:6},
+    {...burst[2],cursor:7,payload:{...burst[2].payload,rootExecutionId:'second'}},
+    {...burst[1],cursor:8},{cursor:9,kind:'run.exited'}]) {
+    live.evidence.push(e);
+    observeProvider(live,e);
+  }
+  live.pending = false;
+  const shown = [];
+  while (nextInvocation(live.trace)) {
+    const {root,cursor} = invocationDrawing(live);
+    shown.push([root,cursor]);
+  }
+  assert.deepEqual(shown,[['child',5],['root',6],['second',7],['root',9]]);
+  live.trace.frames.push({root:'child',through:5});
+  inspectAction(live,'hold-call');
+  assert.equal(nextInvocation(live.trace),false);
+  assert.equal(live.trace.inspect.root,'root');
 });
 
 test('inspect-expressions uses the contract for labels, visibility, guard evaluation and dispatch', () => {

@@ -120,8 +120,11 @@ Feature: Build and run the software from a source run
     Given Live preview shows several circuits
     When I select a circuit in the trace
     Then I see that invocation on its own circuit
+    And I see the matching project circuit while live details load
+    And I can zoom, pan and fit the circuit
     And its steps and outcome update as they arrive
     And I follow execution into each child and back to its caller
+    And I see each circuit in order when several calls arrive together
     And I can distinguish repeated calls to the same capability
     And I can hold the circuit or select an executed operation to inspect its SEJ
     And Follow live shows the current circuit and its latest observation
@@ -171,6 +174,16 @@ Feature: Build and run the software from a source run
     Then I see Ticker and Generate report with Fixtures selected
     And Run live opens the same page with Live selected
     And changing the ticker or data source clears the previous report and calls
+
+  @scenario:report-fixtures @providers:run-reads,sej-editor
+  Scenario: Check another source run against the saved project
+    Given I entered a Fixture run ID in Fixtures
+    When I press Load fixtures
+    Then every invocation must pass on the saved circuits before I can use those fixtures
+    And a report with a recorded owner must match the source run's principal and my exact ticker request
+    And I see the active run ID and the number of invocations that passed
+    And a refused run leaves the active fixtures unchanged
+    And Project fixtures restores the original run without changing the saved project
 
   @scenario:report-replay @providers:run-reads,sej-editor
   Scenario: Generate the report from a matching source fixture

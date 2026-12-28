@@ -9,7 +9,7 @@ import { runSource } from '../../kernel/js/kernel.js';
 import { whole } from '../../experience-document.js';
 import { contracts, W } from './data.js';
 import { previousRequests } from './request-debug.js';
-import { behaviorIssues, behaviorPanel, projectHandler } from './run-project.js';
+import { behaviorIssues, behaviorPanel, loadRunFixtures, projectHandler, replayRunFixtures } from './run-project.js';
 import { observeProvider, traceOf } from './transform-debug.js';
 
 /** @param {any} spec @param {any} source */
@@ -74,6 +74,43 @@ export function reportFixtures(project,port) {
     v.example?.evidence?.id === project.origin.runId) ?? [];
 }
 
+/** OV3 can supply ownership in the child request. Only take it from the
+ * verified source answer in this suite. Never add it to the page request.
+ * @param {any} project @param {any} recorded @param {any} given */
+export function matchesReportRequest(project,recorded,given) {
+  if (canonical(recorded) === canonical(given)) return true;
+  const owner = presentation.fixtureRun.owner;
+  if (!Object.hasOwn(recorded,owner.request)) return false;
+  const roots = project.suite.visits.filter((/** @type {any} */ v) => v.entry && !v.issue &&
+    v.capability === project.origin.capabilityId && v.example?.evidence?.id === project.origin.runId);
+  // The first scenario returns an intermediate request. The complete
+  // invocation's expectation is bound to its verified terminal answer.
+  const principal = roots.length === 1 && roots[0].example.expect?.response?.[owner.source];
+  return typeof principal === 'string' && !!principal.trim() &&
+    canonical(recorded) === canonical({...given,[owner.request]:principal});
+}
+
+/** A preview owns only its selection. Keep the project's source, debugger
+ * cases and saved files intact even if a late read or a replay fails.
+ * @param {any} project @param {any} ide @param {any} p @param {string} runId
+ * @param {(path:string)=>Promise<any>} read @param {()=>boolean} current */
+export async function checkReportFixtures(project,ide,p,runId,read,current) {
+  if (!project?.origin || p.mode !== 'fixtures' || p.pending || !current() ||
+      projectHandler(presentation.fixtureRun) !== 'report-page.js#checkReportFixtures')
+    throw Error('Fixture selection unavailable.');
+  const files = Object.fromEntries(Object.entries(project.files).map(([path,file]) => [path,{ ...file }]));
+  const candidate = { files, origin:{...project.origin,runId}, suite:null, replay:null };
+  await loadRunFixtures(candidate,read,current);
+  if (!current()) throw Error('Request closed');
+  const proof = await replayRunFixtures(candidate,ide,'fixtures',current);
+  if (proof.outcome !== 'READY') throw Error(proof.summary + ' · ' + proof.issue);
+  if (!reportFixtures(candidate,p.report.port).some((/** @type {any} */ v) =>
+    matchesReportRequest(candidate,v.example.given,{ticker:v.example.given.ticker})))
+    throw Error('No matching report request in this run.');
+  if (!current()) throw Error('Request closed');
+  return { ...candidate,replay:proof };
+}
+
 /** Reconcile the actual linked kernel invocation with its source admission
  * before advancing the observer. Only the selected report's descendants are
  * visible. Repeated calls keep their own root, parent and cursor.
@@ -135,10 +172,11 @@ async function linkedReport(suite,visit,program,io) {
  * request to the recorded provider must come from evaluating the page SEJ.
  * @param {any} project @param {any} ide @param {any} p @param {any} io */
 export async function replayReport(project,ide,p,io) {
+  project = p.fixtureProject ?? project;
   const given = reportInput(p), { port } = p.report, { suite } = project;
   if (p.mode !== 'fixtures' || !suite || suite.runId !== project.origin.runId || suite.issue || !suite.events ||
       Object.keys(ide?.edits ?? {}).length) throw Error(suite?.issue || 'Open the saved source circuits and fixtures before replay.');
-  const matches = reportFixtures(project,port).filter((/** @type {any} */ v) => canonical(v.example.given) === canonical(given));
+  const matches = reportFixtures(project,port).filter((/** @type {any} */ v) => matchesReportRequest(project,v.example.given,given));
   if (matches.length !== 1) throw Error(matches.length ? 'More than one fixture matches this ticker.' : 'No fixture matches ' + given.ticker + '.');
   const [visit] = matches;
   if (visit.issue || !visit.example.circuit) throw Error(visit.issue || 'The linked report fixture is unavailable.');
@@ -234,7 +272,9 @@ export function reportPanel(p,project,trace,esc,build) {
   if (p.problem) return `<div class="sr-request"><p role="alert">${esc(p.problem)}</p></div>`;
   const source = reportSource(mode), disabled = pending || p.reading ? ' disabled' : '';
   if (!source) return '<p role="alert">No bound report source.</p>';
-  const tickers = [...new Set(reportFixtures(project,report.port).map((/** @type {any} */ v) => v.example.given.ticker))];
+  const active = p.fixtureProject ?? project, picker = presentation.fixtureRun;
+  const select = mode === 'fixtures' && project?.origin && projectHandler(picker);
+  const tickers = [...new Set(reportFixtures(active,report.port).map((/** @type {any} */ v) => v.example.given.ticker))];
   const hint = source.hint.replace('{tickers}',tickers.join(', ') || 'No recorded ticker available');
   const status = pending ? source.pending : report.action;
   const runs = build && previousRequests(build,report.port);
@@ -251,7 +291,14 @@ export function reportPanel(p,project,trace,esc,build) {
             `<option value="${esc(r.id)}">${esc(r.at)} · ${esc(r.outcome)} · ${esc(r.id)}</option>`).join('')}</select></label>` : ''}
       </div>
       <div class="rp-hint">${esc(hint)}</div>
-      ${behaviorPanel(['report-page','ticker-input',source.scenario,source.pageScenario,'watch-children',
+      ${select ? `<details class="rp-fixtures"${p.checking || p.readError ? ' open' : ''}>
+        <summary>Active fixtures · ${esc(active.origin.runId)}${p.fixtureProject ? ' · '+esc(active.replay.summary) : ''}</summary>
+        <div class="rp-form">
+          <label>${esc(picker.label)} <input data-fixture-run value="${esc(p.fixtureId || '')}" autocomplete="off" spellcheck="false"${disabled}></label>
+          <button type="button" class="tb" data-t="report:load-fixtures"${disabled}>${esc(p.checking ? picker.pending : picker.load)}</button>
+          <button type="button" class="tb" data-t="report:restore-fixtures"${disabled || (!p.fixtureProject ? ' disabled' : '')}>${esc(picker.restore)}</button>
+        </div></details>` : ''}
+      ${behaviorPanel(['report-page','ticker-input',...(select ? [picker.scenario] : []),source.scenario,source.pageScenario,'watch-children',
         ...(doc ? ['report-result',doc.scenario,'validation-findings'] : [])],esc)}
       ${failure || p.readError ? `<p role="alert">${esc(failure || p.readError)}</p>` : ''}
     </div>

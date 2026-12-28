@@ -12,14 +12,14 @@
   {
    "id":"run-reads","word":"Run evidence","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["all-scenarios","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-replay"],
+   "serves":["all-scenarios","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-fixtures","report-replay"],
    "given":["The project identifies a saved run."],"when":["I open its evidence."],"then":["Every retained invocation has its own identity."],
    "never":["Admit a run on a read."],"proven":{"by":"render","says":"The project accounts for each visit or identifies the gap."}
   },
   {
    "id":"sej-editor","word":"SEJ editor","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-replay"],
+   "serves":["automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-fixtures","report-replay"],
    "given":["I have the recorded answers."],"when":["I run or debug a fixture."],"then":["The kernel evaluates the project SEJ with its linked answers."],
    "never":["Fall back to a live request."],"proven":{"by":"fixtures","says":"Each invocation reaches its expected outcome or reports a mismatch."}
   },
@@ -55,6 +55,11 @@
  "interface": {
   "report": {
    "open": { "run": "fixtures", "run-live": "live" },
+   "fixtureRun": {
+    "scenario":"report-fixtures","handler":"report-page.js#checkReportFixtures",
+    "owner":{"request":"ownerPrincipalId","source":"principalId"},
+    "label":"Fixture run ID","load":"Load fixtures","pending":"Checking fixtures…","restore":"Project fixtures"
+   },
    "normalize": ["trim","uppercase"],
    "outcomes": { "GENERATED":"generated", "PARTIAL":"partial", "NOT_RETAINED":"not-retained" },
    "sources": {
@@ -78,6 +83,7 @@
   },
   "circuit": {
    "scenario":"watch-invocation", "handler":"request-debug.js#invocationDrawing",
+   "transitions":"in-order",
    "label":"Invocation circuit", "waiting":"Waiting for circuit evidence", "unavailable":"Circuit evidence unavailable for this invocation"
   },
   "inspector": {
@@ -202,9 +208,9 @@
   "watch-invocation": {
    "given": "Live preview shows several circuits",
    "when": "I select a circuit in the trace",
-   "then": ["I see that invocation on its own circuit","its steps and outcome update as they arrive","I follow execution into each child and back to its caller","I can distinguish repeated calls to the same capability","I can hold the circuit or select an executed operation to inspect its SEJ","Follow live shows the current circuit and its latest observation","Back to trace returns to the other circuits without another request"],
+   "then": ["I see that invocation on its own circuit","I see the matching project circuit while live details load","I can zoom, pan and fit the circuit","its steps and outcome update as they arrive","I follow execution into each child and back to its caller","I see each circuit in order when several calls arrive together","I can distinguish repeated calls to the same capability","I can hold the circuit or select an executed operation to inspect its SEJ","Follow live shows the current circuit and its latest observation","Back to trace returns to the other circuits without another request"],
    "providers": ["ide-js","run-stream"],
-   "implementation": ["request-debug.js#invocationDrawing","request-debug.js#inspectAction","request-debug.js#inspectionPanel","request-debug.js#invocationAtChip"],
+   "implementation": ["request-debug.js#invocationDrawing","request-debug.js#inspectAction","request-debug.js#inspectionPanel","request-debug.js#invocationAtChip","request-debug.js#invocationCircuit","resolution-camera.js#camera","request-debug.js#nextInvocation"],
    "proof": "request-debug.test.mjs"
   },
   "inspect-call": {
@@ -245,6 +251,14 @@
    "then": ["I see Ticker and Generate report with Fixtures selected","Run live opens the same page with Live selected","changing the ticker or data source clears the previous report and calls"],
    "providers": ["ide-js","run-scenario-circuit"],
    "implementation": ["build.js#buildPress","report-page.js#reportInterface","report-page.js#changeReport"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "report-fixtures": {
+   "given": "I entered a Fixture run ID in Fixtures",
+   "when": "I press Load fixtures",
+   "then": ["every invocation must pass on the saved circuits before I can use those fixtures","a report with a recorded owner must match the source run's principal and my exact ticker request","I see the active run ID and the number of invocations that passed","a refused run leaves the active fixtures unchanged","Project fixtures restores the original run without changing the saved project"],
+   "providers": ["run-reads","sej-editor"],
+   "implementation": ["report-page.js#checkReportFixtures","run-project.js#loadRunFixtures","run-project.js#replayRunFixtures","report-page.js#reportPanel","report-page.js#matchesReportRequest"],
    "proof": "run-project.staging.test.mjs"
   },
   "report-replay": {

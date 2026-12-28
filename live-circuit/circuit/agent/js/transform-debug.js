@@ -178,11 +178,11 @@ export function providerPanel(D, esc) {
 }
 
 /** One trace and one set of stepping controls per admission, including multiple calls in a page.
- * @param {any} live @param {(x:any)=>string} esc @param {string} scope @param {any} [checkpoint] @param {any} [project] */
-export function tracePanel(live, esc, scope, checkpoint,project) {
+ * @param {any} live @param {(x:any)=>string} esc @param {string} scope @param {any} [checkpoint] @param {any} [project] @param {string} [camera] */
+export function tracePanel(live, esc, scope, checkpoint,project,camera) {
   const t = live?.trace;
   if (!t?.visible) return '';
-  if (live.request && t.inspect) return inspectionPanel(project,live,scope,esc);
+  if (live.request && t.inspect) return inspectionPanel(project,live,scope,esc,undefined,camera);
   const selected = t.rows[t.index], btn = (/** @type {string} */ id, /** @type {string} */ label) =>
     `<button type="button" class="tb" data-t="${scope}:${id}">${label}</button>`;
   const status = t.wait ? 'Waiting for ' + t.wait : live.fixture ? 'Fixture replay' : live.recorded ? 'Recorded' : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : 'Ended';

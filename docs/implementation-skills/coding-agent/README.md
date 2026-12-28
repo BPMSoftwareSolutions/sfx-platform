@@ -729,6 +729,7 @@ The live commentary names trailing P/E without its value. Retain both cases even
 
 To check a later saved live request set `SFX_CHECK_RUN_PROJECT=1` and `SFX_REPORT_CANDIDATE_RUN` to its ID for the signed-in check.
 The check requires a recorded project request, a successful MSFT report, matching document digests, retention and delivery, and all 41 checks passing without warnings.
+Set `SFX_REPORT_FIXTURE_RUN` to check a fresh OV3 capture with the same saved project. The signed-in check replays the whole run and then exercises the built page with its linked report invocation. Both checks preserve the original regression cases.
 Fixture replay uses recorded provider answers. An unchanged replay reproduces the original findings. A repair needs separate evidence from the changed providers and the calling report.
 
 ### Generate an executive report in Project code
@@ -740,6 +741,7 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 
 1. After editing, run the page fixtures. If the assembler belongs to an earlier revision, choose **Bind assembler**, review the current source revision and declaration, then **Bind** and **Assemble**. Review cannot renew unrelated roles.
 2. Press **Run**. Enter **MSFT** in **Ticker** with **Fixtures** selected and press **Generate report**. The page runs its own SEJ and the matching report invocation with its linked children. **Fixture replay** shows the original save and delivery results. It makes no new delivery. An absent or ambiguous fixture stops here.
+   To check the repaired staging report, expand **Active fixtures**, enter `86cdd527-9bf2-568f-0495-0e5a66ce3af0` in **Fixture run ID** and press **Load fixtures**. The [report-fixtures scenario](../../../live-circuit/circuit/agent/frontend/data/interface/run-project.v1.feature) requires a successful replay of every invocation before the preview switches. Press **Generate report** again. **Project fixtures** restores the original source. This choice lasts for the preview only. **Debug source fixture** always identifies the project's original fixture by run and cursor.
 3. Choose **Live** and enter a ticker. **Generate report** checks the request and binding before calling the report provider. **Run live** opens the working page directly in this mode.
 4. Follow the child calls and returns, select a visit, or use **Hold** and **Step into**. The report trace starts at the report provider. **Run fixtures** in Estate capabilities still covers the complete source run, including the planner.
 5. Inspect **Validation findings**, jump to a section or download the Markdown. A generated report can have failed checks. A ticker or mode change clears the report and trace.
@@ -747,6 +749,7 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 ### Inspect a report request and review its behavior
 
 1. Select a chip in the multi-circuit trace to watch the individual circuit. Project code opens the invocation shown on that chip by execution ID. While the run is live the drawing follows each child call and the next observation in its caller. **Hold**, selecting a step on the drawing, and **Inspect SEJ** let you study one invocation while the stream continues. **Follow live** catches up within the individual circuit view. **Back to trace** restores the overview. **Previous runs** reads the recorded trace without generating or delivering a new report.
+   When several calls arrive together each transition gets its own frame. Consecutive steps in one invocation can share a frame and remain separately inspectable by cursor. While details load, the viewer can draw the project's pinned SEJ when its captured graph, namespace and scenario match. Zoom, pan and Fit use the Project code camera.
    The [watch-invocation scenario](../../../live-circuit/circuit/agent/frontend/data/interface/run-project.v1.feature) binds to the [consumer contract](../../../live-circuit/circuit/agent/frontend/data/project-behavior.json), [inspector checks](../../../live-circuit/circuit/agent/frontend/request-debug.test.mjs) and [shared circuit drawing checks](../../../live-circuit/circuit/workbench/run-circuits.test.mjs).
 2. Choose an invocation by its number and cursor. **Caller** goes to the invoking operation. Select its child to go down again. **Back** and **Forward** restore the visit and step. Holding a live trace leaves the estate running.
 3. Filter **Observation type**, search by operation or cursor, and step through the results. **First failure** locates the earliest failed observation. Inspect the selected expression, available input and output shapes and execution identities. **Digest only** means the body is unavailable here.

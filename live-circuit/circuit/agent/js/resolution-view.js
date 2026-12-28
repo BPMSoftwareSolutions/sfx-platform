@@ -2449,7 +2449,7 @@ function dock(D, s, framed = false) {
 function requestPanel(p,D,build) {
   const { page, text, pending, calls, problem, failure, result } = p;
   const trace = (p.recalled ? [p.recalled] : calls).map((/** @type {any} */ c, /** @type {number} */ i) => `<div class="sr-request-meta">${esc(c.fixture ? 'Fixture replay' : c.name)} · ${esc(c.provider)} · Run ${esc(c.id)}</div>` +
-    (c.trace?.visible ? tracePanel(c,esc,'request-trace:' + i,undefined,D.estateProject) : c.trace ? `<button type="button" class="tb" data-t="request-trace:${i}:show">Show trace</button>` : '')).join('');
+    (c.trace?.visible ? tracePanel(c,esc,'request-trace:' + i,undefined,D.estateProject,c.trace.inspect ? camBar(D) : '') : c.trace ? `<button type="button" class="tb" data-t="request-trace:${i}:show">Show trace</button>` : '')).join('');
   if (p.report) return reportPanel(p,D.estateProject,trace,esc,build);
   const label = page.iface === 'cli' ? 'Command input' : page.iface === 'agent' ? 'Agent input' : 'Request';
   // A provider whose receipt establishes no declared outcome is said beside the answer: the answer alone never certifies the call.

@@ -11,14 +11,20 @@
   "interface": {
    "type":"object","required":["report","inspector","circuit"],"additionalProperties":false,
    "properties":{
-    "circuit":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","waiting","unavailable"],"properties":{
+    "circuit":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","waiting","unavailable","transitions"],"properties":{
+     "transitions":{"const":"in-order"},
      "scenario":{"const":"watch-invocation"},"handler":{"const":"request-debug.js#invocationDrawing"},
      "label":{"type":"string","minLength":1},"waiting":{"type":"string","minLength":1},"unavailable":{"type":"string","minLength":1}
     }},
     "report":{
-     "type":"object","required":["open","normalize","sources","summary","outcomes"],"additionalProperties":false,
+     "type":"object","required":["open","normalize","sources","summary","outcomes","fixtureRun"],"additionalProperties":false,
      "properties":{
       "open":{"const":{"run":"fixtures","run-live":"live"}},
+      "fixtureRun":{"type":"object","required":["scenario","handler","label","load","pending","restore","owner"],"additionalProperties":false,"properties":{
+       "owner":{"const":{"request":"ownerPrincipalId","source":"principalId"}},
+       "scenario":{"const":"report-fixtures"},"handler":{"const":"report-page.js#checkReportFixtures"},
+       "label":{"type":"string","minLength":1},"load":{"type":"string","minLength":1},"pending":{"type":"string","minLength":1},"restore":{"type":"string","minLength":1}
+      }},
       "normalize":{"const":["trim","uppercase"]},
       "outcomes":{"const":{"GENERATED":"generated","PARTIAL":"partial","NOT_RETAINED":"not-retained"}},
       "sources":{

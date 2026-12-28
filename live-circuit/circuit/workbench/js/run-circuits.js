@@ -121,9 +121,9 @@ async function liveRead(read, runId, events, cache, working, captured) {
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean, captured?: Map<string, any>, focusRoot?: string, individual?: boolean }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean, captured?: Map<string, any>, focusRoot?: string, individual?: boolean, provisional?: {id:string,circuit:any}|null }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true, captured, focusRoot, individual = false } = {}) {
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true, captured, focusRoot, individual = false, provisional } = {}) {
   const r = events ? await liveRead(read, runId, events, cache, working, captured) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
@@ -164,7 +164,8 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   const draw = () => {
     // A catalogue command can have no estate scenario read. Its own run
     // supplies the circuit at this prefix, without a different revision.
-    const circuit = (/** @type {string} */ id) => captured?.get(id) ?? carriedOf(id) ?? cache.circuits[id];
+    const circuit = (/** @type {string} */ id) => captured?.get(id) ?? carriedOf(id) ?? cache.circuits[id] ??
+      (individual && provisional?.id === id && !cache.refused.has(id) ? provisional.circuit : null);
     const unreadable = (/** @type {string} */ id) => !captured?.get(id) && !carriedOf(id);
     const circuits = Object.fromEntries(reached.filter(c => circuit(c.capability)).map(c => [c.capability, circuit(c.capability)]));
     const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });

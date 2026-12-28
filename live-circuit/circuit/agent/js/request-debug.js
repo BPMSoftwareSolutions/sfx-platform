@@ -3,6 +3,7 @@
 // loops. Only cursors and labels are copied into the observation controls.
 import { classifiedIn, holdsCredential } from '../../sej/js/ask-model.js';
 import { validRun } from '../../sej/js/fixture-drafts.js';
+import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { W } from './data.js';
 import { behaviorPanel, projectHandler } from './run-project.js';
 
@@ -46,14 +47,38 @@ function calls(events,entry,start,end = Infinity) {
 
 /** @param {any} live */
 export function callsOfTrace(live) {
-  return calls(live.evidence ?? [],live.provider,live.entryRoot,live.fixture && live.pending ? live.trace.after : Infinity);
+  const t = live.trace;
+  const through = t?.frames?.length && t.inspect?.following ? t.inspect.through :
+    live.fixture && live.pending ? t.after : Infinity;
+  return calls(live.evidence ?? [],live.provider,live.entryRoot,through);
 }
 
 /** @param {any} live @param {any} [contract] */
 export function invocationDrawing(live,contract = W.projectBehavior) {
   const binding = contract.interface.circuit, at = live.trace.inspect;
   if (!at || projectHandler(binding,contract) !== 'request-debug.js#invocationDrawing') return null;
-  return { ...binding, root:at.root, cursor:at.following ? live.trace.after : at.through };
+  return { ...binding, root:at.root, cursor:at.following && !live.trace.frames?.length ? live.trace.after : at.through };
+}
+
+/** Draw from the pinned project while the published projection loads. The same
+ * graph may recur in any order. No observation or answer comes from a sibling.
+ * @param {any} project @param {any} live */
+export function invocationCircuit(project,live) {
+  const suite = project?.suite, root = live.trace.inspect?.root;
+  if (!root || !suite?.events || suite.runId !== project.origin.runId) return null;
+  const call = callsOfTrace(live).find(c => c.root === root);
+  if (!call?.graph) return null;
+  const matches = calls(suite.events,project.origin.capabilityId).filter(c =>
+    c.graph === call.graph && c.name === call.name && (!call.namespace || c.namespace === call.namespace));
+  const paths = new Set(suite.visits.filter((/** @type {any} */ v) => v.entry && !v.issue &&
+    v.example?.evidence?.id === suite.runId && matches.some(c => c.root === v.example.evidence.rootExecutionId))
+    .map((/** @type {any} */ v) => v.path));
+  if (paths.size !== 1) return null;
+  const file = project.files[paths.values().next().value], pin = file?.estate;
+  if (!file?.program?.source || !pin?.sejDigest || file.program.kept !== pin.sejDigest ||
+      pin.capabilityId !== call.name || (call.namespace && pin.namespaceId !== call.namespace) ||
+      file.scenario !== (call.scenario ?? pin.rootScenarioId)) return null;
+  return { id:call.name, circuit:circuitDocOfSej(file.program.source,{ estate:true, namespace:pin.namespaceId }) };
 }
 
 /** A chip is bound by its displayed execution, never by the first match.
@@ -71,12 +96,26 @@ export function followInvocation(live,event) {
   const t = live.trace, p = event.payload, root = p?.rootExecutionId;
   if (!live.request || !root || (live.entryRoot && root !== live.entryRoot && !t.roots.has(root))) return;
   const operation = event.kind === 'observation' && p.testimonyType === 'cell-execution-testimony.v1' && p.cellAltitude === 'mechanic';
-  if (!(operation || (event.kind === 'nested-capability-invocation.v1' && p.kind === 'admission') ||
+  if (!(operation || event.kind === 'execution-graph-captured.v1' ||
+      (event.kind === 'nested-capability-invocation.v1' && p.kind === 'admission') ||
       event.kind === 'execution-outcome-returned.v1' || p.cellAltitude === 'scenario')) return;
   const last = t.latestStep ??= new Map();
   if (operation) last.set(root,event.cursor);
   t.active = {root,cursor:last.get(root),through:event.cursor};
-  if (t.inspect?.following) Object.assign(t.inspect,t.active);
+  if (!t.inspect?.following) return;
+  if (!t.frames) { Object.assign(t.inspect,t.active); return; }
+  // Coalesce only consecutive observations of one execution. A burst can
+  // contain a complete nested request and the return to its caller.
+  if (t.frames.at(-1)?.root === root) t.frames.pop();
+  t.frames.push(t.active);
+}
+
+/** Advance one displayed circuit, independently of the receiving cursor.
+ * @param {any} trace */
+export function nextInvocation(trace) {
+  if (!trace.frames?.length || !trace.inspect?.following) return false;
+  Object.assign(trace.inspect,trace.frames.shift());
+  return true;
 }
 
 /** @param {any} project @param {any} call @param {any} event */
@@ -153,6 +192,7 @@ const label = e => e.payload.cellId.slice('cell:mechanic:'.length);
 /** @param {any} live @param {string} action */
 export function inspectAction(live,action) {
   const t = live.trace, list = callsOfTrace(live), old = t.inspect, row = t.rows[t.index];
+  if (t.frames) t.frames.length = 0;
   if (action === 'overview') { t.inspect = null; return; }
   if (action === 'hold-call' || action === 'follow-call') {
     if (!old) return;
@@ -161,7 +201,7 @@ export function inspectAction(live,action) {
     if (resume) {
       Object.assign(old,t.active,{filter:'',query:''});
       t.index = t.rows.length - 1;
-    } else old.through = t.after;
+    } else if (!t.frames) old.through = t.after;
     return;
   }
   const back = t.back ??= [], forward = t.forward ??= [];
@@ -279,8 +319,8 @@ export function inspectionControls(project,live,contract = W.projectBehavior) {
   return { controls, position, steps, index };
 }
 
-/** @param {any} project @param {any} live @param {string} scope @param {(t:any)=>string} esc @param {any} [contract] */
-export function inspectionPanel(project,live,scope,esc,contract = W.projectBehavior) {
+/** @param {any} project @param {any} live @param {string} scope @param {(t:any)=>string} esc @param {any} [contract] @param {string} [camera] */
+export function inspectionPanel(project,live,scope,esc,contract = W.projectBehavior,camera = '') {
   const t = live.trace, at = t.inspect;
   const { controls,position,steps,index } = inspectionControls(project,live,contract);
   const { call, event, list, visit, file, step, source, pointer, issue } = position;
@@ -313,9 +353,9 @@ export function inspectionPanel(project,live,scope,esc,contract = W.projectBehav
       </header>
     ${behaviorPanel(controls.map(c => c.scenario),esc)}
     <nav aria-label="Call stack">${trail.map(c => c === call ? `<strong>${esc(tag(c))}</strong>` : into(c)).join(' → ')}</nav>
-    ${lens ? `<section class="si-circuit" aria-label="${esc(lens.label)}">
-      <div role="status"><strong>${esc(tag(call))}</strong> · ${esc(state)} · ${call.steps.length-count} operations · ${count} expressions</div>
-      <div class="ca-circuit wb-surface sr-live-provider" data-invocation="${esc(call.root)}">
+    ${lens ? `<section class="si-circuit lens" aria-label="${esc(lens.label)}">
+      <header><div role="status"><strong>${esc(tag(call))}</strong> · ${esc(state)} · ${call.steps.length-count} operations · ${count} expressions</div>${camera}</header>
+      <div class="ca-circuit wb-surface sr-live-provider sr-canvas" data-drawing="${esc(call.root)}" data-invocation="${esc(call.root)}">
         ${drawing?.svg || `<p>${esc(drawing?.unavailable ? lens.unavailable : lens.waiting)}</p>`}
       </div>
     </section>` : ''}

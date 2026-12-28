@@ -73,6 +73,7 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'debug-visit': ['ide-js','sej-editor','run-reads'],
     'reopen-request': ['ide-js','run-reads'],
     'report-page': ['ide-js','run-scenario-circuit'],
+    'report-fixtures': ['run-reads','sej-editor'],
     'report-replay': ['run-reads','sej-editor'],
     'report-live': ['run-scenario-circuit','run-stream'],
     'report-result': ['ide-js'],
