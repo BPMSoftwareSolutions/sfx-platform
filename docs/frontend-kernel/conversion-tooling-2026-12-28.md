@@ -2,39 +2,59 @@
 
 An analysis for the owner and the engineers working on the frontend kernel. It answers one
 question: which deterministic SEJ projects must exist before converting a console file to SEJ
-is cheap to run and simple to finish. It names the tools, their inputs and outcomes, what
-already exists, and the order to build them in.
+is cheap to run and simple to finish.
 
-**Claim levels.** Every claim below is marked. *source* — read from the repository at
-`ecff53d6`. *run* — observed in a run against staging today. *measured* — computed over the
-repository's own files. No claim here rests on a conversion being replayed structurally.
+The owner's constraint governs it: **a tool that relies on inference is disqualified.** So every
+existing tool below is classified, and the model's actual share of what gets written is measured
+rather than argued.
+
+**Claim levels.** *source* — read from the repository at `60692f0c`. *run* — read from the live
+product (staging) today. *measured* — computed over the repository's own files. *reported* —
+taken from a dated record in `docs/`, not re-verified here. No claim rests on a conversion being
+replayed structurally.
 
 ---
 
-## 1. The finding that reframes the question
+## 1. Two findings, both measured
 
-**Conversion is already cheap. Finishing a conversion is impossible.** *(source, run)*
+### 1.1 The model's share of written SEJ is 0.9%, and it does exactly two jobs
 
-A file's stage is decided by one line, `tools/frontend-kernel/migration.mjs:66`:
+*(measured, over all 22 installed `.sej.json` conversions)*
 
-```js
-if (!row.read) return ['read', 'Read the current file through read-code-into-circuit.'];
-```
+Every form the reader writes is credited to its source — `by: rule | read | plain | model`
+(`agent/js/frontend-loop.js:392`). Counting every credit in every installed conversion:
 
-and `row.read` is set at `migration.mjs:238`:
+| credit | count |
+|---|---|
+| `rule` | 12,073 |
+| `plain` | 1,605 |
+| **`model`** | **119** |
 
-```js
-const reading = kept().reading[file];
-row.read = reading?.digest === row.digest;
-```
+**0.9%.** Six of the twenty-two files carry no model credit at all. And every model-written form
+is one of exactly two kinds:
 
-`kept()` is `tools/frontend-kernel/compose.mjs:37` — it reads
-`docs/frontend-kernel/design/scenes.json.gz`, a committed binary blob.
+- **`name` — 40.** Outcome ids.
+- **`type:<field>` — 71.** Input types.
+- 8 unattributed.
 
-That blob holds **20 reading entries, every one of them `circuit/*`, and none at all under
-`agent/`** *(measured)*. The conversions driven today all landed in the product, as kept
-conversions in the identity database. None of them appears in the blob. By the chain's own
-reckoning every one of them still sits at stage `read`:
+**Not one is an operator, a step, a provider, a view field or a `when`.** The fence described in
+the governing documents holds in the artifacts.
+
+So the distance between today's path and a deterministic one is **two jobs and 111 forms**:
+name an outcome by rule, and type an input by rule. Close those and the model's share of written
+SEJ is zero. Nothing else needs replacing.
+
+### 1.2 Conversion is already cheap. Finishing a conversion is impossible
+
+*(source, run)*
+
+A file's stage is decided at `tools/frontend-kernel/migration.mjs:66` from `row.read`, set at
+`:238` as `kept().reading[file].digest === row.digest`. `kept()` (`compose.mjs:37`) reads
+`docs/frontend-kernel/design/scenes.json.gz` — a committed binary blob.
+
+That blob holds **20 reading entries, every one `circuit/*`, none under `agent/`**
+*(measured)*. Every conversion driven today landed in the identity database through
+`keep-sej-conversion`. None appears in the blob:
 
 ```
 Files: 296   Stages: {"prove":24,"host":6,"read":262,"write":4}
@@ -42,15 +62,9 @@ Files: 296   Stages: {"prove":24,"host":6,"read":262,"write":4}
 
 *(run: `node tools/frontend-kernel/migrate.mjs status`, today)*
 
-So the product converts a file into the identity database, the repository installs a file from a
-gzipped blob, and **nothing writes from the first into the second**. Searching the repository
-finds only consumers of that blob — `compose.mjs:37`, `ide-evidence.mjs:21`,
-`writing/history.mjs:19`, `sources.mjs`, `tools/coverage/capture.mjs:50` — and no producer.
-
-This is the whole shape of the problem. Conversion itself costs about two minutes of wall clock
-per file and needs one press. Everything after it is a script chain fed by an artifact nobody
-can regenerate. Building better conversion tooling before closing this gap would make a fast
-thing faster and change nothing about whether a file can ever leave.
+The product converts into the identity database; the repository installs from a gzipped blob;
+nothing writes from the first into the second. The repository holds only consumers of that blob
+and no producer. **Today's conversions moved the chain by zero.**
 
 ---
 
@@ -58,41 +72,31 @@ thing faster and change nothing about whether a file can ever leave.
 
 *(run, measured)*
 
-Driven today through the Files screen, in the `agent/` folder: four files, then nineteen leaves —
-eighteen converted whole, one partial. Thirty-five upper-layer modules are in flight as this is
-written. Observed cost is **40 seconds to 2 minutes per file**, one press each, with no
-attention needed between files.
+Driven through the Files screen in the `agent/` folder: four files, then nineteen leaves —
+eighteen whole, one partial — with thirty-five upper-layer modules in flight as this is written.
+**40 seconds to 2 minutes 40 seconds per file**, one press each, no attention in between.
 
-The conversion itself is therefore not the expense. The expense sits in three model calls on the
-path, ranked by cost:
+The three model calls on the path, ranked by cost:
 
-| # | Call | What it is asked | Load-bearing? | Cost shape |
+| # | Call | Asked for | Reaches the SEJ? | Cost shape |
 |---|---|---|---|---|
-| 1 | `inferMeaning` → `ask-model` (`agent/js/infer-meaning.js:64-93`) | Name every step, give the circuit a title and purpose, partition steps into groups | **No** for the executable SEJ — `check` (`:44-58`) admits only `title, purpose, steps, groups, requests`, and the result goes to `doc.inspection`, read only by the drawing | **One run per source, serial, up to 2 attempts.** Dozens of serial model runs for one console file |
-| 2 | `ask-model` dock round (`agent/js/frontend-loop.js:259-322`) | `names`, `types`, `feature`, `failures`, `holes` as one JSON turn | **Yes** — `names` become outcome ids, `types` become `given[].type`, `failures[].when` is an evaluated SEJ expression, `feature` is the spec | Loops until two consecutive replies agree by digest (`:232-244`). Unbounded rounds |
-| 3 | `ask-system-one` (`agent/js/convert-module.js:29-68`) | One typed choice per untyped input | **Narrowly** — `checkedTypes` (`:94-117`) sets only `g.type` and throws `WRITING_CHANGED` if anything else moved | One batched run per file, capped at 24 questions / 16,000 characters (`surface.json:222-223`) |
+| 1 | `inferMeaning` → `ask-model` (`agent/js/infer-meaning.js:64-93`) | step names, title, purpose, groups | **No.** `check` (`:44-58`) admits only `title, purpose, steps, groups, requests`; the result goes to `doc.inspection`. **It contributes none of §1.1's 119 credits** | **One run per source, serial, 2 attempts.** Dozens per console file — the dominant per-file cost |
+| 2 | `ask-model` dock round (`agent/js/frontend-loop.js:259-322`) | `names`, `types`, `feature`, `failures`, `holes` | Yes — this is where §1.1's 119 credits came from | Loops until two replies agree by digest (`:232-244`). **Not served today**: `surface.json` `.dock.round.status` is `proposed-for-review`, and the panel reads "Not available yet…" (`:451`) |
+| 3 | `ask-system-one` (`agent/js/convert-module.js:29-68`) | one typed choice per untyped input | Yes, narrowly — `checkedTypes` (`:94-117`) sets only `g.type` and throws `WRITING_CHANGED` if anything else moved | One batched run per file, capped at 24 questions / 16,000 characters |
 
-Two things about this table matter more than its ordering.
+Two observations that decide where effort goes.
 
-**Call 1 is the dominant per-file cost and the least load-bearing.** It cannot change the SEJ. But
-without it `convertedCircuitHtml` returns "Interpretation pending" (`agent/js/frontend.js:865`),
-so the converted file cannot be looked at. It is cheap to replace: `reader.json:34-53` already
-maps every credit to a stem and `:55-70` every host action to a verb, so the naming vocabulary
-exists; and `groups` is pure arithmetic over the 40/8 bounds and the step order — it should never
-have been asked of a model at all.
+**Call 1 is the biggest cost and touches nothing executable.** But without it
+`convertedCircuitHtml` returns "Interpretation pending" (`agent/js/frontend.js:865`), so the
+converted file cannot be inspected. It is cheap to replace: `reader.json:34-53` already maps every
+credit to a stem and `:55-70` every host action to a verb, and `groups` is pure arithmetic over
+the 40/8 bounds and the step order.
 
-**Call 3 asks for what the file already states.** `originalsOf`
-(`frontend-loop.js:52-59`) prepends the comment standing above each span, so the model is already
-being shown `@param {string} path` and asked which type the input is. Every console file carries
-`// @ts-check`. A rule reading the annotation answers the question without a model. Meanwhile
+**Call 3 asks for what the file already states.** `originalsOf` (`frontend-loop.js:52-59`)
+prepends the comment above each span, so the model is already shown `@param {string} path` and
+asked which type the input is. Every console file carries `// @ts-check`. Meanwhile
 `verify-circuit-coverage` reads `g.schema`, never `g.type` (`sej/js/coverage.js:50`), so these
 answers buy coverage nothing.
-
-**Also observed:** the dock's `round` capability is declared
-`"status": "proposed-for-review"` (`agent/frontend/data/surface.json`, `.dock.round`), and the
-panel reads "Not available yet: the agent converts a file here once its conversion rounds are
-served" (`surface.json:451`) *(run)*. So call 2 is not served today. The rule path is the only
-path, which is why it is the one that converted every file today.
 
 ---
 
@@ -103,137 +107,159 @@ path, which is why it is the one that converted every file today.
 Of twenty files whose outcome is known, nineteen converted whole and one went partial
 (`agent/js/project.js`, 3 of 21 functions, 98 places left as code).
 
-Three hypotheses were tested and **ruled out**:
+Three hypotheses tested and **ruled out**: **not size** (`resolution.js` is 34,865 bytes and
+converted whole; `project.js` is 33,995 and did not); **not construct family** (a thirty-family
+census found nothing over-represented in the partial past 2.2× and nothing absent from the whole
+set); **not host effects** (`project.js` touches two host globals, `scenarios.js` touches
+twenty-six and converted whole).
 
-- **Not size.** `resolution.js` is 34,865 bytes and converted whole; `project.js` is 33,995 and
-  did not.
-- **Not construct family.** A thirty-family census over both sets found no family
-  over-represented in the partial by more than 2.2×, and nothing absent from the whole set.
-  The profiles are the same shape; the partial is simply denser.
-- **Not host effects.** `project.js` touches two host globals; `scenarios.js` touches
-  twenty-six and converted whole.
-
-One variable separates them perfectly. Across all nineteen whole conversions: **zero re-export
+One variable separates them perfectly. All nineteen whole conversions have **zero re-export
 clauses, zero bindingless side-effect imports, zero namespace imports.** `project.js` has one
-re-export clause (`export { uiOf, isOpen };`, line 143) and one side-effect import
-(`import '../../kernel/js/operators.js';`, line 24).
+re-export clause (line 143) and one side-effect import (line 24). This matches the mapping
+authority's `observe` section, where every `import` entry carries a binding and `export` is
+modifier-based through variable and function declarations — neither covers a re-export clause or
+an import that binds nothing.
 
-This is consistent with the mapping authority's own `observe` section, where every `import`
-entry carries a `module` plus a default or named binding, and `export` is modifier-based
-`through` variable and function declarations — neither form covers a re-export clause or an
-import that binds nothing.
+**A prediction was recorded before the thirty-five-file run reported**: seven partials —
+`frontend.js`, `ide.js`, `inspect.js`, `page.js`, `project-files.js`, `scenario-evidence.js`,
+`transform-checkpoint.js` — and twenty-eight whole. Result in §7.
 
-**A prediction was recorded before the thirty-five-file run reported**, so this can be settled
-rather than argued: seven partials — `frontend.js`, `ide.js`, `inspect.js`, `page.js`,
-`project-files.js`, `scenario-evidence.js`, `transform-checkpoint.js` — and twenty-eight whole.
-The run's result is in §7.
-
-If it holds, this is **a rules revision, not a tool**: three import and export forms to add to
-`node-syntax-mappings`.
+If it holds this is **a rules revision, not a tool**: three forms to add to `node-syntax-mappings`.
 
 ---
 
-## 4. The steps that are scripts today
+## 4. What already exists
 
-*(source)*
+This is the part the first draft of this analysis got wrong. It read the repository and concluded
+that most of the jobs had no tool. **The tools are Project code projects; their bodies are in the
+identity database, not here.** Read live from staging today:
 
-AGENTS.md: *"A script may only check. No step, hand-off, fixture value, saved project or
-declaration may depend on one."* Measured against that, the install chain depends on scripts at
-eleven of its thirteen stages. Three sit on the critical path: `writing/prepare.mjs` performs
-seven stages at once, `migrate.mjs prove` issues the receipt that admits an install, and
-`retire.mjs` performs the install.
+### 4.1 Project code projects that already do the work
 
-Two are worth naming on their own.
+*(run — each read from `/circuit/agent?frontend=project&project=<id>`)*
 
-**A person's approval is a command-line flag.** `writing/prepare.mjs:23`:
+| Project | In | Outcomes | Providers | Fixtures |
+|---|---|---|---|---|
+| **Extract File Mechanics** | `path, digest, source, text, links, left, held, most` | `EXTRACTED · LEFT · NOT_READ` | `sql-database-reader`, `extract-file-mechanics` | 5, incl. "Resume from a stale attachment", "Preserve line numbers across a multiline range" |
+| **Resume Source Extraction** | `repository, revision, mode` | `EXTRACTED · PARTIAL · NOT_EXTRACTED` | `read-public-source-repository-v2`, `project-store-v2`, `read-public-source-file-v2`, `sql-database-reader`, `extract-file-mechanics` | — (15 operations incl. `inventory`, `coverage`, `restore`) |
+| **Resolve Project Module Exports** | `project, digest, libraries, target` | `LINKED · GRAPH_UNAVAILABLE · EXPORT_MISSING · STALE_IMPORT · ORDER_UNPROVED · TARGET_UNSUPPORTED` | `project-store` | — |
+| **Check Against Original** | `action, extraction, circuit, fixtures, ends, original, observed, explained` | `SAME · DIFFERS · NOT_RUN` | `verify-scenario-fixtures` | — |
+| **Prepare File Mechanics Revision** | `revision, feature, circuit, bindings, fixtures, runs` | `DOCUMENT_READY · UNAVAILABLE` | `read-declared-capability-document` | — |
+| **Repair Source Ranges** | `repository, revision, mode, cases` | `INSPECTED · REPAIRED · EXTRACTED · UNRESOLVED · MISMATCH` | `project-store-v2`, `sql-database-reader`, `extract-file-mechanics` | 8 |
+| **Audit Source Extraction** | `repository, baseline, revision` | `ACCOUNTED · IN_PROGRESS · MISMATCH` | `project-store-v2` | — |
+| **Account For Steps** | `source, extraction, actions, work, meanings, features, circuits, bindings, fixtures, comparisons` | `TRANSFORMED · EXCEPTION · UNTRANSFORMED` | `read-public-source-repository` | — |
+| **Qualify Capability Revision** | `revision, feature, circuit, bindings, fixtures, runs` | `QUALIFIED · FAULTS_FOUND · BASE_STALE · ESTATE_NOT_READ` | `resolve-capability-references`, `read-declared-identities` | **19** |
+| **Prepare Project Release** | `prepared` | `READY · REFUSED` | — | 2 |
+| **Bind Feature Obligation** | `project, since, revision, evidenceRevision, obligation, requested, action, trigger, binding, ranges` | `BOUND · UNBOUND` | `AuthorityTransformation` | 2 |
+| **Retain Scenario Identity** | `project, revision, evidence, choice, prior, action, candidates` | `ACCEPTED · CHOICE_REQUIRED` | `AuthorityTransformation` | 2 |
+| **Run Converted Capability** | `capabilityId, authorityGraph, input` | `RAN · DID_NOT_RUN` | `run-declared-graph` | — |
+| **Assemble Software** | `contractId, payload` | `BUILT · UNBUILT` | — | 3 |
+| **Propose Project Scenarios** | `requestId, project, revision, entry, files, sej` | `PROPOSED` | `AuthorityTransformation`, `bind-feature-obligation`, `resolve-scenario-obligation`, **`ask-model`** | 1 |
 
-```js
-const approved = options.includes('--approved');
-```
+**Not one of these names a model provider except `Propose Project Scenarios`.** On the owner's
+rule, every other row is qualified.
 
-and at `:75`, `if (approved) doc.boundary.approval = signature;`. The governing skill says "A
-proof cannot grant approval" (`docs/implementation-skills/frontend-kernel/README.md:296`) — but
-nothing else records the person's word either. Until this is a declared tool, no install in the
-chain is legitimately authorized.
+Two of the 93 projects are **empty placeholders**, not tools: *Extract Code Mechanics v3* and
+*Settle Action Meaning* both read "This project has no files yet" at revision `44136fa3`
+*(run)*. *Extract Code Mechanics* `8e12232b` is the one to fix; its Gherkin edit is currently
+refused by the "recompilation never silently drops an operation" rule
+(`agent/js/build.js` ~1288), with no control to confirm a deliberate replacement — a question
+already put to the owner *(reported)*.
 
-**The inventory listing has no producer.** `live-circuit/circuit/kernel/data/inventory.json`
-decides what the Files screen offers and what every repository-side tool iterates
-(`migration.mjs:21-22,38-44`; `writing/modules.mjs:134-146`; `writing/graph.mjs:129-130`). It has
-two commits in its history, both hand-landed. It was refreshed today, 181 → 296 entries, **by a
-private script** — which is exactly the gap AGENTS.md names. Before that refresh 115 files had no
-row and could not be converted at all. That fix currently rests on something nobody can re-run.
+### 4.2 Declared capabilities, model-free
 
-These are genuinely checks and may stay scripts: `migrate.mjs status/check/next/diff`,
-`validate-sej.mjs`, `retire.mjs checkDelta`, `migration.mjs verifyOutcomes`,
-`writing/modules.mjs --inventory`, `writing/graph.mjs`, the `kernel/*.test.mjs` suites and the
-caller replays.
+*(source — each states its own determinism contract)*
+
+`verify-circuit-coverage` ("No model is asked and nothing is written",
+`command.mjs:91`), **`generate-fixtures`** (Build's provider table,
+`build-software.v1.feature:28`, over `sej/js/paths.js`: "by rule… with no model and no sampling,
+so the same circuit and the same database always give the same fixtures"), `compile-gherkin`,
+`bind-provider-port`, `assemble-software`, `project-sej-expression`,
+`read-expression-into-sej`, `verify-expression-projection`, `apply-circuit-edit`,
+`cpython-written-steps-v1`, `sej-expression-language-v1`, `project-store`,
+`keep-workspace-layout`, `author-capability`, `store-declaration`, `read-declaration`,
+`search-catalogue`, `resolve-scenario-obligation`, `keep-sej-conversion` /
+`read-sej-conversion`.
+
+### 4.3 The canonical shape for a new tool
+
+*(source, `docs/coding-agent/verify-circuit-coverage/command.mjs`)*
+
+Command plus a **fixture twin**; own steps read from `form.mjs` by rule, never hand-written;
+leaves as programs on `sej-expression-language-v1` pinned by digest; a **published child** doing
+the kernel work; the twin mocking exactly one step, so each fixture is a real kernel run with only
+its data mocked; **every fixture ending in a success outcome** (`FIXTURE_NOT_SUCCESS` otherwise);
+both outcomes answers, never refusals; and a `meaning` string closing with "No model is asked and
+nothing is written" — the field to grep when auditing a tool.
 
 ---
 
-## 5. The tools to build
+## 5. Transform is not the route, and why
 
-| # | Tool | Purpose | Input | Outcomes | Exists? |
-|---|---|---|---|---|---|
-| **0** | **`keep-reading-evidence`** | Make a kept conversion the repository's reading evidence — the missing bridge of §1 | `{ path, digest, conversion id }` | `KEPT` · `DIGEST_MOVED` · `NOT_CONVERTED` | **No.** A committed `.gz` with no producer |
-| 1 | `list-console-files` | List the circuit tree as the inventory | tree + previous listing | `LISTED` · `BOTH_COPIES` · `ENTRY_LOST` · `UNREADABLE` | **No.** A private script |
-| 2 | `name-circuit-steps` | Name every step, title and partition the circuit, by rule | written source, trace, `reader.json` stems and host verbs, the 40/8 bounds | `NAMED` · `UNNAMEABLE_STEP` · `OVER_BOUNDS` | **No.** `inferMeaning` asks a model per source |
-| 3 | `type-inputs-by-rule` | Type every input by backward constraint over the SEJ already written | written SEJ, operand-type table, host request contracts, JSDoc, import closure | `TYPED` · `POLYMORPHIC` (abstain) · `NO_EVIDENCE` | **No.** The forward typer exists at `sej/js/expression.js:150-164`; the operand table is the one piece of new data |
-| 4 | `approve-conversion-pattern` | Record the person's word on original, writing and boundary | `{ path, original, writing, boundary, pattern }` | `APPROVED` · `DIGESTS_DIFFER` · `WITHDRAWN` | **No.** A `--approved` flag |
-| 5 | `read-frontend-import-graph` | The static import graph, cycles, bootstrap closure, verified export bindings | `{ paths[], targets[] }` | `GRAPH` · `CYCLIC` · `BOOTSTRAP` · `UNRESOLVED` | No. `writing/graph.mjs` is the pure logic to port |
-| 6 | `prepare-conversion-candidate` | Build the candidate SEJ document from observed calls | `{ path, digest, calls[], links[] }` | `PREPARED` · `HOLES_REMAIN` · `NO_OBSERVED_CALLS` · `CYCLIC_IMPORT` · `KERNEL_BOOTSTRAP` · `NOT_KEPT` | No. `prepare.mjs` + `candidate.mjs` |
-| 7 | `author-circuit-fixtures` | Choose and prove a fixture for every source and outcome | `{ module, revision, examples[], cases[] }` | `COVERED` · `OUTCOME_UNREACHED` · `FIXTURE_FAILED` · `CASE_WITHOUT_BASE` | Partly — `verify-circuit-coverage` *checks* coverage; nothing *authors* fixtures |
-| 8 | `prove-converted-file` | Issue the receipt that admits an install | `{ path, fingerprint inputs, pattern }` | `PROVEN` · `CHECKS_MISSING` · `INPUTS_CHANGED` · `CHECK_FAILED` | No. `migrate.mjs prove` writes it |
-| 9 | `install-converted-file` | Add the `.sej.json`, move the original to `retirement/` | `{ path, document, proof, approval, base tree }` | `INSTALLED` · `NOT_QUALIFIED` · `UNPROVED_DOCUMENT` · `ORIGINAL_CHANGED` · `TREE_CHANGED` · `ROLLED_BACK` | No. `retire.mjs` / `advance.mjs` |
-| 10 | `compare-original-and-sej` | Drive original and SEJ side by side on each example | `{ path, original digest, revision, examples[] }` | `MATCHED` · `DIFFERENT` · `INCOMPLETE` · `PROFILE_STALE` | No. **Needs a declared browser-drive host provider** |
+*(source, reported)*
 
-`verify-circuit-coverage` is the canonical shape to copy
-(`docs/coding-agent/verify-circuit-coverage/command.mjs`): steps read by rule, leaves on
-`sej-expression-language-v1`, a published child, a fixture twin, and two outcomes that are both
-answers rather than refusals.
+Transform's job looks adjacent, so it was checked properly. Three facts settle it.
+
+**Transform requires a canonical feature; it does not write one.**
+`agent/js/transform-feature.js:74` throws `'Canonical Gherkin required for this revision'`, and
+`project-verbs.js:237` refuses on `'Missing or changed feature'`. No console file has a canonical
+feature, so Transform stops at its first step. The dated record says so plainly: "Transform
+expects a feature it should be writing" *(reported,
+`docs/transform-agent/.../where-transform-stops/README.md`)*.
+
+**Routing console conversion through Transform would maximize model calls, not remove them.**
+Transform resolves behaviors against *estate declarations*. A console file has none, so every
+action returns `NO_MATCH`, which is the exact condition gating the `infer` step. On mp3-editor it
+answered `UNTRANSFORMED` with 0 of 6,894 steps claimed *(reported)*.
+
+**Transform is the only one of the nine canonical features that declares a model provider**, and
+it declares two — `inference-model` and `wording-model` *(reported)*. Live, its decomposer's
+operations are `derive, observe, account, bind, resolve, **infer**, **word**, answer` with
+`ask-model` among its providers *(run)*. So `Propose Project Scenarios` is disqualified as a
+whole, while six of its eight steps are not.
+
+**What does carry over:** the reader and its mapping authority; the `sej-source` contract; the
+`account` step-placement rule; `verify-circuit-coverage`; `generate-fixtures`; the
+content-addressed binding; the `by:` provenance tag that made §1.1 measurable; and the
+wording-off pattern (`wording-model` is off by default and provably cosmetic).
+
+---
+
+## 6. The tools to build
+
+Revised against §4. Most of what the first draft proposed already exists.
+
+| # | Need | Status |
+|---|---|---|
+| **0** | **Make a kept conversion the repository's reading evidence** | **BUILD.** Nothing does this. §1.2 |
+| **1** | **Name an outcome by rule** | **BUILD.** 40 of the 119 model credits. For throw-backed outcomes `original.throws` already supplies the mapping; only the success name is free |
+| **2** | **Type an input by rule** | **BUILD.** 71 of the 119. Cheapest in the set: the forward typer exists (`sej/js/expression.js:150-164`), `kernel/data/kernel.json` types every host request field, the JSDoc is already in the prompt. Only the operand-type table is new |
+| **3** | **Name and partition circuit steps by rule** | **BUILD.** Removes the dominant per-file cost (§2 call 1). `reader.json` holds the vocabulary; `groups` is arithmetic |
+| **4** | **Record the person's approval against digests** | **BUILD**, unless *Prepare Project Release* (`READY · REFUSED`) already covers it — check first. Today it is `options.includes('--approved')` (`writing/prepare.mjs:23,75`), against the skill's own "A proof cannot grant approval" (`README.md:296`) |
+| 5 | List the circuit tree as an inventory | **CHECK FIRST** — *Resume Source Extraction* has an `inventory` operation. Otherwise build: the listing has two hand-landed commits and was refreshed today by a private script |
+| 6 | Static import graph with export bindings | **EXISTS** — *Resolve Project Module Exports*, with richer outcomes than proposed |
+| 7 | Candidate SEJ document from observed calls | **EXISTS, probably** — *Prepare File Mechanics Revision* (`DOCUMENT_READY · UNAVAILABLE`) |
+| 8 | Author fixtures covering every outcome | **EXISTS** — `generate-fixtures`, "no model and no sampling" |
+| 9 | Compare an original and its SEJ | **EXISTS** — *Check Against Original* (`SAME · DIFFERS · NOT_RUN`). **No browser host provider needed**, contrary to the first draft |
+| 10 | Issue a proof receipt | **CHECK FIRST** — *Qualify Capability Revision* (`QUALIFIED · FAULTS_FOUND · BASE_STALE · ESTATE_NOT_READ`, 19 fixtures) may already be it |
+| 11 | Install the file (`.sej.json` + move original) | **BUILD.** `retire.mjs` / `advance.mjs` are scripts; no project found |
 
 ### Two rules, not tools
 
 - **Import and export forms** — re-export clauses, bindingless imports, namespace imports (§3).
-- **Crash-only failure outcomes** — the branches ending in an uncaught throw. The reader already
-  has the syntax tree and writes every other `when`. Closing this removes the one place a model
-  writes an expression the kernel evaluates.
+- **Crash-only failure outcomes** — the branches ending in an uncaught throw. Closing this removes
+  the one place a model writes an expression the kernel evaluates (§9).
 
----
+### Build order
 
-## 6. Build order
+**0 first**, and not close: until a kept conversion reaches the repository, nothing else changes
+an outcome. **Then 1 and 2 together** — they are the whole of the model's measured share, and 2 is
+the cheapest tool in the set. **Then 3**, which removes the dominant per-file cost. **Then 4**,
+because until it exists every install is authorized by a boolean. **Then 11**, last, because its
+only job is to refuse what 8, 9 and 10 have not answered.
 
-**First, `keep-reading-evidence` (#0).** Nothing else changes an outcome until a kept conversion
-can reach the repository. Today's conversions are, by the chain's own count, zero progress. Every
-other tool on this list operates on files that this one has to admit first.
-
-**Second, `list-console-files` (#1).** Four consumers depend on the listing and every remaining
-tool takes a path from it. It is the cheapest in the set — a directory read and two set
-comparisons, no browser, no provider the estate does not already declare — and it closes a
-demonstrated product failure that currently rests on an unrepeatable script.
-
-**Third, `name-circuit-steps` (#2) and `type-inputs-by-rule` (#3), in parallel.** These are the
-two that make conversion *cheap*. #2 removes N serial model runs per file and replaces them with
-a vocabulary that already exists. #3 is the cheapest to build of any tool here: the forward typer
-exists, the host request contracts are already typed in `kernel/data/kernel.json`, and the JSDoc
-is already being sent to the model. Only the operand-type table is new.
-
-**Fourth, `approve-conversion-pattern` (#4).** Small, dependency-free, and until it exists every
-install is authorized by a boolean.
-
-**Fifth, `read-frontend-import-graph` (#5) then `prepare-conversion-candidate` (#6)**, in that
-order — #6 must depend on #5's answer, and a step may not depend on a script. Together they
-retire `prepare.mjs`, which performs seven of thirteen stages: the largest single reduction in
-script surface. This is also where the queue lands, with 262 files at `read`.
-
-**Then `author-circuit-fixtures` (#7), `prove-converted-file` (#8), `install-converted-file`
-(#9)**, in that order. #9 last on purpose: its only job is to refuse what #7 and #8 have not
-answered, so building it early would hard-code dependence on receipts that scripts still write.
-
-**On its own track, `compare-original-and-sej` (#10).** It needs a browser-drive host provider
-that does not exist, and for the `values` pattern it is not needed at all — `candidate.mjs:189-194`
-synthesizes the parity revision from recorded calls, which is how 22 of the 24 retired files got
-there. Whether synthesized parity counts as parity for the view and script patterns is the one
-question in this analysis that no case in the repository decides.
+Before building 5, 7 and 10, open the projects named and read their scenarios — three of the
+first draft's eleven tools already existed, and these are the remaining candidates.
 
 ---
 
@@ -243,37 +269,45 @@ Reserved for the result of the run in flight, against the prediction recorded in
 
 ---
 
-## 8. Unknowns, marked
+## 8. The disqualification, stated plainly
 
-- **Whether `read-code-into-circuit` calls a model internally.** The consumer declaration
-  (`api-catalogue/data/consumers/coding-agent.json:4485-4491`) carries
-  `"template": "answer-from-capability", "target": "ask-model"`, the same field that names
-  `sql-database-reader` and `run-in-sandbox` for neighbouring entries, and `validSources` admits a
-  `model` credit (`frontend-loop.js:392`). The capability body is in the estate. If the reader has
-  an internal model step, closing §2's three calls does not make conversion deterministic. **This
-  is one read against the estate and should be settled before any of §5 is built.**
-- **Whether the reader reads JSDoc `@param` at all today.** The served `conversion` profile names
-  TypeScript handling for `.ts`/`.mts` only. The reader's body is in the estate.
-- **Whether synthesized parity is parity** for the view and script patterns (§6).
-- **Whether implementing and proving a host provider** counts as a tool step or as platform code.
-  Treated here as code.
-- **Whether a producer for `scenes.json.gz` exists outside this repository.** Only consumers were
-  found within it.
+Under the owner's rule, **`read-code-into-circuit` is disqualified as declared.** Its consumer
+entry carries `"template": "answer-from-capability", "target": "ask-model"`
+(`api-catalogue/data/consumers/coding-agent.json`, verbatim) — the same field that names
+`sql-database-reader` for its neighbors. It is the reader that converted every file today, and
+Transform's `read` row is the same command. Everything downstream inherits that.
 
-## 9. One inconsistency to resolve
+**But §1.1 bounds it.** The reader's model step is the fallback for nodes no rule writes, and
+measured across every installed conversion it wrote 119 forms out of 13,797 — all of them an
+outcome name or an input type, none of them executable mechanics. Closing tools 1 and 2 drives it
+to zero. The disqualification is real and the distance is short.
 
-The product contract says the model "names outcomes, types inputs, writes spec sentences,
-**declares crash-only failures** and reads nodes no rule writes"
-(`docs/sla/product-contract.md`, Frontend kernel row). The implementation skill says "A reply
-that writes an operator, a provider call, **a step's `when`** or a view field is turned back by
-the harness" (`docs/implementation-skills/frontend-kernel/README.md:44`).
+Also disqualified and **not** worth pursuing for this purpose: `read-repository-into-circuits` and
+`derive-circuit-group` (an `ask-model` provider step), `sej/js/fixture-author.js` and
+`sej/js/from-structure.js` (both ask a model) *(reported)*.
 
-The schema declares a crash-only failure *as* a `when`:
-`frontend-turn.schema.json` `$defs.failures.items.properties.when` is `{"$ref": "#/$defs/sej"}`.
-And `preflight` (`frontend-loop.js:121-128`) enforces the contract's reading, not the skill's: it
-forbids an `op` outright in `names`, `types` and `feature`, but permits one in `failures` and
-`holes` so long as it is in the file's own operator vocabulary.
+---
 
-So the harness is deliberate and the two documents disagree about it. Either the skill's sentence
-needs the exception written in, or the schema needs the `when` taken out and the reader taught to
-write it (§5, second rule). This is a decision, not a defect.
+## 9. Unknowns and one decision
+
+- **Whether `read-code-into-circuit`'s model step is load-bearing or only the no-rule fallback.**
+  §1.1 says fallback, from the artifacts; the body is in the estate. **One read settles it, and it
+  gates the order above.**
+- **Whether the reader reads JSDoc `@param` today.** The served `conversion` profile names
+  TypeScript handling for `.ts`/`.mts` only. Decides how much of tool 2 is already there.
+- **Whether `generate-fixtures` and `verify-circuit-coverage` are published and activated.**
+  `verify-circuit-coverage`'s own source says "Nothing here is published or run".
+- **Whether *Resume Source Extraction*'s `inventory` step covers the console tree** (tool 5), and
+  whether *Qualify Capability Revision* covers the proof receipt (tool 10).
+- **Whether a producer for `scenes.json.gz` exists outside this repository.** Only consumers found.
+- **Whether synthesized parity counts as parity** for the view and script patterns.
+
+**One decision, not a defect.** The product contract lets the model "declare crash-only failures";
+the implementation skill turns back any reply writing "a step's `when`"
+(`docs/implementation-skills/frontend-kernel/README.md:44`); and the schema declares a crash-only
+failure *as* a `when` (`frontend-turn.schema.json` `$defs.failures.items.properties.when` is
+`{"$ref": "#/$defs/sej"}`). `preflight` (`frontend-loop.js:121-128`) implements the contract's
+reading, not the skill's: it forbids an `op` outright in `names`, `types` and `feature`, but
+permits one in `failures` and `holes` within the file's own operator vocabulary. Either the
+skill's sentence needs the exception written in, or the schema needs the `when` taken out and the
+reader taught to write it.
