@@ -77,6 +77,18 @@ test('watch-invocation draws only the exact execution on the chip, including a r
   assert.equal(absent.svg,'');
 });
 
+test('report-replay restricts the drawing to the chosen admission and keeps the Explorer child identity', async () => {
+  const calls = events.filter(e => e.kind === 'nested-capability-invocation.v1' && e.payload.kind === 'admission');
+  const admitted = calls.at(-1), entryRoot = admitted.payload.rootExecutionId;
+  const drawing = await runCircuits(kept,R.id,W,{events,entryRoot,explore:'Explorer',working:false});
+  assert.deepEqual(drawing.reached,[admitted.payload.capabilityId]);
+  assert.ok(drawing.svg.includes('child='+encodeURIComponent(entryRoot)));
+  assert.ok(drawing.svg.includes('data-invocation="'+entryRoot+'"'));
+  const before = events.filter(e => e.cursor < admitted.cursor);
+  assert.equal(await runCircuits(kept,R.id,W,{events:before,entryRoot}),null);
+  assert.equal(await runCircuits(kept,R.id,W,{events:[...events,admitted],entryRoot}),null);
+});
+
 test('watch-transform lights the selected invocation on the shared estate drawing, including repeated providers', async () => {
   const repeated = capabilitiesOf(built).find(c => c.roots.length > 1);
   const cache = circuitCache();

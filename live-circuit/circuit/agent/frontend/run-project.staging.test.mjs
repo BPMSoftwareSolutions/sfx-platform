@@ -6,11 +6,13 @@ import { sessionStore } from '../../../../clients/api/session-store.mjs';
 import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs';
 import { runExecutions } from '../../nested-execution.js';
 import { runRead } from '../../workbench/js/reads.js';
+import { runCircuits } from '../../workbench/js/run-circuits.js';
+import { W as workbench } from '../../workbench/js/data.js';
 import { readProjectCode } from '../js/ide.js';
 import { buildOpened, checkRunBuild, projectExperience, projectFilesOf } from '../js/project-experience.js';
 import { ESTATE_FILE, estateWorkspace } from '../js/estate-project.js';
 import { behaviorIssues, loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
-import { changeReport, checkReportFixtures, matchesReportRequest, reportInput, reportDocument, replayReport, reportInterface } from '../js/report-page.js';
+import { changeReport, checkReportFixtures, matchesReportRequest, reportInput, reportDocument, replayReport, reportEntry, reportInterface } from '../js/report-page.js';
 import { apply, initial, namedBuild, shellHtml, openInspectedStep } from '../js/resolution-view.js';
 import { openWorkspace } from '../js/project-files.js';
 import { assembleRequest, buildRequest, buildData, buildPress } from '../js/build.js';
@@ -310,6 +312,20 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     const replayed = callsOfTrace(opened.calls[0]);
     assert.deepEqual(new Set(replayed.map(c => c.root)),roots);
     assert.ok(replayed.every(c => c.steps.length && sourceVisit(project,replayed,c)));
+    const entryRoot = reportEntry(opened.calls[0]);
+    assert.equal(entryRoot,root);
+    const captured = new Map(replayed.map(c => [c.name,invocationCircuit(project,{
+      ...opened.calls[0],trace:{inspect:{root:c.root}}
+    }).circuit]));
+    const drawing = await runCircuits(read,runId,workbench,{
+      events:opened.calls[0].evidence,entryRoot,captured,working:false,explore:'Explorer'
+    });
+    assert.deepEqual(new Set(drawing.reached),new Set(replayed.map(c=>c.name)));
+    assert.equal(drawing.reached[0],report.capability);
+    const chips = [...drawing.svg.matchAll(/data-t="chip:([^"]+)"[^>]*data-invocation="([^"]+)"/g)];
+    assert.equal(chips.length,drawing.reached.length);
+    for (const [,name,key] of chips) assert.ok(invocationAtChip(opened.calls[0],name,key),name);
+    assert.ok(drawing.svg.includes('child='+encodeURIComponent(root)));
     assert.equal(fixture.outcome,'GENERATED');
     checkFindings(fixture.result,'fixture');
     assert.throws(() => checkFindings(fixture.result),/Failed report checks .*score-quoted-exactly/);

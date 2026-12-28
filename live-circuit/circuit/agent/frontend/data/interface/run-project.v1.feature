@@ -190,6 +190,7 @@ Feature: Build and run the software from a source run
     Given I entered a ticker in Fixtures
     When I press Generate report
     Then the saved report circuit runs its linked child fixtures on the kernel
+    And the trace starts at the report and shows only its own calls
     And I can follow every call, scenario and return in Fixture replay
     And a missing or ambiguous fixture stops the request without calling a live provider
 

@@ -102,9 +102,9 @@ export const circuitCache = () => ({
 /**
  * The run built from the events its live stream sent so far, each graph marker read once (as reads.js runRead reads them).
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any[]} events @param {ReturnType<typeof circuitCache>} cache
- * @param {boolean} working @param {Map<string, any>} [captured]
+ * @param {boolean} working @param {Map<string, any>} [captured] @param {any} [admission]
  */
-async function liveRead(read, runId, events, cache, working, captured) {
+async function liveRead(read, runId, events, cache, working, captured, admission) {
   const at = `/workspace/runs/${encodeURIComponent(runId)}`;
   for (const e of events) {
     const marker = e?.kind === 'graph.captured' && !inlineGraph(e) ? e.payload?.rootExecutionId : null;
@@ -115,16 +115,24 @@ async function liveRead(read, runId, events, cache, working, captured) {
     catch (x) { if (/** @type {any} */ (x).status !== 409) cache.graphAsked.delete(marker); }
   }
   const capability = events[0]?.payload?.capability?.subject;
-  const entry = captured?.get(capability) ? { capability, key: 'execution:graph:' + capability } : null;
+  const entry = admission ? { capability:admission.capabilityId, key:admission.rootExecutionId } :
+    captured?.get(capability) ? { capability, key: 'execution:graph:' + capability } : null;
   return { run: { state: working ? 'running' : 'completed' }, built: timelineOf(recordsOf(events.filter((e) => e && typeof e === 'object' && Number.isFinite(e.cursor)), cache.graphs), { entry }) };
 }
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean, captured?: Map<string, any>, focusRoot?: string, individual?: boolean, provisional?: {id:string,circuit:any}|null }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean, captured?: Map<string, any>, entryRoot?: string, focusRoot?: string, individual?: boolean, provisional?: {id:string,circuit:any}|null }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true, captured, focusRoot, individual = false, provisional } = {}) {
-  const r = events ? await liveRead(read, runId, events, cache, working, captured) : await runRead(read, runId);
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true, captured, entryRoot, focusRoot, individual = false, provisional } = {}) {
+  // Keep the full evidence for graph and caller identity, but walk only the
+  // selected admission's descendants. Never default a missing child to its parent.
+  const admissions = entryRoot && events ? events.filter(e => e.kind === 'nested-capability-invocation.v1' &&
+    e.payload?.kind === 'admission' && e.payload.rootExecutionId === entryRoot) : [];
+  const admission = admissions[0]?.payload;
+  if (entryRoot && (admissions.length > 1 || (!admission && events?.find(e =>
+    e.kind === 'execution-graph-captured.v1')?.payload?.rootExecutionId !== entryRoot))) return null;
+  const r = events ? await liveRead(read, runId, events, cache, working, captured, admission) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
     if (events) return null;
@@ -137,14 +145,15 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   }
   const T = built.timeline, seen = new Set();
   const reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
+  if (admission && reached[0]) Object.assign(reached[0],{namespace:admission.namespaceId,scenario:admission.scenarioId});
   if (!reached.length) { if (events) return null; throw Object.assign(new Error(`run ${runId.slice(0, 8)} reached no capability`), { status: 422 }); }
   const run = runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') });
   // A chip can represent repeated calls. Link the execution whose outcome the chip displays.
   const calls = explore ? new Map(runExecutions(built.run, built.entry).map(x => [x.key, x.invocation])) : null;
   const explorerLink = (/** @type {any} */ execution) => {
-    const root = built.roots.get(execution.key), child = execution.parent != null;
+    const root = built.roots.get(execution.key), child = execution.parent != null || !!admission;
     if (child && !root) return null;
-    const fact = calls?.get(root);
+    const fact = calls?.get(root) ?? (root === entryRoot ? admission : null);
     const namespace = fact?.namespaceId ?? (child ? null : r.run?.capability?.namespace);
     const query = new URLSearchParams({ run: runId, capability: execution.cap });
     if (namespace) query.set('namespace', namespace);

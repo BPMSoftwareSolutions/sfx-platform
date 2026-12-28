@@ -730,6 +730,16 @@ The live commentary names trailing P/E without its value. Retain both cases even
 To check a later saved live request set `SFX_CHECK_RUN_PROJECT=1` and `SFX_REPORT_CANDIDATE_RUN` to its ID for the signed-in check.
 The check requires a recorded project request, a successful MSFT report, matching document digests, retention and delivery, and all 41 checks passing without warnings.
 Set `SFX_REPORT_FIXTURE_RUN` to check a fresh OV3 capture with the same saved project. The signed-in check replays the whole run and then exercises the built page with its linked report invocation. Both checks preserve the original regression cases.
+
+The approved staging-only procedure repair was checked against [OV3 capture 86cdd527](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=request-capability-from-objective-v3&run=86cdd527-9bf2-568f-0495-0e5a66ce3af0&look=estate&at=observe&n=1). Its 38 invocations cover 40 visits. The linked report has 30 invocations. All 26 calculations and 15 commentary checks passed. The two validation procedures and the rules digest remain pinned in the regression contract. The original fixture still records its original provider answers.
+
+| Staging procedure in analysis | Change checked | Readback SHA-256 |
+| --- | --- | --- |
+| `finance_position_statement_inputs` | Recognize the statement labels and keep dates and units with each source. | `bf47a9ac764b6c7e95964314ea68fc35b0ece2da8eca5e2f504aeef18b9ee310` |
+| `finance_position_normalize_step` | Keep reported and reconciled earnings separately. Reconcile free cash flow, dated shares and same-period coverage. | `bc94c46a3044d7444bb1014e454ba7781dfc4f98587ecae91dfca81e4a1f7f6b` |
+| `finance_fpa_score_step` | Provide component maxima and the discount to market from intrinsic value and price. | `3d3818c37428ed178f0881fc0738cd118dd0999fddecbdbe15b1cab8bb58ca89` |
+| `finance_executive_report_review` | Require commentary to bind figures to measures and periods. Distinguish component points from the overall score. | `64a6f4ecdcf449fff974886814227de3386c7b62bdf3af6568995e8693d1dfbf` |
+| `finance_executive_report_render` | Supply titles, use the scorecard evidence and format named measures consistently with their sources. | `ac52851cd7b78ac31f54aa3ce6a9d1306ccc0ac578183398cabb2d71e4e0922f` |
 Fixture replay uses recorded provider answers. An unchanged replay reproduces the original findings. A repair needs separate evidence from the changed providers and the calling report.
 
 ### Generate an executive report in Project code

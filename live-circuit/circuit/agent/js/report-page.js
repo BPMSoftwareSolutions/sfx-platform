@@ -111,6 +111,14 @@ export async function checkReportFixtures(project,ide,p,runId,read,current) {
   return { ...candidate,replay:proof };
 }
 
+/** The overview and inspector must start at the same captured execution.
+ * @param {any} live */
+export function reportEntry(live) {
+  if (!live.fixture) return undefined;
+  if (presentation.fixtureRun.trace !== 'report-subtree' || !live.entryRoot) throw Error('Missing report invocation');
+  return live.entryRoot;
+}
+
 /** Reconcile the actual linked kernel invocation with its source admission
  * before advancing the observer. Only the selected report's descendants are
  * visible. Repeated calls keep their own root, parent and cursor.

@@ -59,7 +59,7 @@ import { featureIndex, prepareTransformFeatures, readTransformFeatures } from '.
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
-import { changeReport, checkReportFixtures, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
+import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
@@ -2076,6 +2076,7 @@ function projectStream(live, current, events = []) {
       const prefix = at ? events.filter(e => e.cursor <= at) : events.slice();
       const drawing = await e.runCircuits(read, live.id, e.W, { project: true, shared: e.shared, emblems: e.emblems,
         events: prefix, working: !prefix.some(e => e.kind === 'run.exited'), focusRoot: lens?.root ?? selected?.root, individual:!!lens,
+        entryRoot: live.request ? reportEntry(live) : undefined,
         provisional: lens ? invocationCircuit(fk?.D.resolution.estateProject,live) : null,
         cache: cache ??= e.circuitCache(), wait: false, explore: W.surface.circuit.explore,
         drawn: (/** @type {any} */ drawing) => {

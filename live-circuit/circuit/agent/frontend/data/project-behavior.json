@@ -56,7 +56,7 @@
   "report": {
    "open": { "run": "fixtures", "run-live": "live" },
    "fixtureRun": {
-    "scenario":"report-fixtures","handler":"report-page.js#checkReportFixtures",
+    "scenario":"report-fixtures","handler":"report-page.js#checkReportFixtures","trace":"report-subtree",
     "owner":{"request":"ownerPrincipalId","source":"principalId"},
     "label":"Fixture run ID","load":"Load fixtures","pending":"Checking fixtures…","restore":"Project fixtures"
    },
@@ -264,9 +264,9 @@
   "report-replay": {
    "given": "I entered a ticker in Fixtures",
    "when": "I press Generate report",
-   "then": ["the saved report circuit runs its linked child fixtures on the kernel","I can follow every call, scenario and return in Fixture replay","a missing or ambiguous fixture stops the request without calling a live provider"],
+   "then": ["the saved report circuit runs its linked child fixtures on the kernel","the trace starts at the report and shows only its own calls","I can follow every call, scenario and return in Fixture replay","a missing or ambiguous fixture stops the request without calling a live provider"],
    "providers": ["run-reads","sej-editor"],
-   "implementation": ["report-page.js#replayReport","report-page.js#reportFixtures"],
+   "implementation": ["report-page.js#replayReport","report-page.js#reportFixtures","report-page.js#reportEntry"],
    "proof": "run-project.staging.test.mjs"
   },
   "report-live": {

@@ -20,7 +20,8 @@
      "type":"object","required":["open","normalize","sources","summary","outcomes","fixtureRun"],"additionalProperties":false,
      "properties":{
       "open":{"const":{"run":"fixtures","run-live":"live"}},
-      "fixtureRun":{"type":"object","required":["scenario","handler","label","load","pending","restore","owner"],"additionalProperties":false,"properties":{
+      "fixtureRun":{"type":"object","required":["scenario","handler","label","load","pending","restore","owner","trace"],"additionalProperties":false,"properties":{
+       "trace":{"const":"report-subtree"},
        "owner":{"const":{"request":"ownerPrincipalId","source":"principalId"}},
        "scenario":{"const":"report-fixtures"},"handler":{"const":"report-page.js#checkReportFixtures"},
        "label":{"type":"string","minLength":1},"load":{"type":"string","minLength":1},"pending":{"type":"string","minLength":1},"restore":{"type":"string","minLength":1}
