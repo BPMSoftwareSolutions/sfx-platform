@@ -26,6 +26,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Execute a published circuit on project input or computational fixtures and watch the application respond](../live-circuit/circuit/agent/frontend/data/resolution/features/execute-scenario-circuit.v1.feature)
 - [Debug a failing scenario and verify a fix](../live-circuit/circuit/agent/frontend/data/resolution/features/debug-scenario-circuit.v1.feature)
 - [Fold the place's list beside the work](../live-circuit/circuit/shell/data/features/fold-place-list.v1.feature)
+- [Work with SideFX's agent in a conversation](coding-agent/converse-with-agent.v1.feature), proposed
 
 ## Conversion and preview
 
@@ -37,6 +38,7 @@ For publication status and observed results, consult the corresponding guide and
 - [A measured conversion and its lesson obey the same SEJ contract](frontend-kernel/schema-conversion.feature)
 - [Learn a measured page initialization repair](frontend-kernel/page-initialization.feature)
 - [Repair an incomplete SEJ reading from retained rule evidence](frontend-kernel/repair-transitions.feature)
+- [Convert the console's own files to SEJ](frontend-kernel/convert-console-files.v1.feature), proposed
 
 ## Capability authoring and execution
 
