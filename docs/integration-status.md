@@ -198,6 +198,25 @@ shows coverage for the 78 remaining steps and both directions for the 116 remain
 with no differences or unavailable observations. Then apply the separate F1 fixture and
 retirement checks. A future comparison must identify its own source, writing and adapter.
 
+### F2a · Closed 2026-12-28 · The console refused every conversion (CONVERSION_PROFILE)
+
+Pressing Convert to SEJ on any console file refused with `CONVERSION_PROFILE` and wrote nothing,
+while the capability run itself succeeded: `read-code-into-circuit` answered `WRITTEN` at reader
+revision 40 (run `18021b11-b99c-52b1-8487-0b98cd8eb402`). Commit `30f008e6` raised the served
+profile to 41 and left the client's only compatibility affordance behind — `convert-module.js`
+stepped its profile back only for a reader answering exactly 39, so `checkDecision` failed
+`revision !== profile.revision`. Profiles 40 and 41 differ in the revision number alone, so the
+step-back forfeits no obligation; `page-project.js` already read this way, which is why kept
+conversions still opened while new ones refused.
+
+**Closed by** `673ab30a`: the page follows whatever revision the reader answered.
+**Evidence:** `agent/data.js` converted whole on staging at release `673ab30` — "2 of 2 functions,
+nothing left as code", runs `00959f6d-25e5-9242-abc9-852141cb43cf`,
+`8d665fa7-7ca5-c77d-e20d-3ae1f36cddc0`, `a4c44927-1980-4489-cb16-1b7c5cccbd5c`. Held by
+`live-circuit/circuit/agent/frontend/convert-console-files.test.mjs`, which refuses any
+hard-coded reader revision in the gate. Activating reader revision 41 in the estate remains
+separate and open.
+
 ### F3 · Gap · Two known conversion failures outside the five repaired cases
 
 - **`agent/page.js`.** Reader 39 left 136 holes in the [repair transition test](../tools/frontend-kernel/writing/repair-transitions.test.mjs).
