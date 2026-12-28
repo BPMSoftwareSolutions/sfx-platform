@@ -6,7 +6,7 @@
 
 ## What it found
 
-- **It is two pages in one file.** Lines 1–744 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
+- **It is two pages in one file.** Lines 1–743 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
 - **All of it runs in the browser, and 29% of it does work that has to hold after the tab closes.** Saving a project is the main case.
 - **57% of the lines serve a canonical scenario.** The conversation has no experience contract or feature in this repository.
 - **319 lines belong to the project screen used before December 22.** From the code, no normal path opens it. This was not checked in the running app.
@@ -25,7 +25,7 @@
 
 The [line map](agent-page-traceability-2026-12-28/map.json) holds 139 ranges. Each line is in exactly one, and every scenario it names was found in its feature file. The links are a reading of the code against the scenarios. They don't show that a scenario is fulfilled; the [fulfillment gate](../fulfillment/README.md) decides that.
 
-Only five places in the file name their scenario today. No default test runs `page.js`. The contracts' `implementation` and `proof` links all name the modules it calls.
+Only four places in the file name a feature or a scenario, and between them they name five scenarios. No default test runs `page.js`. The contracts' `implementation` and `proof` links all name the modules it calls.
 
 ## Upstream: who depends on it
 
