@@ -5,7 +5,7 @@
    "id":"ide-js","word":"Project code","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1","executive-report-page-request.v1","executive-financial-report.v1","software-build-result.v1"],
    "produces":["run-project-result.v1","executive-report-page-result.v1","executive-financial-report-request.v3","assemble-software-request.v1"],
-   "serves":["all-scenarios","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
+   "serves":["all-scenarios","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
    "given":["I open a project from a run."],"when":["I choose a circuit or report."],"then":["I can see its result and inspect the evidence behind it."],
    "never":["Treat a missing result as a success."],"proven":{"by":"render","says":"Run opens the checked page and matching circuits."}
   },
@@ -40,7 +40,7 @@
   {
    "id":"run-stream","word":"Run events","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["live-children","inspect-call","inspect-expressions","report-live"],
+   "serves":["live-children","watch-invocation","inspect-call","inspect-expressions","report-live"],
    "given":["A request has a trace."],"when":["I inspect a child."],"then":["I see the observations for that invocation."],
    "never":["Merge repeated invocations by name."],"proven":{"by":"render","says":"Caller and child resolve by execution identity."}
   },
@@ -76,9 +76,15 @@
     { "label": "Delivery", "field": "deliveryDisposition" }
    ]
   },
+  "circuit": {
+   "scenario":"watch-invocation", "handler":"request-debug.js#invocationDrawing",
+   "label":"Invocation circuit", "waiting":"Waiting for circuit evidence", "unavailable":"Circuit evidence unavailable for this invocation"
+  },
   "inspector": {
    "navigation": [
     { "action": "overview", "label": "Back to trace", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction" },
+    { "action": "hold-call", "label": "Hold", "scenario": "watch-invocation", "handler": "request-debug.js#inspectAction", "requires":["following"] },
+    { "action": "follow-call", "label": "Follow live", "scenario": "watch-invocation", "handler": "request-debug.js#inspectAction", "requires":["held"] },
     { "action": "back", "label": "Back", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction", "requires": ["past"] },
     { "action": "forward", "label": "Forward", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction", "requires": ["future"] },
     { "action": "parent", "label": "Caller", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction", "requires": ["caller"] },
@@ -192,6 +198,14 @@
    "providers": ["run-scenario-circuit","run-stream"],
    "implementation": ["transform-debug.js#observeProvider","transform-debug.js#stepTrace","transform-debug.js#tracePanel"],
    "proof": "run-project.staging.test.mjs"
+  },
+  "watch-invocation": {
+   "given": "Live preview shows several circuits",
+   "when": "I select a circuit in the trace",
+   "then": ["I see that invocation on its own circuit","its steps and outcome update as they arrive","I follow execution into each child and back to its caller","I can distinguish repeated calls to the same capability","I can hold the circuit or select an executed operation to inspect its SEJ","Follow live shows the current circuit and its latest observation","Back to trace returns to the other circuits without another request"],
+   "providers": ["ide-js","run-stream"],
+   "implementation": ["request-debug.js#invocationDrawing","request-debug.js#inspectAction","request-debug.js#inspectionPanel","request-debug.js#invocationAtChip"],
+   "proof": "request-debug.test.mjs"
   },
   "inspect-call": {
    "given": "the trace contains repeated calls",

@@ -9,8 +9,12 @@
   "consumers":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/sfx-platform/sej/consumer-contract.json"}},
   "$schema": { "const": "frontend/contracts/project-behavior.schema.json" },
   "interface": {
-   "type":"object","required":["report","inspector"],"additionalProperties":false,
+   "type":"object","required":["report","inspector","circuit"],"additionalProperties":false,
    "properties":{
+    "circuit":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","waiting","unavailable"],"properties":{
+     "scenario":{"const":"watch-invocation"},"handler":{"const":"request-debug.js#invocationDrawing"},
+     "label":{"type":"string","minLength":1},"waiting":{"type":"string","minLength":1},"unavailable":{"type":"string","minLength":1}
+    }},
     "report":{
      "type":"object","required":["open","normalize","sources","summary","outcomes"],"additionalProperties":false,
      "properties":{
@@ -45,11 +49,11 @@
   }},
   "controls":{"type":"array","minItems":1,"uniqueItems":true,"items":{
    "type":"object","additionalProperties":false,"required":["action","label","scenario","handler"],"properties":{
-    "action":{"enum":["overview","back","forward","parent","fault","previous","next","clear","source","feature","debug"]},
+    "action":{"enum":["overview","hold-call","follow-call","back","forward","parent","fault","previous","next","clear","source","feature","debug"]},
     "label":{"type":"string","minLength":1},
-    "scenario":{"enum":["inspect-call","inspect-expressions","debug-visit"]},
+    "scenario":{"enum":["watch-invocation","inspect-call","inspect-expressions","debug-visit"]},
     "handler":{"enum":["request-debug.js#inspectAction","resolution-view.js#openInspectedStep"]},
-    "requires":{"type":"array","uniqueItems":true,"items":{"enum":["past","future","caller","failure","previous","next","filtered","ended","source","feature","fixture"]}}
+    "requires":{"type":"array","uniqueItems":true,"items":{"enum":["held","following","past","future","caller","failure","previous","next","filtered","ended","source","feature","fixture"]}}
    }
   }},
   "scene": {

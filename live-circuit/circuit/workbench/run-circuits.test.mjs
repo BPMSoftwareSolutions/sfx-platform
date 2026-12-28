@@ -57,6 +57,21 @@ test('Explorer links follow the displayed execution and leave Maintenance action
   }
 });
 
+test('watch-invocation draws only the exact execution on the chip, including a repeated capability', async () => {
+  const cache = circuitCache(), repeated = capabilitiesOf(built).find(c => c.roots.length > 1);
+  for (const focusRoot of repeated.roots.slice(0,2)) {
+    const overview = await runCircuits(kept,R.id,W,{events,cache,focusRoot,working:false});
+    assert.ok(overview.svg.includes('aria-current="step" data-invocation="' + focusRoot + '"'));
+    const own = await runCircuits(kept,R.id,W,{events,cache,focusRoot,individual:true,working:false});
+    assert.match(own.svg,/^<svg class="bp"/);
+    assert.match(own.svg,/data-t="operation:/);
+    assert.doesNotMatch(own.svg,/class="chip |data-cmd=/);
+    assert.equal(own.root,focusRoot);
+  }
+  const absent = await runCircuits(kept,R.id,W,{events,cache,individual:true,focusRoot:'unrelated'});
+  assert.equal(absent.svg,'');
+});
+
 test('watch-transform lights the selected invocation on the shared estate drawing, including repeated providers', async () => {
   const repeated = capabilitiesOf(built).find(c => c.roots.length > 1);
   const cache = circuitCache();

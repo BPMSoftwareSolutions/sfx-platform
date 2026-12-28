@@ -1,0 +1,50 @@
+{
+  "feature": "executive-report-page-request.v1",
+  "scenario": "validation-findings",
+  "provider": "generate-executive-financial-report",
+  "case": "generate-executive-financial-report-generated",
+  "answer": "executive-report-validation.v1",
+  "rulesDigest": "sha256:40c0c55ba80d1e50361bd276c71efc23c2ceb79df0564de503d727c503970bc5",
+  "unchangedValidators": {
+    "finance_executive_report_validate": "7155e0c77d2b304743cd50c9e425d2837682d63f07448e797d529597e8edfa2d",
+    "finance_executive_report_validate_rules": "3ac7f07aad36fd9ea6e2a90b7089abe432a48a0dc4ff581f65f33eb74231451c"
+  },
+  "sources": {
+    "fixture": "47acf817-a698-445a-af1c-21ec42108ed4",
+    "live": "24fcd62e-25c5-e236-bb24-388c87542f8f"
+  },
+  "originalComparisons": {
+    "cashFlowFromStatement": 59957000000,
+    "cashFlowUsed": 2994125056,
+    "incomeFromIdentity": 136061102120,
+    "incomeReported": 134375000000
+  },
+  "circuits": [
+    { "id": "read-yahoo-financial-statements", "revision": "e7e53c3b191c", "visit": 999, "operations": ["return"] },
+    { "id": "normalize-financial-position", "revision": "0819ebcfc9e6", "visit": 1488, "operations": ["read-statements","read-coverage-series","return"] },
+    { "id": "score-financial-performance", "revision": "ec7f951d23e4", "visit": 1497, "operations": ["normalize","return"] },
+    { "id": "analyze-financial-position", "revision": "82c4d2f928ae", "visit": 1506, "operations": ["score","analyze"] },
+    { "id": "generate-executive-financial-report", "revision": "3bdea6fc6171", "visit": 1933, "operations": ["analyze","model","review-model","render","validate","validate-rules","finish"] }
+  ],
+  "regressions": {
+    "one-pb": { "severity":"ERROR", "origin":"normalize-financial-position.return", "expect":"Recompute price to book from the disclosed price, equity and matching share basis." },
+    "coverage-ebitda": { "severity":"WARN", "origin":"normalize-financial-position.read-coverage-series", "expect":"Recompute coverage using sourced trailing EBITDA and interest expense." },
+    "coverage-same-period": { "severity":"WARN", "origin":"analyze-financial-position.analyze", "expect":"Require the same trailing period and currency for both observations." },
+    "fcf-is-ocf-less-capex": { "severity":"WARN", "origin":"normalize-financial-position.return", "expect":"Subtract spending from operating cash flow for the same statement period." },
+    "earnings-normalized": { "severity":"ERROR", "origin":"normalize-financial-position.return", "expect":"Use normalized earnings for ROE, growth and the trailing P/E." },
+    "normalized-income-identity": { "severity":"ERROR", "origin":"normalize-financial-position.return", "expect":"Reconcile net income less unusual items plus their tax effect and preserve any difference from reported normalized income." },
+    "titles": { "severity":"ERROR", "origin":"generate-executive-financial-report.render", "expect":"Every published insight, strength and risk has a title." },
+    "score-quoted-exactly": { "severity":"ERROR", "origin":"generate-executive-financial-report.review-model", "only":"fixture", "expect":"Distinguish component scores from the exact overall score and maximum." },
+    "measures-bound": { "severity":"ERROR", "origin":"generate-executive-financial-report.review-model", "only":"live", "expect":"Include the matching normalized value when naming trailing P/E." },
+    "figures-in-evidence": { "severity":"WARN", "origin":"generate-executive-financial-report.validate-rules", "expect":"Verify every number against evidence, including sourced component maxima and supported calculations." }
+  },
+  "remainingCalculations": [
+    "scorecard-sum","grade","dcf-terminal-value","dcf-enterprise-value","dcf-equity-value","dcf-value-per-share",
+    "sensitivity-centre","sensitivity-monotonic","net-debt-one-date","ebitda-margin","market-cap","pe-annual",
+    "one-net-debt","ev-to-ebitda","price-to-dcf","declared-checks","scenario-grid","dcf-bases-named","net-debt-reconciles","dcf-shares-date"
+  ],
+  "remainingRules": [
+    "narrative-present","ascii","no-markdown","counts","sentences","no-unrounded-figure","net-debt-described-as-sourced",
+    "no-source-prefix","no-monte-carlo","unusual-items-with-tax-effect","measures-in-evidence"
+  ]
+}

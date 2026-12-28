@@ -21,14 +21,102 @@ import { runEvents } from '../../sej/js/estate-fixtures.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { PROVIDERS } from '../js/project-verbs.js';
 import { runRequest } from '../js/page-provider.js';
-import { callsOfTrace, locateStep, inspectAction, sourceVisit, previousRequests, projectAtStep } from '../js/request-debug.js';
+import { callsOfTrace, locateStep, inspectAction, sourceVisit, previousRequests, projectAtStep, invocationAtChip, invocationDrawing } from '../js/request-debug.js';
+import findings from './fixtures/report-findings.json' with { type:'json' };
 
 const endpoint = 'https://api-staging.sidefx.io';
 const id = '06172575-7edd-fef3-21b5-110e9c9675ba';
-const runId = '47acf817-a698-445a-af1c-21ec42108ed4';
+const runId = findings.sources.fixture;
 const assembler = '100adcb6-9c76-2505-7f97-3fbac9106134';
 const builtRun = '6af39f8f-3de6-47d7-9558-9e1ead364e83';
-const liveRun = '24fcd62e-25c5-e236-bb24-388c87542f8f';
+const liveRun = findings.sources.live;
+
+// A report may be delivered despite a failed check. Keep the two original
+// failure sets immutable and qualify later answers separately.
+function checkFindings(result,original) {
+  const v = result.validation;
+  assert.equal(v.contractId,findings.answer);
+  assert.ok(v.rulesDigest && v.rulesDigest === result.rulesDigest);
+  assert.equal(v.rulesDigest,findings.rulesDigest);
+  assert.equal(v.status,result.validationStatus);
+  const expected = [...Object.keys(findings.regressions),...findings.remainingCalculations,...findings.remainingRules];
+  assert.deepEqual(v.checks.map(c => c.id).sort(),expected.sort());
+  assert.equal(new Set(expected).size,41);
+  assert.deepEqual([v.calculationChecks,v.ruleChecks],[26,15]);
+  assert.equal(v.checks.filter(c => c.kind === 'calculation').length,26);
+  assert.equal(v.checks.filter(c => c.kind === 'rule').length,15);
+  for (const c of v.checks) {
+    if (findings.remainingCalculations.includes(c.id)) assert.equal(c.kind,'calculation',c.id);
+    if (findings.remainingRules.includes(c.id)) assert.equal(c.kind,'rule',c.id);
+  }
+  assert.ok(v.checks.every(c => typeof c.passed === 'boolean' && c.detail?.trim()));
+  const failed = v.checks.filter(c => !c.passed);
+  if (!original && failed.length) throw Error('Failed report checks · ' + failed.map(c => c.id).join(', '));
+  const issues = Object.entries(findings.regressions).filter(([,r]) => original && (!r.only || original === r.only));
+  assert.deepEqual(failed.map(c => c.id).sort(),issues.map(([id]) => id).sort());
+  for (const [id,r] of issues) assert.equal(failed.find(c => c.id === id).severity,r.severity,id);
+  assert.deepEqual([v.errors,v.warnings,v.status],original ? [5,4,'FINDINGS'] : [0,0,'PASSED']);
+  if (!original) {
+    const figures = v.checks.find(c => c.id === 'figures-in-evidence');
+    assert.match(figures.detail,/, 0 not found in the evidence at their rounding$/);
+    if (Object.hasOwn(v,'unmatchedFigures')) assert.deepEqual(v.unmatchedFigures,[]);
+  }
+}
+
+test('validation-findings binds both historical reports to their producing operations', () => {
+  const scenario = W.projectBehavior[findings.feature][findings.scenario];
+  assert.deepEqual(scenario.providers,[findings.provider]);
+  const operations = findings.circuits.flatMap(c => c.operations.map(op => c.id + '.' + op));
+  for (const row of Object.values(findings.regressions)) {
+    assert.ok(operations.includes(row.origin),row.origin);
+    assert.ok(row.expect.trim());
+  }
+});
+
+function checkSourceEvidence(project) {
+  const seen = new Map();
+  for (const row of findings.circuits) {
+    const visit = project.suite.visits.find(v => v.cursor === row.visit);
+    assert.equal(visit.capability,row.id);
+    const f = project.files[visit.path];
+    assert.equal(f.canonical.revision,row.revision);
+    const feature = project.files[f.canonical.featurePath].text;
+    assert.ok(feature.includes('@scenario:' + row.id),row.id);
+    if (row.id === findings.provider) assert.ok(feature.includes('@case:' + findings.case));
+    for (const op of row.operations) {
+      assert.ok(f.program.source.steps.some(step => step.name === op),op);
+      assert.ok(Object.hasOwn(visit.example.answers,op),op);
+    }
+    seen.set(row.id,visit.example.evidence.response);
+  }
+  const statements = seen.get('read-yahoo-financial-statements').statements;
+  const normalized = seen.get('normalize-financial-position').inputs;
+  const financials = statements.financials.rows, cash = statements['cash-flow'].rows;
+  assert.equal(statements.financials.periods[0],'TTM');
+  assert.equal(statements['cash-flow'].periods[0],'TTM');
+  assert.equal(statements['balance-sheet'].rows['Ordinary Shares Number'],undefined);
+  assert.ok(normalized.sharesOutstanding.value > 0);
+  const score = seen.get('score-financial-performance');
+  assert.equal(score.dcf.balanceSheetShares,undefined);
+  const ratio = normalized.marketPrice.value * normalized.sharesOutstanding.value / normalized.totalEquity.value;
+  assert.ok(Math.abs(ratio-normalized.pbRatio.value) < 0.0001);
+  assert.ok(financials['Diluted Weighted Average Shares Outstanding'][0] > 0);
+  assert.match(normalized.peRatio.source,/trailingEps/);
+  const implied = (financials['Net Income Available to Common Stockholders'][0] -
+    financials['Total Unusual Items'][0] + financials['Tax Effect of Unusual Items'][0]) * 1000;
+  const expected = findings.originalComparisons;
+  assert.equal(Math.round(implied),expected.incomeFromIdentity);
+  assert.equal(normalized.normalizedIncomeTrailing.value,expected.incomeReported);
+  assert.ok(Math.abs(implied-normalized.normalizedIncomeTrailing.value) > 1e6);
+  const fcf = (cash['Cash Flow from Operating Activities, Indirect'][0] - Math.abs(cash['Capital Expenditure, Calculated'][0])) * 1000;
+  assert.equal(fcf,expected.cashFlowFromStatement);
+  assert.equal(normalized.freeCashFlow.value,expected.cashFlowUsed);
+  const coverage = project.suite.events.find(e => e.payload?.cellId === 'cell:mechanic:normalize-financial-position.read-coverage-series');
+  const series = JSON.parse(coverage.payload.outcomeShape.payload.result.text).timeseries.result;
+  assert.ok(series.some(s => s.trailingInterestExpense?.some(x => x.periodType === 'TTM' && x.reportedValue.raw > 0)));
+  assert.ok(!series.some(s => s.trailingEBITDA?.length));
+  assert.equal(seen.get('analyze-financial-position').leverage.interestCoverage,null);
+}
 
 // Read the receipt issued by the estate separately from the files retained by
 // identity. A projected manifest alone cannot establish a successful build.
@@ -96,6 +184,7 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     const base = { ...initial(D, D.start), build: null, ide };
     await loadRunFixtures(project, read, () => true);
     assert.equal(project.suite.issue, '');
+    checkSourceEvidence(project);
     const rows = project.suite.visits;
     assert.deepEqual(rows.map(v => v.cursor), visits.map(e => e.cursor));
     assert.equal(new Set(rows.map(v => v.path)).size, 17);
@@ -188,6 +277,8 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.deepEqual(new Set(replayed.map(c => c.root)),roots);
     assert.ok(replayed.every(c => c.steps.length && sourceVisit(project,replayed,c)));
     assert.equal(fixture.outcome,'GENERATED');
+    checkFindings(fixture.result,'fixture');
+    assert.throws(() => checkFindings(fixture.result),/Failed report checks .*score-quoted-exactly/);
     assert.equal(sha256(fixture.result.delivery.content),report.example.evidence.response.report.contentDigest);
     opened.document = reportDocument(opened,fixture);
     opened.result = fixture;
@@ -221,11 +312,52 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.equal(offered, report.capability);
     const trace = traceOf(), fresh = { request:true, provider:report.capability, trace };
     const observed = await runEvents(liveRun,read);
+    // Use the live observer on every retained event, including repeated calls.
+    const watching = { provider:report.capability, request:true, pending:true, evidence:[], trace:traceOf() };
+    const watched = new Set();
+    for (const e of observed) {
+      watching.evidence.push(e);
+      observeProvider(watching,e);
+      const p = e.payload;
+      if (!watching.trace.inspect && e.kind === 'execution-graph-captured.v1') {
+        const click = invocationAtChip(watching,report.capability,p.rootExecutionId);
+        assert.ok(click);
+        inspectAction(watching,click);
+      }
+      if (p?.cellAltitude === 'mechanic' && p.testimonyType === 'cell-execution-testimony.v1') {
+        assert.equal(invocationDrawing(watching)?.root,p.rootExecutionId,String(e.cursor));
+        assert.equal(watching.trace.inspect.cursor,e.cursor);
+        watched.add(p.rootExecutionId);
+      }
+    }
+    assert.equal(watched.size,30);
     const result = await read('/workspace/runs/' + liveRun + '/output');
     assert.equal(result.ticker, 'MSFT');
     assert.equal(result.status, 'GENERATED');
     assert.equal(result.retentionDisposition, 'COMMITTED');
     assert.equal(result.deliveryDisposition, 'DELIVERED');
+    checkFindings(result,'live');
+    assert.throws(() => checkFindings(result),/Failed report checks .*measures-bound/);
+    // Explicit readback of a separately generated candidate. Never admit it
+    // here or count the historical snapshot as evidence of a successful fix.
+    if (process.env.SFX_REPORT_CANDIDATE_RUN) {
+      const candidate = process.env.SFX_REPORT_CANDIDATE_RUN;
+      assert.match(candidate,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
+      assert.ok(!Object.values(findings.sources).includes(candidate));
+      assert.ok(previousRequests(page.build,opened.report.port).some(r => r.id === candidate));
+      const scope = project.pins.find(p => p.capabilityId === findings.provider);
+      const {live:run} = await recordedRun(scope,candidate,read,true);
+      assert.equal(run.trace.ended,true);
+      const answer = await read('/workspace/runs/' + candidate + '/output');
+      assert.deepEqual([answer.ticker,answer.status,answer.retentionDisposition,answer.deliveryDisposition],
+        ['MSFT','GENERATED','COMMITTED','DELIVERED']);
+      assert.ok(!reportDocument(preview,{result:answer,given:{ticker:'MSFT'},outcome:answer.status}).issue);
+      checkFindings(answer);
+      for (const [name,digest] of Object.entries(findings.unchangedValidators)) {
+        const saved = await read('/workspace/engineering/sql/estate/objects/analysis.' + name);
+        assert.equal(saved.digest,digest,name);
+      }
+    }
     const liveDoc = reportDocument(preview,{ result,given:{ ticker:'MSFT' },outcome:result.status });
     assert.ok(!liveDoc.issue && liveDoc.blocks.length);
     const liveHtml = shellHtml(D,{ ...draft,build:{ ...draft.build,preview:{ ...preview, document:liveDoc } } });

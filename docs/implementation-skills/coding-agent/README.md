@@ -704,6 +704,33 @@ The fixture report has five errors and four warnings. The earlier live report ha
 The [live request checked in the SEJ inspector](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-executive-financial-report&run=24fcd62e-25c5-e236-bb24-388c87542f8f&look=estate&at=observe&n=1) has five errors and four warnings. The inspector shows 181 operations and 533 expressions across 30 invocations.
 Each trace contains 29 child calls, 30 scenario visits and 30 returns.
 
+#### MSFT validation regressions
+
+The [reviewable regression contract](../../../live-circuit/circuit/agent/frontend/fixtures/report-findings.json) binds the saved page's
+`validation-findings` scenario to the canonical circuits, source visits and affected operations.
+The [signed-in check](../../../live-circuit/circuit/agent/frontend/run-project.staging.test.mjs) verifies the original failures separately from any later repair.
+In Project code, open **Inspect SEJ** on the MSFT fixture or open the 24fcd62e request in **Previous runs**. The numbers below are operation cursors.
+
+| Circuit | Fixture / live | Evidence to check |
+| --- | --- | --- |
+| Read Yahoo financial statements | 997 / 850 | The statement rows include calculated capital expenditure, indirect operating cash flow, diluted weighted average shares and net income available to common stockholders. Ordinary Shares Number is absent. |
+| Normalize financial position | 1484, 1486 / 1337, 1339 | The provider returned trailing interest expense. The trailing EBITDA entry only has metadata. The normalizer requires a dated pair. It also looks for the older statement labels and falls back to the financial-data free cash flow and reported EPS. |
+| Score financial performance | 1495 / 1348 | Current outstanding shares are available. The DCF has no balance-sheet shares. The P/B validator reads only the latter even though the two reported P/B values agree. |
+| Analyze financial position | 1504 / 1357 | Annual coverage and trailing coverage are distinct. The trailing ratio has no supported pair. Preserve the period, currency and source for both sides. |
+| Generate executive financial report | 1833, 1835, 1837 / 1686, 1688, 1690 | Render, calculation validation and commentary validation. Six of 26 calculation checks failed before three of 15 commentary checks failed. |
+
+In the original fixture, the two statement cash-flow rows imply 59,957 million in free cash flow. The normalizer selected a different provider's 2,994.125056 million.
+The trailing income identity gives 136,061.10212 million. The statement's normalized income is 134,375 million.
+Mapping the new labels alone cannot reconcile that difference. Keep both values and the basis of any adjustment.
+
+Both reports have untitled insights and unmatched figures. The liquidity maximum appears in the rendered scorecard.
+The fixture also uses “out of” for component scores, which the validator treats as an overall score quote.
+The live commentary names trailing P/E without its value. Retain both cases even if model wording changes.
+
+To check a later saved live request set `SFX_CHECK_RUN_PROJECT=1` and `SFX_REPORT_CANDIDATE_RUN` to its ID for the signed-in check.
+The check requires a recorded project request, a successful MSFT report, matching document digests, retention and delivery, and all 41 checks passing without warnings.
+Fixture replay uses recorded provider answers. An unchanged replay reproduces the original findings. A repair needs separate evidence from the changed providers and the calling report.
+
 ### Generate an executive report in Project code
 
 Open [MSFT Executive Report UI](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=06172575-7edd-fef3-21b5-110e9c9675ba&view=assembly).
@@ -719,7 +746,8 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 
 ### Inspect a report request and review its behavior
 
-1. Select a circuit or press **Inspect SEJ**. To inspect an earlier request, choose **Previous runs**. This reads the recorded trace without generating or delivering a new report.
+1. Select a chip in the multi-circuit trace to watch the individual circuit. Project code opens the invocation shown on that chip by execution ID. While the run is live the drawing follows each child call and the next observation in its caller. **Hold**, selecting a step on the drawing, and **Inspect SEJ** let you study one invocation while the stream continues. **Follow live** catches up within the individual circuit view. **Back to trace** restores the overview. **Previous runs** reads the recorded trace without generating or delivering a new report.
+   The [watch-invocation scenario](../../../live-circuit/circuit/agent/frontend/data/interface/run-project.v1.feature) binds to the [consumer contract](../../../live-circuit/circuit/agent/frontend/data/project-behavior.json), [inspector checks](../../../live-circuit/circuit/agent/frontend/request-debug.test.mjs) and [shared circuit drawing checks](../../../live-circuit/circuit/workbench/run-circuits.test.mjs).
 2. Choose an invocation by its number and cursor. **Caller** goes to the invoking operation. Select its child to go down again. **Back** and **Forward** restore the visit and step. Holding a live trace leaves the estate running.
 3. Filter **Observation type**, search by operation or cursor, and step through the results. **First failure** locates the earliest failed observation. Inspect the selected expression, available input and output shapes and execution identities. **Digest only** means the body is unavailable here.
 4. After the run ends, open **Project SEJ** or **Canonical feature**. **Debug source fixture** uses the saved source run identified on screen. Matching requires the same captured graphs and invocation path, including the ordinal among calls from the same operation. If a match is ambiguous or absent the debugger cannot select a fixture. Use **Back to trace** to return.

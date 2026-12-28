@@ -1220,6 +1220,11 @@
   .sr-inspect :is(header,nav) { border-bottom: 1px solid var(--line); }
   .sr-inspect header strong { margin-inline-start: auto; color: var(--muted); font-weight: 500; }
   .sr-inspect nav { color: var(--blue); }
+  .si-circuit { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .si-circuit [role="status"] { padding-bottom: 6px; color: var(--ink); }
+  .sr-app .si-circuit .sr-live-provider { height: clamp(210px, 34vh, 440px); min-height: 150px; resize: vertical; overflow: auto; margin: 0; }
+  .si-circuit [data-t^="operation:"] { cursor: pointer; }
+  .si-circuit [data-t^="operation:"]:focus-visible { outline: 2px solid var(--blue); }
   .rp-behavior { margin: 6px 10px; font-size: 13px; }
   .rp-behavior summary { cursor: pointer; color: var(--blue); }
   .rp-behavior pre { white-space: pre-wrap; font: inherit; overflow-wrap: anywhere; }

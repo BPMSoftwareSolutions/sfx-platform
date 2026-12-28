@@ -3,7 +3,7 @@
 import { retainedRows } from '../../estate-runs.mjs';
 import { validRun, matches } from '../../sej/js/fixture-drafts.js';
 import { runEvents } from '../../sej/js/estate-fixtures.js';
-import { inspectionPanel } from './request-debug.js';
+import { followInvocation, inspectionPanel } from './request-debug.js';
 
 /** @param {any} scope @param {(path:string)=>Promise<any>} read */
 export async function providerHistory(scope, read) {
@@ -92,6 +92,8 @@ export function observeProvider(live, event) {
   const t = live.trace, p = event.payload, root = p?.rootExecutionId;
   if (!Number.isSafeInteger(event.cursor) || event.cursor <= t.after) return;
   t.after = event.cursor;
+  // Include mechanic observations even when the overview only lists calls and returns.
+  if (event.kind !== 'nested-capability-invocation.v1') followInvocation(live,event);
   if (event.kind === 'run.exited') { t.ended = true; t.wait = ''; return; }
   if (!root) return;
   let operation, type, status, reason;
@@ -100,6 +102,7 @@ export function observeProvider(live, event) {
     t.roots.set(root, { name: p.capabilityId, namespace: p.namespaceId, scenario: p.scenarioId,
       parent: p.parentRootExecutionId, stack: [...(parent?.stack ?? [live.provider]), p.capabilityId] });
     type = 'Call';
+    followInvocation(live,event);
     operation = p.invokingCellId?.replace(/^cell:mechanic:/, '');
     status = 'Admitted';
   } else if (live.request && p.testimonyType === 'cell-execution-testimony.v1' && p.cellAltitude === 'scenario') {

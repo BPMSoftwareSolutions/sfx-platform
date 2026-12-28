@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { W, contracts, holds } from '../js/data.js';
 import { projectHandler } from '../js/run-project.js';
 import { reportSource, reportMode } from '../js/report-page.js';
-import { evidenceText, inspectAction, inspectFilter, inspectionControls, inspectionPanel } from '../js/request-debug.js';
-import { recordedRun, traceOf } from '../js/transform-debug.js';
+import { evidenceText, inspectAction, inspectFilter, inspectionControls, inspectionPanel, invocationAtChip, invocationDrawing } from '../js/request-debug.js';
+import { observeProvider, recordedRun, traceOf } from '../js/transform-debug.js';
 
 const contract = W.projectBehavior;
 test('each provider serves exactly the scenarios that require it, and each port resolves once', () => {
   const scenarios = Object.entries({...contract['run-project.v1'],...contract['executive-report-page-request.v1']});
-  assert.equal(scenarios.length,30);
+  assert.equal(scenarios.length,31);
   const consumers = contract.consumers.map(c => c.id);
   assert.deepEqual(new Set(consumers),new Set(scenarios.flatMap(([,s]) => s.providers)));
   assert.equal(new Set(consumers).size,consumers.length);
@@ -48,6 +48,46 @@ function trace() {
   inspectAction(live,'open');
   return live;
 }
+
+test('watch-invocation follows the exact chip, crosses calls, holds for SEJ and catches up in place', () => {
+  const live = { ...trace(), request:true, pending:true, trace:traceOf() };
+  for (const e of live.evidence) observeProvider(live,e);
+  const push = e => { live.evidence.push(e); observeProvider(live,e); };
+  const html = () => inspectionPanel({},live,'request-trace:0',String);
+  const at = () => live.trace.inspect;
+  assert.equal(invocationAtChip(live,'lookup','foreign'),null);
+  const click = invocationAtChip(live,'lookup','child');
+  assert.equal(click,'watch-3');
+  inspectAction(live,click);
+  assert.deepEqual([at().root,at().cursor,at().following],['child',5,true]);
+  assert.match(html(),/Invocation circuit/);
+  live.individual = { root:'child',svg:'<svg id="first-call"></svg>' };
+  assert.match(html(),/first-call/);
+  push({cursor:6,kind:'execution-outcome-returned.v1',payload:{rootExecutionId:'child',outcomeVariant:'DONE'}});
+  push({...live.evidence[1],cursor:7});
+  assert.deepEqual([at().root,at().cursor],['root',7]);
+  assert.doesNotMatch(html(),/first-call/);
+  push({...live.evidence[2],cursor:8,payload:{...live.evidence[2].payload,rootExecutionId:'second'}});
+  assert.deepEqual([at().root,at().cursor],['second',undefined]);
+  assert.equal(invocationAtChip(live,'lookup','child'),'watch-3');
+  assert.equal(invocationAtChip(live,'lookup','second'),'watch-8');
+  push({...live.evidence[4],cursor:9,payload:{...live.evidence[4].payload,rootExecutionId:'second'}});
+  assert.equal(at().cursor,9);
+  inspectAction(live,'event-9');
+  push({...live.evidence[1],cursor:10});
+  assert.deepEqual([at().root,at().cursor,at().following],['second',9,false]);
+  assert.match(html(),/Follow live/);
+  inspectAction(live,'follow-call');
+  assert.deepEqual([at().root,at().cursor],['root',10]);
+  inspectAction(live,'hold-call');
+  assert.equal(at().following,false);
+  const altered = structuredClone(contract);
+  altered['run-project.v1']['watch-invocation'].implementation = [];
+  assert.equal(invocationDrawing(live,altered),null);
+  assert.equal(invocationAtChip(live,'lookup','child',altered),null);
+  inspectAction(live,'overview');
+  assert.equal(at(),null);
+});
 
 test('inspect-expressions uses the contract for labels, visibility, guard evaluation and dispatch', () => {
   const live = trace(), edited = structuredClone(contract);

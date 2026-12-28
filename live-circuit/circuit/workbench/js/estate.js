@@ -35,6 +35,18 @@ export function drawEstate(S, D) {
   const L = D.look.estate, W = D.surface.estate;
   const result = S.history.estate;
   const flat = flatten(result);
+  // A single observation uses the same layout and lights as its chip. A sibling
+  // with the same capability cannot supply a missing execution or its outcome.
+  if (D.individual) {
+    const call = D.focusKey == null ? null : flat.find((/** @type {any} */ r) => r.key === D.focusKey);
+    const c = call && S.E.circuits[call.cap];
+    if (!call?.r || !c || c.unread?.['/']) return { svg:'', w:0, h:0, chips:[], flat, result };
+    const cap = call.cap, own = call.r;
+    const lay = layoutCircuit(c,S.E.roles.filter((/** @type {any} */ r) => r.capability === cap && live(r)),D.look.layout,{ edit:false, kernels:kernelsHeld(S.E,D) });
+    const lights = lightsOf(S.E,D,cap,own,null);
+    const observed = fill(D.surface.circuit.observed,{id:own.outcome.id,n:own.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length,of:own.steps.length});
+    return { svg:drawCircuit(lay,{ D,c,cap,lights,observed,observeOnly:true,inspect:false }), w:lay.w,h:lay.h,chips:[],flat,result };
+  }
   /** @type {Map<string, any>} */
   const chips = new Map();
   for (const x of flat) {
@@ -109,7 +121,9 @@ export function drawEstate(S, D) {
     const words = W.ends[ch.end];
     // The chip names the scenario its circuit draws when its capability has more than one, and how many.
     const sx = scenarioOf(D, S.E, ch.cap), many = sx.scenarios.length > 1, said = many ? fill(W.scenario, { scenario: sx.scenario, n: sx.scenarios.length, cap: sx.cap }) : ch.cap;
-    out.push(`<g class="chip end-${ch.end}" style="--i:${i}" data-t="chip:${esc(ch.cap)}"${focus ? ' aria-current="step"' : ''} data-cmd="${cmd({ open: ch.cap })}" tabindex="0" role="button" aria-label="${esc(fill(W.chipAria, { id: said, end: fill(words, { id: shown.outcome.id }) }))}">${many ? `<title>${esc(said)}</title>` : ''}`);
+    const root = D.invocationRoots?.get(shown.key);
+    const identity = root ? ` data-invocation="${esc(root)}"` : '';
+    out.push(`<g class="chip end-${ch.end}" style="--i:${i}" data-t="chip:${esc(ch.cap)}"${focus ? ' aria-current="step"' : ''}${identity} data-cmd="${cmd({ open: ch.cap })}" tabindex="0" role="button" aria-label="${esc(fill(W.chipAria, { id: said, end: fill(words, { id: shown.outcome.id }) }))}">${many ? `<title>${esc(said)}</title>` : ''}`);
     out.push(`<rect class="chip-box" x="${ch.x}" y="${ch.y}" width="${ch.w}" height="${ch.h}" rx="12"/>`);
     if (c?.emblem) out.push(`<image href="${esc(fill(D.look.art, c.emblem))}" x="${ch.x + 10}" y="${ch.y + 7}" width="22" height="22"/>`);
     else out.push(glyph(D.kinds.kinds.capability.glyph, ch.x + 12, ch.y + 9, 18, 'chip-g'));

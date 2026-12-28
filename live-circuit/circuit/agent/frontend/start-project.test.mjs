@@ -67,6 +67,7 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'live-input': ['ide-js','run-scenario-circuit'],
     'working-circuit': ['ide-js','run-scenario-circuit'],
     'live-children': ['run-scenario-circuit','run-stream'],
+    'watch-invocation': ['ide-js','run-stream'],
     'inspect-call': ['ide-js','run-stream'],
     'inspect-expressions': ['ide-js','sej-editor','run-stream'],
     'debug-visit': ['ide-js','sej-editor','run-reads'],

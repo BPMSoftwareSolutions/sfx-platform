@@ -115,6 +115,18 @@ Feature: Build and run the software from a source run
     And the response keeps the trace until I change the request
     And missing circuit evidence is shown as unavailable
 
+  @scenario:watch-invocation @providers:ide-js,run-stream
+  Scenario: Watch one circuit in the running trace
+    Given Live preview shows several circuits
+    When I select a circuit in the trace
+    Then I see that invocation on its own circuit
+    And its steps and outcome update as they arrive
+    And I follow execution into each child and back to its caller
+    And I can distinguish repeated calls to the same capability
+    And I can hold the circuit or select an executed operation to inspect its SEJ
+    And Follow live shows the current circuit and its latest observation
+    And Back to trace returns to the other circuits without another request
+
   @scenario:inspect-call @providers:ide-js,run-stream
   Scenario: Follow one of several calls to the same capability
     Given the trace contains repeated calls

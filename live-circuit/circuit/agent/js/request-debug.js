@@ -49,6 +49,36 @@ export function callsOfTrace(live) {
   return calls(live.evidence ?? [],live.provider,live.entryRoot,live.fixture && live.pending ? live.trace.after : Infinity);
 }
 
+/** @param {any} live @param {any} [contract] */
+export function invocationDrawing(live,contract = W.projectBehavior) {
+  const binding = contract.interface.circuit, at = live.trace.inspect;
+  if (!at || projectHandler(binding,contract) !== 'request-debug.js#invocationDrawing') return null;
+  return { ...binding, root:at.root, cursor:at.following ? live.trace.after : at.through };
+}
+
+/** A chip is bound by its displayed execution, never by the first match.
+ * @param {any} live @param {string} name @param {string|null} root @param {any} [contract] */
+export function invocationAtChip(live,name,root,contract = W.projectBehavior) {
+  if (!root || !projectHandler(contract.interface.circuit,contract)) return null;
+  const call = callsOfTrace(live).find(c => c.name === name && c.root === root);
+  return call ? 'watch-' + call.cursor : null;
+}
+
+/** Follow the same stream in detail. A return stays visible until another
+ * invocation or a caller observation takes over. Never change a held selection.
+ * @param {any} live @param {any} event */
+export function followInvocation(live,event) {
+  const t = live.trace, p = event.payload, root = p?.rootExecutionId;
+  if (!live.request || !root || (live.entryRoot && root !== live.entryRoot && !t.roots.has(root))) return;
+  const operation = event.kind === 'observation' && p.testimonyType === 'cell-execution-testimony.v1' && p.cellAltitude === 'mechanic';
+  if (!(operation || (event.kind === 'nested-capability-invocation.v1' && p.kind === 'admission') ||
+      event.kind === 'execution-outcome-returned.v1' || p.cellAltitude === 'scenario')) return;
+  const last = t.latestStep ??= new Map();
+  if (operation) last.set(root,event.cursor);
+  t.active = {root,cursor:last.get(root),through:event.cursor};
+  if (t.inspect?.following) Object.assign(t.inspect,t.active);
+}
+
 /** @param {any} project @param {any} call @param {any} event */
 export function locateStep(project,call,event) {
   const p = event?.payload, operation = p?.cellId?.split(':')[2];
@@ -109,7 +139,8 @@ export function sourceVisit(project,list,call) {
 /** @param {any} project @param {any} live */
 export function projectAtStep(project,live) {
   const list = callsOfTrace(live), at = live.trace.inspect, call = list.find(c => c.root === at?.root);
-  const event = call?.steps.find((/** @type {any} */ e) => e.cursor === at.cursor) ?? call?.steps[0];
+  const event = call?.steps.find((/** @type {any} */ e) => e.cursor === at.cursor) ??
+    (at?.following ? call?.steps.at(-1) : call?.steps[0]);
   const position = locateStep(project,call,event);
   const visit = sourceVisit(project,list,call);
   return { ...position, call, event, list, visit:visit && visit.path === position.file?.path ? visit : null };
@@ -123,23 +154,35 @@ const label = e => e.payload.cellId.slice('cell:mechanic:'.length);
 export function inspectAction(live,action) {
   const t = live.trace, list = callsOfTrace(live), old = t.inspect, row = t.rows[t.index];
   if (action === 'overview') { t.inspect = null; return; }
+  if (action === 'hold-call' || action === 'follow-call') {
+    if (!old) return;
+    const resume = action === 'follow-call';
+    t.follow = old.following = resume;
+    if (resume) {
+      Object.assign(old,t.active,{filter:'',query:''});
+      t.index = t.rows.length - 1;
+    } else old.through = t.after;
+    return;
+  }
   const back = t.back ??= [], forward = t.forward ??= [];
   let call = list.find(c => c.root === (old?.root ?? row?.root)) ?? list[0];
   if (!call) { t.notice = 'No captured circuit for this invocation.'; return; }
   let cursor = old?.cursor, filter = old?.filter || '', query = old?.query || '';
-  const history = action === 'back' || action === 'forward';
+  const history = action === 'back' || action === 'forward', watch = action.startsWith('watch-');
+  let through = t.after;
   if (history) {
     const next = (action === 'back' ? back : forward).pop();
     if (!next) return;
     (action === 'back' ? forward : back).push(old);
     call = list.find(c => c.root === next.root);
     if (!call) return;
-    ({ cursor,filter,query } = next);
-  } else if (action.startsWith('call-') || action === 'parent') {
+    ({ cursor,filter,query,through } = next);
+  } else if (watch || action.startsWith('call-') || action === 'parent') {
     const child = call;
-    call = list.find(c => action === 'parent' ? c.root === child.parent : c.cursor === Number(action.slice(5)));
+    call = list.find(c => action === 'parent' ? c.root === child.parent : c.cursor === Number(action.slice(watch ? 6 : 5)));
     if (!call) return;
     cursor = action === 'parent' ? call.steps.find((/** @type {any} */ e) => e.payload.cellExecutionId === child.caller)?.cursor : null;
+    if (watch) cursor = call.steps.at(-1)?.cursor;
     filter = query = '';
   } else if (action === 'fault') {
     const failed = list.flatMap(c => c.steps).filter(e => e.payload.disposition === 'failed').sort((a,b) => a.cursor-b.cursor)[0];
@@ -149,6 +192,7 @@ export function inspectAction(live,action) {
     filter = query = '';
   } else if (action.startsWith('event-')) {
     cursor = Number(action.slice(6));
+    if (!call.steps.some((/** @type {any} */ e) => e.cursor === cursor)) return;
     if (!filtered(call.steps,old).some(e => e.cursor === cursor)) filter = query = '';
   } else if (action === 'clear') filter = query = '';
   else if (action === 'next' || action === 'previous') {
@@ -163,8 +207,9 @@ export function inspectAction(live,action) {
     forward.length = 0;
   }
   if (!old) { back.length = 0; forward.length = 0; }
-  t.inspect = { root:call.root, cursor:step?.cursor, filter, query };
-  t.follow = false;
+  const following = watch && !!live.pending;
+  t.inspect = { root:call.root, cursor:step?.cursor, filter, query, through, following };
+  t.follow = following;
   t.wait = t.notice = '';
   if (row?.root !== call.root) {
     const index = t.rows.findIndex((/** @type {any} */ r) => r.root === call.root);
@@ -184,6 +229,7 @@ function filtered(steps,at) {
 export function inspectFilter(live,name,value) {
   const at = live.trace.inspect, call = callsOfTrace(live).find(c => c.root === at?.root);
   if (!at || !call) return;
+  if (at.following) inspectAction(live,'hold-call');
   at[name] = value;
   const items = filtered(call.steps,at);
   if (!items.some(e => e.cursor === at.cursor)) at.cursor = items[0]?.cursor;
@@ -219,6 +265,7 @@ export function inspectionControls(project,live,contract = W.projectBehavior) {
   const {call,list,event,file,visit} = position;
   const steps = call && at ? filtered(call.steps,at) : [], index = steps.indexOf(event);
   const facts = /** @type {Record<string,any>} */ ({
+    following:live.pending && at?.following, held:live.pending && !at?.following,
     past:t.back?.length, future:t.forward?.length, caller:call?.parent,
     failure:list.some(c => c.steps.some((/** @type {any} */ e) => e.payload.disposition === 'failed')),
     previous:index > 0, next:index >= 0 && index+1 < steps.length, filtered:at?.filter || at?.query,
@@ -251,7 +298,10 @@ export function inspectionPanel(project,live,scope,esc,contract = W.projectBehav
   const into = (/** @type {any} */ c) => btn('call-' + c.cursor,tag(c));
   const jump = (/** @type {any} */ e, /** @type {string} */ name) => btn('event-' + e.cursor,name);
   const code = source == null || classifiedIn(source) || holdsCredential(JSON.stringify(source)) ? '' : JSON.stringify(source,null,2);
-  const origin = live.fixture ? 'Fixture replay' : live.recorded ? 'Recorded live run' : live.pending ? 'Held · live run continues' : 'Live run';
+  const origin = live.fixture ? 'Fixture replay' : live.recorded ? 'Recorded live run' : live.pending ? at.following ? 'Live' : 'Held · live run continues' : 'Live run';
+  const lens = invocationDrawing(live,contract);
+  const drawing = live.individual?.root === call.root ? live.individual : null;
+  const state = call.end?.payload?.outcomeVariant || call.visits.at(-1)?.payload.disposition || (live.pending ? 'In progress' : 'No return');
   const links = p && call.steps.filter((/** @type {any} */ e) => e.payload.cellExecutionId === p.parentCellExecutionId);
   const callsHere = p && children.filter(c => c.caller && c.caller === p.cellExecutionId);
   const locked = !!live.pending || !!live.loading;
@@ -259,11 +309,16 @@ export function inspectionPanel(project,live,scope,esc,contract = W.projectBehav
     `<div><strong>${title}</strong> ${esc(shape?.contractId || '')}<pre>${esc(evidenceText(shape))}</pre></div>`;
   return `<section class="sr-inspect" aria-label="SEJ inspector" data-inspection="${scope}">
     <header>${buttons('navigation')}
-      ${live.pending ? `<button type="button" class="tb" data-t="${scope}:live">${live.fixture ? 'Follow replay' : 'Follow live'}</button>` : ''}
       <strong>${esc(origin)} · ${list.length} invocations · ${list.reduce((n,c) => n+c.steps.length,0)} observations</strong>
       </header>
     ${behaviorPanel(controls.map(c => c.scenario),esc)}
     <nav aria-label="Call stack">${trail.map(c => c === call ? `<strong>${esc(tag(c))}</strong>` : into(c)).join(' → ')}</nav>
+    ${lens ? `<section class="si-circuit" aria-label="${esc(lens.label)}">
+      <div role="status"><strong>${esc(tag(call))}</strong> · ${esc(state)} · ${call.steps.length-count} operations · ${count} expressions</div>
+      <div class="ca-circuit wb-surface sr-live-provider" data-invocation="${esc(call.root)}">
+        ${drawing?.svg || `<p>${esc(drawing?.unavailable ? lens.unavailable : lens.waiting)}</p>`}
+      </div>
+    </section>` : ''}
     <div class="si-grid">
       <section><h3>Invocations</h3><div class="si-list" aria-label="Invocations">
         ${list.map(c => `<button type="button" data-t="${scope}:inspect-call-${c.cursor}" aria-current="${c===call}">
