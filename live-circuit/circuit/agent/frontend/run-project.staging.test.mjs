@@ -26,8 +26,8 @@ const endpoint = 'https://api-staging.sidefx.io';
 const id = '06172575-7edd-fef3-21b5-110e9c9675ba';
 const runId = '47acf817-a698-445a-af1c-21ec42108ed4';
 const assembler = '100adcb6-9c76-2505-7f97-3fbac9106134';
-const builtRun = '7edd8a1e-8363-1d37-c8f1-29c1afb2a03e';
-const liveRun = 'f6db620e-25bd-2a87-0fb2-91ee003b9514';
+const builtRun = '6af39f8f-3de6-47d7-9558-9e1ead364e83';
+const liveRun = 'cb1e08c0-c572-8565-b927-9aaaeeaf2ba2';
 
 // Read the receipt issued by the estate separately from the files retained by
 // identity. A projected manifest alone cannot establish a successful build.
@@ -179,6 +179,9 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     for (const part of ['Fixture replay','Validation findings','Executive summary','<table>','Download Markdown','30 scenario visits'])
       assert.ok(htmlFixture.includes(part),part);
     for (const c of fixture.result.validation.checks.filter(c => !c.passed)) assert.ok(htmlFixture.includes(c.id));
+    opened.document.expanded = true;
+    stepTrace(opened.calls[0].trace,'start');
+    assert.match(panel(),/<details class="rp-validation rp-review" open>/);
     const spoiled = { ...fixture.result,delivery:{ ...fixture.result.delivery,content:'<img onerror=alert()>' } };
     assert.ok(reportDocument(opened,{ ...fixture,result:spoiled }).issue);
     assert.throws(() => reportDocument(opened,{ ...fixture,given:{ ticker:'OTHER' } }),/does not match/);
@@ -209,6 +212,10 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.equal(result.deliveryDisposition, 'DELIVERED');
     const liveDoc = reportDocument(preview,{ result,given:{ ticker:'MSFT' },outcome:result.status });
     assert.ok(!liveDoc.issue && liveDoc.blocks.length);
+    const liveHtml = shellHtml(D,{ ...draft,build:{ ...draft.build,preview:{ ...preview, document:liveDoc } } });
+    for (const part of ['Live data','Validation findings','COMMITTED','DELIVERED','Executive summary','<table>'])
+      assert.ok(liveHtml.includes(part),part);
+    for (const c of result.validation.checks.filter(c => !c.passed)) assert.ok(liveHtml.includes(c.id));
     assert.equal(observed.at(-1).payload.state, 'completed');
     for (const event of observed) observeProvider(fresh,event);
     const childCalls = observed.filter(e => e.kind === 'nested-capability-invocation.v1' && e.payload.kind === 'admission');

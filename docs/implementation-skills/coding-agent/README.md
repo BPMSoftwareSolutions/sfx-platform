@@ -696,11 +696,12 @@ Set `SFX_CHECK_RUN_PROJECT=1` for that test. The source run reached 17 distinct 
 The page's three authored cases are separate from those visits. The check admits no runs. It compares the
 [assembler's saved Gherkin](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=100adcb6-9c76-2505-7f97-3fbac9106134&view=assembly)
 with the selected estate feature, the project's binding with the resolved declaration, and the
-[build receipt](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=assemble-software&run=7edd8a1e-8363-1d37-c8f1-29c1afb2a03e&look=estate&at=observe&n=1)
+[build receipt](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=assemble-software&run=6af39f8f-3de6-47d7-9558-9e1ead364e83&look=estate&at=observe&n=1)
 with the saved manifest and every file it names. It compares the 29 child calls and 30 scenario visits of the
-[assembled page's live request](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-executive-financial-report&run=f6db620e-25bd-2a87-0fb2-91ee003b9514&look=estate&at=observe&n=1)
+[assembled page's live request](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-executive-financial-report&run=cb1e08c0-c572-8565-b927-9aaaeeaf2ba2&look=estate&at=observe&n=1)
 with the viewer's rows. Report generation, retention and delivery have separate evidence from financial validation.
-This report's validator returned four errors and four warnings.
+The fixture report has five errors and four warnings. The live report has four errors and three warnings.
+Each trace contains 29 child calls, 30 scenario visits and 30 returns.
 
 ### Generate an executive report in Project code
 

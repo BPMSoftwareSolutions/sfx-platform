@@ -3080,6 +3080,12 @@ if (FRONTEND) {
     edits();
     drawFrontend();
   };
+  root.addEventListener('toggle', (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLDetailsElement) || !el.matches('.rp-validation')) return;
+    const doc = fk?.S.resolution?.build?.preview?.document;
+    if (doc) doc.expanded = el.open;
+  },true);
   root.addEventListener('input', (e) => {
     const el = e.target;
     if (el instanceof HTMLInputElement && el.hasAttribute('data-report-ticker')) {

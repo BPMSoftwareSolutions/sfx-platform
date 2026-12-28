@@ -191,7 +191,7 @@ function documentHtml(doc,esc) {
   return `<div class="rp-company"><h2>${esc(a.companyName || a.ticker)}</h2>${esc(a.ticker)} · ${esc(a.status)} ${esc(a.generatedAt || '')}</div>
     <p role="${outcome.classification === 'failure' ? 'alert' : 'status'}">${esc(outcome.says)}</p>
     <dl>${stats.map(([key,value]) => `<div><dt>${key}</dt><dd>${esc(String(value ?? 'Unavailable'))}</dd></div>`).join('')}</dl>
-    <details class="rp-validation${findings.length || validation?.errors || validation?.warnings ? ' rp-review' : ''}">
+    <details class="rp-validation${findings.length || validation?.errors || validation?.warnings ? ' rp-review' : ''}"${doc.expanded ? ' open' : ''}>
       <summary>Validation findings · ${esc(a.validationStatus || validation?.status || 'Unavailable')}${validation ?
         ` · ${esc(String(validation.errors ?? '—'))} errors · ${esc(String(validation.warnings ?? '—'))} warnings` : ''}</summary>
       ${findings.map((/** @type {any} */ c) => `<p><b>${esc(c.severity)} · ${esc(c.id)}</b><br>${esc(c.detail ?? 'Detail unavailable')}</p>`).join('') || '<p>No failed checks supplied.</p>'}

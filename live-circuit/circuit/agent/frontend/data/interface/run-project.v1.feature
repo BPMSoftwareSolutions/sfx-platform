@@ -145,4 +145,5 @@ Feature: Build and run the software from a source run
     Then I see the company, score, grade, save and delivery results
     And I can read the report sections and tables
     And Validation findings shows the errors and warnings even when the report is ready
+    And Validation findings stays open while I inspect child calls
     And missing report content is shown as unavailable
