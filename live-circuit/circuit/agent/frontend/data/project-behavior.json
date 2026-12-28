@@ -212,7 +212,7 @@
   "debug-visit": {
    "given": "I am inspecting a completed call that matches a saved scenario",
    "when": "I open Project SEJ or Canonical feature",
-   "then": ["I reach the selected scenario in the local debugger","I can set a breakpoint and debug the selected fixture locally","a source fixture is labelled separately from the live run","Step into opens the recorded child at its first operation","Step out returns to the next operation in the caller","Continue stops at a breakpoint in the child","Back to trace restores the report and my inspection without another request"],
+   "then": ["I reach the selected scenario in the local debugger","I can set a breakpoint and debug the selected fixture locally","a source fixture is labelled separately from the live run","Step into opens the recorded child at its first operation","Step out returns to the next operation in the caller","Continue stops at a breakpoint in the child","the breakpoint message clears when I remove it or step away","Back to trace restores the report and my inspection without another request"],
    "providers": ["ide-js","sej-editor","run-reads"],
    "implementation": ["request-debug.js#sourceVisit","resolution-view.js#openInspectedStep","project-files.js#workspaceAction"],
    "proof": "run-project.staging.test.mjs"

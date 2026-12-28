@@ -142,6 +142,7 @@ Feature: Build and run the software from a source run
     And Step into opens the recorded child at its first operation
     And Step out returns to the next operation in the caller
     And Continue stops at a breakpoint in the child
+    And the breakpoint message clears when I remove it or step away
     And Back to trace restores the report and my inspection without another request
 
   @scenario:reopen-request @providers:ide-js,run-reads

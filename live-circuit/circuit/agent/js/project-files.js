@@ -613,7 +613,7 @@ function tick(frames, command) {
 /** @param {any} ide @param {string} command */
 function advance(ide, command) {
   const { frames, last } = tick(ide.frames, command);
-  return frames.length ? pausedAt(ide, frames, last) : finish(ide, last);
+  return frames.length ? pausedAt({ ...ide, hit:null }, frames, last) : finish(ide, last);
 }
 
 /** A breakpoint's condition, read by rule: an SEJ expression of the kernel's operators, reading only the circuit's given and the steps
@@ -798,14 +798,16 @@ export function workspaceAction(D, s, api, target) {
       const points = { ...ide.points, [file.path]: mine };
       if (!Object.keys(mine).length) delete points[file.path];
       // Not paused, the line the breakpoint stands on comes into view.
-      return change({ points, editing: ide.editing && !points[ide.editing.path]?.[ide.editing.step] ? null : ide.editing, ...(ide.frames.length ? {} : { focus: step, highlight: null }) });
+      return change({ points, hit:ide.hit && !points[ide.hit.path]?.[ide.hit.step] ? null : ide.hit,
+        editing: ide.editing && !points[ide.editing.path]?.[ide.editing.step] ? null : ide.editing, ...(ide.frames.length ? {} : { focus: step, highlight: null }) });
     }
     case 'unpoint': {
       const [path, step] = arg.split('#'), mine = { ...(ide.points[path] ?? {}) };
       delete mine[step];
       const points = { ...ide.points, [path]: mine };
       if (!Object.keys(mine).length) delete points[path];
-      return change({ points, editing: ide.editing?.path === path && ide.editing.step === step ? null : ide.editing });
+      return change({ points, hit:ide.hit?.path === path && ide.hit.step === step ? null : ide.hit,
+        editing: ide.editing?.path === path && ide.editing.step === step ? null : ide.editing });
     }
     case 'condition': {
       const [path, step] = arg.includes('#') ? arg.split('#') : [file.path, arg];

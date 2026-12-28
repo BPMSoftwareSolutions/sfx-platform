@@ -322,6 +322,16 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     const breakpoint = apply(D,{...atScore,ide:{...atScore.ide,points:marked.ide.points}},'ide:resume');
     assert.equal(breakpoint.ide.hit?.path,child.path);
     assert.equal(breakpoint.ide.focus,entered.ide.focus);
+    assert.equal(apply(D,breakpoint,'ide:point:' + entered.ide.focus).ide.hit,null);
+    const nextOperation = apply(D,breakpoint,'ide:over');
+    assert.equal(nextOperation.ide.hit,null);
+    assert.equal(nextOperation.ide.focus,'normalize');
+    const nested = apply(D,nextOperation,'ide:into');
+    assert.equal(nested.ide.frames.length,3);
+    assert.equal(nested.ide.frames.at(-1).path,project.suite.visits.find(v => v.capability === 'normalize-financial-position').path);
+    const returnedToCaller = apply(D,apply(D,nested,'ide:out'),'ide:out');
+    assert.equal(returnedToCaller.ide.focus,'analyze');
+    assert.equal(returnedToCaller.ide.hit,null);
     assert.equal(apply(D,breakpoint,'ide:resume').ide.result?.holds,true);
     inspectAction(fresh,'overview');
     assert.ok(completed.some(row => row.name === 'http-exchange' && row.stack.length > 2));
