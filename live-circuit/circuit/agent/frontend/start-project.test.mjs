@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { W as A } from '../js/data.js';
+import { W as A, contracts } from '../js/data.js';
 import { problems } from '../../contract-check.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
@@ -15,6 +15,7 @@ import { ideChoose, ideTargets, startRequest, startWaits } from '../js/ide.js';
 import registry from '../registry.json' with { type: 'json' };
 
 const FILE = 'frontend/data/interface/start-project.v1.feature';
+const RUN = 'frontend/data/interface/run-project.v1.feature';
 const spec = featureOfGherkin(readFileSync(new URL(`../${FILE}`, import.meta.url), 'utf8')).spec;
 const W = A.frontendIde.projects, B = A.resolutionBuild;
 const projects = [{ projectId: 'p-1', name: 'orders-db' }, { projectId: 'p-2', name: 'tiny-svg-editor' }];
@@ -28,11 +29,36 @@ const create = (html) => html.match(/<button[^>]*data-t="project:create"[^>]*>/g
 const waitsSaid = (/** @type {string} */ what) => W.waits.said.replace('{what}', what);
 
 test('the feature is Project code\'s own interface decision: registered, served as text and read by the one engine', () => {
-  assert.deepEqual(registry.interface, [FILE, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature']);
+  assert.deepEqual(registry.interface, [FILE, RUN, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature']);
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
-  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused']);
+  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused']);
   assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository', 'run']);
+});
+
+test('run-project.v1 binds the controls, input schema and providers to the registered feature', () => {
+  const run = featureOfGherkin(readFileSync(new URL('../' + RUN, import.meta.url), 'utf8')).spec;
+  const schema = contracts.get('frontend/contracts/run-project.schema.json');
+  assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + RUN), ['agent/' + RUN, 'text/plain; charset=utf-8']);
+  assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/run-project.js'));
+  assert.equal(run.id, 'run-project.v1');
+  assert.ok(schema.$id.endsWith('/' + run.input.contract + '.json'));
+  assert.deepEqual(schema.required, run.input.fields.map((/** @type {any} */ f) => f.name));
+  assert.deepEqual(schema.properties, Object.fromEntries(run.input.fields.map((/** @type {any} */ f) => [f.name, f.schema])));
+  assert.deepEqual(schema.properties.runId, contracts.get('frontend/contracts/estate-project.schema.json').properties.origin.properties.runId);
+  assert.deepEqual(run.outcomes.map((/** @type {any} */ o) => o.id), ['READY','BLOCKED']);
+  const uses = Object.fromEntries(run.scenarios.map((/** @type {any} */ sc) => [sc.id, sc.providers]));
+  assert.deepEqual(uses, {
+    'all-scenarios': ['ide-js','run-reads'],
+    'automatic-fixtures': ['run-reads','sej-editor'],
+    'linked-replay': ['sej-editor'],
+    'incomplete-run': ['run-reads','sej-editor'],
+    'assemble-page': ['sej-editor','assemble-software'],
+    'import-page': ['ide-js','sej-editor'],
+    'live-input': ['ide-js','run-scenario-circuit'],
+    'working-circuit': ['ide-js','run-scenario-circuit'],
+  });
+  assert.deepEqual(new Set(Object.values(uses).flat()), new Set(run.providers.map((/** @type {any} */ p) => p.id)));
 });
 
 test('one-way-in: Project code shows the engineer\'s projects and one New project: its name, what it starts from, and Create', () => {
@@ -109,6 +135,38 @@ test('start-run: named, A run chosen and its id entered, Create asks for the run
   const out = new Set();
   ideTargets(D, S, out);
   assert.ok(out.has('start:run') && out.has('project:create'));
+});
+
+test('start-run-ui: an Explorer link and a bare ID select the same run, with an independent choice to open Build', () => {
+  const run = '47acf817-a698-445a-af1c-21ec42108ed4';
+  const link = 'https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=request-capability-from-objective-v3&run=' + run + '&look=estate&at=observe&n=1';
+  for (const runId of [run, ' ' + link + ' ', '/circuit/explorer?run=' + run]) {
+    const { D, S } = at({ projectName: 'MSFT Executive Report UI', start: 'run', runId, runUi: true });
+    const r = startRequest(D, S);
+    assert.deepEqual(r, { name: S.form.projectName, start: 'run', capabilities: [], interface: 'ui', repository: null, run });
+    assert.deepEqual(held(r), []);
+    const html = ideChoose(D, S);
+    assert.match(html, /data-form="runUi" checked/);
+    assert.ok(html.includes(W.start.software.opens) && html.includes(W.runUi));
+    assert.match(ideChoose({ ...D, making: true }, S), /data-form="runUi" checked disabled/);
+    assert.match(ideChoose({ ...D, making: 'RUN_NOT_READ' }, S), /data-form="runUi" checked/);
+    const off = { ...D, sejOffered: false };
+    assert.doesNotMatch(ideChoose(off, S), /data-form="runUi"/);
+    assert.equal(startRequest(off, S)?.interface, null);
+    assert.equal(startRequest(D, { ...S, form: { ...S.form, start: 'empty' } })?.interface, null);
+    assert.equal(startRequest(D, { ...S, form: { ...S.form, runUi: false, sejReach: 'ui' } })?.interface, null);
+  }
+});
+
+test('invalid-run-link: do not select an ambiguous run or use a different route as a run', () => {
+  for (const runId of ['/circuit/explorer?capability=12345678', '/circuit/explorer?run=12345678&run=abcdefgh',
+    '/circuit/explorer?run=1234567', '/circuit/explorer?run=12345678%2Fother', '/circuit/agent?run=12345678',
+    'javascript:/circuit/explorer?run=12345678', 'https://example.com/circuit/explorer#run=12345678']) {
+    const { D, S } = at({ projectName: 'report', start: 'run', runId, runUi: true });
+    assert.equal(startRequest(D, S), null, runId);
+    assert.equal(startWaits(D, S), W.waits.run);
+    assert.match(create(ideChoose(D, S))[0], /disabled/);
+  }
 });
 
 test('create-waits: while New project leaves something unsaid, Create stays unlit and says beside it what it waits for', () => {

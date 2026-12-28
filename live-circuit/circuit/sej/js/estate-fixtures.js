@@ -665,5 +665,12 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
       Object.assign(recorded[0], { missingCapture: true });
     reviewed[0].circuit.recorded = recorded;
   }
-  return { input, rows: groups.flat(), recorded };
+  // An invocation with a broken parent link may have been excluded by executionsOf.
+  // Consumers claiming complete coverage must still account for those visits.
+  const reviewedCursors = new Set(recorded.flatMap(x => x.visits.map((/** @type {any} */ v) => v.cursor)));
+  const unmatched = estate.child ? [] : events.filter(e => e.kind === 'observation' &&
+    e.payload?.testimonyType === 'cell-execution-testimony.v1' && e.payload.cellAltitude === 'scenario' &&
+    !reviewedCursors.has(e.cursor)).map(e => ({ cursor: e.cursor, scenario: e.payload.cellId.slice('cell:scenario:'.length),
+      issue: W.childMissing }));
+  return { input, rows: groups.flat(), recorded, unmatched };
 }

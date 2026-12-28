@@ -282,9 +282,12 @@ export function convertedSnapshot(name, { estateModel, runs, capabilities, gaps,
 export function runProjectPins(choices, reached, runId) {
   const short = String(runId).slice(0, 8);
   const pins = /** @type {any[]} */ ([]), gaps = /** @type {any[]} */ ([]);
-  for (const c of reached) {
+  const distinct = new Map(reached.map(c => [JSON.stringify([c.namespace, c.capability]), c]));
+  for (const c of distinct.values()) {
     const matches = choices.filter((x) => x.pin.capabilityId === c.capability && (!c.namespace || x.pin.namespaceId === c.namespace));
-    if (matches.length === 1) pins.push(matches[0].pin);
+    if (matches.length === 1) {
+      if (!pins.includes(matches[0].pin)) pins.push(matches[0].pin);
+    }
     else gaps.push({ capabilityId: c.capability, namespaceId: c.namespace ?? '', gap: matches.length ? 'AMBIGUOUS_IN_ESTATE' : 'NOT_IN_ESTATE',
       says: matches.length ? 'Run ' + short + ' reached it, and the estate lists it in ' + matches.length + ' namespaces; the run does not say which.'
         : 'Run ' + short + ' reached it, and the estate\u2019s catalogue does not list it.' });
@@ -331,6 +334,7 @@ function convertedWorkspace(D, state, data, text, kept) {
   if (wrong.length) state.notes.push('Invalid estate project membership in ' + ESTATE_FILE + ' · ' + wrong[0]);
   else {
     state.pins = data.capabilities;
+    if (data.origin) state.origin = data.origin;
     // A gap of no pin's own, such as a capability a run reached that the estate does not list (name-run-gaps), is named here or nowhere.
     for (const g of data.gaps) if (!state.pins.some((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(g))) state.notes.push(g.capabilityId + ' · ' + g.says);
     const twice = new Set(state.pins.map((/** @type {any} */ p) => p.capabilityId).filter((/** @type {string} */ id, /** @type {number} */ i, /** @type {string[]} */ ids) => ids.indexOf(id) !== i));
@@ -384,7 +388,7 @@ function convertedWorkspace(D, state, data, text, kept) {
   }
   const files = Object.values(state.files);
   for (const file of files) for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
-  add(D, state, paths.manifest, { kind: 'manifest', text, value: { capabilities: state.pins, ...(data.origin ? { origin: data.origin } : {}),
+  add(D, state, paths.manifest, { kind: 'manifest', text, value: { capabilities: state.pins, ...(!wrong.length && data.origin ? { origin: data.origin } : {}),
     files: files.map(({ path, digest }) => ({ path, digest })).sort((a, b) => a.path.localeCompare(b.path)) } });
   return state;
 }
@@ -409,8 +413,10 @@ export async function runConverted(project, file, input, { run, admitted = () =>
   if (wrong.length) throw Error([doc.given.contract, wrong[0].at, wrong[0].message].filter(Boolean).join(' · '));
   const now = (await run(hostAdmissionOf(CONVERTER, RUNS.namespace, { capabilities: [{ namespaceId, capabilityId }] })));
   if (now.output?.contractId !== CONVERTER + '-result.v1' || !Array.isArray(now.output.capabilities)) throw Error('The estate’s SEJ could not be read, so nothing was run. ' + (now.code ?? ''));
-  const moved = now.output.capabilities.filter((/** @type {any} */ c) => c.sejDigest !== project.pins.find((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(c))?.sejDigest);
-  if (moved.length || !now.output.capabilities.length) throw Error('Nothing was run. The estate’s SEJ has changed since this project was made · ' + moved.map((/** @type {any} */ c) => c.capabilityId).join(', '));
+  const root = now.output.capabilities.filter((/** @type {any} */ c) => estatePinKey(c) === estatePinKey(file.estate));
+  const moved = now.output.capabilities.filter((/** @type {any} */ c) => !c.sejDigest || c.sejDigest !== project.pins.find((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(c))?.sejDigest);
+  if (root.length !== 1 || root[0].sejDigest !== file.program.kept || moved.length)
+    throw Error('Nothing was run. The estate’s SEJ has changed since this project was made · ' + (moved.map((/** @type {any} */ c) => c.capabilityId).join(', ') || capabilityId));
   const receipt = await run(inputAdmissionOf(capabilityId, namespaceId, { contract: doc.given.contract, schema }, given), admitted);
   if (!receipt.runId) throw Error(receipt.code ?? 'The run was not admitted');
   if (!Object.hasOwn(receipt, 'output')) return { run: receipt.runId, outcome: null, classification: null, says: receipt.code ?? 'No confirmed response' };
@@ -468,12 +474,18 @@ export function debugInput(file) {
 /** @param {any} file @param {any} fixture @param {string} [input] */
 export function debugEstate(file, fixture, input) {
   if (file.error) throw Error(file.error);
+  if (fixture?.circuit && canonical(file.value) !== canonical(file.program.source)) throw Error('Revert this draft to replay the source run.');
   const view = file.value === file.program.source ? file.program :
     { ...file.program, source: file.value, world: { ...file.program.world, [file.scenario]: file.value } };
   if (fixture) {
     const result = verifyFixture(view, fixture);
     if (!result.run) throw Error(result.reason);
-    return { ...result.run, holds: result.state === 'success', detail: result.reason || result.cause };
+    // A complete invocation wraps each scenario. File stepping needs this
+    // scenario's operations, with the whole invocation's verdict and response.
+    const opening = fixture.circuit && result.run.steps[0]?.run;
+    return { ...result.run, ...(opening ? { steps: opening.steps, given: fixture.given, expect: fixture.expect } : {}),
+      holds: result.state === 'success', detail: result.reason || result.cause ||
+        (result.state === 'scenarioMatch' ? 'Scenario matched within its invocation' : '') };
   }
   let draft;
   try { draft = JSON.parse(input ?? debugInput(file)); } catch { throw Error('Check the JSON in My debug input'); }

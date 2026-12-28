@@ -96,7 +96,7 @@ export function draftSummary(boards, id) {
 /** A draft can be completed in place. Only a mandatory call needs an
  * answer before running. The kernel decides conditional calls.
  * @param {any} row @param {any} context @param {any} [circuit] */
-function estateDraft(row, context, circuit) {
+export function estateDraft(row, context, circuit) {
   const first = circuit?.phases[0], answers = { ...row.answers, ...first?.answers };
   const required = context.source.steps.filter((/** @type {any} */ s) => s.bound && !s.bound.when);
   const missing = required.filter((/** @type {any} */ s) => !first?.children[s.name] && !Object.hasOwn(answers, s.name))

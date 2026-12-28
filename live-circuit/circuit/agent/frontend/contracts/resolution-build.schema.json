@@ -280,6 +280,7 @@
    "additionalProperties": false,
    "required": [
     "request",
+    "assemble",
     "manifest",
     "result",
     "spec",
@@ -287,9 +288,13 @@
     "coverage",
     "generation"
    ],
-   "description": "The contracts Build's documents are held to: the request, the manifest the assembler keeps, where the build ends, the feature spec and SEJ source it stores, and what the coverage verifier answers.",
+   "description": "The contracts Build's documents are held to: the request, the assembler's enriched request carrying every document inline, the manifest the assembler keeps, where the build ends, the feature spec and SEJ source it stores, and what the coverage verifier answers.",
    "properties": {
     "request": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
+    },
+    "assemble": {
      "type": "string",
      "pattern": "^[a-z][a-z0-9-]*(\\.v\\d+)?$"
     },

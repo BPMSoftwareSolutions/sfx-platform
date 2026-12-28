@@ -12,9 +12,9 @@ Feature: Start a project in Project code
       | name       | string | The project's name, as the engineer types it; null for a repository named after itself.     | {"type":["string","null"],"minLength":1,"maxLength":80}             |
       | start      | string | What the engineer chose in Starts from.                                                    | {"type":"string","enum":["software","repository","estate","run","empty"]} |
       | capabilities | array | The estate capabilities selected together, empty for other starts.                        | {"type":"array","uniqueItems":true,"items":{"type":"object","required":["capabilityId","namespaceId","definitionDigest"]}} |
-      | interface  | string | How new software's user reaches it; null for any other start.                               | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}       |
+      | interface  | string | How users reach new software, ui for a run with a user interface, or null.                 | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}       |
       | repository | string | The public GitHub repository's address, at a full commit if given; null for any other start. | {"type":["string","null"],"maxLength":300}                              |
-      | run        | string | The run whose reached capabilities the project converts; null for any other start.           | {"type":["string","null"],"pattern":"^[A-Za-z0-9-]{8,80}$"}             |
+      | run        | string | The run ID entered or read from an Explorer link, or null for any other start.             | {"type":["string","null"],"pattern":"^[A-Za-z0-9-]{8,80}$"}             |
     When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
     Then it ends at one of its outcomes in project-start-result.v1
       | outcome | classification | what it means                                                                                                   | decided by |
@@ -95,6 +95,30 @@ Feature: Start a project in Project code
     And one project keeps each reached estate capability's canonical Gherkin, SEJ and fixtures, exactly as the estate has them
     And every capability they call by name is in the project too, with the capability that calls it
     And scenarios/estate.json records the run the project was made from
+
+  @scenario:start-run-ui @providers:ide-js,run-reads,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
+  Scenario: Start a user interface from a run
+    Given I choose A run and name my project
+    And I enter the run ID or paste its Explorer link
+    And I select Create a user interface
+    When I press Create
+    Then one project opens in Build with User interface selected
+    And Estate capabilities opens the run's converted circuits
+    And reopening the project keeps both workspaces
+    And the project records only the run ID from the link
+
+  @scenario:source-run @providers:ide-js
+  Scenario: Follow a converted project back to its run
+    Given I open project.json in Estate capabilities for a project made from a run
+    When I follow Source run
+    Then Explorer opens the recorded run in the estate
+
+  @scenario:invalid-run-link @providers:ide-js
+  Scenario: Wait for one run ID
+    Given I choose A run and name my project
+    When I paste an Explorer link with no run ID or more than one run ID
+    Then Create waits for a run ID or Explorer link
+    And no project is made
 
   @scenario:name-run-gaps @providers:ide-js,run-reads,convert-estate-capabilities
   Scenario: Name what the run reached that the estate does not list

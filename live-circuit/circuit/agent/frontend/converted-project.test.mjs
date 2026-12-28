@@ -12,9 +12,10 @@ import { inputAdmissionOf } from '../../workbench/js/runs.js';
 import { W } from '../js/data.js';
 import { foldEdits, ideChoose, ideTargets, selectShown, startRequest } from '../js/ide.js';
 import { saveSnapshot } from '../js/github-project.js';
-import { projectExperience, projectFilesOf } from '../js/project-experience.js';
+import { buildOpened, projectExperience, projectFilesOf, runProjectSnapshot } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
-import { apply, initial, openProviderTrace, shellHtml, targets, typeIn } from '../js/resolution-view.js';
+import { loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
+import { apply, initial, namedBuild, openProviderTrace, shellHtml, targets, typeIn } from '../js/resolution-view.js';
 import { CONVERTER, ESTATE_FILE, askFields, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
 
 const answer = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-26/estate-conversion/answer.json.gz', import.meta.url))).toString('utf8'));
@@ -193,6 +194,11 @@ test('converted-moved-on: where the estate\'s SEJ differs, each capability is na
   const moved = converter((a) => { a.capabilities[0].sejDigest = 'sha256:' + '0'.repeat(64); return a; }), asked = /** @type {string[]} */ ([]);
   await assert.rejects(runConverted(D.estateProject, file, JSON.stringify({ given }), { run: async (admission) => { asked.push(admission.subject); return moved.run(admission); } }), /Nothing was run[^]*adapt-job-market-intelligence-evidence/);
   assert.deepEqual(asked, [CONVERTER]);
+  const absent = converter(a => ({ ...a, capabilities: answer.capabilities.filter((/** @type {any} */ p) => p.capabilityId !== file.estate.capabilityId) }));
+  await assert.rejects(runConverted(D.estateProject, file, JSON.stringify({ given }), { run: async admission => {
+    assert.equal(admission.subject, CONVERTER);
+    return absent.run(admission);
+  } }), /Nothing was run/);
   await assert.rejects(runConverted(D.estateProject, file, JSON.stringify({ given: { contractId: 'another.v1' } }), { run: async () => assert.fail('nothing is asked for a wrong input') }));
 });
 
@@ -226,6 +232,7 @@ test('start-run: the run names the pins; one the estate lists plainly becomes a 
     { capability: 'a-catalogue-only-command', namespace: null },
   ];
   const picked = runProjectPins(listed, reached, runId);
+  assert.deepEqual(runProjectPins(listed, [...reached, ...reached], runId), picked);
   assert.deepEqual(picked.pins.map((/** @type {any} */ p) => p.capabilityId), [pins[0].capabilityId, pins[1].capabilityId], 'one listing decides a run that does not say the namespace');
   assert.deepEqual(picked.gaps.map((/** @type {any} */ g) => [g.capabilityId, g.gap]), [['a-catalogue-only-command', 'NOT_IN_ESTATE']]);
   assert.match(picked.gaps[0].says, /47acf817/, 'the gap names the run');
@@ -239,9 +246,40 @@ test('start-run: the run names the pins; one the estate lists plainly becomes a 
   assert.deepEqual(two.pins.map((/** @type {any} */ p) => p.capabilityId), [pins[1].capabilityId]);
   const decided = runProjectPins(twice, [{ capability: pins[0].capabilityId, namespace: 'sidefx:elsewhere' }], runId);
   assert.deepEqual(decided.pins.map((/** @type {any} */ p) => [p.capabilityId, p.namespaceId]), [[pins[0].capabilityId, 'sidefx:elsewhere']]);
+  const both = runProjectPins(twice, [reached[0], { ...reached[0], namespace: 'sidefx:elsewhere' }], runId);
+  assert.equal(both.pins.length, 2);
   assert.deepEqual(decided.gaps, []);
   // A run that reached nothing the estate lists makes no project.
   assert.throws(() => runProjectPins(listed, [{ capability: 'a-catalogue-only-command', namespace: null }], runId), /RUN_CONVERTS_NOTHING/);
+});
+
+test('incomplete-run and assemble-page: missing evidence cannot pass or assemble, and live-input stays separate', async () => {
+  const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: pins[0].capabilityId, namespaceId: pins[0].namespaceId };
+  const snapshot = convertedSnapshot('Run project', await convertEstate(pins, io()), origin);
+  const D = open(snapshot.files), project = D.estateProject, files = project.files;
+  const ide = openWorkspace(D, D.surface.workspace.paths.manifest);
+  const state = { ...initial(D, D.start), ide, form: { 'ask-field:old': 'stale' } };
+  const html = shellHtml(D, state);
+  assert.match(html, /data-t="ide:replay-source" disabled/);
+  assert.match(html, /data-t="ide:live"/);
+  assert.match(html, /Reading source run/);
+  const before = Object.values(files).map(f => f.text);
+  await loadRunFixtures(project, async () => { throw Error('Evidence unavailable'); }, () => false);
+  assert.equal(project.suite, undefined);
+  await loadRunFixtures(project, async path => {
+    assert.ok(path.includes(origin.runId));
+    throw Error('Evidence unavailable');
+  }, () => true);
+  project.replay = await replayRunFixtures(project, ide, 'fixtures');
+  assert.equal(project.replay.outcome, 'BLOCKED');
+  assert.equal((await replayRunFixtures(project, ide, 'assemble')).outcome, 'BLOCKED');
+  assert.match(shellHtml(D, apply(D, state, 'ide:replay-source')), /Evidence unavailable/);
+  const live = apply(D, state, 'ide:live');
+  assert.equal(files[live.ide.ask].estate.capabilityId, origin.capabilityId);
+  assert.equal(live.form['ask-field:old'], undefined);
+  assert.equal(live.ide.fixture, 'input');
+  assert.match(shellHtml(D, live), /run-request:send/);
+  assert.deepEqual(Object.values(files).map(f => f.text), before);
 });
 
 test('start-run: scenarios/estate.json records the run the project was made from, and the project opens with that record', async () => {
@@ -291,6 +329,49 @@ test('watch-request: the finished run owns a document with the circuit, the outc
   assert.match(traced, /Integrated circuit/, 'the run owns a document beside the files');
   assert.match(traced, /ADAPTED_EVIDENCE_BINDING/, 'the outcome it reached is shown');
   assert.match(traced, /Its answer/, 'the response is shown with the run');
+});
+
+test('source-run: the estate manifest links only a valid recorded origin to Explorer', async () => {
+  const converted = await convertEstate(pins, io());
+  const manifestHtml = (/** @type {any} */ snapshot) => {
+    const D = open(snapshot.files);
+    return shellHtml(D, { ...initial(D, D.start), ide: openWorkspace(D, D.surface.workspace.paths.manifest) });
+  };
+  const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: 'request-capability-from-objective-v3', namespaceId: 'sidefx:capabilities' };
+  const snapshot = convertedSnapshot('Report', converted, origin);
+  assert.match(manifestHtml(snapshot), /href="\/circuit\/explorer\?run=47acf817-a698-445a-af1c-21ec42108ed4&amp;capability=request-capability-from-objective-v3&amp;namespace=sidefx%3Acapabilities&amp;at=observe&amp;look=estate"[^>]*>Source run · 47acf817<\/a>/);
+  assert.doesNotMatch(manifestHtml(convertedSnapshot('Several', converted)), /Source run/);
+  snapshot.files[ESTATE_FILE] = snapshot.files[ESTATE_FILE].replace(origin.runId, 'bad&run=12345678');
+  assert.doesNotMatch(manifestHtml(snapshot), /Source run/);
+});
+
+test('start-run-ui: identity issues one project, reopened in Build beside all the original conversion files', async () => {
+  const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: pins[0].capabilityId, namespaceId: pins[0].namespaceId };
+  const base = convertedSnapshot('Several', await convertEstate(pins, io()), origin);
+  const snapshot = runProjectSnapshot(base, 'ui');
+  const { sent, files } = await saved(snapshot);
+  assert.equal(sent.filter(r => r.subject === 'arrange-agent-conversation').length, 1);
+  assert.equal(snapshot.count, Object.keys(files).length);
+  assert.deepEqual(files, snapshot.filesForProject('id'));
+  assert.deepEqual(JSON.parse(files['project.json']), { project: 'id', interface: 'ui', files: [] });
+  assert.deepEqual(JSON.parse(files[ESTATE_FILE]).origin, origin);
+  assert.deepEqual(projectFilesOf(files).declared, base.files);
+  const { [ESTATE_FILE]: membership, ...code } = files;
+  const build = projectFilesOf(code).build;
+  assert.ok(build);
+  const D = projectExperience({ id: 'id', name: 'Several', glyph: 'folder', entry: null, from: null, code, build, estate: true });
+  D.estateProject = estateWorkspace(D, membership, files);
+  const own = Object.fromEntries(Object.entries(code).filter(([p]) => p === 'project.json' || !(p in D.estateProject.files)));
+  const state = buildOpened(D, initial(D, D.start), own, s => namedBuild(D, s, D.project.name, build.interface));
+  assert.equal(state.build.name, 'Several');
+  assert.equal(state.build.iface, 'ui');
+  assert.equal(state.build.feature, null, 'no converted feature is the new UI');
+  assert.match(shellHtml(D, state), /data-t="build:workspace"/);
+  assert.match(shellHtml(D, state), /data-t="page-files"/, 'Build from files is available on the first screen');
+  assert.ok(D.estateProject.files[circuit]);
+  assert.deepEqual(D.estateProject.pins.map((/** @type {any} */ p) => p.capabilityId), names);
+  assert.deepEqual((await saved(runProjectSnapshot(base, null))).files, base.files);
+  assert.throws(() => runProjectSnapshot({ ...base, files: { 'project.json': 'kept' } }, 'ui'), /CONVERTED_FILE_NAME/);
 });
 
 test('build-beside-estate: Build opens beside the converted capabilities, and each face keeps its state', async () => {

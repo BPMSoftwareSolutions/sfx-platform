@@ -46,7 +46,7 @@ export function* circuitSteps(circuit, given, options, path = []) {
     Object.assign(run, { caught: { step, side: 'circuit' }, reason });
   if (circuit.reason) return stop(circuit.capability, circuit.reason);
   let value = given;
-  for (const phase of circuit.phases) {
+  for (const [index, phase] of circuit.phases.entries()) {
     const { scenario, source, children, input, expect, answers } = phase;
     if (phase.reason) return stop(scenario, phase.reason);
     if (!agrees(value, input) || (phase.schema && validate(phase.schema, value).length)) return stop(scenario, W.inputMismatch);
@@ -105,7 +105,9 @@ export function* circuitSteps(circuit, given, options, path = []) {
     const data = !path.length && phase === circuit.phases[0] ? options.opening ?? answers : answers;
     if (byReference(value) || byReference(data)) return stop(scenario, W.retained);
     const matchesCall = (/** @type {string} */ name, /** @type {any} */ result) => agrees(result, phase.shapes?.[name]);
-    const execution = fixtureSteps(source, { given: value, answers: data, expect }, { ...options, world: phase.world, invoke, matchesCall }, path);
+    // This loop owns the transition and the next visit's calls. A project also has the
+    // entire world in memory, so ordinary automatic continuation would run it twice.
+    const execution = fixtureSteps(source, { given: value, answers: data, expect, intermediate: true }, { ...options, world: phase.world, invoke, matchesCall }, path);
     let next = execution.next();
     while (!next.done) {
       yield next.value.capability ? next.value :
@@ -127,6 +129,10 @@ export function* circuitSteps(circuit, given, options, path = []) {
     if (!part.kernel || !part.holds || variant?.classification !== 'success' || unsuccessful(part.outcome) || unsuccessful(part.result))
       return stop(scenario, W.noSuccess);
     if (!agrees(part.result, phase.output)) return stop(scenario, W.responseMismatch);
+    if (source.goesOn?.length) {
+      const selected = source.goesOn.filter((/** @type {any} */ t) => t.outcome === null || t.outcome === part.outcome);
+      if (selected.length > 1 || selected[0]?.scenario !== circuit.phases[index + 1]?.scenario) return stop(scenario, W.transition);
+    }
     value = part.result;
     run.outcome = part.outcome;
   }

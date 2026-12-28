@@ -273,6 +273,8 @@
     "reach",
     "named",
     "runId",
+    "runUi",
+    "runUiAbout",
     "readingRun",
     "waits"
    ],
@@ -432,6 +434,12 @@
     "runId": {
      "$ref": "#/$defs/words",
      "description": "The run field's placeholder: the run whose reached capabilities the project converts."
+    },
+    "runUi": {
+     "$ref": "#/$defs/words"
+    },
+    "runUiAbout": {
+     "$ref": "#/$defs/words"
     },
     "readingRun": {
      "$ref": "#/$defs/words",

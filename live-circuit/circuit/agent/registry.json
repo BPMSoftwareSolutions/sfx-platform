@@ -156,6 +156,7 @@
   "frontend/contracts/frontend-turn.schema.json",
   "frontend/contracts/page-request.schema.json",
   "frontend/contracts/ide.schema.json",
+  "frontend/contracts/run-project.schema.json",
   "frontend/contracts/look.schema.json",
   "frontend/contracts/mechanics.schema.json",
   "frontend/contracts/project.schema.json",
@@ -283,6 +284,7 @@
  ],
  "interface": [
   "frontend/data/interface/start-project.v1.feature",
+  "frontend/data/interface/run-project.v1.feature",
   "frontend/data/interface/run-page.v1.feature",
   "frontend/data/interface/view-project-file.v1.feature"
  ]

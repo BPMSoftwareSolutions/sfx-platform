@@ -31,6 +31,7 @@ import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
+import { replayRunFixtures } from './run-project.js';
 import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision } from './build.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
@@ -62,6 +63,17 @@ export function buildProjectOf(text) {
 }
 /** Build's manifest path (surface.json paths.manifest), which the Frontend kernel's declaration also takes. */
 const MANIFEST = A.resolutionSurface.workspace.paths.manifest;
+/** The empty Build manifest belongs to the project identity just issued, for New software and A run alike.
+ * @param {string} id @param {string} reach */
+export const newBuildFiles = (id, reach) => ({ [MANIFEST]: JSON.stringify({ project: id, interface: reach, files: [] }, null, 2) + '\n' });
+/** Keep the estate membership first and verify the same files after the save. The run ID never identifies the new project.
+ * @param {{name: string, message: string, files: Record<string,string>}} snapshot @param {string | null} reach */
+export function runProjectSnapshot(snapshot, reach) {
+  const { files } = snapshot;
+  if (reach && Object.hasOwn(files, MANIFEST)) throw Error('CONVERTED_FILE_NAME · ' + MANIFEST);
+  return { ...snapshot, count: Object.keys(files).length + (reach ? 1 : 0),
+    filesForProject: (/** @type {string} */ id) => reach ? { ...files, ...newBuildFiles(id, reach) } : files };
+}
 /** A project's files less one path. @param {Record<string, any>} files @param {string} path */
 const without = (files, path) => Object.fromEntries(Object.entries(files).filter(([p]) => p !== path));
 /**
@@ -240,6 +252,20 @@ function buildDocumentProblem(P, path, text, list) {
 /** Page inputs use Build's language profiles. @param {any} D */
 export const pageExtensions = D => [specificationOf(D.languages), valuesOf(D.languages)].map(id => D.languages[id].extensions[0]);
 
+/** Both Assemble and Build from files must qualify the page and the invocation tree.
+ * @param {any} D @param {any} s @param {()=>boolean} [current] */
+export async function checkRunBuild(D, s, current = () => true) {
+  const project = D.estateProject;
+  if (!project?.origin) return;
+  const page = buildData(D, s);
+  if (!page?.sync.inSync || !page.ran || !page.total || page.held !== page.total || page.uncovered)
+    throw Error('Check the page fixtures and coverage before assembly.');
+  const result = await replayRunFixtures(project, s.aside.ide, 'assemble', current);
+  if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
+  project.replay = result;
+  if (result.outcome !== 'READY') throw Error('Source run · ' + result.issue);
+}
+
 /** User-selected declarations only. Accept neither a manifest nor executable
  * content from an import. The same compiler, binder, coverage and fixture
  * checks as Build produce the saved files. No live invocation during import.
@@ -272,6 +298,7 @@ export async function assemblePageFiles(D, s, files, read) {
     || d.total !== fixtures.length || d.held !== d.total || new Set(fixtures.map((/** @type {any} */ f) => f.label)).size !== d.total
     || spec.outcomes.some((/** @type {any} */ o) => !fixtures.some((/** @type {any} */ f) => f.expect.outcome === o.id)))
     throw Error('Unproved page');
+  await checkRunBuild(data, state);
   state = buildPress(data, state, 'assemble');
   const page = buildPress(data, state, 'run').build.preview?.page;
   if (!page?.form) throw Error('Invalid form');

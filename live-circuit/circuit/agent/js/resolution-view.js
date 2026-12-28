@@ -28,6 +28,7 @@
  */
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { askFields, askGiven, debugEstate, runsOnKernel } from './estate-project.js';
+import { liveEntry } from './run-project.js';
 import { providerPanel } from './transform-debug.js';
 import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js';
 import { canonicalBuild } from './build.js';
@@ -285,7 +286,7 @@ function applyTarget(D, s, t) {
   if (!x.build?.preview) return x;
   if (!buildPreview(D, x) || /^build:(run-fixtures|drive|debug|debug-all)(:|$)/.test(pressedAs(D, s, t)))
     return { ...x, build: { ...x.build, preview: null } };
-  if (t === 'build:run' || t === 'build:preview') {
+  if (t === 'build:run' || t === 'build:run-live' || t === 'build:preview') {
     // Bring the application forward wherever the engineer placed its window.
     const a = arrangedOf(D, x), opts = { present: presentOf(D, x), active: 'application' };
     let lay = x.lay;
@@ -414,6 +415,23 @@ function press(D, s, t) {
     case 'lang': return langPress(D, s, id);
     case 'prove': { const y = provePress(D, s, id); return y.build && y !== s && /^(cell|proj|case|part|back|admission|diff|strip):/.test(id) ? { ...y, build: { ...y.build, sel: null, focus: null } } : y; }
     case 'ide': {
+      const estate = D.estateProject;
+      if (!s.build && estate?.origin) {
+        if (id === 'replay-source') {
+          return { ...s, ide: { ...selectFile(s.ide, estate.files[D.surface.workspace.paths.manifest]), ask: null } };
+        }
+        if (id.startsWith('visit:')) {
+          const visit = estate.suite?.visits.find((/** @type {any} */ v) => String(v.cursor) === id.slice(6));
+          if (!visit?.path) return s;
+          return { ...s, ide: { ...selectFile(s.ide, estate.files[visit.path]), ask: null, fixture: 'run-' + visit.cursor } };
+        }
+        if (id === 'live') {
+          const entry = liveEntry(estate, estate.files[s.ide.file]);
+          if (!entry) return s;
+          const form = Object.fromEntries(Object.entries(s.form).filter(([key]) => !key.startsWith('ask-field:')));
+          return { ...s, form, ide: { ...selectFile(s.ide, entry), ask: entry.path, fixture: 'input' } };
+        }
+      }
       if (!s.build && !D.estateProject && D.takes && ['run', 'debug', 'every'].includes(id)) {
         const api = workspaceApi(D, s), file = projectFiles(D, api)[s.ide.file];
         if (!file?.sc || !file.cases.length || !D.estateProof || D.estateProof.doc !== api.doc)
@@ -1796,15 +1814,20 @@ function viewbar(D, s) {
   const W = D.surface.workspace.words;
   const toggle = (s.ide.hidden ? W.expandExplorer : W.collapseExplorer)+' · '+W.sidebarKey;
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
-  const runButton = (/** @type {string} */ action) => btn(action, icon(GL.execute) + esc(W.runPage), 'tb sr-go');
+  const runButton = (/** @type {string} */ action, label = W.runPage) => btn(action, icon(GL.execute) + esc(label), 'tb sr-go');
   const explain = (/** @type {string} */ why) => runButton('project:run-help') +
     (s.runHelp ? `<span class="hint" role="status">${esc(why)}</span>` : '');
-  if (D.estateProject && !s.build) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${D.estateProject.files[s.ide.file]?.program
-    ? runButton('ide:ask') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${D.repair ?
+  const source = D.estateProject?.origin && !s.build, entry = source && liveEntry(D.estateProject, D.estateProject.files[s.ide.file]);
+  const waiting = source && (!D.estateProject.suite || D.estateProject.replay?.pending || D.verbRun?.pending);
+  const runActions = !source ? '' : waiting
+    ? '<button type="button" class="tb" data-t="ide:replay-source" disabled>Run fixtures</button>'
+    : btn('ide:replay-source', 'Run fixtures', 'tb', 'Run fixtures against the saved SEJ');
+  if (D.estateProject && !s.build) return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}${entry ? runButton('ide:live', 'Run live') : D.estateProject.files[s.ide.file]?.program
+    ? runButton('ide:ask') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${runActions}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '') +
     btn('build:page', 'Build', 'tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build')}
-    <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · Local debugger</span></div>`;
+    <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
   const saved = (D.imported ?? D).checkpoint;
   const checkpoint = saved?.complete ? null : saved;
   const summary = checkpoint?.error ?? (checkpoint ? [checkpoint.run?.slice(0,8), checkpoint.stages.length + ' saved',
@@ -1830,10 +1853,12 @@ function viewbar(D, s) {
         Object.keys(s.ide.edits).length ? 'Save your edits and transform the current revision.' :
         D.answered?.status === 'TRANSFORMED' ? 'Bind Execute or supply a linked page entry for this revision.' :
         'Transform the repository to produce a runnable entry.');
+  const tryCircuit = D.estateProject?.origin && s.build?.iface === 'ui' && s.build.spec;
   const run = !D.takes || !s.build ? '' : !s.build.created || !s.build.spec ?
     explain('Open or create the canonical feature and compile its circuit.') :
     s.build.iface !== 'ui' || (s.build.assembled?.entry?.kind === 'page' && buildData(D,s)?.built)
-      ? runButton('build:run') : explain(W.stalePreview);
+      ? runButton('build:run') + (tryCircuit ? runButton('build:run-live', 'Run live') : '')
+      : tryCircuit ? runButton('build:run-live', 'Run live') : explain(W.stalePreview);
   const save = D.takes && D.keeping && D.keeping.state !== 'failed'
     ? `<span class="se-saving" role="status">${esc(D.keeping.words)}</span>` : '';
   if (s.build) {
@@ -1841,7 +1866,10 @@ function viewbar(D, s) {
     const label = s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle;
     // The converted project's other face: its estate circuits and local debugger, kept as the engineer left them.
     const beside = D.estateProject ? btn('build:workspace', 'Estate capabilities', 'tb', 'Back to the converted circuits and the local debugger') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${beside}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    // The assembler is an estate capability: the binding is reviewed here, and Assemble runs it through the project's verb.
+    const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
+      ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${beside}${bindBuild}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +

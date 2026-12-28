@@ -51,27 +51,25 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
-import { buildPreview, buildRequest, buildPress, canonicalBuild, buildFeaturePath, estateCompiled, workingRevision } from './build.js';
-import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, transformInput } from './project-verbs.js';
+import { buildPreview, buildRequest, assembleRequest, buildPress, canonicalBuild, buildFeaturePath, estateCompiled, workingRevision } from './build.js';
+import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, assembleBinding, transformInput } from './project-verbs.js';
 import { transformRequestOf, savedProjectInput, projectInputShape } from './project-experience.js';
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { loadRunFixtures, replayRunFixtures } from './run-project.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { keyPress } from '../../sej/js/windows.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, redeclared, buildOpened, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, redeclared, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
 import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, selectShown, startRequest } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
-/** Where a project made in Build keeps its manifest (surface.json paths.manifest): the same path the Frontend kernel's declaration takes, so
- * a project whose file there is Build's manifest (project-experience.js projectFilesOf) never has it read as a declaration, nor stripped. */
-const MANIFEST = W.resolutionSurface.workspace.paths.manifest;
 const KEY = 'conversation', PROJECT = 'project';
 // Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc|inspect): drawn with js/frontend.js in place of the
 // conversation; Project (?frontend=project&project=<id>) opens a coding agent project in the IDE (js/ide.js).
@@ -870,6 +868,7 @@ async function frontendRead() {
         const current = () => fk?.D.resolution === X;
         // A converted project is already open, from its own files.
         if (!estate.converted) await loadEstate(X, estate, estateRead, current);
+        else if (estate.origin) await loadRunFixtures(estate, estateRead, current);
         if (current()) drawFrontend();
         return;
       }
@@ -1061,7 +1060,7 @@ async function makeProject(again = null, sej = null) {
       localStorage.removeItem(`sfx.project.${again}.${k}`);
     }
     // Build's manifest names the project by the id identity just issued, so one made again names its new one.
-    if (reach) setUnkept(id, { ...unkeptOf(id), [MANIFEST]: `${JSON.stringify({ project: id, interface: reach, files: [] }, null, 2)}\n` });
+    if (reach) setUnkept(id, { ...unkeptOf(id), ...newBuildFiles(id, reach) });
     if (fk !== page) return;
     const at = frontend.addressOf({ screen: 'ide', ide: { project: id }, conversation: page.S.conversation });
     if (again) history.replaceState(null, '', at); else history.pushState(null, '', at);
@@ -1211,7 +1210,7 @@ async function createEstate(asked) {
     if (asked.start === 'run') {
       // A run's kept evidence names the capabilities (start-run), through the published reads the console already makes: reading admits nothing.
       say('readingRun', { run: asked.run.slice(0, 8) });
-      const [{ runRead }, { capabilitiesOf }] = await Promise.all([import('../../workbench/js/reads.js'), import('../../experience-timeline.js')]);
+      const [{ runRead }, { runExecutions }] = await Promise.all([import('../../workbench/js/reads.js'), import('../../nested-execution.js')]);
       const read = async (/** @type {string} */ path) => {
         const r = await call(path);
         if (r.status !== 200) throw Object.assign(Error(r.body?.code ?? 'RUN_NOT_READ'), { status: r.status });
@@ -1221,8 +1220,8 @@ async function createEstate(asked) {
       current();
       if (!built || built.refused) throw Error('RUN_NOT_READ');
       // The root execution is nothing's invocation, so its namespace comes from the run's own document.
-      const reached = capabilitiesOf(built).map((/** @type {any} */ c, /** @type {number} */ i) =>
-        i || c.namespace ? c : { ...c, namespace: run?.capability?.namespace ?? null });
+      const reached = runExecutions(built.run, built.entry).map(c => ({
+        capability: c.capability, namespace: c.parent ? c.invocation?.namespaceId ?? null : run?.capability?.namespace ?? null }));
       const catalog = estateChoices(await estateRead('/workspace/circuits'));
       current();
       ({ pins, gaps: named } = runProjectPins(catalog, reached, asked.run));
@@ -1233,8 +1232,8 @@ async function createEstate(asked) {
       run: (/** @type {any} */ request) => started(call, keptStream, request) });
     current();
     converted.gaps.push(...named);
-    const snapshot = convertedSnapshot(asked.name, converted, origin);
-    say('keeping', { n: Object.keys(snapshot.files).length });
+    const snapshot = runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface);
+    say('keeping', { n: snapshot.count });
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
       color: colors[page.D.places.projects.length % colors.length], current, progress: () => {},
@@ -1243,7 +1242,8 @@ async function createEstate(asked) {
     current();
     const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
     const read = readProjectCode(id, saved, {});
-    if (!read || read.issues.size || Object.keys(snapshot.files).some(path => read.files[path] !== snapshot.files[path]))
+    const expected = snapshot.filesForProject(id);
+    if (!read || read.issues.size || Object.keys(expected).some(path => read.files[path] !== expected[path]))
       throw Error('ESTATE_PROJECT_CHANGED');
     await readList();
     current();
@@ -1927,10 +1927,13 @@ async function editBinding(D, action) {
   if (D.verbRun?.pending || D.bindingEditor?.saving) return;
   const base = D.imported ?? D;
   if (action === 'close') { delete D.bindingEditor; drawFrontend(); return; }
-  if (action === 'open') {
+  if (action === 'open-build') action = 'open:build';
+  if (action.startsWith('open')) {
+    const verb = action === 'open:build' ? 'build' : 'transform';
+    action = 'open';
     let name = '';
-    try { name = bindingOf(base, 'transform').provider; } catch { /* unbound */ }
-    D.bindingEditor = { name };
+    try { name = bindingOf(base, verb).provider; } catch { /* unbound */ }
+    D.bindingEditor = { name, verb };
     if (D.verbRun?.trace) D.verbRun.trace.visible = false;
   }
   const editor = D.bindingEditor;
@@ -1953,12 +1956,16 @@ async function editBinding(D, action) {
     editor.busy = action === 'bind' ? 'Checking revision and saving binding…' : 'Checking contracts and project documents…';
     drawFrontend();
     const ops = await estateRead('/workspace/circuits/' + encodeURIComponent(editor.name) + '/operations');
-    const { providerText, binding } = transformBinding(base, choice.pin, ops);
+    const verb = editor.verb ?? 'transform';
+    const { providerText, binding } = verb === 'build' ? assembleBinding(base, choice.pin, ops) : transformBinding(base, choice.pin, ops);
     if (!current()) return;
     if (action === 'review') {
-      const input = await transformInput(base, binding, transformRequestOf(base), { call });
-      const summary = binding.candidate ? JSON.parse(input.reading).request.sej.sources.length + ' SEJ sources · unverified conversion candidate'
-        : binding.documents ? 'Project reading and evidence' : 'Repository and commit only';
+      const summary = verb === 'build' ? 'Build request, documents and manifest inline'
+        : await (async () => {
+          const input = await transformInput(base, binding, transformRequestOf(base), { call });
+          return binding.candidate ? JSON.parse(input.reading).request.sej.sources.length + ' SEJ sources · unverified conversion candidate'
+            : binding.documents ? 'Project reading and evidence' : 'Repository and commit only';
+        })();
       editor.review = { providerText, binding, summary };
       return;
     }
@@ -1977,7 +1984,7 @@ async function editBinding(D, action) {
     for (const target of [base,D]) Object.assign(target, { providerText, editsIn: receipt.conversationId });
     if (current()) {
       delete D.bindingEditor;
-      D.verbRun = { provider: binding.provider, verb: 'transform', phase: 'Bound · ' + binding.definitionDigest.slice(0,12) };
+      D.verbRun = { provider: binding.provider, verb, phase: 'Bound · ' + binding.definitionDigest.slice(0,12) };
       drawFrontend();
     }
   } catch (err) { editor.error = codeOf(err); }
@@ -2194,6 +2201,7 @@ async function projectVerb(D, verb, recover = false) {
     if (verb === 'transform' && base.checkpoint && !base.checkpoint.complete) return resume(request,base.checkpoint,true);
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
       call, current, feature, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
+      ...(verb === 'build' ? { assembleRequest: (/** @type {any} */ req) => assembleRequest(D, s, req) } : {}),
       async beforeTransform(/** @type {any} */ admission) {
         await prepare();
         await save({ scope:scopeOf(base,bindingOf(base,'transform')),run:null,requestId:live.proposal?.requestId ?? null,
@@ -2223,6 +2231,11 @@ async function projectVerb(D, verb, recover = false) {
   };
   try {
     if (verb === 'build' && !canonicalBuild(D, s.build)) throw Error('CANONICAL_FEATURE_REQUIRED');
+    if (verb === 'build' && D.estateProject?.origin) {
+      show('Checking source run fixtures');
+      const unchanged = () => current() && state().build === s.build && state().aside === s.aside;
+      await checkRunBuild(D, s, unchanged);
+    }
     live.provider = bindingOf(D, verb).provider;
     show('Checking revision');
     if (Object.keys(s.ide.edits).length) throw Error('UNSAVED_EDITS');
@@ -3111,10 +3124,10 @@ if (FRONTEND) {
       fk.S = { ...fk.S, form };
       return drawFrontend();
     }
-    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse','runId'].includes(el.dataset.form)) {
+    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse','runId','runUi'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
       // New project's Create lights, and says what it waits for, as its name, address or run is typed.
-      if (!fk.S.ide && fk.S.screen === 'ide' && ['projectName', 'repoUrl', 'runId'].includes(el.dataset.form)) drawFrontend();
+      if (!fk.S.ide && fk.S.screen === 'ide' && ['projectName', 'repoUrl', 'runId', 'runUi'].includes(el.dataset.form)) drawFrontend();
     }
   });
   root.addEventListener('change', (e) => {
@@ -3464,9 +3477,27 @@ async function loadProjectInput(D,s) {
   drawFrontend();
 }
 
+/** @param {any} D @param {any} s */
+async function runSourceFixtures(D, s) {
+  const estate = D.estateProject;
+  if (!estate.suite || estate.replay?.pending || D.verbRun?.pending) return;
+  const pending = estate.replay = { pending: true };
+  showProject(D, resolution.apply(D, s, 'ide:replay-source'));
+  const current = () => fk?.D.resolution === D && estate.replay === pending;
+  try {
+    const result = await replayRunFixtures(estate, s.ide, 'fixtures', current);
+    if (current()) estate.replay = result;
+  } catch (error) {
+    if (current()) estate.replay = { summary: 'Replay stopped', issue: codeOf(error), results: new Map() };
+  }
+  if (fk?.D.resolution === D) drawFrontend();
+}
+
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
+  if (t === 'ide:replay-source' && D.estateProject?.origin && !s.build) return void runSourceFixtures(D, s);
+  if (t === 'ide:live' && !D.kernelRun?.pending) delete D.kernelRun;
   if (t === 'checkpoint:recover') return void projectVerb(D,'transform',true);
   if (t === 'build:compile' && D.takes) return void compileProjectFeature(D,s);
   if (t === 'build:stage:bind' && D.takes && estateProviders(s.build?.spec?.providers ?? []).length)
@@ -3541,7 +3572,8 @@ function projectPress(t) {
       try {
         const { data, state } = await assemblePageFiles(D, s, Array.from(picker.files), call);
         if (current()) showProject(data, state);
-      } catch {
+      } catch (error) {
+        if (current() && D.estateProject?.origin) D.bindingNotice = codeOf(error);
         if (current()) showProject(D, { ...s, build: { ...s.build, importFailed: true } });
       }
     };
@@ -3557,7 +3589,7 @@ function projectPress(t) {
   if (need) return void needPress(D, t, need);
   if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
   let x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, s, resolution.apply(D, s, t));
-  if (D.takes && t === 'build:run') {
+  if (D.takes && (t === 'build:run' || t === 'build:run-live')) {
     try { x = runPreflight(D, x, new Date().toISOString()); }
     catch (err) { D.bindingNotice = codeOf(err); }
   }
@@ -3718,6 +3750,7 @@ if (FRONTEND) {
     node.addEventListener('input', e => {
       const el = /** @type {HTMLInputElement} */ (e.target);
       if (!fk?.D.resolution || !el.dataset.t?.startsWith('input:')) return;
+      if (el.dataset.t.startsWith('input:ask-field:') && !fk.D.resolution.kernelRun?.pending) delete fk.D.resolution.kernelRun;
       showProject(fk.D.resolution, resolution.typeIn(fk.S.resolution, el.dataset.t, el.value, fk.D.resolution));
     });
     node.addEventListener('keydown', e => {

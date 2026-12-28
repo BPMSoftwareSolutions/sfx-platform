@@ -119,6 +119,27 @@ export function transformBinding(D, pin, ops) {
   return { providerText, binding: bindingOf({ ...D, providerText }, 'transform') };
 }
 
+/** The assembler's enriched command input: Build's request with every document inline (what assembleRequest composes). */
+const ASSEMBLE = 'assemble-software-request.v1';
+/** Bind the build role's assembler: the one resolved estate input taking the assembler's enriched request, and the one terminal
+ * software-build-result. Keep the other roles intact. @param {any} D @param {any} pin @param {any} ops */
+export function assembleBinding(D, pin, ops) {
+  const provider = pin.capabilityId, answers = roles.build[1];
+  const scenario = ops?.scenarios?.find((/** @type {any} */ s) => s.id === pin.rootScenarioId);
+  const inputs = scenario?.inputs?.filter((/** @type {any} */ i) => i.state === 'RESOLVED' &&
+    i.schema?.properties?.payload?.type === 'object' && i.schema?.properties?.contractId);
+  const outputs = scenario?.outcomes?.filter((/** @type {any} */ o) => o.terminal && o.contract === answers);
+  if (pin.namespaceId !== RUNS.namespace || ops?.contractId !== 'capability-operations.v1' ||
+      ops.capabilityId !== provider || 'sha256:' + ops.digest !== pin.definitionDigest || scenario?.authority?.state !== 'RESOLVED' ||
+      inputs?.length !== 1 || outputs?.length !== 1 || inputs[0].contract !== ASSEMBLE) throw Error('PROVIDER_CONTRACT_MISMATCH');
+  const file = D.providerText === undefined ? { contractId: 'project-providers.v1', project: D.project.id,
+    sourceRevision: D.project.revisions[0].id, verbs: {} } : JSON.parse(D.providerText);
+  for (const verb of Object.keys(file.verbs)) bindingOf(D, verb);
+  file.verbs.build = { provider, definitionDigest: ops.digest, inputContract: inputs[0].contract, resultContract: answers };
+  const providerText = JSON.stringify(file, null, 2) + '\n';
+  return { providerText, binding: bindingOf({ ...D, providerText }, 'build') };
+}
+
 /** @param {string} base64 */
 async function unpack(base64) {
   const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
@@ -224,7 +245,13 @@ export async function runProjectVerb(D, verb, request, io) {
   if (verb !== 'transform' && request.revision && request.revision !== D.answered?.world.digest) throw Error('STALE_REVISION');
   if (verb === 'publish' && (!D.verification || request.verification !== D.verification)) throw Error('VERIFICATION_REQUIRED');
   if (verb === 'transform' && (b.documents || b.candidate)) io.stage?.('Reading project documents');
-  const payload = verb === 'transform' ? await transformInput(D, b, request, io) : request;
+  const payload = verb === 'transform' ? await transformInput(D, b, request, io)
+    : verb === 'build' && io.assembleRequest ? io.assembleRequest(request) : request;
+  if (verb === 'build' && payload !== request) {
+    // The enriched request carries every document inline; only a binding reviewed for that contract may receive it.
+    if (b.inputContract !== ASSEMBLE) throw Error('PROVIDER_CONTRACT_MISMATCH');
+    checkFlow(ASSEMBLE, payload);
+  }
   if (!io.current()) return null;
   io.stage?.('Checking estate declaration');
   const { input, scenario } = await estatePort(b, io.call);

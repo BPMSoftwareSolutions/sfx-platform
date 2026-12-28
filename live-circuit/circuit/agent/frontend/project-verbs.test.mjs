@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs';
-import { bindingOf, runProjectVerb, projectVerbOf } from '../js/project-verbs.js';
+import { bindingOf, runProjectVerb, projectVerbOf, assembleBinding } from '../js/project-verbs.js';
 import { sha256 } from '../../sej/js/declaration.js';
 import { transformBinding, transformInput } from '../js/project-verbs.js';
+import { buildRequest, assembleRequest } from '../js/build.js';
+import { bundle } from './resolution-design.mjs';
+import { beatsOf, seek } from '../js/resolution-view.js';
+import { contracts } from '../js/data.js';
+import { problems, inlined } from '../../contract-check.js';
 import { observeProvider, traceOf, stepTrace, providerHistory, recordedRun, recordedProposal, providerPanel } from '../js/transform-debug.js';
 import { CHECKPOINT, checkpointOf, continueTransform, retainedCall, restoreAdmission, saveCheckpoint, partialAnswer } from '../js/transform-checkpoint.js';
 import { foldEdits } from '../js/ide.js';
@@ -341,6 +346,104 @@ test('no admission on a stale, ambiguous, incompatible or missing declaration, a
   x.io.current = () => false;
   assert.equal(await x.run(), null);
   assert.deepEqual(x.calls, []);
+});
+
+/** The design's Build scene at its end: the built project, and the enriched request its press would send. */
+function designAssemble() {
+  const dd = bundle();
+  const building = /** @type {string} */ (Object.keys(dd.scenes).find((id) => dd.scenes[id].start?.build));
+  const s = seek(dd, building, beatsOf(dd.scenes[building]).length);
+  const request = { ...buildRequest(dd, s), project };
+  return { payload: assembleRequest(dd, s, request) };
+}
+
+test('assemble-request carries every Build document inline and holds to its contract', () => {
+  const { payload } = designAssemble();
+  assert.equal(payload.contractId, 'assemble-software-request.v1');
+  const schema = contracts.get('frontend/contracts/flow/assemble-software-request.v1.schema.json');
+  assert.deepEqual(problems(inlined(schema, contracts.values()), payload), []);
+  assert.ok(payload.runs.length >= 1 && payload.coverage.length >= 1 && payload.circuits.length === 1);
+  assert.ok(payload.runs.every((r) => r.mode === 'fixture' && payload.runs[0].circuit === r.circuit));
+  // The assembler composes the manifest itself: each circuit travels whole, its ports and fixtures with it.
+  assert.ok(payload.circuits.every((c) => Array.isArray(c.providers) && Array.isArray(c.examples) && c.examples.length >= 1));
+});
+
+function buildFixture(answer, binding = {}) {
+  const b = { provider: 'assemble-software', definitionDigest: 'd'.repeat(64),
+    inputContract: 'assemble-software-request.v1', resultContract: 'software-build-result.v1', ...binding };
+  const file = { contractId: 'project-providers.v1', project, sourceRevision: revision, verbs: { build: b } };
+  const D = { project: { id: project, revisions: [{ id: revision }] }, answered: { world: { digest: revision } },
+    get providerText() { return JSON.stringify(file); } };
+  const input = { contract: b.inputContract, state: 'RESOLVED', schema: { type: 'object', required: ['contractId', 'payload'] } };
+  const scenario = { authority: { state: 'RESOLVED' }, inputs: [input], outcomes: [{ contract: b.resultContract, terminal: true }] };
+  const port = { contractId: 'capability-operations.v1', capabilityId: b.provider, digest: b.definitionDigest, scenarios: [scenario] };
+  const calls = [];
+  const io = { current: () => true, stream: async (path, on) => on('run.exited', { payload: { state: 'completed' } }),
+    call: async (path, options) => {
+      if (path === '/workspace/circuits/' + b.provider + '/operations') return { status: 200, body: port };
+      if (path === '/workspace/runs') { calls.push(JSON.parse(options.body)); return { status: 202, body: { runId } }; }
+      assert.equal(path, '/workspace/runs/' + runId + '/output');
+      return { status: 200, body: { contractId: b.resultContract, output: answer } };
+    } };
+  return { b, D, calls, io };
+}
+
+test('build sends the enriched assemble request as the admission input and accepts only a faithful BUILT result', async () => {
+  const { payload } = designAssemble();
+  const manifest = sha256('the manifest the assembler kept');
+  const built = { contractId: 'software-build-result.v1', status: 'BUILT', project, interface: 'ui',
+    manifest,
+    features: requests.build.features.map((digest, i) => ({ feature: 'feature-' + i, digest, circuit: sha256('circuit'), fixtures: 1, held: 1 })),
+    fixtures: { total: 1, held: 1 }, handled: { compared: 0, placed: 0, checked: 1, traced: 0, proved: 1, stored: 1 },
+    documents: [{ contract: 'software-manifest.v1', digest: manifest, at: `projects/${project}/software-manifest.v1/${manifest.slice(7)}.json` }] };
+  const x = buildFixture(built);
+  x.io.assembleRequest = () => payload;
+  const run = await runProjectVerb(x.D, 'build', requests.build, x.io);
+  assert.equal(run.runId, runId);
+  assert.deepEqual(x.calls, [{ subject: 'assemble-software', namespace: 'sidefx:capabilities', object: 'capability', operation: 'observe',
+    input: { contractId: 'assemble-software-request.v1', payload } }]);
+  for (const spoil of [
+    (r) => ({ ...r, features: [{ ...r.features[0], held: 0 }] }),
+    (r) => ({ ...r, features: [{ ...r.features[0], digest: sha256('another feature') }] }),
+    (r) => { const { manifest: _m, ...rest } = r; return { ...rest, status: 'UNBUILT', failed: { feature: 'feature-0', fixture: 'case', step: 'step', side: 'outcome' } }; }
+  ]) {
+    const bad = buildFixture(spoil(built));
+    bad.io.assembleRequest = () => payload;
+    await assert.rejects(runProjectVerb(bad.D, 'build', requests.build, bad.io), /WRONG_BUILD_RESULT|UNBUILT/);
+    assert.equal(bad.calls.length, 1);
+  }
+  // A binding reviewed for the slim contract never receives the enriched request.
+  const stale = buildFixture(built, { inputContract: 'software-build-request.v1' });
+  stale.io.assembleRequest = () => payload;
+  await assert.rejects(runProjectVerb(stale.D, 'build', requests.build, stale.io), /PROVIDER_CONTRACT_MISMATCH/);
+  assert.deepEqual(stale.calls, []);
+  // An enrichment that drops a required document never reaches admission.
+  const gap = buildFixture(built);
+  gap.io.assembleRequest = () => ({ ...payload, runs: [] });
+  await assert.rejects(runProjectVerb(gap.D, 'build', requests.build, gap.io), /INVALID_PROJECT_CONTRACT/);
+  assert.deepEqual(gap.calls, []);
+});
+
+test('bind-assembler accepts only the enriched request contract and the build result, keeping other roles', () => {
+  const prior = fixture('verify').file;
+  const D = { project: { id: project, revisions: [{ id: revision }] }, providerText: JSON.stringify(prior) };
+  const input = { contract: 'assemble-software-request.v1', state: 'RESOLVED',
+    schema: { type: 'object', properties: { contractId: { type: 'string' }, payload: { type: 'object' } } } };
+  const scenario = { id: 'root', authority: { state: 'RESOLVED' }, inputs: [input],
+    outcomes: [{ contract: 'software-build-result.v1', terminal: true }] };
+  const ops = { contractId: 'capability-operations.v1', capabilityId: 'assemble-software', digest: 'e'.repeat(64), scenarios: [scenario] };
+  const pin = { capabilityId: 'assemble-software', rootScenarioId: 'root', namespaceId: 'sidefx:capabilities', definitionDigest: 'sha256:' + 'e'.repeat(64) };
+  const { providerText, binding } = assembleBinding(D, pin, ops);
+  assert.deepEqual(binding, { provider: 'assemble-software', definitionDigest: 'e'.repeat(64),
+    inputContract: 'assemble-software-request.v1', resultContract: 'software-build-result.v1' });
+  assert.deepEqual(JSON.parse(providerText).verbs.verify, prior.verbs.verify);
+  assert.equal(bindingOf({ ...D, providerText }, 'build').provider, 'assemble-software');
+  const spoil = (s) => assert.throws(() => assembleBinding(D, pin, { ...ops, scenarios: [s] }), /MISMATCH/);
+  spoil({ ...scenario, inputs: [{ ...input, contract: 'software-build-request.v1' }] });
+  spoil({ ...scenario, outcomes: [{ contract: 'repository-transformation-result.v1', terminal: true }] });
+  spoil({ ...scenario, outcomes: [...scenario.outcomes, scenario.outcomes[0]] });
+  spoil({ ...scenario, authority: { state: 'MISSING' } });
+  assert.throws(() => assembleBinding(D, pin, { ...ops, digest: '0'.repeat(64) }), /MISMATCH/);
 });
 
 test('project-store adapter permits only exact document reads and never forwards a principal or a write', async () => {

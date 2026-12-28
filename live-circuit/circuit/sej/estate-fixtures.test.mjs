@@ -63,6 +63,23 @@ function review({ target = estate, keptRow = row, stream = events, signal = new 
   }, signal, lookup);
 }
 
+test('linked-replay: a project with the whole world follows a recorded transition exactly once', async () => {
+  const { rows } = await review();
+  const { circuit, context, draft } = rows.find(x => x.board === entry);
+  const [first, second] = circuit.phases;
+  // The converted project resolves both scenarios. Its graph and the trace name the same transition.
+  first.source = { ...first.source, goesOn: [{ outcome: first.expect.outcome, scenario: second.scenario }] };
+  first.world = { [second.scenario]: second.source };
+  const fixture = { ...draft, circuit, answers: first.answers, expect: { outcome: circuit.outcome } };
+  const check = verifyFixture(inspectionOf(context), fixture);
+  assert.equal(check.run.steps[0].run.outcome, first.expect.outcome);
+  assert.equal(check.run.steps[1].name, second.scenario);
+  assert.equal(check.state, 'incompleteFixture');
+  assert.match(check.reason, /compose retained only a digest/);
+  first.source.goesOn[0].scenario = circuit.phases[2].scenario;
+  assert.equal(verifyFixture(inspectionOf(context), fixture).reason, W.transition);
+});
+
 test('the recorded digest survives a lossless SQL float round trip, including nested answers', () => {
   const text = '{"a":[5.483300000000000e+000,-1.250000000000000e-001,3],"text":"5.4833"}';
   const ref = { payloadRef: { digest: sha256(text) } };

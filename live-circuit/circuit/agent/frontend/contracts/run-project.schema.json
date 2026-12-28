@@ -1,0 +1,13 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sidefx.io/schemas/coding-agent/run-project-request.v1.json",
+ "title": "Build and run the software from a source run",
+ "description": "Consumer of run-project.v1.feature in Project code. Open reads evidence, fixtures replays it, assemble requires replay, and live opens the request editor.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["runId", "action"],
+ "properties": {
+  "runId": { "type": "string", "pattern": "^[A-Za-z0-9-]{8,80}$" },
+  "action": { "type": "string", "enum": ["open", "fixtures", "assemble", "live"] }
+ }
+}

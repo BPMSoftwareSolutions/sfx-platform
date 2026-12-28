@@ -1043,8 +1043,20 @@ export function ideChoose(D, S) {
 /** The starts New project offers, in order (start-project.v1.feature): new software only where Build draws a project of the engineer's
  * own, then a public GitHub repository, estate capabilities, a run, then empty. @param {any} D */
 const startsOf = (D) => ['software', 'repository', 'estate', 'run', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
-/** The run entered, where it is one the published run reads can be asked for. @param {any} f */
-const runEntered = (f) => { const id = String(f?.runId ?? '').trim(); return /^[A-Za-z0-9-]{8,80}$/.test(id) ? id : null; };
+/** A pasted Explorer link supplies only the ID. The active workspace supplies the run, including its capability and namespace.
+ * @param {any} f */
+function runEntered(f) {
+  const text = String(f?.runId ?? '').trim(), valid = /^[A-Za-z0-9-]{8,80}$/;
+  if (valid.test(text)) return text;
+  if (!/^(?:https?:\/\/|\/circuit\/)/i.test(text)) return null;
+  try {
+    const link = new URL(text, 'https://sidefx.invalid'), ids = link.searchParams.getAll('run');
+    if (link.pathname === '/circuit/explorer' && ids.length === 1 && valid.test(ids[0])) return ids[0];
+  } catch { /* Incomplete while typing. */ }
+  return null;
+}
+/** @param {any} D @param {any} f */
+const runUi = (D, f) => D.sejOffered && f.start === 'run' && f.runUi === true;
 /** @param {any} D @param {any} form */
 const picked = (D, form) => (D.estateChoices ?? []).filter((/** @type {any} */ c) => form.estateKeys?.includes(c.key));
 /** The start chosen, where it is one New project offers. @param {any} D @param {any} S @returns {string | null} */
@@ -1071,7 +1083,7 @@ export function startRequest(D, S) {
   if (startWaits(D, S) !== null) return null;
   const f = S.form ?? {}, start = startOf(D, S);
   const capabilities = start === 'estate' ? picked(D, f).map((/** @type {any} */ c) => c.pin) : [];
-  return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : null,
+  return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : runUi(D, f) ? 'ui' : null,
     repository: start === 'repository' ? String(f.repoUrl).trim() : null, run: start === 'run' ? runEntered(f) : null };
 }
 /** The capabilities the search shows, all of them while nothing is searched. @param {any} D @param {any} f @returns {any[]} */
@@ -1114,7 +1126,7 @@ function newProjectHtml(D, S) {
   const busy = D.making === true || !!gh.busy, off = busy ? ' disabled' : '', again = typeof D.making === 'string', waits = startWaits(D, S);
   const name = `<label class="fk-ns-name"><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(f.projectName ?? '')}" placeholder="${esc(start === 'repository' ? W.named : W.name)}" aria-label="${esc(W.name)}"${off}></label>`;
   const opts = startsOf(D).map((id) => {
-    const o = W.start[id], on = start === id;
+    const o = id === 'run' && runUi(D, f) ? { ...W.start.run, opens: W.start.software.opens } : W.start[id], on = start === id;
     return `<button type="button" class="fk-ns-o${on ? ' on' : ''}" data-t="start:${id}" role="radio" aria-checked="${on}" title="${esc(o.about)}"${off}>${icon(o.glyph)}<span class="fk-ns-w">${esc(o.word)}</span><small>${esc(o.opens)}</small></button>`;
   }).join('');
   const starts = `<div class="fk-ns-s" role="radiogroup" aria-label="${esc(W.starts)}"><span class="fk-ns-l">${esc(W.starts)}</span>${opts}</div>`;
@@ -1125,9 +1137,10 @@ function newProjectHtml(D, S) {
     : start === 'repository'
       ? `<div class="fk-ns-more fk-ns-repo">${field('repoUrl', G.label)}${field('repoEntry', G.entry)}<label class="fk-ns-reuse"><input type="checkbox" data-form="repoReuse"${f.repoReuse === false ? '' : ' checked'}${off}>${esc(G.reuse)}</label></div>`
       : start === 'run'
-        ? `<div class="fk-ns-more fk-ns-repo">${field('runId', W.runId)}</div>`
+        ? `<div class="fk-ns-more fk-ns-repo">${field('runId', W.runId)}${D.sejOffered
+          ? `<label class="fk-ns-reuse"><input type="checkbox" data-form="runUi"${f.runUi === true ? ' checked' : ''}${off}>${esc(W.runUi)}</label>` : ''}</div>`
         : '';
-  const note = start ? `<p class="fk-ns-note">${esc(W.start[start].about)}</p>` : '';
+  const note = start ? `<p class="fk-ns-note">${esc(runUi(D, f) ? W.runUiAbout : W.start[start].about)}</p>` : '';
   const go = `<div class="fk-ns-go">${btn('project:create', `${icon('plus')}<span>${esc(again ? W.again : W.create)}</span>`, 'act primary', '', busy || waits !== null)}${waits ? `<small class="fk-waits">${esc(fill(W.waits.said, { what: waits }))}</small>` : ''}</div>`;
   const making = D.making === true ? `<p class="ed-note" role="status">${icon('stopwatch')}<span>${esc(D.makingSays || W.creating)}</span></p>`
     : again ? `<p class="ed-note is-red" role="alert">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';

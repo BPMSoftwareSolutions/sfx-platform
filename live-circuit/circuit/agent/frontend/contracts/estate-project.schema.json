@@ -14,7 +14,7 @@
    "type": "object",
    "additionalProperties": false,
    "required": ["runId", "capabilityId", "namespaceId"],
-   "description": "The run the project was converted from (New project › A run): its reached capabilities are the project's. Absent for a project whose capabilities were chosen by hand.",
+   "description": "The source run in run-project.v1 identifies fixtures by reference. Each retained visit is read by run ID and cursor against the saved SEJ digests. Inputs and provider answers stay in retained evidence. Absent for a project whose capabilities were chosen by hand.",
    "properties": {
     "runId": { "type": "string", "pattern": "^[A-Za-z0-9-]{8,80}$" },
     "capabilityId": { "type": ["string", "null"], "maxLength": 400 },

@@ -70,6 +70,7 @@
  "store": "projects/{project}/{kind}/{hex}.json",
  "contracts": {
   "request": "software-build-request.v1",
+  "assemble": "assemble-software-request.v1",
   "manifest": "software-manifest.v1",
   "result": "software-build-result.v1",
   "spec": "feature-spec",

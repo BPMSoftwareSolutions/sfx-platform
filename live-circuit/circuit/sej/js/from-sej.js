@@ -581,7 +581,7 @@ function* publishedSteps(source, fixture, o, path) {
   // Where the circuit goes on to another scenario of its own, the run does: its answer is the last one's. A board that draws only this one
   // has no part for those steps, so they are run and told, not lit. A scenario is entered once: one that comes back is not followed round.
   const next = outcome && (source.goesOn ?? []).find((/** @type {any} */ t) => t.outcome === null || t.outcome === outcome)?.scenario, entered = fixture.entered ?? [source.id];
-  if (next && o.world?.[next] && !entered.includes(next)) {
+  if (!fixture.intermediate && next && o.world?.[next] && !entered.includes(next)) {
     const run = fixtureRunOf(o.world[next], { label: fixture.label + ' / ' + next, given: value, answers: fixture.answers?.[next]?.answers ?? {}, expect: null, entered: [...entered, next] }, o);
     steps.push({ name: next, kind: 'scenario', scenario: next, run });
     if (run.caught) { stop(next, 'scenario', run.caught.errors.map((/** @type {any} */ e) => e.message).join('; ')); outcome = null; } else { value = run.result; outcome = run.outcome; }

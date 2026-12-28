@@ -147,11 +147,12 @@ export function providerPanel(D, esc) {
     </section>`;
   }
   if (b) {
-    const pin = b.review?.binding;
+    const pin = b.review?.binding, build = b.verb === 'build';
+    const commit = (D.imported ?? D).project.from?.commit;
     const choices = b.choices?.map((/** @type {any} */ c) => `<option value="${esc(c.pin.capabilityId)}">${esc(c.name)}</option>`).join('') ?? '';
-    return `<section class="sr-bind" aria-label="Transform provider">
+    return `<section class="sr-bind" aria-label="${build ? 'Build assembler' : 'Transform provider'}">
       <button type="button" data-t="provider:close" class="tb">Close</button>
-      <h2>Bind Transform</h2><p>${esc(D.project.name)} · ${esc((D.imported ?? D).project.from.commit.slice(0,12))}</p>
+      <h2>${build ? 'Bind assembler' : 'Bind Transform'}</h2><p>${esc(D.project.name)}${commit ? ' · ' + esc(commit.slice(0,12)) : ''}</p>
       <label>Estate capability <input data-provider-name list="transform-providers" autocomplete="off" value="${esc(b.name)}" ${pin || b.busy ? 'disabled' : ''}></label>
       <datalist id="transform-providers">${choices}</datalist>
       ${!b.busy && b.choices ? `<button type="button" class="tb" data-t="provider:${pin ? 'change' : 'review'}">${pin ? 'Change' : 'Review'}</button>` : ''}
@@ -160,7 +161,7 @@ export function providerPanel(D, esc) {
       ${pin ? `<dl><dt>Source revision</dt><dd>${esc((D.imported ?? D).project.revisions[0].id)}</dd>
         <dt>Declaration</dt><dd>sha256:${esc(pin.definitionDigest)}</dd><dt>Input</dt><dd>${esc(pin.inputContract)}</dd>
         <dt>Result</dt><dd>${esc(pin.resultContract)}</dd><dt>Evidence</dt><dd>${esc(b.review.summary)}</dd></dl>
-        <p>Bind saves this choice for the current revision. Transform starts a separate estate run.</p>
+        <p>Bind saves this choice for the current revision. ${build ? 'Assemble' : 'Transform'} starts a separate estate run.</p>
         ${b.busy ? '' : '<button type="button" data-t="provider:bind" class="tb sr-go">Bind</button>'}` : ''}
     </section>`;
   }

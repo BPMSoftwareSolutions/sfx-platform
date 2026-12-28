@@ -130,8 +130,7 @@ function savesOf(edits) {
 // Persist a single set of ordinary edit lines. The IDE checks the reloaded draft
 // against the snapshot before admitting any conversion.
 export async function saveSnapshot(snapshot, { color, run, current, progress }) {
-  const { name, files } = snapshot;
-  const edits = Object.entries(files).map(([file,text]) => ({ file, write: text.replace(/\n$/, '').split('\n') }));
+  const { name } = snapshot;
   current();
   const made = await run(hostAdmissionOf('arrange-agent-conversation', RUNS.namespace, { project: { name, color } }));
   const id = made.runId;
@@ -140,6 +139,9 @@ export async function saveSnapshot(snapshot, { color, run, current, progress }) 
     throw Error(made.output?.code ?? made.code ?? 'PROJECT_NOT_CREATED');
   current();
   progress(id);
+  // A run with a UI keeps Build's manifest in this same edit history. Only identity can supply its project ID.
+  const files = snapshot.filesForProject ? snapshot.filesForProject(id) : snapshot.files;
+  const edits = Object.entries(files).map(([file,text]) => ({ file, write: text.replace(/\n$/, '').split('\n') }));
   const saves = savesOf(edits);
   let into = null;
   for (const [i, edit] of saves.entries()) {

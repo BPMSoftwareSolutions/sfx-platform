@@ -94,7 +94,7 @@
     "word": "A run",
     "glyph": "replay",
     "opens": "Opens in the debugger",
-    "about": "Enter a run. Every estate capability the run reached becomes a circuit of one project, with its Gherkin, SEJ and fixtures, and the project records the run."
+    "about": "Enter a run ID or paste an Explorer link. The project keeps the run ID and converts the capabilities it reached into circuits with their Gherkin, SEJ and fixtures."
    },
    "empty": {
     "word": "Empty",
@@ -105,7 +105,9 @@
   },
   "reach": "Its user reaches it by",
   "named": "Named after the repository",
-  "runId": "Run id",
+  "runId": "Run ID or Explorer link",
+  "runUi": "Create a user interface",
+  "runUiAbout": "Build opens with User interface selected. Choose Estate capabilities to inspect the run’s circuits.",
   "readingRun": "Reading run {run}…",
   "waits": {
    "said": "Waits for {what}.",
@@ -114,7 +116,7 @@
    "reach": "how its user reaches it",
    "repository": "the repository's address",
    "estate": "at least one capability",
-   "run": "the run's id"
+   "run": "a run ID or Explorer link"
   }
  },
  "start": {

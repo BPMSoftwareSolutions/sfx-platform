@@ -10,6 +10,33 @@ import { basename, bufferOf, projectFiles, stepLines, conditionOf, pointsOf, fil
 const esc = x => String(x ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 /** @param {string} command @param {string} label @param {string} [cls] @param {string} [title] */
 const button = (command,label,cls='',title='') => `<button type="button" data-t="ide:${esc(command)}" class="ed-button ${cls}"${title ? ' title="'+esc(title)+'" aria-label="'+esc(title)+'"' : ''}>${label}</button>`;
+/** The original run, independent of the runs that converted its capabilities. @param {any} origin */
+function sourceRun(origin) {
+  if (!origin) return '';
+  const query = new URLSearchParams({ run: origin.runId });
+  if (origin.capabilityId) query.set('capability', origin.capabilityId);
+  if (origin.namespaceId) query.set('namespace', origin.namespaceId);
+  query.set('at', 'observe');
+  query.set('look', 'estate');
+  return `<p><a href="/circuit/explorer?${esc(query)}" target="_blank" rel="noopener">Source run · ${esc(origin.runId.slice(0, 8))}</a></p>`;
+}
+/** @param {any} estate @param {any} replay */
+function sourceFixtures(estate, replay) {
+  if (!estate.origin) return '';
+  const suite = estate.suite;
+  if (!suite) return '<p role="status">Reading source run…</p>';
+  const fixtures = suite.visits.filter((/** @type {any} */ v) => v.example).length;
+  const issue = replay?.issue || suite.issue;
+  if (replay?.pending) return '<p role="status">Running source run fixtures…</p>';
+  const rows = suite.visits.map((/** @type {any} */ v) => {
+    const title = esc([v.cursor, v.capability, v.scenario].filter(Boolean).join(' · '));
+    const result = v.issue || replay?.results.get(v.cursor) || (!v.entry && v.invocation ? 'Invocation at ' + v.invocation : '');
+    return `<li>${v.path ? button('visit:' + v.cursor, title, 'ed-action') : title} ${esc(result)}</li>`;
+  });
+  return `<p role="status">${fixtures} fixtures · ${suite.visits.length} scenario visits${replay ? ' · ' + esc(replay.summary) : ''}</p>
+    ${issue ? '<p role="alert">' + esc(issue) + '</p>' : ''}
+    <details open><summary>Source run fixtures</summary><ol>${rows.join('')}</ol></details>`;
+}
 /** An imported file's language by its shortest fence, every other file by its glyph. @param {any} D @param {any} f */
 function badge(D, f) {
   if (f.kind === 'import') return '<b class="ed-lang">' + esc(([...(D.languages[f.language]?.fences ?? [])].sort((a, b) => a.length - b.length)[0] ?? f.language).toUpperCase()) + '</b>';
@@ -287,6 +314,8 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
     <details><summary>Input schema</summary><pre>${esc(JSON.stringify(f.program.inputSchema, null, 2))}</pre></details></details>` : '';
   const manifest=f.kind==='manifest'?`<div class="ed-manifest"><h3>${esc(W.manifest)} · ${f.value.files.length}</h3>
     ${estate ? `<section class="ed-members"><h3>Estate capabilities · ${estate.pins.length}</h3>
+      ${sourceRun(f.value.origin)}
+      ${sourceFixtures(estate, estate.replay)}
       ${estate.pins.map((/** @type {any} */ p) => `<p><b>${esc(p.capabilityId)}</b> · ${esc(p.namespaceId)}${p.calledBy?.length ? ' · Called by ' + esc(p.calledBy.join(', ')) : ''}<br><code>${esc(p.definitionDigest)}</code></p>`).join('')}
       ${estate.loading ? '<p role="status">Reading canonical features, declarations and fixtures…</p>' :
         estate.blocked ? `<p role="alert">${estate.converted ? 'Compile blocked · ' + estate.blocked + ' of ' + estate.pins.length + ' capabilities need canonical Gherkin of their own.' : `Compile blocked · ${estate.blocked} capabilities need canonical Gherkin for this revision.`}</p>` : ''}

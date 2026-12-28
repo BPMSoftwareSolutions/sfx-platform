@@ -784,6 +784,22 @@ function requestPreview(D, b, src) {
 }
 /** The request Assemble sends: the project, how its user reaches it, each feature by its digest. @param {any} D @param {any} s */
 export const buildRequest = (D, s) => ({ contractId: D.build.contracts.request, project: issuedId(s.build), interface: s.build.iface, features: featureDigests(projectData(D, s.build.project), s.build) });
+/**
+ * What a served press of the assembler sends (assemble-software-request.v1): Build's request, the canonical feature, each circuit in SEJ
+ * with its ports and fixtures, every fixture run the page made of the circuit as it stands, and the coverage verifier's answer (buildHeld).
+ * Every document travels whole until the project store serves it by digest (the owner's decision of 2026-12-23), and each is one Build
+ * already draws by rule: the assembler composes the manifest and gates on the documents itself, and nothing here decides the build's
+ * outcome. @param {any} D @param {any} s @param {any} request
+ */
+export function assembleRequest(D, s, request) {
+  D = projectData(D, s.build?.project);
+  const b = s.build, held = buildHeld(D, s);
+  // Each circuit with its ports and fixtures: the assembler pairs it with its feature by id, so the feature member stays out.
+  return { contractId: D.build.contracts.assemble, request, features: b.spec ? [b.spec] : [],
+    circuits: sourcesOf(D, workOf(b)).map(({ feature: _f, ...src }) => src),
+    runs: held.filter((d) => d.contractId === RUN),
+    coverage: held.filter((d) => d.contractId === D.build.contracts.coverage) };
+}
 
 /**
  * A Build project's state, rebuilt from the files it keeps, so a reopened project stands where it was: its interface from its manifest (the
@@ -1279,8 +1295,12 @@ export function buildPress(D, s, id) {
       if (!p?.page.request || p.pending || !sample) return s;
       return set({ preview: { ...p, text: JSON.stringify(sample.given, null, 2), result:null, trace:null, failure:'', calls:[], loaded:null, loading:null } });
     }
+    case 'run-live':
     case 'run': {
-      if (D.takes && b.iface !== 'ui') {
+      // run-project.v1 working-circuit uses the working revision's request editor.
+      // The assembled page continues to open only from its checked manifest.
+      if (cmd === 'run-live' && (!D.takes || !D.estateProject?.origin || b.iface !== 'ui' || !src)) return s;
+      if (D.takes && (b.iface !== 'ui' || cmd === 'run-live')) {
         const current = buildPreview(D,s);
         const preview = current?.page.request ? { ...current, front: true } : requestPreview(D,b,src);
         return set({ preview, executed:false, fixture:null, debug:null, pauses:null, sel:null, focus:null }, {focus:null});
