@@ -331,6 +331,89 @@
    "": [
     {
      "contractId": "assemble-software-request.v1",
+     "candidate": {
+      "contractId": "software-manifest.v1",
+      "project": "sidefx-agent",
+      "interface": "agent",
+      "entry": {
+       "kind": "turn",
+       "circuit": "sha256:9fabc162867d56a7431b6b8fa37c6931dcc105744e1499fc48ffd2ed2b0538b5",
+       "takes": "repository-transformation-request.v1",
+       "answers": "repository-transformation-result.v1",
+       "kernel": "node"
+      },
+      "files": [
+       {
+        "path": "features/transformation-agent.feature",
+        "kind": "feature",
+        "digest": "sha256:f041f3020e8b6ddfd6def0b294dbf703ed580f82e9ccf0f148ccb32c417dbc29",
+        "at": "projects/sidefx-agent/features/f041f3020e8b6ddfd6def0b294dbf703ed580f82e9ccf0f148ccb32c417dbc29.json"
+       },
+       {
+        "path": "circuits/transformation-agent.sej.json",
+        "kind": "circuit",
+        "digest": "sha256:9fabc162867d56a7431b6b8fa37c6931dcc105744e1499fc48ffd2ed2b0538b5",
+        "at": "projects/sidefx-agent/circuits/9fabc162867d56a7431b6b8fa37c6931dcc105744e1499fc48ffd2ed2b0538b5.json"
+       },
+       {
+        "path": "bindings/read-code-into-circuit.json",
+        "kind": "binding",
+        "digest": "sha256:0f1bdbcbd7500ad1e318ec921e8a269d1f3a9276c3e1d21eb448803e89e7cefc",
+        "at": "projects/sidefx-agent/bindings/0f1bdbcbd7500ad1e318ec921e8a269d1f3a9276c3e1d21eb448803e89e7cefc.json"
+       },
+       {
+        "path": "bindings/bind-feature-obligation.json",
+        "kind": "binding",
+        "digest": "sha256:27b2e3595e807d079bc59781dbb9974fa3e87aa15081916bdc4fb14da4310878",
+        "at": "projects/sidefx-agent/bindings/27b2e3595e807d079bc59781dbb9974fa3e87aa15081916bdc4fb14da4310878.json"
+       },
+       {
+        "path": "bindings/propose-project-scenarios.json",
+        "kind": "binding",
+        "digest": "sha256:65420bb95005399c0ebf00033fc44d8c3cf35d6791365a0ed9502787509835ca",
+        "at": "projects/sidefx-agent/bindings/65420bb95005399c0ebf00033fc44d8c3cf35d6791365a0ed9502787509835ca.json"
+       },
+       {
+        "path": "bindings/bound-kernel.json",
+        "kind": "binding",
+        "digest": "sha256:a944cd50d509c0148453ca29aca8b58f974fe95658127de18fd65c4e47a13ed8",
+        "at": "projects/sidefx-agent/bindings/a944cd50d509c0148453ca29aca8b58f974fe95658127de18fd65c4e47a13ed8.json"
+       },
+       {
+        "path": "bindings/inference-model.json",
+        "kind": "binding",
+        "digest": "sha256:dffa4b754e69f2a56a36adb7a70bf58ae3680b94143cf3e41ae1168964247dcb",
+        "at": "projects/sidefx-agent/bindings/dffa4b754e69f2a56a36adb7a70bf58ae3680b94143cf3e41ae1168964247dcb.json"
+       },
+       {
+        "path": "bindings/resolve-scenario-obligation.json",
+        "kind": "binding",
+        "digest": "sha256:6a1cd0977a29721457960767aef741bd269b15ae29b887a2639d15aa64b77933",
+        "at": "projects/sidefx-agent/bindings/6a1cd0977a29721457960767aef741bd269b15ae29b887a2639d15aa64b77933.json"
+       },
+       {
+        "path": "bindings/wording-model.json",
+        "kind": "binding",
+        "digest": "sha256:df19d87d96c8599a9867df1404928be2a72a2b361025e745491142c42d04acac",
+        "at": "projects/sidefx-agent/bindings/df19d87d96c8599a9867df1404928be2a72a2b361025e745491142c42d04acac.json"
+       },
+       {
+        "path": "fixtures/transformation-agent.json",
+        "kind": "fixtures",
+        "digest": "sha256:cf08ec7dac5345525afe0f17542590d648f8fd4a3695119d550bd61f59dd4ff0",
+        "at": "projects/sidefx-agent/fixtures/cf08ec7dac5345525afe0f17542590d648f8fd4a3695119d550bd61f59dd4ff0.json"
+       }
+      ],
+      "kernels": [
+       { "provider": "read-code-into-circuit", "kernel": "node", "through": "generic-capability-invocation" },
+       { "provider": "bind-feature-obligation", "kernel": "node", "through": "generic-capability-invocation" },
+       { "provider": "propose-project-scenarios", "kernel": "node", "through": "generic-capability-invocation" },
+       { "provider": "bound-kernel", "kernel": "node-page" },
+       { "provider": "inference-model", "kernel": "node", "through": "generic-capability-invocation" },
+       { "provider": "resolve-scenario-obligation", "kernel": "node", "through": "generic-capability-invocation" },
+       { "provider": "wording-model", "kernel": "node", "through": "generic-capability-invocation" }
+      ]
+     },
      "request": {
       "contractId": "software-build-request.v1",
       "project": "sidefx-agent",

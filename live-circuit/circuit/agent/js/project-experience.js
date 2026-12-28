@@ -32,7 +32,7 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
 import { replayRunFixtures } from './run-project.js';
-import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision } from './build.js';
+import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision, assembleRequest, buildRequest } from './build.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
@@ -459,7 +459,16 @@ const editRuns = (D, s) => { const l = s.lang && s.build?.created ? langDocs(D, 
  * Held before the press for what it sends, after it for what the page's rule predicts. @param {any} D @param {any} s the state before the
  * press @param {any} [x] the state after it @param {string} [t] the press @param {boolean} [after] the documents held after the press
  */
-export const docsAt = (D, s, x = s, t = '', after = false) => { const at = after ? x : s; return [...heldDocs(D, at), ...buildHeld(D, at), ...editRuns(D, at), ...(t ? layoutDocs(D, s, x, t) : [])]; };
+export const docsAt = (D, s, x = s, t = '', after = false) => {
+  // Assemble takes the proposed entry, never a previous build's manifest.
+  // Supply the same complete circuits and runs as the bound Build action.
+  if (!after && t === 'build:assemble' && s.build?.spec && buildCircuitPath(D, s)) {
+    const a = assembleRequest(D, s, buildRequest(D, s));
+    return [a.request, a.candidate, ...a.features, ...a.circuits, ...a.runs, ...a.coverage];
+  }
+  const at = after ? x : s;
+  return [...heldDocs(D, at), ...buildHeld(D, at), ...editRuns(D, at), ...(t ? layoutDocs(D, s, x, t) : [])];
+};
 
 /** The eight proposal stages, for qualification of the proposal declaration. */
 export const proposalSteps = ['derive', 'observe', 'bind', 'resolve', 'infer', 'account', 'word', 'answer'];

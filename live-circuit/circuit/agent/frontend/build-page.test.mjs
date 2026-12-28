@@ -221,6 +221,9 @@ test('page, with test data: built through its presses, every provider press goes
   assert.ok('request' in sent('build:cover'), 'the coverage verifier is sent its request');
   const asm = sent('build:assemble');
   assert.ok('request' in asm, `the assembler is sent its request: ${JSON.stringify(asm.code ? asm : null)}`);
+  assert.deepEqual(asm.request.candidate, s.build.assembled, 'the checked files and entry are the ones assembled');
+  assert.equal(asm.request.circuits[0].examples.length, asm.request.runs.length);
+  assert.equal(asm.request.circuits[0].providers.length, PORTS.length);
   assert.ok(asm.request.runs.length === Object.keys(NAMES).length && asm.request.coverage.length === 1, 'with every run the page made and its circuit\'s coverage');
 });
 

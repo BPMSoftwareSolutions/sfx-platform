@@ -217,13 +217,14 @@
       "kind": "capability",
       "takes": [
        "software-build-request.v1",
+       "software-manifest.v1",
        "feature-spec",
        "sej-source",
        "scenario-run.v1",
        "circuit-coverage.v1"
       ],
       "spec": "assemble-software",
-      "says": "Write the entry the interface declares and the manifest of every file by digest, and answer the build’s outcome."
+      "says": "Check the proposed entry and every file digest against the project and its fixture runs before answering the build’s outcome."
      },
      {
       "step": "display",
@@ -5218,6 +5219,7 @@
    "side": "backend",
    "consumes": [
     "software-build-request.v1",
+    "software-manifest.v1",
     "feature-spec",
     "sej-source",
     "scenario-run.v1",
