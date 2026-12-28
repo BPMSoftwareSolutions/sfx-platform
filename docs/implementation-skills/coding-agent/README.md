@@ -764,10 +764,13 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 4. Follow the child calls and returns, select a visit, or use **Hold** and **Step into**. The report trace starts at the report provider. **Run fixtures** in Estate capabilities still covers the complete source run, including the planner.
 5. Inspect **Validation findings**, jump to a section or download the Markdown. A generated report can have failed checks. A ticker or mode change clears the report and trace.
 
-**Run experience** always opens the project's source. **Generate report** shows the selected request's Experience above the written report beside the trace.
+The run experience is the application. **Run** opens it directly. On a generated application without controls, choose a **Saved page** and press **Add page controls** to bring its checked feature, SEJ, binding and fixtures into Build. The provider must match the revision in the run. Inspect the editable sources, bind the assembler and assemble the new project. The source project's authority, assembly and request history stay there.
+
+The assembled report opens with the ticker controls on the experience. **Generate report** supplies the selected request's evidence. **Expand experience** gives the stage the full width. **Show beside trace** puts the debugger alongside it.
 Compare the [retained objective](https://sidefx-web-staging.azurewebsites.net/circuit/experience?run=86cdd527-9bf2-568f-0495-0e5a66ce3af0&agent=open)
 with its fixture preview. The staging check with `SFX_REPORT_FIXTURE_RUN` compares the two authored components' stage and values against Explorer's independent output read.
 A live ticker request begins at the report provider and shows only the stages that actually ran for it.
+Set `SFX_EXPERIENCE_PROJECT` to the [generated project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=fccfbb28-a97a-adc3-7b00-e28d3a4221da&view=assembly) ID to check its page sources, fixture gates and request ownership with the signed-in check.
 
 ### Inspect a report request and review its behavior
 

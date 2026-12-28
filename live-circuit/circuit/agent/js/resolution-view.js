@@ -28,7 +28,7 @@
  */
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { askFields, askGiven, debugEstate, runsOnKernel } from './estate-project.js';
-import { liveEntry } from './run-project.js';
+import { liveEntry, projectHandler } from './run-project.js';
 import { experience, experienceHost } from './run-experience.js';
 import { reportPanel } from './report-page.js';
 import { projectAtStep } from './request-debug.js';
@@ -188,7 +188,7 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
-  if (t === 'experience:open' && s.build?.iface === 'ui' && D.estateProject?.origin)
+  if ((t === 'experience:open' || (t === 'build:run' && !s.build?.spec)) && s.build?.iface === 'ui' && D.estateProject?.origin)
     return bringForward(D,{ ...s,runExperience:true },'application');
   if (s.runExperience && ['experience:close','build:run','build:run-live','build:workspace'].includes(t)) {
     s = { ...s,runExperience:false,windowTab:null };
@@ -1877,7 +1877,7 @@ function viewbar(D, s) {
         D.answered?.status === 'TRANSFORMED' ? 'Bind Execute or supply a linked page entry for this revision.' :
         'Transform the repository to produce a runnable entry.');
   const tryCircuit = D.estateProject?.origin && s.build?.iface === 'ui' && s.build.spec;
-  const run = !D.takes || !s.build ? '' : !s.build.created || !s.build.spec ?
+  const run = !D.takes || !s.build ? '' : D.estateProject?.origin && s.build.iface === 'ui' && !s.build.spec ? runButton('build:run') : !s.build.created || !s.build.spec ?
     explain('Open or create the canonical feature and compile its circuit.') :
     s.build.iface !== 'ui' || (s.build.assembled?.entry?.kind === 'page' && buildData(D,s)?.built)
       ? runButton('build:run') + (tryCircuit ? runButton('build:run-live', 'Run live') : '')
@@ -1889,11 +1889,10 @@ function viewbar(D, s) {
     const label = s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle;
     // The converted project's other face: its estate circuits and local debugger, kept as the engineer left them.
     const beside = D.estateProject ? btn('build:workspace', 'Estate capabilities', 'tb', 'Back to the converted circuits and the local debugger') : '';
-    const source = D.estateProject?.origin && s.build.iface === 'ui' ? btn('experience:open',experience.label,'tb',experience.label) : '';
     // The assembler is an estate capability: the binding is reviewed here, and Assemble runs it through the project's verb.
     const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
       ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${beside}${bindBuild}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${beside}${bindBuild}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
@@ -3022,8 +3021,15 @@ export function resolutionPage(D, s) {
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     const preview = buildPreview(D, s);
     if (s.runExperience && D.estateProject?.origin) {
+      const controls = experience.controls, disabled = D.addingControls ? ' disabled' : '';
+      const picker = !s.build.created && projectHandler(controls) && D.inputProjects?.length ?
+        `<div class="rp-form sr-add-controls"><label>${esc(controls.choose)}
+         <select data-page-controls aria-label="${esc(controls.choose)}"${disabled}><option value="">—</option>${D.inputProjects.map((/** @type {any} */ p)=>
+           `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+         <button type="button" class="tb" data-t="experience:add"${disabled}>${esc(disabled ? controls.pending : controls.action)}</button>
+         ${D.controlsError ? `<span role="alert">${esc(D.controlsError)}</span>` : ''}</div>` : '';
       add('application',{title:experience.label,sub:D.estateProject.origin.runId,press:'experience:open',
-        close:'experience:close',html:experienceHost('source',esc)});
+        close:'experience:close',html:picker+experienceHost('source',esc)});
     } else if (preview) {
       const body = preview.page.request ? requestPanel(preview,D,s.build) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
       add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.request ? preview.page.title : preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });

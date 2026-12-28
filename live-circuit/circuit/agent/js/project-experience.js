@@ -31,8 +31,8 @@ import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
-import { replayRunFixtures } from './run-project.js';
-import { experience, experienceBinding } from './run-experience.js';
+import { projectHandler, replayRunFixtures } from './run-project.js';
+import { experience, experienceBinding, boundComponents } from './run-experience.js';
 import { ESTATE_FILE } from './estate-project.js';
 import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision, assembleRequest, buildRequest } from './build.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
@@ -258,6 +258,46 @@ function buildDocumentProblem(P, path, text, list) {
 
 /** Page inputs use Build's language profiles. @param {any} D */
 export const pageExtensions = D => [specificationOf(D.languages), valuesOf(D.languages)].map(id => D.languages[id].extensions[0]);
+
+/** Bring an engineer's checked controls into the generated application. Only
+ * the page sources travel. No previous assembly, provider authority, stored
+ * requests, history or fixture verdict becomes this project's own.
+ * @param {any} D @param {any} s @param {string} id @param {Record<string,string>} files
+ * @param {()=>boolean} [current] */
+export async function addPageControls(D,s,id,files,current = () => true) {
+  const project = D.estateProject;
+  if (projectHandler(experience.controls) !== 'project-experience.js#addPageControls' ||
+      !D.takes || !project?.origin || s.build?.iface !== 'ui' || s.build.created || s.build.feature || id === D.project.id)
+    throw Error('Open a generated application without page controls.');
+  await boundComponents(project);
+  const manifest = files[MANIFEST] && JSON.parse(files[MANIFEST]);
+  if (manifest?.project !== id || manifest.interface !== 'ui' || manifest.contractId !== D.build.contracts.manifest ||
+      manifest.entry?.kind !== 'page' || manifest.entry.kernel !== 'node-page' || !Array.isArray(manifest.files))
+    throw Error('Choose an assembled page.');
+  const sources = newBuildFiles(D.project.id,'ui');
+  const parts = new Set(['feature','circuit','binding','fixtures']);
+  for (const {path,kind,digest} of manifest.files) {
+    if (!parts.delete(kind) || typeof files[path] !== 'string' || sha256(files[path]) !== digest ||
+        Object.hasOwn(sources,path) || Object.hasOwn(project.files,path) || (kind === 'circuit' && digest !== manifest.entry.circuit))
+      throw Error('Check the saved page sources and their revisions.');
+    sources[path] = files[path];
+  }
+  if (parts.size) throw Error('The page needs its feature, SEJ, binding and fixtures.');
+  const [port] = keptPortsOf(D,sources);
+  if (!port?.definitionDigest || !project.pins.some((/** @type {any} */ p) => p.capabilityId === port.id &&
+    p.definitionDigest === 'sha256:'+port.definitionDigest.replace(/^sha256:/,'')))
+    throw Error('The page provider does not match a circuit revision in this run.');
+  const data = {...D,keptBuild:D.keptBuild ?? buildChanges(D,s,null).kept};
+  let state = buildOpened(data,{...s,runExperience:false,windowTab:null},sources,()=>{throw Error('Missing page');});
+  for (const command of ['cover','run-fixtures']) state = buildPress(data,state,command);
+  const preview = buildPress(data,state,'run-live').build?.preview;
+  if (!preview?.page.request || preview.problem || preview.page.entry.circuit !== manifest.entry.circuit ||
+      preview.page.providers.length !== 1 || preview.page.providers[0].id !== port.id ||
+      state.build.spec.input.contract !== manifest.entry.takes || state.build.spec.outcomeContract !== manifest.entry.answers)
+    throw Error('The compiled page does not match its feature, circuit and provider.');
+  await checkRunBuild(data,state,current);
+  return {data,state};
+}
 
 /** Both Assemble and Build from files must qualify the page and the invocation tree.
  * @param {any} D @param {any} s @param {()=>boolean} [current] */

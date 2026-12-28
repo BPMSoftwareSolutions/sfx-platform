@@ -9,7 +9,7 @@ import { runRead } from '../../workbench/js/reads.js';
 import { runCircuits } from '../../workbench/js/run-circuits.js';
 import { W as workbench } from '../../workbench/js/data.js';
 import { readProjectCode } from '../js/ide.js';
-import { buildOpened, checkRunBuild, projectExperience, projectFilesOf } from '../js/project-experience.js';
+import { addPageControls, buildOpened, checkRunBuild, projectExperience, projectFilesOf } from '../js/project-experience.js';
 import { ESTATE_FILE, estateWorkspace } from '../js/estate-project.js';
 import { boundComponents, requestExperience } from '../js/run-experience.js';
 import { recordsOf, timelineOf, capabilitiesOf } from '../../experience-timeline.js';
@@ -261,6 +261,42 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     await assert.rejects(checkReportFixtures(project,ide,opened,'../wrong',read,()=>true),/Invalid source run/);
     await assert.rejects(checkReportFixtures(project,ide,opened,runId,read,()=>false),/unavailable/);
     const alternate = process.env.SFX_REPORT_FIXTURE_RUN;
+    const generated = process.env.SFX_EXPERIENCE_PROJECT;
+    let requestPage = page;
+    if (generated) {
+      assert.notEqual(generated,id);
+      const saved = readProjectCode(generated,await read('/workspace/agent-projects/'+generated),{});
+      assert.equal(saved.issues.size,0);
+      const code = saved.files, projectName = 'MSFT Executive Report · Run Experience';
+      const data = projectExperience({id:generated,name:projectName,glyph:'folder',code,from:null,entry:null,
+        estate:true,build:projectFilesOf(code).build});
+      const target = data.estateProject = estateWorkspace(data,code[ESTATE_FILE],code);
+      assert.equal(target.origin.runId,alternate);
+      assert.ok(target.files['experience/run.json']);
+      assert.ok((await boundComponents(target)).has(report.capability));
+      const local = openWorkspace(data,data.surface.workspace.paths.manifest);
+      const start = {...initial(data,data.start),aside:{ide:local}};
+      const named = y=>namedBuild(data,y,projectName,'ui');
+      const blank = buildOpened(data,start,{'project.json':code['project.json']},named);
+      assert.ok(shellHtml(data,apply(data,blank,'build:run')).includes('data-experience="source"'));
+      await loadRunFixtures(target,read,()=>true);
+      await assert.rejects(addPageControls(data,blank,id,{...files,[JSON.parse(files['project.json']).files[0].path]:''}),/revisions/);
+      const added = await addPageControls(data,blank,id,files);
+      assert.equal(target.replay.outcome,'READY');
+      assert.equal(added.state.build.project,generated);
+      assert.equal(added.state.build.spec.id,page.build.spec.id);
+      assert.ok(!added.state.build.assembled);
+      if (process.env.SFX_REPORT_CANDIDATE_RUN) {
+        const sources = Object.fromEntries(Object.entries(code).filter(([p])=>p === 'project.json' || !(p in target.files)));
+        requestPage = buildOpened(data,start,sources,named);
+        assert.equal(requestPage.build.assembled.project,generated);
+        assert.equal(buildData(data,requestPage).built,true);
+        const app = apply(data,requestPage,'build:run');
+        const html = shellHtml(data,app);
+        assert.ok(html.includes('data-experience="source"') && html.includes('data-report-ticker'));
+        assert.equal(app.build.preview.report.port.definitionDigest,opened.report.port.definitionDigest);
+      }
+    }
     if (alternate) {
       assert.notEqual(alternate,runId);
       const originalCases = project.files[report.path].cases;
@@ -433,7 +469,7 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
       const candidate = process.env.SFX_REPORT_CANDIDATE_RUN;
       assert.match(candidate,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
       assert.ok(!Object.values(findings.sources).includes(candidate));
-      assert.ok(previousRequests(page.build,opened.report.port).some(r => r.id === candidate));
+      assert.ok(previousRequests(requestPage.build,opened.report.port).some(r => r.id === candidate));
       const scope = project.pins.find(p => p.capabilityId === findings.provider);
       const {live:run} = await recordedRun(scope,candidate,read,true);
       assert.equal(run.trace.ended,true);

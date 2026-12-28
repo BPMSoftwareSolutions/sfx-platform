@@ -36,14 +36,26 @@ Feature: Build and run the software from a source run
     Given I select Create a user interface for a run
     When I open the project in Build
     Then Run experience shows the source run with its Explorer components
+    And Run opens that experience as the application
     And I can inspect the component bindings in experience/run.json
     And reopening the experience reads the recorded run without sending a request
+
+  @scenario:experience-controls @providers:ide-js,explorer-experience,run-reads,sej-editor
+  Scenario: Develop the controls of the generated application
+    Given I open a run experience with no page controls
+    When I choose a saved page and press Add page controls
+    Then Build opens the page feature, SEJ, provider binding and fixtures in this project
+    And the bound provider must match a component of this run by revision
+    And the page and source fixtures must pass before assembly
+    And the assembled application opens with its controls on the run experience
 
   @scenario:request-experience @providers:explorer-experience,run-stream
   Scenario: Watch the experience of the request I made
     Given I selected Fixtures or Live
     When I press Generate report
     Then Experience shows the stages, sources, figures and charts for that request
+    And I can see published values while my request runs
+    And Expand experience and Show beside trace change the space for the application
     And the written report and circuit trace remain available
     And changing the request clears the previous experience
 

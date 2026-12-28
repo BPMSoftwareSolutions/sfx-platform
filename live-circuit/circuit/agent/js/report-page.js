@@ -55,7 +55,7 @@ const normalize = text => presentation.normalize.reduce((/** @type {string} */ v
 /** @param {any} p @param {string} ticker @param {string} mode */
 export function changeReport(p,ticker,mode) {
   if (!p?.report || p.pending || !reportSource(mode)) return;
-  Object.assign(p,{ ticker, mode, token:null, failure:'', readError:'', calls:[], trace:null, result:null, document:null, recalled:null,
+  Object.assign(p,{ ticker, mode, token:null, failure:'', readError:'', calls:[], trace:null, result:null, document:null, recalled:null, changed:true,
     text:JSON.stringify({ ticker:normalize(ticker) }) });
 }
 
@@ -287,7 +287,9 @@ export function reportPanel(p,project,trace,esc,build) {
   const hint = source.hint.replace('{tickers}',tickers.join(', ') || 'No recorded ticker available');
   const status = pending ? source.pending : report.action;
   const runs = build && previousRequests(build,report.port);
-  const stage = project?.origin && !p.recalled && p.calls?.at(-1)?.id && ((doc && !doc.issue) || (pending && mode === 'live')) &&
+  const initial = project?.origin && !p.changed && !doc && !pending && !p.calls?.length && mode === 'fixtures';
+  const stage = initial ? experienceHost('source',esc) :
+    project?.origin && p.calls?.at(-1)?.id && ((doc && !doc.issue) || (pending && mode === 'live')) &&
     projectHandler(experience.request) ? experienceHost('request',esc) : '';
   return `<section class="rp-page" aria-label="Executive report">
     <div class="rp-controls">
@@ -297,6 +299,7 @@ export function reportPanel(p,project,trace,esc,build) {
         <div role="group" aria-label="Data source">${Object.keys(presentation.sources).filter(m => reportSource(m)).map(m =>
           `<button type="button" data-t="report:${m}" aria-pressed="${m === mode}"${disabled}>${esc(reportSource(m).label)}</button>`).join('')}</div>
         <button type="button" class="rp-submit" data-t="build:send-request"${disabled}>${esc(status)}</button>
+        ${stage && trace ? `<button type="button" class="tb" data-t="report:expand" aria-pressed="${!!p.expanded}">${esc(p.expanded ? experience.restore : experience.expand)}</button>` : ''}
         ${runs?.length ? `<label>Previous runs <select data-report-history aria-label="Previous runs"${disabled || (p.reading ? ' disabled' : '')}>
           <option value="">${p.reading ? 'Checking run…' : 'Open a trace'}</option>${runs.map(r =>
             `<option value="${esc(r.id)}">${esc(r.at)} · ${esc(r.outcome)} · ${esc(r.id)}</option>`).join('')}</select></label>` : ''}
@@ -313,11 +316,11 @@ export function reportPanel(p,project,trace,esc,build) {
         ...(doc ? ['report-result',doc.scenario,'validation-findings'] : [])],esc)}
       ${failure || p.readError ? `<p role="alert">${esc(failure || p.readError)}</p>` : ''}
     </div>
-    <div class="rp-result${(doc || stage) && trace ? ' rp-split' : ''}">
-      ${doc || stage ? `<section class="rp-paper" aria-label="Financial performance"><strong class="rp-origin">${esc(source.origin)}</strong>
-        ${stage}${doc ? documentHtml(doc,esc) : ''}</section>` : ''}
+    <div class="rp-result${(doc || stage) && trace && !p.expanded ? ' rp-split' : ''}">
+      ${doc || stage ? `<section class="rp-paper" aria-label="Financial performance">
+        ${stage}${doc ? `<div class="rp-written"><strong class="rp-origin">${esc(source.origin)}</strong>${documentHtml(doc,esc)}</div>` : ''}</section>` : ''}
       ${trace ? `<section class="rp-monitor" aria-label="Report circuits">${trace}</section>` :
-        !doc ? `<p class="rp-empty" role="status">${pending ? esc(p.trace?.text || status) : 'Enter a ticker to read the report and follow its child circuits.'}</p>` : ''}
+        !doc && !stage ? `<p class="rp-empty" role="status">${pending ? esc(p.trace?.text || status) : 'Enter a ticker to read the report and follow its child circuits.'}</p>` : ''}
     </div>
   </section>`;
 }

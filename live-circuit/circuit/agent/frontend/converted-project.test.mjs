@@ -15,7 +15,7 @@ import { saveSnapshot } from '../js/github-project.js';
 import { buildOpened, projectExperience, projectFilesOf, runProjectSnapshot } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
 import { loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
-import { experience, boundComponents } from '../js/run-experience.js';
+import { experience, boundComponents, experienceReads } from '../js/run-experience.js';
 import { apply, initial, namedBuild, openProviderTrace, shellHtml, targets, typeIn } from '../js/resolution-view.js';
 import { CONVERTER, ESTATE_FILE, askFields, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
 
@@ -346,6 +346,19 @@ test('source-run: the estate manifest links only a valid recorded origin to Expl
   assert.doesNotMatch(manifestHtml(snapshot), /Source run/);
 });
 
+test('request-experience: child transitions share a pending declaration and a fresh read replaces it',async () => {
+  const requests = /** @type {string[]} */ ([]);
+  const read = experienceReads(async path=>{requests.push(path); return path;});
+  const path = '/workspace/circuits/generate-executive-financial-report/scenario';
+  const original = read(path);
+  for (let i=0;i<30;i++) assert.equal(read(path),original);
+  await original;
+  assert.equal(read(path),original);
+  await read(path,true);
+  assert.deepEqual(requests,[path,path+'?refresh=1']);
+  assert.equal(await read(path),path+'?refresh=1');
+});
+
 test('start-run-ui: identity issues one project, reopened in Build beside all the original conversion files', async () => {
   const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: pins[0].capabilityId, namespaceId: pins[0].namespaceId };
   const base = convertedSnapshot('Several', await convertEstate(pins, io()), origin);
@@ -377,7 +390,7 @@ test('start-run-ui: identity issues one project, reopened in Build beside all th
   assert.ok(D.estateProject.files[circuit]);
   assert.deepEqual(D.estateProject.pins.map((/** @type {any} */ p) => p.capabilityId), names);
   assert.equal(D.estateProject.files[experience.file].text,binding);
-  const visible = apply(D,state,'experience:open');
+  const visible = apply(D,state,'build:run');
   assert.match(shellHtml(D,visible),/data-experience="source"/);
   assert.doesNotMatch(shellHtml(D,apply(D,visible,'experience:close')),/data-experience="source"/);
   await boundComponents(D.estateProject);

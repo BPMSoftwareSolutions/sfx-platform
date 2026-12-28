@@ -57,6 +57,7 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
   assert.deepEqual(uses, {
     'all-scenarios': ['ide-js','run-reads'],
     'run-experience': ['ide-js','run-reads','explorer-experience'],
+    'experience-controls': ['ide-js','explorer-experience','run-reads','sej-editor'],
     'request-experience': ['explorer-experience','run-stream'],
     'automatic-fixtures': ['run-reads','sej-editor'],
     'linked-replay': ['sej-editor'],

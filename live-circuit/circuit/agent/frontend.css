@@ -1214,7 +1214,11 @@
   .sr-run-experience { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; background: var(--bg); }
   .sr-run-experience .xp-surface { position: relative; display: block; overflow: visible; width: auto; height: auto; padding: 14px; }
   .sr-run-experience .ws-view { overflow: visible; height: auto; padding: 0; }
-  .rp-paper .sr-run-experience { height: clamp(320px,60vh,960px); min-height: 160px; resize: vertical; margin: 8px 0 14px; border: 1px solid var(--line); border-radius: 8px; }
+  .sr-add-controls { padding: 8px 14px; flex-wrap: wrap; }
+  .sr-add-controls select { max-width: 46ch; }
+  .sr-run-experience .xp-surface .cx-run { max-width: calc(100% - 6px); }
+  .rp-paper .sr-run-experience { min-height: 160px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; }
+  .rp-split .rp-paper .sr-run-experience { height: clamp(320px,60vh,960px); resize: vertical; }
   .rp-monitor { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; overflow-anchor: none; }
   .rp-monitor .sr-trace { resize: vertical; border: 1px solid var(--line); border-radius: 6px; overflow: auto; }
   .rp-monitor .sr-trace-summary { flex: none; }
@@ -1260,7 +1264,7 @@
   @container inspection-panel (max-width: 480px) {
     .si-grid { grid-template-columns: minmax(0,1fr); }
   }
-  .rp-paper { padding: clamp(4px,2cqw,24px); max-width: 90ch; margin: 0 auto; width: 100%; box-sizing: border-box; }
+  .rp-written { padding: clamp(4px,2cqw,24px); max-width: 90ch; margin: 0 auto; width: 100%; box-sizing: border-box; }
   .rp-origin { display: block; color: var(--rp-accent); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
   .rp-company h2 { font-size: clamp(22px,3cqw,32px); color: var(--text); }
   .rp-paper dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,120px),1fr)); border-block: 1px solid var(--line); gap: 12px; margin: 14px 0; padding: 12px 0; }

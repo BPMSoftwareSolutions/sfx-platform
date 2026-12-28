@@ -37,6 +37,25 @@ export function experienceHost(kind,esc) {
   return `<section class="sr-run-experience" aria-label="${esc(kind === 'source' ? experience.label : experience.request.label)}" data-experience="${kind}" data-preserve-children><p role="status">${esc(experience.loading)}</p></section>`;
 }
 
+/** Keep a declaration read across child transitions just as Explorer does.
+ * A graph added to the timeline can change which scenarios are needed.
+ * It does not invalidate a pending read of a scenario already requested.
+ * @param {(path:string)=>Promise<any>} read */
+export function experienceReads(read) {
+  const requests = new Map();
+  return (/** @type {string} */ path, refresh = false) => {
+    const key = refresh ? path + (path.includes('?') ? '&' : '?') + 'refresh=1' : path;
+    if (!requests.has(key)) {
+      const pending = read(key);
+      requests.set(key,pending);
+      pending.then(() => {
+        if (refresh) { requests.set(path,pending); requests.delete(key); }
+      }, () => { if (requests.get(key) === pending) requests.delete(key); });
+    }
+    return requests.get(key);
+  };
+}
+
 /** Keep the objective around a fixture's report. A live request has its
  * own admission and output, with no ancestor from the recorded objective.
  * @param {any} project @param {any} preview @param {string} kind */
@@ -58,9 +77,9 @@ export function requestExperience(project,preview,kind) {
  * @param {HTMLElement} host @param {any} project @param {any} state
  * @param {(path:string)=>Promise<any>} read @param {()=>boolean} current */
 export async function mountExperience(host,project,state,read,current) {
-  const [bindings,{createExperience},{mountSprite},{runOf,recordsOf},{runRead}] = await Promise.all([
+  const [bindings,{createExperience},{mountSprite},{runOf,recordsOf},{runRead,paced},{K}] = await Promise.all([
     boundComponents(project),import('../../experience.js'),import('../../console-blocks.js'),
-    import('../../experience-timeline.js'),import('../../workbench/js/reads.js')
+    import('../../experience-timeline.js'),import('../../workbench/js/reads.js'),import('../../experience-data.js')
   ]);
   if (!current()) return;
   const runId = state.id, path = '/workspace/runs/' + encodeURIComponent(runId);
@@ -81,7 +100,8 @@ export async function mountExperience(host,project,state,read,current) {
   view.append(top,page);
   surface.append(view);
   host.replaceChildren(surface);
-  const app = createExperience({hosts:{surface,top,page},runId,cap:null,read,bindings});
+  const declarations = paced(read,K.reads.atOnce).forTurn(() => current() ? 0 : -1);
+  const app = createExperience({hosts:{surface,top,page},runId,cap:null,read:experienceReads(declarations),bindings});
   let count = -1, last = /** @type {any} */ (null), running = false;
   return {
     dispose:()=>app.dispose(),
