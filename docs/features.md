@@ -38,7 +38,7 @@ For publication status and observed results, consult the corresponding guide and
 - [A measured conversion and its lesson obey the same SEJ contract](frontend-kernel/schema-conversion.feature)
 - [Learn a measured page initialization repair](frontend-kernel/page-initialization.feature)
 - [Repair an incomplete SEJ reading from retained rule evidence](frontend-kernel/repair-transitions.feature)
-- [Convert the console's own files to SEJ](frontend-kernel/convert-console-files.v1.feature), proposed
+- [Convert the console's own files to SEJ](../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature)
 
 ## Capability authoring and execution
 

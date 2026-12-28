@@ -166,8 +166,11 @@ export async function convertModule({ file, links, code, previous, attach, curre
         (revision && result.written.n !== revision)) throw Error(result.code ?? 'NOT_WRITTEN');
     // A client release may precede reader activation. Follow the selected
     // authority for the first conversion, then pin every continuation to it.
-    if (step === 'rules' && profile.typescript && result.written.n === 39 && contract.forRevision) {
-      contract = contract.forRevision(39);
+    // Whatever revision the reader answered, not one written in here: forRevision
+    // keeps the current profile when the schema carries no def for it, so a
+    // revision this client has never heard of is still refused.
+    if (step === 'rules' && profile.typescript && result.written.n !== profile.revision && contract.forRevision) {
+      contract = contract.forRevision(result.written.n);
       profile = contract.conversion;
     }
     // Only a bound, canonical initial answer can supply this diagnostic.

@@ -81,7 +81,7 @@ These need capabilities declared in the catalogue. None needs a change to the AP
 These cover the 811 lines nothing covered, and the page's side of the 157 only sfx-api covers. All are proposals. None joins an experience contract until the owner approves it.
 
 - [Work with SideFX's agent in a conversation](../coding-agent/converse-with-agent.v1.feature): 25 scenarios.
-- [Convert the console's own files to SEJ](convert-console-files.v1.feature): 13 scenarios. The drafts for [inspection](inspect-conversion.feature), [repair](repair-transitions.feature), [page initialization](page-initialization.feature) and [schema conversion](schema-conversion.feature) would take scenario ids and consumer contracts beside it.
+- [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature): 13 scenarios. Registered as Project code's own interface decision on 2026-12-28; it is no longer a proposal. The drafts for [inspection](inspect-conversion.feature), [repair](repair-transitions.feature), [page initialization](page-initialization.feature) and [schema conversion](schema-conversion.feature) would take scenario ids and consumer contracts beside it.
 - Three more belong to features that already exist:
 
 ```gherkin
