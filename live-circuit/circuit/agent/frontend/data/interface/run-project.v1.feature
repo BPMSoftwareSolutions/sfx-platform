@@ -115,6 +115,39 @@ Feature: Build and run the software from a source run
     And the response keeps the trace until I change the request
     And missing circuit evidence is shown as unavailable
 
+  @scenario:inspect-call @providers:ide-js,run-stream
+  Scenario: Follow one of several calls to the same capability
+    Given the trace contains repeated calls
+    When I select a circuit or press Inspect SEJ
+    Then I can choose the exact invocation and see its caller and children
+    And I can move back and forward without losing the selected call
+    And closing the inspector returns to the trace at that call
+
+  @scenario:inspect-expressions @providers:ide-js,sej-editor,run-stream
+  Scenario: Inspect each executed operation and expression
+    Given I selected an invocation in a live or fixture trace
+    When I select an operation or expression
+    Then I see the cursor, status, duration and available input and output evidence
+    And I can search, step through the evidence and locate a failure
+    And I see the matching project SEJ or why it is unavailable
+    And a digest alone never displays a value
+
+  @scenario:debug-visit @providers:ide-js,sej-editor,run-reads
+  Scenario: Work on the selected circuit in the project editor
+    Given I am inspecting a completed call that matches a saved scenario
+    When I open Project SEJ or Canonical feature
+    Then I reach the selected scenario in the local debugger
+    And I can set a breakpoint and debug the selected fixture locally
+    And a source fixture is labelled separately from the live run
+    And Back to trace restores the report and my inspection without another request
+
+  @scenario:reopen-request @providers:ide-js,run-reads
+  Scenario: Reopen a previous live report trace
+    Given this project kept a provider run ID
+    When I choose the run in Previous runs
+    Then I can inspect its recorded calls and expressions without sending a request
+    And a foreign or incomplete run stops with a reason
+
   @scenario:report-page @providers:ide-js,run-scenario-circuit
   Scenario: Use the executive report page
     Given the page declares the executive report request, result and report provider

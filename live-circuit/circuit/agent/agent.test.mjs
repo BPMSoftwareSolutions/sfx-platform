@@ -24,6 +24,7 @@ test('every document the registry lists holds the contract it names, and every c
   for (const d of registry.documents) assert(contracts.has(JSON.parse(await readFile(new URL(d.file, import.meta.url), 'utf8')).$schema), d.file);
   for (const file of registry.contracts) assert(contracts.get(file)?.$schema, file);
   assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendCoherence', 'frontendIde', 'frontendInspect', 'frontendLook', 'frontendReader', 'frontendTies', 'keys', 'languages', 'look',
+    'projectBehavior',
     // Deterministic scenario resolution's documents (agent/frontend/data/resolution/), adopted from its design, with repository
     // transformation's experience contract, the words of its source review, Build's words, the windows every window of the workspace
     // is laid out from, Edit's words with each language profile a circuit is written in, and Prove's words.

@@ -716,6 +716,20 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 4. Follow the child calls and returns, select a visit, or use **Hold** and **Step into**. The report trace starts at the report provider. **Run fixtures** in Estate capabilities still covers the complete source run, including the planner.
 5. Inspect **Validation findings**, jump to a section or download the Markdown. A generated report can have failed checks. A ticker or mode change clears the report and trace.
 
+### Inspect a report request and review its behavior
+
+1. Select a circuit or press **Inspect SEJ**. To inspect an earlier request, choose **Previous runs**. This reads the recorded trace without generating or delivering a new report.
+2. Choose an invocation by its number and cursor. **Caller** goes to the invoking operation. Select its child to go down again. **Back** and **Forward** restore the visit and step. Holding a live trace leaves the estate running.
+3. Filter **Observation type**, search by operation or cursor, and step through the results. **First failure** locates the earliest failed observation. Inspect the selected expression, available input and output shapes and execution identities. **Digest only** means the body is unavailable here.
+4. After the run ends, open **Project SEJ** or **Canonical feature**. **Debug source fixture** uses the saved source run identified on screen. Matching requires the same captured graphs and invocation path, including the ordinal among calls from the same operation. If a match is ambiguous or absent the debugger cannot select a fixture. Use **Back to trace** to return.
+
+For review, find the scenario ID in the [JSON behavior bindings](../../../live-circuit/circuit/agent/frontend/data/project-behavior.json).
+The [schema](../../../live-circuit/circuit/agent/frontend/contracts/project-behavior.schema.json) uses the shared [SEJ consumer contract](../../../live-circuit/circuit/sej/contracts/consumer-contract.schema.json).
+The interface selects the source handler, ticker normalization, summary fields and inspector controls. Each control names a scenario, handler and required conditions.
+The [clause and export checks](../../../live-circuit/circuit/agent/frontend/start-project.test.mjs) compare the local Gherkin and served functions.
+The [debugger checks](../../../live-circuit/circuit/agent/frontend/request-debug.test.mjs) change bindings and exercise unavailable data and failure navigation.
+The [signed-in check](../../../live-circuit/circuit/agent/frontend/run-project.staging.test.mjs) compares the saved page feature, receipt and live evidence, opens the matching editor and exercises a breakpoint. Run it with `SFX_CHECK_RUN_PROJECT=1`. It makes no live admission.
+
 ### Qualify the shared Project code editor
 
 Every project follows [view-project-file.v1](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).

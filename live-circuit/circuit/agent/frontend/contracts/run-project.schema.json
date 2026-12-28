@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://sidefx.io/schemas/coding-agent/run-project-request.v1.json",
  "title": "Build and run the software from a source run",
- "description": "Consumer of run-project.v1.feature in Project code. Open reads evidence. Fixtures runs linked circuits against recorded answers only. Assemble checks the reviewed binding, replay and manifest digest. Live follows admitted providers and child calls after Send request or Generate report.",
+ "description": "Consumer of run-project.v1.feature in Project code. Open and Previous runs read evidence. Fixtures runs linked circuits against recorded answers only. Assemble checks the reviewed binding, replay and manifest digest. Live follows admitted providers after Send request or Generate report. Inspect SEJ joins by run, invocation, captured graph, scenario, operation and cursor. Only a separately selected local fixture can enter the project debugger.",
  "type": "object",
  "additionalProperties": false,
  "required": ["runId", "action"],

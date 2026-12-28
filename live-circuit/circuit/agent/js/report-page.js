@@ -7,14 +7,19 @@ import { verificationSteps } from '../../sej/js/inspection.js';
 import { validate } from '../../sej/js/schema.js';
 import { runSource } from '../../kernel/js/kernel.js';
 import { whole } from '../../experience-document.js';
-import { contracts } from './data.js';
+import { contracts, W } from './data.js';
+import { previousRequests } from './request-debug.js';
+import { behaviorIssues, behaviorPanel, projectHandler } from './run-project.js';
 import { observeProvider, traceOf } from './transform-debug.js';
 
 /** @param {any} spec @param {any} source */
 export function reportInterface(spec, source) {
   const schema = contracts.get('frontend/contracts/executive-report-page.schema.json');
   if (spec?.input?.contract !== schema.properties.request.const) return null;
+  const [mismatch] = behaviorIssues(spec,spec.input.contract);
+  if (mismatch) return { issue:'Executive report contract differs from the feature · ' + mismatch };
   const [provider] = spec.providers, [step] = source?.steps ?? [], [field] = source?.given ?? [];
+  const bound = W.projectBehavior.consumers.find((/** @type {any} */ c) => c.id === provider?.id);
   const port = source?.providers?.find((/** @type {any} */ p) => p.id === provider?.id);
   const consumer = {
     request:spec.input.contract, result:spec.outcomeContract, action:spec.event.responsibility.replace(/^I press /,''),
@@ -24,23 +29,38 @@ export function reportInterface(spec, source) {
     scenarios:spec.scenarios.filter((/** @type {any} */ s) => s.providers?.includes(provider?.id))
       .map((/** @type {any} */ s) => s.id)
   };
-  if (problems(schema,consumer).length || source.steps.length !== 1 || spec.providers.length !== 1 ||
+  if (problems(schema,consumer).length || !bound?.consumes.includes(consumer.providerInput) || !bound.produces.includes(consumer.answer) ||
+      source.steps.length !== 1 || spec.providers.length !== 1 ||
       provider.kind !== 'capability' || step.provider !== provider.id || step.name !== provider.step || step.each ||
       field.type !== 'string' || !port.definitionDigest || !port.request || !port.answer)
     return { issue:'Check the executive report feature, scenarios and provider binding.' };
   return { title:spec.title, label:field.schema?.title || 'Ticker', action:consumer.action, field, port, outcomes:spec.outcomes };
 }
 
+const presentation = W.projectBehavior.interface.report;
+/** @param {string} command */
+export const reportMode = command => presentation.open[command];
+
+/** @param {string} mode @param {any} [contract] */
+export function reportSource(mode,contract = W.projectBehavior) {
+  const binding = contract.interface.report.sources[mode];
+  return projectHandler(binding,contract) ? binding : null;
+}
+
+/** @param {string} text */
+const normalize = text => presentation.normalize.reduce((/** @type {string} */ value, /** @type {string} */ rule) =>
+  rule === 'trim' ? value.trim() : value.toUpperCase(),text);
+
 /** @param {any} p @param {string} ticker @param {string} mode */
 export function changeReport(p,ticker,mode) {
-  if (!p?.report || p.pending || !['fixtures','live'].includes(mode)) return;
-  Object.assign(p,{ ticker, mode, token:null, failure:'', calls:[], trace:null, result:null, document:null,
-    text:JSON.stringify({ ticker:ticker.trim().toUpperCase() }) });
+  if (!p?.report || p.pending || !reportSource(mode)) return;
+  Object.assign(p,{ ticker, mode, token:null, failure:'', readError:'', calls:[], trace:null, result:null, document:null, recalled:null,
+    text:JSON.stringify({ ticker:normalize(ticker) }) });
 }
 
 /** @param {any} p */
 export function reportInput(p) {
-  const value = p.ticker.trim(), ticker = value.toUpperCase();
+  const value = p.ticker.trim(), ticker = normalize(p.ticker);
   if (!value || !/^[\x21-\x7e]+$/.test(value) || validate(p.report.field.schema,ticker).length ||
       validate(p.report.port.request,{ ticker }).length)
     throw Error('Enter a valid ticker using letters, numbers or . ^ = - (up to 24 characters).');
@@ -61,7 +81,7 @@ export function reportFixtures(project,port) {
 async function linkedReport(suite,visit,program,io) {
   const root = visit.example.evidence.rootExecutionId, roots = new Set([root]);
   const live = /** @type {any} */ ({ request:true, recorded:true, fixture:true, trace:traceOf(),
-    provider:visit.capability, id:suite.runId, pending:true, phase:'Replaying linked fixtures' });
+    provider:visit.capability, id:suite.runId, entryRoot:root, pending:true, phase:'Replaying linked fixtures' });
   const events = suite.events.filter((/** @type {any} */ e) => {
     const p = e.payload;
     if (e.kind === 'nested-capability-invocation.v1' && p.kind === 'admission' && roots.has(p.parentRootExecutionId))
@@ -140,7 +160,10 @@ export async function replayReport(project,ide,p,io) {
  * @param {any} p @param {any} run */
 export function reportDocument(p,run) {
   const a = run.result;
-  if (a?.contractId !== p.report.port.resultContract || a.ticker !== run.given.ticker || a.status !== run.outcome)
+  const scenario = presentation.outcomes[run.outcome];
+  const binding = W.projectBehavior['executive-report-page-request.v1'][scenario];
+  if (!binding?.implementation.includes('report-page.js#reportDocument') ||
+      a?.contractId !== p.report.port.resultContract || a.ticker !== run.given.ticker || a.status !== run.outcome)
     throw Error('The report does not match the requested ticker or outcome.');
   const content = a.delivery?.content;
   let issue = typeof content !== 'string' || !content.trim() ? 'Report content unavailable.' : '';
@@ -149,7 +172,7 @@ export function reportDocument(p,run) {
     if ([a.report?.contentDigest,a.delivery?.readbackDigest].some(d => d && digest !== d))
       issue = 'Report content does not match the delivery digest.';
   }
-  return { answer:a, issue, blocks:issue ? [] : whole(content).blocks,
+  return { answer:a, issue, scenario, blocks:issue ? [] : whole(content).blocks,
     outcome:p.report.outcomes.find((/** @type {any} */ o) => o.id === run.outcome) };
 }
 
@@ -157,7 +180,7 @@ export function reportDocument(p,run) {
 function documentHtml(doc,esc) {
   const { answer:a, outcome, issue, blocks } = doc;
   const validation = a.validation, findings = validation?.checks?.filter((/** @type {any} */ c) => c.passed === false) ?? [];
-  const stats = [['FPA score',a.fpaScore],['Grade',a.fpaGrade],['Save',a.retentionDisposition],['Delivery',a.deliveryDisposition]];
+  const stats = presentation.summary;
   const inline = (/** @type {any[]} */ runs) => runs.map(r => {
     const text = esc(r.t);
     if (r.m === 'bi') return `<b><i>${text}</i></b>`;
@@ -190,7 +213,7 @@ function documentHtml(doc,esc) {
   if (list) body.push('</ul>');
   return `<div class="rp-company"><h2>${esc(a.companyName || a.ticker)}</h2>${esc(a.ticker)} · ${esc(a.status)} ${esc(a.generatedAt || '')}</div>
     <p role="${outcome.classification === 'failure' ? 'alert' : 'status'}">${esc(outcome.says)}</p>
-    <dl>${stats.map(([key,value]) => `<div><dt>${key}</dt><dd>${esc(String(value ?? 'Unavailable'))}</dd></div>`).join('')}</dl>
+    <dl>${stats.map((/** @type {any} */ item) => `<div><dt>${esc(item.label)}</dt><dd>${esc(String(a[item.field] ?? 'Unavailable'))}</dd></div>`).join('')}</dl>
     <details class="rp-validation${findings.length || validation?.errors || validation?.warnings ? ' rp-review' : ''}"${doc.expanded ? ' open' : ''}>
       <summary>Validation findings · ${esc(a.validationStatus || validation?.status || 'Unavailable')}${validation ?
         ` · ${esc(String(validation.errors ?? '—'))} errors · ${esc(String(validation.warnings ?? '—'))} warnings` : ''}</summary>
@@ -202,29 +225,38 @@ function documentHtml(doc,esc) {
       <article>${body.join('')}</article>`}`;
 }
 
-/** @param {any} p @param {any} project @param {string} trace @param {(v:any)=>string} esc */
-export function reportPanel(p,project,trace,esc) {
+/** @param {any} p @param {any} project @param {string} trace @param {(v:any)=>string} esc @param {any} [build] */
+export function reportPanel(p,project,trace,esc,build) {
+  if (p.recalled) return `<section class="rp-page"><div class="rp-controls">
+    <button type="button" class="tb" data-t="report:return">Back to report</button> Recorded live run · ${esc(p.recalled.id)}
+    </div><div class="rp-result"><section class="rp-monitor">${trace}</section></div></section>`;
   const { report, pending, mode, ticker, failure, document:doc } = p;
   if (p.problem) return `<div class="sr-request"><p role="alert">${esc(p.problem)}</p></div>`;
-  const fixtures = mode === 'fixtures', disabled = pending ? ' disabled' : '';
+  const source = reportSource(mode), disabled = pending || p.reading ? ' disabled' : '';
+  if (!source) return '<p role="alert">No bound report source.</p>';
   const tickers = [...new Set(reportFixtures(project,report.port).map((/** @type {any} */ v) => v.example.given.ticker))];
-  const hint = fixtures ? `Fixture replay · ${tickers.length ? esc(tickers.join(', ')) : 'No recorded ticker available'} · No live requests, saves or deliveries.`
-    : 'Live data · Generate report requests, saves and delivers a fresh report.';
-  const status = pending ? fixtures ? 'Running linked fixtures…' : 'Generating report…' : report.action;
+  const hint = source.hint.replace('{tickers}',tickers.join(', ') || 'No recorded ticker available');
+  const status = pending ? source.pending : report.action;
+  const runs = build && previousRequests(build,report.port);
   return `<section class="rp-page" aria-label="Executive report">
     <div class="rp-controls">
       <h2>${esc(report.title)}</h2>
       <div class="rp-form">
         <label>${esc(report.label)} <input data-report-ticker value="${esc(ticker)}" autocomplete="off" spellcheck="false" autocapitalize="characters"${disabled}></label>
-        <div role="group" aria-label="Data source">${['fixtures','live'].map(m =>
-          `<button type="button" data-t="report:${m}" aria-pressed="${m === mode}"${disabled}>${m === 'live' ? 'Live' : 'Fixtures'}</button>`).join('')}</div>
+        <div role="group" aria-label="Data source">${Object.keys(presentation.sources).filter(m => reportSource(m)).map(m =>
+          `<button type="button" data-t="report:${m}" aria-pressed="${m === mode}"${disabled}>${esc(reportSource(m).label)}</button>`).join('')}</div>
         <button type="button" class="rp-submit" data-t="build:send-request"${disabled}>${esc(status)}</button>
+        ${runs?.length ? `<label>Previous runs <select data-report-history aria-label="Previous runs"${disabled || (p.reading ? ' disabled' : '')}>
+          <option value="">${p.reading ? 'Checking run…' : 'Open a trace'}</option>${runs.map(r =>
+            `<option value="${esc(r.id)}">${esc(r.at)} · ${esc(r.outcome)} · ${esc(r.id)}</option>`).join('')}</select></label>` : ''}
       </div>
-      <div class="rp-hint">${hint}</div>
-      ${failure ? `<p role="alert">${esc(failure)}</p>` : ''}
+      <div class="rp-hint">${esc(hint)}</div>
+      ${behaviorPanel(['report-page','ticker-input',source.scenario,source.pageScenario,'watch-children',
+        ...(doc ? ['report-result',doc.scenario,'validation-findings'] : [])],esc)}
+      ${failure || p.readError ? `<p role="alert">${esc(failure || p.readError)}</p>` : ''}
     </div>
     <div class="rp-result${doc && trace ? ' rp-split' : ''}">
-      ${doc ? `<section class="rp-paper" aria-label="Financial performance"><strong class="rp-origin">${fixtures ? 'Fixture replay · Recorded results' : 'Live data'}</strong>
+      ${doc ? `<section class="rp-paper" aria-label="Financial performance"><strong class="rp-origin">${esc(source.origin)}</strong>
         ${documentHtml(doc,esc)}</section>` : ''}
       ${trace ? `<section class="rp-monitor" aria-label="Report circuits">${trace}</section>` :
         !doc ? `<p class="rp-empty" role="status">${pending ? esc(p.trace?.text || status) : 'Enter a ticker to read the report and follow its child circuits.'}</p>` : ''}

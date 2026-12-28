@@ -1,0 +1,343 @@
+{
+ "$schema": "frontend/contracts/project-behavior.schema.json",
+ "consumers": [
+  {
+   "id":"ide-js","word":"Project code","kind":"module","side":"micro-frontend",
+   "consumes":["run-project-request.v1","executive-report-page-request.v1","executive-financial-report.v1","software-build-result.v1"],
+   "produces":["run-project-result.v1","executive-report-page-result.v1","executive-financial-report-request.v3","assemble-software-request.v1"],
+   "serves":["all-scenarios","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
+   "given":["I open a project from a run."],"when":["I choose a circuit or report."],"then":["I can see its result and inspect the evidence behind it."],
+   "never":["Treat a missing result as a success."],"proven":{"by":"render","says":"Run opens the checked page and matching circuits."}
+  },
+  {
+   "id":"run-reads","word":"Run evidence","kind":"module","side":"micro-frontend",
+   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "serves":["all-scenarios","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-replay"],
+   "given":["The project identifies a saved run."],"when":["I open its evidence."],"then":["Every retained invocation has its own identity."],
+   "never":["Admit a run on a read."],"proven":{"by":"render","says":"The project accounts for each visit or identifies the gap."}
+  },
+  {
+   "id":"sej-editor","word":"SEJ editor","kind":"module","side":"micro-frontend",
+   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "serves":["automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-replay"],
+   "given":["I have the recorded answers."],"when":["I run or debug a fixture."],"then":["The kernel evaluates the project SEJ with its linked answers."],
+   "never":["Fall back to a live request."],"proven":{"by":"fixtures","says":"Each invocation reaches its expected outcome or reports a mismatch."}
+  },
+  {
+   "id":"assemble-software","word":"Assemble","kind":"platform","side":"backend",
+   "consumes":["assemble-software-request.v1"],"produces":["software-build-result.v1"],
+   "serves":["assemble-page","review-assembler"],
+   "given":["The page is bound and checked."],"when":["I press Assemble."],"then":["I can review the assembler and the revision it built."],
+   "never":["Build from unverified fixture results."],"proven":{"by":"fixtures","says":"The built page identifies its entry and bindings."}
+  },
+  {
+   "id":"run-scenario-circuit","word":"Live request","kind":"platform","side":"backend",
+   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "serves":["built-page","live-input","working-circuit","live-children","report-page","report-live"],
+   "given":["I chose Live."],"when":["I send a valid request."],"then":["The bound provider runs on my input."],
+   "never":["Send a request when I change modes."],"proven":{"by":"fixtures","says":"The request uses the declared provider and input."}
+  },
+  {
+   "id":"run-stream","word":"Run events","kind":"module","side":"micro-frontend",
+   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "serves":["live-children","inspect-call","inspect-expressions","report-live"],
+   "given":["A request has a trace."],"when":["I inspect a child."],"then":["I see the observations for that invocation."],
+   "never":["Merge repeated invocations by name."],"proven":{"by":"render","says":"Caller and child resolve by execution identity."}
+  },
+  {
+   "id":"generate-executive-financial-report","word":"Generate report","kind":"capability","side":"backend",
+   "consumes":["executive-financial-report-request.v3"],"produces":["executive-financial-report.v1"],
+   "serves":["ticker-input","invalid-ticker","fixture-report","unavailable-fixture","live-report","watch-children","generated","validation-findings","partial","not-retained"],
+   "given":["I entered a ticker."],"when":["I press Generate report."],"then":["I see the result for that ticker with its validation and delivery status."],
+   "never":["Present another ticker's results."],"proven":{"by":"fixtures","says":"The report answer matches the page request and outcome."}
+  }
+ ],
+ "interface": {
+  "report": {
+   "open": { "run": "fixtures", "run-live": "live" },
+   "normalize": ["trim","uppercase"],
+   "outcomes": { "GENERATED":"generated", "PARTIAL":"partial", "NOT_RETAINED":"not-retained" },
+   "sources": {
+    "fixtures": {
+     "scenario": "report-replay", "pageScenario": "fixture-report", "handler": "report-page.js#replayReport",
+     "label": "Fixtures", "pending": "Running linked fixtures…", "origin": "Fixture replay · Recorded results",
+     "hint": "Fixture replay · {tickers} · No live requests, saves or deliveries."
+    },
+    "live": {
+     "scenario": "report-live", "pageScenario": "live-report", "handler": "page-provider.js#runRequest",
+     "label": "Live", "pending": "Generating report…", "origin": "Live data",
+     "hint": "Live data · Generate report requests, saves and delivers a fresh report."
+    }
+   },
+   "summary": [
+    { "label": "FPA score", "field": "fpaScore" },
+    { "label": "Grade", "field": "fpaGrade" },
+    { "label": "Save", "field": "retentionDisposition" },
+    { "label": "Delivery", "field": "deliveryDisposition" }
+   ]
+  },
+  "inspector": {
+   "navigation": [
+    { "action": "overview", "label": "Back to trace", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction" },
+    { "action": "back", "label": "Back", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction", "requires": ["past"] },
+    { "action": "forward", "label": "Forward", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction", "requires": ["future"] },
+    { "action": "parent", "label": "Caller", "scenario": "inspect-call", "handler": "request-debug.js#inspectAction", "requires": ["caller"] },
+    { "action": "fault", "label": "First failure", "scenario": "inspect-expressions", "handler": "request-debug.js#inspectAction", "requires": ["failure"] }
+   ],
+   "steps": [
+    { "action": "previous", "label": "Previous step", "scenario": "inspect-expressions", "handler": "request-debug.js#inspectAction", "requires": ["previous"] },
+    { "action": "next", "label": "Next step", "scenario": "inspect-expressions", "handler": "request-debug.js#inspectAction", "requires": ["next"] },
+    { "action": "clear", "label": "Clear", "scenario": "inspect-expressions", "handler": "request-debug.js#inspectAction", "requires": ["filtered"] }
+   ],
+   "editor": [
+    { "action": "source", "label": "Project SEJ", "scenario": "debug-visit", "handler": "resolution-view.js#openInspectedStep", "requires": ["ended","source"] },
+    { "action": "feature", "label": "Canonical feature", "scenario": "debug-visit", "handler": "resolution-view.js#openInspectedStep", "requires": ["ended","feature"] },
+    { "action": "debug", "label": "Debug source fixture", "scenario": "debug-visit", "handler": "resolution-view.js#openInspectedStep", "requires": ["ended","source","fixture"] }
+   ]
+  }
+ },
+ "run-project.v1": {
+  "all-scenarios": {
+   "given": "I created a project from a run",
+   "when": "I open project.json in Estate capabilities",
+   "then": ["I see each scenario visit in order with its capability and cursor","I can open its SEJ circuit and canonical feature"],
+   "providers": ["ide-js","run-reads"],
+   "implementation": ["run-project.js#loadRunFixtures","resolution-view.js#apply"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "automatic-fixtures": {
+   "given": "a scenario ran more than once",
+   "when": "I reopen the project",
+   "then": ["each visit has its own fixture with its recorded input, provider answers and expected outcome","opening the project sends no live request"],
+   "providers": ["run-reads","sej-editor"],
+   "implementation": ["run-project.js#loadRunFixtures"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "linked-replay": {
+   "given": "the source run entered a scenario that continued to another scenario and called a child",
+   "when": "I press Run fixtures in Estate capabilities",
+   "then": ["the kernel follows each recorded transition once and runs the child on its caller's request","I see how many complete invocations reached their expected success","I can see which visit failed"],
+   "providers": ["sej-editor"],
+   "implementation": ["run-project.js#replayRunFixtures"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "incomplete-run": {
+   "given": "a visit lacks a matching SEJ circuit or a required answer",
+   "when": "I press Run fixtures",
+   "then": ["the project names the gap and cannot report a passing suite"],
+   "providers": ["run-reads","sej-editor"],
+   "implementation": ["run-project.js#replayRunFixtures","project-experience.js#checkRunBuild"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "assemble-page": {
+   "given": "I have bound my page to a converted capability",
+   "when": "I press Assemble in Build",
+   "then": ["the source run fixtures and the page fixtures must hold before assembly","the assembler must return the digest of this page's manifest with every fixture accounted for","I see why a blocked build stopped"],
+   "providers": ["sej-editor","assemble-software"],
+   "implementation": ["project-experience.js#checkRunBuild","build.js#assembleRequest","project-verbs.js#runProjectVerb"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "review-assembler": {
+   "given": "this project's only binding is an assembler for an earlier revision",
+   "when": "I review the assembler in Bind assembler",
+   "then": ["I see the current source revision and the selected declaration","only Bind saves the new choice","Assemble still refuses a stale binding"],
+   "providers": ["ide-js","assemble-software"],
+   "implementation": ["project-verbs.js#assembleBinding","project-verbs.js#bindingOf","transform-debug.js#providerPanel"],
+   "proof": "project-verbs.test.mjs"
+  },
+  "bound-coverage": {
+   "given": "the binding names a provider revision and its input and result contracts",
+   "when": "I check coverage for a page that branches on the provider's status",
+   "then": ["the verifier tries the statuses the matching saved declaration admits","a missing bound or a missing outcome stops assembly"],
+   "providers": ["ide-js","sej-editor"],
+   "implementation": ["build.js#buildData","project-experience.js#checkRunBuild"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "built-page": {
+   "given": "the assembled page takes a request and has no declared form or report interface",
+   "when": "I press Run",
+   "then": ["I see the input for the circuit named by the manifest","only Send request calls its bound providers"],
+   "providers": ["ide-js","run-scenario-circuit"],
+   "implementation": ["build.js#buildPress","page-provider.js#runRequest"],
+   "proof": "run-page.test.mjs"
+  },
+  "import-page": {
+   "given": "I am starting a UI in the project",
+   "when": "I choose Build from files with a feature, binding and page fixtures",
+   "then": ["a failed source run fixture also stops this build"],
+   "providers": ["ide-js","sej-editor"],
+   "implementation": ["project-experience.js#assemblePageFiles","project-experience.js#checkRunBuild"],
+   "proof": "converted-project.test.mjs"
+  },
+  "live-input": {
+   "given": "I open a converted entry or the source run's entry",
+   "when": "I press Run live",
+   "then": ["I can enter a fresh request for the named capability","only Send request uses the current matching estate revision and live providers","the live result stays separate from the recorded fixtures","editing the request clears the old result"],
+   "providers": ["ide-js","run-scenario-circuit"],
+   "implementation": ["run-project.js#liveEntry","estate-project.js#runConverted","resolution-view.js#apply"],
+   "proof": "converted-project.test.mjs"
+  },
+  "working-circuit": {
+   "given": "I have compiled and bound my UI feature in Build",
+   "when": "I press Run live",
+   "then": ["Live preview opens a fresh request for the working circuit","Send request checks the input and the active provider binding before making a live call","the project still needs Assemble to build the page"],
+   "providers": ["ide-js","run-scenario-circuit"],
+   "implementation": ["build.js#buildPress","page-provider.js#runRequest"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "live-children": {
+   "given": "I have entered a fresh request in Live preview",
+   "when": "I press Send request",
+   "then": ["I see each admitted provider's run and its child calls as they arrive","I see every scenario visit in order including repeated calls","I can select a visit to see its circuit and outcome without running it again","Follow live returns to the latest event","the response keeps the trace until I change the request","missing circuit evidence is shown as unavailable"],
+   "providers": ["run-scenario-circuit","run-stream"],
+   "implementation": ["transform-debug.js#observeProvider","transform-debug.js#stepTrace","transform-debug.js#tracePanel"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "inspect-call": {
+   "given": "the trace contains repeated calls",
+   "when": "I select a circuit or press Inspect SEJ",
+   "then": ["I can choose the exact invocation and see its caller and children","I can move back and forward without losing the selected call","closing the inspector returns to the trace at that call"],
+   "providers": ["ide-js","run-stream"],
+   "implementation": ["request-debug.js#callsOfTrace","request-debug.js#inspectAction","request-debug.js#inspectionPanel"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "inspect-expressions": {
+   "given": "I selected an invocation in a live or fixture trace",
+   "when": "I select an operation or expression",
+   "then": ["I see the cursor, status, duration and available input and output evidence","I can search, step through the evidence and locate a failure","I see the matching project SEJ or why it is unavailable","a digest alone never displays a value"],
+   "providers": ["ide-js","sej-editor","run-stream"],
+   "implementation": ["request-debug.js#locateStep","request-debug.js#inspectFilter","request-debug.js#inspectAction","request-debug.js#evidenceText","request-debug.js#inspectionPanel"],
+   "proof": "request-debug.test.mjs"
+  },
+  "debug-visit": {
+   "given": "I am inspecting a completed call that matches a saved scenario",
+   "when": "I open Project SEJ or Canonical feature",
+   "then": ["I reach the selected scenario in the local debugger","I can set a breakpoint and debug the selected fixture locally","a source fixture is labelled separately from the live run","Back to trace restores the report and my inspection without another request"],
+   "providers": ["ide-js","sej-editor","run-reads"],
+   "implementation": ["request-debug.js#sourceVisit","resolution-view.js#openInspectedStep","project-files.js#workspaceAction"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "reopen-request": {
+   "given": "this project kept a provider run ID",
+   "when": "I choose the run in Previous runs",
+   "then": ["I can inspect its recorded calls and expressions without sending a request","a foreign or incomplete run stops with a reason"],
+   "providers": ["ide-js","run-reads"],
+   "implementation": ["request-debug.js#previousRequests","transform-debug.js#recordedRun"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "report-page": {
+   "given": "the page declares the executive report request, result and report provider",
+   "when": "I press Run",
+   "then": ["I see Ticker and Generate report with Fixtures selected","Run live opens the same page with Live selected","changing the ticker or data source clears the previous report and calls"],
+   "providers": ["ide-js","run-scenario-circuit"],
+   "implementation": ["build.js#buildPress","report-page.js#reportInterface","report-page.js#changeReport"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "report-replay": {
+   "given": "I entered a ticker in Fixtures",
+   "when": "I press Generate report",
+   "then": ["the saved report circuit runs its linked child fixtures on the kernel","I can follow every call, scenario and return in Fixture replay","a missing or ambiguous fixture stops the request without calling a live provider"],
+   "providers": ["run-reads","sej-editor"],
+   "implementation": ["report-page.js#replayReport","report-page.js#reportFixtures"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "report-live": {
+   "given": "I entered a ticker in Live",
+   "when": "I press Generate report",
+   "then": ["the page checks the uppercase ticker and binding before sending one request","I can follow every child circuit while it runs"],
+   "providers": ["run-scenario-circuit","run-stream"],
+   "implementation": ["report-page.js#reportInput","page-provider.js#runRequest","transform-debug.js#observeProvider"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "report-result": {
+   "given": "the report provider returned a result for my ticker",
+   "when": "the page reaches its outcome",
+   "then": ["I see the company, score, grade, save and delivery results","I can read the report sections and tables","Validation findings shows the errors and warnings even when the report is ready","Validation findings stays open while I inspect child calls","missing report content is shown as unavailable"],
+   "providers": ["ide-js"],
+   "implementation": ["report-page.js#reportDocument","report-page.js#reportPanel"],
+   "proof": "run-project.staging.test.mjs"
+  }
+ },
+ "executive-report-page-request.v1": {
+  "ticker-input": {
+   "given": "I built the executive report page",
+   "when": "I press Run",
+   "then": ["I see Ticker, Fixtures, Live and Generate report","Fixtures is selected until I choose Live"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["build.js#buildPress","report-page.js#reportInterface","report-page.js#reportPanel"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "invalid-ticker": {
+   "given": "Ticker is blank or invalid",
+   "when": "I press Generate report",
+   "then": ["I see how to correct Ticker before any circuit runs"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#reportInput"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "fixture-report": {
+   "given": "I selected Fixtures and entered MSFT",
+   "when": "I press Generate report",
+   "then": ["I see the MSFT report from the recorded run","the report circuits run against their fixtures without a live request, save or delivery"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#replayReport","report-page.js#reportDocument"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "unavailable-fixture": {
+   "given": "I selected Fixtures and entered a ticker without a recorded report",
+   "when": "I press Generate report",
+   "then": ["I see that no fixture matches the ticker","no live request starts"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#reportFixtures","report-page.js#replayReport"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "live-report": {
+   "given": "I selected Live and entered a valid ticker",
+   "when": "I press Generate report",
+   "then": ["the report provider receives the trimmed uppercase ticker once","I see that the report uses live data"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#reportInput","page-provider.js#runRequest"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "watch-children": {
+   "given": "I selected Fixtures or Live",
+   "when": "I press Generate report",
+   "then": ["I see each child call, scenario and return in execution order","I can inspect repeated calls separately while the report runs"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["transform-debug.js#observeProvider","request-debug.js#inspectAction"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "generated": {
+   "given": "I entered MSFT as the ticker",
+   "when": "I press Generate report",
+   "then": ["I see that my executive report is ready","I can read the company, score, grade, sections and tables in the report","I see the save and delivery results"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#reportDocument","report-page.js#reportPanel"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "validation-findings": {
+   "given": "the report has errors or warnings",
+   "when": "I open Validation findings",
+   "then": ["I see each failed check and its explanation"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#reportDocument","report-page.js#reportPanel"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "partial": {
+   "given": "I entered a ticker for which the analyst provides no commentary",
+   "when": "I press Generate report",
+   "then": ["I see that my report is available without analyst commentary"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#reportDocument","build.js#buildPress"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "not-retained": {
+   "given": "I entered a ticker and report storage is unavailable",
+   "when": "I press Generate report",
+   "then": ["I see that the report could not be saved"],
+   "providers": ["generate-executive-financial-report"],
+   "implementation": ["report-page.js#reportDocument","build.js#buildPress"],
+   "proof": "run-project.staging.test.mjs"
+  }
+ }
+}

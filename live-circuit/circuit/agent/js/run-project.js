@@ -5,7 +5,55 @@ import { problems } from '../../contract-check.js';
 import { estateFixtures } from '../../sej/js/estate-fixtures.js';
 import { estateDraft } from '../../sej/js/fixture-controls.js';
 import { verificationSteps } from '../../sej/js/inspection.js';
-import { contracts } from './data.js';
+import { contracts, W } from './data.js';
+import { captionOf } from '../../sej/js/feature.js';
+import { captionHtml } from '../../sej/js/experience.js';
+
+/** Only resolve a declared port on a scenario served by every named consumer.
+ * @param {any} binding @param {any} [contract] */
+export function projectHandler(binding,contract = W.projectBehavior) {
+  const bound = (/** @type {string} */ feature, /** @type {string} */ scenario) => {
+    const row = contract[feature][scenario];
+    return row?.implementation.includes(binding.handler) && row.providers.every((/** @type {string} */ id) =>
+      contract.consumers.some((/** @type {any} */ c) => c.id === id && c.serves.includes(scenario)));
+  };
+  if (!binding || !bound('run-project.v1',binding.scenario)) return null;
+  if (binding.pageScenario && !bound('executive-report-page-request.v1',binding.pageScenario)) return null;
+  return binding.handler;
+}
+
+/** @param {string[]} ids @param {(value:any)=>string} esc */
+export function behaviorPanel(ids,esc) {
+  const contract = W.projectBehavior;
+  return '<details class="rp-behavior"><summary>Behavior</summary>' + [...new Set(ids)].map(id => {
+    const row = contract['run-project.v1'][id] ?? contract['executive-report-page-request.v1'][id];
+    const caption = captionOf({given:[row.given],when:[row.when],then:row.then});
+    const providers = contract.consumers.filter((/** @type {any} */ c) => c.serves.includes(id));
+    return '<p><strong>' + esc(id) + '</strong> · ' + providers.map((/** @type {any} */ c) => esc(c.word)).join(' · ') +
+      '</p><pre>' + captionHtml({caption,providers:[]}) + '</pre>';
+  }).join('') + '</details>';
+}
+
+/** Compare parsed clauses, including And and provider tags, without a second
+ * Gherkin parser. The consumer may not omit an extra or repeated scenario.
+ * @param {any} spec @param {string} key */
+export function behaviorIssues(spec,key) {
+  const rows = W.projectBehavior[key], issues = [];
+  if (!rows || !Array.isArray(spec?.scenarios)) return ['Missing feature or consumer contract'];
+  const seen = new Set();
+  for (const sc of spec.scenarios) {
+    const row = rows[sc.id];
+    if (!Object.hasOwn(rows,sc.id) || seen.has(sc.id)) { issues.push(sc.id + ' · unexpected scenario'); continue; }
+    seen.add(sc.id);
+    for (const part of ['given','when','then','providers']) {
+      const value = row[part];
+      if (JSON.stringify(Array.isArray(value) ? value : [value]) !== JSON.stringify(sc[part]))
+        issues.push(sc.id + ' · ' + part);
+    }
+  }
+  for (const id of Object.keys(rows)) if (!seen.has(id)) issues.push(id + ' · missing scenario');
+  return issues;
+}
 
 /** @param {any} project @param {string} action */
 function request(project, action) {

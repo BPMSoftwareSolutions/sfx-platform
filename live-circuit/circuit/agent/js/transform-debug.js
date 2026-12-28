@@ -3,6 +3,7 @@
 import { retainedRows } from '../../estate-runs.mjs';
 import { validRun, matches } from '../../sej/js/fixture-drafts.js';
 import { runEvents } from '../../sej/js/estate-fixtures.js';
+import { inspectionPanel } from './request-debug.js';
 
 /** @param {any} scope @param {(path:string)=>Promise<any>} read */
 export async function providerHistory(scope, read) {
@@ -14,7 +15,7 @@ export async function providerHistory(scope, read) {
 
 /** A failure can be useful even when it could never qualify as a passing fixture.
  * @param {any} scope @param {string} id @param {(path:string)=>Promise<any>} read */
-export async function recordedRun(scope, id, read) {
+export async function recordedRun(scope, id, read, request = false) {
   if (!validRun(id)) throw Error('Check the run identifier');
   const row = await read('/workspace/retained-runs/' + id);
   const run = row?.run, cap = run?.capability;
@@ -32,7 +33,8 @@ export async function recordedRun(scope, id, read) {
   const outcome = [row.output?.payload?.status, row.output?.status, row.output?.code].find(x =>
     typeof x === 'string' && /^[A-Z][A-Z0-9_]{1,95}$/.test(x));
   const phase = [run.state, outcome].filter(Boolean).join(' · ');
-  const live = /** @type {any} */ ({ id, provider:cap.subject, namespace:cap.namespace, phase, recorded:true, trace:traceOf() });
+  const live = /** @type {any} */ ({ id, provider:cap.subject, namespace:cap.namespace, phase, recorded:true, trace:traceOf(),
+    ...(request ? { request:true, evidence:events } : {}) });
   for (const event of events) observeProvider(live,event);
   if (!live.trace.rows.length) throw Error('No provider operations were recorded for this run');
   stepTrace(live.trace, live.failed ? String(live.failed.index) : 'start');
@@ -173,16 +175,18 @@ export function providerPanel(D, esc) {
 }
 
 /** One trace and one set of stepping controls per admission, including multiple calls in a page.
- * @param {any} live @param {(x:any)=>string} esc @param {string} scope @param {any} [checkpoint] */
-export function tracePanel(live, esc, scope, checkpoint) {
+ * @param {any} live @param {(x:any)=>string} esc @param {string} scope @param {any} [checkpoint] @param {any} [project] */
+export function tracePanel(live, esc, scope, checkpoint,project) {
   const t = live?.trace;
   if (!t?.visible) return '';
+  if (live.request && t.inspect) return inspectionPanel(project,live,scope,esc);
   const selected = t.rows[t.index], btn = (/** @type {string} */ id, /** @type {string} */ label) =>
     `<button type="button" class="tb" data-t="${scope}:${id}">${label}</button>`;
   const status = t.wait ? 'Waiting for ' + t.wait : live.fixture ? 'Fixture replay' : live.recorded ? 'Recorded' : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : 'Ended';
   const message = live.drawingError || (live.pending ? 'Waiting for circuit evidence' : 'No circuit evidence available');
   return `<section class="sr-trace" aria-label="Provider trace">
     <header><strong>${esc(status)} · ${t.index + 1} / ${t.rows.length}</strong>
+      ${live.request && selected ? btn('inspect-open','Inspect SEJ') : ''}
       ${btn('start','First') + btn('into','Step into') + btn('over','Step over') + btn('out','Step out')}
       ${live.failed ? btn(String(live.failed.index),'First failure') : ''}
       ${live.pending ? t.follow ? btn('hold','Hold') : btn('live',live.fixture ? 'Follow replay' : 'Follow live') : btn('live','Last')}

@@ -30,6 +30,7 @@ import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { askFields, askGiven, debugEstate, runsOnKernel } from './estate-project.js';
 import { liveEntry } from './run-project.js';
 import { reportPanel } from './report-page.js';
+import { projectAtStep } from './request-debug.js';
 import { providerPanel, tracePanel } from './transform-debug.js';
 import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js';
 import { canonicalBuild } from './build.js';
@@ -373,6 +374,19 @@ function buildBeside(D, s, id) {
     : { build: buildStart(D.project.id), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] }, lang: null, prove: null });
   return { ...s, ...SHUT, build: to.build ?? null, ide: to.ide, lang: to.lang ?? null, prove: to.prove ?? null,
     aside: { build: s.build ?? null, ide: s.ide, lang: s.lang ?? null, prove: s.prove ?? null } };
+}
+
+/** @param {any} D @param {any} s @param {any} live @param {string} cmd */
+export function openInspectedStep(D,s,live,cmd) {
+  const { file, step, visit } = projectAtStep(D.estateProject,live);
+  if (!file || !s.build || live.pending || !s.aside?.ide || s.aside.ide.frames.length) return s;
+  const target = cmd === 'feature' ? D.estateProject.files[file.canonical?.featurePath] : file;
+  if (!target || (cmd === 'debug' && (!visit || Object.keys(s.aside.ide.edits).length))) return s;
+  const next = buildBeside(D,s,'workspace');
+  const opened = { ...next, ide:{ ...selectFile(next.ide,target,cmd === 'feature' ? '' : step.name),
+    ask:null, diagram:false, fixture:visit ? 'run-' + visit.cursor : 'input',
+    message:visit ? 'Source fixture · '+visit.cursor : 'Project source only · no matching recorded fixture' } };
+  return cmd === 'debug' ? apply(D,opened,'ide:debug') : opened;
 }
 
 function press(D, s, t) {
@@ -1827,7 +1841,7 @@ function viewbar(D, s) {
     ? runButton('ide:ask') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${runActions}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '') +
-    btn('build:page', 'Build', 'tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build')}
+    btn('build:page', s.aside?.build?.preview?.calls?.length || s.aside?.build?.preview?.recalled ? 'Back to trace' : 'Build', 'tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build')}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
   const saved = (D.imported ?? D).checkpoint;
   const checkpoint = saved?.complete ? null : saved;
@@ -2430,12 +2444,12 @@ function dock(D, s, framed = false) {
   return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(D.shell.dock.label)}">${framed ? '' : head}${src}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
 
-/** @param {any} p @param {any} D */
-function requestPanel(p,D) {
+/** @param {any} p @param {any} D @param {any} build */
+function requestPanel(p,D,build) {
   const { page, text, pending, calls, problem, failure, result } = p;
-  const trace = calls.map((/** @type {any} */ c, /** @type {number} */ i) => `<div class="sr-request-meta">${esc(c.fixture ? 'Fixture replay' : c.name)} · ${esc(c.provider)} · Run ${esc(c.id)}</div>` +
-    (c.trace?.visible ? tracePanel(c,esc,'request-trace:' + i) : c.trace ? `<button type="button" class="tb" data-t="request-trace:${i}:show">Show trace</button>` : '')).join('');
-  if (p.report) return reportPanel(p,D.estateProject,trace,esc);
+  const trace = (p.recalled ? [p.recalled] : calls).map((/** @type {any} */ c, /** @type {number} */ i) => `<div class="sr-request-meta">${esc(c.fixture ? 'Fixture replay' : c.name)} · ${esc(c.provider)} · Run ${esc(c.id)}</div>` +
+    (c.trace?.visible ? tracePanel(c,esc,'request-trace:' + i,undefined,D.estateProject) : c.trace ? `<button type="button" class="tb" data-t="request-trace:${i}:show">Show trace</button>` : '')).join('');
+  if (p.report) return reportPanel(p,D.estateProject,trace,esc,build);
   const label = page.iface === 'cli' ? 'Command input' : page.iface === 'agent' ? 'Agent input' : 'Request';
   // A provider whose receipt establishes no declared outcome is said beside the answer: the answer alone never certifies the call.
   const receipts = (result?.receipts ?? []).filter((/** @type {any} */ r) => r.code).map((/** @type {any} */ r) => `${r.provider} · ${saysOf(r.code)}${r.reported ? ` It reported ${r.reported}.` : ''}`);
@@ -2999,7 +3013,7 @@ export function resolutionPage(D, s) {
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     const preview = buildPreview(D, s);
     if (preview) {
-      const body = preview.page.request ? requestPanel(preview,D) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
+      const body = preview.page.request ? requestPanel(preview,D,s.build) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
       add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.request ? preview.page.title : preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
     }
     add('changes', { html: bw.changes });

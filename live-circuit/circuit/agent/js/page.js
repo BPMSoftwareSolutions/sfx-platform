@@ -59,7 +59,8 @@ import { featureIndex, prepareTransformFeatures, readTransformFeatures } from '.
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
-import { changeReport, reportInput, reportDocument, replayReport } from './report-page.js';
+import { changeReport, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
+import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
@@ -659,6 +660,7 @@ function onScroll() {
 
 /** A chip of a run's circuits, as its words say: Maintain ↗ opens that circuit in Maintenance, at the run. @param {Element | null} chip */
 function maintain(chip) {
+  if (chip?.closest('.sr-trace')) return false;
   const drawing = chip?.closest('.ca-circuit');
   if (!chip || !drawing) return false;
   const run = String(drawing.getAttribute('data-t') ?? '').slice('circuit:'.length), cap = String(chip.getAttribute('data-t') ?? '').slice('chip:'.length);
@@ -2052,11 +2054,12 @@ async function openHistory(D,s,action) {
  * Every redraw is driven by events from the admitted run, without polling.
  * @param {any} live @param {()=>boolean} current @param {any[]} [events] */
 function projectStream(live, current, events = []) {
+  if (live.request) live.evidence = events;
   let scheduled = false, cursor = 0, generation = 0;
   /** @type {any} */ let cache;
   async function render() {
     scheduled = false;
-    if (!current() || !events.length) return;
+    if (!current() || !events.length || live.trace?.inspect) return;
     const turn = ++generation;
     const fresh = () => current() && generation === turn;
     try {
@@ -2100,7 +2103,8 @@ function projectStream(live, current, events = []) {
         observeProvider(live, event);
         // Paint the observed calls at display cadence. Expression spans still belong
         // to the timeline, but they must not each rebuild the entire workspace.
-        if (scheduled || (before === live.trace.rows.length && !['run.admitted','graph.captured','run.exited'].includes(event.kind))) return;
+        if (scheduled || (before === live.trace.rows.length && !['run.admitted','graph.captured','run.exited'].includes(event.kind) &&
+            !(live.trace.inspect && event.payload?.cellAltitude === 'mechanic'))) return;
         scheduled = true;
         requestAnimationFrame(() => {
           if (scheduled && current() && live.pending) { drawFrontend(); void render(); }
@@ -3088,6 +3092,19 @@ if (FRONTEND) {
   },true);
   root.addEventListener('input', (e) => {
     const el = e.target;
+    if (el instanceof HTMLSelectElement && el.hasAttribute('data-report-history')) {
+      if (el.value) void openReportTrace(fk.D.resolution,fk.S.resolution,el.value);
+      return;
+    }
+    if ((el instanceof HTMLSelectElement || el instanceof HTMLInputElement) && el.dataset.inspectFilter) {
+      const index = el.closest('[data-inspection]')?.getAttribute('data-inspection')?.split(':')[1];
+      const p = fk?.S.resolution?.build?.preview, live = p?.recalled ?? p?.calls?.[Number(index)];
+      if (live?.trace.inspect && ['query','filter'].includes(el.dataset.inspectFilter)) {
+        inspectFilter(live,el.dataset.inspectFilter,el.value);
+        drawFrontend();
+      }
+      return;
+    }
     if (el instanceof HTMLInputElement && el.hasAttribute('data-report-ticker')) {
       const p = fk?.S.resolution?.build?.preview;
       if (p?.report && !p.pending) {
@@ -3167,6 +3184,11 @@ if (FRONTEND) {
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
   root.addEventListener('keydown', (ev) => {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target instanceof Element && inspectChip(ev.target)) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      return;
+    }
     if (ev.key === 'Enter' && ev.target instanceof HTMLInputElement && ev.target.hasAttribute('data-report-ticker')) {
       ev.preventDefault();
       if (!ev.repeat && !ev.isComposing) projectPress('build:send-request');
@@ -3286,7 +3308,7 @@ function drawProject(D, state) {
   placePreview();
   const tracked = root.querySelector('#project-explorer .ed-symbol.on') ?? root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
-  for (const activeRow of root.querySelectorAll('.sr-steps button[aria-current=true]')) {
+  for (const activeRow of root.querySelectorAll('.sr-steps button[aria-current=true], .si-list button[aria-current=true]')) {
     const list = activeRow.parentElement;
     if (!list) continue;
     const delta = activeRow.getBoundingClientRect().top - list.getBoundingClientRect().top;
@@ -3438,9 +3460,12 @@ async function runOnKernel(D, s, at) {
  * @param {any} D @param {any} s */
 async function sendProjectRequest(D, s) {
   const p = buildPreview(D,s);
-  if (!p?.page.request || p.problem || p.pending) return;
+  if (!p?.page.request || p.problem || p.pending || p.recalled || p.reading) return;
+  const source = p.report && reportSource(p.mode);
   if (p.report) {
     try {
+      if (!source || !['page-provider.js#runRequest','report-page.js#replayReport'].includes(source.handler))
+        throw Error('No bound report source.');
       const { ticker } = reportInput(p);
       changeReport(p,ticker,p.mode);
     } catch (err) { p.failure = codeOf(err); drawFrontend(); return; }
@@ -3454,7 +3479,7 @@ async function sendProjectRequest(D, s) {
     Object.assign(fk.S.resolution.build.preview, fields);
     drawFrontend();
   };
-  if (p.report && p.mode !== 'live') {
+  if (source?.handler === 'report-page.js#replayReport') {
     try {
       const result = await replayReport(D.estateProject,s.aside?.ide ?? s.ide,p,{
         current,
@@ -3566,6 +3591,45 @@ async function runSourceFixtures(D, s) {
   if (fk?.D.resolution === D) drawFrontend();
 }
 
+/** @param {any} D @param {any} s @param {string} id */
+async function openReportTrace(D,s,id) {
+  const p = buildPreview(D,s);
+  if (!p?.report || p.pending || p.reading || p.recalled || !previousRequests(s.build,p.report.port).some(r => r.id === id)) return;
+  const provider = p.report.port.id, current = () => fk?.D.resolution === D && fk.S.resolution?.build?.preview === p;
+  p.reading = id; p.readError = '';
+  drawFrontend();
+  try {
+    const scope = D.estateProject.pins.find((/** @type {any} */ pin) => pin.capabilityId === provider);
+    if (!scope) throw Error('Project provider unavailable.');
+    const { live,events } = await recordedRun(scope,id,estateRead,true);
+    if (!current()) return;
+    live.name = 'Previous run';
+    p.recalled = live;
+    stepTrace(live.trace,'live');
+    projectStream(live,() => current() && p.recalled === live,events);
+    void live.render();
+  } catch (err) { p.readError = codeOf(err); }
+  finally { p.reading = ''; if (current()) drawFrontend(); }
+}
+
+/** A chip can name a repeated capability. Preserve a selected occurrence.
+ * Otherwise expose its individual calls in the inspector.
+ * @param {Element} element */
+function inspectChip(element) {
+  const chip = element.closest('.sr-trace [data-t^="chip:"]');
+  const scope = chip?.closest('.sr-trace')?.querySelector('[data-t$=":inspect-open"]')?.getAttribute('data-t');
+  if (!scope || !chip || !fk?.S.resolution) return false;
+  const p = fk.S.resolution.build?.preview, index = scope.split(':')[1];
+  const live = p?.recalled ?? p?.calls?.[index], name = chip.getAttribute('data-t')?.slice(5);
+  if (!live) return false;
+  const selected = live.trace.rows[live.trace.index];
+  const matches = callsOfTrace(live).filter(c => c.name === name);
+  const call = matches.find(c => c.root === selected?.root) ?? matches.find(c => c.parent === selected?.root) ?? matches[0];
+  if (call) projectPress('request-trace:' + index + ':inspect-call-' + call.cursor);
+  else { live.trace.notice = 'This circuit is outside the selected invocation.'; drawFrontend(); }
+  return true;
+}
+
 /** @param {string} t */
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
@@ -3579,6 +3643,7 @@ function projectPress(t) {
   if (t.startsWith('report:')) {
     const p = buildPreview(D,s);
     if (!p?.report || p.pending) return;
+    if (t === 'report:return') { p.recalled = null; drawFrontend(); return; }
     if (t === 'report:download') {
       if (p.document && !p.document.issue) downloadText(p.ticker + '-executive-report.md',p.document.answer.delivery.content,'text/markdown');
     } else if (t.slice(7) !== p.mode) { changeReport(p,p.ticker,t.slice(7)); drawFrontend(); }
@@ -3635,10 +3700,31 @@ function projectPress(t) {
   if (t.startsWith('provider:')) return void editBinding(D, t.slice(9));
   if (t.startsWith('request-trace:')) {
     const [, index, action] = t.split(':');
-    const live = buildPreview(D,s)?.calls?.[index];
+    const p = buildPreview(D,s), live = p?.recalled ?? p?.calls?.[index];
     if (!live?.trace) return;
-    stepTrace(live.trace, action);
+    if (action.startsWith('inspect-')) {
+      const cmd = action.slice(8);
+      const selection = /^(open|(?:call|event)-[0-9]+)$/.test(cmd);
+      const binding = !selection && inspectionControls(D.estateProject,live).controls.find(c => c.action === cmd && c.enabled);
+      if (!selection && !binding) return;
+      if (binding && binding.handler === 'resolution-view.js#openInspectedStep') {
+        if (p.pending || live.pending) return;
+        const next = resolution.openInspectedStep(D,s,live,cmd);
+        if (next !== s) { showProject(D,next); revealEditorStep(); }
+        else { live.trace.notice = 'The selected project step is unavailable.'; drawFrontend(); }
+        return;
+      }
+      if (selection || binding.handler === 'request-debug.js#inspectAction') inspectAction(live,cmd);
+    } else {
+      if (action === 'live') live.trace.inspect = null;
+      stepTrace(live.trace, action);
+    }
     drawFrontend();
+    if (live.trace.inspect) {
+      const panel = root.querySelector('.si-detail');
+      if (panel) panel.scrollTop = 0;
+      return;
+    }
     void live.render();
     return;
   }
@@ -3704,6 +3790,7 @@ function projectPress(t) {
 /** @param {any} e */
 function pressProject(e) {
   if (projectCam?.dragged() && e.detail) return;
+  if (inspectChip(e.target)) return;
   const copy = e.target.closest('[data-copy-source]');
   if (copy) {
     const href = copy.closest('.sr-source-tools').querySelector('a')?.href;

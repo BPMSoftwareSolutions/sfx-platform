@@ -9,18 +9,19 @@ import { runRead } from '../../workbench/js/reads.js';
 import { readProjectCode } from '../js/ide.js';
 import { buildOpened, checkRunBuild, projectExperience, projectFilesOf } from '../js/project-experience.js';
 import { ESTATE_FILE, estateWorkspace } from '../js/estate-project.js';
-import { loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
+import { behaviorIssues, loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
 import { changeReport, reportInput, reportDocument, replayReport, reportInterface } from '../js/report-page.js';
-import { apply, initial, namedBuild, shellHtml } from '../js/resolution-view.js';
+import { apply, initial, namedBuild, shellHtml, openInspectedStep } from '../js/resolution-view.js';
 import { openWorkspace } from '../js/project-files.js';
 import { assembleRequest, buildRequest, buildData, buildPress } from '../js/build.js';
-import { contracts } from '../js/data.js';
+import { contracts, W } from '../js/data.js';
 import { problems, inlined } from '../../contract-check.js';
-import { observeProvider, stepTrace, traceOf } from '../js/transform-debug.js';
+import { observeProvider, recordedRun, stepTrace, traceOf } from '../js/transform-debug.js';
 import { runEvents } from '../../sej/js/estate-fixtures.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { PROVIDERS } from '../js/project-verbs.js';
 import { runRequest } from '../js/page-provider.js';
+import { callsOfTrace, locateStep, inspectAction, sourceVisit, previousRequests, projectAtStep } from '../js/request-debug.js';
 
 const endpoint = 'https://api-staging.sidefx.io';
 const id = '06172575-7edd-fef3-21b5-110e9c9675ba';
@@ -43,6 +44,9 @@ async function checkAssembly(read, files, payload) {
   assert.equal(sha256(feature.text), sha256(source.files['features/assemble-software.feature']));
   const binding = JSON.parse(files[PROVIDERS]).verbs.build;
   assert.equal(binding.provider, 'assemble-software');
+  const assemblerContract = W.projectBehavior.consumers.find(c => c.id === binding.provider);
+  assert.deepEqual(assemblerContract.consumes,[binding.inputContract]);
+  assert.deepEqual(assemblerContract.produces,[binding.resultContract]);
   assert.equal(binding.definitionDigest, ops.digest);
   const root = ops.scenarios.find(s => s.id === binding.provider);
   assert.equal(root.authority.state, 'RESOLVED');
@@ -146,6 +150,10 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.equal(opened.report.label,'Ticker');
     assert.equal(opened.report.action,'Generate report');
     const spec = ready.build.spec;
+    assert.deepEqual(behaviorIssues(spec,spec.input.contract),[]);
+    const changed = structuredClone(spec);
+    changed.scenarios.find(sc => sc.id === 'watch-children').then.pop();
+    assert.match(reportInterface(changed,opened.page.source).issue,/watch-children · then/);
     assert.ok(reportInterface({ ...spec,scenarios:spec.scenarios.slice(1) },opened.page.source).issue);
     const panel = () => shellHtml(D,{ ...page, build:{ ...page.build, preview:opened } });
     assert.ok(panel().includes('data-report-ticker') && panel().includes('report:live'));
@@ -159,7 +167,7 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.deepEqual(reportInput(opened),{ ticker:'MSFT' });
     let following = 0;
     const fixture = await replayReport(project,ide,opened,{
-      open:live => opened.calls.push(live), current:() => true, progress:() => following++
+      open:(live,evidence) => { live.evidence = evidence; opened.calls.push(live); }, current:() => true, progress:() => following++
     });
     const root = report.example.evidence.rootExecutionId, roots = new Set([root]);
     const linked = events.filter(e => {
@@ -171,6 +179,9 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     const recorded = opened.calls[0].trace.rows;
     assert.deepEqual(recorded.map(r => r.cursor),linked.map(e => e.cursor));
     assert.deepEqual([following,roots.size,recorded.length],[29,30,89]);
+    const replayed = callsOfTrace(opened.calls[0]);
+    assert.deepEqual(new Set(replayed.map(c => c.root)),roots);
+    assert.ok(replayed.every(c => c.steps.length && sourceVisit(project,replayed,c)));
     assert.equal(fixture.outcome,'GENERATED');
     assert.equal(sha256(fixture.result.delivery.content),report.example.evidence.response.report.contentDigest);
     opened.document = reportDocument(opened,fixture);
@@ -225,6 +236,70 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     const completed = trace.rows.filter(row => row.type === 'Scenario');
     assert.deepEqual(completed.map(row => row.cursor),observed.filter(e => e.payload?.cellAltitude === 'scenario').map(e => e.cursor));
     assert.equal(completed.length,30);
+    // The timeline alone hid all 714 operation and expression observations.
+    // Independently enumerate the witnesses, including repeated HTTP calls.
+    fresh.id = liveRun;
+    fresh.evidence = observed;
+    const callsByRoot = callsOfTrace(fresh);
+    const mechanics = observed.filter(e => e.payload?.cellAltitude === 'mechanic');
+    assert.equal(callsByRoot.length, completed.length);
+    assert.deepEqual(callsByRoot.flatMap(c => c.steps.map(step => step.cursor)).sort((a,b) => a-b),mechanics.map(e => e.cursor));
+    assert.equal(mechanics.length,714);
+    assert.equal(mechanics.filter(e => e.payload.cellId.includes(':expression')).length,533);
+    assert.ok(previousRequests(page.build,opened.report.port).some(r => r.id === liveRun));
+    const scope = project.pins.find(pin => pin.capabilityId === report.capability);
+    const recalled = await recordedRun(scope,liveRun,read,true);
+    assert.deepEqual(callsOfTrace(recalled.live).map(c => c.root),callsByRoot.map(c => c.root));
+    await assert.rejects(recordedRun({...scope,capabilityId:'foreign'},liveRun,read,true),/does not belong/);
+    const sourceCursors = new Set();
+    for (const call of callsByRoot) {
+      const visit = sourceVisit(project,callsByRoot,call);
+      assert.ok(visit?.example,call.name);
+      assert.equal(visit.capability,call.name);
+      sourceCursors.add(visit.cursor);
+      for (const e of call.steps) {
+        const position = locateStep(project,call,e);
+        assert.equal(position.file?.path, visit.path, String(e.cursor));
+        assert.ok(position.source, String(e.cursor));
+        assert.equal(position.operation,e.payload.cellId.split(':')[2]);
+      }
+    }
+    assert.equal(sourceCursors.size,30);
+    const repeats = callsByRoot.filter(c => c.name === 'http-exchange');
+    const [first,second] = repeats;
+    assert.notEqual(first.root,second.root);
+    inspectAction(fresh,'call-' + first.cursor);
+    inspectAction(fresh,'event-' + first.steps[1].cursor);
+    inspectAction(fresh,'call-' + second.cursor);
+    inspectAction(fresh,'back');
+    assert.equal(trace.inspect.cursor,first.steps[1].cursor);
+    inspectAction(fresh,'forward');
+    assert.equal(trace.inspect.root,second.root);
+    inspectAction(fresh,'parent');
+    assert.equal(trace.inspect.root,second.parent);
+    inspectAction(fresh,'call-' + first.cursor);
+    const position = projectAtStep(project,fresh);
+    assert.equal(position.visit.cursor,sourceVisit(project,callsByRoot,first).cursor);
+    const viewing = { ...page,aside:{ide}, build:{ ...page.build, preview:{ ...opened,calls:[fresh] } } };
+    const inspected = shellHtml(D,viewing);
+    assert.ok(inspected.includes('Project SEJ') && inspected.includes('Canonical feature') && inspected.includes('Debug source fixture'));
+    const source = openInspectedStep(D,viewing,fresh,'source');
+    assert.equal(source.ide.focus,position.step.name);
+    assert.equal(source.ide.fixture,'run-' + position.visit.cursor);
+    assert.ok(shellHtml(D,source).includes('Back to trace'));
+    const pointed = apply(D,source,'ide:point:' + position.step.name);
+    assert.ok(pointed.ide.points[position.file.path][position.step.name]);
+    const paused = apply(D,pointed,'ide:debug');
+    assert.ok(paused.ide.frames.length,paused.ide.message);
+    const stepped = apply(D,paused,'ide:over');
+    assert.ok(stepped.ide.frames.length || stepped.ide.result?.holds,stepped.ide.message);
+    const returned = apply(D,apply(D,stepped,'ide:stop'),'build:page');
+    assert.equal(returned.build.preview.calls[0].trace.inspect.root,first.root);
+    const feature = openInspectedStep(D,viewing,fresh,'feature');
+    assert.ok(shellHtml(D,feature).includes(position.file.canonical.featurePath));
+    const started = openInspectedStep(D,viewing,fresh,'debug');
+    assert.ok(started.ide.frames.length || started.ide.result?.holds,started.ide.message);
+    inspectAction(fresh,'overview');
     assert.ok(completed.some(row => row.name === 'http-exchange' && row.stack.length > 2));
     stepTrace(trace,String(trace.rows.indexOf(completed[0])));
     const html = shellHtml(D,{ ...page, build:{ ...page.build, preview:{ ...opened,calls:[{ ...fresh,id:liveRun }] } } });

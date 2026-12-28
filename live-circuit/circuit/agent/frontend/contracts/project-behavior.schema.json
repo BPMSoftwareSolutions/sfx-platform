@@ -1,0 +1,72 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sidefx.io/schemas/coding-agent/project-behavior.v1.json",
+ "title": "Project code consumer bindings",
+ "description": "Each key is the scenario ID in the owning feature. Clauses are the consumer's exact expectations. Each implementation names an exported function. Each proof names a runnable test.",
+ "type": "object", "additionalProperties": false,
+ "required": ["$schema","consumers","interface","run-project.v1","executive-report-page-request.v1"],
+ "properties": {
+  "consumers":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/sfx-platform/sej/consumer-contract.json"}},
+  "$schema": { "const": "frontend/contracts/project-behavior.schema.json" },
+  "interface": {
+   "type":"object","required":["report","inspector"],"additionalProperties":false,
+   "properties":{
+    "report":{
+     "type":"object","required":["open","normalize","sources","summary","outcomes"],"additionalProperties":false,
+     "properties":{
+      "open":{"const":{"run":"fixtures","run-live":"live"}},
+      "normalize":{"const":["trim","uppercase"]},
+      "outcomes":{"const":{"GENERATED":"generated","PARTIAL":"partial","NOT_RETAINED":"not-retained"}},
+      "sources":{
+       "type":"object","required":["fixtures","live"],"additionalProperties":false,
+       "properties":{
+        "fixtures":{"allOf":[{"$ref":"#/$defs/source"},{"properties":{"scenario":{"const":"report-replay"},"handler":{"const":"report-page.js#replayReport"}}}]},
+        "live":{"allOf":[{"$ref":"#/$defs/source"},{"properties":{"scenario":{"const":"report-live"},"handler":{"const":"page-provider.js#runRequest"}}}]}
+       }
+      },
+      "summary":{"type":"array","minItems":4,"uniqueItems":true,"items":{"type":"object","additionalProperties":false,"required":["label","field"],"properties":{
+       "label":{"type":"string","minLength":1},"field":{"enum":["fpaScore","fpaGrade","retentionDisposition","deliveryDisposition"]}
+      }}}
+     }
+    },
+    "inspector":{"type":"object","additionalProperties":false,"required":["navigation","steps","editor"],"properties":{
+     "navigation":{"$ref":"#/$defs/controls"},"steps":{"$ref":"#/$defs/controls"},"editor":{"$ref":"#/$defs/controls"}
+    }}
+   }
+  },
+  "run-project.v1": { "$ref": "#/$defs/scene" },
+  "executive-report-page-request.v1": { "$ref": "#/$defs/scene" }
+ },
+ "$defs": {
+  "source":{"type":"object","additionalProperties":false,"required":["scenario","pageScenario","handler","label","pending","origin","hint"],"properties":{
+   "pageScenario":{"enum":["fixture-report","live-report"]},
+   "scenario":{"type":"string"},"handler":{"type":"string"},"label":{"type":"string","minLength":1},
+   "pending":{"type":"string","minLength":1},"origin":{"type":"string","minLength":1},"hint":{"type":"string","minLength":1}
+  }},
+  "controls":{"type":"array","minItems":1,"uniqueItems":true,"items":{
+   "type":"object","additionalProperties":false,"required":["action","label","scenario","handler"],"properties":{
+    "action":{"enum":["overview","back","forward","parent","fault","previous","next","clear","source","feature","debug"]},
+    "label":{"type":"string","minLength":1},
+    "scenario":{"enum":["inspect-call","inspect-expressions","debug-visit"]},
+    "handler":{"enum":["request-debug.js#inspectAction","resolution-view.js#openInspectedStep"]},
+    "requires":{"type":"array","uniqueItems":true,"items":{"enum":["past","future","caller","failure","previous","next","filtered","ended","source","feature","fixture"]}}
+   }
+  }},
+  "scene": {
+   "type": "object", "additionalProperties": false, "minProperties": 1,
+   "patternProperties": { "^[a-z][a-z0-9-]+$": { "$ref": "#/$defs/scenario" } }
+  },
+  "scenario": {
+   "type": "object", "additionalProperties": false,
+   "required": ["given","when","then","providers","implementation","proof"],
+   "properties": {
+    "given": { "type":"string","minLength":1 },
+    "when": { "type":"string","minLength":1 },
+    "then": { "type":"array","minItems":1,"items":{"type":"string","minLength":1} },
+    "providers": { "type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1} },
+    "implementation": { "type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z-]+[.]js#[a-zA-Z]+$"} },
+    "proof": { "type":"string","pattern":"^[a-z.-]+[.]test[.]mjs$" }
+   }
+  }
+ }
+}

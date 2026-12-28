@@ -1193,6 +1193,9 @@
   .rp-form label { display: flex; gap: 9px; align-items: center; font-weight: 600; }
   .rp-form input, .rp-tools select { padding: 7px 10px; border: 1px solid var(--line); color: inherit; background: var(--bg); border-radius: 6px; }
   .rp-form input { width: 13ch; text-transform: uppercase; font: 600 15px/1.35 ui-monospace,monospace; letter-spacing: .06em; }
+  .rp-form select, .si-filter :is(input,select) { color: inherit; border: 1px solid var(--line); border-radius: 5px; padding: 7px; background: var(--bg); min-width: 0; }
+  .rp-form select { max-width: min(30ch,45cqw); }
+  .rp-form label { max-width: 100%; }
   .rp-form [role=group] { display: inline-flex; background: var(--bg); border-radius: 7px; border: 1px solid var(--line); padding: 2px; }
   .rp-form button { background: transparent; color: inherit; border: 0; font: 600 13px/1.45 system-ui,sans-serif; padding: 6px 13px; border-radius: 5px; cursor: pointer; }
   .rp-form [aria-pressed=true] { background: color-mix(in srgb,var(--rp-accent) 20%,var(--bg)); box-shadow: inset 0 0 0 1px var(--rp-accent); }
@@ -1210,6 +1213,40 @@
   .rp-monitor .sr-trace-summary { flex: none; }
   .rp-monitor .sr-trace-body { flex: 1 1 auto; contain: size; min-height: clamp(15rem,40vh,32rem); }
   .rp-monitor .sr-steps { min-width: min(40%,12rem); }
+  .rp-result:has(.sr-inspect) { grid-template-columns: minmax(0,1fr); }
+  .rp-result:has(.sr-inspect) .rp-monitor { grid-row: 1; position: static; }
+  .sr-inspect { container: inspection-panel / inline-size; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; overflow-wrap: anywhere; }
+  .sr-inspect :is(header,nav), .si-actions, .si-filter { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 7px 10px; }
+  .sr-inspect :is(header,nav) { border-bottom: 1px solid var(--line); }
+  .sr-inspect header strong { margin-inline-start: auto; color: var(--muted); font-weight: 500; }
+  .sr-inspect nav { color: var(--blue); }
+  .rp-behavior { margin: 6px 10px; font-size: 13px; }
+  .rp-behavior summary { cursor: pointer; color: var(--blue); }
+  .rp-behavior pre { white-space: pre-wrap; font: inherit; overflow-wrap: anywhere; }
+  .si-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.12fr) minmax(0,1.72fr); }
+  .si-grid > section { display: flex; flex-direction: column; min-width: 0; min-height: 18rem; max-height: 58vh; border-inline-end: 1px solid var(--line); overflow: auto; resize: vertical; }
+  .si-grid h3 { margin: 0; padding: 10px; font-size: 14px; line-height: 1.4; }
+  .si-filter { padding-block: 1px; }
+  .si-filter input { flex: 1 1 10ch; }
+  .si-list { overflow: auto; flex: 1 1 auto; min-height: 10rem; }
+  .si-list button { display: block; border: 0; background: transparent; color: inherit; border-block-start: 1px solid var(--line); padding: 8px 10px; width: 100%; font: 12px/1.45 ui-monospace,monospace; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+  .si-list button:hover, .si-list button[aria-current=true] { background: color-mix(in srgb,var(--blue) 12%,var(--bg)); }
+  .si-list button[aria-current=true] { box-shadow: inset 3px 0 var(--blue); }
+  .si-list small { display: block; color: var(--muted); font: 12px/1.45 system-ui,sans-serif; }
+  .si-grid .si-detail { display: block; padding: 10px 14px; border: none; }
+  .si-detail :is(h3,.si-actions) { padding-inline: 0; }
+  .si-detail .si-actions:empty { display: none; }
+  .si-detail p { margin: 4px 0 10px; }
+  .si-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 35vh; overflow: auto; color: inherit; background: color-mix(in srgb,var(--blue) 6%,var(--bg)); padding: 10px; font: 12px/1.5 ui-monospace,monospace; border-radius: 6px; }
+  .si-io { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 12px; }
+  @container inspection-panel (max-width: 860px) {
+    .si-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .si-grid > section { max-height: 36vh; }
+    .si-grid .si-detail { grid-column: 1/-1; }
+  }
+  @container inspection-panel (max-width: 480px) {
+    .si-grid { grid-template-columns: minmax(0,1fr); }
+  }
   .rp-paper { padding: clamp(4px,2cqw,24px); max-width: 90ch; margin: 0 auto; width: 100%; box-sizing: border-box; }
   .rp-origin { display: block; color: var(--rp-accent); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
   .rp-company h2 { font-size: clamp(22px,3cqw,32px); color: var(--text); }

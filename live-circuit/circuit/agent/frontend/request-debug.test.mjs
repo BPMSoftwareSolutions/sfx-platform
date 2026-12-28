@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { W, contracts, holds } from '../js/data.js';
+import { projectHandler } from '../js/run-project.js';
+import { reportSource, reportMode } from '../js/report-page.js';
+import { evidenceText, inspectAction, inspectFilter, inspectionControls, inspectionPanel } from '../js/request-debug.js';
+import { recordedRun, traceOf } from '../js/transform-debug.js';
+
+const contract = W.projectBehavior;
+test('each provider serves exactly the scenarios that require it, and each port resolves once', () => {
+  const scenarios = Object.entries({...contract['run-project.v1'],...contract['executive-report-page-request.v1']});
+  assert.equal(scenarios.length,30);
+  const consumers = contract.consumers.map(c => c.id);
+  assert.deepEqual(new Set(consumers),new Set(scenarios.flatMap(([,s]) => s.providers)));
+  assert.equal(new Set(consumers).size,consumers.length);
+  for (const c of contract.consumers) {
+    assert.deepEqual(c.serves,scenarios.filter(([,s]) => s.providers.includes(c.id)).map(([id]) => id),c.id);
+  }
+  const buttons = Object.values(contract.interface.inspector).flat();
+  assert.equal(new Set(buttons.map(b => b.action)).size,buttons.length);
+  for (const b of [...buttons,...Object.values(contract.interface.report.sources)])
+    assert.equal(projectHandler(b),b.handler,b.action || b.scenario);
+});
+
+test('report-replay and report-live cannot exchange handlers, bypass a consumer or resolve a missing port', () => {
+  assert.equal(reportSource(reportMode('run')).handler,'report-page.js#replayReport');
+  assert.equal(reportSource(reportMode('run-live')).handler,'page-provider.js#runRequest');
+  assert.equal(reportSource('other'),null);
+  const broken = structuredClone(contract);
+  broken.interface.report.sources.fixtures.handler = 'page-provider.js#runRequest';
+  assert.ok(holds(contracts,'report',broken).length);
+  assert.equal(reportSource('fixtures',broken),null);
+  broken.consumers = broken.consumers.filter(c => c.id !== 'run-stream');
+  assert.equal(reportSource('live',broken),null);
+});
+
+function trace() {
+  const step = (cursor,rootExecutionId,name,disposition) => ({cursor,kind:'observation',payload:{
+    rootExecutionId, cellId:'cell:mechanic:'+name, testimonyType:'cell-execution-testimony.v1',cellAltitude:'mechanic',disposition
+  }});
+  const evidence = [
+    {cursor:1,kind:'execution-graph-captured.v1',payload:{rootExecutionId:'root'}},
+    step(2,'root','ask','succeeded'),
+    {cursor:3,kind:'nested-capability-invocation.v1',payload:{kind:'admission',parentRootExecutionId:'root',rootExecutionId:'child',capabilityId:'lookup'}},
+    step(4,'child','value:expression:first','succeeded'),step(5,'child','value','failed')
+  ];
+  const live = {provider:'request',trace:traceOf(),evidence};
+  inspectAction(live,'open');
+  return live;
+}
+
+test('inspect-expressions uses the contract for labels, visibility, guard evaluation and dispatch', () => {
+  const live = trace(), edited = structuredClone(contract);
+  const html = () => inspectionPanel({},live,'trace',String,edited);
+  const button = action => inspectionControls({},live,edited).controls.find(c => c.action === action);
+  const fault = edited.interface.inspector.navigation.find(b => b.action === 'fault');
+  assert.equal(button('fault').enabled,true);
+  fault.label = 'Find failed step';
+  fault.requires.push('caller');
+  assert.match(html(),/inspect-fault" disabled>Find failed step/);
+  assert.equal(button('fault').enabled,false);
+  inspectAction(live,'call-3');
+  assert.equal(button('fault').enabled,true);
+  edited['run-project.v1'][fault.scenario].implementation = ['request-debug.js#inspectFilter'];
+  assert.equal(button('fault'),undefined);
+  assert.doesNotMatch(html(),/inspect-fault"/);
+  assert.equal(button('debug').enabled,false);
+});
+
+test('inspect-expressions narrows to one visit, searches by cursor and finds the first failure across children', () => {
+  const live = trace(), at = () => live.trace.inspect;
+  inspectAction(live,'fault');
+  assert.deepEqual([at().root,at().cursor],['child',5]);
+  inspectAction(live,'previous');
+  assert.equal(at().cursor,4);
+  inspectAction(live,'next');
+  assert.equal(at().cursor,5);
+  inspectFilter(live,'filter','expressions');
+  assert.equal(at().cursor,4);
+  inspectFilter(live,'query','missing');
+  assert.match(inspectionPanel({},live,'trace',String),/No matching observations/);
+  inspectAction(live,'clear');
+  inspectFilter(live,'query','5');
+  assert.equal(at().cursor,5);
+  inspectAction(live,'parent');
+  assert.equal(at().root,'root');
+  inspectAction(live,'back');
+  assert.equal(at().query,'5');
+  inspectAction(live,'forward');
+  assert.equal(at().root,'root');
+});
+
+test('inspect-expressions withholds text, credentials and referenced payloads', () => {
+  const safe = evidenceText({payload:{status:'OK',token:123456,body:'private body',headers:{value:'private'}}});
+  assert.doesNotMatch(safe,/123456|private/);
+  const ref = evidenceText({payloadRef:{digest:'sha256:abc',byteLength:42},payload:'hidden text'});
+  assert.match(ref,/Digest only .*42 bytes/);
+  assert.doesNotMatch(ref,/hidden/);
+  assert.equal(evidenceText(null),'Unavailable');
+});
+
+test('reopen-request refuses an incomplete trace before reading any events', async () => {
+  const id = '47acf817-a698-445a-af1c-21ec42108ed4';
+  const scope = {capabilityId:'request',namespaceId:'estate'};
+  const row = {status:'READ',runId:id,...scope,run:{runId:id,capability:{subject:'request',namespace:'estate'}},traceComplete:false};
+  let reads = 0;
+  await assert.rejects(recordedRun(scope,id,async () => { reads++; return row; },true),/incomplete/);
+  assert.equal(reads,1);
+});

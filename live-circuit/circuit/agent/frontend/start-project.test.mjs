@@ -13,6 +13,8 @@ import { featureOfGherkin } from '../../sej/js/feature.js';
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
 import { ideChoose, ideTargets, startRequest, startWaits } from '../js/ide.js';
 import registry from '../registry.json' with { type: 'json' };
+import { behaviorIssues } from '../js/run-project.js';
+import { existsSync } from 'node:fs';
 
 const FILE = 'frontend/data/interface/start-project.v1.feature';
 const RUN = 'frontend/data/interface/run-project.v1.feature';
@@ -42,8 +44,10 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
   assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + RUN), ['agent/' + RUN, 'text/plain; charset=utf-8']);
   assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/run-project.js'));
   assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/report-page.js'));
+  assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/request-debug.js'));
   assert.ok(CIRCUIT_FILES.has('/circuit/agent/frontend/contracts/executive-report-page.schema.json'));
   assert.equal(run.id, 'run-project.v1');
+  assert.deepEqual(behaviorIssues(run,run.id),[]);
   assert.ok(schema.$id.endsWith('/' + run.input.contract + '.json'));
   assert.deepEqual(schema.required, run.input.fields.map((/** @type {any} */ f) => f.name));
   assert.deepEqual(schema.properties, Object.fromEntries(run.input.fields.map((/** @type {any} */ f) => [f.name, f.schema])));
@@ -63,12 +67,34 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'live-input': ['ide-js','run-scenario-circuit'],
     'working-circuit': ['ide-js','run-scenario-circuit'],
     'live-children': ['run-scenario-circuit','run-stream'],
+    'inspect-call': ['ide-js','run-stream'],
+    'inspect-expressions': ['ide-js','sej-editor','run-stream'],
+    'debug-visit': ['ide-js','sej-editor','run-reads'],
+    'reopen-request': ['ide-js','run-reads'],
     'report-page': ['ide-js','run-scenario-circuit'],
     'report-replay': ['run-reads','sej-editor'],
     'report-live': ['run-scenario-circuit','run-stream'],
     'report-result': ['ide-js'],
   });
   assert.deepEqual(new Set(Object.values(uses).flat()), new Set(run.providers.map((/** @type {any} */ p) => p.id)));
+});
+
+test('every reviewed behavior binds exact Gherkin clauses to served implementation exports and checks',async () => {
+  const text = readFileSync(new URL('../' + RUN,import.meta.url),'utf8');
+  const changed = featureOfGherkin(text.replace('I can search, step through the evidence and locate a failure','I can see the result')).spec;
+  assert.deepEqual(behaviorIssues(changed,changed.id),['inspect-expressions · then']);
+  for (const [scene,bindings] of Object.entries(A.projectBehavior)) {
+    if (['$schema','interface','consumers'].includes(scene)) continue;
+    for (const [id,row] of Object.entries(bindings)) {
+      assert.ok(existsSync(new URL(row.proof,import.meta.url)),id+' · '+row.proof);
+      for (const ref of row.implementation) {
+        const [file,name] = ref.split('#');
+        assert.ok(CIRCUIT_FILES.has('/circuit/agent/js/'+file),ref);
+        const implementation = await import('../js/'+file);
+        assert.equal(typeof implementation[name],'function',id+' · '+ref);
+      }
+    }
+  }
 });
 
 test('one-way-in: Project code shows the engineer\'s projects and one New project: its name, what it starts from, and Create', () => {
