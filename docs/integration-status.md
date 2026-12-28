@@ -157,12 +157,14 @@ Resolve the actual bindings and retained outcomes before proposing additions.
 
 ## Frontend kernel
 
-### F1 · Gap · 157 of 181 inventory entries remain
+### F1 · Gap · 272 of 296 inventory entries remain
 
 The [use cases](../live-circuit/circuit/kernel/data/uses.json) define order.
 The columns below are the stages returned by `migrate.mjs status --json`.
 A saved conversion in the product can exist while its repository entry still says `read`.
-These counts describe the tracked inventory, not every file subsequently added to the repository.
+The listing was refreshed on 2026-12-28: 181 entries became 296, every size and time taken again from
+the working tree, 115 files added, nothing dropped, and the 24 already retired keeping their entries
+because inventory identity survives retirement. The counts describe the tracked inventory.
 
 | Use case | Retired | Host | Read | Write | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -171,13 +173,13 @@ These counts describe the tracked inventory, not every file subsequently added t
 | 4 API reads | 0 | 0 | 8 | 3 | 11 |
 | 5 Layout measurement | 2 | 0 | 10 | 0 | 12 |
 | 6 Pointers, drags and camera | 0 | 0 | 5 | 0 | 5 |
-| 7 Live streams | 1 | 3 | 10 | 0 | 14 |
+| 7 Live streams | 1 | 2 | 11 | 0 | 14 |
 | 8 Downloads, print and files | 0 | 0 | 7 | 0 | 7 |
 | 9 Shared engine | 0 | 0 | 15 | 0 | 15 |
-| 10 Remaining inventory | 12 | 0 | 85 | 1 | 98 |
-| **Total** | **24** | **7** | **146** | **4** | **181** |
+| 10 Remaining inventory | 12 | 0 | 200 | 1 | 213 |
+| **Total** | **24** | **6** | **262** | **4** | **296** |
 
-- The four startup files at `host` need `keep`. The three stream files need `stream`.
+- The four startup files at `host` need `keep`. The two stream files need `stream`.
   The inventory also flags `measure`, `download`, `print`, `clipboard` and `file` on later files.
   Check the required operations against their contracts before changing a shared binding.
 - The four entries at `write` are `circuit/workspace-reads.js`, `circuit/run-context.js`,
