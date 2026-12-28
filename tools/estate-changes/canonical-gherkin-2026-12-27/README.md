@@ -103,19 +103,61 @@ is closed in `4a76e7dd` (run-page.v1 `build-beside-estate`, `reopen-beside-estat
 toolbar opens Build's own new-project editor beside the converted circuits, **Estate capabilities** returns to
 them, each face keeps its open files, a kept Build manifest reopens the project in Build with the estate
 workspace one press away, and Build reopens only from its own files, never the estate pins'. Claim levels:
-rule and test (converted-project 19/19, Build/estate/scene suites green) and served (deploy `52149852453`
-success, staging healthz release `4a76e7dd`). The walk of the two faces in the live app, and authoring the
-MSFT page itself (a `ticker` form over `score-financial-performance`), are not yet walked: the saved staging
-session expired mid-session (`sfx login` answers `INTERACTIVE_LOGIN_REQUIRED`; with the stale cookie the
-projects list reads back empty and `/workspace/agent-projects/856cf51a…` answers `conversationId: null,
-changes: []`, so opening the project silently returns to the chooser). The walk resumes at the next login.
+rule and test (converted-project 19/19, Build/estate/scene suites green), served (deploy `52149852453`
+success, staging healthz release `4a76e7dd`) and **walked** on deployed staging release `4a76e7dd`, in the
+person's own signed-in browser session (persistent profile, signed in once in the driven window after the
+CLI session expired): both faces and both reopen directions, zero page errors
+(`C:\temp\evidence\2026-12-27-build-beside\walk2\`, `walk3\`).
+
+Two lessons from the walk's false starts. The session-expiry symptoms recorded below are real, but the
+project-read half had a second cause: the id `856cf51a…` had been carried with a corrupted tail, and
+`/workspace/agent-projects/<id>` answers **200 with an empty envelope for any id**, existing or not, signed
+in or not — an empty envelope proves nothing. Verify a project id by name against the live list
+(`/workspace/conversations`).
+
+## The MSFT report page, authored in Build
+
+The page the walk was for exists, authored on deployed staging by the app's own controls, in the person's
+session, inside project `856cf51a` beside its 15 converted capabilities
+(`C:\temp\evidence\2026-12-27-build-beside\author1\`):
+
+- **Created**: Build › `MSFT report page` › User interface › Create — the Build manifest, five edit stages
+  and the build-project document kept beside the estate pins ("Keeping 7"), and the project reopens in Build
+  (run-page.v1 `reopen-beside-estate`, walked).
+- **The canonical feature**, typed and compiled by rule on type: input `score-page-request.v1` (`ticker`),
+  one provider step `score` over `score-financial-performance`, outcomes `SCORED`/`PARTIAL`/`NO_EVIDENCE`
+  from the provider's declared `$.status`, plus the engine's own "Unmatched or missing" catch-all; three
+  scenarios, each naming its proving fixture in its `Examples:` table.
+- **Bound**: the binder stage read the declared port from the catalogue and bound `score-financial-performance`
+  to revision `380a22c538` (the capability's declared digest), executor `generic-…` on the Node kernel; the
+  bind attempt reads back **Reached Bound** on the scenario board.
+- **Conditions and coverage**: each outcome's condition typed over `score.status` and kept
+  (`edits/conditions.json` reads back verbatim); Check coverage leaves nothing unreached.
+- **Fixtures hold · 3 of 3** through the kernel: `MSFT · SCORED`, `THIN · PARTIAL`,
+  `UNPRICED · NO_EVIDENCE` (the refusal its scenario expects). The scenario board answers
+  **Passed · Score a ticker · Its fixture holds**.
+
+**Assemble is blocked by a product gap, named here, not filled.** `build:assemble` on a live project is the
+project verb Build: it admits the estate provider bound at `scenarios/providers.json → verbs.build`
+(`project-providers.v1`, contracts `software-build-request.v1 → software-build-result.v1`, outcome `BUILT`).
+This project has no providers file, so assemble answers `PROVIDER_NOT_BOUND` — and the staging estate
+declares **no capability answering those contracts** to bind (902 circuits read back; the authoring tools
+`compile-gherkin`, `model-bind-provider-port`, `generate-executable-capability-scaffold` are declared, a
+software-build provider is not). The Stock Price exemplar keeps no providers file either — its built state
+predates the verb route — so today no `ui` page can be assembled, and the page's own Run (`build:run`, the
+ticker form in the application window) waits on that provider, since Run on a `ui` project is offered only
+assembled-and-built. Until then the project's **Run on its estate face** remains the walked way to run the
+capability (ticker `MSFT` → `SCORED`, run `c42177b2` above).
 
 ## What is not done
 
-- **The live walk of Build beside the estate** on project `856cf51a`, and the authored MSFT page (Build: name,
-  `ui`, feature over `score-financial-performance`, bind, fixtures, assemble, Run). Blocked on `sfx login`.
+- **Assemble and the page's own Run** on `MSFT report page`: blocked on the named gap above — the estate
+  declares no software-build provider (`software-build-request.v1 → software-build-result.v1`) for
+  `verbs.build` to bind. Closing it is estate work: declare the provider, bind it in
+  `scenarios/providers.json`, assemble, and walk `build:run`'s ticker form.
 - **No fixtures.** The estate holds no fixture for any of the eight; the converter answers `fixtures: null`.
-  The live runs stand in their place until fixtures are declared.
+  The live runs stand in their place until fixtures are declared. (The page's own three fixtures above are
+  the project's, kept in the project, not estate declarations.)
 - **Declaring from Project code.** The feature declaration still has no Project code control.
 - **OV3's `CALL_OPEN` steps** (6 of its steps choose their callee at run time) are declared behavior, named by
   the converter, not a Gherkin gap.
