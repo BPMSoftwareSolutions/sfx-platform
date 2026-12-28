@@ -17,11 +17,49 @@ import { contracts } from '../js/data.js';
 import { problems, inlined } from '../../contract-check.js';
 import { observeProvider, stepTrace, traceOf } from '../js/transform-debug.js';
 import { runEvents } from '../../sej/js/estate-fixtures.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
+import { PROVIDERS } from '../js/project-verbs.js';
 import { runRequest } from '../js/page-provider.js';
 
 const endpoint = 'https://api-staging.sidefx.io';
 const id = '06172575-7edd-fef3-21b5-110e9c9675ba';
 const runId = '47acf817-a698-445a-af1c-21ec42108ed4';
+const assembler = '100adcb6-9c76-2505-7f97-3fbac9106134';
+const builtRun = '7edd8a1e-8363-1d37-c8f1-29c1afb2a03e';
+const liveRun = 'f6db620e-25bd-2a87-0fb2-91ee003b9514';
+
+// Read the receipt issued by the estate separately from the files retained by
+// identity. A projected manifest alone cannot establish a successful build.
+async function checkAssembly(read, files, payload) {
+  const [saved, feature, ops, receipt] = await Promise.all([
+    read('/workspace/agent-projects/' + assembler),
+    read('/workspace/circuits/assemble-software/feature'),
+    read('/workspace/circuits/assemble-software/operations'),
+    read('/workspace/runs/' + builtRun + '/output')
+  ]);
+  const source = readProjectCode(assembler, saved, {});
+  assert.equal(source.issues.size, 0);
+  assert.equal(sha256(feature.text), sha256(source.files['features/assemble-software.feature']));
+  const binding = JSON.parse(files[PROVIDERS]).verbs.build;
+  assert.equal(binding.provider, 'assemble-software');
+  assert.equal(binding.definitionDigest, ops.digest);
+  const root = ops.scenarios.find(s => s.id === binding.provider);
+  assert.equal(root.authority.state, 'RESOLVED');
+  assert.ok(root.inputs.some(i => i.state === 'RESOLVED' && i.contract === binding.inputContract));
+  assert.ok(root.outcomes.some(o => o.terminal && o.contract === binding.resultContract));
+  const manifest = JSON.parse(files['project.json']);
+  for (const f of manifest.files) assert.equal(sha256(files[f.path]), f.digest, f.path);
+  assert.equal(sha256(canonical(manifest)), sha256(canonical(payload.candidate)));
+  assert.equal(receipt.manifest, sha256(canonical(manifest)));
+  assert.equal(receipt.project, id);
+  assert.equal(receipt.status, 'BUILT');
+  assert.equal(receipt.contractId, binding.resultContract);
+  assert.deepEqual(problems(inlined(contracts.get('frontend/contracts/flow/software-build-result.v1.schema.json'),
+    contracts.values()), receipt), []);
+  assert.deepEqual(receipt.fixtures, { total: payload.runs.length, held: payload.runs.length });
+  assert.equal(receipt.features[0].circuit, manifest.entry.circuit);
+  assert.equal(receipt.features[0].digest, payload.request.features[0]);
+}
 
 test('OV3 MSFT project reopens, replays the complete run and offers a fresh report request',
   { skip: process.env.SFX_CHECK_RUN_PROJECT !== '1' }, async () => {
@@ -97,11 +135,10 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.equal(payload.coverage[0].tried,3);
     assert.equal(payload.runs.length,checked.total);
     await assert.rejects(checkRunBuild(D, page), /page fixtures/);
-    // Check the client manifest projection in memory. Only the bound assembler
-    // can return a Build receipt, and this read-only test never asks for one.
-    const projected = buildData(D, buildPress(D, ready, 'assemble'));
-    assert.ok(projected.built && projected.manifest?.entry === 'page');
-    const opened = buildPress(D, buildPress(D,ready,'assemble'), 'run').build.preview;
+    await checkAssembly(read, files, payload);
+    const kept = buildData(D, page);
+    assert.ok(kept.built && kept.manifest?.entry === 'page');
+    const opened = buildPress(D, page, 'run').build.preview;
     assert.equal(opened.page.entry.circuit,payload.candidate.entry.circuit);
     assert.deepEqual(JSON.parse(opened.text),{ ticker:'' });
     assert.ok(shellHtml(D, page).includes('Run live'));
@@ -119,14 +156,24 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     }), /Stopped before admission/);
     assert.equal(offered, report.capability);
     const trace = traceOf(), fresh = { request:true, provider:report.capability, trace };
-    const observed = await runEvents('12290434-75ac-ba05-914d-7e5538979fd1',read);
+    const observed = await runEvents(liveRun,read);
+    const result = await read('/workspace/runs/' + liveRun + '/output');
+    assert.equal(result.ticker, 'MSFT');
+    assert.equal(result.status, 'GENERATED');
+    assert.equal(result.retentionDisposition, 'COMMITTED');
+    assert.equal(result.deliveryDisposition, 'DELIVERED');
+    assert.equal(observed.at(-1).payload.state, 'completed');
     for (const event of observed) observeProvider(fresh,event);
+    const childCalls = observed.filter(e => e.kind === 'nested-capability-invocation.v1' && e.payload.kind === 'admission');
+    assert.equal(childCalls.length,29);
+    assert.deepEqual(trace.rows.filter(row => row.type === 'Call').map(row => [row.cursor,row.name]),
+      childCalls.map(e => [e.cursor,e.payload.capabilityId]));
     const completed = trace.rows.filter(row => row.type === 'Scenario');
     assert.deepEqual(completed.map(row => row.cursor),observed.filter(e => e.payload?.cellAltitude === 'scenario').map(e => e.cursor));
     assert.equal(completed.length,30);
     assert.ok(completed.some(row => row.name === 'http-exchange' && row.stack.length > 2));
     stepTrace(trace,String(trace.rows.indexOf(completed[0])));
-    const html = shellHtml(D,{ ...draft, build:{ ...draft.build, preview:{ ...preview,calls:[{ ...fresh,id:'12290434-75ac-ba05-914d-7e5538979fd1' }] } } });
+    const html = shellHtml(D,{ ...page, build:{ ...page.build, preview:{ ...opened,calls:[{ ...fresh,id:liveRun }] } } });
     assert.ok(html.includes('30 scenario visits') && html.includes('request-trace:0:live'));
     stepTrace(trace,'live');
     assert.equal(trace.index,trace.rows.length - 1);
