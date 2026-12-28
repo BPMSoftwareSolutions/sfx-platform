@@ -140,6 +140,12 @@ Investigations, incidents, releases and requests. Each describes what was true o
     evidence.
   - An amendment records what the owner's `260a9c18` settled: Java, project documents in identity and the platform's
     `kept()` fix.
+- [What deterministic tools make conversion to SEJ simple and cheap, 2026-12-28](frontend-kernel/conversion-tooling-2026-12-28.md).
+  Converting a console file costs one press and about two minutes; finishing one is impossible, because a file's stage
+  is read from a committed `scenes.json.gz` that holds 20 entries, none under `agent/`, and has no producer in the
+  repository. It ranks the three model calls on the path by cost, shows that the costliest cannot change the SEJ and
+  that the narrowest asks for what the file's own JSDoc already states, finds the single variable that separates a
+  whole conversion from a partial one, and names eleven tools, two rule revisions and the order to build them in.
 - [Contract traceability: Project code's five scenes, 2026-12-22](frontend-kernel/contract-traceability-2026-12-22.md).
   A read-only audit at commit `abe67219`. It traces each of the 73 scenarios from its canonical feature, through each
   consumer contract and the 29 flow contracts, to the code, the proof and the live status. It also traces the 22
