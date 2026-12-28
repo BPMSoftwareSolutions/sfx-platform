@@ -28,7 +28,7 @@ const id = '06172575-7edd-fef3-21b5-110e9c9675ba';
 const runId = '47acf817-a698-445a-af1c-21ec42108ed4';
 const assembler = '100adcb6-9c76-2505-7f97-3fbac9106134';
 const builtRun = '6af39f8f-3de6-47d7-9558-9e1ead364e83';
-const liveRun = 'cb1e08c0-c572-8565-b927-9aaaeeaf2ba2';
+const liveRun = '24fcd62e-25c5-e236-bb24-388c87542f8f';
 
 // Read the receipt issued by the estate separately from the files retained by
 // identity. A projected manifest alone cannot establish a successful build.
@@ -120,6 +120,11 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.equal(debugged.result?.holds, true, debugged.message);
     assert.equal(debugged.result.expected, debugged.result.outcome);
     assert.ok(debugged.result.events.some(event => project.files[report.path].value.steps.some(step => step.name === event.name)));
+    const frames = frame => [frame,...frame.events.flatMap(e => e.child ? frames(e.child) : [])];
+    const linkedFrames = frames(debugged.result);
+    assert.equal(linkedFrames.length,30);
+    assert.equal(new Set(linkedFrames.map(f => f.id)).size,30);
+    assert.ok(linkedFrames.every(f => f.holds && f.outcome === f.expected));
     const live = apply(D, selected, 'ide:live'), form = shellHtml(D, live);
     assert.equal(live.ide.ask, report.path);
     assert.ok(form.includes('run-request:send') && form.includes('ask-field:ticker'));
@@ -299,6 +304,25 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.ok(shellHtml(D,feature).includes(position.file.canonical.featurePath));
     const started = openInspectedStep(D,viewing,fresh,'debug');
     assert.ok(started.ide.frames.length || started.ide.result?.holds,started.ide.message);
+    // On the staging trace Step into at score used to advance straight to analyze.
+    const analysis = callsByRoot.find(c => c.name === 'analyze-financial-position');
+    const scoring = callsByRoot.find(c => c.name === 'score-financial-performance' && c.parent === analysis.root);
+    inspectAction(fresh,'call-' + analysis.cursor);
+    const atScore = apply(D,openInspectedStep(D,viewing,fresh,'debug'),'ide:over');
+    assert.equal(atScore.ide.focus,'score');
+    const entered = apply(D,atScore,'ide:into');
+    assert.equal(entered.ide.frames.length,2);
+    const child = sourceVisit(project,callsByRoot,scoring);
+    assert.equal(entered.ide.file,child.path);
+    assert.equal(entered.ide.frames.at(-1).id,'run-' + child.cursor);
+    const out = apply(D,entered,'ide:out');
+    assert.equal(out.ide.focus,'analyze');
+    assert.equal(out.ide.frames.length,1);
+    const marked = apply(D,entered,'ide:point:' + entered.ide.focus);
+    const breakpoint = apply(D,{...atScore,ide:{...atScore.ide,points:marked.ide.points}},'ide:resume');
+    assert.equal(breakpoint.ide.hit?.path,child.path);
+    assert.equal(breakpoint.ide.focus,entered.ide.focus);
+    assert.equal(apply(D,breakpoint,'ide:resume').ide.result?.holds,true);
     inspectAction(fresh,'overview');
     assert.ok(completed.some(row => row.name === 'http-exchange' && row.stack.length > 2));
     stepTrace(trace,String(trace.rows.indexOf(completed[0])));

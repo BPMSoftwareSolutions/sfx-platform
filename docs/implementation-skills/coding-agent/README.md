@@ -700,7 +700,8 @@ with the selected estate feature, the project's binding with the resolved declar
 with the saved manifest and every file it names. It compares the 29 child calls and 30 scenario visits of the
 [assembled page's live request](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-executive-financial-report&run=cb1e08c0-c572-8565-b927-9aaaeeaf2ba2&look=estate&at=observe&n=1)
 with the viewer's rows. Report generation, retention and delivery have separate evidence from financial validation.
-The fixture report has five errors and four warnings. The live report has four errors and three warnings.
+The fixture report has five errors and four warnings. The earlier live report has four errors and three warnings.
+The [live request checked in the SEJ inspector](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-executive-financial-report&run=24fcd62e-25c5-e236-bb24-388c87542f8f&look=estate&at=observe&n=1) has five errors and four warnings. The inspector shows 181 operations and 533 expressions across 30 invocations.
 Each trace contains 29 child calls, 30 scenario visits and 30 returns.
 
 ### Generate an executive report in Project code
@@ -722,6 +723,7 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 2. Choose an invocation by its number and cursor. **Caller** goes to the invoking operation. Select its child to go down again. **Back** and **Forward** restore the visit and step. Holding a live trace leaves the estate running.
 3. Filter **Observation type**, search by operation or cursor, and step through the results. **First failure** locates the earliest failed observation. Inspect the selected expression, available input and output shapes and execution identities. **Digest only** means the body is unavailable here.
 4. After the run ends, open **Project SEJ** or **Canonical feature**. **Debug source fixture** uses the saved source run identified on screen. Matching requires the same captured graphs and invocation path, including the ordinal among calls from the same operation. If a match is ambiguous or absent the debugger cannot select a fixture. Use **Back to trace** to return.
+5. In **Debug source fixture**, choose **Step into** on a call to enter its recorded child, **Step over** to stay with the caller, and **Step out** to return. **Continue** honors breakpoints in the children. For example, in the analysis circuit, step over `prepare` and into `score`. The scoring circuit opens on its own fixture. Step out returns to `analyze`. All these steps use the linked kernel results without another admission.
 
 For review, find the scenario ID in the [JSON behavior bindings](../../../live-circuit/circuit/agent/frontend/data/project-behavior.json).
 The [schema](../../../live-circuit/circuit/agent/frontend/contracts/project-behavior.schema.json) uses the shared [SEJ consumer contract](../../../live-circuit/circuit/sej/contracts/consumer-contract.schema.json).

@@ -139,6 +139,9 @@ Feature: Build and run the software from a source run
     Then I reach the selected scenario in the local debugger
     And I can set a breakpoint and debug the selected fixture locally
     And a source fixture is labelled separately from the live run
+    And Step into opens the recorded child at its first operation
+    And Step out returns to the next operation in the caller
+    And Continue stops at a breakpoint in the child
     And Back to trace restores the report and my inspection without another request
 
   @scenario:reopen-request @providers:ide-js,run-reads

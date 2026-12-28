@@ -544,10 +544,24 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
   let scope = { ...run.given };
   const events = [];
   for (const step of run.steps) {
-    if (!step.skipped) {
-      const call = step.calls?.[0], answer = call?.answer ?? step.value;
+    // circuitSteps already executed these calls. Its runs and the fixture's
+    // children have the same ordinal within this phase and calling operation.
+    // Reuse the evaluated frames so Step into never runs a provider again.
+    const linked = file.estate && fixture.example?.circuit?.phases[0]?.children[step.name];
+    const runs = linked && step.runs?.length ? step.runs : [null];
+    if (!step.skipped) for (const [i,inner] of runs.entries()) {
+      const call = step.calls?.[i], answer = call?.answer ?? step.value;
       let child = nested.get(step.name);
-      if (file.estate && step.run) {
+      if (inner && inner.steps[0]?.run) {
+        const circuit = linked[i];
+        const visit = circuit && D.estateProject?.suite?.visits.find((/** @type {any} */ v) =>
+          v.entry && !v.issue && v.example?.circuit === circuit);
+        const target = visit && files[visit.path];
+        if (!target || target.scenario !== inner.steps[0].scenario || ide.edits[target.path] != null)
+          throw Error('Matching saved child circuit unavailable at ' + step.name);
+        const evaluated = { ...inner, steps:inner.steps[0].run.steps, given:visit.example.given, expect:visit.example.expect };
+        child = frameFor(D,{ ...api, buildRun:() => evaluated },ide,target,'run-' + visit.cursor);
+      } else if (file.estate && step.run) {
         const edge = file.calls.find((/** @type {any} */ item) => item.operation === step.name);
         const target = edge?.target && api.files[edge.target];
         if (target) child = frameFor(D, { ...api, buildRun: () => step.run }, ide, target, 'input');

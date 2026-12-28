@@ -1841,7 +1841,8 @@ function viewbar(D, s) {
     ? runButton('ide:ask') : explain('Open an SEJ circuit in Explorer to choose what to run.')}${runActions}${D.repair ?
     btn('repair:back','Back to trace','tb') + '<strong>Repair · ' + esc(D.estateProject.pins[0].capabilityId) + '</strong>' : '<strong>' + esc(D.project.name) + '</strong>'}
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '') +
-    btn('build:page', s.aside?.build?.preview?.calls?.length || s.aside?.build?.preview?.recalled ? 'Back to trace' : 'Build', 'tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build')}
+    (s.aside?.build?.preview?.calls?.length || s.aside?.build?.preview?.recalled ? btn('build:page','Back to trace','tb') :
+      btn('build:page','Build','tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build'))}
     <span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
   const saved = (D.imported ?? D).checkpoint;
   const checkpoint = saved?.complete ? null : saved;
