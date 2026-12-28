@@ -1,0 +1,22 @@
+capability fetch-public-file
+intent: Fetch one file the Python package registry published, as bytes, so that it is checked and kept without being changed on the way.
+outcome: fetch-public-file-result.v1 FETCHED with the file's SHA-256, its size in bytes and its base64 text.
+inquiry: Fetch this published file.
+inquiry: What are the SHA-256 and size of the file at this address?
+input contract fetch-public-file-request.v1 {"type":"object","additionalProperties":false,"required":["url"],"properties":{"url":{"type":"string","maxLength":1000,"pattern":"^https://files[.]pythonhosted[.]org/packages/[-A-Za-z0-9._/+]+$"}}}
+output contract fetch-public-file-result.v1 {"type":"object","additionalProperties":false,"required":["contractId","status","url","sha256","size","text"],"properties":{"contractId":{"const":"fetch-public-file-result.v1"},"status":{"enum":["FETCHED"]},"url":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"size":{"type":"integer","minimum":0},"text":{"type":"string"}}}
+cli display outcome as json
+scenario fetch-public-file root terminal
+variants: FETCHED:success
+given: the registry publishes a file at the address
+when: the file is asked for
+then: the whole file comes back, with its SHA-256, its size in bytes and its base64 text
+operation fetch-public-file.fetched kind invoke-port port fetch-public-file-fetched
+platform bind fetch-public-file-fetched
+platform: cpython-code-fetch-public-file-v1-port.v1
+provider: cpython-code-fetch-public-file-v1
+config: {"dependency":{"objectKind":"DEPENDENCY","namespace":"sidefx:dependencies","id":"cpython-code-fetch-public-file-v1"}}
+operation fetch-public-file.answer kind invoke-port port fetch-public-file-answer
+platform bind fetch-public-file-answer
+platform: sda-authority-transformation-port.v1
+config: {"expression":{"op":"object","fields":{"contractId":{"op":"literal","value":"fetch-public-file-result.v1"},"status":{"op":"literal","value":"FETCHED"},"url":{"op":"path","from":"root","path":"url"},"sha256":{"op":"path","from":"input","path":"sha256"},"size":{"op":"path","from":"input","path":"size"},"text":{"op":"path","from":"input","path":"text"}}}}

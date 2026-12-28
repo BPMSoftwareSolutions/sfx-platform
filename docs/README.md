@@ -97,7 +97,8 @@ Not current behavior until an owner implements and verifies them:
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
 [run-circuit performance strategy](run-circuit-performance/README.md#implementation-strategy),
 [home page design](home-page-design.md),
-[portable SEJ projects and contract management in MongoDB](mongodb/SideFX-MongoDB-Pilot.md) with its [intent](mongodb/intent.md),
+[portable SEJ projects and contract management in MongoDB](mongodb/SideFX-MongoDB-Pilot.md) with its [intent](mongodb/intent.md) and
+[the MongoDB library declared on staging, 2026-12-27](../tools/estate-changes/mongodb-library/README.md),
 [the estate's scenario graphs read](capability-experience/estate-scenario-graphs/README.md), a declaration prepared for the API capability catalogue and not yet published (2026-12-12).
 
 ## Dated records

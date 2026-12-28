@@ -1,0 +1,37 @@
+capability check-mongodb-library
+intent: Check that the MongoDB library loads in Python's memory from the files the estate holds, before any database is connected.
+outcome: check-mongodb-library-result.v1 LOADED with the library's versions and the document that came back the same, or CHANGED with the document that came back different.
+inquiry: Does the MongoDB library load?
+inquiry: Which versions of pymongo and dnspython does the estate hold?
+input contract check-mongodb-library-request.v1 {"type":"object","additionalProperties":false,"required":["sample"],"properties":{"sample":{"type":"object","minProperties":1,"maxProperties":50}}}
+output contract check-mongodb-library-result.v1 {"type":"object","additionalProperties":false,"required":["contractId","status","pymongo","compiled","dnspython","roundTrip"],"properties":{"contractId":{"const":"check-mongodb-library-result.v1"},"status":{"enum":["LOADED","CHANGED"]},"pymongo":{"type":"string"},"compiled":{"type":"boolean"},"dnspython":{"type":"string"},"roundTrip":{"type":"object"}}}
+cli display outcome as json
+scenario check-mongodb-library root terminal
+variants: LOADED:success,CHANGED:failure
+given: the estate holds the library's files
+when: the library is loaded in Python's memory and one small document is encoded and decoded
+then: the versions are said, and the document came back the same or different
+operation check-mongodb-library.parts kind invoke-port port check-mongodb-library-parts
+bind check-mongodb-library-parts
+platform: sda-embodiment-plan-port.v1
+provider: sda-declared-read-graph-provider.v1
+statement: SET NOCOUNT ON; SELECT (SELECT p.sha256 AS sha256, CONVERT(nvarchar(max), CONVERT(varchar(max), co.content_bytes)) AS [text] FROM analysis.v_selected_semantic_definition v CROSS APPLY OPENJSON(CONVERT(nvarchar(max), v.definition_json) COLLATE DATABASE_DEFAULT, '$.semantics.source.wheels') w CROSS APPLY OPENJSON(w.value, '$.parts') WITH (sha256 varchar(64) '$.sha256') p JOIN source.content_object co ON co.content_digest = CONVERT(binary(32), p.sha256, 2) WHERE v.estate_model_pk = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1) AND v.object_kind = 'DEPENDENCY' AND v.declared_id = N'python-pymongo-v1' ORDER BY w.[key], p.sha256 FOR JSON PATH) AS value;
+result: value
+operation check-mongodb-library.loaded kind invoke-port port check-mongodb-library-loaded
+platform bind check-mongodb-library-loaded
+platform: cpython-wheel-memory-v1-port.v1
+provider: cpython-wheel-memory-v1
+config: {"dependency":{"objectKind":"DEPENDENCY","namespace":"sidefx:dependencies","id":"cpython-wheel-memory-v1"},"phase":"keep","wheels":[{"package":"dnspython","version":"2.9.2","file":"dnspython-2.9.2-py3-none-any.whl","url":"https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl","sha256":"af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8","size":360455,"python":">=3.11","tag":"py3-none-any","parts":[{"artifactKind":"python-wheel-part:dnspython-2.9.2:0","sha256":"5eeae92e0d460cc17dde818cd45d1b10037179480e938bc55c223cf633cc0790","bytes":480608}]},{"package":"pymongo","version":"4.20.3","file":"pymongo-4.20.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl","url":"https://files.pythonhosted.org/packages/03/0f/113c5e2f4f12d6beb964276c73fbcf0a82fcbbe46700046c0ab32d95de0a/pymongo-4.20.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl","sha256":"9d87dbf0e7ce9cf1b1d3ba6afb29fb947fbeb682232d3a497a5569a5c3913e84","size":1057532,"python":">=3.11","tag":"cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64","parts":[{"artifactKind":"python-wheel-part:pymongo-4.20.3:0","sha256":"700a4d539418ab3f6a22978fa9a0b23010ffb441a6940d7c588a00ca51f9ea38","bytes":1410044}]}]}
+operation check-mongodb-library.sample kind invoke-port port check-mongodb-library-sample
+platform bind check-mongodb-library-sample
+platform: sda-authority-transformation-port.v1
+config: {"expression":{"op":"object","fields":{"sample":{"op":"path","from":"root","path":"sample"}}}}
+operation check-mongodb-library.described kind invoke-port port check-mongodb-library-described
+platform bind check-mongodb-library-described
+platform: python-pymongo-v1-port.v1
+provider: python-pymongo-v1
+config: {"dependency":{"objectKind":"DEPENDENCY","namespace":"sidefx:dependencies","id":"python-pymongo-v1"}}
+operation check-mongodb-library.answer kind invoke-port port check-mongodb-library-answer
+platform bind check-mongodb-library-answer
+platform: sda-authority-transformation-port.v1
+config: {"expression":{"op":"object","fields":{"contractId":{"op":"literal","value":"check-mongodb-library-result.v1"},"status":{"op":"if","when":{"op":"structural-equals","left":{"op":"path","from":"input","path":"roundTrip"},"right":{"op":"path","from":"root","path":"sample"}},"then":{"op":"literal","value":"LOADED"},"else":{"op":"literal","value":"CHANGED"}},"pymongo":{"op":"path","from":"input","path":"pymongo"},"compiled":{"op":"path","from":"input","path":"compiled"},"dnspython":{"op":"path","from":"input","path":"dnspython"},"roundTrip":{"op":"path","from":"input","path":"roundTrip"}}}}
