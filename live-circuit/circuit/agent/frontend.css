@@ -1177,6 +1177,8 @@
   .sr-request textarea { height: clamp(120px,22vh,320px); resize: vertical; }
   .sr-request pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
   .sr-request-response { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .sr-request-response .sr-trace { min-width: 0; height: clamp(26rem, 54vh, 48rem); resize: vertical; overflow: auto; border: 1px solid var(--line); }
+  .sr-request-response .sr-trace-body { flex: 1 1 auto; }
   .sr-request [role=alert] { color: var(--red); overflow-wrap: anywhere; }
   .wl-body > .sr-form-page { flex: 1; min-height: 0; overflow: auto; padding: clamp(14px, 5%, 36px); background: #f6f9fc; color: #152942; font: 14px/1.45 system-ui; overflow-wrap: anywhere; }
   .sr-form-page > * { max-width: 480px; margin: 0 auto 20px; }

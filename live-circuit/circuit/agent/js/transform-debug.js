@@ -100,7 +100,11 @@ export function observeProvider(live, event) {
     type = 'Call';
     operation = p.invokingCellId?.replace(/^cell:mechanic:/, '');
     status = 'Admitted';
-  } else if (event.kind === 'observation' && /^cell:mechanic:[^:]+$/.test(p.cellId)) {
+  } else if (live.request && p.testimonyType === 'cell-execution-testimony.v1' && p.cellAltitude === 'scenario') {
+    type = 'Scenario';
+    operation = p.semanticAddress?.split('/scenario/')[1] || p.cellId?.replace(/^cell:scenario:/, '');
+    status = p.outcomeVariant || p.disposition;
+  } else if (!live.request && event.kind === 'observation' && /^cell:mechanic:[^:]+$/.test(p.cellId)) {
     type = 'Step';
     operation = p.cellId.slice('cell:mechanic:'.length);
     status = p.disposition;
@@ -165,10 +169,16 @@ export function providerPanel(D, esc) {
         ${b.busy ? '' : '<button type="button" data-t="provider:bind" class="tb sr-go">Bind</button>'}` : ''}
     </section>`;
   }
-  const live = D.verbRun, t = live?.trace;
+  return tracePanel(D.verbRun, esc, 'trace', D.checkpoint);
+}
+
+/** One trace and one set of stepping controls per admission, including multiple calls in a page.
+ * @param {any} live @param {(x:any)=>string} esc @param {string} scope @param {any} [checkpoint] */
+export function tracePanel(live, esc, scope, checkpoint) {
+  const t = live?.trace;
   if (!t?.visible) return '';
   const selected = t.rows[t.index], btn = (/** @type {string} */ id, /** @type {string} */ label) =>
-    `<button type="button" class="tb" data-t="trace:${id}">${label}</button>`;
+    `<button type="button" class="tb" data-t="${scope}:${id}">${label}</button>`;
   const status = t.wait ? 'Waiting for ' + t.wait : live.recorded ? 'Recorded' : live.pending ? t.follow ? 'Live' : 'Held · estate continues' : 'Ended';
   const message = live.drawingError || (live.pending ? 'Waiting for circuit evidence' : 'No circuit evidence available');
   return `<section class="sr-trace" aria-label="Provider trace">
@@ -177,8 +187,9 @@ export function providerPanel(D, esc) {
       ${live.failed ? btn(String(live.failed.index),'First failure') : ''}
       ${live.pending ? t.follow ? btn('hold','Hold') : btn('live','Follow live') : btn('live','Last')}
       ${!live.pending && selected?.type === 'Step' ? btn('repair','Repair provider') : ''}
-      ${live.recorded && !live.pending && live.verb === 'transform' && (!D.checkpoint?.run || D.checkpoint.run === live.id)
+      ${live.recorded && !live.pending && live.verb === 'transform' && (!checkpoint?.run || checkpoint.run === live.id)
         ? '<button type="button" class="tb" data-t="checkpoint:recover">Recover checkpoint</button>' : ''}
+      ${live.request ? esc(t.rows.filter((/** @type {any} */ r) => r.type === 'Scenario').length + ' scenario visits') : ''}
       ${btn('hide','Close trace')}</header>
     <div class="sr-trace-summary" role="status"><div>Run ${esc(live.id)} · ${esc(live.outcome || live.error || live.phase)}</div>
       ${live.progress ? `<div>${esc(live.progress)}</div>` : ''}
@@ -186,7 +197,7 @@ export function providerPanel(D, esc) {
       <div>${esc([selected.type,selected.operation,selected.status,selected.reason,Number.isFinite(selected.duration) ? selected.duration.toFixed(1) + ' ms' : ''].filter(Boolean).join(' · '))}</div>` : 'Waiting for operation evidence'}
       ${live.error ? `<p role="alert">${esc([live.error,live.failed?.operation,live.failed?.reason].filter(Boolean).join(' · '))}</p>` : ''}</div>
     <div class="sr-trace-body"><div class="sr-steps">${t.rows.map((/** @type {any} */ r, /** @type {number} */ i) =>
-      `<button type="button" data-t="trace:${i}" aria-current="${i === t.index}"><small>${i+1} · ${r.type} · ${esc(r.name)}</small><br>${esc(r.operation || r.status)}${r.reason ? `<br><strong>${esc(r.reason)}</strong>` : ''}</button>`).join('')}</div>
+      `<button type="button" data-t="${scope}:${i}" aria-current="${i === t.index}"><small>${i+1} · ${r.type} · ${esc(r.name)}</small><br>${esc(r.operation || r.status)}${r.type === 'Scenario' ? ' · ' + esc(r.status) : ''}${r.reason ? `<br><strong>${esc(r.reason)}</strong>` : ''}</button>`).join('')}</div>
       <div class="ca-circuit wb-surface sr-live-provider" role="group" aria-label="Estate circuit">
         ${live.svg ? String(live.svg).replace(/ data-cmd="[^"]*"/g, '') : `<p role="status">${esc(message)}</p>`}
       </div>

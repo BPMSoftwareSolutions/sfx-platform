@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { declaredWorkspaceResponse } from '../../../../clients/api/workspace.mjs';
 import { bindingOf, runProjectVerb, projectVerbOf, assembleBinding } from '../js/project-verbs.js';
-import { sha256 } from '../../sej/js/declaration.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { transformBinding, transformInput } from '../js/project-verbs.js';
 import { buildRequest, assembleRequest } from '../js/build.js';
 import { bundle } from './resolution-design.mjs';
@@ -353,7 +353,8 @@ function designAssemble() {
   const dd = bundle();
   const building = /** @type {string} */ (Object.keys(dd.scenes).find((id) => dd.scenes[id].start?.build));
   const s = seek(dd, building, beatsOf(dd.scenes[building]).length);
-  const request = { ...buildRequest(dd, s), project };
+  s.build = { ...s.build, project };
+  const request = buildRequest(dd, s);
   return { payload: assembleRequest(dd, s, request) };
 }
 
@@ -390,26 +391,29 @@ function buildFixture(answer, binding = {}) {
 
 test('build sends the enriched assemble request as the admission input and accepts only a faithful BUILT result', async () => {
   const { payload } = designAssemble();
-  const manifest = sha256('the manifest the assembler kept');
-  const built = { contractId: 'software-build-result.v1', status: 'BUILT', project, interface: 'ui',
+  const manifest = sha256(canonical(payload.candidate)), count = payload.runs.length;
+  const built = { contractId: 'software-build-result.v1', status: 'BUILT', project, interface: payload.request.interface,
     manifest,
-    features: requests.build.features.map((digest, i) => ({ feature: 'feature-' + i, digest, circuit: sha256('circuit'), fixtures: 1, held: 1 })),
-    fixtures: { total: 1, held: 1 }, handled: { compared: 0, placed: 0, checked: 1, traced: 0, proved: 1, stored: 1 },
+    features: payload.request.features.map((digest, i) => ({ feature: payload.features[i].id, digest, circuit: payload.candidate.entry.circuit, fixtures: count, held: count })),
+    fixtures: { total: count, held: count }, handled: { compared: 0, placed: 0, checked: 1, traced: 0, proved: count, stored: 1 },
     documents: [{ contract: 'software-manifest.v1', digest: manifest, at: `projects/${project}/software-manifest.v1/${manifest.slice(7)}.json` }] };
   const x = buildFixture(built);
   x.io.assembleRequest = () => payload;
-  const run = await runProjectVerb(x.D, 'build', requests.build, x.io);
+  const run = await runProjectVerb(x.D, 'build', payload.request, x.io);
   assert.equal(run.runId, runId);
   assert.deepEqual(x.calls, [{ subject: 'assemble-software', namespace: 'sidefx:capabilities', object: 'capability', operation: 'observe',
     input: { contractId: 'assemble-software-request.v1', payload } }]);
   for (const spoil of [
     (r) => ({ ...r, features: [{ ...r.features[0], held: 0 }] }),
+    (r) => ({ ...r, manifest: sha256('different manifest') }),
+    (r) => ({ ...r, fixtures: { ...r.fixtures, held: count - 1 } }),
+    (r) => ({ ...r, features: [{ ...r.features[0], circuit: sha256('different circuit') }] }),
     (r) => ({ ...r, features: [{ ...r.features[0], digest: sha256('another feature') }] }),
     (r) => { const { manifest: _m, ...rest } = r; return { ...rest, status: 'UNBUILT', failed: { feature: 'feature-0', fixture: 'case', step: 'step', side: 'outcome' } }; }
   ]) {
     const bad = buildFixture(spoil(built));
     bad.io.assembleRequest = () => payload;
-    await assert.rejects(runProjectVerb(bad.D, 'build', requests.build, bad.io), /WRONG_BUILD_RESULT|UNBUILT/);
+    await assert.rejects(runProjectVerb(bad.D, 'build', payload.request, bad.io), /WRONG_BUILD_RESULT|UNBUILT/);
     assert.equal(bad.calls.length, 1);
   }
   // A binding reviewed for the slim contract never receives the enriched request.

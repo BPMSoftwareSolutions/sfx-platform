@@ -54,9 +54,12 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'linked-replay': ['sej-editor'],
     'incomplete-run': ['run-reads','sej-editor'],
     'assemble-page': ['sej-editor','assemble-software'],
+    'bound-coverage': ['ide-js','sej-editor'],
+    'built-page': ['ide-js','run-scenario-circuit'],
     'import-page': ['ide-js','sej-editor'],
     'live-input': ['ide-js','run-scenario-circuit'],
     'working-circuit': ['ide-js','run-scenario-circuit'],
+    'live-children': ['run-scenario-circuit','run-stream'],
   });
   assert.deepEqual(new Set(Object.values(uses).flat()), new Set(run.providers.map((/** @type {any} */ p) => p.id)));
 });

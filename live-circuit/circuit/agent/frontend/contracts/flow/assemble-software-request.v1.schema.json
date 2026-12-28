@@ -8,6 +8,7 @@
  "required": [
   "contractId",
   "request",
+  "candidate",
   "features",
   "circuits",
   "runs",
@@ -20,6 +21,10 @@
   "request": {
    "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/software-build-request.v1.json",
    "description": "Build’s request: the project, how its user reaches it and each feature by its digest."
+  },
+  "candidate": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/software-manifest.v1.json",
+   "description": "The entry, exact file bytes by digest, and kernel choices projected from the working revision. Only the assembler may accept this manifest after checking the evidence."
   },
   "features": {
    "type": "array",

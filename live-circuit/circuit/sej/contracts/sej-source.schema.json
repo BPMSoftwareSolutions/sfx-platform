@@ -377,7 +377,15 @@
           "answer": {
             "type": "object",
             "description": "The JSON Schema of what it answers."
-          }
+          },
+          "definitionDigest": { "type": "string", "pattern": "^(sha256:)?[a-f0-9]{64}$" },
+          "inputContract": { "type": "string", "minLength": 1 },
+          "resultContract": { "type": "string", "minLength": 1 }
+        },
+        "dependentRequired": {
+          "definitionDigest": ["inputContract", "resultContract"],
+          "inputContract": ["definitionDigest", "resultContract"],
+          "resultContract": ["definitionDigest", "inputContract"]
         }
       }
     },

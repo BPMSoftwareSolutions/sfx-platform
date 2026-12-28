@@ -12,7 +12,11 @@ import { ESTATE_FILE, estateWorkspace } from '../js/estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
 import { apply, initial, namedBuild, shellHtml } from '../js/resolution-view.js';
 import { openWorkspace } from '../js/project-files.js';
-import { buildData, buildPress } from '../js/build.js';
+import { assembleRequest, buildRequest, buildData, buildPress } from '../js/build.js';
+import { contracts } from '../js/data.js';
+import { problems, inlined } from '../../contract-check.js';
+import { observeProvider, stepTrace, traceOf } from '../js/transform-debug.js';
+import { runEvents } from '../../sej/js/estate-fixtures.js';
 import { runRequest } from '../js/page-provider.js';
 
 const endpoint = 'https://api-staging.sidefx.io';
@@ -85,11 +89,21 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
     assert.ok(checked.total > 0 && checked.held === checked.total && !checked.uncovered);
     await checkRunBuild(D, ready);
     assert.equal(project.replay.outcome, 'READY');
+    const payload = assembleRequest(D, ready, buildRequest(D,ready));
+    const schema = contracts.get('frontend/contracts/flow/assemble-software-request.v1.schema.json');
+    assert.deepEqual(problems(inlined(schema,contracts.values()),payload), []);
+    assert.equal(payload.candidate.project,id);
+    assert.equal(payload.coverage[0].status,'COVERED');
+    assert.equal(payload.coverage[0].tried,3);
+    assert.equal(payload.runs.length,checked.total);
     await assert.rejects(checkRunBuild(D, page), /page fixtures/);
     // Check the client manifest projection in memory. Only the bound assembler
     // can return a Build receipt, and this read-only test never asks for one.
     const projected = buildData(D, buildPress(D, ready, 'assemble'));
     assert.ok(projected.built && projected.manifest?.entry === 'page');
+    const opened = buildPress(D, buildPress(D,ready,'assemble'), 'run').build.preview;
+    assert.equal(opened.page.entry.circuit,payload.candidate.entry.circuit);
+    assert.deepEqual(JSON.parse(opened.text),{ ticker:'' });
     assert.ok(shellHtml(D, page).includes('Run live'));
     const draft = apply(D, page, 'build:run-live');
     const preview = draft.build.preview;
@@ -104,10 +118,26 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
       invoke: async admission => { offered = admission.subject; throw Error('Stopped before admission'); },
     }), /Stopped before admission/);
     assert.equal(offered, report.capability);
+    const trace = traceOf(), fresh = { request:true, provider:report.capability, trace };
+    const observed = await runEvents('12290434-75ac-ba05-914d-7e5538979fd1',read);
+    for (const event of observed) observeProvider(fresh,event);
+    const completed = trace.rows.filter(row => row.type === 'Scenario');
+    assert.deepEqual(completed.map(row => row.cursor),observed.filter(e => e.payload?.cellAltitude === 'scenario').map(e => e.cursor));
+    assert.equal(completed.length,30);
+    assert.ok(completed.some(row => row.name === 'http-exchange' && row.stack.length > 2));
+    stepTrace(trace,String(trace.rows.indexOf(completed[0])));
+    const html = shellHtml(D,{ ...draft, build:{ ...draft.build, preview:{ ...preview,calls:[{ ...fresh,id:'12290434-75ac-ba05-914d-7e5538979fd1' }] } } });
+    assert.ok(html.includes('30 scenario visits') && html.includes('request-trace:0:live'));
+    stepTrace(trace,'live');
+    assert.equal(trace.index,trace.rows.length - 1);
     // Dropping a visited circuit cannot turn the remaining successful cases into a pass.
     const partial = estateWorkspace(D, files[ESTATE_FILE], files);
     delete partial.files[report.path];
     await loadRunFixtures(partial, read, () => true);
     assert.ok(partial.suite.visits.find(v => v.cursor === report.cursor)?.issue);
-    await assert.rejects(checkRunBuild({ ...D, estateProject: partial }, ready), /Source run/);
+    await assert.rejects(checkRunBuild({ ...D, estateProject: partial }, ready), /page fixtures and coverage/);
+    const incomplete = estateWorkspace(D,files[ESTATE_FILE],files);
+    delete incomplete.files[rows.find(v => v.capability !== report.capability).path];
+    await loadRunFixtures(incomplete,read,() => true);
+    await assert.rejects(checkRunBuild({ ...D, estateProject: incomplete }, ready), /Source run/);
   });

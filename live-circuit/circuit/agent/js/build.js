@@ -627,7 +627,29 @@ const featureDigests = (D, b) => (b.feature != null ? [filesOf(D, b)[buildFeatur
 /** A run key for every fixture of a world, as it runs there. @param {any} D @param {any} w */
 const fixtureKeys = (D, w) => sourcesOf(D, w).flatMap((y) => (y.examples ?? []).map((/** @type {any} */ f) => { const r = runOf(D, y, f); return `build|run|${worldKey(D, w)}|${f.label}|${r.holds ? 1 : 0}|${payloadsOf(r)}`; }));
 /** The coverage verifier's run over a world, once it has been asked: the inputs it tried. @param {any} D @param {any} w */
-const coverKeys = (D, w) => sourcesOf(D, w).map((y) => `build|cover|${worldKey(D, w)}|${coverageOf(y).tried}`);
+const coverKeys = (D, w) => sourcesOf(D, w).map((y) => `build|cover|${worldKey(D, w)}|${projectCoverage(D,y).tried}`);
+
+/** The operations read can omit the output schema. Only the same saved root
+ * declaration can supply its status variants. Never infer them from examples.
+ * @param {any} D @param {any} src */
+function projectCoverage(D,src) {
+  const files = Object.values(D.estateProject?.files ?? {});
+  if (!files.length) return coverageOf(src);
+  const providers = (src.providers ?? []).map((/** @type {any} */ port) => {
+    if (!port.definitionDigest || port.answer?.properties?.status) return port;
+    const matches = files.filter(f => f.program && f.scenario === f.estate.rootScenarioId &&
+      f.estate.capabilityId === port.id && f.estate.definitionDigest === 'sha256:' + port.definitionDigest.replace(/^sha256:/,'') &&
+      f.program.doc.given.contract === port.inputContract && f.program.doc.then.contract === port.resultContract);
+    const ends = matches.length === 1 && matches[0].program.doc.then.variants;
+    if (!ends?.length) return port;
+    return { ...port, answer:{ ...port.answer, properties:{ ...port.answer?.properties,
+      status:{ enum:ends.map((/** @type {any} */ v) => v.id) } } } };
+  });
+  return coverageOf({ ...src,providers });
+}
+
+/** @param {any} D @param {ReturnType<typeof coverageOf>} c */
+const missingCoverage = (D,c) => c.gaps.length + (D.estateProject?.origin ? c.unbounded.length : 0);
 /** Where cloud storage keeps a document of a project, by its digest. @param {any} D @param {any} b @param {string} kind @param {string} digest */
 const atOf = (D, b, kind, digest) => fill(D.build.store, { project: issuedId(b), kind, hex: digest.replace(/^sha256:/, '') });
 /** The built software's manifest: the entry its interface declares, every file by digest, and the kernel over each provider. @param {any} D @param {any} b @param {Record<string, any>} files */
@@ -651,7 +673,7 @@ export function fixtureGenerationDoc(D, src, project) {
 }
 /** What the coverage verifier answers for a circuit: every input its outcomes' conditions read, tried at the boundaries its contracts admit. @param {any} D @param {any} src @param {string} project */
 export function coverageDoc(D, src, project) {
-  const c = coverageOf(src);
+  const c = projectCoverage(D,src);
   return { contractId: D.build.contracts.coverage, project, circuit: sha256(canonical(circuitOf(src))), reads: c.reads, tried: c.tried,
     gaps: c.gaps.map((g) => ({ input: g.input, conditions: g.conditions })), unbounded: c.unbounded, status: c.gaps.length || c.unbounded.length ? D.build.coverage.uncovered : D.build.coverage.covered };
 }
@@ -795,7 +817,7 @@ export function assembleRequest(D, s, request) {
   D = projectData(D, s.build?.project);
   const b = s.build, held = buildHeld(D, s);
   // Each circuit with its ports and fixtures: the assembler pairs it with its feature by id, so the feature member stays out.
-  return { contractId: D.build.contracts.assemble, request, features: b.spec ? [b.spec] : [],
+  return { contractId: D.build.contracts.assemble, request, candidate: manifestNow(D, b), features: b.spec ? [b.spec] : [],
     circuits: sourcesOf(D, workOf(b)).map(({ feature: _f, ...src }) => src),
     runs: held.filter((d) => d.contractId === RUN),
     coverage: held.filter((d) => d.contractId === D.build.contracts.coverage) };
@@ -1044,7 +1066,7 @@ export function buildResult(D, s) {
   });
   // BUILT only while the project is what was assembled. A change since, a refused feature included, leaves the working project unbuilt
   // and the build that was kept as it was, named by its manifest's digest.
-  const gaps = feats.reduce((n, f) => n + coverageOf(f.src).gaps.length, 0);
+  const gaps = feats.reduce((n, f) => n + missingCoverage(D,projectCoverage(D,f.src)), 0);
   const total = sum(feats.map((f) => f.fixtures)), held = sum(feats.map((f) => f.held)), same = asBuilt(D, b), built = same && held === total && !gaps;
   const miss = feats.flatMap((f) => f.rs.filter((/** @type {any} */ r) => !r.holds).map((/** @type {any} */ r) => ({ f, r })))[0];
   const changed = !!b.assembled && !same;
@@ -1276,7 +1298,7 @@ export function buildPress(D, s, id) {
       // A failed fixture cannot replace the last good manifest.
       if (!src || !canonicalBuild(D, b) ||
           b.ran !== worldKey(D, w) || !src.examples?.length ||
-          src.examples.some((/** @type {any} */ f) => !runOf(D, src, f).holds) || coverageOf(src).gaps.length) return s;
+          src.examples.some((/** @type {any} */ f) => !runOf(D, src, f).holds) || missingCoverage(D,projectCoverage(D,src))) return s;
       const manifest = manifestNow(D, b), n = manifest.files.length;
       return set({ assembled: manifest, stale: false, preview: null, edit: null, sel: null, focus: 'request', writing: null }, { ...open(P.manifest), dock: true, quiet: false, focus: null, ...kept([`build|assemble|${n}`]) });
     }
@@ -1308,6 +1330,13 @@ export function buildPress(D, s, id) {
       if (D.takes && D.build.interfaces.some((/** @type {any} */ i) => i.id === b.iface && i.entry === 'page')) {
         if (!buildData(D, s)?.built) return s;
         const page = buildPageOf(D, s, src);
+        if (D.estateProject?.origin && !page.form && !page.invalid && src?.given?.length) {
+          // Use the manifest's pinned bytes and ports. No prior input or fixture answers are needed.
+          const pinned = { ...JSON.parse(page.source), providers:page.bindings.map((/** @type {any} */ p) => p.port) };
+          const preview = requestPreview(D,b,pinned);
+          preview.page.entry = page.entry;
+          return set({ preview, executed:false, fixture:null, debug:null, pauses:null, sel:null, focus:null }, {focus:null});
+        }
         const preview = { page, front: true, error: page.invalid ? 'pageInvalidBinding' : null };
         return set({ preview, executed: false, fixture: null, debug: null, pauses: null, sel: null, focus: null }, { focus: null });
       }
@@ -1438,7 +1467,7 @@ export function buildData(D, s) {
   const dbg = b.debug && src ? runOf(D, src, src.examples.find((/** @type {any} */ f) => f.label === b.debug)) : null, at = dbg?.caught ? dbg.steps.find((/** @type {any} */ x) => x.name === dbg.caught.step) : null;
   const pauses = b.pauses && src && b.condition ? src.examples.map((/** @type {any} */ f) => ({ f, p: pauseOf(D, src, f, b.condition) })) : null;
   // Coverage, by rule, always known (assembly waits on it); shown once the engineer has asked the coverage verifier.
-  const cov = src ? coverageOf(src) : null, conditioned = !!src && src.outcomes.length > 0 && src.outcomes.every((/** @type {any} */ o) => o.when && !unwritten(o.when) && !openIn(o.when));
+  const cov = src ? projectCoverage(D,src) : null, conditioned = !!src && src.outcomes.length > 0 && src.outcomes.every((/** @type {any} */ o) => o.when && !unwritten(o.when) && !openIn(o.when));
   const sw = buildPreview(D, s)?.result ?? (b.executed && src ? softwareRunOf(D, src, b) : null), outcome = sw ? spec.outcomes.find((/** @type {any} */ o) => o.id === sw.outcome) : null;
   const step = b.sel?.startsWith('operation:') ? src?.steps.find((/** @type {any} */ x) => `operation:${x.name}` === b.sel || `operation:${x.name}${D.cm.sej.derives.requestSuffix}` === b.sel) : null;
   const row = step ? spec.providers.find((/** @type {any} */ p) => p.step === step.name) : null;
@@ -1476,7 +1505,7 @@ export function buildData(D, s) {
     coverage: cov && b.covered ? { tried: cov.tried, gaps: cov.gaps.length, covered: !cov.gaps.length && !cov.unbounded.length, reads: cov.reads.map((r) => r.path).join(' · '),
       input: cov.gaps[0] ? inputWords(cov.gaps[0]) : W.none, conditions: cov.gaps[0] ? cov.gaps[0].conditions.map((c) => `${c.outcome} ${c.value}`).join(' · ') : W.none,
       rows: (cov.gaps[0]?.conditions ?? []).map((c) => [c.outcome, String(c.value)]) } : null,
-    uncovered: cov ? cov.gaps.length : 0, conditioned,
+    uncovered: cov ? missingCoverage(D,cov) : 0, conditioned,
     // The answers recorded on the project's own input, by provider step; and the fixture generator's answer, once asked.
     recorded: Object.keys(D.build.run?.answers ?? {}).length,
     generation: gen ? { tried: gen.tried, fixtures: gen.fixtures.length, branches: gen.branches.all, taken: gen.branches.taken, caught: gen.caught,

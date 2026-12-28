@@ -251,6 +251,8 @@ export async function runProjectVerb(D, verb, request, io) {
     // The enriched request carries every document inline; only a binding reviewed for that contract may receive it.
     if (b.inputContract !== ASSEMBLE) throw Error('PROVIDER_CONTRACT_MISMATCH');
     checkFlow(ASSEMBLE, payload);
+    if (canonical(payload.request) !== canonical(request) || payload.candidate.project !== request.project ||
+        payload.candidate.interface !== request.interface) throw Error('WRONG_BUILD_REQUEST');
   }
   if (!io.current()) return null;
   io.stage?.('Checking estate declaration');
@@ -289,6 +291,15 @@ export async function runProjectVerb(D, verb, request, io) {
     if (result.status !== success && !(verb === 'verify' && result.status === 'UNVERIFIED')) throw Error(result.status);
     if (verb === 'build' && (canonical(result.features.map((/** @type {any} */ f) => f.digest)) !== canonical(request.features) ||
         !result.manifest || !result.features.every((/** @type {any} */ f) => f.held))) throw Error('WRONG_BUILD_RESULT');
+    if (verb === 'build' && payload !== request) {
+      const count = payload.runs.length, manifest = sha256(canonical(payload.candidate));
+      if (manifest !== result.manifest || result.fixtures.total !== count || result.fixtures.held !== count ||
+          !result.documents.some((/** @type {any} */ d) => d.contract === 'software-manifest.v1' && d.digest === manifest) ||
+          !result.features.every((/** @type {any} */ f, /** @type {number} */ i) =>
+            f.feature === payload.features[i]?.id && f.fixtures === f.held &&
+            f.fixtures === payload.circuits.find((/** @type {any} */ c) => c.id === f.feature)?.examples?.length &&
+            (i || f.circuit === payload.candidate.entry.circuit))) throw Error('WRONG_BUILD_RESULT');
+    }
     if (verb === 'execute' && result.revision !== D.answered?.world.digest) throw Error('WRONG_EXECUTION_REVISION');
     for (const key of ['project','interface','revision','verification','working','scenarios','circuit','inputRevision']) {
       if (Object.hasOwn(request, key) && Object.hasOwn(result, key) && canonical(request[key]) !== canonical(result[key])) throw Error('WRONG_PROVIDER_RESULT');

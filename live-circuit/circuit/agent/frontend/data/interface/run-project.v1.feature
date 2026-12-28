@@ -21,6 +21,7 @@ Feature: Build and run the software from a source run
       | replay | sej-editor | module | run-project-request.v1 | sej-editor | Generate and run the fixtures on the project's circuits. |
       | build | assemble-software | platform | assemble-software-request.v1 | assemble-software | Assemble the checked page. |
       | send | run-scenario-circuit | platform | run-project-request.v1 | run-scenario-circuit | Send the engineer's input to the selected entry. |
+      | follow | run-stream | module | run-project-request.v1 | run-stream | Follow the admitted run and draw its circuits from their events. |
 
   @scenario:all-scenarios @providers:ide-js,run-reads
   Scenario: Find every scenario the run reached
@@ -55,7 +56,22 @@ Feature: Build and run the software from a source run
     Given I have bound my page to a converted capability
     When I press Assemble in Build
     Then the source run fixtures and the page fixtures must hold before assembly
+    And the assembler must return the digest of this page's manifest with every fixture accounted for
     And I see why a blocked build stopped
+
+  @scenario:bound-coverage @providers:ide-js,sej-editor
+  Scenario: Check every status on the bound provider
+    Given the binding names a provider revision and its input and result contracts
+    When I check coverage for a page that branches on the provider's status
+    Then the verifier tries the statuses the matching saved declaration admits
+    And a missing bound or a missing outcome stops assembly
+
+  @scenario:built-page @providers:ide-js,run-scenario-circuit
+  Scenario: Run the assembled page
+    Given the assembled page takes a request and has no custom form
+    When I press Run
+    Then I see the input for the circuit named by the manifest
+    And only Send request calls its bound providers
 
   @scenario:import-page @providers:ide-js,sej-editor
   Scenario: Check the source run when building from files
@@ -79,3 +95,14 @@ Feature: Build and run the software from a source run
     Then Live preview opens a fresh request for the working circuit
     And Send request checks the input and the active provider binding before making a live call
     And the project still needs Assemble to build the page
+
+  @scenario:live-children @providers:run-scenario-circuit,run-stream
+  Scenario: Watch each child circuit execute
+    Given I have entered a fresh request in Live preview
+    When I press Send request
+    Then I see each admitted provider's run and its child calls as they arrive
+    And I see every scenario visit in order including repeated calls
+    And I can select a visit to see its circuit and outcome without running it again
+    And Follow live returns to the latest event
+    And the response keeps the trace until I change the request
+    And missing circuit evidence is shown as unavailable

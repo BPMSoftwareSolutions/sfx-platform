@@ -3256,8 +3256,12 @@ function drawProject(D, state) {
   placePreview();
   const tracked = root.querySelector('#project-explorer .ed-symbol.on') ?? root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
-  const activeRow = root.querySelector('.sr-steps button[aria-current=true]');
-  if (activeRow) activeRow.scrollIntoView({ block:'nearest', inline:'nearest' });
+  for (const activeRow of root.querySelectorAll('.sr-steps button[aria-current=true]')) {
+    const list = activeRow.parentElement;
+    if (!list) continue;
+    const delta = activeRow.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    list.scrollTop += Math.min(0, delta) + Math.max(0, delta + activeRow.clientHeight - list.clientHeight);
+  }
   requestAnimationFrame(() => projectCam?.frame());
 }
 
@@ -3428,12 +3432,24 @@ async function sendProjectRequest(D, s) {
   try {
     const result = await runRequest(p.page, p.text, {
       read: call, observe, log,
-      invoke: (/** @type {any} */ admission, /** @type {any} */ event, /** @type {(id:string)=>void} */ admitted) => {
+      invoke: async (/** @type {any} */ admission, /** @type {any} */ event, /** @type {(id:string)=>void} */ admitted) => {
         if (!current()) throw Error('Request closed');
-        return started(call, keptStream, admission, id => {
-          admitted(id);
-          if (current()) update({ calls:[...fk.S.resolution.build.preview.calls, { ...event,id }] });
-        });
+        const live = /** @type {any} */ ({ ...event, request:true, pending:true, phase:'Running', trace:traceOf() });
+        const stream = projectStream(live, current);
+        try {
+          const receipt = await started(call, stream, admission, id => {
+            admitted(id);
+            live.id = id;
+            if (current()) update({ calls:[...fk.S.resolution.build.preview.calls, live] });
+          });
+          live.phase = receipt.code ?? 'Ended';
+          return receipt;
+        } finally {
+          live.pending = false;
+          live.trace.ended = true;
+          live.trace.wait = '';
+          if (current()) { drawFrontend(); void live.render(); }
+        }
       }
     });
     await observe({ phase:'finish', steps:result.steps });
@@ -3552,6 +3568,15 @@ function projectPress(t) {
     } catch (err) { return showProject(D,{ ...s, ide:{ ...s.ide, comparison:null, message:codeOf(err) } }); }
   }
   if (t.startsWith('provider:')) return void editBinding(D, t.slice(9));
+  if (t.startsWith('request-trace:')) {
+    const [, index, action] = t.split(':');
+    const live = buildPreview(D,s)?.calls?.[index];
+    if (!live?.trace) return;
+    stepTrace(live.trace, action);
+    drawFrontend();
+    void live.render();
+    return;
+  }
   if (t.startsWith('trace:') && D.verbRun?.trace) {
     stepTrace(D.verbRun.trace, t.slice(6));
     if (t === 'trace:show') fk.S.resolution = resolution.openProviderTrace(D,s);
