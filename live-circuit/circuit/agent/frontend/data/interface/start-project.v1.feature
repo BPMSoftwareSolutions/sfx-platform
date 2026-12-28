@@ -99,10 +99,11 @@ Feature: Start a project in Project code
   @scenario:start-run-ui @providers:ide-js,run-reads,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
   Scenario: Start a user interface from a run
     Given I choose A run and name my project
-    And I enter the run ID or paste its Explorer link
+    And I enter the run ID or paste its Live circuit or Experience link
     And I select Create a user interface
     When I press Create
     Then one project opens in Build with User interface selected
+    And Run experience shows the source run with its Explorer components
     And Estate capabilities opens the run's converted circuits
     And reopening the project keeps both workspaces
     And the project records only the run ID from the link

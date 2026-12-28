@@ -32,6 +32,8 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
 import { replayRunFixtures } from './run-project.js';
+import { experience, experienceBinding } from './run-experience.js';
+import { ESTATE_FILE } from './estate-project.js';
 import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision, assembleRequest, buildRequest } from './build.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
@@ -68,9 +70,14 @@ const MANIFEST = A.resolutionSurface.workspace.paths.manifest;
 export const newBuildFiles = (id, reach) => ({ [MANIFEST]: JSON.stringify({ project: id, interface: reach, files: [] }, null, 2) + '\n' });
 /** Keep the estate membership first and verify the same files after the save. The run ID never identifies the new project.
  * @param {{name: string, message: string, files: Record<string,string>}} snapshot @param {string | null} reach */
-export function runProjectSnapshot(snapshot, reach) {
-  const { files } = snapshot;
+export async function runProjectSnapshot(snapshot, reach) {
+  const files = { ...snapshot.files };
   if (reach && Object.hasOwn(files, MANIFEST)) throw Error('CONVERTED_FILE_NAME · ' + MANIFEST);
+  if (reach === 'ui') {
+    if (Object.hasOwn(files,experience.file)) throw Error('CONVERTED_FILE_NAME · ' + experience.file);
+    const {origin,capabilities} = JSON.parse(files[ESTATE_FILE]);
+    files[experience.file] = JSON.stringify(await experienceBinding(origin,capabilities),null,2)+'\n';
+  }
   return { ...snapshot, count: Object.keys(files).length + (reach ? 1 : 0),
     filesForProject: (/** @type {string} */ id) => reach ? { ...files, ...newBuildFiles(id, reach) } : files };
 }

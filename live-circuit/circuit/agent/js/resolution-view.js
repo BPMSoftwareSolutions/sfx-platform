@@ -29,6 +29,7 @@
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { askFields, askGiven, debugEstate, runsOnKernel } from './estate-project.js';
 import { liveEntry } from './run-project.js';
+import { experience, experienceHost } from './run-experience.js';
 import { reportPanel } from './report-page.js';
 import { projectAtStep } from './request-debug.js';
 import { providerPanel, tracePanel } from './transform-debug.js';
@@ -187,6 +188,12 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
+  if (t === 'experience:open' && s.build?.iface === 'ui' && D.estateProject?.origin)
+    return bringForward(D,{ ...s,runExperience:true },'application');
+  if (s.runExperience && ['experience:close','build:run','build:run-live','build:workspace'].includes(t)) {
+    s = { ...s,runExperience:false,windowTab:null };
+    if (t === 'experience:close') return s;
+  }
   const next = checkedSession(D, applyTarget(D, s, t), t);
   // Document tabs use editor and preview commands instead of lay:tab.
   // Keep their selection in their own group before another group takes focus.
@@ -1882,10 +1889,11 @@ function viewbar(D, s) {
     const label = s.build.created ? `${s.build.name} / ${D.build.interfaces.find((/** @type {any} */ i) => i.id === s.build.iface)?.word ?? ''}` : D.build.words.newTitle;
     // The converted project's other face: its estate circuits and local debugger, kept as the engineer left them.
     const beside = D.estateProject ? btn('build:workspace', 'Estate capabilities', 'tb', 'Back to the converted circuits and the local debugger') : '';
+    const source = D.estateProject?.origin && s.build.iface === 'ui' ? btn('experience:open',experience.label,'tb',experience.label) : '';
     // The assembler is an estate capability: the binding is reviewed here, and Assemble runs it through the project's verb.
     const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
       ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${beside}${bindBuild}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${beside}${bindBuild}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
@@ -2834,7 +2842,7 @@ export function presentOf(D, s) {
   const files = projectFiles(D, workspaceApi(D, s));
   const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
   if (mode === 'build') {
-    return [...out, ...(showBuildCircuit(D, s) ? ['circuit'] : []), ...open, ...(buildPreview(D, s) ? ['application'] : []), ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
+    return [...out, ...(showBuildCircuit(D, s) ? ['circuit'] : []), ...open, ...(s.runExperience || buildPreview(D, s) ? ['application'] : []), ...langPresent(D, s), ...provePresent(D, s), 'changes', 'scenario', ...(s.dock ? ['inspector'] : [])];
   }
   return [...out, ...open, ...(outputShown(D, s) || s.ide.frames.length || estateAsk(D, s) ? ['application'] : []), 'scenario', ...(s.dock ? ['agent'] : [])];
 }
@@ -3013,7 +3021,10 @@ export function resolutionPage(D, s) {
     const pw = proveWindows(D, s, ui);
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     const preview = buildPreview(D, s);
-    if (preview) {
+    if (s.runExperience && D.estateProject?.origin) {
+      add('application',{title:experience.label,sub:D.estateProject.origin.runId,press:'experience:open',
+        close:'experience:close',html:experienceHost('source',esc)});
+    } else if (preview) {
       const body = preview.page.request ? requestPanel(preview,D,s.build) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
       add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.request ? preview.page.title : preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
     }

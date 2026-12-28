@@ -11,6 +11,10 @@ import { W as workbench } from '../../workbench/js/data.js';
 import { readProjectCode } from '../js/ide.js';
 import { buildOpened, checkRunBuild, projectExperience, projectFilesOf } from '../js/project-experience.js';
 import { ESTATE_FILE, estateWorkspace } from '../js/estate-project.js';
+import { boundComponents, requestExperience } from '../js/run-experience.js';
+import { recordsOf, timelineOf, capabilitiesOf } from '../../experience-timeline.js';
+import { playbackOf } from '../../experience-export.js';
+import { readCircuit } from '../../experience-derive.js';
 import { behaviorIssues, loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
 import { changeReport, checkReportFixtures, matchesReportRequest, reportInput, reportDocument, replayReport, reportEntry, reportInterface } from '../js/report-page.js';
 import { apply, initial, namedBuild, shellHtml, openInspectedStep } from '../js/resolution-view.js';
@@ -281,9 +285,30 @@ test('OV3 MSFT project reopens, replays the complete run and offers a fresh repo
       assert.equal(view.calls[0].id,alternate);
       assert.equal(callsOfTrace(view.calls[0]).length,30);
       checkFindings(result.result);
+      view.result = result;
       view.document = reportDocument(view,result);
       assert.ok(!view.document.issue && view.document.blocks.length);
+      const shown = requestExperience(project,view,'request');
+      assert.equal(shown.id,alternate);
+      assert.equal(shown.output?.invocationResult?.result?.ticker,'MSFT');
+      assert.equal(requestExperience(project,view,'source').id,runId);
+      const built = timelineOf(recordsOf(shown.events));
+      const bindings = await boundComponents(project);
+      assert.ok(bindings.has(project.origin.capabilityId) && bindings.has(report.capability));
+      const circuits = [];
+      for (const c of capabilitiesOf(built).filter(c=>bindings.has(c.capability))) {
+        const namespace = c.namespace ?? project.pins.find(pin=>pin.capabilityId === c.capability).namespaceId;
+        circuits.push(await readCircuit(read,{...c,namespace},built.run));
+      }
+      assert.equal(circuits.length,2);
+      const source = {built,circuits,at:shown.events.at(-1).at,livePanels:true};
+      const expected = playbackOf({...source,output:{read:true,value:await read('/workspace/runs/'+alternate+'/output')}});
+      const actual = playbackOf({...source,bindings,output:{read:true,value:shown.output}});
+      assert.ok(actual.stage?.values.length && Object.keys(actual.values.values).length);
+      assert.equal(sha256(canonical(actual.values)),sha256(canonical(expected.values)));
+      assert.equal(sha256(canonical(actual.stage)),sha256(canonical(expected.stage)));
       const html = shellHtml(D,{...page,build:{...page.build,preview:view}});
+      assert.ok(html.includes('data-experience="request"'));
       for (const text of [alternate,picked.replay.summary,'Project fixtures','Fixture replay','30 scenario visits'])
         assert.ok(html.includes(text),text);
     }

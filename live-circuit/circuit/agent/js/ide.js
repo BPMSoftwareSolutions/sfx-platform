@@ -1051,7 +1051,7 @@ function runEntered(f) {
   if (!/^(?:https?:\/\/|\/circuit\/)/i.test(text)) return null;
   try {
     const link = new URL(text, 'https://sidefx.invalid'), ids = link.searchParams.getAll('run');
-    if (link.pathname === '/circuit/explorer' && ids.length === 1 && valid.test(ids[0])) return ids[0];
+    if (A.projectBehavior.interface.experience.creation.routes.includes(link.pathname) && ids.length === 1 && valid.test(ids[0])) return ids[0];
   } catch { /* Incomplete while typing. */ }
   return null;
 }

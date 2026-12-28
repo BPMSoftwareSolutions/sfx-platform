@@ -9,6 +9,7 @@ import { runSource } from '../../kernel/js/kernel.js';
 import { whole } from '../../experience-document.js';
 import { contracts, W } from './data.js';
 import { previousRequests } from './request-debug.js';
+import { experience, experienceHost } from './run-experience.js';
 import { behaviorIssues, behaviorPanel, loadRunFixtures, projectHandler, replayRunFixtures } from './run-project.js';
 import { observeProvider, traceOf } from './transform-debug.js';
 
@@ -286,6 +287,8 @@ export function reportPanel(p,project,trace,esc,build) {
   const hint = source.hint.replace('{tickers}',tickers.join(', ') || 'No recorded ticker available');
   const status = pending ? source.pending : report.action;
   const runs = build && previousRequests(build,report.port);
+  const stage = project?.origin && !p.recalled && p.calls?.at(-1)?.id && ((doc && !doc.issue) || (pending && mode === 'live')) &&
+    projectHandler(experience.request) ? experienceHost('request',esc) : '';
   return `<section class="rp-page" aria-label="Executive report">
     <div class="rp-controls">
       <h2>${esc(report.title)}</h2>
@@ -306,13 +309,13 @@ export function reportPanel(p,project,trace,esc,build) {
           <button type="button" class="tb" data-t="report:load-fixtures"${disabled}>${esc(p.checking ? picker.pending : picker.load)}</button>
           <button type="button" class="tb" data-t="report:restore-fixtures"${disabled || (!p.fixtureProject ? ' disabled' : '')}>${esc(picker.restore)}</button>
         </div></details>` : ''}
-      ${behaviorPanel(['report-page','ticker-input',...(select ? [picker.scenario] : []),source.scenario,source.pageScenario,'watch-children',
+      ${behaviorPanel(['report-page','ticker-input',...(select ? [picker.scenario] : []),source.scenario,source.pageScenario,'watch-children','request-experience',
         ...(doc ? ['report-result',doc.scenario,'validation-findings'] : [])],esc)}
       ${failure || p.readError ? `<p role="alert">${esc(failure || p.readError)}</p>` : ''}
     </div>
-    <div class="rp-result${doc && trace ? ' rp-split' : ''}">
-      ${doc ? `<section class="rp-paper" aria-label="Financial performance"><strong class="rp-origin">${esc(source.origin)}</strong>
-        ${documentHtml(doc,esc)}</section>` : ''}
+    <div class="rp-result${(doc || stage) && trace ? ' rp-split' : ''}">
+      ${doc || stage ? `<section class="rp-paper" aria-label="Financial performance"><strong class="rp-origin">${esc(source.origin)}</strong>
+        ${stage}${doc ? documentHtml(doc,esc) : ''}</section>` : ''}
       ${trace ? `<section class="rp-monitor" aria-label="Report circuits">${trace}</section>` :
         !doc ? `<p class="rp-empty" role="status">${pending ? esc(p.trace?.text || status) : 'Enter a ticker to read the report and follow its child circuits.'}</p>` : ''}
     </div>

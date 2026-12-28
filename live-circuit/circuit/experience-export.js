@@ -41,12 +41,12 @@ const schema = file => contracts.get(file);
 // Everything the page draws a run from: each capability's document from its reads, the contract that draws it, the
 // alignment, the stage and its values. A circuit whose reads do not make a document is named with why.
 //   playbackOf({ built, circuits, output, at, running, elapsed }) → { M, chosen, A, stage, values, failed }
-export function playbackOf({ built, circuits, output = null, at, running = false, elapsed = 0, observing = true, livePanels = false }) {
+export function playbackOf({ built, circuits, output = null, at, running = false, elapsed = 0, observing = true, livePanels = false, bindings = authored }) {
   const capabilities = new Map(), failed = new Map();
   for (const c of circuits) { try { capabilities.set(c.capability, circuitDocument(c)); } catch (e) { failed.set(c.capability, e.message); } }
   const timelines = new Map([[built.timeline.short, built.timeline]]), graphs = graphsOf(circuits);
   const M0 = model({ capabilities, graphs, timelines });
-  const chosen = new Map([...capabilities.keys()].map(c => [c, contractFor(c, M0, authored)]));
+  const chosen = new Map([...capabilities.keys()].map(c => [c, contractFor(c, M0, bindings)]));
   const M = model({ capabilities, graphs, timelines, experiences: new Map([...chosen].map(([c, x]) => [c, x.contract])) });
   const A = align(M);
   const root = built.timeline.executions[0]?.capability;

@@ -15,6 +15,7 @@ import { saveSnapshot } from '../js/github-project.js';
 import { buildOpened, projectExperience, projectFilesOf, runProjectSnapshot } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
 import { loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
+import { experience, boundComponents } from '../js/run-experience.js';
 import { apply, initial, namedBuild, openProviderTrace, shellHtml, targets, typeIn } from '../js/resolution-view.js';
 import { CONVERTER, ESTATE_FILE, askFields, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
 
@@ -348,14 +349,19 @@ test('source-run: the estate manifest links only a valid recorded origin to Expl
 test('start-run-ui: identity issues one project, reopened in Build beside all the original conversion files', async () => {
   const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: pins[0].capabilityId, namespaceId: pins[0].namespaceId };
   const base = convertedSnapshot('Several', await convertEstate(pins, io()), origin);
-  const snapshot = runProjectSnapshot(base, 'ui');
+  const snapshot = await runProjectSnapshot(base, 'ui');
   const { sent, files } = await saved(snapshot);
   assert.equal(sent.filter(r => r.subject === 'arrange-agent-conversation').length, 1);
   assert.equal(snapshot.count, Object.keys(files).length);
   assert.deepEqual(files, snapshot.filesForProject('id'));
   assert.deepEqual(JSON.parse(files['project.json']), { project: 'id', interface: 'ui', files: [] });
   assert.deepEqual(JSON.parse(files[ESTATE_FILE]).origin, origin);
-  assert.deepEqual(projectFilesOf(files).declared, base.files);
+  const { [experience.file]:binding,...declarations } = projectFilesOf(files).declared;
+  assert.deepEqual(declarations, base.files);
+  const doc = JSON.parse(binding);
+  assert.deepEqual(doc.origin,origin);
+  assert.deepEqual(doc.components.map(c=>c.capabilityId),JSON.parse(base.files[ESTATE_FILE]).capabilities.map(c=>c.capabilityId));
+  assert.equal(doc.renderer,experience.renderer);
   const { [ESTATE_FILE]: membership, ...code } = files;
   const build = projectFilesOf(code).build;
   assert.ok(build);
@@ -370,8 +376,15 @@ test('start-run-ui: identity issues one project, reopened in Build beside all th
   assert.match(shellHtml(D, state), /data-t="page-files"/, 'Build from files is available on the first screen');
   assert.ok(D.estateProject.files[circuit]);
   assert.deepEqual(D.estateProject.pins.map((/** @type {any} */ p) => p.capabilityId), names);
-  assert.deepEqual((await saved(runProjectSnapshot(base, null))).files, base.files);
-  assert.throws(() => runProjectSnapshot({ ...base, files: { 'project.json': 'kept' } }, 'ui'), /CONVERTED_FILE_NAME/);
+  assert.equal(D.estateProject.files[experience.file].text,binding);
+  const visible = apply(D,state,'experience:open');
+  assert.match(shellHtml(D,visible),/data-experience="source"/);
+  assert.doesNotMatch(shellHtml(D,apply(D,visible,'experience:close')),/data-experience="source"/);
+  await boundComponents(D.estateProject);
+  const changed = { ...D.estateProject,origin:{...origin,runId:'another-run'} };
+  await assert.rejects(boundComponents(changed));
+  assert.deepEqual((await saved(await runProjectSnapshot(base, null))).files, base.files);
+  await assert.rejects(runProjectSnapshot({ ...base, files: { 'project.json': 'kept' } }, 'ui'), /CONVERTED_FILE_NAME/);
 });
 
 test('build-beside-estate: Build opens beside the converted capabilities, and each face keeps its state', async () => {

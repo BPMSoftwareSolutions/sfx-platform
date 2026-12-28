@@ -11,7 +11,7 @@ import { validate } from '../../sej/js/schema.js';
 import { endReached, publishedWorldOf, wholeGraph } from '../../sej/js/published.js';
 import { problems } from '../../contract-check.js';
 import { hostAdmissionOf, inputAdmissionOf, RUNS } from '../../workbench/js/runs.js';
-import { contracts } from './data.js';
+import { contracts, W as agentWords } from './data.js';
 import { sourceText } from './project-files.js';
 import { valuesOf, specificationOf } from './syntax.js';
 import { compileOf } from './build.js';
@@ -335,6 +335,9 @@ function convertedWorkspace(D, state, data, text, kept) {
   else {
     state.pins = data.capabilities;
     if (data.origin) state.origin = data.origin;
+    const binding = agentWords.projectBehavior.interface.experience.file;
+    if (data.origin && Object.hasOwn(kept,binding))
+      add(D,state,binding,{kind:'binding',text:kept[binding]});
     // A gap of no pin's own, such as a capability a run reached that the estate does not list (name-run-gaps), is named here or nowhere.
     for (const g of data.gaps) if (!state.pins.some((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(g))) state.notes.push(g.capabilityId + ' · ' + g.says);
     const twice = new Set(state.pins.map((/** @type {any} */ p) => p.capabilityId).filter((/** @type {string} */ id, /** @type {number} */ i, /** @type {string[]} */ ids) => ids.indexOf(id) !== i));

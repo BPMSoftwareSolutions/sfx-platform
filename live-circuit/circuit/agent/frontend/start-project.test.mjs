@@ -56,6 +56,8 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
   const uses = Object.fromEntries(run.scenarios.map((/** @type {any} */ sc) => [sc.id, sc.providers]));
   assert.deepEqual(uses, {
     'all-scenarios': ['ide-js','run-reads'],
+    'run-experience': ['ide-js','run-reads','explorer-experience'],
+    'request-experience': ['explorer-experience','run-stream'],
     'automatic-fixtures': ['run-reads','sej-editor'],
     'linked-replay': ['sej-editor'],
     'incomplete-run': ['run-reads','sej-editor'],
@@ -85,7 +87,11 @@ test('every reviewed behavior binds exact Gherkin clauses to served implementati
   const text = readFileSync(new URL('../' + RUN,import.meta.url),'utf8');
   const changed = featureOfGherkin(text.replace('I can search, step through the evidence and locate a failure','I can see the result')).spec;
   assert.deepEqual(behaviorIssues(changed,changed.id),['inspect-expressions · then']);
-  for (const [scene,bindings] of Object.entries(A.projectBehavior)) {
+  const {creation} = A.projectBehavior.interface.experience;
+  assert.equal(creation.feature,spec.id);
+  const scenario = spec.scenarios.find((/** @type {any} */ s)=>s.id === creation.scenario);
+  for (const key of ['given','when','then','providers']) assert.deepEqual(scenario[key],creation[key],key);
+  for (const [scene,bindings] of Object.entries({...A.projectBehavior,[spec.id]:{[creation.scenario]:creation}})) {
     if (['$schema','interface','consumers'].includes(scene)) continue;
     for (const [id,row] of Object.entries(bindings)) {
       assert.ok(existsSync(new URL(row.proof,import.meta.url)),id+' · '+row.proof);
@@ -178,7 +184,7 @@ test('start-run: named, A run chosen and its id entered, Create asks for the run
 test('start-run-ui: an Explorer link and a bare ID select the same run, with an independent choice to open Build', () => {
   const run = '47acf817-a698-445a-af1c-21ec42108ed4';
   const link = 'https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=request-capability-from-objective-v3&run=' + run + '&look=estate&at=observe&n=1';
-  for (const runId of [run, ' ' + link + ' ', '/circuit/explorer?run=' + run]) {
+  for (const runId of [run, ' ' + link + ' ', '/circuit/explorer?run=' + run, '/circuit/experience?run='+run+'&agent=open']) {
     const { D, S } = at({ projectName: 'MSFT Executive Report UI', start: 'run', runId, runUi: true });
     const r = startRequest(D, S);
     assert.deepEqual(r, { name: S.form.projectName, start: 'run', capabilities: [], interface: 'ui', repository: null, run });

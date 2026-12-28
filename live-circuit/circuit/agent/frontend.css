@@ -1211,6 +1211,10 @@
   .rp-page [role=alert] { color: var(--red); overflow-wrap: anywhere; font-weight: 600; }
   .rp-result { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 12px; align-items: start; }
   .rp-paper, .rp-monitor { min-width: 0; overflow-wrap: anywhere; }
+  .sr-run-experience { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; background: var(--bg); }
+  .sr-run-experience .xp-surface { position: relative; display: block; overflow: visible; width: auto; height: auto; padding: 14px; }
+  .sr-run-experience .ws-view { overflow: visible; height: auto; padding: 0; }
+  .rp-paper .sr-run-experience { height: clamp(320px,60vh,960px); min-height: 160px; resize: vertical; margin: 8px 0 14px; border: 1px solid var(--line); border-radius: 8px; }
   .rp-monitor { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; overflow-anchor: none; }
   .rp-monitor .sr-trace { resize: vertical; border: 1px solid var(--line); border-radius: 6px; overflow: auto; }
   .rp-monitor .sr-trace-summary { flex: none; }

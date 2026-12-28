@@ -22,6 +22,7 @@ Feature: Build and run the software from a source run
       | build | assemble-software | platform | assemble-software-request.v1 | assemble-software | Assemble the checked page. |
       | send | run-scenario-circuit | platform | run-project-request.v1 | run-scenario-circuit | Send the engineer's input to the selected entry. |
       | follow | run-stream | module | run-project-request.v1 | run-stream | Follow the admitted run and draw its circuits from their events. |
+      | present | explorer-experience | module | run-project-request.v1 | explorer-experience | Show the run through Explorer's UI/UX contracts. |
 
   @scenario:all-scenarios @providers:ide-js,run-reads
   Scenario: Find every scenario the run reached
@@ -29,6 +30,22 @@ Feature: Build and run the software from a source run
     When I open project.json in Estate capabilities
     Then I see each scenario visit in order with its capability and cursor
     And I can open its SEJ circuit and canonical feature
+
+  @scenario:run-experience @providers:ide-js,run-reads,explorer-experience
+  Scenario: Keep the Explorer experience in a generated user interface
+    Given I select Create a user interface for a run
+    When I open the project in Build
+    Then Run experience shows the source run with its Explorer components
+    And I can inspect the component bindings in experience/run.json
+    And reopening the experience reads the recorded run without sending a request
+
+  @scenario:request-experience @providers:explorer-experience,run-stream
+  Scenario: Watch the experience of the request I made
+    Given I selected Fixtures or Live
+    When I press Generate report
+    Then Experience shows the stages, sources, figures and charts for that request
+    And the written report and circuit trace remain available
+    And changing the request clears the previous experience
 
   @scenario:automatic-fixtures @providers:run-reads,sej-editor
   Scenario: Generate fixtures from the retained run

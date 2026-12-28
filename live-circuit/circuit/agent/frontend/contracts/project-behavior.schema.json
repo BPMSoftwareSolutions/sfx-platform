@@ -9,8 +9,25 @@
   "consumers":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/sfx-platform/sej/consumer-contract.json"}},
   "$schema": { "const": "frontend/contracts/project-behavior.schema.json" },
   "interface": {
-   "type":"object","required":["report","inspector","circuit"],"additionalProperties":false,
+   "type":"object","required":["report","inspector","circuit","experience"],"additionalProperties":false,
    "properties":{
+    "experience":{"type":"object","additionalProperties":false,"required":["scenario","handler","file","contractId","renderer","creation","label","request","loading","unavailable"],"properties":{
+     "scenario":{"const":"run-experience"},"handler":{"const":"run-experience.js#experienceBinding"},
+     "file":{"const":"experience/run.json"},"contractId":{"const":"project-run-experience.v1"},"renderer":{"const":"experience.js#createExperience"},
+     "creation":{"type":"object","additionalProperties":false,"required":["feature","scenario","given","when","then","providers","implementation","proof","routes"],"properties":{
+      "feature":{"const":"start-project.v1"},"scenario":{"const":"start-run-ui"},
+      "given":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},
+      "when":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},
+      "then":{"$ref":"#/$defs/scenario/properties/then"},"providers":{"$ref":"#/$defs/scenario/properties/providers"},
+      "implementation":{"$ref":"#/$defs/scenario/properties/implementation"},"proof":{"$ref":"#/$defs/scenario/properties/proof"},
+      "routes":{"const":["/circuit/explorer","/circuit/experience"]}
+     }},
+     "label":{"type":"string","minLength":1},
+     "loading":{"type":"string","minLength":1},"unavailable":{"type":"string","minLength":1},
+     "request":{"type":"object","required":["scenario","handler","label"],"additionalProperties":false,"properties":{
+      "scenario":{"const":"request-experience"},"handler":{"const":"run-experience.js#requestExperience"},"label":{"type":"string","minLength":1}
+     }}
+    }},
     "circuit":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","waiting","unavailable","transitions"],"properties":{
      "transitions":{"const":"in-order"},
      "scenario":{"const":"watch-invocation"},"handler":{"const":"request-debug.js#invocationDrawing"},

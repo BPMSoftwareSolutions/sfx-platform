@@ -59,6 +59,7 @@ import { featureIndex, prepareTransformFeatures, readTransformFeatures } from '.
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
+import { experience, mountExperience, requestExperience } from './run-experience.js';
 import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf } from './project-files.js';
@@ -867,6 +868,8 @@ async function frontendRead() {
         // (run-page.v1 build-beside-estate).
         if (build) state = { ...state, aside: { build: null, ide: estateIde } };
         else state.ide = estateIde;
+        if (build?.interface === 'ui' && estate.origin && estate.files[experience.file] && !state.build?.feature)
+          state = resolution.apply(X,state,'experience:open');
         showProject(X, state);
         const current = () => fk?.D.resolution === X;
         // A converted project is already open, from its own files.
@@ -1235,7 +1238,8 @@ async function createEstate(asked) {
       run: (/** @type {any} */ request) => started(call, keptStream, request) });
     current();
     converted.gaps.push(...named);
-    const snapshot = runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface);
+    const snapshot = await runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface);
+    current();
     say('keeping', { n: snapshot.count });
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
@@ -1547,6 +1551,7 @@ let camera;
 let hit = '';
 function drawFrontend(state = fk?.S) {
   if (fk?.D.resolution) return drawProject(fk.D, state);
+  closeExperience();
   // A dock a project answered with its workspace's window is asked again once the view isn't a project's, so this view draws it.
   if (dockInWorkspace) return void shell.redock();
   if (fk?.D.opening) return;
@@ -3322,6 +3327,41 @@ export function showProject(data, state, push = false) {
   drawFrontend();
 }
 
+/** @type {any} */
+let runView;
+function closeExperience() {
+  runView?.app?.dispose();
+  runView = null;
+}
+
+/** A redraw during a stream reuses the same Explorer controller. A new run,
+ * hidden window or new project retires pending reads along with its view.
+ * @param {any} D @param {any} s */
+function syncExperience(D,s) {
+  const host = /** @type {HTMLElement|null} */ (root.querySelector('[data-experience]'));
+  if (!host || !D.estateProject) return closeExperience();
+  const kind = host.dataset.experience ?? '';
+  const data = requestExperience(D.estateProject,s.build?.preview,kind);
+  if (!data) { closeExperience(); host.textContent = experience.loading; return; }
+  if (runView?.host === host && runView.id === data.id && runView.kind === kind && runView.project === D) {
+    runView.data = data;
+    runView.app?.update(data);
+    return;
+  }
+  closeExperience();
+  host.textContent = experience.loading;
+  const view = runView = /** @type {any} */ ({ host, id:data.id, kind, project:D, data });
+  const current = () => runView === view && host.isConnected && fk?.D.resolution === D;
+  void circuitEngine().then(async engine => {
+    if (!current()) return;
+    const read = engine.read.forTurn(() => current() ? 0 : -1);
+    const app = await mountExperience(host,D.estateProject,data,read,current);
+    if (!current()) { app?.dispose(); return; }
+    view.app = app;
+    app?.update(view.data);
+  }).catch(() => { if (current()) host.textContent = experience.unavailable; });
+}
+
 /** @param {any} D @param {any} state */
 function drawProject(D, state) {
   const data = D.resolution, current = state.resolution, theme = surface.dataset.theme;
@@ -3337,6 +3377,7 @@ function drawProject(D, state) {
   morph(root, `<div class="wb-surface sr-surface sr-main" data-theme="${theme}">${frontend.viewHtml(D, state)}<div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   frameProject();
+  syncExperience(data,current);
   for (const input of root.querySelectorAll('.ed-code textarea')) {
     editorSize.observe(input);
     syncEditorScroll(/** @type {HTMLTextAreaElement} */ (input));

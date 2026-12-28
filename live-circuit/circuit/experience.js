@@ -31,7 +31,7 @@ const stream = async (path, on, signal) => readEventStream(await fetch(path, { c
 
 // dock: the shell's dock as the page moves it ({ open, close, walked(state, push) }); agent: the walk's state the address names, or null;
 // catalogue: the catalogue's entries as Explorer read them (its count and each entry's definition digest), or null while unread.
-export function createExperience({ hosts, runId, cap, read, trail = () => {}, dock: shellDock = null, agent = null, catalogue = () => null }) {
+export function createExperience({ hosts, runId, cap, read, trail = () => {}, dock: shellDock = null, agent = null, catalogue = () => null, bindings = authored }) {
   const short = runId?.slice(0, 8), page = cap ? 'alignment' : 'run';
   const S = { records: [], failures: new Map(), running: false, run: null, output: null };
   let disposed = false, relay, playback, source, count = -1;
@@ -132,7 +132,7 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {}, do
     // real time until its next layout, and the stage's length, which every animation's timing is a part of, changes only
     // once a span.
     const elapsed = S.running ? (Math.floor(sinceStart(usable) / K.stage.ahead) + 2) * K.stage.ahead : 0;
-    const P = playbackOf({ built: usable, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString(), running: S.running, elapsed, observing: !source?.ambiguous, livePanels: true });
+    const P = playbackOf({ built: usable, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString(), running: S.running, elapsed, observing: !source?.ambiguous, livePanels: true, bindings });
     for (const [c, why] of P.failed) S.failures.set(c, fill(W.reasons.capFailed, { capability: c, why }));
     if (!P.stage && !S.running) S.because = S.failures.get(rootCap) ?? W.reasons.noRun;
     Object.assign(S, { circuits, P, built: usable });

@@ -682,12 +682,20 @@ Follow [Start a project](../../../live-circuit/circuit/agent/frontend/data/inter
 The [request contract](../../../live-circuit/circuit/agent/frontend/contracts/run-project.schema.json) and
 [estate project contract](../../../live-circuit/circuit/agent/frontend/contracts/estate-project.schema.json) bind the actions and saved reference.
 
-1. In **Project code → New project**, name the project, select **A run**, and paste the Explorer link or run ID. Select **Create a user interface** to open in Build.
+1. In **Project code → New project**, name the project, select **A run**, and paste a Live circuit link, an Experience link or a run ID. Select **Create a user interface**. Build opens **Run experience** with the same components as [Explorer Experience](../capability-experience/README.md).
 2. In **Estate capabilities**, open **project.json**. **Source run** links back to Explorer. Each visit opens the saved SEJ and selects that visit's fixture. Follow **Canonical feature** to its Gherkin. The project retains the run ID and reads its evidence again on reopen.
 3. Press **Run fixtures** there for the complete recorded invocations. Inspect the first named gap or failure at its cursor. A child invoked several times has several fixtures. A continuation runs inside its invocation.
 4. In **Build**, compile the page's own Gherkin, bind the provider and check the page cases. **Assemble** also replays the source run and needs a reviewed assembler binding. **Run live** opens a request for the working circuit. Review the input and provider before **Send request**. To call a converted entry directly, use **Run live** on that circuit in Estate capabilities.
 5. For a built page without a custom form, **Run** opens the request from the manifest's pinned circuit. **Send request** follows each admitted provider on its own stream. Select any child call or scenario visit to see its circuit at that event. **Follow live** resumes following without sending a second request. Changing the input clears the previous response and trace.
 6. Assembly checks the exact manifest digest, circuit, feature and fixture counts. If the operations read omits a status schema, coverage can use only the matching saved provider revision and contracts. An unbounded status blocks assembly. The [signed-in staging check](../../../live-circuit/circuit/agent/frontend/run-project.staging.test.mjs) compares visits with retained stream evidence and checks the assembly envelope without admitting runs.
+
+The [project behavior contract](../../../live-circuit/circuit/agent/frontend/data/project-behavior.json) binds
+`start-run-ui`, `run-experience` and `request-experience` to the [generator](../../../live-circuit/circuit/agent/js/project-experience.js)
+and the [shared Experience controller](../../../live-circuit/circuit/agent/js/run-experience.js).
+Open **Estate capabilities → experience/run.json** to inspect the source run, circuit revisions, authored component contracts and rules for deriving the remaining components.
+The project keeps no report values in that file. Reopening reads the recorded evidence without admitting a run.
+Projects created before this file was introduced resolve their bindings in memory. A saved binding that disagrees with the source or registered contracts stops the view.
+The [creation check](../../../live-circuit/circuit/agent/frontend/converted-project.test.mjs) checks the saved files and a mismatched run.
 
 The [signed-in acceptance check](../../../live-circuit/circuit/agent/frontend/run-project.staging.test.mjs) reads
 the [MSFT project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=06172575-7edd-fef3-21b5-110e9c9675ba&view=assembly)
@@ -755,6 +763,11 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 3. Choose **Live** and enter a ticker. **Generate report** checks the request and binding before calling the report provider. **Run live** opens the working page directly in this mode.
 4. Follow the child calls and returns, select a visit, or use **Hold** and **Step into**. The report trace starts at the report provider. **Run fixtures** in Estate capabilities still covers the complete source run, including the planner.
 5. Inspect **Validation findings**, jump to a section or download the Markdown. A generated report can have failed checks. A ticker or mode change clears the report and trace.
+
+**Run experience** always opens the project's source. **Generate report** shows the selected request's Experience above the written report beside the trace.
+Compare the [retained objective](https://sidefx-web-staging.azurewebsites.net/circuit/experience?run=86cdd527-9bf2-568f-0495-0e5a66ce3af0&agent=open)
+with its fixture preview. The staging check with `SFX_REPORT_FIXTURE_RUN` compares the two authored components' stage and values against Explorer's independent output read.
+A live ticker request begins at the report provider and shows only the stages that actually ran for it.
 
 ### Inspect a report request and review its behavior
 

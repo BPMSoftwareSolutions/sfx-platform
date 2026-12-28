@@ -107,7 +107,7 @@
   "named": "Named after the repository",
   "runId": "Run ID or Explorer link",
   "runUi": "Create a user interface",
-  "runUiAbout": "Build opens with User interface selected. Choose Estate capabilities to inspect the run’s circuits.",
+  "runUiAbout": "Build opens with the Explorer experience and its component bindings. Choose Estate capabilities to inspect the run’s circuits.",
   "readingRun": "Reading run {run}…",
   "waits": {
    "said": "Waits for {what}.",
