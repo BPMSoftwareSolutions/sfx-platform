@@ -141,9 +141,13 @@ Investigations, incidents, releases and requests. Each describes what was true o
   - An amendment records what the owner's `260a9c18` settled: Java, project documents in identity and the platform's
     `kept()` fix.
 - [What deterministic tools make conversion to SEJ simple and cheap, 2026-12-28](frontend-kernel/conversion-tooling-2026-12-28.md).
-  Measured across all 22 installed conversions, the model wrote 119 of 13,797 credited forms — 0.9%, every one of them
-  an outcome name or an input type, and not one an operator, step, provider or `when`. So two tools close the whole of
-  the model's share. Separately, finishing a conversion is impossible: a file's stage is read from a committed
+  Across the product's own hole record for 8 partial files (4,394 places), 88.3% of what is left as code is calls and
+  names from other files and 0.8% is an unmatched node kind, so new syntax rules cannot move it and conversion order
+  is the largest lever: every one of the 19 leaf files converted whole. Measured across all 22 installed conversions,
+  the model wrote 119 of 13,797 credited forms — 0.9%, every one of them an outcome name or an input type, and not one
+  an operator, step, provider or `when`. So two tools close the whole of the model's share. A pre-registered prediction
+  from import and export forms was refuted at n=32 and is recorded as such.
+  Separately, finishing a conversion is impossible: a file's stage is read from a committed
   `scenes.json.gz` that holds 20 entries, none under `agent/`, and has no producer in the repository, so today's
   conversions moved the chain by zero. It classifies the 93 Project code projects and the declared capabilities as
   deterministic or inference-backed under the owner's rule, finds that six of the eleven tools first proposed already

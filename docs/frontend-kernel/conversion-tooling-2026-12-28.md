@@ -15,7 +15,16 @@ replayed structurally.
 
 ---
 
-## 1. Two findings, both measured
+## 1. Three findings, all measured
+
+### 1.0 What is left as code is the dependency closure, not missing syntax rules
+
+*(run — the product's own hole record, 8 partial files, 4,394 places; §7.2)*
+
+**88.3% is CALLS and NAMES FROM OTHER FILES. 0.8% is an unmatched node kind.** So no amount of new
+syntax rules moves this. Every one of the 19 leaf files converted whole; the upper layers that
+call into them did not. **Conversion order is the largest available lever, and it costs nothing.**
+
 
 ### 1.1 The model's share of written SEJ is 0.9%, and it does exactly two jobs
 
@@ -122,9 +131,13 @@ an import that binds nothing.
 
 **A prediction was recorded before the thirty-five-file run reported**: seven partials —
 `frontend.js`, `ide.js`, `inspect.js`, `page.js`, `project-files.js`, `scenario-evidence.js`,
-`transform-checkpoint.js` — and twenty-eight whole. Result in §7.
+`transform-checkpoint.js` — and twenty-eight whole.
 
-If it holds this is **a rules revision, not a tool**: three forms to add to `node-syntax-mappings`.
+> **It was refuted at n=32: 4 right, 3 missed, 2 false. See §7.1.** The separation above is real
+> at n=20 but is a correlate, not the rule. §7.2 establishes the actual cause from the product's
+> own hole record, and it is not syntax. Read §3 only as the record of a hypothesis that was
+> tested and did not hold; the import and export forms are worth adding to `node-syntax-mappings`
+> anyway, but they account for 8 of 4,394 places, not for the residue.
 
 ---
 
@@ -246,26 +259,114 @@ Revised against §4. Most of what the first draft proposed already exists.
 
 ### Two rules, not tools
 
-- **Import and export forms** — re-export clauses, bindingless imports, namespace imports (§3).
 - **Crash-only failure outcomes** — the branches ending in an uncaught throw. Closing this removes
   the one place a model writes an expression the kernel evaluates (§9).
+- **Import and export forms** — re-export clauses, bindingless imports, namespace imports (§3).
+  Worth adding, but §7.2 measures them at 8 of 4,394 places. Do not expect them to move the residue.
 
 ### Build order
 
-**0 first**, and not close: until a kept conversion reaches the repository, nothing else changes
-an outcome. **Then 1 and 2 together** — they are the whole of the model's measured share, and 2 is
-the cheapest tool in the set. **Then 3**, which removes the dominant per-file cost. **Then 4**,
-because until it exists every install is authorized by a boolean. **Then 11**, last, because its
-only job is to refuse what 8, 9 and 10 have not answered.
+**Before anything, change the order of conversion, which costs nothing.** §7.3: every one of the
+19 leaves converted whole, 88.3% of the upper layers' residue is calls into them, and conversion
+order is the largest available lever on the residue. Convert bottom up, and run *Resolve Project
+Module Exports* on a partial file before building anything aimed at holes.
+
+Then: **0 first**, and not close — until a kept conversion reaches the repository, nothing else
+changes an outcome. **Then 1 and 2 together**, the whole of the model's measured share, with 2 the
+cheapest tool in the set. **Then 3**, which removes the dominant per-file cost. **Then 4**, because
+until it exists every install is authorized by a boolean. **Then 11**, last, because its only job
+is to refuse what 8, 9 and 10 have not answered.
+
+One defect to fix on the way: `agent/invocation-join.js` answers `FILE_UNREADABLE` (§7).
 
 Before building 5, 7 and 10, open the projects named and read their scenarios — three of the
 first draft's eleven tools already existed, and these are the remaining candidates.
 
 ---
 
-## 7. The thirty-five-file run
+## 7. The thirty-five-file run, and what it settled
 
-Reserved for the result of the run in flight, against the prediction recorded in §3.
+*(run, measured)*
+
+Thirty-five upper-layer `agent/js` modules, one press each: **25 whole, 6 partial, 1 unreadable,
+3 past the driver's five-minute ceiling.** Wall clock 6 s to 193 s a file; `build.js` at 157,943
+bytes converted **50 of 50 functions whole in 193 s**.
+
+Three files hit the driver's ceiling rather than failing: `editor.js` (+301 s), `inspect.js`
+(+304 s), `page.js` (+302 s). `page.js` is known to have finished — read live afterwards at
+**444 places left as code** *(run)*. `editor.js` and `inspect.js` are unresolved. One genuine
+defect: **`agent/invocation-join.js` answered `FILE_UNREADABLE` in 6 s** — a file the inventory
+lists and the reader cannot read.
+
+### 7.1 The prediction was refuted
+
+The §3 hypothesis predicted seven partials from import and export forms. Scored against the 32
+files with a known outcome:
+
+| | count | files |
+|---|---|---|
+| predicted partial **and** partial | 4 | `frontend.js`, `ide.js`, `project-files.js`, `page.js` |
+| predicted whole **but** partial | 3 | `page-provider.js`, `request-debug.js`, `resolution-view.js` |
+| predicted partial **but** whole | 2 | `scenario-evidence.js`, `transform-checkpoint.js` |
+| predicted whole **and** whole | 23 | |
+
+Base rate of partial was 22%, so there is signal, but the perfect separation seen at n=20 did not
+survive at n=32. **Treat §3 as a correlate, not the rule.** Two further hypotheses were tested and
+also failed: DOM density (`application.js` has the highest and converted whole; `page-provider.js`
+has none and converted 0 of 16) and file size (`build.js` is the largest and converted whole).
+
+### 7.2 What actually defeats the reader, from the product's own record
+
+The console already groups each partial conversion's residue "by the kind of code". Collected
+across all eight partial files — 4,394 places *(run)*:
+
+| kind | places | share |
+|---|---|---|
+| **CALLS** | 3,463 | **78.8%** |
+| **NAMES FROM OTHER FILES** | 415 | **9.4%** |
+| VALUES SET UP AS THE FILE STARTS | 114 | 2.6% |
+| FUNCTIONS | 70 | 1.6% |
+| THE REST OF A LIST | 60 | 1.4% |
+| ERRORS RAISED | 60 | 1.4% |
+| TRY AND CATCH | 51 | 1.2% |
+| NAMES THE RULES COULD NOT PLACE · SWITCHES | 27 each | 0.6% |
+| STATEMENTS RUN AS THE FILE STARTS | 23 | 0.5% |
+| WAITING FOR AN ANSWER | 21 | 0.5% |
+| LOOPS UNTIL A CONDITION | 14 | 0.3% |
+| everything else, incl. every raw node kind | ≤13 each | |
+
+**The dependency closure is 88.3% of everything left as code. Unmatched node kinds — the actual
+rule gaps — are 0.8%** (35 places: `LITERAL` 13, `IFSTATEMENT` 8, `IMPORTDECLARATION` 6, and
+single figures of `IMPORTDEFAULTSPECIFIER`, `IMPORTNAMESPACESPECIFIER`, `OBJECTEXPRESSION`,
+`PROPERTY`, `BREAKSTATEMENT`, `BINARYEXPRESSION`).
+
+So **conversion is not held back by missing syntax rules.** It is held back by calls into modules
+whose ports are not resolved. `page-provider.js` is the clean case: no DOM, no re-export clause,
+26 KB, and 0 of 16 functions — because it is a thin adapter whose every line calls out.
+
+### 7.3 The consequence: order, not rules
+
+Imported local names track the outcome as a gradient *(measured)*:
+
+| group | files | median local imports | median imported names |
+|---|---|---|---|
+| leaves, all whole | 19 | 1 | **2** |
+| whole | 25 | 7 | **13** |
+| partial | 8 | 13 | **39.5** |
+
+With crossings — `project-experience.js` imports 77 names and converted whole, `page-provider.js`
+imports 11 and did not — so it is not a threshold either. What decides it is how much of a file's
+work passes through its imports, which is exactly what the CALLS count measures.
+
+Two things follow, and they are the practical answer to the owner's question:
+
+1. **Convert in dependency order, bottom up.** Every one of the 19 leaves converted whole. The
+   upper layers did not, and 88% of their residue is calls into those layers. Conversion order is
+   the single largest lever on the residue, and it costs nothing to apply.
+2. **The tool that closes the residue already exists.** Resolving a module's imports to verified
+   export bindings is *Resolve Project Module Exports* (§4.1), whose outcomes already name the
+   failure modes this residue is made of — `EXPORT_MISSING`, `STALE_IMPORT`, `ORDER_UNPROVED`.
+   Before building anything for the holes, run it on a partial file and see what it answers.
 
 ---
 
