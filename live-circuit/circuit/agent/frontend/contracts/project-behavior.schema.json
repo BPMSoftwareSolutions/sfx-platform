@@ -11,10 +11,19 @@
   "interface": {
    "type":"object","required":["report","inspector","circuit","experience"],"additionalProperties":false,
    "properties":{
-    "experience":{"type":"object","additionalProperties":false,"required":["scenario","handler","file","contractId","renderer","creation","label","request","loading","unavailable","controls","expand","restore"],"properties":{
-     "controls":{"type":"object","additionalProperties":false,"required":["scenario","handler","choose","action","pending"],"properties":{
-      "scenario":{"const":"experience-controls"},"handler":{"const":"project-experience.js#addPageControls"},
-      "choose":{"type":"string","minLength":1},"action":{"type":"string","minLength":1},"pending":{"type":"string","minLength":1}
+    "experience":{"type":"object","additionalProperties":false,"required":["scenario","handler","file","contractId","renderer","creation","label","request","loading","unavailable","controls","source","application","expand","restore"],"properties":{
+     "controls":{"type":"object","additionalProperties":false,"required":["scenario","handler","feature","capability"],"properties":{
+      "scenario":{"const":"experience-controls"},"handler":{"const":"project-experience.js#generatePage"},
+      "feature":{"const":"agent/frontend/data/interface/executive-report-ui.feature"},"capability":{"const":"generate-executive-financial-report"}
+     }},
+     "source":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","save","files"],"properties":{
+      "scenario":{"const":"experience-source"},"handler":{"const":"run-experience.js#experienceSources"},
+      "label":{"type":"string","minLength":1},"save":{"type":"string","minLength":1},
+      "files":{"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string","pattern":"^[a-z][a-z0-9/-]*[.](v1[.])?(js|json|css|feature|html)$"}}
+     }},
+     "application":{"type":"object","additionalProperties":false,"required":["scenario","handler","label","path"],"properties":{
+      "scenario":{"const":"standalone-application"},"handler":{"const":"application.js#openApplication"},
+      "label":{"type":"string","minLength":1},"path":{"const":"/circuit/agent/application.html"}
      }},
      "expand":{"type":"string","minLength":1},"restore":{"type":"string","minLength":1},
      "scenario":{"const":"run-experience"},"handler":{"const":"run-experience.js#experienceBinding"},

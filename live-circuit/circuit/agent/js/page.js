@@ -59,7 +59,7 @@ import { featureIndex, prepareTransformFeatures, readTransformFeatures } from '.
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
 import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
-import { experience, mountExperience, requestExperience } from './run-experience.js';
+import { experience, experienceView, readApplicationSource, componentChange } from './run-experience.js';
 import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf } from './project-files.js';
@@ -67,7 +67,7 @@ import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { keyPress } from '../../sej/js/windows.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, redeclared, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, addPageControls, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, redeclared, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
 import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, selectShown, startRequest } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
@@ -871,6 +871,8 @@ async function frontendRead() {
         if (build?.interface === 'ui' && estate.origin && estate.files[experience.file] &&
             (!state.build?.feature || state.build.assembled?.entry?.kind === 'page'))
           state = resolution.apply(X,state,'build:run');
+        else if (build?.interface === 'ui' && estate.origin && estate.files['experience/source/'+experience.application.path.slice('/circuit/'.length)])
+          state = resolution.apply(X,state,'experience:preview');
         showProject(X, state);
         const current = () => fk?.D.resolution === X;
         // A converted project is already open, from its own files.
@@ -1239,7 +1241,8 @@ async function createEstate(asked) {
       run: (/** @type {any} */ request) => started(call, keptStream, request) });
     current();
     converted.gaps.push(...named);
-    const snapshot = await runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface);
+    const snapshot = await runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface,
+      { read:fetched,asset:readApplicationSource });
     current();
     say('keeping', { n: snapshot.count });
     const colors = W.look.projects.colors;
@@ -3328,38 +3331,12 @@ export function showProject(data, state, push = false) {
   drawFrontend();
 }
 
-/** @type {any} */
-let runView;
-function closeExperience() {
-  runView?.app?.dispose();
-  runView = null;
-}
+const experiencePage = experienceView(fetched);
+const closeExperience = experiencePage.close;
 
-/** A redraw during a stream reuses the same Explorer controller. A new run,
- * hidden window or new project retires pending reads along with its view.
- * @param {any} D @param {any} s */
+/** @param {any} D @param {any} s */
 function syncExperience(D,s) {
-  const host = /** @type {HTMLElement|null} */ (root.querySelector('[data-experience]'));
-  if (!host || !D.estateProject) return closeExperience();
-  const kind = host.dataset.experience ?? '';
-  const data = requestExperience(D.estateProject,s.build?.preview,kind);
-  if (!data) { closeExperience(); host.textContent = experience.loading; return; }
-  if (runView?.host === host && runView.id === data.id && runView.kind === kind && runView.project === D) {
-    runView.data = data;
-    runView.app?.update(data);
-    return;
-  }
-  closeExperience();
-  host.textContent = experience.loading;
-  const view = runView = /** @type {any} */ ({ host, id:data.id, kind, project:D, data });
-  const current = () => runView === view && host.isConnected && fk?.D.resolution === D;
-  void (async () => {
-    if (!current()) return;
-    const app = await mountExperience(host,D.estateProject,data,fetched,current);
-    if (!current()) { app?.dispose(); return; }
-    view.app = app;
-    app?.update(view.data);
-  })().catch(() => { if (current()) host.textContent = experience.unavailable; });
+  experiencePage.sync(root,D.estateProject,s.build?.preview,()=>fk?.D.resolution === D);
 }
 
 /** @param {any} D @param {any} state */
@@ -3740,8 +3717,34 @@ function inspectChip(element) {
   return true;
 }
 
+/** @param {any} D */
+async function saveComponent(D) {
+  const editor = D.componentEditor, area = /** @type {HTMLTextAreaElement} */ (root.querySelector('[data-component-text]'));
+  if (!area || area.readOnly || editor.saving) return;
+  editor.saving = true;
+  editor.text = area.value;
+  editor.status = 'Checking component…';
+  editor.error = '';
+  drawFrontend();
+  try {
+    const docs = await componentChange(D.estateProject,area.dataset.componentText ?? '',editor.text);
+    const changes = Object.entries(docs).map(([file,text])=>({file,write:text.trimEnd().split('\n')}));
+    await keepVerified(D,changes,()=>fk?.D.resolution === D && D.componentEditor === editor);
+    D.code = {...D.code,...docs};
+    for (const [path,text] of Object.entries(docs)) Object.assign(D.estateProject.files[path],{text,digest:sha256(text)});
+    if (D.keptBuild) Object.assign(D.keptBuild.files,docs);
+    editor.status = 'Saved · reopen the project to review its new revision before assembly.';
+  } catch (error) {
+    editor.error = error instanceof Error && !(error instanceof SyntaxError) ? error.message : 'Check the component JSON.';
+  } finally {
+    editor.saving = false;
+    if (fk?.D.resolution === D) drawFrontend();
+  }
+}
+
 /** @param {string} t */
 function projectPress(t) {
+  if (t === 'experience:source') fk.D.resolution.componentEditor = {};
   const D = fk.D.resolution, s = fk.S.resolution;
   if (t === 'ide:replay-source' && D.estateProject?.origin && !s.build) return void runSourceFixtures(D, s);
   if (t === 'ide:live' && !D.kernelRun?.pending) delete D.kernelRun;
@@ -3859,22 +3862,19 @@ function projectPress(t) {
     return;
   }
   if (t === 'page:run') return void openLinkedPage(D, s);
-  if (t === 'experience:add' && !D.addingControls && s.runExperience) {
-    const id = /** @type {HTMLSelectElement|null} */ (root.querySelector('[data-page-controls]'))?.value;
-    if (!id || !D.inputProjects?.some((/** @type {any} */ p) => p.id === id)) {
-      D.controlsError = 'Choose a saved page.'; drawFrontend(); return;
-    }
-    const current = () => fk?.D.resolution === D && fk.S.resolution === s;
-    D.addingControls = true; D.controlsError = ''; drawFrontend();
-    void estateRead('/workspace/agent-projects/'+encodeURIComponent(id)).then(async body => {
-      if (!current()) return;
-      const saved = readProjectCode(id,body,{});
-      if (!saved || saved.issues.size) throw Error('The saved page could not be read in full.');
-      const {data,state} = await addPageControls(D,s,id,saved.files,current);
-      if (current()) showProject({...data,addingControls:false},state);
-    }).catch(error => {
-      D.controlsError = error instanceof Error && !(error instanceof SyntaxError) ? error.message : 'Check the saved page.';
-    }).finally(() => { D.addingControls = false; if (fk?.D.resolution === D) drawFrontend(); });
+  if (t === 'experience:file' && D.componentEditor && !D.componentEditor.saving) {
+    const path = /** @type {HTMLSelectElement} */ (root.querySelector('[data-component-source]')).value;
+    D.componentEditor = {path};
+    drawFrontend();
+    const source = /** @type {HTMLTextAreaElement} */ (root.querySelector('[data-component-text]'));
+    source.value = D.estateProject.files[path].text;
+    source.scrollTop = 0;
+    return;
+  }
+  if (t === 'experience:save' && D.componentEditor) return void saveComponent(D);
+  if (t.startsWith('experience:circuit:') && s.build) {
+    const workspace = resolution.apply(D,s,'build:workspace');
+    if (!workspace.build) showProject(D,resolution.apply(D,workspace,'ide:visit:'+t.split(':')[2]));
     return;
   }
   if (t === 'page-files' && D.takes && s.build?.iface === 'ui' && !s.build.created) {

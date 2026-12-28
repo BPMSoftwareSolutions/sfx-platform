@@ -9,7 +9,7 @@ import { observeProvider, recordedRun, traceOf } from '../js/transform-debug.js'
 const contract = W.projectBehavior;
 test('each provider serves exactly the scenarios that require it, and each port resolves once', () => {
   const scenarios = Object.entries({...contract['run-project.v1'],...contract['executive-report-page-request.v1']});
-  assert.equal(scenarios.length,35);
+  assert.equal(scenarios.length,38);
   const consumers = contract.consumers.map(c => c.id);
   assert.deepEqual(new Set(consumers),new Set(scenarios.flatMap(([,s]) => s.providers)));
   assert.equal(new Set(consumers).size,consumers.length);

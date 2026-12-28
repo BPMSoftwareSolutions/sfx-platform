@@ -29,8 +29,8 @@
 import { bindingOf as verbBinding, verbFailure } from './project-verbs.js';
 import { askFields, askGiven, debugEstate, runsOnKernel } from './estate-project.js';
 import { liveEntry, projectHandler } from './run-project.js';
-import { experience, experienceHost } from './run-experience.js';
-import { reportPanel } from './report-page.js';
+import { experience, experienceHost, sourcePanel } from './run-experience.js';
+import { reportMode, reportPanel } from './report-page.js';
 import { projectAtStep } from './request-debug.js';
 import { providerPanel, tracePanel } from './transform-debug.js';
 import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js';
@@ -188,10 +188,18 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
+  if (t === 'experience:preview' && s.build?.iface === 'ui' && D.estateProject?.origin && !s.build.assembled) {
+    const view = apply(D,s,'build:run-live');
+    const preview = view.build?.preview;
+    if (!preview?.report || preview.problem || preview.pending) return s;
+    return {...view,build:{...view.build,preview:{...preview,mode:reportMode('run')}}};
+  }
+  if (t === 'experience:source' && s.build && D.estateProject?.origin)
+    return bringForward(D,{...s,runExperience:true,sourceOpen:true},'application');
   if ((t === 'experience:open' || (t === 'build:run' && !s.build?.spec)) && s.build?.iface === 'ui' && D.estateProject?.origin)
     return bringForward(D,{ ...s,runExperience:true },'application');
   if (s.runExperience && ['experience:close','build:run','build:run-live','build:workspace'].includes(t)) {
-    s = { ...s,runExperience:false,windowTab:null };
+    s = { ...s,runExperience:false,sourceOpen:false,windowTab:null };
     if (t === 'experience:close') return s;
   }
   const next = checkedSession(D, applyTarget(D, s, t), t);
@@ -1890,9 +1898,20 @@ function viewbar(D, s) {
     // The converted project's other face: its estate circuits and local debugger, kept as the engineer left them.
     const beside = D.estateProject ? btn('build:workspace', 'Estate capabilities', 'tb', 'Back to the converted circuits and the local debugger') : '';
     // The assembler is an estate capability: the binding is reviewed here, and Assemble runs it through the project's verb.
+    const source = D.estateProject?.files[experience.file] && projectHandler(experience.source)
+      ? btn('experience:source',experience.source.label,'tb') : '';
+    const generated = !!D.estateProject?.files['experience/source/'+experience.application.path.slice('/circuit/'.length)];
+    const d = generated && s.build.spec && buildData(D,s);
+    const check = d && !d.built && !D.verbRun?.pending && !D.bindingEditor
+      ? (!s.build.assembled ? btn('experience:preview','Preview','tb','Preview the working application with fixtures') : '') +
+        (d.ran && d.total && d.held === d.total && d.sync.inSync && !d.uncovered
+          ? btn('build:assemble','Assemble','tb','Assemble the checked application')
+          : btn('build:run-fixtures','Run fixtures','tb','Run the page fixtures')) : '';
+    const application = source && s.build.assembled && d?.built && projectHandler(experience.application)
+      ? `<a class="tb" href="${esc(experience.application.path)}?project=${encodeURIComponent(D.project.id)}" target="_blank" rel="noopener">${esc(experience.application.label)}</a>` : '';
     const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
       ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${beside}${bindBuild}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${beside}${bindBuild}${check}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
@@ -3021,15 +3040,8 @@ export function resolutionPage(D, s) {
     if (pw) add(D.prove.window, { html: pw.proof, press: 'prove:front' });
     const preview = buildPreview(D, s);
     if (s.runExperience && D.estateProject?.origin) {
-      const controls = experience.controls, disabled = D.addingControls ? ' disabled' : '';
-      const picker = !s.build.created && projectHandler(controls) && D.inputProjects?.length ?
-        `<div class="rp-form sr-add-controls"><label>${esc(controls.choose)}
-         <select data-page-controls aria-label="${esc(controls.choose)}"${disabled}><option value="">—</option>${D.inputProjects.map((/** @type {any} */ p)=>
-           `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
-         <button type="button" class="tb" data-t="experience:add"${disabled}>${esc(disabled ? controls.pending : controls.action)}</button>
-         ${D.controlsError ? `<span role="alert">${esc(D.controlsError)}</span>` : ''}</div>` : '';
-      add('application',{title:experience.label,sub:D.estateProject.origin.runId,press:'experience:open',
-        close:'experience:close',html:picker+experienceHost('source',esc)});
+      add('application',{title:s.sourceOpen ? experience.source.label : experience.label,sub:D.estateProject.origin.runId,
+        press:'experience:open',close:'experience:close',html:s.sourceOpen ? sourcePanel(D.estateProject,D.componentEditor ?? {},esc) : experienceHost('source',esc)});
     } else if (preview) {
       const body = preview.page.request ? requestPanel(preview,D,s.build) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
       add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.request ? preview.page.title : preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
@@ -3065,7 +3077,7 @@ export function resolutionPage(D, s) {
   const host = wins.find(w => w.id === (s.build ? 'circuit' : s.ide.enabled ? 'file:' + s.ide.file : 'page'));
   const panel = providerPanel(D,esc);
   if (traceDocument(D,s)) add('circuit', { title:'Integrated circuit', sub:D.verbRun.id.slice(0,8), html:panel, close:'trace:hide' });
-  else if (host && panel) host.html = panel;
+  else if (host && panel && !D.bindingEditor) host.html = panel;
   else if (host && !D.verbRun?.trace && D.verbRun?.pending && D.verbRun.svg) {
     host.html = `<div class="ca-circuit wb-surface sr-live-provider">${String(D.verbRun.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>`;
   }
@@ -3073,7 +3085,7 @@ export function resolutionPage(D, s) {
   const issues = Array.from(D.fileIssues?.values() ?? [], message => `<p>${esc(message)}</p>`).join('');
   const failed = D.keeping?.state === 'failed' ? `<p>${esc(D.keeping.why)} ${btn('keep:again', esc(D.keeping.words), 'tb')}</p>` : '';
   const bar = issues || failed ? `<div>${viewbar(D,s)}<div class="sr-file-issues" role="alert">${issues}${failed}</div></div>` : viewbar(D,s);
-  return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${bar}<main class="stage sr-stage sr-arranged">${html}</main></div>`;
+  return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${bar}<main class="stage sr-stage sr-arranged">${html}${D.bindingEditor && panel ? `<div class="sr-provider-review">${panel}</div>` : ''}</main></div>`;
 }
 
 /** What the shell draws: the page, its dock one of the workspace's windows. @param {any} D @param {any} s */

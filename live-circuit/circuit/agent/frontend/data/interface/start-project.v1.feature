@@ -103,7 +103,8 @@ Feature: Start a project in Project code
     And I select Create a user interface
     When I press Create
     Then one project opens in Build with User interface selected
-    And Run experience shows the source run with its Explorer components
+    And the run experience is the application's user interface
+    And Create generates the application sources without asking for a second project
     And Estate capabilities opens the run's converted circuits
     And reopening the project keeps both workspaces
     And the project records only the run ID from the link

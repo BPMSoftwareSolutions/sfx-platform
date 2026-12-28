@@ -31,12 +31,14 @@ import { languageData, langStart, langDocs } from './language.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { servedOf, rowOf } from './served.js';
 import { ATTEMPTS, readAttempts } from './scenario-evidence.js';
-import { projectHandler, replayRunFixtures } from './run-project.js';
-import { experience, experienceBinding, boundComponents } from './run-experience.js';
-import { ESTATE_FILE } from './estate-project.js';
+import { projectHandler, replayRunFixtures, loadRunFixtures } from './run-project.js';
+import { experience, experienceBinding, experienceSources } from './run-experience.js';
+import { reportFixtures } from './report-page.js';
+import { openWorkspace } from './project-files.js';
+import { ESTATE_FILE, estateWorkspace } from './estate-project.js';
 import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision, assembleRequest, buildRequest } from './build.js';
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
-import { providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
+import { buildPort, providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
 import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
@@ -69,17 +71,28 @@ const MANIFEST = A.resolutionSurface.workspace.paths.manifest;
  * @param {string} id @param {string} reach */
 export const newBuildFiles = (id, reach) => ({ [MANIFEST]: JSON.stringify({ project: id, interface: reach, files: [] }, null, 2) + '\n' });
 /** Keep the estate membership first and verify the same files after the save. The run ID never identifies the new project.
+ * @param {any} [io]
  * @param {{name: string, message: string, files: Record<string,string>}} snapshot @param {string | null} reach */
-export async function runProjectSnapshot(snapshot, reach) {
+export async function runProjectSnapshot(snapshot, reach, io) {
+  let count = reach ? 1 : 0;
+  let page = (/** @type {string} */ id) => reach ? newBuildFiles(id,reach) : {};
   const files = { ...snapshot.files };
   if (reach && Object.hasOwn(files, MANIFEST)) throw Error('CONVERTED_FILE_NAME · ' + MANIFEST);
   if (reach === 'ui') {
     if (Object.hasOwn(files,experience.file)) throw Error('CONVERTED_FILE_NAME · ' + experience.file);
     const {origin,capabilities} = JSON.parse(files[ESTATE_FILE]);
-    files[experience.file] = JSON.stringify(await experienceBinding(origin,capabilities),null,2)+'\n';
+    const binding = await experienceBinding(origin,capabilities);
+    if (io) Object.assign(files,await experienceSources(binding,io.asset));
+    files[experience.file] = JSON.stringify(binding,null,2)+'\n';
+    const entry = capabilities.find((/** @type {any} */ c)=>c.capabilityId === experience.controls.capability);
+    if (entry) {
+      const generated = await generatePage({...snapshot,files},entry,io);
+      page = generated;
+      count = generated.count;
+    }
   }
-  return { ...snapshot, count: Object.keys(files).length + (reach ? 1 : 0),
-    filesForProject: (/** @type {string} */ id) => reach ? { ...files, ...newBuildFiles(id, reach) } : files };
+  return { ...snapshot, count: Object.keys(files).length + count,
+    filesForProject: (/** @type {string} */ id) => reach ? { ...files,...page(id) } : files };
 }
 /** A project's files less one path. @param {Record<string, any>} files @param {string} path */
 const without = (files, path) => Object.fromEntries(Object.entries(files).filter(([p]) => p !== path));
@@ -259,44 +272,62 @@ function buildDocumentProblem(P, path, text, list) {
 /** Page inputs use Build's language profiles. @param {any} D */
 export const pageExtensions = D => [specificationOf(D.languages), valuesOf(D.languages)].map(id => D.languages[id].extensions[0]);
 
-/** Bring an engineer's checked controls into the generated application. Only
- * the page sources travel. No previous assembly, provider authority, stored
- * requests, history or fixture verdict becomes this project's own.
- * @param {any} D @param {any} s @param {string} id @param {Record<string,string>} files
- * @param {()=>boolean} [current] */
-export async function addPageControls(D,s,id,files,current = () => true) {
-  const project = D.estateProject;
-  if (projectHandler(experience.controls) !== 'project-experience.js#addPageControls' ||
-      !D.takes || !project?.origin || s.build?.iface !== 'ui' || s.build.created || s.build.feature || id === D.project.id)
-    throw Error('Open a generated application without page controls.');
-  await boundComponents(project);
-  const manifest = files[MANIFEST] && JSON.parse(files[MANIFEST]);
-  if (manifest?.project !== id || manifest.interface !== 'ui' || manifest.contractId !== D.build.contracts.manifest ||
-      manifest.entry?.kind !== 'page' || manifest.entry.kernel !== 'node-page' || !Array.isArray(manifest.files))
-    throw Error('Choose an assembled page.');
-  const sources = newBuildFiles(D.project.id,'ui');
-  const parts = new Set(['feature','circuit','binding','fixtures']);
-  for (const {path,kind,digest} of manifest.files) {
-    if (!parts.delete(kind) || typeof files[path] !== 'string' || sha256(files[path]) !== digest ||
-        Object.hasOwn(sources,path) || Object.hasOwn(project.files,path) || (kind === 'circuit' && digest !== manifest.entry.circuit))
-      throw Error('Check the saved page sources and their revisions.');
-    sources[path] = files[path];
-  }
-  if (parts.size) throw Error('The page needs its feature, SEJ, binding and fixtures.');
-  const [port] = keptPortsOf(D,sources);
-  if (!port?.definitionDigest || !project.pins.some((/** @type {any} */ p) => p.capabilityId === port.id &&
-    p.definitionDigest === 'sha256:'+port.definitionDigest.replace(/^sha256:/,'')))
-    throw Error('The page provider does not match a circuit revision in this run.');
-  const data = {...D,keptBuild:D.keptBuild ?? buildChanges(D,s,null).kept};
-  let state = buildOpened(data,{...s,runExperience:false,windowTab:null},sources,()=>{throw Error('Missing page');});
-  for (const command of ['cover','run-fixtures']) state = buildPress(data,state,command);
-  const preview = buildPress(data,state,'run-live').build?.preview;
-  if (!preview?.page.request || preview.problem || preview.page.entry.circuit !== manifest.entry.circuit ||
-      preview.page.providers.length !== 1 || preview.page.providers[0].id !== port.id ||
-      state.build.spec.input.contract !== manifest.entry.takes || state.build.spec.outcomeContract !== manifest.entry.answers)
-    throw Error('The compiled page does not match its feature, circuit and provider.');
-  await checkRunBuild(data,state,current);
-  return {data,state};
+/** The source run selects a page by its component contract. Compile it
+ * before saving anything and issue project-owned files only after identity
+ * supplies the actual ID. The page fixtures cover its declared outcomes.
+ * The full answer stays in the source fixture, never in a saved file.
+ * @param {any} snapshot @param {any} pin @param {any} io */
+export async function generatePage(snapshot,pin,io) {
+  const rule = experience.controls;
+  if (projectHandler(rule) !== 'project-experience.js#generatePage' || !io?.read || !io?.asset)
+    throw Error('Missing source for '+pin.capabilityId);
+  const feature = await io.asset(rule.feature);
+  const {declared:port} = await buildPort(pin.capabilityId,io.read);
+  if ('sha256:'+port.definitionDigest !== pin.definitionDigest) throw Error('Page provider revision changed · '+port.id);
+  const open = (/** @type {string} */ id) => {
+    const data = projectExperience({id,name:snapshot.name,glyph:'desktop',entry:null,from:null,
+      code:snapshot.files,build:{interface:'ui'},estate:true});
+    const project = data.estateProject = estateWorkspace(data,snapshot.files[ESTATE_FILE],snapshot.files);
+    const ide = openWorkspace(data,MANIFEST);
+    return {data,project,base:{...initial(data,data.start),aside:{ide}}};
+  };
+  const {data,project,base} = open(pin.capabilityId);
+  const spec = compileOf(data,feature)?.spec;
+  if (!spec || spec.providers.length !== 1 || spec.providers[0].id !== port.id) throw Error('Check '+rule.feature);
+  await loadRunFixtures(project,io.read,()=>true);
+  const visits = reportFixtures(project,port).filter((/** @type {any} */ v)=>!v.issue);
+  if (visits.length !== 1) throw Error(project.suite?.issue || 'Expected one report entry in this run.');
+  const {given,expect} = visits[0].example;
+  const seed = Object.fromEntries(spec.input.fields.map((/** @type {any} */ field)=>[field.name,given[field.name]]));
+  const output = expect.response;
+  if (output?.contractId !== port.resultContract || !spec.outcomes.some((/** @type {any} */ o)=>o.id === output.status))
+    throw Error('Missing page outcome · '+port.id);
+  const step = spec.providers[0].step;
+  const fixtures = spec.outcomes.map((/** @type {any} */ o)=>({
+    label:o.id, given:seed, answers:{[step]:{contractId:port.resultContract,status:o.id}},expect:{outcome:o.id}
+  }));
+  const paths = data.surface.workspace.paths;
+  const [featureExt,jsonExt] = pageExtensions(data);
+  const sources = {
+    [paths.features+'/'+spec.id+featureExt]:feature,
+    [paths.bindings+'/'+port.id+jsonExt]:JSON.stringify(port),
+    [paths.fixtures+'/'+spec.id+jsonExt]:JSON.stringify(fixtures)
+  };
+  const build = (/** @type {string} */ id,/** @type {any} */ d,/** @type {any} */ s) => {
+    let result = buildOpened(d,s,{...newBuildFiles(id,'ui'),...sources},()=>{throw Error('Missing page');});
+    for (const cmd of ['cover','run-fixtures']) result = buildPress(d,result,cmd);
+    const preview = buildPress(d,result,'run-live').build.preview;
+    if (!preview?.report || preview.problem) throw Error(preview?.problem || 'Page and provider do not match');
+    return result;
+  };
+  const checked = build(pin.capabilityId,data,base);
+  await checkRunBuild(data,checked);
+  return Object.assign((/** @type {string} */ id) => {
+    const target = open(id);
+    const generated = buildKeptFiles(target.data,build(id,target.data,target.base));
+    for (const path of Object.keys(generated)) if (Object.hasOwn(snapshot.files,path)) throw Error('CONVERTED_FILE_NAME · '+path);
+    return generated;
+  },{count:Object.keys(buildKeptFiles(data,checked)).length});
 }
 
 /** Both Assemble and Build from files must qualify the page and the invocation tree.

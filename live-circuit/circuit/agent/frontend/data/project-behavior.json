@@ -5,21 +5,21 @@
    "id":"ide-js","word":"Project code","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1","executive-report-page-request.v1","executive-financial-report.v1","software-build-result.v1"],
    "produces":["run-project-result.v1","executive-report-page-result.v1","executive-financial-report-request.v3","assemble-software-request.v1"],
-   "serves":["all-scenarios","run-experience","experience-controls","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
+   "serves":["all-scenarios","run-experience","experience-controls","experience-source","standalone-application","experience-review","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
    "given":["I open a project from a run."],"when":["I choose a circuit or report."],"then":["I can see its result and inspect the evidence behind it."],
    "never":["Treat a missing result as a success."],"proven":{"by":"render","says":"Run opens the checked page and matching circuits."}
   },
   {
    "id":"run-reads","word":"Run evidence","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["all-scenarios","run-experience","experience-controls","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-fixtures","report-replay"],
+   "serves":["all-scenarios","run-experience","experience-controls","standalone-application","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-fixtures","report-replay"],
    "given":["The project identifies a saved run."],"when":["I open its evidence."],"then":["Every retained invocation has its own identity."],
    "never":["Admit a run on a read."],"proven":{"by":"render","says":"The project accounts for each visit or identifies the gap."}
   },
   {
    "id":"sej-editor","word":"SEJ editor","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["experience-controls","automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-fixtures","report-replay"],
+   "serves":["experience-controls","experience-source","standalone-application","automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-fixtures","report-replay"],
    "given":["I have the recorded answers."],"when":["I run or debug a fixture."],"then":["The kernel evaluates the project SEJ with its linked answers."],
    "never":["Fall back to a live request."],"proven":{"by":"fixtures","says":"Each invocation reaches its expected outcome or reports a mismatch."}
   },
@@ -47,7 +47,7 @@
   {
    "id":"explorer-experience","word":"Explorer Experience","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
-   "serves":["run-experience","experience-controls","request-experience"],
+   "serves":["run-experience","experience-controls","experience-source","standalone-application","experience-review","request-experience"],
    "given":["The project identifies the run and its components."],"when":["I view the experience."],"then":["Explorer renders the stages and evidence from that run."],
    "never":["Render another request's output."],"proven":{"by":"render","says":"The project binds the same components and evidence as Explorer."}
   },
@@ -65,7 +65,7 @@
     "feature":"start-project.v1","scenario":"start-run-ui",
     "given":["I choose A run and name my project","I enter the run ID or paste its Live circuit or Experience link","I select Create a user interface"],
     "when":["I press Create"],
-    "then":["one project opens in Build with User interface selected","Run experience shows the source run with its Explorer components","Estate capabilities opens the run's converted circuits","reopening the project keeps both workspaces","the project records only the run ID from the link"],
+    "then":["one project opens in Build with User interface selected","the run experience is the application's user interface","Create generates the application sources without asking for a second project","Estate capabilities opens the run's converted circuits","reopening the project keeps both workspaces","the project records only the run ID from the link"],
     "providers":["ide-js","run-reads","convert-estate-capabilities","arrange-agent-conversation","send-agent-message"],
     "implementation":["ide.js#startRequest","project-experience.js#runProjectSnapshot","run-experience.js#experienceBinding"],
     "proof":"converted-project.test.mjs",
@@ -74,7 +74,9 @@
    "scenario":"run-experience","handler":"run-experience.js#experienceBinding","file":"experience/run.json",
    "contractId":"project-run-experience.v1","renderer":"experience.js#createExperience",
    "label":"Run experience",
-   "controls":{"scenario":"experience-controls","handler":"project-experience.js#addPageControls","choose":"Saved page","action":"Add page controls","pending":"Checking page and run fixtures…"},
+   "controls":{"scenario":"experience-controls","handler":"project-experience.js#generatePage","feature":"agent/frontend/data/interface/executive-report-ui.feature","capability":"generate-executive-financial-report"},
+   "source":{"scenario":"experience-source","handler":"run-experience.js#experienceSources","label":"Experience source","save":"Save component","files":["experience.js","experience-stage.js","experience-values.js","retirement/experience-document.js","retirement/experience-fill.js","experience-timeline.js","experience-derive.js","experience-align.js","experience-export.js","experience-print.js","experience-pdf.js","experience-data.js","agent/js/page-provider.js","agent/js/run-project.js","experience-chart.js","experience.css","experience/data/blocks/stage.json","experience/data/kinds.json","agent/js/report-page.js","agent/js/run-experience.js","agent/js/application.js","agent/application.html","agent/frontend.css","agent/frontend/data/interface/run-project.v1.feature","agent/frontend/data/project-behavior.json"]},
+   "application":{"scenario":"standalone-application","handler":"application.js#openApplication","label":"Open application","path":"/circuit/agent/application.html"},
    "expand":"Expand experience","restore":"Show beside trace",
    "request":{"scenario":"request-experience","handler":"run-experience.js#requestExperience","label":"Experience"},
    "loading":"Reading the run experience…","unavailable":"The experience does not match this project or its evidence."
@@ -146,17 +148,41 @@
   "run-experience": {
    "given":"I select Create a user interface for a run",
    "when":"I open the project in Build",
-   "then":["Run experience shows the source run with its Explorer components","Run opens that experience as the application","I can inspect the component bindings in experience/run.json","reopening the experience reads the recorded run without sending a request"],
+   "then":["Run opens the run experience as the application","I see the same stages, sources, figures, charts and report as in Explorer","I can inspect the component bindings in experience/run.json","opening the application sends no live request"],
    "providers":["ide-js","run-reads","explorer-experience"],
    "implementation":["run-experience.js#experienceBinding","project-experience.js#runProjectSnapshot","run-experience.js#mountExperience"],
    "proof":"converted-project.test.mjs"
   },
   "experience-controls": {
-   "given":"I open a run experience with no page controls",
-   "when":"I choose a saved page and press Add page controls",
-   "then":["Build opens the page feature, SEJ, provider binding and fixtures in this project","the bound provider must match a component of this run by revision","the page and source fixtures must pass before assembly","the assembled application opens with its controls on the run experience"],
+   "given":"the run reached the executive financial report",
+   "when":"I press Create with Create a user interface selected",
+   "then":["Build contains the canonical feature, compiled page SEJ, provider binding and fixtures","the provider revision matches the report circuit in this run","the application includes Ticker, Fixtures, Live and Generate report","I need no other project, file import or hand-written circuit"],
    "providers":["ide-js","explorer-experience","run-reads","sej-editor"],
-   "implementation":["project-experience.js#addPageControls","project-experience.js#checkRunBuild","resolution-view.js#apply","report-page.js#reportPanel"],
+   "implementation":["project-experience.js#generatePage","project-experience.js#checkRunBuild","resolution-view.js#apply","report-page.js#reportPanel"],
+   "proof":"run-project.staging.test.mjs"
+  },
+  "experience-source": {
+   "given":"I open the generated project in Project code",
+   "when":"I open Experience source",
+   "then":["I can inspect the code that draws the stages, charts and report","I can follow a component to its data binding and scenario circuit","I can edit a component and build the changed application","reopening the project keeps the change without changing Explorer"],
+   "providers":["ide-js","explorer-experience","sej-editor"],
+   "implementation":["run-experience.js#experienceSources","run-experience.js#boundComponents"],
+   "proof":"run-project.staging.test.mjs"
+  },
+  "standalone-application": {
+   "given":"the page and the source run passed their fixture and coverage checks",
+   "when":"I open the assembled application outside Project code",
+   "then":["it starts from its own entry and sources without opening Explorer or another project","Fixtures uses recorded evidence without a live request, save or delivery","only Generate report in Live sends the validated ticker to the bound provider","a missing source or a changed revision stops the application and names the problem"],
+   "providers":["ide-js","explorer-experience","run-reads","sej-editor"],
+   "implementation":["application.js#openApplication","report-page.js#replayReport","page-provider.js#runRequest"],
+   "proof":"run-project.staging.test.mjs"
+  },
+  "experience-review": {
+   "given":"the application has a canonical feature and a JSON behavior contract",
+   "when":"I review the generated sources",
+   "then":["each scenario names its providers, implementation and checks","a changed clause or missing binding fails the check","a missing component cannot be replaced by a link to Explorer"],
+   "providers":["ide-js","explorer-experience"],
+   "implementation":["run-experience.js#boundComponents","run-project.js#behaviorIssues"],
    "proof":"run-project.staging.test.mjs"
   },
   "request-experience": {

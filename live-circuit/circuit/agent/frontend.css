@@ -1214,8 +1214,13 @@
   .sr-run-experience { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; background: var(--bg); }
   .sr-run-experience .xp-surface { position: relative; display: block; overflow: visible; width: auto; height: auto; padding: 14px; }
   .sr-run-experience .ws-view { overflow: visible; height: auto; padding: 0; }
-  .sr-add-controls { padding: 8px 14px; flex-wrap: wrap; }
-  .sr-add-controls select { max-width: 46ch; }
+  #standalone-application { display: flex; min-width: 0; height: 100dvh; background: var(--bg); color: var(--text); }
+  #standalone-application > p { margin: 2rem; font: 16px/1.5 system-ui,sans-serif; }
+  .sr-provider-review { position: absolute; inset: 6% 8%; z-index: 20; overflow: auto; padding: 18px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 16px 64px #0006; }
+  .sr-experience-code { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; padding: 12px; overflow: auto; }
+  .sr-experience-code select { max-width: min(58ch,100%); }
+  .sr-experience-code textarea { flex: 1; min-height: 12rem; color: var(--text); background: var(--bg); font: 13px/1.55 ui-monospace,monospace; white-space: pre; overflow: auto; tab-size: 2; }
+  .sr-experience-code [role=alert] { color: var(--red); }
   .sr-run-experience .xp-surface .cx-run { max-width: calc(100% - 6px); }
   .rp-paper .sr-run-experience { min-height: 160px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; }
   .rp-split .rp-paper .sr-run-experience { height: clamp(320px,60vh,960px); resize: vertical; }

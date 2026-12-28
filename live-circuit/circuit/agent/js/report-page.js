@@ -282,7 +282,7 @@ export function reportPanel(p,project,trace,esc,build) {
   const source = reportSource(mode), disabled = pending || p.reading ? ' disabled' : '';
   if (!source) return '<p role="alert">No bound report source.</p>';
   const active = p.fixtureProject ?? project, picker = presentation.fixtureRun;
-  const select = mode === 'fixtures' && project?.origin && projectHandler(picker);
+  const select = !p.standalone && mode === 'fixtures' && project?.origin && projectHandler(picker);
   const tickers = [...new Set(reportFixtures(active,report.port).map((/** @type {any} */ v) => v.example.given.ticker))];
   const hint = source.hint.replace('{tickers}',tickers.join(', ') || 'No recorded ticker available');
   const status = pending ? source.pending : report.action;

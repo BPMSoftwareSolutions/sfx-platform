@@ -32,22 +32,48 @@ Feature: Build and run the software from a source run
     And I can open its SEJ circuit and canonical feature
 
   @scenario:run-experience @providers:ide-js,run-reads,explorer-experience
-  Scenario: Keep the Explorer experience in a generated user interface
+  Scenario: Generate the application from the run experience
     Given I select Create a user interface for a run
     When I open the project in Build
-    Then Run experience shows the source run with its Explorer components
-    And Run opens that experience as the application
+    Then Run opens the run experience as the application
+    And I see the same stages, sources, figures, charts and report as in Explorer
     And I can inspect the component bindings in experience/run.json
-    And reopening the experience reads the recorded run without sending a request
+    And opening the application sends no live request
 
   @scenario:experience-controls @providers:ide-js,explorer-experience,run-reads,sej-editor
-  Scenario: Develop the controls of the generated application
-    Given I open a run experience with no page controls
-    When I choose a saved page and press Add page controls
-    Then Build opens the page feature, SEJ, provider binding and fixtures in this project
-    And the bound provider must match a component of this run by revision
-    And the page and source fixtures must pass before assembly
-    And the assembled application opens with its controls on the run experience
+  Scenario: Generate an engineering project from the executive report run alone
+    Given the run reached the executive financial report
+    When I press Create with Create a user interface selected
+    Then Build contains the canonical feature, compiled page SEJ, provider binding and fixtures
+    And the provider revision matches the report circuit in this run
+    And the application includes Ticker, Fixtures, Live and Generate report
+    And I need no other project, file import or hand-written circuit
+
+  @scenario:experience-source @providers:ide-js,explorer-experience,sej-editor
+  Scenario: Work on the source behind the application
+    Given I open the generated project in Project code
+    When I open Experience source
+    Then I can inspect the code that draws the stages, charts and report
+    And I can follow a component to its data binding and scenario circuit
+    And I can edit a component and build the changed application
+    And reopening the project keeps the change without changing Explorer
+
+  @scenario:standalone-application @providers:ide-js,explorer-experience,run-reads,sej-editor
+  Scenario: Run the assembled application on its own
+    Given the page and the source run passed their fixture and coverage checks
+    When I open the assembled application outside Project code
+    Then it starts from its own entry and sources without opening Explorer or another project
+    And Fixtures uses recorded evidence without a live request, save or delivery
+    And only Generate report in Live sends the validated ticker to the bound provider
+    And a missing source or a changed revision stops the application and names the problem
+
+  @scenario:experience-review @providers:ide-js,explorer-experience
+  Scenario: Review the behavior of the generated application
+    Given the application has a canonical feature and a JSON behavior contract
+    When I review the generated sources
+    Then each scenario names its providers, implementation and checks
+    And a changed clause or missing binding fails the check
+    And a missing component cannot be replaced by a link to Explorer
 
   @scenario:request-experience @providers:explorer-experience,run-stream
   Scenario: Watch the experience of the request I made

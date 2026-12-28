@@ -747,7 +747,7 @@ The approved staging-only procedure repair was checked against [OV3 capture 86cd
 | `finance_position_normalize_step` | Keep reported and reconciled earnings separately. Reconcile free cash flow, dated shares and same-period coverage. | `bc94c46a3044d7444bb1014e454ba7781dfc4f98587ecae91dfca81e4a1f7f6b` |
 | `finance_fpa_score_step` | Provide component maxima and the discount to market from intrinsic value and price. | `3d3818c37428ed178f0881fc0738cd118dd0999fddecbdbe15b1cab8bb58ca89` |
 | `finance_executive_report_review` | Require commentary to bind figures to measures and periods. Distinguish component points from the overall score. | `64a6f4ecdcf449fff974886814227de3386c7b62bdf3af6568995e8693d1dfbf` |
-| `finance_executive_report_render` | Supply titles, use the scorecard evidence and format named measures consistently with their sources. | `ac52851cd7b78ac31f54aa3ce6a9d1306ccc0ac578183398cabb2d71e4e0922f` |
+| `finance_executive_report_render` | Supply titles, use scorecard evidence and apply the quoted multiple's precision to its named mentions while preserving annual ratios. | `d7752e348996f02481d899e04deaad893bcfd6eb0aca74c67c24a1000fc7425d` |
 Fixture replay uses recorded provider answers. An unchanged replay reproduces the original findings. A repair needs separate evidence from the changed providers and the calling report.
 
 ### Generate an executive report in Project code
@@ -764,13 +764,17 @@ checks these against the [report interface](../../../live-circuit/circuit/agent/
 4. Follow the child calls and returns, select a visit, or use **Hold** and **Step into**. The report trace starts at the report provider. **Run fixtures** in Estate capabilities still covers the complete source run, including the planner.
 5. Inspect **Validation findings**, jump to a section or download the Markdown. A generated report can have failed checks. A ticker or mode change clears the report and trace.
 
-The run experience is the application. **Run** opens it directly. On a generated application without controls, choose a **Saved page** and press **Add page controls** to bring its checked feature, SEJ, binding and fixtures into Build. The provider must match the revision in the run. Inspect the editable sources, bind the assembler and assemble the new project. The source project's authority, assembly and request history stay there.
+The run experience is the application. Choose **A run**, paste the Experience link, select **Create a user interface** and press **Create**. The [report feature](../../../live-circuit/circuit/agent/frontend/data/interface/executive-report-ui.feature) compiles into the new project's page. The provider must match the revision in the run. Its own feature, SEJ, binding and fixtures open in Build. The [behavior contract](../../../live-circuit/circuit/agent/frontend/data/project-behavior.json) names each scenario, provider, implementation and check.
+
+Open **Experience source**. Select a file and press **Open source**. The component JSON is editable. **Save component** checks its schema and circuit identity, updates its digest and reads the saved revision back. **Open circuit** follows that component to its SEJ. The renderer, styles and entry are source snapshots for review. The signed-in page runs the shared engine with project-owned declarations. It never evaluates arbitrary JavaScript edits.
+
+Use **Bind assembler** to review and bind `assemble-software`. Press **Run fixtures**, then **Assemble**. Assembly checks the page cases, coverage and the linked source replay. **Open application** launches the [application entry](../../../live-circuit/circuit/agent/js/application.js) outside the IDE. It needs the SideFX client modules and authenticated access to the saved project and run evidence. It opens in Fixtures without admitting live work.
 
 The assembled report opens with the ticker controls on the experience. **Generate report** supplies the selected request's evidence. **Expand experience** gives the stage the full width. **Show beside trace** puts the debugger alongside it.
 Compare the [retained objective](https://sidefx-web-staging.azurewebsites.net/circuit/experience?run=86cdd527-9bf2-568f-0495-0e5a66ce3af0&agent=open)
 with its fixture preview. The staging check with `SFX_REPORT_FIXTURE_RUN` compares the two authored components' stage and values against Explorer's independent output read.
 A live ticker request begins at the report provider and shows only the stages that actually ran for it.
-Set `SFX_EXPERIENCE_PROJECT` to the [generated project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=fccfbb28-a97a-adc3-7b00-e28d3a4221da&view=assembly) ID to check its page sources, fixture gates and request ownership with the signed-in check.
+Set `SFX_EXPERIENCE_PROJECT` to the generated project's ID to check its sources, independent launch, fixture gates and request ownership with the [signed-in check](../../../live-circuit/circuit/agent/frontend/run-project.staging.test.mjs).
 
 ### Inspect a report request and review its behavior
 

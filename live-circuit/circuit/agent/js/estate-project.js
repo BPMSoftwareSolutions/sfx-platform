@@ -338,6 +338,9 @@ function convertedWorkspace(D, state, data, text, kept) {
     const binding = agentWords.projectBehavior.interface.experience.file;
     if (data.origin && Object.hasOwn(kept,binding))
       add(D,state,binding,{kind:'binding',text:kept[binding]});
+    if (data.origin) for (const path of Object.keys(kept))
+      if (path.startsWith('experience/source/') || path.startsWith('experience/components/'))
+        add(D,state,path,{kind:'binding',text:kept[path]});
     // A gap of no pin's own, such as a capability a run reached that the estate does not list (name-run-gaps), is named here or nowhere.
     for (const g of data.gaps) if (!state.pins.some((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(g))) state.notes.push(g.capabilityId + ' · ' + g.says);
     const twice = new Set(state.pins.map((/** @type {any} */ p) => p.capabilityId).filter((/** @type {string} */ id, /** @type {number} */ i, /** @type {string[]} */ ids) => ids.indexOf(id) !== i));

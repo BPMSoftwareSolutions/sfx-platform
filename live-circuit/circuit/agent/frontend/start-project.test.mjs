@@ -31,11 +31,21 @@ const create = (html) => html.match(/<button[^>]*data-t="project:create"[^>]*>/g
 const waitsSaid = (/** @type {string} */ what) => W.waits.said.replace('{what}', what);
 
 test('the feature is Project code\'s own interface decision: registered, served as text and read by the one engine', () => {
-  assert.deepEqual(registry.interface, [FILE, RUN, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature']);
+  assert.deepEqual(registry.interface, [FILE, RUN, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature','frontend/data/interface/executive-report-ui.feature']);
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
   assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused']);
   assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository', 'run']);
+});
+
+test('generated report source is served, and every canonical page clause is bound', () => {
+  const {controls,source,application} = A.projectBehavior.interface.experience;
+  for (const path of [controls.feature,...source.files]) assert.ok(CIRCUIT_FILES.has('/circuit/'+path),path);
+  assert.ok(source.files.includes(application.path.slice('/circuit/'.length)));
+  const feature = featureOfGherkin(readFileSync(new URL('../../'+controls.feature,import.meta.url),'utf8')).spec;
+  assert.equal(feature.input.contract,'executive-report-page-request.v1');
+  assert.equal(feature.providers[0].id,controls.capability);
+  assert.deepEqual(behaviorIssues(feature,feature.input.contract),[]);
 });
 
 test('run-project.v1 binds the controls, input schema and providers to the registered feature', () => {
@@ -58,6 +68,9 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'all-scenarios': ['ide-js','run-reads'],
     'run-experience': ['ide-js','run-reads','explorer-experience'],
     'experience-controls': ['ide-js','explorer-experience','run-reads','sej-editor'],
+    'experience-source': ["ide-js","explorer-experience","sej-editor"],
+    'standalone-application': ["ide-js","explorer-experience","run-reads","sej-editor"],
+    'experience-review': ["ide-js","explorer-experience"],
     'request-experience': ['explorer-experience','run-stream'],
     'automatic-fixtures': ['run-reads','sej-editor'],
     'linked-replay': ['sej-editor'],
