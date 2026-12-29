@@ -17,8 +17,8 @@ Feature: Run an SEJ project in Project code
     When the engineer presses Run in Project code
     Then it ends at one of its outcomes in run-page-result.v1
       | outcome     | classification | what it means                                      | decided by |
-      | SHOWN       | success        | Live preview shows the page and its outcome.       |            |
-      | UNAVAILABLE | failure        | The page could not open and the engineer sees why. |            |
+      | SHOWN       | success        | Live preview shows the page and its outcome.       | open.status is "SHOWN" |
+      | UNAVAILABLE | failure        | The page could not open and the engineer sees why. | open.status is "UNAVAILABLE" |
     And it calls its providers
       | step    | provider             | kind     | takes                | spec                 | what it is asked for                              |
       | open    | ide-js               | module   | software-manifest.v1 | ide-js               | Check the files and show Run for a current build. |

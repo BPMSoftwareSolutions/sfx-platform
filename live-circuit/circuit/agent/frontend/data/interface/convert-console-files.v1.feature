@@ -15,10 +15,10 @@ Feature: Convert the console's own files to SEJ
     When Convert the console's own files to SEJ: read each file by rule, keep its circuits with its source digest, and show what is left as code.
     Then it ends at one of its outcomes in console-file-conversion.v1
       | outcome   | classification | what it means                                                                          | decided by |
-      | CONVERTED | success        | Every part of the file is SEJ, and the conversion is kept.                             |            |
-      | PARTIAL   | failure        | Some of the file is left as code. List each place, and keep what was read.             |            |
-      | FAILED    | failure        | No circuit was accepted. Say why, and leave any earlier conversion as it was.          |            |
-      | NOT_KEPT  | failure        | The file was read and its conversion could not be saved. Say it lasts until the page closes. |      |
+      | CONVERTED | success        | Every part of the file is SEJ, and the conversion is kept.                             | show.status is "CONVERTED" |
+      | PARTIAL   | failure        | Some of the file is left as code. List each place, and keep what was read.             | show.status is "PARTIAL" |
+      | FAILED    | failure        | No circuit was accepted. Say why, and leave any earlier conversion as it was.          | show.status is "FAILED" |
+      | NOT_KEPT  | failure        | The file was read and its conversion could not be saved. Say it lasts until the page closes. | show.status is "NOT_KEPT" |
     And it calls its providers
       | step    | provider              | kind            | takes                               | spec                           | what it is asked for                                                        |
       | show    | frontend-kernel-js    | module          | console-file-conversion-request.v1  | agent/js/frontend.js           | List the files, their states and what each still lacks.                     |

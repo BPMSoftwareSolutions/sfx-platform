@@ -15,10 +15,10 @@ Feature: Keep working on a project when its workspace can't open
     When Keep working on a project when its workspace can't open: show its files, keep each edit, and run the draft in the preview.
     Then it ends at one of its outcomes in project-editor.v1
       | outcome   | classification | what it means                                                                             | decided by |
-      | SHOWN     | success        | The files, the circuit and the preview show the draft as it stands.                       |            |
-      | NOT_READ  | failure        | The draft could not be read into circuits. Say why, and run nothing.                      |            |
-      | STOPPED   | failure        | The running page stopped. Say so, and offer the run again.                                |            |
-      | NOT_SAVED | failure        | An edit or a drawing was not saved. Say so, and keep it here.                             |            |
+      | SHOWN     | success        | The files, the circuit and the preview show the draft as it stands.                       | show.status is "SHOWN" |
+      | NOT_READ  | failure        | The draft could not be read into circuits. Say why, and run nothing.                      | show.status is "NOT_READ" |
+      | STOPPED   | failure        | The running page stopped. Say so, and offer the run again.                                | show.status is "STOPPED" |
+      | NOT_SAVED | failure        | An edit or a drawing was not saved. Say so, and keep it here.                             | show.status is "NOT_SAVED" |
     And it calls its providers
       | step   | provider                      | kind            | takes                     | spec                          | what it is asked for                                             |
       | show   | ide-js                        | module          | project-editor-request.v1 | ide-js                        | Draw the files, the circuit, the preview and the playback.       |

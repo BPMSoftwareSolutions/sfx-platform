@@ -12,8 +12,8 @@ Feature: Read a project file as SEJ JSON or as a circuit
     When the engineer opens the file in Project code
     Then it ends at one of its outcomes in project-file-view.v1
       | outcome    | classification | what it means                                    | decided by |
-      | SHOWN      | success        | The selected view shows the current file.        |            |
-      | NEEDS_EDIT | failure        | The editor shows the error beside the SEJ JSON.  |            |
+      | SHOWN      | success        | The selected view shows the current file.        | read.status is "SHOWN" |
+      | NEEDS_EDIT | failure        | The editor shows the error beside the SEJ JSON.  | read.status is "NEEDS_EDIT" |
     And it calls its providers
       | step | provider   | kind   | takes           | spec       | what it is asked for                           |
       | read | sej-editor | module | project-file.v1 | sej-editor | Keep the text, selection and scroll position.   |

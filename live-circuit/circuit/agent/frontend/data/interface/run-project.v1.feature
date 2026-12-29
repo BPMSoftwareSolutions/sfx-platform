@@ -12,8 +12,8 @@ Feature: Build and run the software from a source run
     When I work on a project made from a run
     Then it ends at one of its outcomes in run-project-result.v1
       | outcome | classification | what it means | decided by |
-      | READY | success | The requested work completed. | |
-      | BLOCKED | failure | The project says what is missing or failed. | |
+      | READY | success | The requested work completed. | read.status is "READY" |
+      | BLOCKED | failure | The project says what is missing or failed. | read.status is "BLOCKED" |
     And it calls its providers
       | step | provider | kind | takes | spec | what it is asked for |
       | read | run-reads | module | run-project-request.v1 | run-reads | Read the source run and every page of its evidence. |

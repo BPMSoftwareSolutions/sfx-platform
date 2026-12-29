@@ -18,8 +18,8 @@ Feature: Start a project in Project code
     When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
     Then it ends at one of its outcomes in project-start-result.v1
       | outcome | classification | what it means                                                                                                   | decided by |
-      | OPENED  | success        | Identity made the project and it opened in Build, Transform or the debugger.                                    |            |
-      | REFUSED | failure        | The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again.       |            |
+      | OPENED  | success        | Identity made the project and it opened in Build, Transform or the debugger.                                    | form.status is "OPENED" |
+      | REFUSED | failure        | The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again.       | form.status is "REFUSED" |
     And it calls its providers
       | step   | provider                      | kind       | takes                     | spec                          | what it is asked for                                                                       |
       | form   | ide-js                        | module     | project-start-request.v1  | ide-js                        | Draw New project: its name, what it starts from, where each start opens, and Create with what it waits for. |

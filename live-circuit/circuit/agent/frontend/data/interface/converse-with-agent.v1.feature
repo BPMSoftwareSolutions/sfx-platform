@@ -17,10 +17,10 @@ Feature: Work with SideFX's agent in a conversation
     When Work with SideFX's agent in a conversation: admit what the engineer presses, and draw the conversation the catalogue keeps.
     Then it ends at one of its outcomes in agent-conversation-view.v1
       | outcome     | classification | what it means                                                                              | decided by |
-      | DRAWN       | success        | The conversation shows every turn the catalogue keeps, and what the press changed.         |            |
-      | NOT_SENT    | failure        | The command was refused. Say why, and put the message back in an empty composer.            |            |
-      | UNCONFIRMED | failure        | The command was admitted and its result is unknown. Name the run, and send nothing again.  |            |
-      | UNREAD      | failure        | The conversation or the list could not be read. Say why, and keep the draft.               |            |
+      | DRAWN       | success        | The conversation shows every turn the catalogue keeps, and what the press changed.         | draw.status is "DRAWN" |
+      | NOT_SENT    | failure        | The command was refused. Say why, and put the message back in an empty composer.            | draw.status is "NOT_SENT" |
+      | UNCONFIRMED | failure        | The command was admitted and its result is unknown. Name the run, and send nothing again.  | draw.status is "UNCONFIRMED" |
+      | UNREAD      | failure        | The conversation or the list could not be read. Say why, and keep the draft.               | draw.status is "UNREAD" |
     And it calls its providers
       | step     | provider                   | kind            | takes                       | spec                       | what it is asked for                                                       |
       | draw     | conversation-js            | module          | agent-conversation-press.v1 | agent/js/app.js            | Draw the conversation and turn each press into its command.                |

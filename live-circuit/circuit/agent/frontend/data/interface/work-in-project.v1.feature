@@ -15,10 +15,10 @@ Feature: Keep my place while I work in a project
     When Keep my place while I work in a project: open what the address names, keep how it stands, and say what a press waits for.
     Then it ends at one of its outcomes in project-place.v1
       | outcome | classification | what it means                                                                                         | decided by |
-      | SHOWN   | success        | The project stands in the view asked for, with its windows where they were left.                      |            |
-      | UNREAD  | failure        | A read was refused, went unanswered or broke its contract. Name the code where the answer would stand. |            |
-      | WAITING | failure        | The catalogue doesn't publish a command the press needs. Name the command, and start nothing.         |            |
-      | DIFFERS | failure        | The catalogue answered something other than what the page expected. Show both, and keep the project.  |            |
+      | SHOWN   | success        | The project stands in the view asked for, with its windows where they were left.                      | show.status is "SHOWN" |
+      | UNREAD  | failure        | A read was refused, went unanswered or broke its contract. Name the code where the answer would stand. | show.status is "UNREAD" |
+      | WAITING | failure        | The catalogue doesn't publish a command the press needs. Name the command, and start nothing.         | show.status is "WAITING" |
+      | DIFFERS | failure        | The catalogue answered something other than what the page expected. Show both, and keep the project.  | show.status is "DIFFERS" |
     And it calls its providers
       | step    | provider              | kind            | takes                    | spec                          | what it is asked for                                                      |
       | show    | ide-js                | module          | project-place-request.v1 | ide-js                        | Draw the project in the view asked for, and say what a press waits for.   |

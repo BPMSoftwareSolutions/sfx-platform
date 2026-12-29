@@ -15,10 +15,10 @@ Feature: Inspect how a file became SEJ
     When Inspect how a file became SEJ: show where each part of the code went, how exactly that is known, and what a reviewer decided.
     Then it ends at one of its outcomes in conversion-inspection.v1
       | outcome  | classification | what it means                                                                                   | decided by |
-      | SHOWN    | success        | The original, the circuit and the SEJ show one selection.                                       |            |
-      | REVIEWED | success        | The review is kept with the conversion.                                                         |            |
-      | ABSENT   | failure        | The conversion can't be opened, or the pair a link names is no longer available. Say which.     |            |
-      | NOT_KEPT | failure        | The review could not be saved. Say so, and leave the conversion and the earlier review as they were. |       |
+      | SHOWN    | success        | The original, the circuit and the SEJ show one selection.                                       | inspect.status is "SHOWN" |
+      | REVIEWED | success        | The review is kept with the conversion.                                                         | inspect.status is "REVIEWED" |
+      | ABSENT   | failure        | The conversion can't be opened, or the pair a link names is no longer available. Say which.     | inspect.status is "ABSENT" |
+      | NOT_KEPT | failure        | The review could not be saved. Say so, and leave the conversion and the earlier review as they were. | inspect.status is "NOT_KEPT" |
     And it calls its providers
       | step    | provider            | kind            | takes                            | spec                | what it is asked for                                               |
       | inspect | inspect-js          | module          | conversion-inspection-request.v1 | agent/js/inspect.js | Tie each part of the code to its steps, and draw the selection.    |
