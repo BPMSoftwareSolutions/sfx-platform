@@ -2948,6 +2948,48 @@ function layPress(D, s, t) {
   return { ...s, lay, presses: s.presses + 1, runs: [...s.runs, `layout|${mode}|${s.runs.length}|${moved.length}|${fitted}|${stored}|${cmd}`] };
 }
 
+// @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1)
+/**
+ * The press that what the engineer did to the workspace comes to, or null where the workspace keeps what it has. The feature's own circuit decides
+ * it (agent/js/arrange-workspace.sej.json), and the page only makes it. The circuit asks two providers, answered here. workspace-layout-js makes
+ * the move with the shared layout engine and says where every window then stands. keep-workspace-layout hands back a layout kept on this device by
+ * its digest, and says the digest one would be kept by: keeping it for good is the catalogue's, asked when the press is made.
+ * @param {any} D @param {any} s @param {any} did what was done (sej/js/arranging.js) @param {{ w: number, h: number }} room the size of the workspace
+ * @param {(project: string, mode: string, did: any, stands: any, providers: Record<string, (asked: any) => any>) => any} arrangeWorkspace @returns {string | null}
+ */
+export function arranged(D, s, did, room, arrangeWorkspace) {
+  // A press into the editor of a file standing in a window of its own works on that file first: the project editor's press, and no move.
+  if (did.on === 'view') return did.window?.startsWith('file:') && did.window !== `file:${s.ide.file}` ? `ide:open:${did.window.slice(5)}` : null;
+  const mode = modeOf(D, s), a = arrangedOf(D, s), saved = s.lay.saved.filter((/** @type {any} */ x) => x.mode === mode), rows = s.runs.filter((/** @type {string} */ r) => r.startsWith('layout|')).map((/** @type {string} */ r) => r.split('|').map(Number));
+  const counted = (/** @type {number} */ i) => rows.reduce((/** @type {number} */ n, /** @type {number[]} */ r) => n + r[i], 0), asked = did.command === 'apply' ? saved.find((/** @type {any} */ x) => x.id === did.name) : null;
+  const stands = { active: activeWindowOf(D, s), maximized: a.maxed ?? null, slid: s.lay.peek ?? null, folded: a.auto.map((/** @type {any} */ f) => f.window), open: !!(s.lay.moving || s.lay.menu || s.lay.peek || s.lay.naming != null),
+    counted: { placed: counted(3), checked: counted(4) }, layouts: saved.map((/** @type {any} */ x) => ({ id: x.id, name: x.name, key: x.key, digest: x.digest, at: null })) };
+  // The feature's own rows name who answers: the module that lays the windows out, and the capability a layout is kept by.
+  const keepers = D.needs.find((/** @type {any} */ n) => n.id === LAY_NEEDS.save)?.by ?? [], { providers } = D.experience.features.find((/** @type {any} */ f) => f.feature.providers.some((/** @type {any} */ p) => keepers.includes(p.id))).feature;
+  /** @type {Record<string, (asked: any) => any>} */ const by = {
+    module: ({ press: t }) => laidBy(D, s, t, room),
+    capability: (q) => (q.contractId === 'workspace-layout.v1' ? saved.find((/** @type {any} */ x) => x.digest === q.digest) ?? null : { digest: sha256(canonical({ ...q.arrangement, maxed: null })) }),
+  };
+  const answer = arrangeWorkspace(D.project.id, mode, asked ? { ...did, name: asked.name, key: asked.key } : did, stands, Object.fromEntries(providers.map((/** @type {any} */ p) => [p.id, by[p.kind]])));
+  return answer.status === 'ARRANGED' ? answer.press : null;
+}
+/**
+ * The arrangement a press would leave, and where every window of it stands: how big, its least size, whether the press moved it and whether it
+ * holds a circuit to refit. Sizes are read at the frame the windows document is laid out for, or the workspace where that is bigger, and a part
+ * of a split has never less than its least. @param {any} D @param {any} s @param {string | null} t @param {{ w: number, h: number }} room
+ */
+function laidBy(D, s, t, room) {
+  const L = D.windows, s1 = t ? apply(D, s, t) : s, a0 = slidOf(L, arrangedOf(D, s), s.lay.peek, new Set(presentOf(D, s))), a = arrangedOf(D, s1), present = presentOf(D, s1), p = new Set(present), a1 = slidOf(L, a, s1.lay.peek, p);
+  const box = rectsOf(L, a1, p, Math.max(room.w, L.frame.w), Math.max(room.h, L.frame.h)), moved = new Set(placedOf(L, a0, a1, presentOf(D, s), present)), groups = [...(function* walk(/** @type {any} */ n) { yield n; for (const x of n.parts ?? []) yield* walk(x.node); })(a1.root)];
+  const among = (/** @type {any[]} */ xs, /** @type {string} */ id) => xs.some((x) => x.window === id);
+  return { arrangement: a, windows: [...new Set([...present, ...a.hidden])].map((id) => {
+    const d = windowOf(L, id), floats = among(a.floating, id), slid = s1.lay.peek === id && among(a.auto, id), b = box[id] ?? null, least = d?.least ?? null, floor = (/** @type {'w' | 'h'} */ k) => Math.round(floats || !least ? b[k] : Math.max(b[k], least[k]));
+    return { window: id, at: a.hidden.includes(id) || !b && !among(a.auto, id) ? 'hidden' : a.maxed === id ? 'maximized' : floats ? 'floating' : slid ? 'slid out' : among(a.auto, id) ? 'folded' : 'docked',
+      with: b && !floats && a.maxed !== id ? (groups.find((n) => n.group?.includes(id))?.group ?? []).filter((/** @type {string} */ w) => w !== id && p.has(w)) : [],
+      size: b && { w: floor('w'), h: floor('h') }, least, moved: moved.has(id), circuit: !!d?.fits };
+  }) };
+}
+
 /**
  * What the workspace shows a beat by, read from the arrangement the state stands in at the windows document's frame: where each window
  * stands (an edge of the workspace, the middle, floating, folded, hidden, maximized), where it stood as the step began and where the mode's

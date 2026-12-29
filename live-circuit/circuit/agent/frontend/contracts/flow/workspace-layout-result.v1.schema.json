@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/workspace-layout-result.v1.json",
  "title": "Arrange the windows of the workspace: where the arranging ends",
- "description": "What the workspace answers, as it wrote it: ARRANGED with every window placed and each layout kept, or UNARRANGED naming the window an arrangement would give less than its least size or that the workspace doesn’t have.",
+ "description": "What the workspace answers for one move: ARRANGED with every window placed and each layout kept, or UNARRANGED naming the window the move would give less than its least size or that the workspace doesn’t have.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -10,8 +10,12 @@
   "status",
   "project",
   "mode",
+  "move",
+  "press",
+  "window",
   "windows",
   "under",
+  "arrangement",
   "layouts",
   "handled"
  ],
@@ -41,6 +45,24 @@
    ],
    "description": "Which mode of the workspace: building, editing code or the assembly. Each keeps an arrangement of its own."
   },
+  "move": {
+   "type": "string",
+   "description": "The one move the engineer asked for; nothing where it asked for none."
+  },
+  "press": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "What the workspace was told to do."
+  },
+  "window": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "Where the window it moved stands now."
+  },
   "windows": {
    "type": "array",
    "minItems": 1,
@@ -49,7 +71,7 @@
     "type": "string",
     "pattern": "^[a-z][a-z0-9-]*(:[^\\s]+)?$"
    },
-   "description": "Every window the mode draws, each placed by the arrangement."
+   "description": "Every window of the mode, each placed by the arrangement."
   },
   "under": {
    "type": "array",
@@ -58,7 +80,15 @@
     "type": "string",
     "pattern": "^[a-z][a-z0-9-]*(:[^\\s]+)?$"
    },
-   "description": "The windows the arrangement would give less than their least size, or that the workspace doesn’t have. Empty when ARRANGED."
+   "description": "The windows the move would give less than their least size, or that the workspace doesn’t have. Empty when ARRANGED."
+  },
+  "arrangement": {
+   "type": "string",
+   "enum": [
+    "new",
+    "as it last held"
+   ],
+   "description": "Whether the workspace takes the arrangement the move made, or keeps it as it last held."
   },
   "layouts": {
    "type": "array",

@@ -5762,7 +5762,7 @@
         },
         "feature": {
           "type": "string",
-          "pattern": "^agent/frontend/data/interface/[a-z0-9.-]+\\.feature$"
+          "pattern": "^agent/frontend/data/[a-z0-9./-]+\\.feature$"
         },
         "registry": {
           "type": "object"

@@ -1,15 +1,16 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/workspace-layout-request.v1.json",
- "title": "Arrange the windows of the workspace: the request the workspace opens on",
- "description": "What the workspace asks for when a mode of the project opens: exactly arrange-workspace.v1’s input fields, held to this before it is sent. Its contractId is this contract’s, and nothing downstream sets another.",
+ "title": "Arrange the windows of the workspace: what the engineer did",
+ "description": "What the workspace is asked each time the engineer moves, sizes or presses something in it: exactly arrange-workspace.v1’s input fields, held to this before it is sent. Its contractId is this contract’s, and nothing downstream sets another.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "contractId",
   "project",
   "mode",
-  "layout"
+  "did",
+  "stands"
  ],
  "properties": {
   "contractId": {
@@ -30,10 +31,273 @@
    ],
    "description": "Which mode of the workspace it arranges: building, editing code or the assembly."
   },
-  "layout": {
-   "type": "string",
-   "pattern": "^sha256:[0-9a-f]{64}$",
-   "description": "The arrangement it opens on: the layout the engineer kept, by its digest in storage."
+  "did": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "how",
+    "on",
+    "window",
+    "split",
+    "shows",
+    "command",
+    "key",
+    "travel",
+    "onto",
+    "share",
+    "lays",
+    "box",
+    "name"
+   ],
+   "properties": {
+    "how": {
+     "type": "string",
+     "enum": [
+      "press",
+      "double press",
+      "drag",
+      "drop",
+      "key"
+     ],
+     "description": "How it was done: a press, a double press, a drag still going, a drop or a key."
+    },
+    "on": {
+     "type": "string",
+     "enum": [
+      "view",
+      "command",
+      "splitter",
+      "tab",
+      "title",
+      "corner",
+      "workspace"
+     ],
+     "description": "What it was done to: a view of the project that shows something, a command, a splitter, a window’s tab, a floating window’s title or corner, or the workspace itself."
+    },
+    "window": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The window it was done to."
+    },
+    "split": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The split it was done to, with the two parts beside the splitter."
+    },
+    "shows": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The folded window that has something to show, where a view was pressed."
+    },
+    "command": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "slide",
+      "pin",
+      "hide",
+      "show",
+      "flip",
+      "new vertical group",
+      "new horizontal group",
+      "maximize",
+      "save",
+      "apply",
+      "reset",
+      "compare",
+      null
+     ],
+     "description": "The command pressed."
+    },
+    "key": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The key pressed, as the workspace’s keys are written."
+    },
+    "travel": {
+     "type": "number",
+     "minimum": 0,
+     "description": "How far it was dragged, in pixels."
+    },
+    "onto": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "required": [
+      "target",
+      "edge"
+     ],
+     "properties": {
+      "target": {
+       "type": "string"
+      },
+      "edge": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "top",
+        "bottom",
+        "centre"
+       ]
+      }
+     },
+     "description": "The dock guide it was dropped on: a group or the whole workspace, and which edge or the centre."
+    },
+    "share": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1000,
+     "description": "What the window before the splitter gets of the two, in thousandths."
+    },
+    "lays": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "across",
+      "down",
+      null
+     ],
+     "description": "How the split is laid."
+    },
+    "box": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "required": [
+      "x",
+      "y",
+      "w",
+      "h"
+     ],
+     "description": "Where a floating window was dropped and how big, in fractions of the workspace."
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 80,
+     "description": "The name given to a layout, or the one asked for."
+    }
+   },
+   "description": "What the engineer did to the workspace, and what it was done to."
+  },
+  "stands": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "active",
+    "maximized",
+    "slid",
+    "folded",
+    "open",
+    "layouts",
+    "counted"
+   ],
+   "properties": {
+    "active": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The window the engineer works in."
+    },
+    "maximized": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The window that has the whole view."
+    },
+    "slid": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The window slid out from its edge."
+    },
+    "folded": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The windows folded to an edge."
+    },
+    "open": {
+     "type": "boolean",
+     "description": "Whether a move, a menu or a slid-out window is open to leave."
+    },
+    "counted": {
+     "type": "object",
+     "required": [
+      "placed",
+      "checked"
+     ],
+     "properties": {
+      "placed": {
+       "type": "integer"
+      },
+      "checked": {
+       "type": "integer"
+      }
+     },
+     "description": "What was counted before this move."
+    },
+    "layouts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name",
+       "key",
+       "digest",
+       "at"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "key": {
+        "type": "string"
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "The layouts the engineer kept for this mode."
+    }
+   },
+   "description": "How the windows stand before it, and the layouts the engineer kept."
   }
  }
 }

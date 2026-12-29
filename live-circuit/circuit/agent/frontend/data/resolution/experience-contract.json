@@ -647,12 +647,260 @@
        }
       },
       {
-       "name": "layout",
-       "type": "string",
-       "says": "The arrangement it opens on: the layout the engineer kept, by its digest in storage.",
+       "name": "did",
+       "type": "object",
+       "says": "What the engineer did to the workspace, and what it was done to.",
        "schema": {
-        "type": "string",
-        "pattern": "^sha256:[0-9a-f]{64}$"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "how",
+         "on",
+         "window",
+         "split",
+         "shows",
+         "command",
+         "key",
+         "travel",
+         "onto",
+         "share",
+         "lays",
+         "box",
+         "name"
+        ],
+        "properties": {
+         "how": {
+          "type": "string",
+          "enum": [
+           "press",
+           "double press",
+           "drag",
+           "drop",
+           "key"
+          ]
+         },
+         "on": {
+          "type": "string",
+          "enum": [
+           "view",
+           "command",
+           "splitter",
+           "tab",
+           "title",
+           "corner",
+           "workspace"
+          ]
+         },
+         "window": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "split": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "shows": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "command": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "enum": [
+           "slide",
+           "pin",
+           "hide",
+           "show",
+           "flip",
+           "new vertical group",
+           "new horizontal group",
+           "maximize",
+           "save",
+           "apply",
+           "reset",
+           "compare",
+           null
+          ]
+         },
+         "key": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "travel": {
+          "type": "number",
+          "minimum": 0
+         },
+         "onto": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "required": [
+           "target",
+           "edge"
+          ],
+          "properties": {
+           "target": {
+            "type": "string"
+           },
+           "edge": {
+            "type": "string",
+            "enum": [
+             "left",
+             "right",
+             "top",
+             "bottom",
+             "centre"
+            ]
+           }
+          }
+         },
+         "share": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "What the window before the splitter gets of the two, in thousandths."
+         },
+         "lays": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "enum": [
+           "across",
+           "down",
+           null
+          ]
+         },
+         "box": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "required": [
+           "x",
+           "y",
+           "w",
+           "h"
+          ]
+         },
+         "name": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 80
+         }
+        }
+       }
+      },
+      {
+       "name": "stands",
+       "type": "object",
+       "says": "How the windows stand before it, and the layouts the engineer kept.",
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "active",
+         "maximized",
+         "slid",
+         "folded",
+         "open",
+         "layouts",
+         "counted"
+        ],
+        "properties": {
+         "active": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "maximized": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "slid": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "folded": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "open": {
+          "type": "boolean"
+         },
+         "counted": {
+          "type": "object",
+          "required": [
+           "placed",
+           "checked"
+          ],
+          "properties": {
+           "placed": {
+            "type": "integer"
+           },
+           "checked": {
+            "type": "integer"
+           }
+          }
+         },
+         "layouts": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id",
+            "name",
+            "key",
+            "digest",
+            "at"
+           ],
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            },
+            "key": {
+             "type": "string"
+            },
+            "digest": {
+             "type": "string",
+             "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "at": {
+             "type": [
+              "string",
+              "null"
+             ]
+            }
+           }
+          }
+         }
+        }
        }
       }
      ]
@@ -685,25 +933,25 @@
     ],
     "providers": [
      {
-      "step": "arrange",
-      "id": "workspace-layout-js",
-      "kind": "module",
-      "takes": [
-       "workspace-layout-request.v1",
-       "workspace-layout.v1"
-      ],
-      "spec": "workspace-layout-js",
-      "says": "Lay out every window from the arrangement: splits across or down, tool windows docked, groups of tabs, floating and auto-hidden windows and the one maximized, each circuit refit to its window."
-     },
-     {
-      "step": "keep",
+      "step": "handed",
       "id": "keep-workspace-layout",
       "kind": "capability",
       "takes": [
+       "workspace-layout.v1",
        "workspace-arrangement.v1"
       ],
       "spec": "keep-workspace-layout",
-      "says": "Keep each layout the engineer names, by digest with the engineer’s settings, and hand back the one asked for."
+      "says": "Only when move.layout is \"apply\", hand back the layout by its digest, exactly as it was saved. Only when move.layout is \"save\", keep the arrangement by its digest, under its name and its key."
+     },
+     {
+      "step": "laid",
+      "id": "workspace-layout-js",
+      "kind": "module",
+      "takes": [
+       "workspace-layout-request.v1"
+      ],
+      "spec": "workspace-layout-js",
+      "says": "Make the move, and say where every window stands and how big it is."
      }
     ],
     "scenarios": [
@@ -721,6 +969,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "A part’s record slides the Inspector out"
       ]
      },
      {
@@ -737,6 +988,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The part pressed again"
       ]
      },
      {
@@ -753,6 +1007,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The feature’s tab slides the Explorer out"
       ]
      },
      {
@@ -769,6 +1026,11 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The Explorer pinned open",
+       "The Inspector’s tab pressed at its edge",
+       "The Inspector pinned open"
       ]
      },
      {
@@ -785,6 +1047,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The Inspector dropped on the bottom guide"
       ]
      },
      {
@@ -801,6 +1066,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The Inspector dropped on the centre guide of SEJ changes"
       ]
      },
      {
@@ -817,6 +1085,10 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The Inspector hidden",
+       "The Inspector picked in the Window menu"
       ]
      },
      {
@@ -833,6 +1105,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The split flipped"
       ]
      },
      {
@@ -849,6 +1124,10 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The splitter dragged between the circuit view and the project editor",
+       "The splitter moved by an arrow key"
       ]
      },
      {
@@ -865,6 +1144,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The Explorer unpinned"
       ]
      },
      {
@@ -881,6 +1163,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The feature moved to a new vertical group"
       ]
      },
      {
@@ -897,6 +1182,13 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The Inspector dropped away from the guides",
+       "The floating Inspector moved by its title",
+       "The floating Inspector sized by its corner",
+       "The Inspector sized under its least size",
+       "The tab of SEJ changes barely moved"
       ]
      },
      {
@@ -913,6 +1205,10 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "Shift Alt Enter in the project editor",
+       "Shift Alt Enter restores the project editor"
       ]
      },
      {
@@ -946,6 +1242,9 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The window layout reset"
       ]
      },
      {
@@ -979,12 +1278,15 @@
       ],
       "providers": [
        "workspace-layout-js"
+      ],
+      "fixtures": [
+       "The comparison opened"
       ]
      }
     ],
     "levels": [],
     "outcomeContract": "workspace-layout-result.v1",
-    "purpose": "No view of the project is fixed: the workspace is the engineer’s. Every window stands in an arrangement of splits, each laid across or down and each part a share of its split, with tool windows docked to an edge and documents in groups of tabs. Dragging a splitter resizes the two windows beside it, and every circuit refits to its window. A split flips between across and down, each window keeping its share. Dragging a window’s tab shows the dock guides: a guide on an edge docks it there, the centre guide tabs it with the window under it, and a drop anywhere else floats it over the workspace, where it is moved and sized freely. A document moves to a new vertical or horizontal group, so two sources stand side by side, each in colour. Each mode opens with the Explorer and the Inspector folded to tabs on their edges, the work in view. A folded window slides out beside the work when a step has something for it or its tab is pressed, the other windows giving way so nothing is covered, and folds again when the work moves on. Pinned, it stays where it is put, and unpinned, it folds again. A window hidden comes back from the Window menu to the group it left. Any window maximizes to the whole workspace, still live, and restoring puts every window back. The engineer saves the arrangement under a name, and the layout keeper keeps it by digest with the engineer’s settings. Applying it, from the Window menu or by its key, places every window where it was saved, and resetting puts back the default. Each mode keeps an arrangement of its own, as Visual Studio keeps one for editing and one for debugging. Nothing is refused but an arrangement that would give a window less than its least size or name a window the workspace doesn’t have."
+    "purpose": "No view of a project is fixed: the workspace is the engineer’s. Every window stands in an arrangement of splits, each laid across or down and each part a share of its split, with tool windows docked to an edge and documents in groups of tabs. Dragging a splitter resizes the two windows beside it, and every circuit refits to its window. A split flips between across and down, each window keeping its share. Dragging a window’s tab shows the dock guides: a guide on an edge docks it there, the centre guide tabs it with the window under it, and a drop anywhere else floats it over the workspace, where it is moved and sized freely. A document moves to a new vertical or horizontal group, so two sources stand side by side, each in colour. Each mode opens with the Explorer and the Inspector folded to tabs on their edges, the work in view. A folded window slides out beside the work when a step has something for it or its tab is pressed, the other windows giving way so nothing is covered, and folds again when the work moves on. Pinned, it stays where it is put, and unpinned, it folds again. A window hidden comes back from the Window menu to the group it left. Any window maximizes to the whole workspace, still live, and restoring puts every window back. The engineer saves the arrangement under a name, and the layout keeper keeps it by digest with the engineer’s settings. Applying it, from the Window menu or by its key, places every window where it was saved, and resetting puts back the default. Each mode keeps an arrangement of its own, as Visual Studio keeps one for editing and one for debugging. Nothing is refused but an arrangement that would give a window less than its least size or name a window the workspace doesn’t have."
    }
   },
   {

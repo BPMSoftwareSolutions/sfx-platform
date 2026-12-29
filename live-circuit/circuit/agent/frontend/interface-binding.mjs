@@ -8,6 +8,7 @@
 //   rangesOf(units, page) → where each range of the binding begins now, by the line it starts with
 //   headerOf(unit, features) → the comment that stands above a range in the page, naming what it is bound to
 import { readFileSync } from 'node:fs';
+import { providersAsked } from '../../sej/js/experience.js';
 import { featureOfGherkin, WORKED_OUT } from '../../sej/js/feature.js';
 
 const AGENT = new URL('../', import.meta.url);
@@ -29,7 +30,9 @@ export function featuresOf() {
   const scenes = json('frontend/data/resolution/experience-contract.json'), behavior = json('frontend/data/project-behavior.json');
   const own = new Map(registry.interfaceBindings.map((/** @type {string} */ f) => [f, json(f)]).filter((/** @type {any} */ [, d]) => d.feature).map((/** @type {any} */ [f, d]) => [d.feature, { file: f, doc: d }]));
   return new Map([...registry.features, ...registry.interface].map((/** @type {string} */ file) => {
-    const spec = featureOfGherkin(read(file)).spec, mine = own.get(file);
+    const text = read(file), spec = featureOfGherkin(text).spec, mine = own.get(file);
+    // A scene's feature may hold the rules that work its circuit out: what it asks of each provider is then read from those rules.
+    if (registry.features.includes(file) && /^\s*#@/m.test(text)) spec.providers = [...spec.providers.filter((/** @type {any} */ p) => p.id === WORKED_OUT), ...providersAsked(spec, text)];
     // A step the feature's own rules work out is the circuit's: it holds its consumer contract under the capability's name.
     const itself = (/** @type {string} */ id) => (id === WORKED_OUT ? spec.id.replace(/\.v\d+$/, '') : id);
     for (const p of spec.providers) p.id = itself(p.id);
@@ -51,9 +54,11 @@ export function lawOf(F, consumers, all = [F]) {
   const say = (/** @type {boolean} */ ok, /** @type {string} */ what) => { if (!ok) off.push(`${F.id}: ${what}`); };
   const by = new Map(consumers.map((c) => [c.id, c])), IN = F.input.contract, OUT = F.outcomeContract;
   say(by.size === consumers.length, 'a consumer is named twice');
-  const table = F.providers.map((/** @type {any} */ p) => p.id), tagged = new Set(F.scenarios.flatMap((/** @type {any} */ x) => x.providers));
+  // A step the feature's own rules work out is the circuit itself. Where no consumer holds a contract under its name, it is nobody's to declare.
+  const own = new Set(F.providers.filter((/** @type {any} */ p) => p.spec === WORKED_OUT && !by.has(p.id)).map((/** @type {any} */ p) => p.step)), asked = F.providers.filter((/** @type {any} */ p) => !own.has(p.step));
+  const table = asked.map((/** @type {any} */ p) => p.id), tagged = new Set(F.scenarios.flatMap((/** @type {any} */ x) => x.providers));
   say(JSON.stringify([...tagged].sort()) === JSON.stringify([...table].sort()), `its table declares ${table.filter((/** @type {string} */ p) => !tagged.has(p)).join(', ') || 'nothing'} unused and leaves ${[...tagged].filter((p) => !table.includes(p)).join(', ') || 'nothing'} undeclared`);
-  for (const p of F.providers) {
+  for (const p of asked) {
     const c = by.get(p.id);
     if (!c) { say(false, `${p.id} holds no consumer contract`); continue; }
     say(p.kind === c.kind, `${p.id} is a ${p.kind} here and a ${c.kind} in its contract`);
@@ -78,9 +83,10 @@ export function lawOf(F, consumers, all = [F]) {
   for (let grew = true; grew;) { grew = false; for (const c of S) if (!up.has(c.id) && c.produces.some((/** @type {string} */ k) => need.has(k))) { up.add(c.id); c.consumes.forEach((/** @type {string} */ k) => need.add(k)); grew = true; } }
   for (const c of S) say(down.has(c.id) && up.has(c.id), `${c.id} stands on no path from ${IN} to ${OUT}`);
   const decides = consumers.filter((c) => c.produces.includes(OUT));
-  // Where the consumer that decides the outcome is a step of the feature, each outcome's condition reads that step and no other.
+  // Where the consumer that decides the outcome is a step of the feature, each outcome's condition reads that step, or one the feature's own
+  // rules work out from it, and no other.
   const step = F.providers.find((/** @type {any} */ p) => p.id === decides[0]?.id)?.step;
-  if (step) for (const o of F.outcomes) if (o.decidedBy) say(o.decidedBy.step === step, `${o.id} is decided by ${o.decidedBy.step}, and ${decides[0].id} (${step}) decides ${OUT}`);
+  if (step) for (const o of F.outcomes) if (o.decidedBy) say(o.decidedBy.step === step || own.has(o.decidedBy.step), `${o.id} is decided by ${o.decidedBy.step}, and ${decides[0].id} (${step}) decides ${OUT}`);
   say(decides.length === 1, `${OUT} is decided by ${decides.map((c) => c.id).join(', ') || 'nothing'}, and one consumer decides an outcome`);
   say(S.some((c) => c.side === 'micro-frontend' && (c.consumes.includes(OUT) || c.produces.includes(OUT))), `${OUT} reaches the engineer through no module of the page`);
   return off;

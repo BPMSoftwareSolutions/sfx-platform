@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
 const circuit = new URL('../../live-circuit/circuit/', import.meta.url);
 const boot = new URL('kernel/js/boot.js', circuit).href;
@@ -10,12 +10,24 @@ const quoted = JSON.stringify;
 const archive = new URL('retirement/', circuit).href;
 let assets;
 
+/** The clients' files, each SEJ document held to its schema. What was held is kept by digest beside them, as a packaged client keeps it, so the
+ * next run in this checkout holds only a document that changed, or all of them when the schema did. Nothing keeps it in the repository. */
+async function assetsOf() {
+  const loaded = await import('../../live-circuit/circuit/web-assets.mjs'), record = new URL('sej-held.json', circuit), text = JSON.stringify(loaded.HELD);
+  if (!existsSync(record) || readFileSync(record, 'utf8') !== text) {
+    const next = new URL(`sej-held.${process.pid}.json`, circuit);
+    writeFileSync(next, text);
+    renameSync(next, record);
+  }
+  return loaded;
+}
+
 function exportsOf(names, expression) {
   return names.map((name, index) => `const e${index} = ${expression(name)}; export { e${index} as ${name} };`);
 }
 
 async function libraryOf(file, document) {
-  const { CIRCUIT_FILES, moduleScript } = await (assets ??= import('../../live-circuit/circuit/web-assets.mjs'));
+  const { CIRCUIT_FILES, moduleScript } = await (assets ??= assetsOf());
   const name = file.slice(0, -3) + '.sej.json', route = '/circuit/' + file;
   const [registered, , adapter] = CIRCUIT_FILES.get(route) ?? [];
   if (registered !== name || !adapter) return;

@@ -1,4 +1,4 @@
-// The parts of the Coding agent's page that are SEJ, opened in a browser as the page opens them, their circuits run on the frontend kernel: what it
+// The parts of the Coding agent's page that are SEJ, opened in a browser as the page opens them (circuits.test.mjs runs their cases): what it
 // opens with (js/opening.sej.json), what its address names (js/address.sej.json), what a read came back with (js/read-answer.sej.json) and whether
 // a document holds to its contract (js/held-document.sej.json). frontend/data/interface/converse-with-agent.v1.feature, work-in-project.v1.feature,
 // read-page-address.v1.feature, read-answer.v1.feature and hold-document.v1.feature say the scenarios.
@@ -12,11 +12,6 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '../../../desktop/node_modules/playwright/index.mjs';
 import { agentAddress } from '../sej/js/fixture-drafts.js';
 import { sha256 } from '../sej/js/declaration.js';
-import { matchesResult } from '../sej/js/feature-rules.js';
-import { applySejEdits } from '../sej/js/from-sej.js';
-import { validate } from '../sej/js/schema.js';
-import { fixtureRun } from '../kernel/js/kernel.js';
-import { compileOf } from './js/build.js';
 import { readAnswer } from './js/read-answer.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 
@@ -55,20 +50,6 @@ async function opened(address, use, device = {}, answers = {}) {
 /** The page as it stands: everything drawn, and what the composer holds. @param {import('playwright').Page} page */
 const drawn = (page) => page.evaluate(() => ({ html: document.body.innerHTML,
   composer: /** @type {HTMLTextAreaElement | null} */ (document.querySelector('.ca-root textarea'))?.value ?? null }));
-
-for (const part of ['address', 'read-answer', 'held-document']) test(`${part}: its SEJ is what the compiler writes from the feature, and every case of the feature holds on the kernel`, async () => {
-  const doc = JSON.parse(fs.readFileSync(path.join(CIRCUIT, `agent/js/${part}.sej.json`), 'utf8')), [port] = Object.values(doc.module.original.out), source = doc.module.sources[port];
-  const { spec } = /** @type {any} */ (compileOf({ build: { words: {} } }, fs.readFileSync(path.join(CIRCUIT, doc.feature), 'utf8')));
-  const { feature, ...compiled } = applySejEdits({}, [{ source: spec.id, feature: spec }])[spec.id];
-  assert.deepEqual(source, { ...compiled, id: port });
-  assert.deepEqual(source.examples.map((/** @type {any} */ f) => f.label), spec.scenarios.flatMap((/** @type {any} */ s) => s.fixtures));
-  for (const f of source.examples) {
-    const run = /** @type {any} */ (await fixtureRun(source, f, { world: doc.module.sources }));
-    assert.equal(run.outcome, f.expect.outcome, f.label);
-    assert.ok(matchesResult(run.result, f.expect.check), f.label);
-    assert.deepEqual(validate(source.answer, run.result), [], f.label);
-  }
-});
 
 test('read-not-published: the codes that say a read is not published are the ones every page of the catalogue names', () => {
   const absentOf = (/** @type {any} */ v) => /** @type {string[] | undefined} */ (v && typeof v === 'object' ? v.absent ?? Object.values(v).map(absentOf).find(Boolean) : undefined);

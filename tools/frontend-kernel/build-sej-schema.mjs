@@ -271,11 +271,12 @@ const candidate = {
 // Part of a page, opened where the page stood (kernel/js/open-sej.js). One compiled from its feature names that feature. One the rule read
 // whole carries what its kernel run needs: the calls it may make, the contract each is held to and the profile that answers.
 const partFile = { type: 'string', pattern: '^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9-]*\\.sej\\.json$' };
+const featureFile = { type: 'string', pattern: '^agent/frontend/data/[a-z0-9./-]+\\.feature$' };
 const part = { ...record({
   $schema: schemaLink, file: partFile, parts: unique(partFile),
   module: record({ n: positive, decision: ref('decision'), sources: sourceMap('source'), trace: ref('trace'), holes: noHoles, app: ref('app'),
     original: ref('shape'), controller: { ...object, ...required('module', 'bindings', 'entries'), properties: { module: yes } } }, ['sources', 'app', 'original']),
-  feature: { type: 'string', pattern: '^agent/frontend/data/interface/[a-z0-9.-]+\\.feature$' },
+  feature: featureFile,
   registry: object, contracts: map(object, 1), profiles: map(record({ kernel: word, profile: word, entry: word, digest }), 1),
   // What it may reach once it runs: the client's own modules it opens later, and the paths it asks under on the person's session.
   loads: unique(js), exchangeBindings: record({ operations: map(record({ kind: { const: 'session' }, methods: unique(named('GET', 'POST')) }), 1) }),
@@ -285,7 +286,7 @@ const part = { ...record({
 // A page of many features is kept in parts, one for each: its circuits, and the lines each came from. The page names its parts, and
 // kernel/js/contract.js joins them.
 const circuits = record({
-  $schema: schemaLink, file: partFile, of: partFile, feature: { type: 'string', pattern: '^agent/frontend/data/[a-z0-9./-]+\\.feature$' },
+  $schema: schemaLink, file: partFile, of: partFile, feature: featureFile,
   module: record({ sources: sourceMap('source'), trace: ref('trace') }),
 });
 

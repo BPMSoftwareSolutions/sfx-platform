@@ -7879,9 +7879,38 @@
    "": [
     {
      "contractId": "workspace-layout-request.v1",
-     "project": "sidefx-agent",
+     "project": "e32e0dc0-a86a-00bc-260b-71d9f0b391fb",
      "mode": "build",
-     "layout": "sha256:25cbfa0b82d5d24f82beb3f3369e51858ec96edb42977dba5191187c3dbbf847"
+     "did": {
+      "how": "press",
+      "on": "view",
+      "window": null,
+      "split": null,
+      "shows": "inspector",
+      "command": null,
+      "key": null,
+      "travel": 0,
+      "onto": null,
+      "share": null,
+      "lays": null,
+      "box": null,
+      "name": null
+     },
+     "stands": {
+      "active": "file:features/arrange-workspace.v1.feature",
+      "maximized": null,
+      "slid": "explorer",
+      "folded": [
+       "explorer",
+       "inspector"
+      ],
+      "open": false,
+      "layouts": [],
+      "counted": {
+       "placed": 0,
+       "checked": 0
+      }
+     }
     }
    ]
   },
@@ -7890,30 +7919,45 @@
     {
      "contractId": "workspace-layout-result.v1",
      "status": "ARRANGED",
-     "project": "sidefx-agent",
+     "project": "e32e0dc0-a86a-00bc-260b-71d9f0b391fb",
      "mode": "build",
+     "move": "slide out",
+     "press": "lay:peek:inspector",
+     "window": {
+      "window": "inspector",
+      "at": "slid out",
+      "with": [],
+      "size": {
+       "w": 413,
+       "h": 806
+      },
+      "least": {
+       "w": 260,
+       "h": 200
+      },
+      "moved": true,
+      "circuit": false
+     },
      "windows": [
-      "explorer",
       "circuit",
       "file:project.json",
-      "file:features/transformation-agent.feature",
-      "file:circuits/transformation-agent.sej.json",
-      "file:fixtures/transformation-agent.json",
+      "file:features/arrange-workspace.v1.feature",
+      "file:circuits/arrange-workspace.v1.sej.json",
       "changes",
       "scenario",
-      "inspector"
+      "inspector",
+      "explorer"
      ],
      "under": [],
-     "layouts": [
-      "sha256:25cbfa0b82d5d24f82beb3f3369e51858ec96edb42977dba5191187c3dbbf847"
-     ],
+     "arrangement": "new",
+     "layouts": [],
      "handled": {
       "compared": 0,
-      "placed": 86,
-      "checked": 11,
+      "placed": 8,
+      "checked": 1,
       "traced": 0,
       "proved": 0,
-      "stored": 1
+      "stored": 0
      }
     }
    ]

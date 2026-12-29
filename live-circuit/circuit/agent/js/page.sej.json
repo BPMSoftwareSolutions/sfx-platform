@@ -734,15 +734,11 @@
     "on-line-4255": {"says":"on-line-4255","source":"agent-page-on-line-4255","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "on-line-4361": {"says":"on-line-4361","source":"agent-page-on-line-4361","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "each-line-4372": {"says":"each-line-4372","source":"agent-page-each-line-4372","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "hand": {"says":"hand","source":"agent-page-hand","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "r3": {"says":"r3","source":"agent-page-r3","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4414": {"says":"on-line-4414","source":"agent-page-on-line-4414","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4475": {"says":"on-line-4475","source":"agent-page-on-line-4475","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4480": {"says":"on-line-4480","source":"agent-page-on-line-4480","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4506": {"says":"on-line-4506","source":"agent-page-on-line-4506","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4511": {"says":"on-line-4511","source":"agent-page-on-line-4511","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4514": {"says":"on-line-4514","source":"agent-page-on-line-4514","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4526": {"says":"on-line-4526","source":"agent-page-on-line-4526","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
+    "on-line-4412": {"says":"on-line-4412","source":"agent-page-on-line-4412","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
+    "on-line-4420": {"says":"on-line-4420","source":"agent-page-on-line-4420","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
+    "on-line-4425": {"says":"on-line-4425","source":"agent-page-on-line-4425","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
+    "on-line-4428": {"says":"on-line-4428","source":"agent-page-on-line-4428","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
+    "on-line-4440": {"says":"on-line-4440","source":"agent-page-on-line-4440","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "on-line-143": {"says":"on-line-143","source":"agent-page-on-line-143","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "on-line-144": {"says":"on-line-144","source":"agent-page-on-line-144","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "part": {"says":"part","source":"agent-page-part","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
@@ -1022,13 +1018,6 @@
     "each-line-4256": {"says":"each-line-4256","source":"agent-page-each-line-4256","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "on-line-4373": {"says":"on-line-4373","source":"agent-page-on-line-4373","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "on-line-4380": {"says":"on-line-4380","source":"agent-page-on-line-4380","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "move": {"says":"move","source":"agent-page-move","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "up": {"says":"up","source":"agent-page-up","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "move-2": {"says":"move","source":"agent-page-move-2","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "up-2": {"says":"up","source":"agent-page-up-2","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "move-3": {"says":"move","source":"agent-page-move-3","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "up-3": {"says":"up","source":"agent-page-up-3","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
-    "on-line-4490": {"says":"on-line-4490","source":"agent-page-on-line-4490","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "on-line-195": {"says":"on-line-195","source":"agent-page-on-line-195","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "each-line-235": {"says":"each-line-235","source":"agent-page-each-line-235","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
     "each-line-237": {"says":"each-line-237","source":"agent-page-each-line-237","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""},
@@ -1171,7 +1160,7 @@
      "name": "hostAdmissionOf",
      "local": "hostAdmissionOf"
     },
-    {"path":"kernel/js/open-sej.js","digest":"sha256:ed701c1d96f0f27777f35564838b51adf808bfba72ce5a1d7a86fac500018943","name":"openSej","local":"openSej"},
+    {"path":"kernel/js/open-sej.js","digest":"sha256:844e55a890d63618af2cc6527bfd0209f051c75564390481b2a3131826bdcc72","name":"openSej","local":"openSej"},
     {"path":"contract-check.js","digest":"sha256:c03b9b9db17b870bc26a8192561b08c4cb41ad89cd41dd3435ec00a43f18cbf9","name":"problems","local":"problems"},
     {"path":"agent/js/data.js","digest":"sha256:d8f58fff886fe490b0bdb9b09a57ad6591fadd87d68e46f672dc20387d78b5f9","name":"W","local":"W"},
     {"path":"agent/js/data.js","digest":"sha256:d8f58fff886fe490b0bdb9b09a57ad6591fadd87d68e46f672dc20387d78b5f9","name":"contracts","local":"contracts"},
@@ -1549,153 +1538,147 @@
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "initial",
      "local": "resolution.initial"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "apply",
      "local": "resolution.apply"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "namedBuild",
      "local": "resolution.namedBuild"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "waitedOn",
      "local": "resolution.waitedOn"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "openTransformFeature",
      "local": "resolution.openTransformFeature"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "openProviderTrace",
      "local": "resolution.openProviderTrace"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "acceptVerification",
      "local": "resolution.acceptVerification"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "shellHtml",
      "local": "resolution.shellHtml"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "previewFrames",
      "local": "resolution.previewFrames"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "observePreview",
      "local": "resolution.observePreview"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "pageSummary",
      "local": "resolution.pageSummary"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "pageMonitor",
      "local": "resolution.pageMonitor"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "workspaceApi",
      "local": "resolution.workspaceApi"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "canPreview",
      "local": "resolution.canPreview"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "startPreview",
      "local": "resolution.startPreview"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "movedOn",
      "local": "resolution.movedOn"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "openInspectedStep",
      "local": "resolution.openInspectedStep"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "needOfPress",
      "local": "resolution.needOfPress"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "startIntegrated",
      "local": "resolution.startIntegrated"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "advanceIntegrated",
      "local": "resolution.advanceIntegrated"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "targets",
      "local": "resolution.targets"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "editorShortcuts",
      "local": "resolution.editorShortcuts"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
      "name": "typeIn",
      "local": "resolution.typeIn"
     },
     {
      "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
-     "name": "modeOf",
-     "local": "resolution.modeOf"
-    },
-    {
-     "path": "agent/js/resolution-view.js",
-     "digest": "sha256:2e87d8d545b1ec879f898978af90804dd511159a585dd64c12d859932a71ad61",
-     "name": "activeWindowOf",
-     "local": "resolution.activeWindowOf"
+     "digest": "sha256:64343dccd03b1d185813dbaf315f254f52b28447c08eb190329b9af851c4ad91",
+     "name": "arranged",
+     "local": "resolution.arranged"
     },
     {"path":"agent/js/build.js","digest":"sha256:5343d1beaa88ea3fa2a434b021fe4ff4664ec907b65f8895c40782a390eb9538","name":"buildPreview","local":"buildPreview"},
     {"path":"agent/js/build.js","digest":"sha256:5343d1beaa88ea3fa2a434b021fe4ff4664ec907b65f8895c40782a390eb9538","name":"buildRequest","local":"buildRequest"},
@@ -2209,7 +2192,7 @@
      "name": "withAttempt",
      "local": "withAttempt"
     },
-    {"path":"sej/js/windows.js","digest":"sha256:1ff05217a9aa4ddb39ab89763cfd2ac6c5e7039da065ab1ce5673399f374aaeb","name":"keyPress","local":"keyPress"},
+    {"path":"sej/js/arranging.js","digest":"sha256:00f2ba2dee7f3d1cd61d38183f43b93e9ca8259d639dd32ee57fb43e4f36d284","name":"arranging","local":"arranging"},
     {
      "path": "agent/js/project-experience.js",
      "digest": "sha256:b2087c60bba3a96612137b649170621c25bbc370d27ab06fde80be11e65e44b7",
@@ -2343,7 +2326,7 @@
     {"path":"agent/js/ide.js","digest":"sha256:8d4019019ee070480133919c42e52edc5518ec4473e306abe1658b838c1f089d","name":"startRequest","local":"startRequest"}
    ],
    "entries": {
-    "initialize": {"params":[],"async":true,"captured":[],"line":32,"end":4547},
+    "initialize": {"params":[],"async":true,"captured":[],"line":32,"end":4461},
     "kept": {"params":["id","p"],"async":false,"captured":[],"line":88,"end":88},
     "kept-screen": {"params":["id","p"],"async":false,"captured":[],"line":90,"end":95},
     "page-address": {"params":[],"async":false,"captured":[],"line":108,"end":108},
@@ -2522,15 +2505,11 @@
     "on-line-4255": {"params":["entries"],"async":false,"captured":[],"line":4255,"end":4257},
     "on-line-4361": {"params":["e"],"async":false,"captured":[],"line":4361,"end":4366},
     "each-line-4372": {"params":["node"],"async":false,"captured":[],"line":4372,"end":4405},
-    "hand": {"params":["t"],"async":false,"captured":[],"line":4412,"end":4412},
-    "r3": {"params":["x"],"async":false,"captured":[],"line":4413,"end":4413},
-    "on-line-4414": {"params":["ev"],"async":false,"captured":["hand","r3"],"line":4414,"end":4473},
-    "on-line-4475": {"params":["ev"],"async":false,"captured":["hand"],"line":4475,"end":4478},
-    "on-line-4480": {"params":["ev"],"async":false,"captured":["hand","r3"],"line":4480,"end":4502},
-    "on-line-4506": {"params":["e"],"async":false,"captured":[],"line":4506,"end":4510},
-    "on-line-4511": {"params":["e"],"async":false,"captured":[],"line":4511,"end":4513},
-    "on-line-4514": {"params":["e"],"async":false,"captured":[],"line":4514,"end":4523},
-    "on-line-4526": {"params":["e"],"async":false,"captured":[],"line":4526,"end":4535},
+    "on-line-4412": {"params":["did","room"],"async":false,"captured":["arrangeWorkspace"],"line":4412,"end":4416},
+    "on-line-4420": {"params":["e"],"async":false,"captured":[],"line":4420,"end":4424},
+    "on-line-4425": {"params":["e"],"async":false,"captured":[],"line":4425,"end":4427},
+    "on-line-4428": {"params":["e"],"async":false,"captured":[],"line":4428,"end":4437},
+    "on-line-4440": {"params":["e"],"async":false,"captured":[],"line":4440,"end":4449},
     "on-line-143": {"params":["body"],"async":false,"captured":[],"line":143,"end":143},
     "on-line-144": {"params":[],"async":false,"captured":[],"line":144,"end":144},
     "part": {"params":["def","value"],"async":false,"captured":["conversation"],"line":161,"end":161},
@@ -2553,20 +2532,20 @@
     "current": {"params":[],"async":false,"captured":["run","mine"],"line":397,"end":397},
     "on-line-398": {"params":[],"async":false,"captured":["run","cache"],"line":398,"end":398},
     "drawn": {"params":["d"],"async":false,"captured":["current","run"],"line":399,"end":402},
-    "while-line-408": {"params":[],"async":true,"captured":["first-pass-29944","L","current"],"line":408,"end":413},
+    "while-line-408": {"params":[],"async":true,"captured":["first-pass-29947","L","current"],"line":408,"end":413},
     "repeat-line-408": {"params":[],"async":true,"captured":["L","shown","e","read","run","options","cache"],"line":408,"end":413},
     "on-line-419": {"params":["x"],"async":true,"captured":["current","e","read","run","options","cache"],"line":419,"end":423},
     "each-line-465": {"params":["key"],"async":false,"captured":[],"line":465,"end":467},
     "while-line-472": {"params":[],"async":false,"captured":[],"line":472,"end":472},
     "repeat-line-472": {"params":[],"async":false,"captured":[],"line":472,"end":472},
     "on-line-491": {"params":["ok"],"async":false,"captured":[],"line":491,"end":491},
-    "while-line-497": {"params":[],"async":false,"captured":["first-pass-35227","s"],"line":497,"end":511},
+    "while-line-497": {"params":[],"async":false,"captured":["first-pass-35230","s"],"line":497,"end":511},
     "repeat-line-497": {"params":[],"async":true,"captured":["s"],"line":497,"end":511},
     "on-line-520": {"params":[],"async":false,"captured":[],"line":520,"end":520},
     "ended": {"params":["sent"],"async":false,"captured":[],"line":533,"end":533},
     "each-line-539": {"params":["s"],"async":true,"captured":["content","ended"],"line":539,"end":587},
     "each-line-601": {"params":["key"],"async":false,"captured":["url"],"line":601,"end":601},
-    "while-line-617": {"params":[],"async":false,"captured":["first-pass-42170","i","bytes"],"line":617,"end":617},
+    "while-line-617": {"params":[],"async":false,"captured":["first-pass-42173","i","bytes"],"line":617,"end":617},
     "repeat-line-617": {"params":[],"async":false,"captured":["s","bytes","i"],"line":617,"end":617},
     "on-line-623": {"params":["b"],"async":false,"captured":[],"line":623,"end":623},
     "on-line-665": {"params":["ok"],"async":false,"captured":[],"line":665,"end":668},
@@ -2645,14 +2624,14 @@
     "callback-reason-3": {"params":["error"],"async":false,"captured":[],"line":1553,"end":1553},
     "pane": {"params":["el","axis"],"async":false,"captured":[],"line":1575,"end":1579},
     "bring": {"params":["el","sideways"],"async":false,"captured":["pane"],"line":1580,"end":1585},
-    "while-line-1597": {"params":[],"async":false,"captured":["first-pass-109173","at","steps"],"line":1597,"end":1601},
+    "while-line-1597": {"params":[],"async":false,"captured":["first-pass-109176","at","steps"],"line":1597,"end":1601},
     "repeat-line-1597": {"params":[],"async":true,"captured":["token","page","S1","at"],"line":1597,"end":1601},
     "on-line-1629": {"params":[],"async":false,"captured":[],"line":1629,"end":1629},
     "on-line-1652": {"params":["v"],"async":false,"captured":["S1"],"line":1652,"end":1652},
     "on-line-1689": {"params":["p"],"async":false,"captured":[],"line":1689,"end":1689},
     "each-line-1689": {"params":["el"],"async":false,"captured":[],"line":1689,"end":1689},
     "each-line-1690": {"params":["el"],"async":false,"captured":[],"line":1690,"end":1690},
-    "while-line-1711": {"params":[],"async":false,"captured":["first-pass-117277","p"],"line":1711,"end":1714},
+    "while-line-1711": {"params":[],"async":false,"captured":["first-pass-117280","p"],"line":1711,"end":1714},
     "repeat-line-1711": {"params":[],"async":false,"captured":["p","top","bottom","left","right"],"line":1711,"end":1714},
     "on-line-1719": {"params":["x","i"],"async":false,"captured":["lives"],"line":1719,"end":1719},
     "on-line-1744": {"params":[],"async":false,"captured":[],"line":1744,"end":1744},
@@ -2734,10 +2713,10 @@
     "fail": {"params":[],"async":false,"captured":["run","complete","frame"],"line":2662,"end":2667},
     "onmessage": {"params":["given-1"],"async":false,"captured":["run","frame","fail","timeout","repaint","drawn","invoke","advance","complete"],"line":2671,"end":2701},
     "on-line-2704": {"params":[],"async":false,"captured":["frame","run","channel"],"line":2704,"end":2706},
-    "while-line-2737": {"params":[],"async":false,"captured":["first-pass-179289","p"],"line":2737,"end":2740},
+    "while-line-2737": {"params":[],"async":false,"captured":["first-pass-179292","p"],"line":2737,"end":2740},
     "repeat-line-2737": {"params":[],"async":false,"captured":["p","top","bottom","left","right"],"line":2737,"end":2740},
     "ready": {"params":[],"async":false,"captured":["frame","ready"],"line":2748,"end":2748},
-    "while-line-2749": {"params":[],"async":false,"captured":["first-pass-180353","waited","ready"],"line":2749,"end":2749},
+    "while-line-2749": {"params":[],"async":false,"captured":["first-pass-180356","waited","ready"],"line":2749,"end":2749},
     "repeat-line-2749": {"params":[],"async":true,"captured":[],"line":2749,"end":2749},
     "each-line-2750": {"params":["c"],"async":false,"captured":["token","frame"],"line":2750,"end":2754},
     "on-line-2772": {"params":["d"],"async":false,"captured":["path"],"line":2772,"end":2772},
@@ -2828,13 +2807,6 @@
     "each-line-4256": {"params":["given-1"],"async":false,"captured":[],"line":4256,"end":4256},
     "on-line-4373": {"params":["e"],"async":false,"captured":[],"line":4373,"end":4378},
     "on-line-4380": {"params":["e"],"async":false,"captured":[],"line":4380,"end":4404},
-    "move": {"params":["e"],"async":false,"captured":["f","across","start","room","a","grow","b"],"line":4431,"end":4435},
-    "up": {"params":[],"async":false,"captured":["move","up","sash","body","f","hand","r3"],"line":4436,"end":4436},
-    "move-2": {"params":["e"],"async":false,"captured":["held","x0","y0","body","hand","id"],"line":4446,"end":4446},
-    "up-2": {"params":["e"],"async":false,"captured":["move","up","held","body","hand"],"line":4447,"end":4453},
-    "move-3": {"params":["e"],"async":false,"captured":["x0","wl","y0","box","sizing","r","moved","win"],"line":4464,"end":4469},
-    "up-3": {"params":[],"async":false,"captured":["move","up","body","moved","hand","id","r3","box"],"line":4470,"end":4470},
-    "on-line-4490": {"params":[],"async":false,"captured":["sash"],"line":4490,"end":4490},
     "on-line-195": {"params":["markup"],"async":false,"captured":[],"line":195,"end":195},
     "each-line-235": {"params":["run"],"async":false,"captured":[],"line":235,"end":235},
     "each-line-237": {"params":["w"],"async":false,"captured":[],"line":237,"end":237},
@@ -2871,7 +2843,7 @@
     "on-line-1494": {"params":["run"],"async":false,"captured":["stage","labels"],"line":1494,"end":1494},
     "on-line-1494-2": {"params":["r"],"async":false,"captured":["request"],"line":1494,"end":1494},
     "on-line-1503": {"params":["r"],"async":false,"captured":["request"],"line":1503,"end":1503},
-    "while-line-1576": {"params":[],"async":false,"captured":["first-pass-107546","p"],"line":1576,"end":1577},
+    "while-line-1576": {"params":[],"async":false,"captured":["first-pass-107549","p"],"line":1576,"end":1577},
     "repeat-line-1576": {"params":[],"async":false,"captured":["p","axis"],"line":1577,"end":1577},
     "on-line-1600": {"params":["ok"],"async":false,"captured":["page"],"line":1600,"end":1600},
     "on-line-1804": {"params":["next"],"async":false,"captured":[],"line":1804,"end":1804},
@@ -3043,7 +3015,25 @@
    "agent-page-initialize": {
     "id": "agent-page-initialize",
     "serves": {
-     "arrange-workspace.v1": {"request":"workspace-layout-request.v1","outcome":"workspace-layout-result.v1","scenarios":["dock-window","float-window","resize-split"]},
+     "arrange-workspace.v1": {
+      "request": "workspace-layout-request.v1",
+      "outcome": "workspace-layout-result.v1",
+      "scenarios": [
+       "apply-layout",
+       "auto-hide",
+       "dock-window",
+       "flip-split",
+       "float-window",
+       "hide-window",
+       "maximize-window",
+       "pin-open",
+       "reset-layout",
+       "resize-split",
+       "save-layout",
+       "split-editor",
+       "tab-windows"
+      ]
+     },
      "build-software.v1": {"request":"software-build-request.v1","outcome":"software-build-result.v1","scenarios":["write-feature"]},
      "converse-with-agent.v1": {
       "request": "agent-conversation-press.v1",
@@ -5467,272 +5457,359 @@
       "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
      },
      {
-      "name": "bind-312",
-      "expression": {"op":"object","fields":{"action":"bind","port":"hand","captures":{"op":"object","fields":{}}}},
+      "name": "import-312",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"import","name":"openSej","args":{"op":"array","items":[{"op":"object","fields":{"item":"agent/js/arrange-workspace.sej.json"}}]}}
+      },
       "provider": "embody",
       "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
      },
      {
-      "name": "let-313",
+      "name": "await-313",
+      "expression": {
+       "op": "object",
+       "fields": {"operation":"await","body":{"op":"object","fields":{"action":"await","value":{"op":"path","path":"import-312.value.item"},"catch":true}}}
+      },
+      "provider": "exchange",
+      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+     },
+     {
+      "name": "completion-314",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"path","path":"when-297"},
+         "then": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},
+         "else": false
+        },
+        "then": {"op":"structural-equals","left":{"op":"path","path":"await-313.value.failed"},"right":true},
+        "else": false
+       },
+       "then": {"op":"object","fields":{"kind":"throw","value":{"op":"path","path":"await-313.value.error"}}},
+       "else": {"op":"path","path":"completion-55"}
+      }
+     },
+     {
+      "name": "read-315",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"await-313.value.item"},"name":"arrangeWorkspace"}},
+      "provider": "embody",
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
+     },
+     {
+      "name": "let-316",
       "expression": {
        "op": "if",
        "when": {
         "op": "if",
         "when": {"op":"path","path":"when-297"},
-        "then": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},
+        "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
         "else": false
        },
-       "then": {"op":"path","path":"bind-312.value.item"},
+       "then": {"op":"path","path":"read-315.value.item"},
        "else": {"op":"literal","value":{"absent":true}}
       }
      },
      {
-      "name": "bind-314",
-      "expression": {"op":"object","fields":{"action":"bind","port":"r3","captures":{"op":"object","fields":{}}}},
+      "name": "take-317",
+      "expression": {"op":"object","fields":{"action":"take","name":"root"}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "let-315",
-      "expression": {
+      "when": {
        "op": "if",
-       "when": {
-        "op": "if",
-        "when": {"op":"path","path":"when-297"},
-        "then": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},
-        "else": false
-       },
-       "then": {"op":"path","path":"bind-314.value.item"},
-       "else": {"op":"literal","value":{"absent":true}}
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
       }
      },
      {
-      "name": "take-316",
-      "expression": {"op":"object","fields":{"action":"take","name":"root"}},
+      "name": "bind-318",
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4412","captures":{"op":"object","fields":{"arrangeWorkspace":{"op":"path","path":"let-316"}}}}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "bind-317",
-      "expression": {
-       "op": "object",
-       "fields": {"action":"bind","port":"on-line-4414","captures":{"op":"object","fields":{"hand":{"op":"path","path":"let-313"},"r3":{"op":"path","path":"let-315"}}}}
-      },
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "method-318",
+      "name": "import-319",
       "expression": {
        "op": "object",
        "fields": {
-        "action": "method",
-        "receiver": {"op":"path","path":"take-316.value.item"},
-        "name": "addEventListener",
-        "optional": false,
-        "args": {"op":"array","items":[{"op":"object","fields":{"item":"pointerdown"}},{"op":"object","fields":{"item":{"op":"path","path":"bind-317.value.item"}}}]}
+        "action": "import",
+        "name": "arranging",
+        "args": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"item":{"op":"path","path":"take-317.value.item"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"bind-318.value.item"}}}
+         ]
+        }
        }
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "take-319",
+      "name": "take-320",
       "expression": {"op":"object","fields":{"action":"take","name":"root"}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "bind-320",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4475","captures":{"op":"object","fields":{"hand":{"op":"path","path":"let-313"}}}}},
+      "name": "bind-321",
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4420","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "method-321",
+      "name": "method-322",
       "expression": {
        "op": "object",
        "fields": {
         "action": "method",
-        "receiver": {"op":"path","path":"take-319.value.item"},
-        "name": "addEventListener",
-        "optional": false,
-        "args": {"op":"array","items":[{"op":"object","fields":{"item":"dblclick"}},{"op":"object","fields":{"item":{"op":"path","path":"bind-320.value.item"}}}]}
-       }
-      },
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "take-322",
-      "expression": {"op":"object","fields":{"action":"take","name":"root"}},
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "bind-323",
-      "expression": {
-       "op": "object",
-       "fields": {"action":"bind","port":"on-line-4480","captures":{"op":"object","fields":{"hand":{"op":"path","path":"let-313"},"r3":{"op":"path","path":"let-315"}}}}
-      },
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "method-324",
-      "expression": {
-       "op": "object",
-       "fields": {
-        "action": "method",
-        "receiver": {"op":"path","path":"take-322.value.item"},
-        "name": "addEventListener",
-        "optional": false,
-        "args": {"op":"array","items":[{"op":"object","fields":{"item":"keydown"}},{"op":"object","fields":{"item":{"op":"path","path":"bind-323.value.item"}}}]}
-       }
-      },
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "take-325",
-      "expression": {"op":"object","fields":{"action":"take","name":"root"}},
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "bind-326",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4506","captures":{"op":"object","fields":{}}}},
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "method-327",
-      "expression": {
-       "op": "object",
-       "fields": {
-        "action": "method",
-        "receiver": {"op":"path","path":"take-325.value.item"},
+        "receiver": {"op":"path","path":"take-320.value.item"},
         "name": "addEventListener",
         "optional": false,
         "args": {
          "op": "array",
          "items": [
           {"op":"object","fields":{"item":"scroll"}},
-          {"op":"object","fields":{"item":{"op":"path","path":"bind-326.value.item"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"bind-321.value.item"}}},
           {"op":"object","fields":{"item":true}}
          ]
         }
        }
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "take-328",
+      "name": "take-323",
       "expression": {"op":"object","fields":{"action":"take","name":"root"}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "bind-329",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4511","captures":{"op":"object","fields":{}}}},
+      "name": "bind-324",
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4425","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "method-330",
+      "name": "method-325",
       "expression": {
        "op": "object",
        "fields": {
         "action": "method",
-        "receiver": {"op":"path","path":"take-328.value.item"},
+        "receiver": {"op":"path","path":"take-323.value.item"},
         "name": "addEventListener",
         "optional": false,
         "args": {
          "op": "array",
          "items": [
           {"op":"object","fields":{"item":"selectionchange"}},
-          {"op":"object","fields":{"item":{"op":"path","path":"bind-329.value.item"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"bind-324.value.item"}}},
           {"op":"object","fields":{"item":true}}
          ]
         }
        }
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "take-331",
+      "name": "take-326",
       "expression": {"op":"object","fields":{"action":"take","name":"root"}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "bind-332",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4514","captures":{"op":"object","fields":{}}}},
+      "name": "bind-327",
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4428","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "record-333",
+      "name": "record-328",
       "expression": {"op":"object","fields":{"action":"record","parts":{"op":"array","items":[{"op":"object","fields":{"key":"passive","item":false}}]}}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "method-334",
+      "name": "method-329",
       "expression": {
        "op": "object",
        "fields": {
         "action": "method",
-        "receiver": {"op":"path","path":"take-331.value.item"},
+        "receiver": {"op":"path","path":"take-326.value.item"},
         "name": "addEventListener",
         "optional": false,
         "args": {
          "op": "array",
          "items": [
           {"op":"object","fields":{"item":"wheel"}},
-          {"op":"object","fields":{"item":{"op":"path","path":"bind-332.value.item"}}},
-          {"op":"object","fields":{"item":{"op":"path","path":"record-333.value.item"}}}
+          {"op":"object","fields":{"item":{"op":"path","path":"bind-327.value.item"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"record-328.value.item"}}}
          ]
         }
        }
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "take-335",
+      "name": "take-330",
       "expression": {"op":"object","fields":{"action":"take","name":"root"}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "bind-336",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4526","captures":{"op":"object","fields":{}}}},
+      "name": "bind-331",
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-4440","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "method-337",
+      "name": "method-332",
       "expression": {
        "op": "object",
        "fields": {
         "action": "method",
-        "receiver": {"op":"path","path":"take-335.value.item"},
+        "receiver": {"op":"path","path":"take-330.value.item"},
         "name": "addEventListener",
         "optional": false,
-        "args": {"op":"array","items":[{"op":"object","fields":{"item":"change"}},{"op":"object","fields":{"item":{"op":"path","path":"bind-336.value.item"}}}]}
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":"change"}},{"op":"object","fields":{"item":{"op":"path","path":"bind-331.value.item"}}}]}
        }
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-297"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-297"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "raise-338",
+      "name": "raise-333",
       "expression": {"op":"object","fields":{"action":"raise","port":"read-list","args":{"op":"array","items":[]}}},
       "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null}
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null}
+     },
+     {
+      "name": "operate-334",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"operate","name":"void","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"raise-333.value.item"}}}]}}
+      },
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null}
+     },
+     {
+      "name": "take-335",
+      "expression": {"op":"object","fields":{"action":"take","name":"FRONTEND"}},
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null}
+     },
+     {
+      "name": "test-336",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"take-335.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"take-335.value.item"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-337","expression":{"op":"path","path":"test-336"}},
+     {
+      "name": "raise-338",
+      "expression": {"op":"object","fields":{"action":"raise","port":"frontend-read","args":{"op":"array","items":[]}}},
+      "provider": "embody",
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-337"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
       "name": "operate-339",
@@ -5741,133 +5818,122 @@
        "fields": {"action":"operate","name":"void","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"raise-338.value.item"}}}]}}
       },
       "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null}
-     },
-     {
-      "name": "take-340",
-      "expression": {"op":"object","fields":{"action":"take","name":"FRONTEND"}},
-      "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null}
-     },
-     {
-      "name": "test-341",
-      "expression": {
+      "when": {
        "op": "if",
-       "when": {
-        "op": "if",
-        "when": {"op":"structural-equals","left":{"op":"path","path":"take-340.value.item"},"right":{"op":"literal","value":{"absent":true}}},
-        "then": false,
-        "else": true
-       },
-       "then": {"op":"if","when":{"op":"path","path":"take-340.value.item"},"then":true,"else":false},
+       "when": {"op":"path","path":"when-337"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
        "else": false
       }
      },
-     {"name":"when-342","expression":{"op":"path","path":"test-341"}},
      {
-      "name": "raise-343",
-      "expression": {"op":"object","fields":{"action":"raise","port":"frontend-read","args":{"op":"array","items":[]}}},
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-342"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "operate-344",
-      "expression": {
-       "op": "object",
-       "fields": {"action":"operate","name":"void","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"raise-343.value.item"}}}]}}
-      },
-      "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-342"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
-     },
-     {
-      "name": "raise-345",
+      "name": "raise-340",
       "expression": {"op":"object","fields":{"action":"raise","port":"draw","args":{"op":"array","items":[]}}},
       "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null}
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null}
      },
      {
-      "name": "take-346",
+      "name": "take-341",
       "expression": {"op":"object","fields":{"action":"take","name":"S"}},
       "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null}
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null}
      },
      {
-      "name": "read-347",
-      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-346.value.item"},"name":"at"}},
+      "name": "read-342",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-341.value.item"},"name":"at"}},
       "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null}
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null}
      },
      {
-      "name": "test-348",
+      "name": "test-343",
       "expression": {
        "op": "if",
        "when": {
         "op": "if",
-        "when": {"op":"structural-equals","left":{"op":"path","path":"read-347.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+        "when": {"op":"structural-equals","left":{"op":"path","path":"read-342.value.item"},"right":{"op":"literal","value":{"absent":true}}},
         "then": false,
         "else": true
        },
-       "then": {"op":"if","when":{"op":"path","path":"read-347.value.item"},"then":true,"else":false},
+       "then": {"op":"if","when":{"op":"path","path":"read-342.value.item"},"then":true,"else":false},
        "else": false
       }
      },
-     {"name":"when-349","expression":{"op":"path","path":"test-348"}},
+     {"name":"when-344","expression":{"op":"path","path":"test-343"}},
      {
-      "name": "take-350",
+      "name": "take-345",
       "expression": {"op":"object","fields":{"action":"take","name":"S"}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-349"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-344"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "read-351",
-      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-350.value.item"},"name":"at"}},
+      "name": "read-346",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-345.value.item"},"name":"at"}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-349"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-344"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "raise-352",
+      "name": "raise-347",
       "expression": {
        "op": "object",
        "fields": {
         "action": "raise",
         "port": "read-conversation",
-        "args": {"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"read-351.value.item"}}}]}
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"read-346.value.item"}}}]}
        }
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-349"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-344"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "operate-353",
+      "name": "operate-348",
       "expression": {
        "op": "object",
-       "fields": {"action":"operate","name":"void","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"raise-352.value.item"}}}]}}
+       "fields": {"action":"operate","name":"void","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"raise-347.value.item"}}}]}}
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-349"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-344"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "take-354",
+      "name": "take-349",
       "expression": {"op":"object","fields":{"action":"take","name":"FRONTEND"}},
       "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null}
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null}
      },
      {
-      "name": "value-355",
+      "name": "value-350",
       "expression": {
        "op": "if",
-       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
        "then": {
         "op": "if",
         "when": {
          "op": "if",
          "when": {
           "op": "if",
-          "when": {"op":"structural-equals","left":{"op":"path","path":"take-354.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+          "when": {"op":"structural-equals","left":{"op":"path","path":"take-349.value.item"},"right":{"op":"literal","value":{"absent":true}}},
           "then": false,
           "else": true
          },
-         "then": {"op":"if","when":{"op":"path","path":"take-354.value.item"},"then":true,"else":false},
+         "then": {"op":"if","when":{"op":"path","path":"take-349.value.item"},"then":true,"else":false},
          "else": false
         },
         "then": false,
@@ -5877,46 +5943,56 @@
       }
      },
      {
-      "name": "test-356",
+      "name": "test-351",
       "expression": {
        "op": "if",
        "when": {
         "op": "if",
-        "when": {"op":"structural-equals","left":{"op":"path","path":"value-355"},"right":{"op":"literal","value":{"absent":true}}},
+        "when": {"op":"structural-equals","left":{"op":"path","path":"value-350"},"right":{"op":"literal","value":{"absent":true}}},
         "then": false,
         "else": true
        },
-       "then": {"op":"if","when":{"op":"path","path":"value-355"},"then":true,"else":false},
+       "then": {"op":"if","when":{"op":"path","path":"value-350"},"then":true,"else":false},
        "else": false
       }
      },
-     {"name":"when-357","expression":{"op":"path","path":"test-356"}},
+     {"name":"when-352","expression":{"op":"path","path":"test-351"}},
      {
-      "name": "raise-358",
+      "name": "raise-353",
       "expression": {"op":"object","fields":{"action":"raise","port":"follow","args":{"op":"array","items":[]}}},
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-357"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-352"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
-      "name": "operate-359",
+      "name": "operate-354",
       "expression": {
        "op": "object",
-       "fields": {"action":"operate","name":"void","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"raise-358.value.item"}}}]}}
+       "fields": {"action":"operate","name":"void","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"raise-353.value.item"}}}]}}
       },
       "provider": "embody",
-      "when": {"op":"if","when":{"op":"path","path":"when-357"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},"else":false}
+      "when": {
+       "op": "if",
+       "when": {"op":"path","path":"when-352"},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
+       "else": false
+      }
      },
      {
       "name": "answer",
       "expression": {
        "op": "object",
        "fields": {
-        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-55.kind"},"right":"throw"},
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-314.kind"},"right":"throw"},
         "value": {
          "op": "if",
-         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-55"},"right":null},
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-314"},"right":null},
          "then": {"op":"literal","value":{"absent":true}},
-         "else": {"op":"path","path":"completion-55.value"}
+         "else": {"op":"path","path":"completion-314.value"}
         }
        }
       }
@@ -6238,54 +6314,49 @@
     {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4372,"at":"list-309"},
     {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4372,"at":"bind-310"},
     {"form":"port:each","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4372,"at":"each-311"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4412,"at":"bind-312"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4412,"at":"let-313"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4413,"at":"bind-314"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4413,"at":"let-315"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4414,"at":"take-316"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4414,"at":"bind-317"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4414,"at":"method-318"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4475,"at":"take-319"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4475,"at":"bind-320"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4475,"at":"method-321"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4480,"at":"take-322"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4480,"at":"bind-323"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4480,"at":"method-324"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4506,"at":"take-325"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4506,"at":"bind-326"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4506,"at":"method-327"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4511,"at":"take-328"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4511,"at":"bind-329"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4511,"at":"method-330"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4514,"at":"take-331"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4514,"at":"bind-332"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4523,"at":"record-333"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4514,"at":"method-334"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4526,"at":"take-335"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4526,"at":"bind-336"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4526,"at":"method-337"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4542,"at":"raise-338"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4542,"at":"operate-339"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4543,"at":"take-340"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4543,"at":"test-341"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4543,"at":"when-342"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4543,"at":"raise-343"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4543,"at":"operate-344"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4544,"at":"raise-345"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4545,"at":"take-346"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4545,"at":"read-347"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4545,"at":"test-348"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4545,"at":"when-349"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4545,"at":"take-350"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4545,"at":"read-351"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4545,"at":"raise-352"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4545,"at":"operate-353"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4547,"at":"take-354"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4547,"at":"value-355"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4547,"at":"test-356"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4547,"at":"when-357"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4547,"at":"raise-358"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4547,"at":"operate-359"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4411,"at":"import-312"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4411,"at":"await-313"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4411,"at":"completion-314"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4411,"at":"read-315"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4411,"at":"let-316"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4412,"at":"take-317"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4412,"at":"bind-318"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4412,"at":"import-319"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4420,"at":"take-320"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4420,"at":"bind-321"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4420,"at":"method-322"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4425,"at":"take-323"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4425,"at":"bind-324"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4425,"at":"method-325"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4428,"at":"take-326"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4428,"at":"bind-327"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4437,"at":"record-328"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4428,"at":"method-329"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4440,"at":"take-330"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4440,"at":"bind-331"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4440,"at":"method-332"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4456,"at":"raise-333"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4456,"at":"operate-334"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4457,"at":"take-335"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4457,"at":"test-336"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4457,"at":"when-337"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4457,"at":"raise-338"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4457,"at":"operate-339"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4458,"at":"raise-340"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4459,"at":"take-341"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4459,"at":"read-342"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4459,"at":"test-343"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4459,"at":"when-344"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4459,"at":"take-345"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4459,"at":"read-346"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4459,"at":"raise-347"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4459,"at":"operate-348"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4461,"at":"take-349"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4461,"at":"value-350"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4461,"at":"test-351"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4461,"at":"when-352"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4461,"at":"raise-353"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4461,"at":"operate-354"},
     {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":32,"at":"answer"}
    ]
   }

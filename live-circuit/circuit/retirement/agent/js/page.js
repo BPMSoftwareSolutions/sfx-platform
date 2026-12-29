@@ -73,7 +73,7 @@ import { openWorkspace, bufferOf, projectFiles } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
-import { keyPress } from '../../sej/js/windows.js';
+import { arranging } from '../../sej/js/arranging.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
 import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, ideAdd, selectShown, startRequest } from './ide.js';
@@ -4403,102 +4403,16 @@ if (FRONTEND) {
       }
     });
   }
-  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:resize-split @scenario:dock-window
-  //   @scenario:float-window
-  // The workspace's windows, arranged by hand (Arrange the windows of the workspace), as Visual Studio arranges them: a sash dragged or moved
-  // by the arrow keys, a tab dragged onto a dock guide or anywhere else to float it, a floating window moved by its title and sized by its
-  // corner, and the workspace's keys. Each is the windows engine's press (sej/js/windows.js); the page decides nothing about where a window
-  // stands.
-  const hand = (/** @type {string} */ t) => { if (fk?.D.resolution) projectPress(t); };
-  const r3 = (/** @type {number} */ x) => Math.round(x * 1000) / 1000;
-  root.addEventListener('pointerdown', (ev) => {
-    const target = /** @type {HTMLElement} */ (ev.target);
-    if (!fk?.D.resolution || ev.button !== 0) return;
-    const s = fk.S.resolution;
-    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:split-editor
-    // A file worked on in a window of its own: pressing into its editor makes it the file being worked on first.
-    const body = /** @type {HTMLElement | null} */ (target.closest('.wl-body[data-window^="file:"]'));
-    if (body && target.closest('.ed-code, .sr-bfeature') && body.dataset.window !== `file:${s.ide.file}`) hand(`ide:open:${/** @type {string} */ (body.dataset.window).slice(5)}`);
-    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:resize-split
-    const sash = /** @type {HTMLElement | null} */ (target.closest('.wl-sash'));
-    if (sash && !target.closest('.wl-flip')) {
-      ev.preventDefault();
-      const a = /** @type {HTMLElement} */ (sash.previousElementSibling), b = /** @type {HTMLElement} */ (sash.nextElementSibling), across = sash.getAttribute('aria-orientation') === 'vertical';
-      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), start = across ? ra.left : ra.top, room = across ? ra.width + rb.width : ra.height + rb.height;
-      const grow = (parseFloat(a.style.flexGrow) || 0) + (parseFloat(b.style.flexGrow) || 0);
-      let f = -1;
-      sash.classList.add('is-dragging'); document.body.classList.add('is-arranging');
-      const move = (/** @type {PointerEvent} */ e) => {
-        f = Math.min(0.95, Math.max(0.05, ((across ? e.clientX : e.clientY) - start) / room));
-        a.style.flexGrow = String(grow * f); b.style.flexGrow = String(grow * (1 - f));
-        projectCam?.frame();
-      };
-      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); sash.classList.remove('is-dragging'); document.body.classList.remove('is-arranging'); if (f >= 0) hand(`lay:share:${sash.dataset.sash}:${r3(f)}`); };
-      addEventListener('pointermove', move); addEventListener('pointerup', up);
-      return;
-    }
-    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:dock-window @scenario:tab-windows
-    //   @scenario:float-window
-    const tab = /** @type {HTMLElement | null} */ (target.closest('.wl-tab[data-window]'));
-    if (tab && !target.closest('.wl-float')) {
-      const x0 = ev.clientX, y0 = ev.clientY, id = /** @type {string} */ (tab.dataset.window);
-      let held = false;
-      const move = (/** @type {PointerEvent} */ e) => { if (!held && Math.hypot(e.clientX - x0, e.clientY - y0) > 6) { held = true; document.body.classList.add('is-arranging'); hand(`lay:grip:${id}`); } };
-      const up = (/** @type {PointerEvent} */ e) => {
-        removeEventListener('pointermove', move); removeEventListener('pointerup', up);
-        if (!held) return;
-        document.body.classList.remove('is-arranging');
-        const on = /** @type {HTMLElement | null} */ (document.elementFromPoint(e.clientX, e.clientY)?.closest('.wl-guide, .wl-cover') ?? null);
-        hand(on?.dataset.t ?? 'lay:cancel');
-      };
-      addEventListener('pointermove', move); addEventListener('pointerup', up);
-      return;
-    }
-    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:float-window
-    const grab = /** @type {HTMLElement | null} */ (target.closest('.wl-grab, .wl-corner'));
-    if (grab && !target.closest('button')) {
-      const win = /** @type {HTMLElement} */ (grab.closest('.wl-float')), wl = /** @type {HTMLElement} */ (grab.closest('.wl')).getBoundingClientRect(), r = win.getBoundingClientRect();
-      const sizing = grab.classList.contains('wl-corner'), x0 = ev.clientX, y0 = ev.clientY, id = /** @type {string} */ (win.dataset.float);
-      let box = { x: (r.left - wl.left) / wl.width, y: (r.top - wl.top) / wl.height, w: r.width / wl.width, h: r.height / wl.height }, moved = false;
-      ev.preventDefault(); document.body.classList.add('is-arranging');
-      const move = (/** @type {PointerEvent} */ e) => {
-        const dx = (e.clientX - x0) / wl.width, dy = (e.clientY - y0) / wl.height;
-        box = sizing ? { ...box, w: r.width / wl.width + dx, h: r.height / wl.height + dy } : { ...box, x: (r.left - wl.left) / wl.width + dx, y: (r.top - wl.top) / wl.height + dy };
-        moved = true;
-        Object.assign(win.style, { left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` });
-      };
-      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); document.body.classList.remove('is-arranging'); if (moved) hand(`lay:place:${id}:${r3(box.x)}:${r3(box.y)}:${r3(box.w)}:${r3(box.h)}`); };
-      addEventListener('pointermove', move); addEventListener('pointerup', up);
-    }
-  });
-  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:dock-window
-  root.addEventListener('dblclick', (ev) => {
-    const grab = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('.wl-grab'));
-    if (grab && !(/** @type {HTMLElement} */ (ev.target).closest('button'))) hand(`lay:dock:${grab.dataset.place}`);
-  });
-  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:resize-split
-  root.addEventListener('keydown', (ev) => {
-    if (!fk?.D.resolution) return;
-    const el = /** @type {HTMLElement} */ (ev.target), D = fk.D.resolution, s = fk.S.resolution;
-    // A sash with the keyboard's focus moves by the arrow keys along its split.
-    const sash = /** @type {HTMLElement | null} */ (el.closest?.('.wl-sash'));
-    if (sash && el === sash) {
-      const across = sash.getAttribute('aria-orientation') === 'vertical', step = /** @type {Record<string, number>} */ ({ ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 })[ev.key];
-      if (!step || (across ? ev.key === 'ArrowUp' || ev.key === 'ArrowDown' : ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) return;
-      ev.preventDefault(); ev.stopPropagation();
-      hand(`lay:share:${sash.dataset.sash}:${r3(Math.min(0.95, Math.max(0.05, Number(sash.getAttribute('aria-valuenow')) / 100 + step * 0.02)))}`);
-      requestAnimationFrame(() => /** @type {HTMLElement | null} */ (root.querySelector(`[data-sash="${CSS.escape(/** @type {string} */ (sash.dataset.sash))}"]`))?.focus());
-      return;
-    }
-    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:maximize-window @scenario:apply-layout
-    //   @scenario:save-layout
-    if (el.tagName === 'SELECT') return;
-    // The workspace's keys: maximize or restore the window worked in, a kept layout's key, Escape out of a move; a layout named with Enter.
-    const k = ev.code.startsWith('Digit') ? ev.code.slice(5) : ev.code.startsWith('Key') ? ev.code.slice(3) : ev.key;
-    const chord = [ev.ctrlKey && 'Ctrl', ev.altKey && 'Alt', ev.shiftKey && 'Shift', ev.metaKey && 'Meta', k].filter(Boolean).join('+');
-    const lay = keyPress(D.windows, s.lay, resolution.modeOf(D, s), chord, { active: resolution.activeWindowOf(D, s) });
-    if (lay && (el.tagName !== 'INPUT' || lay === 'lay:cancel')) { ev.preventDefault(); hand(lay); return; }
-    if (el.dataset?.form === 'lay-name' && ev.key === 'Enter') { ev.preventDefault(); hand('lay:save'); }
+  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:pin-open @scenario:dock-window
+  //   @scenario:tab-windows @scenario:hide-window @scenario:flip-split @scenario:resize-split @scenario:auto-hide @scenario:split-editor
+  //   @scenario:float-window @scenario:maximize-window @scenario:save-layout @scenario:reset-layout @scenario:apply-layout
+  // The windows of the workspace, moved by the engineer. sej/js/arranging.js tells what was done with the pointer and the keys, and the feature's
+  // own circuit (agent/js/arrange-workspace.sej.json) decides the one press it comes to. The page makes that press.
+  const { arrangeWorkspace } = await openSej('agent/js/arrange-workspace.sej.json');
+  arranging(root, (did, room) => {
+    const D = fk?.D.resolution, press = D ? resolution.arranged(D, fk.S.resolution, did, room, arrangeWorkspace) : null;
+    if (press) projectPress(press);
+    return !!press;
   });
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:scroll-file
   // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:run-to-cursor

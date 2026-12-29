@@ -396,7 +396,12 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   project (`langNeedOf`). Its words, stages and tiles are served (`frontend/data/resolution/build-words.json`); its example,
   the transformation agent, is kept evidence only. Every window is laid out by the shared engine's
   `sej/js/windows.js` from `frontend/data/resolution/windows.json` (contract `sej/contracts/windows.schema.json`):
-  the page hands it the windows it draws and names no window's size, place or orientation. On a project the agent
+  the page hands it the windows it draws and names no window's size, place or orientation. What an engineer's
+  move comes to is decided by Arrange's own circuit, `agent/js/arrange-workspace.sej.json`, written from its
+  feature: change the rules or the cases there, never in the page. `sej/js/arranging.js` only reports the pointer
+  and the keys, and `arranged` in `agent/js/resolution-view.js` answers the circuit's two providers. A circuit
+  written from a feature gets no test file of its own: `circuits.test.mjs` finds each one, compiles it from its
+  feature, runs its cases and holds them to the feature's contracts. Add a case to the feature. On a project the agent
   (or, in Build, the Inspector) is a window of the workspace: the shell's dock adapter answers `'page'`, so the
   shell's Agent shows and hides that window and its panel stays empty. The arrangement is kept on the device
   (`sfx.project.layout`) and stands again on the next visit; a layout named and kept by digest waits on
