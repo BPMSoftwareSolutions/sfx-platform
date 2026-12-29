@@ -4,6 +4,9 @@
 // a declared port. No reference is persisted or sent to the reader.
 import { createKernel } from './kernel.js';
 
+// The client's own files stand under this address.
+const root = new URL('../../', import.meta.url).href;
+
 const blocked = new Set(['constructor', 'prototype', '__proto__', 'caller', 'callee', 'arguments']);
 function key(name) {
   if (typeof name !== 'string' && !Number.isSafeInteger(name) || blocked.has(name)) throw Error('Invalid page field');
@@ -77,7 +80,7 @@ function markup(win,target,html) {
 // accepted from a draft. A caller supplies the actual verified imports.
 // A whole module (controller.module) is opened at its own address: url is
 // where its relative loads resolve, and modules are the files it imports.
-export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url, exchangeBindings, binary, registerRead, policy }) {
+export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url, exchangeBindings, loads, binary, registerRead, policy }) {
   const { controller, sources, app, original } = written;
   const { entries, bindings } = controller;
   const whole = controller.module === true;
@@ -97,6 +100,9 @@ export function controllerFactory(written, { registry, modules, profiles, contra
     imported.set(local, { value, name, recordMethod });
   }
   const unsafe = new Set(registry.unsafe ?? []);
+  // What a page may keep on this device: a key its declaration names, or one that begins as it says.
+  const keeps = (area, k) => typeof k === 'string' && (registry.scope?.[area]?.includes(k) || area === 'localStorage' &&
+    (registry.preferences?.includes(k) || registry.scope?.prefixes.some(p => k.startsWith(p) && /^[a-zA-Z0-9_.:-]+$/.test(k.slice(p.length))))) === true;
   // Code is never made from text: not by eval, a Function, a timer given
   // text, an attribute that names a listener, or markup written as HTML.
   const refused = (fn, params) => fn === win.eval || fn === win.Function ||
@@ -327,9 +333,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
                 && Object.hasOwn(binary,a)) return binary[a](...values.slice(1));
             break;
           case 'preference':
-            if (!['localStorage','sessionStorage'].includes(a) || !grammar.storage.includes(b) || typeof c!=='string' ||
-                !(scope[a].includes(c) || a==='localStorage' && scope.prefixes.some(p=>c.startsWith(p) &&
-                  /^[a-zA-Z0-9_.:-]+$/.test(c.slice(p.length))))) break;
+            if (!['localStorage','sessionStorage'].includes(a) || !grammar.storage.includes(b) || !keeps(a,c)) break;
             if (b==='setItem' && typeof d!=='string') break;
             return win[a][b](...values.slice(2));
           case 'cache':
@@ -425,7 +429,9 @@ export function controllerFactory(written, { registry, modules, profiles, contra
               }
               const C = registry.constructors.includes(name) ? path(name).fn : undefined;
               if (typeof C !== 'function') throw Error('Unregistered constructor');
-              return new C(...unpack(q.args));
+              const made = new C(...unpack(q.args));
+              // An error the page makes carries what the page says of it: a code, a status.
+              return made instanceof Error ? record(made) : made;
             }
             const C = own(constructors, name);
             if (!C) throw Error('Unregistered constructor');
@@ -435,7 +441,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
             const args = unpack(q.args);
             if (whole) {
               if (written.n >= 36 && (name === 'localStorage.getItem' || name === 'localStorage.setItem')) {
-                if (typeof args[0] !== 'string' || !registry.preferences?.includes(args[0])) throw Error('Undeclared page preference');
+                if (!keeps('localStorage', args[0])) throw Error('Undeclared page preference');
                 if (name === 'localStorage.getItem' && args.length === 1) return win.localStorage.getItem(args[0]);
                 if (name === 'localStorage.setItem' && args.length === 2 && typeof args[1] === 'string')
                   return win.localStorage.setItem(args[0], args[1]);
@@ -475,6 +481,8 @@ export function controllerFactory(written, { registry, modules, profiles, contra
             return Object.freeze({ url });
           case 'load': {
             const [specifier, options] = unpack(q.args), target = new URL(specifier, url);
+            // A module opened later is one of the client's own files, named in the document that opens it.
+            if (whole && options === undefined && loads?.some(file => new URL(file, root).href === target.href)) return import(target.href);
             if (!whole || target.origin !== new URL(url).origin || !/\.json$/.test(target.pathname) || options?.with?.type !== 'json')
               throw Error('Unregistered load');
             return import(target.href, { with: { type: 'json' } });
@@ -519,6 +527,10 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         if (whole && exchangeBindings && own(exchangeBindings.operations, url.pathname)?.kind === 'fetch' &&
             !url.search && !url.hash && (options?.method ?? 'GET') === 'GET')
           return win.fetch(url, { signal: options?.signal, cache: 'no-store', credentials: 'omit', redirect: 'error' });
+        // A page on the person's session reads and asks only under the paths its document names, by the methods it names for each.
+        const session = whole && Object.entries(exchangeBindings?.operations ?? {}).some(([under, o]) => o.kind === 'session' &&
+          url.pathname.startsWith(under) && o.methods.includes(options?.method ?? 'GET'));
+        if (session) return win.fetch(url, { ...options, credentials: 'same-origin' });
         if (!/^\/workspace\/circuits\/[^/]+\/scenario$/.test(url.pathname))
           throw Error('Unregistered detail read');
         return win.fetch(url, { signal: options?.signal, redirect: 'error' });

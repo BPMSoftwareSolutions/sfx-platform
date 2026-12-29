@@ -102,7 +102,9 @@ test("every panel the page's look declares holds the engine's panels contract, i
 test('the web and the desktop serve the page, its look, its modules and every file of its own at its address', () => {
   assert.equal(CIRCUIT_FILES.get('/circuit/agent')?.[0], 'agent.html');
   assert.equal(CIRCUIT_FILES.get('/circuit/agent.css')?.[0], 'agent.css');
-  for (const m of ['page', 'data', 'app']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${m}.js`)?.[0], `agent/js/${m}.js`);
+  for (const m of ['data', 'app']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${m}.js`)?.[0], `agent/js/${m}.js`);
+  // The page stands as SEJ, opened at the page's own address.
+  assert.equal(CIRCUIT_FILES.get('/circuit/agent/js/page.js')?.[0], 'agent/js/page.sej.json');
   // A contract of the engine's (../sej/contracts/) is served at the engine's own address, by the engine.
   for (const f of ['registry.json', ...registry.documents.map((/** @type {any} */ d) => d.file), ...registry.contracts]) {
     const at = new URL(f, 'http://client/circuit/agent/').pathname;
@@ -322,7 +324,7 @@ test("a project's page is drawn from the list's answer: its name, the source it 
   assert.deepEqual(r.send?.map((/** @type {any} */ x) => x.command), ['keep-agent-attachment', reader]);
   assert.deepEqual(r.send?.[1].request, { conversationId: null, messageId: 'm-1', text: 'Read it', file: { name: zip.name, digest: zip.digest }, project: P.projectId });
   // The page adds a file's bytes only to the attachment it keeps and to a code file read whole.
-  const page = await readFile(new URL('js/page.js', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../retirement/agent/js/page.js', import.meta.url), 'utf8');
   assert(!page.includes(reader), 'the page never sends a zip\'s bytes with its reading');
 });
 

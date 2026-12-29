@@ -1,0 +1,67 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/held-document.v1.json",
+ "title": "A document held to its contract: whether it holds",
+ "description": "Whether a request, an answer or an outcome holds to its contract, and what is shown when it doesn’t. Every part of the page holds its documents here.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "kind",
+  "contract",
+  "code",
+  "says",
+  "places"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "held-document.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "HOLDS",
+    "NOT_CHECKED",
+    "DEPARTS"
+   ],
+   "description": "Whether the document holds to its contract."
+  },
+  "kind": {
+   "type": "string",
+   "enum": [
+    "request",
+    "answer",
+    "outcome"
+   ],
+   "description": "What the document is."
+  },
+  "contract": {
+   "type": "string",
+   "description": "The contract it was held to."
+  },
+  "code": {
+   "enum": [
+    "REQUEST_DEPARTS_FROM_CONTRACT",
+    "ANSWER_DEPARTS_FROM_CONTRACT",
+    "OUTCOME_DEPARTS_FROM_CONTRACT",
+    null
+   ],
+   "description": "What a document that departs is named by; null when it goes on."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "What the page shows of a request that departs: its code, the first place and why. It can hold the start of a value, so only the person who wrote the request sees it."
+  },
+  "places": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Each place that departs, with none of its values."
+  }
+ }
+}

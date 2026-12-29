@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/held-document-request.v1.json",
+ "title": "A document held to its contract: what is held",
+ "description": "A request, an answer or an outcome, the contract it is held to, and what the contract check found.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "kind",
+  "contract",
+  "departures"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "held-document-request.v1"
+  },
+  "kind": {
+   "type": "string",
+   "enum": [
+    "request",
+    "answer",
+    "outcome"
+   ],
+   "description": "What the document is."
+  },
+  "contract": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The contract it is held to, by its id."
+  },
+  "departures": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "Each place it departs, and why, as the contract check says it; null when it couldn’t be checked."
+  }
+ }
+}

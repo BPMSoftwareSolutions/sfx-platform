@@ -2,6 +2,7 @@
 // Execute the archive-verified local programs only, including the previous
 // reader, and keep the active ordered inputs. New cases use packaged sources.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { CIRCUIT_FILES } from '../../../live-circuit/circuit/web-assets.mjs';
@@ -18,7 +19,9 @@ export async function inputOf(root) {
   const held = await closureOf(root, async name => {
     const asset = CIRCUIT_FILES.get('/circuit/retirement/' + name) ?? CIRCUIT_FILES.get('/circuit/' + name);
     if (!asset) throw Error('Missing packaged file ' + name);
-    return (await readFile(path.join(CIRCUIT, asset[0]), 'utf8')).replaceAll('\r\n', '\n');
+    // A page part served as SEJ is read from the code it was written from, where that is kept.
+    const file = asset[0].endsWith('.sej.json') && existsSync(path.join(CIRCUIT, 'retirement', name)) ? 'retirement/' + name : asset[0];
+    return (await readFile(path.join(CIRCUIT, file), 'utf8')).replaceAll('\r\n', '\n');
   });
   const [file, ...links] = [...held].map(([p, source]) =>
     attachmentOf({ name: (p === root ? 'circuit/' : 'client/') + p, path: p, source }));

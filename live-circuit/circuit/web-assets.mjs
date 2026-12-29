@@ -13,7 +13,7 @@ import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'jso
 import kernelRegistry from './kernel/registry.json' with { type: 'json' };
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { contractOf } from './kernel/js/contract.js';
+import { contractOf, wholeOf } from './kernel/js/contract.js';
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -43,8 +43,8 @@ const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 // A contract of the shared engine's its registry names (../sej/contracts/) is the engine's, served at the engine's address.
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts.filter(f => !f.startsWith('../'))];
-const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','github-project','estate-project','run-project','run-experience','application-source','application','report-page','request-debug','transform-debug','transform-checkpoint','transform-feature','scenarios','resolution','resolution-view','build','page-provider','project-verbs','language','prove','served','project-experience','resolution-camera','resolution-trials','project-files','editor','scenario-evidence','invocation-join','contract-holding'];
-const sejParts = ['agent/js/address.sej.json', 'agent/js/opening.sej.json'];
+const agentModules = ['data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','github-project','estate-project','run-project','run-experience','application-source','application','report-page','request-debug','transform-debug','transform-checkpoint','transform-feature','scenarios','resolution','resolution-view','build','page-provider','project-verbs','language','prove','served','project-experience','resolution-camera','resolution-trials','project-files','editor','scenario-evidence','invocation-join','contract-holding'];
+const sejParts = ['address','held-document','opening','page','read-answer'].map(name => 'agent/js/' + name + '.sej.json');
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
@@ -318,13 +318,20 @@ export function resolveModules(routes, root) {
   stand('/circuit/.sej.schema.json', 'sej/contracts/sej-source.schema.json', schemaText);
 }
 resolveModules(CIRCUIT_FILES, assetRoot);
-// A page's part is held to the same schema before it is served. Another part calls it at its module's own address.
-for (const file of sejParts) {
+/** A document that stands as SEJ, held to the same schema before it is served. */
+function heldPart(file) {
   const doc = JSON.parse(readFileSync(new URL(file, assetRoot), 'utf8'));
   const js = file.replace('.sej.json', '.js'), seal = codeDigest(assetRoot, file), before = heldBefore?.schema === HELD.schema && heldBefore.documents[js] === seal;
   const refused = before ? [] : contract(doc);
   if (refused.length) throw Error('Refused by .sej.schema.json: ' + file + '\n' + refused.slice(0, 6).join('\n'));
   HELD.documents[js] = seal;
+  return doc;
+}
+// Another part calls one at its module's own address. A page kept in parts is served with each of them, once they join.
+for (const file of sejParts) {
+  const doc = heldPart(file), js = file.replace('.sej.json', '.js');
+  if (doc.parts) wholeOf(doc, doc.parts.map(heldPart));
+  for (const part of doc.parts ?? []) CIRCUIT_FILES.set('/circuit/' + part, [part, jsonType]);
   CIRCUIT_FILES.set('/circuit/' + js, [file, 'text/javascript; charset=utf-8', Buffer.from([
     "import { openSej } from '/circuit/kernel/js/open-sej.js';", `const api = await openSej('${file}');`,
     ...Object.keys(doc.module.original.out).map(name => `export const ${name} = api.${name};`)].join('\n'))]);

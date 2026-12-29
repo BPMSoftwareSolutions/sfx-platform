@@ -1,10 +1,10 @@
 # The objects the coding agent's page.js can share as SEJ
 
-**Proposal · December 29, 2026.** The page address is built. The other fourteen are proposed. Each becomes real when its `.feature` file is written.
+**Proposal · December 29, 2026.** The page address, the read answer and the held document are built. The other twelve are proposed. Each becomes real when its `.feature` file is written.
 
-[`page.js`](../../live-circuit/circuit/agent/js/page.js) is to become a facade: it loads SEJ and runs it on the frontend kernel. Many of its parts decide the same things, each in its own words. This record names those decisions, so each is written once as its own SEJ and every later part calls it.
+[`page.js`](../../live-circuit/circuit/retirement/agent/js/page.js) [runs whole from SEJ](agent-page-traceability-2026-12-28.md#converting-it), circuit for function as its code was written. Many of its parts decide the same things, each in its own words. This record names those decisions, so each is written once as its own SEJ and every later part calls it.
 
-There are fifteen. Of the page's 290 parts, 231 need at least one.
+There are fifteen. Of the 290 parts the page had when they were counted, 231 need at least one.
 
 ## What counts as one
 
@@ -17,6 +17,13 @@ A shared object settles one question that someone can see the answer to. It has:
 
 The page address is the first, and the pattern for the rest: [its feature](../../live-circuit/circuit/agent/frontend/data/interface/read-page-address.v1.feature), [its contract](../../live-circuit/circuit/agent/frontend/data/interface/read-page-address.v1.contract.json) and [its SEJ](../../live-circuit/circuit/agent/js/address.sej.json).
 
+Two more follow it:
+
+| Object | Feature | SEJ | How the page asks |
+| --- | --- | --- | --- |
+| Read answer | [Show what a read answered, or say why it can’t](../../live-circuit/circuit/agent/frontend/data/interface/read-answer.v1.feature) | [`read-answer.sej.json`](../../live-circuit/circuit/agent/js/read-answer.sej.json) | `readFrom(path, contract)` gives the settled answer. `fetched` gives the document, or throws the answer's code. |
+| Held document | [Hold a document to its contract](../../live-circuit/circuit/agent/frontend/data/interface/hold-document.v1.feature) | [`held-document.sej.json`](../../live-circuit/circuit/agent/js/held-document.sej.json) | `held(contract, document)`, and [`contract-holding.js`](../../live-circuit/circuit/agent/js/contract-holding.js) for a request, an answer or an outcome |
+
 ## The fifteen
 
 Parts and features say how much of `page.js` needs the object. They were counted by searching each part for the code that does this work, so read them as sizes, not as a proof. The outcomes are proposals: the feature settles them.
@@ -24,8 +31,8 @@ Parts and features say how much of `page.js` needs the object. They were counted
 | Object | The question it settles | Outcomes | Parts | Features | Starts from |
 | --- | --- | --- | ---: | ---: | --- |
 | **Page address** | What does this address open? | A view, a conversation, a project, a review request, nothing named | 17 | 8 | Reading is built. Writing an address for what is shown is not. |
-| **Read answer** | What came back from a read? | Answered, not published, refused, departs from its contract, unreachable | 56 | 16 | `call`, `failureOf`, `fetched` |
-| **Held document** | Does this document hold to its contract? | Holds, departs, not checked | 44 | 14 | [`contract-holding.js`](../../live-circuit/circuit/agent/js/contract-holding.js) |
+| **Read answer** | What came back from a read? | Answered, not published, refused, departs from its contract, unreachable | 56 | 16 | Built. Commands and runs still settle their own answers. |
+| **Held document** | Does this document hold to its contract? | Holds, departs, not checked | 44 | 14 | Built. [`contract-check.js`](../../live-circuit/circuit/contract-check.js) still finds what departs. |
 | **Followed run** | Where does this run stand? | Running, ended, refused, end not confirmed | 38 | 18 | `run-evidence.v1`, `agent-occurrence.v1` |
 | **Latest request** | Is this answer still the one being waited for? | Wanted, replaced by a newer one, left behind | 14 | 8 | The turn counters and `fk.D !== D` checks |
 | **Command readiness** | Can this be pressed now? | Ready, waits for named commands, answer differs from the rule | 12 | 5 | `needs.json`, `host-catalog-list.v1`, `project-place.v1` |
@@ -81,7 +88,7 @@ The December 8 [list of the estate's capabilities](../maintenance/evidence/2026-
 
 ## The order
 
-1. **Read answer**, with **Held document**. They need nothing else, 80 parts use them, and every other page writes the same thing for itself.
+1. **Read answer**, with **Held document**. Built. They need nothing else, and 80 parts use them. Run analysis and the API catalogue each write the same thing for themselves, and can use these.
 2. **Project revision** and **Save result**. Today each save in the page follows its own rules, and two windows can save over each other. One rule for both comes before the [save that names its revision](agent-page-traceability-2026-12-28.md#frontend-and-backend).
 3. **Latest request** and **Followed run**. The `stream` provider has to be written first.
 4. **Command readiness**, **Provider binding**, **Fixture result** and **Checkpoint**. They carry Build, Transform and Verify.
@@ -97,4 +104,19 @@ The December 8 [list of the estate's capabilities](../maintenance/evidence/2026-
 | The page before and after on 10 addresses, each with nothing kept, a kept screen, and the panel left open | 9 are the same. The tenth has an empty `conversation=`, which now names nothing, so the list of conversations opens. |
 | The page's opening in Chromium | 9 of 9 |
 
-The signed-in app was not checked. No approval is recorded for the two SEJ files, unlike the 24 converted before them.
+## How the read answer and the held document were checked
+
+| Check | Result |
+| --- | --- |
+| Their 24 cases, run on the frontend kernel | All reach their outcome |
+| 4,000 answers and 3,000 documents, against what `page.js` and `contract-holding.js` decided before | No difference |
+| The page before and after in a browser, with the list, a conversation, its live stream and a project's code each answered ten ways | All 40 draw the same |
+
+Some reads say more than they did:
+
+- A read of the estate or of a run names the API's own code, not `ESTATE_READ_FAILED` or `RUN_NOT_READ`.
+- A read that nothing answers is `API_UNREACHABLE` everywhere.
+- An answer that departs from its contract is named in the browser's console, with the places and no value.
+- A conversion kept under another contract says `ANSWER_DEPARTS_FROM_CONTRACT`, not `HTTP_200`.
+
+[The live check](agent-page-traceability-2026-12-28.md#how-the-page-was-checked) covers opening the page. No approval is recorded for the page's SEJ, unlike the 24 files converted before it.

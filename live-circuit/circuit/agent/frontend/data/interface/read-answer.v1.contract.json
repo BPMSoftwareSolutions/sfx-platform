@@ -1,0 +1,61 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A read is answered, or the page names why it wasn’t. This contract holds every part of the page to the same names.",
+ "feature": "frontend/data/interface/read-answer.v1.feature",
+ "service": {
+  "id": "read-answer",
+  "title": "Show what a read answered, or say why it can’t",
+  "consumer": "An engineer",
+  "goal": "I open something, and see what it holds or the code of what went wrong.",
+  "surface": "The Coding agent’s page, in a conversation and in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page asks what came back from each read. It is worked out in the page, by the feature’s own rules.",
+    "by": [
+     "read-answer"
+    ]
+   }
+  ],
+  "boundaries": "One circuit, compiled from its feature and run on the frontend kernel. It calls no provider and reads nothing itself. It is given the reply, and whether the answer holds (held-document.v1)."
+ },
+ "consumers": [
+  {
+   "id": "read-answer",
+   "word": "Read answer",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "read-answer-request.v1"
+   ],
+   "produces": [
+    "read-answer.v1"
+   ],
+   "serves": [
+    "read-answered",
+    "read-not-published",
+    "read-refused",
+    "read-departs",
+    "read-unreachable"
+   ],
+   "given": [
+    "the reply, by its HTTP status and body, and whether the answer holds to its contract"
+   ],
+   "when": [
+    "a read ends, however it ends"
+   ],
+   "then": [
+    "the answer is shown, or one code says why it isn’t"
+   ],
+   "never": [
+    "take a read that failed for one that found nothing",
+    "replace the code the API gave with another",
+    "carry any of the answer’s values"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "opening.test.mjs runs every case of the feature on the frontend kernel, and opens the page against an API that answers each way."
+   }
+  }
+ ]
+}

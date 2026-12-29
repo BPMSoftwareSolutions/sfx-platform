@@ -1,0 +1,1263 @@
+{
+ "$schema": "../../../../../.sej.schema.json",
+ "file": "agent/js/page/verify-repository.sej.json",
+ "of": "agent/js/page.sej.json",
+ "feature": "agent/frontend/data/resolution/features/verify-repository.v1.feature",
+ "module": {
+  "sources": {
+   "agent-page-press-project": {
+    "id": "agent-page-press-project",
+    "serves": {
+     "verify-repository.v1": {"request":"scenario-verification-request.v1","outcome":"scenario-verification.v1","scenarios":["review-operation"]},
+     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["debug-shortcuts"]}
+    },
+    "intent": "Run pressProject on the page instance that owns this port.",
+    "given": [{"name":"e"}],
+    "steps": [
+     {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"projectCam"}},"provider":"embody"},
+     {
+      "name": "when-2",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"take-1.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": true,
+        "else": {"op":"structural-equals","left":{"op":"path","path":"take-1.value.item"},"right":null}
+       },
+       "then": false,
+       "else": true
+      }
+     },
+     {
+      "name": "method-3",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"method","receiver":{"op":"path","path":"take-1.value.item"},"name":"dragged","optional":false,"args":{"op":"array","items":[]}}
+      },
+      "provider": "embody",
+      "when": {"op":"path","path":"when-2"}
+     },
+     {
+      "name": "value-4",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"take-1.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": true,
+        "else": {"op":"structural-equals","left":{"op":"path","path":"take-1.value.item"},"right":null}
+       },
+       "then": {"op":"literal","value":{"absent":true}},
+       "else": {"op":"path","path":"method-3.value.item"}
+      }
+     },
+     {
+      "name": "test-5",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"value-4"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"value-4"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-6","expression":{"op":"path","path":"test-5"}},
+     {
+      "name": "read-7",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"e"},"name":"detail"}},
+      "provider": "embody",
+      "when": {"op":"path","path":"when-6"}
+     },
+     {
+      "name": "value-8",
+      "expression": {"op":"if","when":{"op":"path","path":"test-5"},"then":{"op":"path","path":"read-7.value.item"},"else":{"op":"path","path":"value-4"}}
+     },
+     {
+      "name": "test-9",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"value-8"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"value-8"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-10","expression":{"op":"path","path":"test-9"}},
+     {
+      "name": "completion-11",
+      "expression": {
+       "op": "if",
+       "when": {"op":"path","path":"when-10"},
+       "then": {"op":"object","fields":{"kind":"return","value":{"op":"literal","value":{"absent":true}}}},
+       "else": null
+      }
+     },
+     {
+      "name": "read-12",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"e"},"name":"target"}},
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-11"},"right":null}
+     },
+     {
+      "name": "raise-13",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"raise","port":"inspect-chip","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"read-12.value.item"}}}]}}
+      },
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-11"},"right":null}
+     },
+     {
+      "name": "test-14",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"raise-13.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"raise-13.value.item"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-15","expression":{"op":"path","path":"test-14"}},
+     {
+      "name": "completion-16",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-15"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-11"},"right":null},"else":false},
+       "then": {"op":"object","fields":{"kind":"return","value":{"op":"literal","value":{"absent":true}}}},
+       "else": {"op":"path","path":"completion-11"}
+      }
+     },
+     {
+      "name": "read-17",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"e"},"name":"target"}},
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null}
+     },
+     {
+      "name": "method-18",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"read-17.value.item"},
+        "name": "closest",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":"[data-copy-source]"}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null}
+     },
+     {
+      "name": "let-19",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},
+       "then": {"op":"path","path":"method-18.value.item"},
+       "else": {"op":"literal","value":{"absent":true}}
+      }
+     },
+     {
+      "name": "test-20",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"let-19"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"let-19"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-21","expression":{"op":"path","path":"test-20"}},
+     {
+      "name": "when-22",
+      "expression": {
+       "op": "if",
+       "when": {"op":"path","path":"when-21"},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"let-19"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"let-19"},"right":null}
+        },
+        "then": false,
+        "else": true
+       },
+       "else": false
+      }
+     },
+     {
+      "name": "method-23",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"let-19"},
+        "name": "closest",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":".sr-source-tools"}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-22"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "value-24",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"let-19"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"let-19"},"right":null}
+        },
+        "then": {"op":"literal","value":{"absent":true}},
+        "else": {"op":"path","path":"method-23.value.item"}
+       },
+       "else": null
+      }
+     },
+     {
+      "name": "when-25",
+      "expression": {
+       "op": "if",
+       "when": {"op":"path","path":"when-21"},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"value-24"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"value-24"},"right":null}
+        },
+        "then": false,
+        "else": true
+       },
+       "else": false
+      }
+     },
+     {
+      "name": "method-26",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"value-24"},
+        "name": "querySelector",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":"a"}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-25"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "value-27",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"value-24"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"value-24"},"right":null}
+        },
+        "then": {"op":"literal","value":{"absent":true}},
+        "else": {"op":"path","path":"method-26.value.item"}
+       },
+       "else": null
+      }
+     },
+     {
+      "name": "when-28",
+      "expression": {
+       "op": "if",
+       "when": {"op":"path","path":"when-21"},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"value-27"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"value-27"},"right":null}
+        },
+        "then": false,
+        "else": true
+       },
+       "else": false
+      }
+     },
+     {
+      "name": "read-29",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"value-27"},"name":"href"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-28"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "value-30",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"value-27"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"value-27"},"right":null}
+        },
+        "then": {"op":"literal","value":{"absent":true}},
+        "else": {"op":"path","path":"read-29.value.item"}
+       },
+       "else": null
+      }
+     },
+     {
+      "name": "let-31",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false},
+       "then": {"op":"path","path":"value-30"},
+       "else": {"op":"literal","value":{"absent":true}}
+      }
+     },
+     {
+      "name": "take-32",
+      "expression": {"op":"object","fields":{"action":"take","name":"fk"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "read-33",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-32.value.item"},"name":"D"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "read-34",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-33.value.item"},"name":"resolution"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "read-35",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-34.value.item"},"name":"review"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "read-36",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-35.value.item"},"name":"words"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "let-37",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false},
+       "then": {"op":"path","path":"read-36.value.item"},
+       "else": {"op":"literal","value":{"absent":true}}
+      }
+     },
+     {
+      "name": "test-38",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"let-31"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"let-31"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-39","expression":{"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"path","path":"test-38"},"else":false}},
+     {
+      "name": "global-40",
+      "expression": {"op":"object","fields":{"action":"global","name":"navigator"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-39"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "read-41",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"global-40.value.item"},"name":"clipboard"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-39"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "method-42",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"read-41.value.item"},
+        "name": "writeText",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"let-31"}}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-39"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "bind-43",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"bind","port":"on-line-4229","captures":{"op":"object","fields":{"copy":{"op":"path","path":"let-19"},"words":{"op":"path","path":"let-37"}}}}
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-39"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "bind-44",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "bind",
+        "port": "on-line-4230",
+        "captures": {"op":"object","fields":{"copy":{"op":"path","path":"let-19"},"words":{"op":"path","path":"let-37"},"href":{"op":"path","path":"let-31"}}}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-39"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "method-45",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"method-42.value.item"},
+        "name": "then",
+        "optional": false,
+        "args": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"item":{"op":"path","path":"bind-43.value.item"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"bind-44.value.item"}}}
+         ]
+        }
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-39"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false}
+     },
+     {
+      "name": "completion-46",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-21"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-16"},"right":null},"else":false},
+       "then": {"op":"object","fields":{"kind":"return","value":{"op":"literal","value":{"absent":true}}}},
+       "else": {"op":"path","path":"completion-16"}
+      }
+     },
+     {
+      "name": "read-47",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"e"},"name":"target"}},
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null}
+     },
+     {
+      "name": "method-48",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"read-47.value.item"},
+        "name": "closest",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":".ed-code textarea"}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null}
+     },
+     {
+      "name": "let-49",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},
+       "then": {"op":"path","path":"method-48.value.item"},
+       "else": {"op":"literal","value":{"absent":true}}
+      }
+     },
+     {
+      "name": "test-50",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"let-49"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"let-49"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-51","expression":{"op":"path","path":"test-50"}},
+     {
+      "name": "take-52",
+      "expression": {"op":"object","fields":{"action":"take","name":"fk"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-51"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "read-53",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-52.value.item"},"name":"S"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-51"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "read-54",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-53.value.item"},"name":"resolution"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-51"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "read-55",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-54.value.item"},"name":"ide"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-51"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "read-56",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-55.value.item"},"name":"frames"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-51"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "read-57",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-56.value.item"},"name":"length"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-51"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "value-58",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},
+       "then": {"op":"if","when":{"op":"path","path":"test-50"},"then":{"op":"path","path":"read-57.value.item"},"else":{"op":"path","path":"let-49"}},
+       "else": null
+      }
+     },
+     {
+      "name": "test-59",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"value-58"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"value-58"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-60","expression":{"op":"path","path":"test-59"}},
+     {
+      "name": "raise-61",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"raise","port":"caret-line","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"let-49"}}}]}}
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-60"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "operate-62",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "operate",
+        "name": "+",
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":"ide:caret:"}},{"op":"object","fields":{"item":{"op":"path","path":"raise-61.value.item"}}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-60"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "raise-63",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"raise","port":"project-press","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"operate-62.value.item"}}}]}}
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-60"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false}
+     },
+     {
+      "name": "completion-64",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-60"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-46"},"right":null},"else":false},
+       "then": {"op":"object","fields":{"kind":"return","value":{"op":"path","path":"raise-63.value.item"}}},
+       "else": {"op":"path","path":"completion-46"}
+      }
+     },
+     {
+      "name": "read-65",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"e"},"name":"target"}},
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-64"},"right":null}
+     },
+     {
+      "name": "method-66",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"read-65.value.item"},
+        "name": "closest",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":"[data-t]"}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-64"},"right":null}
+     },
+     {
+      "name": "let-67",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-64"},"right":null},
+       "then": {"op":"path","path":"method-66.value.item"},
+       "else": {"op":"literal","value":{"absent":true}}
+      }
+     },
+     {
+      "name": "value-68",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-64"},"right":null},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {"op":"structural-equals","left":{"op":"path","path":"let-67"},"right":{"op":"literal","value":{"absent":true}}},
+          "then": false,
+          "else": true
+         },
+         "then": {"op":"if","when":{"op":"path","path":"let-67"},"then":true,"else":false},
+         "else": false
+        },
+        "then": false,
+        "else": true
+       },
+       "else": null
+      }
+     },
+     {
+      "name": "test-69",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"value-68"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": false,
+         "else": true
+        },
+        "then": {"op":"if","when":{"op":"path","path":"value-68"},"then":true,"else":false},
+        "else": false
+       },
+       "then": false,
+       "else": true
+      }
+     },
+     {"name":"when-70","expression":{"op":"path","path":"test-69"}},
+     {
+      "name": "method-71",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"let-67"},
+        "name": "matches",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":"input,textarea,:disabled"}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-70"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-64"},"right":null},"else":false}
+     },
+     {
+      "name": "value-72",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-64"},"right":null},
+       "then": {"op":"if","when":{"op":"path","path":"test-69"},"then":{"op":"path","path":"method-71.value.item"},"else":{"op":"path","path":"value-68"}},
+       "else": null
+      }
+     },
+     {
+      "name": "test-73",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"value-72"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"value-72"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-74","expression":{"op":"path","path":"test-73"}},
+     {
+      "name": "completion-75",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-74"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-64"},"right":null},"else":false},
+       "then": {"op":"object","fields":{"kind":"return","value":{"op":"literal","value":{"absent":true}}}},
+       "else": {"op":"path","path":"completion-64"}
+      }
+     },
+     {
+      "name": "read-76",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"let-67"},"name":"dataset"}},
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-75"},"right":null}
+     },
+     {
+      "name": "read-77",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-76.value.item"},"name":"t"}},
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-75"},"right":null}
+     },
+     {
+      "name": "let-78",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-75"},"right":null},
+       "then": {"op":"path","path":"read-77.value.item"},
+       "else": {"op":"literal","value":{"absent":true}}
+      }
+     },
+     {
+      "name": "value-79",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-75"},"right":null},
+       "then": {"op":"structural-equals","left":{"op":"path","path":"let-78"},"right":"keep:again"},
+       "else": null
+      }
+     },
+     {
+      "name": "test-80",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"value-79"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"value-79"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-81","expression":{"op":"path","path":"test-80"}},
+     {
+      "name": "raise-82",
+      "expression": {"op":"object","fields":{"action":"raise","port":"keep-again","args":{"op":"array","items":[]}}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-81"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-75"},"right":null},"else":false}
+     },
+     {
+      "name": "completion-83",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-81"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-75"},"right":null},"else":false},
+       "then": {"op":"object","fields":{"kind":"return","value":{"op":"path","path":"raise-82.value.item"}}},
+       "else": {"op":"path","path":"completion-75"}
+      }
+     },
+     {
+      "name": "method-84",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"let-78"},
+        "name": "startsWith",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":"cam:"}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-83"},"right":null}
+     },
+     {
+      "name": "test-85",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"method-84.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"method-84.value.item"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-86","expression":{"op":"path","path":"test-85"}},
+     {
+      "name": "take-87",
+      "expression": {"op":"object","fields":{"action":"take","name":"projectCam"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-86"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-83"},"right":null},"else":false}
+     },
+     {
+      "name": "when-88",
+      "expression": {
+       "op": "if",
+       "when": {"op":"path","path":"when-86"},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"take-87.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"take-87.value.item"},"right":null}
+        },
+        "then": false,
+        "else": true
+       },
+       "else": false
+      }
+     },
+     {
+      "name": "method-89",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"let-78"},
+        "name": "slice",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":4}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-88"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-83"},"right":null},"else":false}
+     },
+     {
+      "name": "method-90",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"take-87.value.item"},
+        "name": "command",
+        "optional": false,
+        "args": {
+         "op": "array",
+         "items": [{"op":"object","fields":{"item":{"op":"path","path":"method-89.value.item"}}},{"op":"object","fields":{"item":{"op":"path","path":"let-67"}}}]
+        }
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-88"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-83"},"right":null},"else":false}
+     },
+     {
+      "name": "value-91",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-86"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-83"},"right":null},"else":false},
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"take-87.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+         "then": true,
+         "else": {"op":"structural-equals","left":{"op":"path","path":"take-87.value.item"},"right":null}
+        },
+        "then": {"op":"literal","value":{"absent":true}},
+        "else": {"op":"path","path":"method-90.value.item"}
+       },
+       "else": null
+      }
+     },
+     {
+      "name": "completion-92",
+      "expression": {
+       "op": "if",
+       "when": {"op":"if","when":{"op":"path","path":"when-86"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-83"},"right":null},"else":false},
+       "then": {"op":"object","fields":{"kind":"return","value":{"op":"path","path":"value-91"}}},
+       "else": {"op":"path","path":"completion-83"}
+      }
+     },
+     {
+      "name": "test-93",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"let-78"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"let-78"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-94","expression":{"op":"path","path":"test-93"}},
+     {
+      "name": "take-95",
+      "expression": {"op":"object","fields":{"action":"take","name":"fk"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "read-96",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-95.value.item"},"name":"D"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "read-97",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-96.value.item"},"name":"resolution"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "take-98",
+      "expression": {"op":"object","fields":{"action":"take","name":"fk"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "read-99",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-98.value.item"},"name":"S"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "read-100",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-99.value.item"},"name":"resolution"}},
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "import-101",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "import",
+        "name": "resolution.targets",
+        "args": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"item":{"op":"path","path":"read-97.value.item"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"read-100.value.item"}}}
+         ]
+        }
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "method-102",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "method",
+        "receiver": {"op":"path","path":"import-101.value.item"},
+        "name": "has",
+        "optional": false,
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"let-78"}}}]}
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-94"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "value-103",
+      "expression": {
+       "op": "if",
+       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},
+       "then": {"op":"if","when":{"op":"path","path":"test-93"},"then":{"op":"path","path":"method-102.value.item"},"else":{"op":"path","path":"let-78"}},
+       "else": null
+      }
+     },
+     {
+      "name": "test-104",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"value-103"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"value-103"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-105","expression":{"op":"path","path":"test-104"}},
+     {
+      "name": "raise-106",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"raise","port":"project-press","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"let-78"}}}]}}
+      },
+      "provider": "embody",
+      "when": {"op":"if","when":{"op":"path","path":"when-105"},"then":{"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},"else":false}
+     },
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-92.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-92"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-92.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-on-line-4229": {
+    "id": "agent-page-on-line-4229",
+    "serves": {
+     "verify-repository.v1": {"request":"scenario-verification-request.v1","outcome":"scenario-verification.v1","scenarios":["review-operation"]},
+     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["debug-shortcuts"]}
+    },
+    "intent": "Run on-line-4229 on the page instance that owns this port.",
+    "given": [{"name":"captures","type":"object"}],
+    "steps": [
+     {
+      "name": "read-1",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"captures.words"},"name":"copied"}},
+      "provider": "embody"
+     },
+     {
+      "name": "write-2",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"write","receiver":{"op":"path","path":"captures.copy"},"name":"textContent","value":{"op":"path","path":"read-1.value.item"}}
+      },
+      "provider": "embody"
+     },
+     {"name":"answer","expression":{"op":"object","fields":{"failed":false,"value":{"op":"literal","value":{"absent":true}}}}}
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-on-line-4230": {
+    "id": "agent-page-on-line-4230",
+    "serves": {
+     "verify-repository.v1": {"request":"scenario-verification-request.v1","outcome":"scenario-verification.v1","scenarios":["review-operation"]},
+     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["debug-shortcuts"]}
+    },
+    "intent": "Run on-line-4230 on the page instance that owns this port.",
+    "given": [{"name":"captures","type":"object"}],
+    "steps": [
+     {
+      "name": "read-1",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"captures.words"},"name":"manual"}},
+      "provider": "embody"
+     },
+     {
+      "name": "operate-2",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "operate",
+        "name": "+",
+        "args": {"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"read-1.value.item"}}},{"op":"object","fields":{"item":" "}}]}
+       }
+      },
+      "provider": "embody"
+     },
+     {
+      "name": "operate-3",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "operate",
+        "name": "+",
+        "args": {
+         "op": "array",
+         "items": [{"op":"object","fields":{"item":{"op":"path","path":"operate-2.value.item"}}},{"op":"object","fields":{"item":{"op":"path","path":"captures.href"}}}]
+        }
+       }
+      },
+      "provider": "embody"
+     },
+     {
+      "name": "write-4",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"write","receiver":{"op":"path","path":"captures.copy"},"name":"textContent","value":{"op":"path","path":"operate-3.value.item"}}
+      },
+      "provider": "embody"
+     },
+     {"name":"answer","expression":{"op":"object","fields":{"failed":false,"value":{"op":"literal","value":{"absent":true}}}}}
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   }
+  },
+  "trace": {
+   "agent-page-press-project": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4223,"at":"take-1"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4223,"at":"when-2"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4223,"at":"method-3"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4223,"at":"value-4"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4223,"at":"test-5"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4223,"at":"when-6"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4223,"at":"read-7"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4223,"at":"value-8"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4223,"at":"test-9"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4223,"at":"when-10"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4223,"at":"completion-11"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4224,"at":"read-12"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4224,"at":"raise-13"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4224,"at":"test-14"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4224,"at":"when-15"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4224,"at":"completion-16"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4225,"at":"read-17"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4225,"at":"method-18"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4225,"at":"let-19"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4226,"at":"test-20"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4226,"at":"when-21"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4227,"at":"when-22"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4227,"at":"method-23"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4227,"at":"value-24"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4227,"at":"when-25"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4227,"at":"method-26"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4227,"at":"value-27"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4227,"at":"when-28"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4227,"at":"read-29"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4227,"at":"value-30"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4227,"at":"let-31"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4228,"at":"take-32"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4228,"at":"read-33"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4228,"at":"read-34"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4228,"at":"read-35"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4228,"at":"read-36"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4228,"at":"let-37"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4229,"at":"test-38"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4229,"at":"when-39"},
+    {"form":"port:global","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4229,"at":"global-40"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4229,"at":"read-41"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4229,"at":"method-42"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4229,"at":"bind-43"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4230,"at":"bind-44"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4229,"at":"method-45"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4231,"at":"completion-46"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4234,"at":"read-47"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4234,"at":"method-48"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4234,"at":"let-49"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4235,"at":"test-50"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4235,"at":"when-51"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"take-52"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"read-53"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"read-54"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"read-55"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"read-56"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"read-57"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4235,"at":"value-58"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4235,"at":"test-59"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4235,"at":"when-60"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"raise-61"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"operate-62"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4235,"at":"raise-63"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4235,"at":"completion-64"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4236,"at":"read-65"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4236,"at":"method-66"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4236,"at":"let-67"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4237,"at":"value-68"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4237,"at":"test-69"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4237,"at":"when-70"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4237,"at":"method-71"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4237,"at":"value-72"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4237,"at":"test-73"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4237,"at":"when-74"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4237,"at":"completion-75"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4238,"at":"read-76"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4238,"at":"read-77"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4238,"at":"let-78"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4239,"at":"value-79"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4239,"at":"test-80"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4239,"at":"when-81"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4239,"at":"raise-82"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4239,"at":"completion-83"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4240,"at":"method-84"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4240,"at":"test-85"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4240,"at":"when-86"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4240,"at":"take-87"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4240,"at":"when-88"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4240,"at":"method-89"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4240,"at":"method-90"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4240,"at":"value-91"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4240,"at":"completion-92"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4241,"at":"test-93"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4241,"at":"when-94"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"take-95"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"read-96"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"read-97"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"take-98"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"read-99"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"read-100"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"import-101"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"method-102"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":4241,"at":"value-103"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4241,"at":"test-104"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":4241,"at":"when-105"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4241,"at":"raise-106"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":4222,"at":"answer"}
+   ],
+   "agent-page-on-line-4229": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4229,"at":"read-1"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4229,"at":"write-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":4229,"at":"answer"}
+   ],
+   "agent-page-on-line-4230": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4230,"at":"read-1"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4230,"at":"operate-2"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4230,"at":"operate-3"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":4230,"at":"write-4"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":4230,"at":"answer"}
+   ]
+  }
+ }
+}

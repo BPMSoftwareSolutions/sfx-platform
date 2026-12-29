@@ -19,8 +19,14 @@ function refused(code) {
 
 const isPrimitive = (/** @type {any} */ v) => v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
 const isObject = (/** @type {any} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** Each path a source writes, split once. @type {Map<any, string[]>} */
+const split = new Map();
+/** @param {any} path */
+const segmentsOf = (path) => { let s = split.get(path); if (!s) split.set(path, s = String(path ?? '').split('.').filter(Boolean)); return s; };
 /** @param {any} source @param {string} path */
-export const valueAt = (source, path = '') => String(path ?? '').split('.').filter(Boolean).reduce((v, s) => v?.[s], source) ?? null;
+export const valueAt = (source, path = '') => { let v = source; for (const s of segmentsOf(path)) v = v?.[s]; return v ?? null; };
+/** A literal's own copy, so nothing that takes it can change the source. @param {any} v @returns {any} */
+const copied = (v) => (v === null || typeof v !== 'object' ? v : Array.isArray(v) ? v.map(copied) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copied(x)])));
 /** @param {any} v */
 function truthy(v) {
   if (v === null || v === undefined || v === false) return false;
@@ -207,7 +213,7 @@ function evaluateNode(x, scope, named) {
     case 'structural-equals': return canonicalJson(ev(x.left)) === canonicalJson(ev(x.right));
     case 'json-canonical': return canonicalJson(ev(x.value));
     case 'matches': { const v = ev(x.value); if (typeof v !== 'string') refused('OPERAND_NOT_TEXT'); const m = new RegExp(x.pattern, 'u').exec(v); return m !== null && m.index === 0 && m[0].length === v.length; }
-    case 'literal': return structuredClone(x.value);
+    case 'literal': return copied(x.value);
     case 'path': return valueAt(scope[x.from ?? 'input'], x.path);
     case 'object': return Object.fromEntries(Object.entries(x.fields).map(([k, v]) => [k, ev(v) ?? null]));
     case 'array': return x.items.map((/** @type {any} */ i) => ev(i) ?? null);

@@ -150,7 +150,7 @@ This is an engineering finding. The page adapter was built to qualify the consol
 - It calls any method except a short unsafe list, `eval`, `Function`, timers given text and `on…` attributes.
   `fetch` is not on that list.
 - Today's preview frame is sandboxed with `allow-scripts allow-same-origin`
-  ([`agent/js/page.js`](../../live-circuit/circuit/agent/js/page.js), `placePreview`).
+  ([`agent/js/page.js`](../../live-circuit/circuit/retirement/agent/js/page.js), `placePreview`).
 
 So a project's page, run through the adapter in that frame, could reach `window.parent`, the person's storage,
 and the API with the person's session. A project's code is not trusted the way the console's own files are.

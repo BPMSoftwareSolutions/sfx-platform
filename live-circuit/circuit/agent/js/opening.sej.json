@@ -4767,13 +4767,13 @@
       "kernel": "node-page",
       "profile": "node-page/embody",
       "entry": "kernel/js/controller.js#embody",
-      "digest": "sha256:e88513ca2e31c8d676c2508a090b3e25ac8a15f6a8b1c1b209aba16a9a2ab049"
+      "digest": "sha256:20f97da2286d16bbf7fe656ec4f74a9209fe1079eaf97e31fd425969b9a24a00"
     },
     "clock": {
       "kernel": "node-page",
       "profile": "node-page/clock",
       "entry": "kernel/js/controller.js#clock",
-      "digest": "sha256:e88513ca2e31c8d676c2508a090b3e25ac8a15f6a8b1c1b209aba16a9a2ab049"
+      "digest": "sha256:20f97da2286d16bbf7fe656ec4f74a9209fe1079eaf97e31fd425969b9a24a00"
     }
   }
 }

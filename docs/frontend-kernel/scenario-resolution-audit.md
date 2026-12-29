@@ -36,7 +36,7 @@ points to [proposal ccb8d4f7](https://sidefx-web-staging.azurewebsites.net/circu
 It predates the two digests. The [compatibility rule](project-scenarios.md#two-digests) allows
 the older display for that document. The missing path is to resolve it into the new form.
 The draft on fresh open therefore does not establish that scenarios were absent. The page
-reads the saved text, but its [revision lookup](../../live-circuit/circuit/agent/js/page.js#L860)
+reads the saved text, but its [revision lookup](../../live-circuit/circuit/retirement/agent/js/page.js#L860)
 uses an in-memory map and the [board](../../live-circuit/circuit/agent/js/ide.js#L585) suppresses
 scenarios until the revision is available.
 

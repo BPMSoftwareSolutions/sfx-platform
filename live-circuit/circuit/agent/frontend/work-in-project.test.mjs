@@ -123,7 +123,7 @@ test('a press the page answers itself (Compile feature, binding from the estate,
   const x = waited(shut());
   for (const t of ['build:compile', 'build:stage:bind', 'build:send-request']) assert.deepEqual(movedOn(x, t).said, [], t);
   for (const t of ['lay:peek:inspector', 'theme', 'close', 'explorer']) assert.equal(movedOn(x, t), x, t);
-  const page = readFileSync(new URL('../js/page.js', import.meta.url), 'utf8'), press = page.slice(page.indexOf('function projectPress('));
+  const page = readFileSync(new URL('../../retirement/agent/js/page.js', import.meta.url), 'utf8'), press = page.slice(page.indexOf('function projectPress('));
   assert.ok(press.indexOf('resolution.movedOn(') > 0 && press.indexOf('resolution.movedOn(') < press.indexOf('compileProjectFeature('), 'the page asks before it answers any press');
 });
 test('what Build says is on the screen wherever the engineer keeps the Inspector', () => {

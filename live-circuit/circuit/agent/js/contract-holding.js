@@ -18,11 +18,11 @@
  * The composers below are pure: each writes the request or the outcome of one feature from what the page already knows.
  */
 import { problems, inlined, unknown } from '../../contract-check.js';
+// Whether a document holds, and what is said when it doesn't: SEJ, compiled from data/interface/hold-document.v1.feature.
+import { heldDocument } from './held-document.js';
 
-export const REQUEST_DEPARTS = 'REQUEST_DEPARTS_FROM_CONTRACT';
-export const ANSWER_DEPARTS = 'ANSWER_DEPARTS_FROM_CONTRACT';
-export const OUTCOME_DEPARTS = 'OUTCOME_DEPARTS_FROM_CONTRACT';
-
+/** What departs is said in the console, by its places alone. @param {any} h a held-document.v1 */
+export const told = (h) => console.error(h.code, h.contract, h.places.join(' '));
 /** What an agent command writes. */
 const OCCURRENCE = 'agent-occurrence.v1';
 /** The reads whose reply is held by the contract its body names. */
@@ -30,7 +30,7 @@ const READS = new Set(['circuit-catalog.v1', 'capability-operations.v1']);
 /** The members of an occurrence the page reads as an id or as words. */
 const NAMED = ['conversationId', 'projectId', 'code', 'detail'];
 /** An admitted command whose result can't be told: it may have been kept, so it is never sent again without the engineer's word. */
-const UNTOLD = new Set(['RUN_UNFINISHED', 'AGENT_OCCURRENCE_INVALID', ANSWER_DEPARTS]);
+const UNTOLD = new Set(['RUN_UNFINISHED', 'AGENT_OCCURRENCE_INVALID', 'ANSWER_DEPARTS_FROM_CONTRACT']);
 
 /**
  * @param {{ files: Record<string, string>, answers?: Record<string, string>, loaded: Map<string, any>, read: (file: string) => Promise<any>, told?: (departure: { code: string, contract: string, places: string[] }) => void, patience?: number }} io
@@ -78,22 +78,23 @@ export function holding({ files, answers = {}, loaded, read, told = () => {}, pa
     if (doc && typeof doc === 'object') before.set(doc, (before.get(doc) ?? new Map()).set(id, found));
     return found;
   }
+  /** Whether a document holds now (held-document.v1). @param {'request' | 'answer' | 'outcome'} kind @param {string} id @param {any} doc */
+  const holds = async (kind, id, doc) => heldDocument(kind, id, await departures(id, doc));
   // Only the places are told: a reason can carry the first characters of a value.
-  const tell = (/** @type {string} */ code, /** @type {string} */ contract, /** @type {string[]} */ found) =>
-    told({ code, contract, places: found.map((p) => p.split(': ')[0]) });
+  const tell = (/** @type {any} */ h) => told({ code: h.code, contract: h.contract, places: h.places });
 
   /** @param {any} doc @returns {Promise<{ ok: boolean, held: boolean, code: string | null, says: string | null }>} */
   async function request(doc) {
-    const found = doc ? await departures(doc.contractId, doc) : null;
-    if (!found?.length) return { ok: true, held: !!found, code: null, says: null };
-    return { ok: false, held: true, code: REQUEST_DEPARTS, says: REQUEST_DEPARTS + ' · ' + found[0].replace(/^\$\.?/, '') };
+    if (!doc) return { ok: true, held: false, code: null, says: null };
+    const { status, code, says } = await holds('request', doc.contractId, doc);
+    return { ok: status !== 'DEPARTS', held: status !== 'NOT_CHECKED', code, says };
   }
   /** @param {string} id @param {any} doc */
   async function answer(id, doc) {
-    const found = await departures(id, doc);
-    if (!found?.length) return doc;
-    tell(ANSWER_DEPARTS, id, found);
-    throw Error(ANSWER_DEPARTS);
+    const h = await holds('answer', id, doc);
+    if (h.status !== 'DEPARTS') return doc;
+    tell(h);
+    throw Error(h.code);
   }
   /** @param {any} reply a read's { status, body } @returns {Promise<any>} */
   async function readReply(reply) {
@@ -104,14 +105,14 @@ export function holding({ files, answers = {}, loaded, read, told = () => {}, pa
   async function command(id, receipt) {
     const contract = Object.hasOwn(answers, id) ? answers[id] : null, out = receipt?.output;
     if (!contract || !receipt || !('output' in receipt)) return receipt;
-    const found = await departures(contract, out);
-    if (!found?.length) return receipt;
-    tell(ANSWER_DEPARTS, contract, found);
+    const h = await holds('answer', contract, out);
+    if (h.status !== 'DEPARTS') return receipt;
+    tell(h);
     // Kept or refused is what the command decided. A member that departs is dropped, and never turns one into the other.
     if (contract === OCCURRENCE && (out?.status === 'KEPT' && (out.command ?? id) === id || out?.status === 'REFUSED'))
       return { ...receipt, output: { ...out, ...Object.fromEntries(NAMED.filter((k) => out[k] != null && typeof out[k] !== 'string').map((k) => [k, null])) } };
     const { output: _, ...rest } = receipt;
-    return { ...rest, code: ANSWER_DEPARTS };
+    return { ...rest, code: h.code };
   }
   /** @param {any} doc @returns {Promise<{ ok: boolean, held: boolean }>} */
   async function outcome(doc) {
@@ -119,10 +120,9 @@ export function holding({ files, answers = {}, loaded, read, told = () => {}, pa
       const said = JSON.stringify(doc);
       if (!doc || said === last) return { ok: true, held: false };
       last = said;
-      const found = await departures(doc.contractId, doc);
-      if (!found?.length) return { ok: true, held: !!found };
-      tell(OUTCOME_DEPARTS, doc.contractId, found);
-      return { ok: false, held: true };
+      const h = await holds('outcome', doc.contractId, doc);
+      if (h.status === 'DEPARTS') tell(h);
+      return { ok: h.status !== 'DEPARTS', held: h.status !== 'NOT_CHECKED' };
     } catch { return { ok: false, held: false }; }
   }
   /** @template T @param {Promise<T>} work @param {(error: unknown, value?: T) => any} compose @returns {Promise<T>} */
@@ -142,8 +142,8 @@ export function holding({ files, answers = {}, loaded, read, told = () => {}, pa
     if (looked.get(what) !== key) return codes;
     try {
       for (const [i, doc] of compose().entries()) {
-        const found = await departures(doc.contractId, doc), code = i ? OUTCOME_DEPARTS : REQUEST_DEPARTS;
-        if (found?.length) { tell(code, doc.contractId, found); codes.push(code); }
+        const h = await holds(i ? 'outcome' : 'request', doc.contractId, doc);
+        if (h.status === 'DEPARTS') { tell(h); codes.push(h.code); }
       }
     } catch { /* A look that can't be composed changes nothing of what is drawn. */ }
     return codes;

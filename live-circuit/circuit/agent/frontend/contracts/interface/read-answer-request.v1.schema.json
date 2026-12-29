@@ -1,0 +1,68 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/read-answer-request.v1.json",
+ "title": "What a read answered: what is asked",
+ "description": "What answered a read, and whether the answer holds to its contract.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "reply",
+  "held"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "read-answer-request.v1"
+  },
+  "reply": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "body"
+   ],
+   "properties": {
+    "status": {
+     "type": "integer",
+     "minimum": 100,
+     "maximum": 599
+    },
+    "body": {}
+   },
+   "description": "What answered, by its HTTP status and its body; null when nothing did."
+  },
+  "held": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "contractId",
+    "status",
+    "code"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "held-document.v1"
+    },
+    "status": {
+     "enum": [
+      "HOLDS",
+      "NOT_CHECKED",
+      "DEPARTS"
+     ]
+    },
+    "code": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "description": "Whether the answer holds to its contract, as held-document.v1 says it; null when it wasn’t held."
+  }
+ }
+}

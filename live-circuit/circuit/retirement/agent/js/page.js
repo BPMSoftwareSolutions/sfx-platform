@@ -38,7 +38,7 @@ import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { openSej } from '../../kernel/js/open-sej.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts, registry } from './data.js';
-import { holding, startAsked, startEnded, notMade, runLeft, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, fileShown, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
+import { holding, told, startAsked, startEnded, notMade, runLeft, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, fileShown, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
 import { read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import { boardCamera } from './boardcam.js';
 import { inferMeaning } from './infer-meaning.js';
@@ -119,25 +119,46 @@ async function call(path, init = {}) {
   try { body = await r.json(); } catch { /* a body that is no JSON says nothing more than its status */ }
   return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
 }
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
+//   @scenario:read-departs @scenario:read-unreachable
+// @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:document-holds @scenario:answer-departs
+//   @scenario:contract-unread
+// What a read came back with, and whether a document holds to its contract. Each is settled once, by the SEJ compiled from its feature:
+// agent/js/read-answer.sej.json and agent/js/held-document.sej.json.
+const { readAnswer } = await openSej('agent/js/read-answer.sej.json'), { heldDocument } = await openSej('agent/js/held-document.sej.json');
+/** What came back (read-answer.v1), from what `call` answered, or null where nothing did. @param {any} r @param {any} [h] whether the answer holds */
+const cameBack = (r, h = null) => readAnswer(r && { status: r.status, body: r.body }, h);
 /** Whether a code says the command is not published. @param {string | null | undefined} code */
-const absentOf = (code) => !!code && C.absent.includes(code);
-/** A read's failure, as the state keeps it. @param {{ status: number, code: string | null }} r */
-const failureOf = (r) => ({ state: absentOf(r.code) ? 'absent' : 'refused', code: r.code ?? `HTTP_${r.status}` });
-/** A document a read answered, held to its contract, or the departures said as a refusal. @param {string} contract @param {any} doc */
-function held(contract, doc) {
-  const departures = problems(contracts.get(contract), doc);
-  return departures.length ? { ok: false, code: 'ANSWER_DEPARTS_FROM_CONTRACT', departures } : { ok: true };
+const absentOf = (code) => cameBack({ status: 404, body: { code } }).status === 'NOT_PUBLISHED';
+/** An answer held to its contract (held-document.v1), by the contract's id. @param {string} id @param {any} doc @param {any} [schema] */
+function held(id, doc, schema = contracts.get(registry.interfaceContracts[id])) {
+  const h = heldDocument('answer', id, problems(schema, doc));
+  if (h.status === 'DEPARTS') told(h);
+  return h;
 }
+/**
+ * A read: what came back (read-answer.v1), with the document in it where it can be shown.
+ * @param {string} path @param {string} [contract] the one its answer is held to @param {(body: any) => any} [docOf] the document in the body
+ */
+async function readFrom(path, contract, docOf = (body) => body) {
+  const r = await call(path).catch(() => null), doc = r?.status === 200 ? docOf(r.body) : null;
+  const a = cameBack(r, contract && r?.status === 200 ? held(contract, doc) : null);
+  return { ...a, doc: a.status === 'ANSWERED' ? doc : null };
+}
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:name-unread-conversation
+//   @scenario:open-run-circuit
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
+// @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:document-holds @scenario:request-departs
+//   @scenario:answer-departs @scenario:outcome-departs @scenario:contract-unread
 /** The page's interface contracts, held as it runs, each read when it is first needed. A departure no window can show is said in the console, by its places alone. */
 const holder = holding({ files: registry.interfaceContracts, loaded: contracts,
   answers: { ...Object.fromEntries(C.commands.filter((/** @type {any} */ c) => c.answers).map((/** @type {any} */ c) => [c.id, c.answers])),
     [CONVERTER]: `${CONVERTER}-result.v1`, [W.frontend.convert.inference.capability]: W.frontend.convert.inference.outcome },
-  read: async (file) => { const r = await call(`/circuit/agent/${file}`); if (r.status !== 200) throw Error('CONTRACT_UNREAD'); return r.body; },
-  told: (/** @type {any} */ d) => console.error(d.code, d.contract, d.places.join(' ')) });
+  read: (file) => fetched(`/circuit/agent/${file}`), told });
 /** A line, turn or queue an occurrence carries, held to the conversation's own definitions of it. @param {any} ev */
 function partHeld(ev) {
   const conversation = contracts.get('contracts/conversation.schema.json');
-  const part = (/** @type {string} */ def, /** @type {any} */ value) => problems({ $defs: conversation.$defs, $ref: `#/$defs/${def}` }, value).length === 0;
+  const part = (/** @type {string} */ def, /** @type {any} */ value) => held('agent-conversation.v1', value, { $defs: conversation.$defs, $ref: `#/$defs/${def}` }).status !== 'DEPARTS';
   if (ev.event === 'line') return part('line', ev.data.line);
   if (ev.event === 'turn') return part('turn', { lines: [], ...ev.data.turn });
   if (ev.event === 'queue') return ev.data.queue.every((/** @type {any} */ q) => part('queued', q));
@@ -265,6 +286,8 @@ function addressed() {
 }
 
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-evidence
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
+//   @scenario:read-departs @scenario:read-unreachable
 //   calls estate-circuits → agent-declaration.v1
 //   calls run-reads → agent-code-run.v1, agent-inspection.v1, agent-program.v1, agent-proposal.v1, agent-repository.v1, run-evidence.v1
 // ------------------------------------------------------------------ an attached code file's program, in the conversation
@@ -278,8 +301,8 @@ let cm = null;
 /** @type {Promise<any> | null} */
 let programEngine = null;
 /** The contract each output is held to, by what it is. @type {Record<string, string>} */
-const OUTPUT = { program: 'contracts/program.schema.json', repository: 'contracts/repository.schema.json', 'code-run': 'contracts/code-run.schema.json', proposal: 'contracts/proposal.schema.json',
-  inspection: 'contracts/inspection.schema.json', declaration: 'contracts/declaration.schema.json' };
+const OUTPUT = { program: 'agent-program.v1', repository: 'agent-repository.v1', 'code-run': 'agent-code-run.v1', proposal: 'agent-proposal.v1',
+  inspection: 'agent-inspection.v1', declaration: 'agent-declaration.v1' };
 /** Where each output is read: a run's output by the run, a declaration by the digest a line pins (read-declaration), as it is written. */
 const OUTPUT_PATH = (/** @type {string} */ as, /** @type {string} */ key) => (as === 'declaration' ? `/workspace/declarations/${key}` : `/workspace/runs/${encodeURIComponent(key)}/output`);
 /** The outputs waiting to be read, in the order they were wanted, and how many are being read: two at a time, as Maintenance reads circuits. */
@@ -315,15 +338,12 @@ function loadEngine() {
 }
 async function readOutput(as, run) {
   const engined = as === 'program' || as === 'inspection';
-  const [engineLoaded, r] = await Promise.all([engined ? loadEngine() : Promise.resolve(cm),
-    call(OUTPUT_PATH(as, run)).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }))]);
+  const [engineLoaded, a] = await Promise.all([engined ? loadEngine() : Promise.resolve(cm),
+    readFrom(OUTPUT_PATH(as, run), OUTPUT[as], as === 'declaration' ? undefined : programOf)]);
   if (S.outputs[run]?.state !== 'reading') return;
   if (as === 'program' && !engineLoaded) { S = outputFailed(S, run, as, 'ENGINE_UNAVAILABLE'); return draw(); }
   if (engineLoaded) cm = engineLoaded;
-  if (r.status !== 200) { S = outputFailed(S, run, as, failureOf(r).code); return draw(); }
-  const doc = as === 'declaration' ? r.body : programOf(r.body);
-  const h = held(OUTPUT[as], doc);
-  S = h.ok ? outputRead(S, run, as, doc) : outputFailed(S, run, as, h.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT');
+  S = a.status === 'ANSWERED' ? outputRead(S, run, as, a.doc) : outputFailed(S, run, as, a.code);
   draw();
 }
 
@@ -410,11 +430,13 @@ async function readCircuits(run) {
 }
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-run-circuit
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
-/** A read's body, or a throw that carries its status and code. @param {string} path */
-async function fetched(path) {
-  const r = await call(path).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  if (r.status !== 200) throw Object.assign(new Error(`${path} answered ${r.status}`), { status: r.status, code: r.code ?? `HTTP_${r.status}` });
-  return r.body;
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
+//   @scenario:read-departs @scenario:read-unreachable
+/** What a read answered, or a throw that names the code of what came back instead. @param {string} path @param {string} [contract] @param {(body: any) => any} [docOf] */
+async function fetched(path, contract, docOf) {
+  const a = await readFrom(path, contract, docOf);
+  if (a.status !== 'ANSWERED') throw Object.assign(new Error(a.code), { status: a.http ?? 0, code: a.code });
+  return a.doc;
 }
 
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:keep-place
@@ -602,6 +624,8 @@ async function digestOf(buffer) {
 }
 
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:draw-conversation @scenario:open-page
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
+//   @scenario:read-departs @scenario:read-unreachable
 //   calls list-agent-conversations → agent-conversation-list.v1
 //   calls read-agent-conversation → agent-conversation.v1
 //   backend sfx-api:features/coding-agent-conversations.feature#The caller's conversations, most recently changed first
@@ -613,26 +637,24 @@ async function digestOf(buffer) {
 let listing = Promise.resolve();
 const readList = () => (listing = readTheList());
 async function readTheList() {
-  const r = await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  if (r.status !== 200) { S = failed(S, 'list', failureOf(r)); void holder.outcome(readEnded(null, failureOf(r).code)); return draw(); }
-  const h = held('contracts/list.schema.json', r.body);
-  S = h.ok ? listed(S, r.body) : failed(S, 'list', { state: 'refused', code: h.code });
+  const a = await readFrom('/workspace/conversations', 'agent-conversation-list.v1');
+  S = a.status === 'ANSWERED' ? listed(S, a.doc) : failed(S, 'list', a);
   draw();
-  if (!h.ok) void holder.outcome(readEnded(null, h.code));
+  if (a.code) void holder.outcome(readEnded(null, a.code));
 }
 
 /** @param {string} id */
 async function readConversation(id) {
-  const r = await call(`/workspace/conversations/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  if (r.status !== 200) { S = failed(S, 'read', failureOf(r)); void holder.outcome(readEnded(id, failureOf(r).code)); return draw(); }
-  const h = held('contracts/conversation.schema.json', r.body);
-  S = h.ok ? read(S, r.body) : failed(S, 'read', { state: 'refused', code: h.code });
+  const a = await readFrom(`/workspace/conversations/${encodeURIComponent(id)}`, 'agent-conversation.v1');
+  S = a.status === 'ANSWERED' ? read(S, a.doc) : failed(S, 'read', a);
   draw();
-  if (!h.ok) void holder.outcome(readEnded(id, h.code));
+  if (a.code) void holder.outcome(readEnded(id, a.code));
 }
 
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:follow-live @scenario:reconnect
 // @capability:read-page-address.v1 (page-address-request.v1 → page-address.v1) @scenario:name-conversation
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-not-published @scenario:read-refused
+// @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
 //   calls follow-agent-conversations → stream
 //   backend sfx-api:features/coding-agent-conversations.feature#One live stream of the caller's conversations
 // One live stream: the open conversation's occurrences and each change to the others, after the last ID the screen had. A drop is said,
@@ -656,13 +678,11 @@ async function follow(restart = false) {
   try {
     const response = await fetch(`/workspace/conversations/events${q.size ? `?${q}` : ''}`, { credentials: 'same-origin', cache: 'no-store', signal: mine.signal, headers: { accept: 'text/event-stream' } });
     if (!response.ok) {
-      let code = null;
-      try { const b = await response.json(); code = b?.error?.code ?? b?.code ?? b?.error ?? null; } catch { /* no body */ }
-      const f = failureOf({ status: response.status, code });
-      S = failed(S, 'link', f);
+      const a = cameBack({ status: response.status, body: await response.json().catch(() => null) });
+      S = failed(S, 'link', a);
       draw();
-      if (f.state === 'absent') return;
-      throw new Error(f.code);
+      if (a.status === 'NOT_PUBLISHED') return;
+      throw new Error(a.code);
     }
     if (S.link.state !== 'live') { S = linked(S); draw(); }
     wait = LOOK.stream.retry;
@@ -671,7 +691,7 @@ async function follow(restart = false) {
     await readEventStream(response, (kind, data, eventId) => {
       const ev = { event: kind, id: eventId ?? '', data };
       // An occurrence that departs from the stream's contract, or carries a line or turn that departs from the conversation's, is not drawn.
-      if (!held('contracts/stream.schema.json', ev).ok || !partHeld(ev)) return;
+      if (held('stream', ev).status === 'DEPARTS' || !partHeld(ev)) return;
       S = apply({ ...S, now: Date.now() }, ev);
       draw();
     }, { retry: (ms) => { again = ms; } });
@@ -842,7 +862,7 @@ async function frontendRead() {
   fkFailed = '';
   const selection = pageAddress(), id = selection.screen === 'ide' ? selection.project : null;
   // Asked for at once, beside the page's own files. One just made here has none to read until it is made.
-  const code = id && !(born.get(id) && !born.get(id)?.made) ? call(`/workspace/agent-projects/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' })) : null;
+  const code = id && !(born.get(id) && !born.get(id)?.made) ? readFrom(`/workspace/agent-projects/${encodeURIComponent(id)}`) : null;
   /** @type {{ D: any, S: any } | null} The project named, once it was read: what fails after that keeps its workspace from being drawn. */
   let page = null;
   try {
@@ -975,11 +995,7 @@ async function frontendRead() {
       /** @type {any} */
       let saved = null;
       try {
-        saved = await savedTransformation(X, state, data.scenarioFiles, async run => {
-          const result = await call(OUTPUT_PATH('transformation', run));
-          if (result.status !== 200) throw Error(failureOf(result).code);
-          return programOf(result.body);
-        });
+        saved = await savedTransformation(X, state, data.scenarioFiles, run => fetched(OUTPUT_PATH('transformation', run), undefined, programOf));
       } catch (error) {
         if (turn !== frontendTurn) return;
         state = resolution.waitedOn(X, state, X.turn, '', [String(error instanceof Error ? error.message : error)]);
@@ -1009,13 +1025,10 @@ async function frontendRead() {
     if (selection.conversation && !inspecting) {
       drawFrontend();
       const id = selection.conversation;
-      const read = async (/** @type {string} */ path) => {
-        const r = await call(path).catch(() => null);
-        return r?.status === 200 ? r.body : null;
-      };
-      const conv = await read(`/workspace/conversations/${encodeURIComponent(id)}`);
+      const read = async (/** @type {string} */ path) => (await readFrom(path)).doc;
+      const conv = (await readFrom(`/workspace/conversations/${encodeURIComponent(id)}`, 'agent-conversation.v1')).doc;
       if (fk?.D !== D || pageAddress().conversation !== id) return;
-      if (conv?.conversationId !== id || !held('contracts/conversation.schema.json', conv).ok) {
+      if (conv?.conversationId !== id) {
         D.readFailed = true;
         return drawFrontend();
       }
@@ -1053,6 +1066,8 @@ function unopened(page, err) {
 }
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:reopen-saved-files
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
+//   @scenario:read-departs @scenario:read-unreachable
 //   calls run-reads → run-evidence.v1
 /**
  * Project's reads, beside the view's own: the person's projects, as the page's one list has them, and, for the project named, its draft: the
@@ -1062,7 +1077,7 @@ function unopened(page, err) {
  * @param {Promise<any> | null} code the project's code, being read
  */
 async function projectRead(data, id, kernels, code) {
-  const read = async (/** @type {string} */ path) => { const r = await call(path).catch(() => null); return r?.status === 200 ? r.body : null; };
+  const read = async (/** @type {string} */ path) => (await readFrom(path)).doc;
   // A project just made here stands from its admission, beside the projects this page has read: nothing is read of it until it is made.
   const isNew = id ? born.get(id) : null, standing = !!isNew && !isNew.made;
   if (!standing && S.list.state !== 'read') await listing;
@@ -1075,13 +1090,13 @@ async function projectRead(data, id, kernels, code) {
   const c = code ? await code : null;
   /** @type {Record<string, string>} */
   const files = {};
-  const holding = record.repository?.repo ? programOf(await read(OUTPUT_PATH('repository', record.repository.repo))) : null;
-  if (holding && held('contracts/repository.schema.json', holding).ok) for (const f of holding.files) files[f.path] = f.text.replace(/\r\n/g, '\n');
+  const holding = record.repository?.repo ? (await readFrom(OUTPUT_PATH('repository', record.repository.repo), 'agent-repository.v1', programOf)).doc : null;
+  if (holding) for (const f of holding.files) files[f.path] = f.text.replace(/\r\n/g, '\n');
   const openedCode = !code ? { files, edits: [], issues: new Map() }
-    : c.status === 200 ? readProjectCode(id, c.body, files) : null;
+    : c.doc && readProjectCode(id, c.doc, files);
   if (!openedCode) {
-    data.places.openCode = c.status === 200 ? 'ANSWER_DEPARTS_FROM_CONTRACT' : failureOf(c).code;
-    data.places.openError = `${record.name} could not be opened. ${c.status === 200
+    data.places.openCode = c.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT';
+    data.places.openError = `${record.name} could not be opened. ${c.http === 200
       ? `${data.places.openCode}. The response does not identify this project and its saved changes.` : data.places.openCode} Refresh and try opening the project again.`;
     return;
   }
@@ -1111,7 +1126,7 @@ async function projectRead(data, id, kernels, code) {
   if (!edits.length && !issues.size && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
   if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
-  data.editsIn = c?.body.conversationId ?? null;
+  data.editsIn = c?.doc.conversationId ?? null;
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:explain-file-error @scenario:open-project
   // A project made in Build keeps Build's manifest where the Frontend kernel keeps its declaration: never read as one, never stripped.
   const opened = projectFilesOf(draft), built = !!opened.build, declared = opened.declared;
@@ -1286,8 +1301,8 @@ async function keepWritten(id) {
     }
     into ??= out.conversationId;
     if (fk?.S.ide?.project === id) held().editsIn ??= into;
-    const saved = await call('/workspace/agent-projects/' + encodeURIComponent(id)).catch(() => null);
-    const mismatch = projectSaveProblem(id, into, saved?.status === 200 ? saved.body : null, changes);
+    const saved = await readFrom('/workspace/agent-projects/' + encodeURIComponent(id));
+    const mismatch = projectSaveProblem(id, into, saved.doc, changes);
     if (mismatch) { notKept = mismatch; break; }
     if (fk?.S.ide?.project === id) {
       const project = held();
@@ -1311,11 +1326,10 @@ function keepAgain() {
 }
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
-/** @param {string} path */
+// @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
+/** What the estate answered, held to the contract it names, or a throw that names the code of what came back instead. @param {string} path */
 async function estateRead(path) {
-  const response = await call(path).then(holder.read);
-  if (response.status !== 200) throw Error('ESTATE_READ_FAILED');
-  return response.body;
+  return (await holder.read({ status: 200, body: await fetched(path) })).body;
 }
 
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
@@ -1353,12 +1367,7 @@ async function createEstate(asked) {
       // A run's kept evidence names the capabilities (start-run), through the published reads the console already makes: reading admits nothing.
       say('readingRun', { run: asked.run.slice(0, 8) });
       const [{ runRead }, { runExecutions }] = await Promise.all([import('../../workbench/js/reads.js'), import('../../nested-execution.js')]);
-      const read = async (/** @type {string} */ path) => {
-        const r = await call(path);
-        if (r.status !== 200) throw Object.assign(Error(r.body?.code ?? 'RUN_NOT_READ'), { status: r.status });
-        return r.body;
-      };
-      const { run, events, built } = await runRead(read, asked.run);
+      const { run, events, built } = await runRead(fetched, asked.run);
       current();
       if (!built || built.refused) throw Error('RUN_NOT_READ');
       await holder.answer('run-evidence.v1', runLeft(run, events));
@@ -1459,8 +1468,8 @@ async function importGithub() {
     if (matches.length !== 1) return null;
     const id = matches[0].projectId;
     if (Object.keys(unkeptOf(id)).length) return null;
-    const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
-    const saved = r.status === 200 && readProjectCode(id, r.body, {});
+    const kept = await readFrom('/workspace/agent-projects/' + encodeURIComponent(id));
+    const saved = kept.doc && readProjectCode(id, kept.doc, {});
     if (!saved || saved.issues.size) throw Error('SAVED_PAGE_UNAVAILABLE');
     const files = saved.files;
     // A reused caller never imports the person's drawings, which a project keeps as data under drawings/.
@@ -2418,9 +2427,7 @@ function sejOpens() {
 /** The commands the active catalogue's index lists. */
 async function catalogueListed() {
   const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
-  const r = await call(INDEX);
-  if (r.status !== 200) throw Error(failureOf(r).code);
-  return catalogueIndex(await holder.answer('host-catalog-list.v1', r.body)).commands;
+  return catalogueIndex(await holder.answer('host-catalog-list.v1', await fetched(INDEX))).commands;
 }
 /**
  * What a project's page is served, from the active catalogue's index (a published read: it admits nothing, and is never polled). Read once
@@ -2535,6 +2542,7 @@ async function needPress(D, t, need) {
 }
 // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:bind-providers
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:bind-estate-ports
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-refused
 //   calls host-catalog-active → active-host-catalog.v1
 /**
  * The ports the active catalogue's published documents declare, read on the binder's press (api-catalogue publication.js ACTIVE, verified by
@@ -2542,9 +2550,7 @@ async function needPress(D, t, need) {
  */
 async function readPorts(D) {
   const { verifiedActiveRead, ACTIVE } = await import('../../api-catalogue/js/publication.js');
-  const r = await call(ACTIVE);
-  if (r.status !== 200) throw Error(failureOf(r).code);
-  const active = await verifiedActiveRead(await holder.answer('active-host-catalog.v1', r.body), new Date().toISOString());
+  const active = await verifiedActiveRead(await holder.answer('active-host-catalog.v1', await fetched(ACTIVE)), new Date().toISOString());
   D.ports = portsWith(D.ports ?? [], portsOf(active.commands));
 }
 /**
@@ -2553,7 +2559,8 @@ async function readPorts(D) {
  */
 async function routed(route, request) {
   const r = await call(`/workspace${route.path}`, { method: route.method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) });
-  return r.status === 200 ? { runId: `${route.method} ${route.path}`, output: r.body } : { code: r.code ?? `HTTP_${r.status}` };
+  const a = cameBack(r);
+  return a.status === 'ANSWERED' ? { runId: `${route.method} ${route.path}`, output: r.body } : { code: a.code };
 }
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
 /**
@@ -2804,10 +2811,22 @@ function restoreFiles(page) {
   if (D.restoring || D.batch.running || D.batch.paused || page.S.scene) return;
   D.restoring = true;
   const files = frontend.remaining(D, page.S);
+  /** @type {any[] | null} */
+  let queue = null;
+  let folder = '';
+  // The open folder's files first, then the rest. The order is worked out again only when another folder is opened.
+  const next = () => {
+    if (!queue || folder !== page.S.folder) {
+      folder = page.S.folder;
+      const here = files.filter((/** @type {any} */ x) => x.folder === folder);
+      queue = [...here, ...files.filter((/** @type {any} */ x) => x.folder !== folder)];
+    }
+    while (queue.length && converted[queue[0].id]) queue.shift();
+    return queue[0];
+  };
   async function worker() {
     while (page === fk && page.S.screen === 'files' && !D.batch.running) {
-      const f = files.find((/** @type {any} */ x) => x.folder === page.S.folder && !converted[x.id])
-        ?? files.find((/** @type {any} */ x) => !converted[x.id]);
+      const f = next();
       if (!f) return;
       const saved = await readKept(f.id);
       if (saved?.kept?.unavailable) D.batch.paused = saved.kept.code;
@@ -2850,6 +2869,7 @@ async function convertRemaining(page, pattern, mode) {
   });
 }
 // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:keep-conversion
+// @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
 //   calls keep-sej-conversion → sej-conversion-kept.v1
 /**
  * Kept on the same press as the conversion (keep-sej-conversion): the file's path and the document packed, replacing the one kept before.
@@ -2872,9 +2892,10 @@ async function keepConversion(id, path, conversion) {
   try {
     const { content } = await packOf(doc);
     r = await call('/workspace/sej-conversions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, content }) });
-  } catch (err) { r = { status: 0, body: null, code: String(/** @type {any} */ (err)?.message ?? err) }; }
-  mark(r.status === 200 && r.body?.contractId === 'sej-conversion-kept.v1' && r.body.path === path ? { state: 'kept', at: doc.keptAt, name: r.body.name }
-    : { state: absentOf(r.code) ? 'absent' : 'refused', code: r.code ?? `HTTP_${r.status}` });
+  } catch (err) { return void mark({ state: 'refused', code: codeOf(err) }); }
+  const a = cameBack(r), named = r.body?.contractId === 'sej-conversion-kept.v1' && r.body.path === path;
+  mark(a.status === 'ANSWERED' && named ? { state: 'kept', at: doc.keptAt, name: r.body.name }
+    : { state: a.status === 'NOT_PUBLISHED' ? 'absent' : 'refused', code: a.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT' });
 }
 // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-file
 //   calls ask-system-one → system-one-answers.v1
@@ -3227,7 +3248,7 @@ if (FRONTEND) {
   // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-result @scenario:reopen-request
   root.addEventListener('toggle', (e) => {
     const el = e.target;
-    if (!(el instanceof HTMLDetailsElement) || !el.matches('.rp-validation')) return;
+    if (!(el instanceof window.HTMLDetailsElement) || !el.matches('.rp-validation')) return;
     const doc = fk?.S.resolution?.build?.preview?.document;
     if (doc) doc.expanded = el.open;
   },true);
@@ -4295,7 +4316,7 @@ let beforeContext = null;
 function editorShortcut(e) {
   const D = fk?.D.resolution, s = fk?.S.resolution, target = /** @type {HTMLElement} */ (e.target);
   if (!D || !s || s.livePage || e.defaultPrevented || e.altKey) return;
-  const key = e instanceof KeyboardEvent ? (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + e.key : '';
+  const key = e instanceof window.KeyboardEvent ? (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + e.key : '';
   if (key && !['Shift+F10','ContextMenu','F9','F12','Shift+F12','Ctrl+F10'].includes(key)) return;
   const code = /** @type {HTMLElement | null} */ (target.closest('.ed-code[data-path], .sr-bfeature[data-path]') ??
     target.closest('.ed-views')?.querySelector('.ed-code[data-path]'));
@@ -4496,8 +4517,8 @@ if (FRONTEND) {
     const input = gutter?.nextElementSibling?.querySelector('textarea');
     if (!input) return;
     e.preventDefault();
-    const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(input).lineHeight)
-      : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? input.clientHeight : 1;
+    const unit = e.deltaMode === window.WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(input).lineHeight)
+      : e.deltaMode === window.WheelEvent.DOM_DELTA_PAGE ? input.clientHeight : 1;
     input.scrollBy(e.deltaX * unit, e.deltaY * unit);
   }, { passive: false });
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-file @scenario:rerun-repair

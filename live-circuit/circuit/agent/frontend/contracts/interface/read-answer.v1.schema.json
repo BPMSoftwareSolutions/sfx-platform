@@ -1,0 +1,55 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/read-answer.v1.json",
+ "title": "What a read answered: what came back",
+ "description": "What came back from a read, by its code and never its values. Every part of the page that reads something asks here.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "state",
+  "http"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "read-answer.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "ANSWERED",
+    "NOT_PUBLISHED",
+    "REFUSED",
+    "DEPARTED",
+    "UNREACHABLE"
+   ],
+   "description": "What came back."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The code the page names; null when the read was answered."
+  },
+  "state": {
+   "type": "string",
+   "enum": [
+    "read",
+    "absent",
+    "refused"
+   ],
+   "description": "How the screen keeps it: absent says Not available yet, and refused names the code."
+  },
+  "http": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "description": "The HTTP status it came with; null when nothing answered."
+  }
+ }
+}

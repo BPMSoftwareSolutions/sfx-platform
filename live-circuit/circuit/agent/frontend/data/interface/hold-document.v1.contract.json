@@ -1,0 +1,61 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A request is sent, an answer shown and an outcome kept only as its contract allows. This contract holds every part of the page to the same rule.",
+ "feature": "frontend/data/interface/hold-document.v1.feature",
+ "service": {
+  "id": "hold-document",
+  "title": "Hold a document to its contract",
+  "consumer": "An engineer",
+  "goal": "I press, read and wait, and nothing broken is sent or shown as though it were sound.",
+  "surface": "The Coding agent’s page, in a conversation and in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page asks whether each document holds. The contract check finds the places; what follows is worked out in the page, by the feature’s own rules.",
+    "by": [
+     "hold-document"
+    ]
+   }
+  ],
+  "boundaries": "One circuit, compiled from its feature and run on the frontend kernel. It calls no provider. It is given what the contract check found, never the document."
+ },
+ "consumers": [
+  {
+   "id": "hold-document",
+   "word": "Held document",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "held-document-request.v1"
+   ],
+   "produces": [
+    "held-document.v1"
+   ],
+   "serves": [
+    "document-holds",
+    "request-departs",
+    "answer-departs",
+    "outcome-departs",
+    "contract-unread"
+   ],
+   "given": [
+    "what the document is, its contract, and each place the contract check found"
+   ],
+   "when": [
+    "a request is about to be sent, an answer came, or a press ended"
+   ],
+   "then": [
+    "a document that holds goes on, a request that breaks its contract stops, an answer that does isn’t shown, and an outcome that does changes nothing"
+   ],
+   "never": [
+    "send a request that breaks its contract",
+    "show an answer that breaks its contract",
+    "name a value of a document in the console"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "opening.test.mjs runs every case of the feature on the frontend kernel; contract-holding.test.mjs holds requests, answers and outcomes through it."
+   }
+  }
+ ]
+}

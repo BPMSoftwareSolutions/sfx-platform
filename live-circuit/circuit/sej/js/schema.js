@@ -55,9 +55,9 @@ export function validate(schema, value, files = {}) {
       if (target === undefined) errors.push({ at, message: `names ${s.$ref}, which no kept schema holds` });
       else walk(target, v, at, doc);
     }
-    if (s.type) { const ts = /** @type {string[]} */ ([].concat(s.type)); if (!ts.some((t) => TYPES[t]?.(v))) { errors.push({ at, message: `is not ${ts.join(' or ')}` }); return; } }
-    if ('const' in s && JSON.stringify(s.const) !== JSON.stringify(v)) errors.push({ at, message: `is not ${JSON.stringify(s.const)}` });
-    if (s.enum && !s.enum.some((/** @type {any} */ e) => JSON.stringify(e) === JSON.stringify(v))) errors.push({ at, message: `is none of ${s.enum.join(', ')}` });
+    if (s.type && !(typeof s.type === 'string' ? TYPES[s.type]?.(v) : [].concat(s.type).some((/** @type {string} */ t) => TYPES[t]?.(v)))) { errors.push({ at, message: `is not ${[].concat(s.type).join(' or ')}` }); return; }
+    if ('const' in s && s.const !== v && JSON.stringify(s.const) !== JSON.stringify(v)) errors.push({ at, message: `is not ${JSON.stringify(s.const)}` });
+    if (s.enum && !s.enum.includes(v) && !s.enum.some((/** @type {any} */ e) => JSON.stringify(e) === JSON.stringify(v))) errors.push({ at, message: `is none of ${s.enum.join(', ')}` });
     if (typeof v === 'string') {
       if (s.minLength != null && v.length < s.minLength) errors.push({ at, message: `is shorter than ${s.minLength}` });
       if (s.maxLength != null && v.length > s.maxLength) errors.push({ at, message: `is longer than ${s.maxLength}` });
@@ -82,7 +82,7 @@ export function validate(schema, value, files = {}) {
         else if (s.additionalProperties === false) errors.push({ at: `${at}/${k}`, message: 'is not a member it admits' });
         else if (s.additionalProperties && typeof s.additionalProperties === 'object') walk(s.additionalProperties, x, `${at}/${k}`, root);
       }
-      const n = Object.keys(v).length;
+      const n = s.minProperties != null || s.maxProperties != null ? Object.keys(v).length : 0;
       if (s.minProperties != null && n < s.minProperties) errors.push({ at, message: `has fewer than ${s.minProperties} members` });
       if (s.maxProperties != null && n > s.maxProperties) errors.push({ at, message: `has more than ${s.maxProperties} members` });
     }

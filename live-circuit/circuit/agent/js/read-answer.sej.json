@@ -1,0 +1,1012 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/read-answer.sej.json",
+  "feature": "agent/frontend/data/interface/read-answer.v1.feature",
+  "module": {
+    "sources": {
+      "read-answer": {
+        "id": "read-answer",
+        "intent": "Every part of the page that reads something asks here what came back. A read is answered, or the page names the code of what went wrong.",
+        "given": [
+          {
+            "name": "reply",
+            "type": "object",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "body"
+              ],
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 599
+                },
+                "body": {}
+              }
+            }
+          },
+          {
+            "name": "held",
+            "type": "object",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "contractId",
+                "status",
+                "code"
+              ],
+              "properties": {
+                "contractId": {
+                  "const": "held-document.v1"
+                },
+                "status": {
+                  "enum": [
+                    "HOLDS",
+                    "NOT_CHECKED",
+                    "DEPARTS"
+                  ]
+                },
+                "code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "read",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "http": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "path",
+                    "path": "reply"
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "status"
+                  }
+                },
+                "body": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "path",
+                    "path": "reply"
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "body"
+                  }
+                },
+                "error": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "path",
+                    "from": "body",
+                    "path": ""
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "error"
+                  }
+                },
+                "named": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "from": "body",
+                          "path": ""
+                        },
+                        "path": {
+                          "op": "literal",
+                          "value": "code"
+                        }
+                      },
+                      {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "from": "error",
+                          "path": ""
+                        },
+                        "path": {
+                          "op": "literal",
+                          "value": "code"
+                        }
+                      },
+                      {
+                        "op": "path",
+                        "from": "error",
+                        "path": ""
+                      }
+                    ]
+                  },
+                  "as": "word",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "word",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "word",
+                                "path": ""
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "path",
+                            "from": "word",
+                            "path": ""
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": ""
+                          }
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "broken": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "lookup",
+                      "value": {
+                        "op": "path",
+                        "path": "held"
+                      },
+                      "path": {
+                        "op": "literal",
+                        "value": "status"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "DEPARTS"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": true
+                  },
+                  "else": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "body",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "reply"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "UNREACHABLE"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "http",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "broken",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "DEPARTED"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "ANSWERED"
+                      }
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "includes",
+                        "in": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "literal",
+                              "value": "OPERATION_NOT_DECLARED"
+                            },
+                            {
+                              "op": "literal",
+                              "value": "CAPABILITY_NOT_FOUND"
+                            },
+                            {
+                              "op": "literal",
+                              "value": "LIVE_CIRCUIT_CAPABILITY_NOT_FOUND"
+                            },
+                            {
+                              "op": "literal",
+                              "value": "CAPABILITY_NOT_DECLARED"
+                            }
+                          ]
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "named",
+                          "path": ""
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "NOT_PUBLISHED"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "REFUSED"
+                      }
+                    }
+                  }
+                },
+                "code": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "ANSWERED"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "UNREACHABLE"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "API_UNREACHABLE"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "DEPARTED"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "ANSWER_DEPARTS_FROM_CONTRACT"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "named",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "named",
+                          "path": ""
+                        },
+                        "else": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "literal",
+                                "value": "HTTP_"
+                              },
+                              {
+                                "op": "path",
+                                "from": "http",
+                                "path": ""
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "read-answer.v1"
+                  },
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "code": {
+                    "op": "path",
+                    "from": "code",
+                    "path": ""
+                  },
+                  "state": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "ANSWERED"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "read"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "NOT_PUBLISHED"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "absent"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "refused"
+                      }
+                    }
+                  },
+                  "http": {
+                    "op": "path",
+                    "from": "http",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "ANSWERED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "read.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "ANSWERED"
+              }
+            }
+          },
+          {
+            "id": "NOT_PUBLISHED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "read.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_PUBLISHED"
+              }
+            }
+          },
+          {
+            "id": "REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "read.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "REFUSED"
+              }
+            }
+          },
+          {
+            "id": "DEPARTED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "read.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "DEPARTED"
+              }
+            }
+          },
+          {
+            "id": "UNREACHABLE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "read.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNREACHABLE"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "An answer that holds to its contract",
+            "given": {
+              "reply": {
+                "status": 200,
+                "body": {
+                  "conversations": []
+                }
+              },
+              "held": {
+                "contractId": "held-document.v1",
+                "status": "HOLDS",
+                "code": null
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "ANSWERED",
+              "check": {
+                "status": "ANSWERED",
+                "code": null,
+                "state": "read",
+                "http": 200
+              }
+            }
+          },
+          {
+            "label": "An answer that wasn’t held to one",
+            "given": {
+              "reply": {
+                "status": 200,
+                "body": {
+                  "code": "NAMED_IN_AN_ANSWER"
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "ANSWERED",
+              "check": {
+                "status": "ANSWERED",
+                "code": null,
+                "state": "read",
+                "http": 200
+              }
+            }
+          },
+          {
+            "label": "An answer whose contract couldn’t be read",
+            "given": {
+              "reply": {
+                "status": 200,
+                "body": {
+                  "runId": "r"
+                }
+              },
+              "held": {
+                "contractId": "held-document.v1",
+                "status": "NOT_CHECKED",
+                "code": null
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "ANSWERED",
+              "check": {
+                "status": "ANSWERED",
+                "code": null,
+                "state": "read",
+                "http": 200
+              }
+            }
+          },
+          {
+            "label": "An operation that isn’t declared",
+            "given": {
+              "reply": {
+                "status": 404,
+                "body": {
+                  "code": "OPERATION_NOT_DECLARED"
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOT_PUBLISHED",
+              "check": {
+                "status": "NOT_PUBLISHED",
+                "code": "OPERATION_NOT_DECLARED",
+                "state": "absent",
+                "http": 404
+              }
+            }
+          },
+          {
+            "label": "A capability that isn’t found",
+            "given": {
+              "reply": {
+                "status": 404,
+                "body": {
+                  "error": {
+                    "code": "CAPABILITY_NOT_FOUND"
+                  }
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOT_PUBLISHED",
+              "check": {
+                "status": "NOT_PUBLISHED",
+                "code": "CAPABILITY_NOT_FOUND",
+                "state": "absent",
+                "http": 404
+              }
+            }
+          },
+          {
+            "label": "A live circuit’s capability that isn’t found",
+            "given": {
+              "reply": {
+                "status": 404,
+                "body": {
+                  "error": "LIVE_CIRCUIT_CAPABILITY_NOT_FOUND"
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOT_PUBLISHED",
+              "check": {
+                "status": "NOT_PUBLISHED",
+                "code": "LIVE_CIRCUIT_CAPABILITY_NOT_FOUND",
+                "state": "absent",
+                "http": 404
+              }
+            }
+          },
+          {
+            "label": "A capability that isn’t declared",
+            "given": {
+              "reply": {
+                "status": 422,
+                "body": {
+                  "code": "CAPABILITY_NOT_DECLARED"
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOT_PUBLISHED",
+              "check": {
+                "status": "NOT_PUBLISHED",
+                "code": "CAPABILITY_NOT_DECLARED",
+                "state": "absent",
+                "http": 422
+              }
+            }
+          },
+          {
+            "label": "A refusal with its code",
+            "given": {
+              "reply": {
+                "status": 403,
+                "body": {
+                  "code": "NOT_YOURS"
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "status": "REFUSED",
+                "code": "NOT_YOURS",
+                "state": "refused",
+                "http": 403
+              }
+            }
+          },
+          {
+            "label": "A refusal with its code inside its error",
+            "given": {
+              "reply": {
+                "status": 409,
+                "body": {
+                  "error": {
+                    "code": "SNAPSHOT_CHANGED"
+                  }
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "status": "REFUSED",
+                "code": "SNAPSHOT_CHANGED",
+                "state": "refused",
+                "http": 409
+              }
+            }
+          },
+          {
+            "label": "A refusal whose error is its code",
+            "given": {
+              "reply": {
+                "status": 401,
+                "body": {
+                  "error": "UNAUTHENTICATED"
+                }
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "status": "REFUSED",
+                "code": "UNAUTHENTICATED",
+                "state": "refused",
+                "http": 401
+              }
+            }
+          },
+          {
+            "label": "A refusal with no code",
+            "given": {
+              "reply": {
+                "status": 503,
+                "body": {}
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "status": "REFUSED",
+                "code": "HTTP_503",
+                "state": "refused",
+                "http": 503
+              }
+            }
+          },
+          {
+            "label": "A refusal with no body",
+            "given": {
+              "reply": {
+                "status": 502,
+                "body": null
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "status": "REFUSED",
+                "code": "HTTP_502",
+                "state": "refused",
+                "http": 502
+              }
+            }
+          },
+          {
+            "label": "An answer that breaks its contract",
+            "given": {
+              "reply": {
+                "status": 200,
+                "body": {
+                  "conversations": "none"
+                }
+              },
+              "held": {
+                "contractId": "held-document.v1",
+                "status": "DEPARTS",
+                "code": "ANSWER_DEPARTS_FROM_CONTRACT"
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DEPARTED",
+              "check": {
+                "status": "DEPARTED",
+                "code": "ANSWER_DEPARTS_FROM_CONTRACT",
+                "state": "refused",
+                "http": 200
+              }
+            }
+          },
+          {
+            "label": "An answer with nothing in it",
+            "given": {
+              "reply": {
+                "status": 200,
+                "body": null
+              },
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DEPARTED",
+              "check": {
+                "status": "DEPARTED",
+                "code": "ANSWER_DEPARTS_FROM_CONTRACT",
+                "state": "refused",
+                "http": 200
+              }
+            }
+          },
+          {
+            "label": "Nothing answered",
+            "given": {
+              "reply": null,
+              "held": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNREACHABLE",
+              "check": {
+                "status": "UNREACHABLE",
+                "code": "API_UNREACHABLE",
+                "state": "refused",
+                "http": null
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "code",
+            "state",
+            "http"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "read-answer.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "ANSWERED",
+                "NOT_PUBLISHED",
+                "REFUSED",
+                "DEPARTED",
+                "UNREACHABLE"
+              ],
+              "description": "What came back."
+            },
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "description": "The code the page names; null when the read was answered."
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "read",
+                "absent",
+                "refused"
+              ],
+              "description": "How the screen keeps it: absent says Not available yet, and refused names the code."
+            },
+            "http": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "The HTTP status it came with; null when nothing answered."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "read-answer": {
+          "says": "readAnswer",
+          "source": "read-answer",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "readAnswer",
+      "out": {
+        "readAnswer": "read-answer"
+      },
+      "construct": [
+        {
+          "port": "read-answer",
+          "type": "function",
+          "params": [
+            {
+              "name": "reply",
+              "mode": "value"
+            },
+            {
+              "name": "held",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

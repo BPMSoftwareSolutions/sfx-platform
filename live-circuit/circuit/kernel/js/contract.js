@@ -6,6 +6,21 @@ import { equal as equals, problems, unknown } from '../../contract-check.js';
 /** How a document names the schema: the path to it from the document's own place in the repository. @param {string} repositoryFile */
 export const schemaReference = (repositoryFile) => '../'.repeat(repositoryFile.split('/').length - 1) + '.sej.schema.json';
 
+/** A page kept in parts, joined: every circuit stands once, in the page or in one part, and every port has its circuit. @param {any} page @param {any[]} parts */
+export function wholeOf(page, parts) {
+  const { module } = page, all = [page, ...parts];
+  if (parts.some(part => part.of !== page.file)) throw Error('A part of another page: ' + page.file);
+  const join = (/** @type {'sources' | 'trace'} */ key) => {
+    const entries = all.flatMap(part => Object.entries(part.module[key])), joined = Object.fromEntries(entries);
+    if (Object.keys(joined).length !== entries.length) throw Error('A circuit stands twice: ' + page.file);
+    return joined;
+  };
+  const sources = join('sources');
+  for (const [port, { out, source }] of Object.entries(module.app.ports))
+    if (!out && !Object.hasOwn(sources, source)) throw Error('A port without its circuit: ' + port);
+  return { ...page, module: { ...module, sources, trace: join('trace') } };
+}
+
 /** The contract a schema states: every departure of a document (or one source) from it, as sentences that begin with their place. @param {any} given */
 export function contractOf(given) {
   const schema = structuredClone(given);
@@ -116,6 +131,10 @@ export function contractOf(given) {
       for (const [i, step] of source.steps.entries())
         if (step.runs && !Object.hasOwn(sources, step.runs)) errors.push(where + '.steps[' + i + '].runs has no source');
     }
+    const trace = tool || module ? written.trace : document.evidence?.trace;
+    if (trace) equal(tool ? '$.written.trace' : module ? '$.module.trace' : '$.evidence.trace', Object.keys(trace).sort(), keys);
+    // The ports of a page kept in parts are held when it is joined (wholeOf).
+    if (Object.hasOwn(document, 'of') || document.parts) return errors;
     for (const [port, binding] of Object.entries(written.app.ports))
       if (!binding.out && !Object.hasOwn(sources, binding.source))
         errors.push('$.written.app.ports.' + port + '.source has no source');
@@ -125,8 +144,6 @@ export function contractOf(given) {
       if (!Object.hasOwn(sources, source) || !sources[source].outcomes.some(o => o.id === outcome))
         errors.push(where + ' names an unknown source or outcome');
     }
-    const trace = tool || module ? written.trace : document.evidence?.trace;
-    if (trace) equal(tool ? '$.written.trace' : module ? '$.module.trace' : '$.evidence.trace', Object.keys(trace).sort(), keys);
     if (module) return errors;
     if (tool) {
       equal('$.retired', document.retired, 'tools/retirement/' + file.slice(6));

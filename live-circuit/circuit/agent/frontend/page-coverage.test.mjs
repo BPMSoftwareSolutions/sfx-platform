@@ -10,7 +10,7 @@ import test from 'node:test';
 import { inlined, problems } from '../../contract-check.js';
 import { HEADER, callsIn, contractsOf, featuresOf, headerOf, json, kept, rangesOf, read, schemaOf } from './interface-binding.mjs';
 
-const binding = json('frontend/data/interface/page.binding.json'), page = read('js/page.js'), lines = page.replace(/\n$/, '').split('\n');
+const binding = json('frontend/data/interface/page.binding.json'), page = read('../retirement/agent/js/page.js'), lines = page.replace(/\n$/, '').split('\n');
 const bound = featuresOf(), units = binding.units;
 /** Each registered feature by its id. @type {Map<string, any>} */
 const features = new Map([...bound].map(([id, F]) => [id, F.spec]));
@@ -74,9 +74,9 @@ test('every range says above its code what it is bound to, in the tags its featu
 });
 
 test('a range that uses the page’s client calls a provider, or is one of the helpers the others call through', () => {
-  // What each is asked for is said where it is called. The download reads the app's own library, a file no provider answers.
-  const helpers = ['call', 'fetched', 'estateRead', 'bindRead', 'downloadApplication'];
-  const uses = /\bcall\(|\bstarted\(|\bestateRead\(|\bfetched\(|\bbindRead\(|hostAdmissionOf\(/;
+  // What each is asked for is said where it is called. The holder reads a contract and the download reads the app's own library: files no provider answers.
+  const helpers = ['call', 'readFrom', 'fetched', 'estateRead', 'bindRead', 'holder', 'downloadApplication'];
+  const uses = /\bcall\(|\breadFrom\(|\bstarted\(|\bestateRead\(|\bfetched\(|\bbindRead\(|hostAdmissionOf\(/;
   const silent = units.flatMap((/** @type {any} */ u, /** @type {number} */ i) => {
     const code = textOf(i).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*|import\b)/.test(l)).join('\n');
     return uses.test(code) && !u.calls.length && !u.in.some((/** @type {string} */ n) => helpers.includes(n)) ? [at(i)] : [];

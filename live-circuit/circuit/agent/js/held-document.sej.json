@@ -1,0 +1,746 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/held-document.sej.json",
+  "feature": "agent/frontend/data/interface/hold-document.v1.feature",
+  "module": {
+    "sources": {
+      "hold-document": {
+        "id": "hold-document",
+        "intent": "A request is what a press sends. An answer is what a provider gave. An outcome is what a press came to. The contract check finds each place a document departs from its contract. What follows from that is decided here, for every part of the page.",
+        "given": [
+          {
+            "name": "kind",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "request",
+                "answer",
+                "outcome"
+              ]
+            }
+          },
+          {
+            "name": "contract",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "departures",
+            "type": "array",
+            "schema": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "held",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "departures"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "NOT_CHECKED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "departures"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "DEPARTS"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "HOLDS"
+                    }
+                  }
+                },
+                "found": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "DEPARTS"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "departures"
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "code": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "DEPARTS"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "kind"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "request"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "REQUEST_DEPARTS_FROM_CONTRACT"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "kind"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "answer"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "ANSWER_DEPARTS_FROM_CONTRACT"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "OUTCOME_DEPARTS_FROM_CONTRACT"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                },
+                "places": {
+                  "op": "flat-map",
+                  "from": {
+                    "op": "path",
+                    "from": "found",
+                    "path": ""
+                  },
+                  "as": "line",
+                  "value": {
+                    "op": "map",
+                    "from": {
+                      "op": "matches-all",
+                      "value": {
+                        "op": "path",
+                        "from": "line",
+                        "path": ""
+                      },
+                      "pattern": "^(?:(?!: )[^\n])+"
+                    },
+                    "as": "part",
+                    "value": {
+                      "op": "path",
+                      "from": "part",
+                      "path": "match"
+                    }
+                  }
+                },
+                "reason": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "from": "found",
+                    "path": ""
+                  },
+                  "as": "line",
+                  "where": {
+                    "op": "literal",
+                    "value": true
+                  }
+                },
+                "says": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "DEPARTS"
+                      }
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "kind"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "request"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "from": "code",
+                          "path": ""
+                        },
+                        {
+                          "op": "literal",
+                          "value": " · "
+                        },
+                        {
+                          "op": "if",
+                          "when": {
+                            "op": "matches",
+                            "value": {
+                              "op": "path",
+                              "from": "reason",
+                              "path": ""
+                            },
+                            "pattern": "\\$\\.[\\s\\S]*"
+                          },
+                          "then": {
+                            "op": "slice",
+                            "value": {
+                              "op": "path",
+                              "from": "reason",
+                              "path": ""
+                            },
+                            "from": {
+                              "op": "literal",
+                              "value": 2
+                            },
+                            "to": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "reason",
+                                "path": ""
+                              }
+                            }
+                          },
+                          "else": {
+                            "op": "if",
+                            "when": {
+                              "op": "matches",
+                              "value": {
+                                "op": "path",
+                                "from": "reason",
+                                "path": ""
+                              },
+                              "pattern": "\\$[\\s\\S]*"
+                            },
+                            "then": {
+                              "op": "slice",
+                              "value": {
+                                "op": "path",
+                                "from": "reason",
+                                "path": ""
+                              },
+                              "from": {
+                                "op": "literal",
+                                "value": 1
+                              },
+                              "to": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "from": "reason",
+                                  "path": ""
+                                }
+                              }
+                            },
+                            "else": {
+                              "op": "path",
+                              "from": "reason",
+                              "path": ""
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "held-document.v1"
+                  },
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "kind": {
+                    "op": "path",
+                    "path": "kind"
+                  },
+                  "contract": {
+                    "op": "path",
+                    "path": "contract"
+                  },
+                  "code": {
+                    "op": "path",
+                    "from": "code",
+                    "path": ""
+                  },
+                  "says": {
+                    "op": "path",
+                    "from": "says",
+                    "path": ""
+                  },
+                  "places": {
+                    "op": "path",
+                    "from": "places",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "HOLDS",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "held.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "HOLDS"
+              }
+            }
+          },
+          {
+            "id": "NOT_CHECKED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "held.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_CHECKED"
+              }
+            }
+          },
+          {
+            "id": "DEPARTS",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "held.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "DEPARTS"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "A request that holds",
+            "given": {
+              "kind": "request",
+              "contract": "agent-conversation-press.v1",
+              "departures": []
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "HOLDS",
+              "check": {
+                "status": "HOLDS",
+                "kind": "request",
+                "contract": "agent-conversation-press.v1",
+                "code": null,
+                "says": null,
+                "places": []
+              }
+            }
+          },
+          {
+            "label": "An answer that holds",
+            "given": {
+              "kind": "answer",
+              "contract": "agent-conversation-list.v1",
+              "departures": []
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "HOLDS",
+              "check": {
+                "status": "HOLDS",
+                "kind": "answer",
+                "contract": "agent-conversation-list.v1",
+                "code": null,
+                "says": null,
+                "places": []
+              }
+            }
+          },
+          {
+            "label": "An outcome that holds",
+            "given": {
+              "kind": "outcome",
+              "contract": "project-place.v1",
+              "departures": []
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "HOLDS",
+              "check": {
+                "status": "HOLDS",
+                "kind": "outcome",
+                "contract": "project-place.v1",
+                "code": null,
+                "says": null,
+                "places": []
+              }
+            }
+          },
+          {
+            "label": "A message that is too long",
+            "given": {
+              "kind": "request",
+              "contract": "agent-conversation-press.v1",
+              "departures": [
+                "$.text: longer than 8000"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DEPARTS",
+              "check": {
+                "status": "DEPARTS",
+                "kind": "request",
+                "contract": "agent-conversation-press.v1",
+                "code": "REQUEST_DEPARTS_FROM_CONTRACT",
+                "says": "REQUEST_DEPARTS_FROM_CONTRACT · text: longer than 8000",
+                "places": [
+                  "$.text"
+                ]
+              }
+            }
+          },
+          {
+            "label": "A request that is no document",
+            "given": {
+              "kind": "request",
+              "contract": "project-file.v1",
+              "departures": [
+                "$: not an object"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DEPARTS",
+              "check": {
+                "status": "DEPARTS",
+                "kind": "request",
+                "contract": "project-file.v1",
+                "code": "REQUEST_DEPARTS_FROM_CONTRACT",
+                "says": "REQUEST_DEPARTS_FROM_CONTRACT · : not an object",
+                "places": [
+                  "$"
+                ]
+              }
+            }
+          },
+          {
+            "label": "An answer with two places that depart",
+            "given": {
+              "kind": "answer",
+              "contract": "circuit-catalog.v1",
+              "departures": [
+                "$.capabilities[0].definitionDigest: does not match its pattern",
+                "$.count: missing"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DEPARTS",
+              "check": {
+                "status": "DEPARTS",
+                "kind": "answer",
+                "contract": "circuit-catalog.v1",
+                "code": "ANSWER_DEPARTS_FROM_CONTRACT",
+                "says": null,
+                "places": [
+                  "$.capabilities[0].definitionDigest",
+                  "$.count"
+                ]
+              }
+            }
+          },
+          {
+            "label": "An answer whose reason has a colon in it",
+            "given": {
+              "kind": "answer",
+              "contract": "agent-conversation.v1",
+              "departures": [
+                "$.turns[2].state: not one of running: working, done"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DEPARTS",
+              "check": {
+                "status": "DEPARTS",
+                "kind": "answer",
+                "contract": "agent-conversation.v1",
+                "code": "ANSWER_DEPARTS_FROM_CONTRACT",
+                "says": null,
+                "places": [
+                  "$.turns[2].state"
+                ]
+              }
+            }
+          },
+          {
+            "label": "An outcome that departs",
+            "given": {
+              "kind": "outcome",
+              "contract": "page-run.v1",
+              "departures": [
+                "$.project: longer than 120"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DEPARTS",
+              "check": {
+                "status": "DEPARTS",
+                "kind": "outcome",
+                "contract": "page-run.v1",
+                "code": "OUTCOME_DEPARTS_FROM_CONTRACT",
+                "says": null,
+                "places": [
+                  "$.project"
+                ]
+              }
+            }
+          },
+          {
+            "label": "A request whose contract couldn’t be read",
+            "given": {
+              "kind": "request",
+              "contract": "project-file.v1",
+              "departures": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOT_CHECKED",
+              "check": {
+                "status": "NOT_CHECKED",
+                "kind": "request",
+                "contract": "project-file.v1",
+                "code": null,
+                "says": null,
+                "places": []
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "kind",
+            "contract",
+            "code",
+            "says",
+            "places"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "held-document.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "HOLDS",
+                "NOT_CHECKED",
+                "DEPARTS"
+              ],
+              "description": "Whether the document holds to its contract."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "request",
+                "answer",
+                "outcome"
+              ],
+              "description": "What the document is."
+            },
+            "contract": {
+              "type": "string",
+              "description": "The contract it was held to."
+            },
+            "code": {
+              "enum": [
+                "REQUEST_DEPARTS_FROM_CONTRACT",
+                "ANSWER_DEPARTS_FROM_CONTRACT",
+                "OUTCOME_DEPARTS_FROM_CONTRACT",
+                null
+              ],
+              "description": "What a document that departs is named by; null when it goes on."
+            },
+            "says": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "What the page shows of a request that departs: its code, the first place and why. It can hold the start of a value, so only the person who wrote the request sees it."
+            },
+            "places": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Each place that departs, with none of its values."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "hold-document": {
+          "says": "heldDocument",
+          "source": "hold-document",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "heldDocument",
+      "out": {
+        "heldDocument": "hold-document"
+      },
+      "construct": [
+        {
+          "port": "hold-document",
+          "type": "function",
+          "params": [
+            {
+              "name": "kind",
+              "mode": "value"
+            },
+            {
+              "name": "contract",
+              "mode": "value"
+            },
+            {
+              "name": "departures",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -48,7 +48,7 @@ set the bounds shared by both clients.
 * Resolve the same syntax range and form across edits. A new step needs a name
   for that revision. Keep old reviews in history. Recheck the evidence and
   circuit digests on read.
-* Only [explicit conversion](../../live-circuit/circuit/agent/js/page.js) can
+* Only [explicit conversion](../../live-circuit/circuit/retirement/agent/js/page.js) can
   request [interpretation](../../live-circuit/circuit/agent/js/infer-meaning.js)
   through the coding agent's model loop. The harness supplies the source credits,
   step keys and dependencies. It screens the question and validates the response

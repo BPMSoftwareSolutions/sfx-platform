@@ -270,14 +270,24 @@ const candidate = {
 
 // Part of a page, opened where the page stood (kernel/js/open-sej.js). One compiled from its feature names that feature. One the rule read
 // whole carries what its kernel run needs: the calls it may make, the contract each is held to and the profile that answers.
+const partFile = { type: 'string', pattern: '^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9-]*\\.sej\\.json$' };
 const part = { ...record({
-  $schema: schemaLink, file: { type: 'string', pattern: '^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9-]*\\.sej\\.json$' },
+  $schema: schemaLink, file: partFile, parts: unique(partFile),
   module: record({ n: positive, decision: ref('decision'), sources: sourceMap('source'), trace: ref('trace'), holes: noHoles, app: ref('app'),
     original: ref('shape'), controller: { ...object, ...required('module', 'bindings', 'entries'), properties: { module: yes } } }, ['sources', 'app', 'original']),
   feature: { type: 'string', pattern: '^agent/frontend/data/interface/[a-z0-9.-]+\\.feature$' },
   registry: object, contracts: map(object, 1), profiles: map(record({ kernel: word, profile: word, entry: word, digest }), 1),
+  // What it may reach once it runs: the client's own modules it opens later, and the paths it asks under on the person's session.
+  loads: unique(js), exchangeBindings: record({ operations: map(record({ kind: { const: 'session' }, methods: unique(named('GET', 'POST')) }), 1) }),
 }, ['$schema', 'file', 'module']), oneOf: [required('feature'), { ...required('registry', 'contracts', 'profiles'),
   properties: { module: required('n', 'decision', 'trace', 'holes', 'controller') } }] };
+
+// A page of many features is kept in parts, one for each: its circuits, and the lines each came from. The page names its parts, and
+// kernel/js/contract.js joins them.
+const circuits = record({
+  $schema: schemaLink, file: partFile, of: partFile, feature: { type: 'string', pattern: '^agent/frontend/data/[a-z0-9./-]+\\.feature$' },
+  module: record({ sources: sourceMap('source'), trace: ref('trace') }),
+});
 
 const toolOriginal = {
   ...record({
@@ -379,7 +389,7 @@ export function schemaOf() {
     description: 'Installed frontend and Node tool modules, and the parts of a page that stand as SEJ. Use #/$defs/source to check one draft source and #/$defs/candidate for a frontend document awaiting its proof. Generated evidence belongs to migration tooling.',
     type: 'object', required: ['file'],
     if: required('retired'),
-    then: ref('tool'), else: { if: required('module'), then: ref('part'), else: ref('frontend') },
+    then: ref('tool'), else: { if: required('of'), then: ref('circuits'), else: { if: required('module'), then: ref('part'), else: ref('frontend') } },
     $defs: {
       ...conversionProfile(),
       source: sourceOf('expression'),
@@ -390,7 +400,7 @@ export function schemaOf() {
       frontend: { ...ref('candidate'), ...required('proof'), properties: { boundary: { ...required('approval'), properties: { approval } } }, description: 'Installed frontend modules must carry their approval and proof.' },
       candidate, written: importsOf(writing, { app: 'app', shape: 'shape', sources: 'sourceNames' }),
       app: importsOf($defs.app, { sej: 'expression' }), shape, sourceNames: $defs.sources,
-      boundary, checks, trace, parity, evidence, proof, tool, part,
+      boundary, checks, trace, parity, evidence, proof, tool, part, circuits,
       toolApp: importsOf($defs.app, { sej: 'toolExpression' }), toolSource: sourceOf('toolExpression'),
       toolExpression: importsOf(expression([...shared, ...node]), { operand: 'toolOperand' }),
       toolOperand: operand('toolExpression'),

@@ -174,7 +174,7 @@ function reached(href, name, seen, unknown) {
 const namesIn = (text) => [...new Set([...text.replace(/'[\w./-]+\.js#\w+'/g, "''").matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\b/g)].map((m) => m[1]))];
 /** What the page asks for through a value it holds, not an imported name. @type {[RegExp, string[]][]} */
 const HELD = [
-  [/\bcall\(INDEX\)/, ['host-catalog-index']], [/\bcall\(ACTIVE\)/, ['host-catalog-active']],
+  [/\bfetched\(INDEX\)/, ['host-catalog-index']], [/\bfetched\(ACTIVE\)/, ['host-catalog-active']],
   [/\bprojectCommands\([^)]*\)\.keep\(/, ['send-agent-message']], [/\bprojectCommands\([^)]*\)\.start\(/, servedBy().map((/** @type {any} */ s) => s.id)],
   [/\bOUTPUT_PATH\(/, ['run-reads']], [/\bpageAdmission\(/, ['run-scenario-circuit']], [/\bm\.runCircuits\b/, ['run-reads', 'estate-circuits']],
 ];
@@ -219,6 +219,24 @@ export function headerOf(unit, features) {
     return rows;
   });
   return [...served, ...[...answers].map(([id, made]) => `//   calls ${id}${made.size ? ' → ' + [...made].sort().join(', ') : ''}`), ...(unit.backend ?? []).map((/** @type {string} */ b) => '//   backend ' + b)];
+}
+
+/**
+ * What each circuit written from the page serves, so its links are read with it as a range's are: the features and scenarios of the lines its
+ * trace credits, each feature with the contracts it takes and ends in.
+ * @param {Record<string, { line?: number }[]>} trace @param {any[]} units @param {Map<string, any>} features @returns {Record<string, any>}
+ */
+export function servesOf(trace, units, features) {
+  const at = (/** @type {number | undefined} */ line) => (line ? units.find((u) => u.lines[0] <= line && line <= u.lines[1])?.scenarios ?? [] : []);
+  return Object.fromEntries(Object.entries(trace).map(([circuit, credits]) => {
+    /** @type {Record<string, any>} */
+    const serves = {};
+    for (const s of [...new Set(credits.flatMap((c) => at(c.line)))].sort()) {
+      const [id, scenario] = s.split('#'), { spec } = features.get(id);
+      (serves[id] ??= { request: spec.input.contract, outcome: spec.outcomeContract, scenarios: [] }).scenarios.push(scenario);
+    }
+    return [circuit, serves];
+  }));
 }
 
 /** Where each range stands in the page as it is now: each begins at the next line that reads as the binding says it starts, with its header above it. @param {any[]} units @param {string} page */

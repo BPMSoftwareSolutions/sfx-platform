@@ -1,0 +1,191 @@
+{
+ "$schema": "../../../../../.sej.schema.json",
+ "file": "agent/js/page/transform-repository.sej.json",
+ "of": "agent/js/page.sej.json",
+ "feature": "agent/frontend/data/resolution/features/transform-repository.v1.feature",
+ "module": {
+  "sources": {
+   "agent-page-state-2": {
+    "id": "agent-page-state-2",
+    "serves": {
+     "transform-repository.v1": {"request":"repository-transformation-request.v1","outcome":"repository-transformation-result.v1","scenarios":["transform"]},
+     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["watch-transform"]}
+    },
+    "intent": "Run state on the page instance that owns this port.",
+    "given": [{"name":"captures","type":"object"}],
+    "steps": [
+     {
+      "name": "apply-1",
+      "expression": {"op":"object","fields":{"action":"apply","receiver":{"op":"path","path":"captures.state"},"args":{"op":"array","items":[]}}},
+      "provider": "embody"
+     },
+     {"name":"list-2","expression":{"op":"object","fields":{"action":"list","parts":{"op":"array","items":[]}}},"provider":"embody"},
+     {"name":"list-3","expression":{"op":"object","fields":{"action":"list","parts":{"op":"array","items":[]}}},"provider":"embody"},
+     {"name":"list-4","expression":{"op":"object","fields":{"action":"list","parts":{"op":"array","items":[]}}},"provider":"embody"},
+     {
+      "name": "record-5",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "record",
+        "parts": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"spread":{"op":"path","path":"apply-1.value.item"}}},
+          {"op":"object","fields":{"key":"verified","item":{"op":"path","path":"list-2.value.item"}}},
+          {"op":"object","fields":{"key":"published","item":{"op":"path","path":"list-3.value.item"}}},
+          {"op":"object","fields":{"key":"executed","item":{"op":"path","path":"list-4.value.item"}}},
+          {"op":"object","fields":{"key":"chip","item":null}},
+          {"op":"object","fields":{"key":"trigger","item":null}},
+          {"op":"object","fields":{"key":"run","item":null}}
+         ]
+        }
+       }
+      },
+      "provider": "embody"
+     },
+     {"name":"completion-6","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"record-5.value.item"}}}},
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-6.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-6"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-6.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-keep-2": {
+    "id": "agent-page-keep-2",
+    "serves": {
+     "transform-repository.v1": {"request":"repository-transformation-request.v1","outcome":"repository-transformation-result.v1","scenarios":["transform"]},
+     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["watch-transform"]}
+    },
+    "intent": "Run keep on the page instance that owns this port.",
+    "given": [{"name":"edits"},{"name":"captures","type":"object"}],
+    "steps": [
+     {
+      "name": "apply-1",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"apply","receiver":{"op":"path","path":"captures.show"},"args":{"op":"array","items":[{"op":"object","fields":{"item":"Saving Assembly"}}]}}
+      },
+      "provider": "embody"
+     },
+     {
+      "name": "raise-2",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "raise",
+        "port": "keep-verified",
+        "args": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"item":{"op":"path","path":"captures.base"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"edits"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"captures.current"}}}
+         ]
+        }
+       }
+      },
+      "provider": "embody"
+     },
+     {"name":"completion-3","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"raise-2.value.item"}}}},
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-3.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-3"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-3.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-on-line-2366": {
+    "id": "agent-page-on-line-2366",
+    "serves": {
+     "transform-repository.v1": {"request":"repository-transformation-request.v1","outcome":"repository-transformation-result.v1","scenarios":["transform"]},
+     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["watch-transform"]}
+    },
+    "intent": "Run on-line-2366 on the page instance that owns this port.",
+    "given": [{"name":"f"}],
+    "steps": [
+     {"name":"read-1","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"f"},"name":"file"}},"provider":"embody"},
+     {"name":"read-2","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"f"},"name":"text"}},"provider":"embody"},
+     {
+      "name": "list-3",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "list",
+        "parts": {
+         "op": "array",
+         "items": [{"op":"object","fields":{"item":{"op":"path","path":"read-1.value.item"}}},{"op":"object","fields":{"item":{"op":"path","path":"read-2.value.item"}}}]
+        }
+       }
+      },
+      "provider": "embody"
+     },
+     {"name":"completion-4","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"list-3.value.item"}}}},
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-4.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-4"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-4.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   }
+  },
+  "trace": {
+   "agent-page-state-2": [
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2359,"at":"apply-1"},
+    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2359,"at":"list-2"},
+    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2359,"at":"list-3"},
+    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2359,"at":"list-4"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2359,"at":"record-5"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2359,"at":"completion-6"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2359,"at":"answer"}
+   ],
+   "agent-page-keep-2": [
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2361,"at":"apply-1"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2362,"at":"raise-2"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2362,"at":"completion-3"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2360,"at":"answer"}
+   ],
+   "agent-page-on-line-2366": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2366,"at":"read-1"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2366,"at":"read-2"},
+    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2366,"at":"list-3"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2366,"at":"completion-4"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2366,"at":"answer"}
+   ]
+  }
+ }
+}

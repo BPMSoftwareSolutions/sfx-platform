@@ -47,22 +47,24 @@ function pointer(root,ref) {
 // Within one holding, each form is held to each part of the document at each place once: a part that several
 // forms of a oneOf or anyOf reach (a nested part both an element and a group describe) says what it said before
 // again, rather than being held again. What is found, and its order, is what holding it again would find.
+// Only a form with a name can be reached twice, so only those are remembered.
 let seen=null;
 export function problems(schema,value) {
   const found=[],was=seen;
-  seen=new WeakMap();
+  seen=new Map();
   try { check(schema,value,'$',schema,found); } finally { seen=was; }
   return found;
 }
 function check(s,v,at,root,out) {
   if(v===null || typeof v!=='object' || s===null || typeof s!=='object') return hold(s,v,at,root,out);
   let bySchema=seen.get(s);
-  if(!bySchema) seen.set(s,bySchema=new WeakMap());
-  let byPlace=bySchema.get(v);
-  if(!byPlace) bySchema.set(v,byPlace=new Map());
-  let held=byPlace.get(at);
-  if(!held) { held=[]; hold(s,v,at,root,held); byPlace.set(at,held); }
-  out.push(...held);
+  if(!bySchema) seen.set(s,bySchema=new Map());
+  // A part nearly always stands at one place, so its places are a short list, not a map that reads every place's whole path.
+  let places=bySchema.get(v);
+  if(!places) bySchema.set(v,places=[]);
+  let place=places.find(p=>p.at===at);
+  if(!place) { place={at,held:[]}; hold(s,v,at,root,place.held); places.push(place); }
+  if(place.held.length) out.push(...place.held);
 }
 export const holds=(schema,value)=>problems(schema,value).length===0;
 const MAPS=new Set(['properties','patternProperties','$defs']),LISTS=new Set(['allOf','anyOf','oneOf','prefixItems']),
@@ -102,11 +104,22 @@ export function inlined(schema,contracts=[]) {
   return alias.size?{...out,$defs:{...(out.$defs ?? {}),...defs}}:schema;
 }
 
+// A form's own words are read once: whether this check knows them all, and what each reference in it names.
+const known=new WeakSet(),named=new WeakMap();
+function target(root,ref) {
+  let refs=named.get(root);
+  if(!refs) named.set(root,refs=new Map());
+  if(!refs.has(ref)) refs.set(ref,pointer(root,ref));
+  return refs.get(ref);
+}
 function hold(s,v,at,root,out) {
   if(s===true) return;
   if(s===false) { out.push(at+': nothing is allowed here'); return; }
-  for(const k of Object.keys(s)) if(!KEYWORDS.has(k) && !ANNOTATIONS.has(k)) throw new Error('The contract uses '+k+', which this check does not know ('+at+')');
-  if(s.$ref) check(pointer(root,s.$ref),v,at,root,out);
+  if(!known.has(s)) {
+    for(const k of Object.keys(s)) if(!KEYWORDS.has(k) && !ANNOTATIONS.has(k)) throw new Error('The contract uses '+k+', which this check does not know ('+at+')');
+    known.add(s);
+  }
+  if(s.$ref) check(target(root,s.$ref),v,at,root,out);
   if(s.type!==undefined && ![s.type].flat().some(t=>isType(v,t))) { out.push(at+': a '+kindOf(v)+', where '+[s.type].flat().join(' or ')+' is required'); return; }
   if(s.enum && !s.enum.some(e=>equal(e,v))) out.push(at+': '+said(v)+' is not one of '+s.enum.map(said).join(', '));
   if(Object.hasOwn(s,'const') && !equal(s.const,v)) out.push(at+': '+said(v)+' where '+said(s.const)+' is required');
@@ -131,11 +144,11 @@ function hold(s,v,at,root,out) {
     if(s.maxItems!=null && v.length>s.maxItems) out.push(at+': more than '+s.maxItems+' items');
     if(s.uniqueItems && v.some((x,i)=>v.findIndex(y=>equal(x,y))!==i)) out.push(at+': items repeat');
     // prefixItems holds each leading item to its own form; items holds the rest.
-    (s.prefixItems ?? []).forEach((p,i)=>{ if(i<v.length) check(p,v[i],at+'['+i+']',root,out); });
-    if(s.items!==undefined) v.forEach((x,i)=>{ if(i>=(s.prefixItems?.length ?? 0)) check(s.items,x,at+'['+i+']',root,out); });
+    (s.prefixItems ?? []).forEach((p,i)=>{ if(i<v.length) hold(p,v[i],at+'['+i+']',root,out); });
+    if(s.items!==undefined) v.forEach((x,i)=>{ if(i>=(s.prefixItems?.length ?? 0)) hold(s.items,x,at+'['+i+']',root,out); });
     // contains asks for at least minContains items (one, unless it says otherwise) that hold its form, and at most maxContains.
     if(s.contains!==undefined) {
-      const n=v.filter((x,i)=>{ const o=[]; check(s.contains,x,at+'['+i+']',root,o); return !o.length; }).length,least=s.minContains ?? 1;
+      const n=v.filter((x,i)=>{ const o=[]; hold(s.contains,x,at+'['+i+']',root,o); return !o.length; }).length,least=s.minContains ?? 1;
       if(n<least) out.push(at+': '+(n ? 'only '+n+' of its items hold' : 'no item holds')+' the form it must contain'+(least>1 ? ', where '+least+' are required' : ''));
       if(s.maxContains!=null && n>s.maxContains) out.push(at+': '+n+' items hold the form it contains, where at most '+s.maxContains+' may');
     }
@@ -148,18 +161,18 @@ function hold(s,v,at,root,out) {
     if(s.maxProperties!=null && keys.length>s.maxProperties) out.push(at+': more than '+s.maxProperties+' members');
     for(const k of keys) {
       const where=at+'.'+k;
-      if(s.propertyNames!==undefined) check(s.propertyNames,k,where+' (its name)',root,out);
+      if(s.propertyNames!==undefined) hold(s.propertyNames,k,where+' (its name)',root,out);
       let matched=false;
-      if(s.properties && Object.hasOwn(s.properties,k)) { matched=true; check(s.properties[k],v[k],where,root,out); }
-      for(const [p,ps] of Object.entries(s.patternProperties ?? {})) if(regex(p).test(k)) { matched=true; check(ps,v[k],where,root,out); }
+      if(s.properties && Object.hasOwn(s.properties,k)) { matched=true; hold(s.properties[k],v[k],where,root,out); }
+      for(const [p,ps] of Object.entries(s.patternProperties ?? {})) if(regex(p).test(k)) { matched=true; hold(ps,v[k],where,root,out); }
       if(!matched && s.additionalProperties!==undefined) {
         if(s.additionalProperties===false) out.push(where+': not a member this contract allows');
-        else check(s.additionalProperties,v[k],where,root,out);
+        else hold(s.additionalProperties,v[k],where,root,out);
       }
     }
   }
-  const passes=x=>{ const o=[]; check(x,v,at,root,o); return o; };
-  if(s.allOf) for(const x of s.allOf) check(x,v,at,root,out);
+  const passes=x=>{ const o=[]; hold(x,v,at,root,o); return o; };
+  if(s.allOf) for(const x of s.allOf) hold(x,v,at,root,out);
   if(s.anyOf) { const each=s.anyOf.map(passes); if(each.every(o=>o.length)) out.push(at+': matches none of its '+each.length+' forms ('+each.map(o=>o[0]).join('; ')+')'); }
   if(s.oneOf) {
     const each=s.oneOf.map(passes),ok=each.filter(o=>!o.length).length;
@@ -167,7 +180,7 @@ function hold(s,v,at,root,out) {
   }
   if(s.not!==undefined && !passes(s.not).length) out.push(at+': matches a form the contract excludes');
   if(s.if!==undefined) {
-    if(!passes(s.if).length) { if(s.then!==undefined) check(s.then,v,at,root,out); }
-    else if(s.else!==undefined) check(s.else,v,at,root,out);
+    if(!passes(s.if).length) { if(s.then!==undefined) hold(s.then,v,at,root,out); }
+    else if(s.else!==undefined) hold(s.else,v,at,root,out);
   }
 }

@@ -21,9 +21,10 @@ import { saveSnapshot } from '../js/github-project.js';
 import { CONVERTER, convertEstate, estateChoices } from '../js/estate-project.js';
 import { estatePort } from '../js/page-provider.js';
 import * as H from '../js/contract-holding.js';
+import { readAnswer } from '../js/read-answer.js';
 
 const AGENT = new URL('../', import.meta.url), DOCS = new URL('../../../../docs/', import.meta.url);
-const { REQUEST_DEPARTS, ANSWER_DEPARTS, OUTCOME_DEPARTS } = H;
+const REQUEST_DEPARTS = 'REQUEST_DEPARTS_FROM_CONTRACT', ANSWER_DEPARTS = 'ANSWER_DEPARTS_FROM_CONTRACT', OUTCOME_DEPARTS = 'OUTCOME_DEPARTS_FROM_CONTRACT';
 const text = (/** @type {string} */ file) => readFileSync(new URL(file, AGENT), 'utf8');
 const kept = (/** @type {string} */ file) => { const b = readFileSync(new URL(file, DOCS)); return JSON.parse((file.endsWith('.gz') ? gunzipSync(b) : b).toString('utf8')); };
 const fromFiles = async (/** @type {string} */ file) => JSON.parse(text(file));
@@ -46,7 +47,7 @@ async function departs(doc) { const p = page(), r = await p.holder.outcome(doc);
  * variable, so what the function leaves there is read back. @param {string[]} names @param {Record<string, any>} scope
  */
 function ofPage(names, scope) {
-  const source = text('js/page.js').split('\n');
+  const source = text('../retirement/agent/js/page.js').split('\n');
   const own = names.map((name) => {
     const at = source.findIndex((l) => new RegExp(`^(?:export )?(?:async )?function ${name}\\(`).test(l)), end = source.indexOf('}', at);
     assert.ok(at >= 0 && end > at, `the page has no function ${name}`);
@@ -325,10 +326,10 @@ test('files written to a project: a kept answer keeps them, one that can’t be 
     let left = /** @type {any} */ ({ 'a.js': 'one\n' }), said = '';
     const fk = { D: { snapshot: { files: {} } }, S: { ide: { project: 'p-1' } } };
     const call = async (/** @type {string} */ path, /** @type {any} */ init) => (path.startsWith('/workspace/agent-projects/') ? { status: 200, body: {} } : net.call(path, init));
-    const source = text('js/page.js').match(/^async function keepWritten[\s\S]*?^}$/m)?.[0] ?? '';
-    const keep = new Function('fk', 'onWay', 'W', 'C', 'holder', 'call', 'keptStream', 'started', 'hostAdmissionOf', 'born', 'unkeptOf', 'setUnkept', 'projectChangeProblem', 'projectSaveProblem', 'foldEdits', 'fill', 'keepingOf', 'drawFrontend', 'crypto', 'told',
+    const source = ['readFrom', 'keepWritten'].map((name) => text('../retirement/agent/js/page.js').match(new RegExp(`^async function ${name}[\\s\\S]*?^}$`, 'm'))?.[0]).join('\n');
+    const keep = new Function('fk', 'onWay', 'W', 'C', 'holder', 'call', 'keptStream', 'started', 'hostAdmissionOf', 'born', 'unkeptOf', 'setUnkept', 'projectChangeProblem', 'projectSaveProblem', 'foldEdits', 'fill', 'keepingOf', 'drawFrontend', 'crypto', 'told', 'cameBack',
       `let notKept = '';\n${source}\nreturn async (id) => { await keepWritten(id); told(notKept); };`)(fk, new Set(), W, W.commands, holder, call, net.stream, started, hostAdmissionOf, new Map(), () => ({ ...left }), (/** @type {any} */ _, /** @type {any} */ v) => { left = v; },
-      () => null, () => null, (/** @type {any} */ f) => f, () => 'words', () => null, () => {}, { randomUUID: () => 'm-1' }, (/** @type {string} */ v) => { said = v; });
+      () => null, () => null, (/** @type {any} */ f) => f, () => 'words', () => null, () => {}, { randomUUID: () => 'm-1' }, (/** @type {string} */ v) => { said = v; }, readAnswer);
     await keep('p-1');
     assert.equal(net.admitted.length, 1);
     if (says) { assert.match(said, says); assert.deepEqual(left, { 'a.js': 'one\n' }, 'the work stays on this device'); } else { assert.equal(said, ''); assert.deepEqual(left, {}); }
@@ -358,7 +359,7 @@ test('answers kept from the live estate are taken as they came, by the page’s 
 test('the estate’s list that doesn’t hold is refused where the choices would stand, and named', async () => {
   const catalogue = { contractId: 'circuit-catalog.v1', capabilities: [{ capabilityId: 'a', namespaceId: 'n', definitionDigest: 'none' }] };
   const fk = { D: /** @type {any} */ ({}), S: {} };
-  const run = ofPage(['chooseEstate', 'estateRead'], { fk, holder, estateChoices, call: async () => ({ status: 200, body: catalogue }), codeOf: (/** @type {any} */ e) => e.message, drawFrontend() {} });
+  const run = ofPage(['chooseEstate', 'estateRead', 'fetched', 'readFrom'], { fk, holder, estateChoices, cameBack: readAnswer, call: async () => ({ status: 200, body: catalogue }), codeOf: (/** @type {any} */ e) => e.message, drawFrontend() {} });
   await run.chooseEstate();
   assert.equal(fk.D.estateChoices, undefined);
   assert.equal(fk.D.estateError, `Could not read the estate (${ANSWER_DEPARTS}). Choose Estate capabilities to retry.`);
@@ -422,9 +423,9 @@ test('every run record and capability id kept from the live estate holds, a reco
 test('a run whose record or events don’t hold starts no project, and the estate’s own reads are held as they are read', async () => {
   const run = kept('analysis/retention-delivery-2026-10-29/direct-observed-runs.json').calls[0].state;
   for (const broken of [H.runLeft({ ...run, capability: null }, []), H.runLeft(null, []), H.runLeft(run, [{ kind: 'run.exited' }])]) await assert.rejects(holder.answer('run-evidence.v1', broken), new RegExp(ANSWER_DEPARTS));
-  const source = text('js/page.js'), create = source.slice(source.indexOf('async function createEstate('), source.indexOf('async function createProject('));
+  const source = text('../retirement/agent/js/page.js'), create = source.slice(source.indexOf('async function createEstate('), source.indexOf('async function createProject('));
   assert.ok(create.indexOf("holder.answer('run-evidence.v1'") > 0 && create.indexOf("holder.answer('run-evidence.v1'") < create.indexOf('convertEstate('), 'the run is held before anything is converted');
-  assert.match(source, /async function estateRead\(path\) \{\n  const response = await call\(path\)\.then\(holder\.read\);/);
+  assert.match(source, /async function estateRead\(path\) \{\n  return \(await holder\.read\(\{ status: 200, body: await fetched\(path\) \}\)\)\.body;/);
 });
 
 // ------------------------------------------------------------------ conversions and their inspection
@@ -559,7 +560,7 @@ test('an outcome that doesn’t hold is told and nothing else: the work, its res
 });
 
 test('each command whose answer is held is one the page admits, and the page holds a run’s own answer nowhere', () => {
-  const source = text('js/page.js');
+  const source = text('../retirement/agent/js/page.js');
   assert.deepEqual(Object.keys(answers).sort(), ['arrange-agent-conversation', 'ask-system-one', 'convert-estate-capabilities', 'keep-agent-attachment', 'read-code-into-circuit', 'resume-agent-turn', 'send-agent-message', 'stop-agent-turn', 'withdraw-agent-message']);
   // The run an engineer asks of a converted capability shows its answer whatever it is, the held commands run as capabilities included.
   assert.match(source, /\.then\(\(r\) => admitted \? r : holder\.command\(admission\.subject, r\)\)/);

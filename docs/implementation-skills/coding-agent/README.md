@@ -19,9 +19,12 @@ Every line of its page, `js/page.js`, is bound to a canonical scenario and to JS
 3. Give a new provider its consumer contract in the feature's `.contract.json`.
 4. Bind the lines in the [page binding](../../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json), and put its header above them in `page.js`. The coverage check prints the header. Give a branch that serves another scenario a range of its own, so [the link can be read in the code](../../frontend-kernel/agent-page-traceability-2026-12-28.md#how-to-read-the-links-in-the-code).
 5. Hold what a press asks, what a provider answers and what the press came to with [`contract-holding.js`](../../../live-circuit/circuit/agent/js/contract-holding.js). Check a provider's schema against an answer kept from the live estate first, so it never refuses a real one.
+6. Ask for a read with `readFrom` in `page.js`, or with `fetched` where a failure is thrown, and name the contract its answer is held to. What came back is decided once, in [its feature](../../../live-circuit/circuit/agent/frontend/data/interface/read-answer.v1.feature). Don't read a status or a failure code at the call.
+7. The browser runs the page from its SEJ: [`page.sej.json`](../../../live-circuit/circuit/agent/js/page.sej.json) and one document for each feature in [`page/`](../../../live-circuit/circuit/agent/js/page/). The code they were written from, [`page.js`](../../../live-circuit/circuit/retirement/agent/js/page.js), is retired. A change to it reaches nobody until the rule reader writes them again. Never edit a circuit by hand. A path the page asks, a file it opens later or a key it keeps must be named in `page.sej.json`, or the kernel refuses it. **Gap:** no tool in the repository writes these documents yet. [What it doesn't do yet](../../frontend-kernel/agent-page-traceability-2026-12-28.md#what-it-doesnt-do-yet) says more.
 
-The [contract check](../../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs) and the
-[coverage check](../../../live-circuit/circuit/agent/frontend/page-coverage.test.mjs) name whatever is missing. The
+The [contract check](../../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs), the
+[coverage check](../../../live-circuit/circuit/agent/frontend/page-coverage.test.mjs) and the
+[SEJ check](../../../live-circuit/circuit/agent/page-sej.test.mjs) name whatever is missing. The
 [traceability record](../../frontend-kernel/agent-page-traceability-2026-12-28.md#how-the-contracts-bind-the-page) says what
 they hold, and what the page enforces while it runs.
 
