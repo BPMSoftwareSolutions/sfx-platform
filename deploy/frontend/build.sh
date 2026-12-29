@@ -43,6 +43,35 @@ grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fexplorer[[:space:]]*$'
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
 cmp "$context/module" "$context/image/public/explorer.js"
 [[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/maintenance-model.mjs") == text/javascript* ]]
+# A module is served as its file was prepared. One that stands as SEJ has no file of its own: its address answers the script that opens its
+# document, and the document, with each part it is kept in, is served as prepared.
+served_module() {
+  local entry=$1 document
+  [[ $(curl -fsS -o "$context/served-module" -w '%{content_type}' "$origin/circuit/$entry.js") == text/javascript* ]]
+  if [[ -f "$context/image/public/$entry.js" ]]; then
+    cmp "$context/served-module" "$context/image/public/$entry.js"
+    return
+  fi
+  node --input-type=module - "$context" "$entry" > "$context/served-documents" <<'NODE'
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const [context, entry] = process.argv.slice(2);
+const { CIRCUIT_FILES } = await import(pathToFileURL(path.join(context, 'image/live-circuit/circuit/web-assets.mjs')).href);
+const [file, , adapter] = CIRCUIT_FILES.get('/circuit/' + entry + '.js');
+assert.equal(file, entry + '.sej.json');
+assert.ok(adapter);
+assert.deepEqual(await readFile(path.join(context, 'served-module')), adapter);
+const { parts = [] } = JSON.parse(await readFile(path.join(context, 'image/public', file), 'utf8'));
+console.log([file, ...parts].join('\n'));
+NODE
+  while read -r document; do
+    curl -fsS "$origin/circuit/$document" -o "$context/served-document"
+    cmp "$context/served-document" "$context/image/public/$document"
+  done < "$context/served-documents"
+}
 # Maintenance (its three ways in), the API catalogue, the coding agent, Foundry, verification and Run analysis are served in the browser as in the desktop: each behind
 # sign-in, with its page's module and its registry as prepared.
 for page in maintenance ontology mcp api-catalogue agent estate-foundry verification run-analysis; do
@@ -50,8 +79,7 @@ for page in maintenance ontology mcp api-catalogue agent estate-foundry verifica
   grep -Eiq "^Location: /circuit/login\?return=%2Fcircuit%2F$page[[:space:]]*$" "$context/$page"
 done
 for part in workbench api-catalogue agent estate-foundry verification run-analysis; do
-  curl -fsS "$origin/circuit/$part/js/page.js" -o "$context/$part-module"
-  cmp "$context/$part-module" "$context/image/public/$part/js/page.js"
+  served_module "$part/js/page"
   curl -fsS "$origin/circuit/$part/registry.json" -o "$context/$part-registry"
   cmp "$context/$part-registry" "$context/image/public/$part/registry.json"
 done
@@ -66,28 +94,7 @@ for place in providers build workspace; do
   curl -fsS "$origin/circuit/$place" -o "$context/open-place"
   cmp "$context/open-place" "$context/image/public/place.html"
 done
-for entry in login place; do
-  [[ $(curl -fsS -o "$context/$entry-module" -w '%{content_type}' "$origin/circuit/$entry.js") == text/javascript* ]]
-  if [[ -f "$context/image/public/$entry.js" ]]; then
-    cmp "$context/$entry-module" "$context/image/public/$entry.js"
-  else
-    node --input-type=module - "$context" "$entry" <<'NODE'
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-
-const [context, entry] = process.argv.slice(2);
-const { CIRCUIT_FILES } = await import(pathToFileURL(path.join(context, 'image/live-circuit/circuit/web-assets.mjs')).href);
-const [file, , adapter] = CIRCUIT_FILES.get('/circuit/' + entry + '.js');
-assert.equal(file, entry + '.sej.json');
-assert.ok(adapter);
-assert.deepEqual(await readFile(path.join(context, entry + '-module')), adapter);
-NODE
-    curl -fsS "$origin/circuit/$entry.sej.json" -o "$context/$entry-document"
-    cmp "$context/$entry-document" "$context/image/public/$entry.sej.json"
-  fi
-done
+for entry in login place; do served_module "$entry"; done
 curl -fsS "$origin/healthz" | grep -q '"status":"ok"'
 for route in /sfx/v1/session /circuit/evidence-store.mjs /CIRCUIT/EXPLORER; do
   [[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin$route") == 404 ]]
