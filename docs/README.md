@@ -162,7 +162,12 @@ Investigations, incidents, releases and requests. Each describes what was true o
   beneath the first: that file's other argument is a run of 17,092 nodes holding three `Map`s, which is not JSON and
   cannot be referenced either, since it is derived state rather than committed evidence. The same attempt found
   that the product's "converted whole" and the repository's hole count are not the same measurement, and that revision
-  skew does not explain the difference.
+  skew does not explain the difference. A later section settles that: the difference is the read mode. With one reader,
+  one file and one set of links, a single read answers WHOLE where the graph's `every: true` batch reports 2, 3, 26 and
+  15 holes, and `agent/relations.js` differs with no links at all. Everything built on `graph.read` inherited the
+  batch's holes, the inventory's counts among them, so the local residue was largely an artifact and the product was
+  right. What actually blocks installation is fixture capture: the writer converts these files, but their inputs are
+  page data, runs, decks and source text, which the recorder cannot keep.
 - [Contract traceability: Project code's five scenes, 2026-12-22](frontend-kernel/contract-traceability-2026-12-22.md).
   A read-only audit at commit `abe67219`. It traces each of the 73 scenarios from its canonical feature, through each
   consumer contract and the 29 flow contracts, to the code, the proof and the live status. It also traces the 22

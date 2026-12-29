@@ -61,7 +61,13 @@ async function prepare() {
     }
     return result.value;
   }
-  const answer = graph.read(file);
+  // Read the module as generate.mjs reads it: this file with its closure, at the selected revision.
+  // graph.read answers from the graph's one every:true batch, which reports holes a single read of
+  // the same file, the same links and the same reader does not have. Parity decides which is right.
+  const revision = reader.mechanics.writes.revisions.at(-1).n;
+  const written = graph.write(file, { revision, includeSource: false, model: { names: {}, types: {}, failures: [] } });
+  const answer = written.answer.written
+    ? { ...written.answer, written: written.complete(written.answer.written) } : written.answer;
   if (!answer.written || answer.written.holes.length)
     throw Error(file + ' still needs writing: ' + (answer.code ?? answer.written.holes.length + ' gaps'));
   return valueCandidate({ file, relative, answer, ...reader,

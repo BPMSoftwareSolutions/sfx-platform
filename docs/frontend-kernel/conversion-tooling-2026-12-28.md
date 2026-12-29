@@ -590,3 +590,62 @@ is a tooling problem or a boundary problem.
 into the proof fingerprint for any document proved on recorded values, so changing the recorder
 staled 15 of the 24 receipts. All 15 re-proved unchanged, which is the evidence that the new option
 does not disturb the installed set. Expect the same bill for every future recorder change.
+
+### 10.8 The local residue was an artifact of one read mode
+
+§10.3 said `api-catalogue/art.js`'s two holes were the call to `btn` in a cyclic 147-gap hub. That
+was wrong, and the file's own report said so: its `unresolved` list is empty, so `btn`'s circuit was
+supplied. A bench that feeds the writer a source and reports its holes
+(`linkedReader` over the real dependency sources) settles it. Every argument shape in those two calls
+converts whole on its own — plain literals, a template literal, an object literal, a template with a
+nested conditional, a template with a nested call, a four-argument call to a five-parameter function,
+and a nullish default inside a template. So does `art.js` itself: **whole, 9 sources, no holes**, at
+closure depths 1, 2, 3 and 6 alike, with 3 links or 55.
+
+The discriminator is the **read mode**, with the same reader, the same files and the same links:
+
+| File | single read | `every: true` batch |
+|---|---|---|
+| `api-catalogue/art.js` (55 links) | **WHOLE** | 2 holes |
+| `agent/relations.js` (0 links) | **WHOLE** | 3 holes |
+| `agent/invocation-join.js` (18 links) | **WHOLE** | 26 holes |
+| `sej/fit.js` (0 links) | **WHOLE** | 15 holes |
+
+`agent/relations.js` has no links at all and still differs, so this is not link resolution: the
+batch mode itself returns a worse answer. `graph.read(id)` takes its answer from the graph's one
+`every: true` call (`writing/graph.mjs:236`, with `frontend` undefined), so everything built on it
+inherits the batch's holes — including `modules.mjs --inventory`, which is where §1.0, §7.2 and
+§10.2's counts came from, and `prepare.mjs`'s pure path. `generate.mjs` never did: it reads through
+`graph.write(file, frontend)`, a single read.
+
+**This settles §10.4.** The product's "converted whole" was right and the repository's hole count was
+the artifact. `agent/invocation-join.js`, `sej/fit.js` and `sej/glyph-guard.js` — 26, 15 and 25 holes
+by the inventory — all read whole as single reads, as do `circuit/dom.js`, `agent/kept.js`,
+`sql/sql-grid.js` and `api-catalogue/catalogue-of.js`. Revision skew was never the explanation and
+neither were missing syntax rules: the three `agent/relations.js` gaps I was about to write rules for
+(`String.replace`, `Object.create(null)`) do not exist in a single read.
+
+`prepare.mjs` now reads as `generate.mjs` does. This changes only which answer the holes gate sees;
+`migrate.mjs prove` still admits a document, and parity against the original on real fixtures is
+still what decides. `art.js` now passes the holes gate.
+
+### 10.9 What actually blocks installation: fixture capture, not the writer
+
+With the read mode fixed, `art.js` stops at the next gate — `candidate.mjs:122`, every export needs
+an observed call. Of its six, only `rowTile` records: the other five take `D`, the page's data. The
+same wall stands everywhere tried. `sej/js/glyph-guard.js` and `sej/js/fit.js` read whole and
+journal nothing across six suites, because their arguments are source text. `circuit/execution-cursor.js`
+reads whole and journals nothing because `run` holds three `Map`s (§10.7).
+
+So the frontier is not the writer and not the rules. **The writer can already convert these files.
+What cannot be captured is their inputs.** The recorder keeps a small plain-JSON argument, or one
+that equals a file already committed under `docs/` (§10.7). A console function typically takes
+neither: it takes page data, a run, a deck or a file's source.
+
+The tool this names is one step beyond §10.7's pin: **capture a recorded input into committed
+evidence and reference it** — write the value to `docs/<slug>/evidence/<id>/<digest>.json`,
+content-addressed so identical inputs share one file, and emit the same `{file, keys}` reference the
+pin emits. Deterministic, nothing inferred. Two things must be decided before building it, and
+neither is a tooling question: whether captured runtime data may be committed to `docs/` at all, and
+what happens when the secret heuristics refuse a capture — they must stay on for content not yet in
+the repository, and they refuse ordinary identifiers and embedded artwork.
