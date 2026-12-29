@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/capability-operations.v1.json",
+ "title": "A capability’s operations at its current revision",
+ "description": "What a capability’s operations read answers (GET /workspace/circuits/{capabilityId}/operations), as the page takes it: the revision by its digest and, for each scenario, whether its authority resolved, its inputs with the contract and schema each declares, and its outcomes. The page binds a port only where one input resolves (agent/js/page-provider.js).",
+ "type": "object",
+ "required": [
+  "contractId",
+  "capabilityId",
+  "digest",
+  "scenarios"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "capability-operations.v1"
+  },
+  "capabilityId": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,199}$"
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^(sha256:)?[a-f0-9]{64}$"
+  },
+  "scenarios": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "authority",
+     "inputs"
+    ],
+    "properties": {
+     "authority": {
+      "type": "object",
+      "required": [
+       "state"
+      ],
+      "properties": {
+       "state": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+       }
+      }
+     },
+     "inputs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "state"
+       ],
+       "properties": {
+        "state": {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "\\S"
+        },
+        "contract": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "schema": {
+         "type": [
+          "object",
+          "boolean",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "outcomes": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     }
+    }
+   }
+  }
+ }
+}

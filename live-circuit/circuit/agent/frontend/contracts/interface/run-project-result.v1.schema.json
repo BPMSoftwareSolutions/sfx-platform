@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/run-project-result.v1.json",
+ "title": "Work on a project made from a run: where each action ends",
+ "description": "What opening the evidence, running the fixtures, assembling the page or sending a live request comes to. A missing result is BLOCKED and says what is missing, never READY.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "runId",
+  "action",
+  "says"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "run-project-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "READY",
+    "BLOCKED"
+   ],
+   "description": "READY: The requested work completed. BLOCKED: The project says what is missing or failed."
+  },
+  "runId": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{8,80}$",
+   "description": "The retained source run."
+  },
+  "action": {
+   "type": "string",
+   "enum": [
+    "open",
+    "fixtures",
+    "assemble",
+    "live"
+   ],
+   "description": "What the engineer chose to do."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "What is missing or failed; null when the work completed."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "READY"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "says": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "BLOCKED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "says": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

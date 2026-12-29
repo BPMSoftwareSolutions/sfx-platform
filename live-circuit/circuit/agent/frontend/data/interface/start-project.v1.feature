@@ -25,11 +25,16 @@ Feature: Start a project in Project code
       | form   | ide-js                        | module     | project-start-request.v1  | ide-js                        | Draw New project: its name, what it starts from, where each start opens, and Create with what it waits for. |
       | make   | arrange-agent-conversation    | capability | project-start-request.v1  | arrange-agent-conversation    | Make the project, its id issued by identity.                                               |
       | convert | convert-estate-capabilities  | capability | project-start-request.v1  | convert-estate-capabilities   | Convert the estate capabilities selected, and those they call, into the project's files.   |
-      | reached | run-reads                     | published reads | project-start-request.v1 | workbench/js/reads.js runRead | Name every capability the run reached, from the run's kept events and graphs. Reading admits no run. |
+      | reached | run-reads                     | module | project-start-request.v1 | workbench/js/reads.js runRead | Name every capability the run reached, from the run's kept events and graphs. Reading admits no run. |
       | keep   | send-agent-message            | capability | project-start-request.v1  | send-agent-message            | Keep the project's files.                                                                  |
       | read   | read-public-source-repository | capability | project-start-request.v1  | read-public-source-repository | Read the public repository at its commit into the project, every file pinned by digest.     |
+      | listed | list-agent-conversations | capability | project-start-request.v1 | list-agent-conversations | List the engineer's projects. |
+      | choose | estate-circuits | platform | project-start-request.v1 | /workspace/circuits | List the estate's capabilities, each at its revision. |
+      | saved | read-agent-project | capability | project-start-request.v1 | read-agent-project | Read a project back as it was kept. |
+      | file | read-public-source-file | capability | project-start-request.v1 | read-public-source-file | Read one file at the repository's commit. |
+      | index | host-catalog-index | platform | project-start-request.v1 | /workspace/host-catalog/index | List the commands the catalogue publishes. Reading starts none of them. |
 
-  @scenario:one-way-in @providers:ide-js
+  @scenario:one-way-in @providers:ide-js,list-agent-conversations
   Scenario: Project code offers one way to start a project
     Given the engineer opens Project code with no project chosen
     When the page draws the chooser
@@ -41,13 +46,13 @@ Feature: Start a project in Project code
     When the engineer presses Create
     Then identity makes the project, and it opens in Build, empty but for its manifest
 
-  @scenario:start-repository @providers:ide-js,read-public-source-repository,arrange-agent-conversation
+  @scenario:start-repository @providers:ide-js,read-public-source-repository,arrange-agent-conversation,host-catalog-index,read-public-source-file,send-agent-message,list-agent-conversations
   Scenario: A GitHub repository opens in Transform
     Given the engineer has chosen A GitHub repository and entered its address
     When the engineer presses Create
     Then the repository is read at its commit into a project named after it, and it opens in Transform
 
-  @scenario:reuse-saved-page @providers:ide-js,read-public-source-repository,arrange-agent-conversation,send-agent-message
+  @scenario:reuse-saved-page @providers:ide-js,read-public-source-repository,arrange-agent-conversation,send-agent-message,read-public-source-file,read-agent-project
   Scenario: Open a library with the page I already made for it
     Given the repository has no page of its own, and I keep a project with its name
     When I leave Reuse my saved page checked and press Create
@@ -63,7 +68,7 @@ Feature: Start a project in Project code
     And those I selected before stay selected
     And pressing it again clears only the ones shown
 
-  @scenario:start-estate @providers:ide-js,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
+  @scenario:start-estate @providers:ide-js,convert-estate-capabilities,arrange-agent-conversation,send-agent-message,estate-circuits,read-agent-project
   Scenario: Convert several estate capabilities into one project
     Given I choose Estate capabilities and name my project
     When I search, select one or more capabilities and press Create
@@ -95,7 +100,7 @@ Feature: Start a project in Project code
     And I can debug every capability in it without reading the estate
     And a kept file that no longer matches its digest is named
 
-  @scenario:start-run @providers:ide-js,run-reads,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
+  @scenario:start-run @providers:ide-js,run-reads,convert-estate-capabilities,arrange-agent-conversation,send-agent-message,estate-circuits,read-agent-project
   Scenario: A run's capabilities become one project
     Given I choose A run, name my project and enter a run's id
     When I press Create
@@ -104,7 +109,7 @@ Feature: Start a project in Project code
     And every capability they call by name is in the project too, with the capability that calls it
     And scenarios/estate.json records the run the project was made from
 
-  @scenario:start-run-ui @providers:ide-js,run-reads,convert-estate-capabilities,arrange-agent-conversation,send-agent-message
+  @scenario:start-run-ui @providers:ide-js,run-reads,convert-estate-capabilities,arrange-agent-conversation,send-agent-message,estate-circuits,read-agent-project
   Scenario: Start a user interface from a run
     Given I choose A run and name my project
     And I enter the run ID or paste its Live circuit or Experience link
@@ -130,14 +135,14 @@ Feature: Start a project in Project code
     Then Create waits for a run ID or Explorer link
     And no project is made
 
-  @scenario:name-run-gaps @providers:ide-js,run-reads,convert-estate-capabilities
+  @scenario:name-run-gaps @providers:ide-js,run-reads,convert-estate-capabilities,estate-circuits
   Scenario: Name what the run reached that the estate does not list
     Given the run reached a capability the estate's catalogue does not list plainly
     When the project opens
     Then the project names the capability and says what is missing
     And nothing is written in its place
 
-  @scenario:run-reads-nothing @providers:ide-js,run-reads
+  @scenario:run-reads-nothing @providers:ide-js,run-reads,estate-circuits
   Scenario: Make no project when the run cannot name a capability
     Given the run cannot be read, or it reached no capability the estate lists
     When I press Create

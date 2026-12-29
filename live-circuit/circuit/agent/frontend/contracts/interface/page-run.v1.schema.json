@@ -1,0 +1,99 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/page-run.v1.json",
+ "title": "Run a page: what Live preview comes to",
+ "description": "What one press of Run shows. SHOWN carries the outcome the kernel returned, and that outcome can itself be a failure of the software. UNAVAILABLE says why the page could not open, and no earlier result stands in for it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "run",
+  "outcome",
+  "says"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "page-run.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "SHOWN",
+    "UNAVAILABLE"
+   ],
+   "description": "SHOWN: Live preview shows the page and its outcome. UNAVAILABLE: The page could not open and the engineer sees why."
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project the engineer opened."
+  },
+  "run": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The run the estate admitted for a provider the page called; null when it called none."
+  },
+  "outcome": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The outcome the entry’s circuit reached, by its id; null when the page did not open."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "Why the page could not open; null when it did."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "SHOWN"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "outcome": {
+      "type": "string"
+     },
+     "says": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNAVAILABLE"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "outcome": {
+      "type": "null"
+     },
+     "says": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/console-file-conversion.v1.json",
+ "title": "Convert a console file to SEJ: what the reading came to",
+ "description": "What converting one file came to. CONVERTED leaves nothing as code. PARTIAL lists each place that is. FAILED accepted no circuit and leaves any earlier conversion as it was. NOT_KEPT lasts until the page closes.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "path",
+  "digest",
+  "circuits",
+  "left",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "console-file-conversion.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "CONVERTED",
+    "PARTIAL",
+    "FAILED",
+    "NOT_KEPT"
+   ],
+   "description": "CONVERTED: Every part of the file is SEJ, and the conversion is kept. PARTIAL: Some of the file is left as code. List each place, and keep what was read. FAILED: No circuit was accepted. Say why, and leave any earlier conversion as it was. NOT_KEPT: The file was read and its conversion could not be saved. Say it lasts until the page closes."
+  },
+  "path": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "description": "The file converted."
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The SHA-256 of the source that was read."
+  },
+  "circuits": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The circuits the rules wrote."
+  },
+  "left": {
+   "type": "array",
+   "description": "Each place left as code.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "line",
+     "why"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+     }
+    }
+   }
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "Why no circuit was accepted, or why the conversion was not kept; null otherwise."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "CONVERTED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "circuits": {
+      "minimum": 1
+     },
+     "left": {
+      "maxItems": 0
+     },
+     "code": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "PARTIAL"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "left": {
+      "minItems": 1
+     },
+     "code": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "FAILED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "NOT_KEPT"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "circuits": {
+      "minimum": 1
+     },
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,453 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Starting a project is one decision: what it starts from. This contract holds New project to it, from the form to the place the project opens.",
+ "feature": "frontend/data/interface/start-project.v1.feature",
+ "service": {
+  "id": "start-project",
+  "title": "Start a project",
+  "consumer": "An engineer",
+  "goal": "I say what a project starts from, see what I am making before I press Create, and find it open where that start opens.",
+  "surface": "Project code in the SideFX IDE, with no project chosen.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "New project draws the form, says what Create waits for, and opens the project or says why there is none.",
+    "by": [
+     "ide-js",
+     "run-reads"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The catalogue makes the project, reads the repository or converts the estate’s capabilities, and keeps the files. The published reads list what there is to choose from.",
+    "by": [
+     "arrange-agent-conversation",
+     "convert-estate-capabilities",
+     "send-agent-message",
+     "read-public-source-repository",
+     "list-agent-conversations",
+     "estate-circuits",
+     "read-agent-project",
+     "read-public-source-file",
+     "host-catalog-index"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the catalogue realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "New project",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-conversation-list.v1",
+    "circuit-catalog.v1",
+    "host-catalog-list.v1",
+    "run-evidence.v1",
+    "convert-estate-capabilities-result.v1",
+    "read-public-source-repository-result.v1",
+    "read-public-source-file-result.v1",
+    "agent-occurrence.v1",
+    "agent-project-code.v1"
+   ],
+   "produces": [
+    "project-start-request.v1",
+    "convert-estate-capabilities-request.v1",
+    "project-start-result.v1"
+   ],
+   "serves": [
+    "one-way-in",
+    "start-software",
+    "start-repository",
+    "reuse-saved-page",
+    "select-shown",
+    "start-estate",
+    "name-estate-gaps",
+    "nothing-converted",
+    "reopen-estate",
+    "start-run",
+    "start-run-ui",
+    "source-run",
+    "invalid-run-link",
+    "name-run-gaps",
+    "run-reads-nothing",
+    "start-empty",
+    "create-waits",
+    "start-refused"
+   ],
+   "given": [
+    "the engineer has chosen what the project starts from"
+   ],
+   "when": [
+    "the engineer presses Create"
+   ],
+   "then": [
+    "the request carries exactly what the form says, and the project opens where its start opens",
+    "a project that cannot be made says why, and the form keeps what was typed"
+   ],
+   "never": [
+    "light Create while a part is unsaid",
+    "open a project whose saved files differ from what was sent"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "start-project.test.mjs holds the form and its request, and converted-project.test.mjs the projects made from the estate."
+   }
+  },
+  {
+   "id": "arrange-agent-conversation",
+   "word": "Conversation arranger",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "start-software",
+    "start-repository",
+    "reuse-saved-page",
+    "start-estate",
+    "start-run",
+    "start-run-ui",
+    "start-empty",
+    "start-refused"
+   ],
+   "given": [
+    "a conversation to archive, restore or move, or a project’s name"
+   ],
+   "when": [
+    "the engineer presses for it"
+   ],
+   "then": [
+    "the arrangement is kept, and a new project is known by the id of the run that made it"
+   ],
+   "never": [
+    "delete a conversation",
+    "make a project without a name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "convert-estate-capabilities",
+   "word": "Estate converter",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1",
+    "convert-estate-capabilities-request.v1"
+   ],
+   "produces": [
+    "convert-estate-capabilities-result.v1"
+   ],
+   "serves": [
+    "start-estate",
+    "name-estate-gaps",
+    "nothing-converted",
+    "start-run",
+    "start-run-ui",
+    "name-run-gaps"
+   ],
+   "given": [
+    "capabilities of the estate, each at the revision chosen"
+   ],
+   "when": [
+    "the page asks for them as project files, or compares what a project keeps"
+   ],
+   "then": [
+    "each one’s canonical Gherkin, SEJ and fixtures come back exactly as the estate has them, with every capability they call",
+    "each gap names its capability and what is missing"
+   ],
+   "never": [
+    "write anything in place of missing Gherkin",
+    "convert a revision other than the one it names"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its declared contract is this one, and an answer it gave on staging is held to it."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Run evidence",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "run-evidence.v1"
+   ],
+   "serves": [
+    "start-run",
+    "start-run-ui",
+    "name-run-gaps",
+    "run-reads-nothing"
+   ],
+   "given": [
+    "the id of a run the engineer can read"
+   ],
+   "when": [
+    "the page opens it"
+   ],
+   "then": [
+    "its record, its events in order and its answer come back as they were kept"
+   ],
+   "never": [
+    "admit a run",
+    "fill in an event the run did not record"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A run whose record or events cannot be read is named as unread."
+   }
+  },
+  {
+   "id": "send-agent-message",
+   "word": "Message and edit keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1",
+    "convert-estate-capabilities-result.v1",
+    "read-public-source-file-result.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "start-repository",
+    "reuse-saved-page",
+    "start-estate",
+    "start-run",
+    "start-run-ui"
+   ],
+   "given": [
+    "a message for a conversation, or the edits of a project"
+   ],
+   "when": [
+    "the engineer sends it, or the page saves a change"
+   ],
+   "then": [
+    "it is kept once, with the conversation it is in, and a message starts, steers or waits for a turn"
+   ],
+   "never": [
+    "answer KEPT for something it did not keep",
+    "start a turn for a project’s saved edits"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "read-public-source-repository",
+   "word": "Repository reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "read-public-source-repository-result.v1"
+   ],
+   "serves": [
+    "start-repository",
+    "reuse-saved-page"
+   ],
+   "given": [
+    "a public GitHub repository, at a commit where one is given"
+   ],
+   "when": [
+    "the engineer imports it"
+   ],
+   "then": [
+    "every file path at that commit is listed once"
+   ],
+   "never": [
+    "answer an incomplete tree as the whole repository",
+    "read a private repository"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The listing is held to estate-foundry/contracts/repo.schema.json before any file is read."
+   }
+  },
+  {
+   "id": "list-agent-conversations",
+   "word": "Conversation list",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "agent-conversation-list.v1"
+   ],
+   "serves": [
+    "one-way-in",
+    "start-repository"
+   ],
+   "given": [
+    "the engineer is signed in"
+   ],
+   "when": [
+    "the page opens, or something it lists changes"
+   ],
+   "then": [
+    "the engineer’s own conversations and projects are listed, newest first"
+   ],
+   "never": [
+    "admit a run",
+    "list another person’s conversations"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The list is held to contracts/list.schema.json before it is drawn; one that departs is refused with its code."
+   }
+  },
+  {
+   "id": "estate-circuits",
+   "word": "Estate capabilities",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "circuit-catalog.v1"
+   ],
+   "serves": [
+    "start-estate",
+    "start-run",
+    "start-run-ui",
+    "name-run-gaps",
+    "run-reads-nothing"
+   ],
+   "given": [
+    "the estate’s current model"
+   ],
+   "when": [
+    "the page lists its capabilities, or reads one’s contracts"
+   ],
+   "then": [
+    "each capability is answered at its current revision"
+   ],
+   "never": [
+    "admit a run",
+    "answer a revision without its digest"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A row the page cannot identify, or a port that does not resolve, is refused."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Saved project",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "agent-project-code.v1"
+   ],
+   "serves": [
+    "reuse-saved-page",
+    "start-estate",
+    "start-run",
+    "start-run-ui"
+   ],
+   "given": [
+    "a project the engineer owns"
+   ],
+   "when": [
+    "the page opens it, or reads back what it saved"
+   ],
+   "then": [
+    "every change that stands is answered, in order, with the conversation it is kept in"
+   ],
+   "never": [
+    "admit a run",
+    "answer an earlier version of a file as the current one"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The page folds the changes into files and names any it cannot read, so the rest still open."
+   }
+  },
+  {
+   "id": "read-public-source-file",
+   "word": "Repository file reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "read-public-source-file-result.v1"
+   ],
+   "serves": [
+    "start-repository",
+    "reuse-saved-page"
+   ],
+   "given": [
+    "a file the listing names, at its commit"
+   ],
+   "when": [
+    "the page reads it into the project"
+   ],
+   "then": [
+    "its text comes back with the digest of its bytes"
+   ],
+   "never": [
+    "admit a run",
+    "answer a file from another commit"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Each file is held to estate-foundry/contracts/file.schema.json and its digest is worked out again before it is kept."
+   }
+  },
+  {
+   "id": "host-catalog-index",
+   "word": "Catalogue index",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "host-catalog-list.v1"
+   ],
+   "serves": [
+    "start-repository"
+   ],
+   "given": [
+    "the active catalogue"
+   ],
+   "when": [
+    "a press needs a command"
+   ],
+   "then": [
+    "the commands it publishes are listed with their routes"
+   ],
+   "never": [
+    "admit a run",
+    "answer a document or a fixture"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "api-catalogue/js/publication.js refuses a listing that departs from this contract."
+   }
+  }
+ ]
+}

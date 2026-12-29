@@ -103,6 +103,28 @@
     "type": "string",
     "pattern": "^frontend/data/interface/[a-z][a-z0-9.-]*\\.feature$"
    }
+  },
+  "interfaceBindings": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "description": "What binds each interface feature to its contracts, beside the feature it is for: its experience contract (<feature>.contract.json, held to frontend/contracts/interface-experience.schema.json), and the page's own binding, every line of js/page.js by the scenarios it serves and the contracts it carries (page.binding.json, held to frontend/contracts/page-binding.schema.json). Served, and loaded by no page.",
+   "items": {
+    "type": "string",
+    "pattern": "^frontend/data/interface/[a-z][a-z0-9.-]*\\.(contract|binding)\\.json$"
+   }
+  },
+  "interfaceContracts": {
+   "type": "object",
+   "minProperties": 1,
+   "description": "The schema each contract id of the interface names: the features' inputs and outcomes and what each of their providers answers. One schema per id. An id kept under frontend/contracts/flow/ is found by its file's name and is not repeated here. Those under frontend/contracts/interface/ are served beside the features and loaded by no page.",
+   "propertyNames": {
+    "pattern": "^[a-z][a-z0-9-]*([.]v[0-9]+)?$"
+   },
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^((frontend/)?contracts/[a-z][a-z-]*|frontend/contracts/interface/[a-z][a-z-]*([.]v[0-9]+)?|[.][.]/estate-foundry/contracts/[a-z][a-z-]*)[.]schema[.]json$"
+   }
   }
  }
 }

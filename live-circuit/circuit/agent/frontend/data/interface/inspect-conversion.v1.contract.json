@@ -1,0 +1,183 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A conversion is trusted when a reader can see where every part of the code went. This contract holds the inspection to one selection and to a review that never changes what was converted.",
+ "feature": "frontend/data/interface/inspect-conversion.v1.feature",
+ "service": {
+  "id": "inspect-conversion",
+  "title": "Inspect how a file became SEJ",
+  "consumer": "An engineer",
+  "goal": "I select any part of the code and see where it went, how exactly that is known, and what a reviewer decided.",
+  "surface": "A converted file’s inspection in Frontend kernel.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The inspection ties each part of the code to its steps, and the circuit view shows where the selection went.",
+    "by": [
+     "inspect-js",
+     "sej-editor"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The catalogue answers the kept conversion with its review, and keeps each new review beside it.",
+    "by": [
+     "read-sej-conversion",
+     "keep-sej-conversion"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the catalogue realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "inspect-js",
+   "word": "Inspection",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "sej-conversion.v1",
+    "sej-conversion-kept.v1",
+    "circuit-selection.v1"
+   ],
+   "produces": [
+    "conversion-inspection-request.v1",
+    "conversion-inspection.v1"
+   ],
+   "serves": [
+    "open-inspection",
+    "select-code",
+    "follow-steps",
+    "line-only",
+    "see-unmapped",
+    "zoom-circuit",
+    "use-keyboard",
+    "review-name",
+    "decide-boundary",
+    "review-not-saved",
+    "copy-link",
+    "reopen-link"
+   ],
+   "given": [
+    "a file’s kept conversion and its original source"
+   ],
+   "when": [
+    "the engineer selects a part, or decides on one"
+   ],
+   "then": [
+    "the code, the circuit and the SEJ show the same selection",
+    "a decision is shown as kept only once the catalogue keeps it"
+   ],
+   "never": [
+    "tie a part to a step the reading does not",
+    "change the SEJ by reviewing it",
+    "open another pair in place of the one a link names"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "inspection.test.mjs and scenes.test.mjs hold the ties, the selection and the review."
+   }
+  },
+  {
+   "id": "read-sej-conversion",
+   "word": "Kept conversion",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "conversion-inspection-request.v1"
+   ],
+   "produces": [
+    "sej-conversion.v1"
+   ],
+   "serves": [
+    "open-inspection",
+    "review-not-saved",
+    "reopen-link"
+   ],
+   "given": [
+    "a file’s path"
+   ],
+   "when": [
+    "the page opens the file or its list"
+   ],
+   "then": [
+    "the document the engineer kept comes back, or null where none is kept"
+   ],
+   "never": [
+    "admit a run",
+    "answer another path’s conversion"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The page takes it only when it names this contract and the path asked for."
+   }
+  },
+  {
+   "id": "keep-sej-conversion",
+   "word": "Conversion keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "conversion-inspection-request.v1"
+   ],
+   "produces": [
+    "sej-conversion-kept.v1"
+   ],
+   "serves": [
+    "review-name",
+    "decide-boundary",
+    "review-not-saved"
+   ],
+   "given": [
+    "a file’s path and the conversion the page drew"
+   ],
+   "when": [
+    "a conversion or a review is saved"
+   ],
+   "then": [
+    "the document is kept for the engineer under that path, and the answer names it"
+   ],
+   "never": [
+    "keep a conversion for another person",
+    "answer kept before the document is stored"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its declaration and its fixtures are in tools/frontend-kernel/keeping."
+   }
+  },
+  {
+   "id": "sej-editor",
+   "word": "Circuit view",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "conversion-inspection-request.v1",
+    "conversion-inspection.v1"
+   ],
+   "produces": [
+    "circuit-selection.v1"
+   ],
+   "serves": [
+    "open-inspection",
+    "follow-steps",
+    "zoom-circuit"
+   ],
+   "given": [
+    "the step the selection went to"
+   ],
+   "when": [
+    "the selection changes, or the engineer presses a chip"
+   ],
+   "then": [
+    "the circuit shows that step, and a chip pressed becomes the selection"
+   ],
+   "never": [
+    "move the selection when it is only zoomed"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "scenes.test.mjs replays the inspection’s boards."
+   }
+  }
+ ]
+}

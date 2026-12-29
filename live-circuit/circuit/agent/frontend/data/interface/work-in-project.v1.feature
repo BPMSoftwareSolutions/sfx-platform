@@ -23,8 +23,8 @@ Feature: Keep my place while I work in a project
       | step    | provider              | kind            | takes                    | spec                          | what it is asked for                                                      |
       | show    | ide-js                | module          | project-place-request.v1 | ide-js                        | Draw the project in the view asked for, and say what a press waits for.   |
       | arrange | workspace-layout-js   | module          | project-place-request.v1 | workspace-layout-js           | Put each window and panel where it was left.                              |
-      | read    | read-agent-project    | published reads | project-place-request.v1 | read-agent-project            | Read the project's files as they were last kept.                          |
-      | listed  | host-catalog-index    | published reads | project-place-request.v1 | /workspace/host-catalog/index | List the commands the catalogue publishes. Reading starts none of them.   |
+      | read    | read-agent-project    | capability      | project-place-request.v1 | read-agent-project            | Read the project's files as they were last kept.                          |
+      | listed  | host-catalog-index    | platform        | project-place-request.v1 | /workspace/host-catalog/index | List the commands the catalogue publishes. Reading starts none of them.   |
 
   @scenario:open-address @providers:ide-js,read-agent-project
   Scenario: Open a project at its address

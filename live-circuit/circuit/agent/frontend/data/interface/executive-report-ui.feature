@@ -16,7 +16,7 @@ Feature: Generate an executive financial performance report
       | NOT_RETAINED | failure | The report could not be saved. | report.status is "NOT_RETAINED" |
     And it calls its providers
       | step | provider | kind | takes | spec | what it is asked for |
-      | report | generate-executive-financial-report | capability | executive-report-page-request.v1 | generate-executive-financial-report | Generate and retain the executive financial performance report for this ticker. |
+      | report | generate-executive-financial-report | capability | executive-financial-report-request.v3 | generate-executive-financial-report | Generate and retain the executive financial performance report for this ticker. |
 
   @scenario:ticker-input @providers:generate-executive-financial-report
   Scenario: Enter a ticker

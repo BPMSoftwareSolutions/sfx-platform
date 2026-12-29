@@ -1,0 +1,517 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A conversation belongs to the engineer and is kept by the catalogue. This contract holds the page to drawing what is kept and to sending only what was pressed.",
+ "feature": "frontend/data/interface/converse-with-agent.v1.feature",
+ "service": {
+  "id": "converse-with-agent",
+  "title": "Work with SideFX’s agent in a conversation",
+  "consumer": "An engineer",
+  "goal": "I ask, steer and stop the agent in one conversation on any device, and open what each line rests on.",
+  "surface": "The Coding agent, its list in the shell and the agent’s dock.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page draws the conversation and turns each press into one command. The circuit view draws a run or a program a line names.",
+    "by": [
+     "conversation-js",
+     "run-reads",
+     "sej-editor"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The catalogue keeps every message, turn, file and arrangement, and its reads and its stream answer them.",
+    "by": [
+     "list-agent-conversations",
+     "read-agent-conversation",
+     "follow-agent-conversations",
+     "keep-agent-attachment",
+     "send-agent-message",
+     "stop-agent-turn",
+     "resume-agent-turn",
+     "withdraw-agent-message",
+     "arrange-agent-conversation",
+     "estate-circuits"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the catalogue realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "conversation-js",
+   "word": "Conversation",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-conversation-list.v1",
+    "agent-conversation.v1",
+    "stream",
+    "agent-occurrence.v1",
+    "agent-program.v1",
+    "agent-repository.v1",
+    "agent-code-run.v1",
+    "agent-proposal.v1",
+    "agent-inspection.v1",
+    "agent-declaration.v1",
+    "run-evidence.v1",
+    "circuit-selection.v1"
+   ],
+   "produces": [
+    "agent-conversation-press.v1",
+    "agent-conversation-view.v1"
+   ],
+   "serves": [
+    "open-page",
+    "draw-conversation",
+    "name-unread-conversation",
+    "conversation-address",
+    "send-message",
+    "keep-unsent-message",
+    "command-absent",
+    "steer-turn",
+    "queue-follow-up",
+    "answer-decision",
+    "stop-turn",
+    "resume-turn",
+    "attach-file",
+    "changed-attachment",
+    "follow-live",
+    "reconnect",
+    "read-earlier",
+    "open-evidence",
+    "open-run-circuit",
+    "repair-in-conversation",
+    "archive-conversations",
+    "arrange-conversation",
+    "keep-place",
+    "sign-in-again",
+    "export-conversation",
+    "take-script-to-project",
+    "review-fixture"
+   ],
+   "given": [
+    "the conversation as the catalogue keeps it"
+   ],
+   "when": [
+    "the engineer presses, or a change arrives"
+   ],
+   "then": [
+    "each press admits its command once, and the conversation shows what was kept",
+    "a refused message goes back into an empty composer with why"
+   ],
+   "never": [
+    "send a command again whose result is unknown",
+    "draw an answer that departs from its contract",
+    "keep anything of a conversation on this device but the screen and the draft"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "agent.test.mjs and scenes.test.mjs hold each press, answer and drawing to the view’s contract."
+   }
+  },
+  {
+   "id": "list-agent-conversations",
+   "word": "Conversation list",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-conversation-list.v1"
+   ],
+   "serves": [
+    "open-page",
+    "name-unread-conversation",
+    "sign-in-again"
+   ],
+   "given": [
+    "the engineer is signed in"
+   ],
+   "when": [
+    "the page opens, or something it lists changes"
+   ],
+   "then": [
+    "the engineer’s own conversations and projects are listed, newest first"
+   ],
+   "never": [
+    "admit a run",
+    "list another person’s conversations"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The list is held to contracts/list.schema.json before it is drawn; one that departs is refused with its code."
+   }
+  },
+  {
+   "id": "read-agent-conversation",
+   "word": "Conversation",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-conversation.v1"
+   ],
+   "serves": [
+    "draw-conversation",
+    "name-unread-conversation",
+    "sign-in-again"
+   ],
+   "given": [
+    "a conversation the engineer owns"
+   ],
+   "when": [
+    "the page opens it"
+   ],
+   "then": [
+    "every turn, line and queued message kept for it comes back whole"
+   ],
+   "never": [
+    "admit a run",
+    "answer part of a conversation as the whole"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The conversation is held to contracts/conversation.schema.json before it is drawn; one that departs is refused with its code."
+   }
+  },
+  {
+   "id": "follow-agent-conversations",
+   "word": "Conversation events",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "stream"
+   ],
+   "serves": [
+    "follow-live",
+    "reconnect"
+   ],
+   "given": [
+    "the last event this screen had"
+   ],
+   "when": [
+    "something changes in the engineer’s conversations"
+   ],
+   "then": [
+    "each change after that event is sent, in order, with an id the page can resume from"
+   ],
+   "never": [
+    "admit a run",
+    "send a change twice under two ids"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Each event is held to contracts/stream.schema.json, and one that departs is not drawn."
+   }
+  },
+  {
+   "id": "keep-agent-attachment",
+   "word": "Attachment keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "attach-file"
+   ],
+   "given": [
+    "a file’s name, size, SHA-256 and bytes"
+   ],
+   "when": [
+    "the engineer sends a message that carries it"
+   ],
+   "then": [
+    "the file is kept once its bytes match its digest"
+   ],
+   "never": [
+    "keep a file whose bytes do not match its digest"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "send-agent-message",
+   "word": "Message and edit keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "send-message",
+    "keep-unsent-message",
+    "steer-turn",
+    "queue-follow-up",
+    "answer-decision",
+    "attach-file",
+    "repair-in-conversation",
+    "review-fixture"
+   ],
+   "given": [
+    "a message for a conversation, or the edits of a project"
+   ],
+   "when": [
+    "the engineer sends it, or the page saves a change"
+   ],
+   "then": [
+    "it is kept once, with the conversation it is in, and a message starts, steers or waits for a turn"
+   ],
+   "never": [
+    "answer KEPT for something it did not keep",
+    "start a turn for a project’s saved edits"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "stop-agent-turn",
+   "word": "Turn stopper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "stop-turn"
+   ],
+   "given": [
+    "a turn at work"
+   ],
+   "when": [
+    "the engineer presses Stop"
+   ],
+   "then": [
+    "the turn stops when its current step finishes"
+   ],
+   "never": [
+    "discard what the turn already kept"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "resume-agent-turn",
+   "word": "Turn resumer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "resume-turn"
+   ],
+   "given": [
+    "a stopped turn"
+   ],
+   "when": [
+    "the engineer presses Resume"
+   ],
+   "then": [
+    "the turn goes on from what it kept"
+   ],
+   "never": [
+    "repeat a step the turn already finished"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "withdraw-agent-message",
+   "word": "Message withdrawer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "queue-follow-up"
+   ],
+   "given": [
+    "a message waiting for the turn to finish"
+   ],
+   "when": [
+    "the engineer takes it back"
+   ],
+   "then": [
+    "the message leaves the queue and starts nothing"
+   ],
+   "never": [
+    "withdraw a message a turn already took up"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "arrange-agent-conversation",
+   "word": "Conversation arranger",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "archive-conversations",
+    "arrange-conversation"
+   ],
+   "given": [
+    "a conversation to archive, restore or move, or a project’s name"
+   ],
+   "when": [
+    "the engineer presses for it"
+   ],
+   "then": [
+    "the arrangement is kept, and a new project is known by the id of the run that made it"
+   ],
+   "never": [
+    "delete a conversation",
+    "make a project without a name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Run evidence",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-program.v1",
+    "agent-repository.v1",
+    "agent-code-run.v1",
+    "agent-proposal.v1",
+    "agent-inspection.v1",
+    "run-evidence.v1"
+   ],
+   "serves": [
+    "open-evidence",
+    "open-run-circuit"
+   ],
+   "given": [
+    "the id of a run the engineer can read"
+   ],
+   "when": [
+    "the page opens it"
+   ],
+   "then": [
+    "its record, its events in order and its answer come back as they were kept"
+   ],
+   "never": [
+    "admit a run",
+    "fill in an event the run did not record"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Each output is held to the contract of what the line says it is before it is drawn."
+   }
+  },
+  {
+   "id": "estate-circuits",
+   "word": "Estate capabilities",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "agent-conversation-press.v1"
+   ],
+   "produces": [
+    "agent-declaration.v1"
+   ],
+   "serves": [
+    "open-evidence",
+    "open-run-circuit"
+   ],
+   "given": [
+    "the estate’s current model"
+   ],
+   "when": [
+    "the engineer opens a declaration a line names"
+   ],
+   "then": [
+    "the declaration kept under that digest is answered"
+   ],
+   "never": [
+    "admit a run",
+    "answer a revision without its digest"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "agent.test.mjs holds each declaration to its contract before it is drawn."
+   }
+  },
+  {
+   "id": "sej-editor",
+   "word": "Circuit view",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-conversation-press.v1",
+    "agent-program.v1",
+    "run-evidence.v1"
+   ],
+   "produces": [
+    "circuit-selection.v1"
+   ],
+   "serves": [
+    "open-evidence",
+    "open-run-circuit",
+    "repair-in-conversation"
+   ],
+   "given": [
+    "a run, or a program a line names"
+   ],
+   "when": [
+    "the engineer opens it"
+   ],
+   "then": [
+    "it is drawn on its circuits, live while the run works and whole once it ends"
+   ],
+   "never": [
+    "draw a step the run did not record"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "workbench/run-circuits.test.mjs draws retained runs on their circuits."
+   }
+  }
+ ]
+}

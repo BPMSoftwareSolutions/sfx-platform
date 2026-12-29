@@ -12,7 +12,7 @@ Feature: Work with SideFX's agent in a conversation
       | conversationId | string | The conversation open, as the catalogue names it; null for a new one.       | {"type":["string","null"],"maxLength":120}                             |
       | project        | string | The project whose page is open; null when none is.                          | {"type":["string","null"],"maxLength":120}                             |
       | text           | string | What the engineer wrote, up to 8000 characters.                             | {"type":"string","maxLength":8000}                                     |
-      | attachment     | object | The file attached, by name, size and SHA-256; null when none is.            | {"type":["object","null"]}                                             |
+      | attachment     | object | The file attached, by name, size and SHA-256; null when none is.            | {"type":["object","null"],"additionalProperties":false,"required":["name","digest","size"],"properties":{"name":{"type":"string","minLength":1},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"size":{"type":"integer","minimum":0},"type":{"type":["string","null"]}}}                                             |
       | as             | string | Whether the message starts a turn, steers the running one or waits for it.  | {"type":"string","enum":["turn","steer","queue"]}                      |
     When Work with SideFX's agent in a conversation: admit what the engineer presses, and draw the conversation the catalogue keeps.
     Then it ends at one of its outcomes in agent-conversation-view.v1
@@ -24,16 +24,17 @@ Feature: Work with SideFX's agent in a conversation
     And it calls its providers
       | step     | provider                   | kind            | takes                       | spec                       | what it is asked for                                                       |
       | draw     | conversation-js            | module          | agent-conversation-press.v1 | agent/js/app.js            | Draw the conversation and turn each press into its command.                |
-      | list     | list-agent-conversations   | published reads | agent-conversation-press.v1 | list-agent-conversations   | List the engineer's conversations and projects.                            |
-      | read     | read-agent-conversation    | published reads | agent-conversation-press.v1 | read-agent-conversation    | Read one conversation whole.                                               |
-      | follow   | follow-agent-conversations | published reads | agent-conversation-press.v1 | follow-agent-conversations | Send each change after the last one this screen had.                       |
+      | list     | list-agent-conversations   | capability      | agent-conversation-press.v1 | list-agent-conversations   | List the engineer's conversations and projects.                            |
+      | read     | read-agent-conversation    | capability      | agent-conversation-press.v1 | read-agent-conversation    | Read one conversation whole.                                               |
+      | follow   | follow-agent-conversations | capability      | agent-conversation-press.v1 | follow-agent-conversations | Send each change after the last one this screen had.                       |
       | keep     | keep-agent-attachment      | capability      | agent-conversation-press.v1 | keep-agent-attachment      | Keep the attached file once its bytes match its digest.                    |
       | send     | send-agent-message         | capability      | agent-conversation-press.v1 | send-agent-message         | Keep the message, and start, steer or queue behind a turn.                 |
       | stop     | stop-agent-turn            | capability      | agent-conversation-press.v1 | stop-agent-turn            | Stop the turn when its current step finishes.                              |
       | resume   | resume-agent-turn          | capability      | agent-conversation-press.v1 | resume-agent-turn          | Take a stopped turn up again.                                              |
       | withdraw | withdraw-agent-message     | capability      | agent-conversation-press.v1 | withdraw-agent-message     | Take a queued message back.                                                |
       | arrange  | arrange-agent-conversation | capability      | agent-conversation-press.v1 | arrange-agent-conversation | Archive, restore or move a conversation, and make a project.               |
-      | evidence | run-reads                  | published reads | agent-conversation-press.v1 | workbench/js/reads.js      | Read the run or declaration a line names. Reading admits no run.           |
+      | evidence | run-reads                  | module          | agent-conversation-press.v1 | workbench/js/reads.js      | Read the run or declaration a line names. Reading admits no run.           |
+      | declared | estate-circuits | platform | agent-conversation-press.v1 | /workspace/declarations/{digest} | Read the declaration a line names, and the circuits a run stands on. Reading admits no run. |
       | circuit  | sej-editor                 | module          | agent-conversation-press.v1 | sej-editor                 | Draw a run on its circuits, and a program a line names.                    |
 
   @scenario:open-page @providers:conversation-js,list-agent-conversations
@@ -146,14 +147,14 @@ Feature: Work with SideFX's agent in a conversation
     Then the line being read stays where it was
     And Latest returns to the end
 
-  @scenario:open-evidence @providers:conversation-js,run-reads,sej-editor
+  @scenario:open-evidence @providers:conversation-js,run-reads,sej-editor,estate-circuits
   Scenario: Open what a line rests on
     Given a line names a program, a declaration or a run's result
     When the engineer opens the line
     Then the page shows it, read from that run or that digest
     And one that can't be read says why
 
-  @scenario:open-run-circuit @providers:conversation-js,run-reads,sej-editor
+  @scenario:open-run-circuit @providers:conversation-js,run-reads,sej-editor,estate-circuits
   Scenario: Open a turn's run on its circuits
     Given a turn was admitted as a run
     When the engineer opens The run's circuit

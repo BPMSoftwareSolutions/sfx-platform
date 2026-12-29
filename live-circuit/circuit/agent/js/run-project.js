@@ -57,7 +57,7 @@ export function behaviorIssues(spec,key) {
 
 /** @param {any} project @param {string} action */
 function request(project, action) {
-  const input = { runId: project.origin?.runId, action };
+  const input = { contractId: 'run-project-request.v1', runId: project.origin?.runId, action };
   if (problems(contracts.get('frontend/contracts/run-project.schema.json'), input).length)
     throw Error('Invalid source run request');
   return input;

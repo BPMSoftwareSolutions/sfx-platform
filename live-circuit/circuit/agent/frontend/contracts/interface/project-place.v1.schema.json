@@ -1,0 +1,167 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-place.v1.json",
+ "title": "Work in a project: where it stands",
+ "description": "The project in the view asked for, or what stands in the way of it. A press that waits starts nothing. An answer that differs is shown beside what the page expected.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "view",
+  "code",
+  "waits",
+  "differs"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-place.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "SHOWN",
+    "UNREAD",
+    "WAITING",
+    "DIFFERS"
+   ],
+   "description": "SHOWN: The project stands in the view asked for, with its windows where they were left. UNREAD: A read was refused, went unanswered or broke its contract. Name the code where the answer would stand. WAITING: The catalogue doesn't publish a command the press needs. Name the command, and start nothing. DIFFERS: The catalogue answered something other than what the page expected. Show both, and keep the project."
+  },
+  "project": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "The project the address names; null for the list of projects."
+  },
+  "view": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 40,
+   "description": "The view the address names; null for the project's first view."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "Why a read could not be drawn; null otherwise."
+  },
+  "waits": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "description": "The commands the press needs and the catalogue does not publish."
+  },
+  "differs": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "command",
+    "expected",
+    "answered"
+   ],
+   "properties": {
+    "command": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S"
+    },
+    "expected": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S"
+    },
+    "answered": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S"
+    }
+   },
+   "description": "The command whose answer differs, what the page expected and what the catalogue answered; null when they agree."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "SHOWN"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "code": {
+      "type": "null"
+     },
+     "waits": {
+      "maxItems": 0
+     },
+     "differs": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNREAD"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "WAITING"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "waits": {
+      "minItems": 1
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "DIFFERS"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "differs": {
+      "type": "object"
+     }
+    }
+   }
+  }
+ ]
+}

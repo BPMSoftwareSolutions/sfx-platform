@@ -1,0 +1,145 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-document.v1.json",
+ "title": "A project document, kept or read by its digest",
+ "description": "What project-store answers (docs/coding-agent/project-store/form.mjs): the document with its text when it was found, what was kept, or a refusal with its code. The page takes a read only when it is FOUND, names the project, kind and digest asked for, and its text has that digest (agent/js/project-verbs.js documentText).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "operation",
+  "project",
+  "kind",
+  "status"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-document.v1"
+  },
+  "operation": {
+   "enum": [
+    "read",
+    "keep"
+   ]
+  },
+  "project": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "kind": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "status": {
+   "enum": [
+    "FOUND",
+    "KEPT",
+    "REUSED",
+    "REFUSED"
+   ]
+  },
+  "contract": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "digest": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "at": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "bytes": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0
+  },
+  "text": {
+   "type": "string"
+  },
+  "code": {
+   "type": "string",
+   "pattern": "^PROJECT_[A-Z_]+$"
+  }
+ },
+ "oneOf": [
+  {
+   "properties": {
+    "status": {
+     "const": "FOUND"
+    },
+    "operation": {
+     "const": "read"
+    }
+   },
+   "required": [
+    "digest",
+    "text"
+   ],
+   "not": {
+    "required": [
+     "code"
+    ]
+   }
+  },
+  {
+   "properties": {
+    "status": {
+     "enum": [
+      "KEPT",
+      "REUSED"
+     ]
+    },
+    "operation": {
+     "const": "keep"
+    }
+   },
+   "required": [
+    "digest"
+   ],
+   "not": {
+    "anyOf": [
+     {
+      "required": [
+       "code"
+      ]
+     },
+     {
+      "required": [
+       "text"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "properties": {
+    "status": {
+     "const": "REFUSED"
+    }
+   },
+   "required": [
+    "code"
+   ],
+   "not": {
+    "required": [
+     "text"
+    ]
+   }
+  }
+ ]
+}

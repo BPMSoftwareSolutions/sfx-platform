@@ -8,23 +8,25 @@ Feature: Run an SEJ project in Project code
 
   Background:
     Given the input software-manifest.v1
-      | field     | type   | what it is | schema |
-      | project   | string | The project the engineer opened. | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80} |
+      | field   | type   | what it is                       | schema                         |
+      | project | string | The project the engineer opened. | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80} |
       | interface | string | How its user reaches the software. | {"type":"string","enum":["cli","ui","api","agent"]} |
-      | entry     | object | The assembled page entry, taking the feature's input contract and answering its outcome contract. | {"type":"object","additionalProperties":false,"required":["kind","circuit","takes","answers"],"properties":{"kind":{"enum":["command","page","endpoint","turn"]},"circuit":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"takes":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v\\d+)?$"},"answers":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v\\d+)?$"},"kernel":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}}} |
-      | files     | array  | Every feature, circuit, binding and fixture file Build kept by digest. | {"type":"array","minItems":4,"items":{"type":"object","additionalProperties":false,"required":["path","kind","digest","at"],"properties":{"path":{"type":"string","pattern":"^(features\|circuits\|bindings\|fixtures\|providers\|database)/[A-Za-z0-9._-]+$"},"kind":{"enum":["feature","circuit","binding","fixtures"]},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"at":{"type":"string","pattern":"^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"}}}} |
-      | kernels   | array  | The kernel bound over each provider. | {"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["provider","kernel"],"properties":{"provider":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"kernel":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"through":{"const":"generic-capability-invocation"}}}} |
+      | entry | object | The assembled page entry. | {"type":"object","additionalProperties":false,"required":["kind","circuit","takes","answers"],"properties":{"kind":{"enum":["command","page","endpoint","turn"]},"circuit":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"takes":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v\\d+)?$"},"answers":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v\\d+)?$"},"kernel":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}}} |
+      | files | array | The files Build kept by digest. | {"type":"array","minItems":4,"items":{"type":"object","additionalProperties":false,"required":["path","kind","digest","at"],"properties":{"path":{"type":"string","pattern":"^(features\|circuits\|bindings\|fixtures\|providers\|database)/[A-Za-z0-9._-]+$"},"kind":{"enum":["feature","circuit","binding","fixtures"]},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"at":{"type":"string","pattern":"^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"}}}} |
+      | kernels | array | The bound providers. | {"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["provider","kernel"],"properties":{"provider":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"kernel":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"through":{"const":"generic-capability-invocation"}}}} |
     When the engineer presses Run in Project code
-    Then it ends at one of its outcomes in run-page-result.v1
+    Then it ends at one of its outcomes in page-run.v1
       | outcome     | classification | what it means                                      | decided by |
-      | SHOWN       | success        | Live preview shows the page and its outcome.       | open.status is "SHOWN" |
-      | UNAVAILABLE | failure        | The page could not open and the engineer sees why. | open.status is "UNAVAILABLE" |
+      | SHOWN       | success        | Live preview shows the page and its outcome.       | display.status is "SHOWN" |
+      | UNAVAILABLE | failure        | The page could not open and the engineer sees why. | display.status is "UNAVAILABLE" |
     And it calls its providers
       | step    | provider             | kind     | takes                | spec                 | what it is asked for                              |
       | open    | ide-js               | module   | software-manifest.v1 | ide-js               | Check the files and show Run for a current build. |
       | run     | run-scenario-circuit | platform | software-manifest.v1 | run-scenario-circuit | Run the entry on its own input.                   |
       | display | invocation-join      | module   | run-output.v1        | invocation-join      | Show the page and the outcome beside the circuit. |
       | inspect | sej-editor           | module   | run-output.v1        | sej-editor           | Show the selected definition and source lines.    |
+      | compare | convert-estate-capabilities | capability | convert-estate-capabilities-request.v1 | convert-estate-capabilities | Read the estate's current SEJ for what the project keeps, so a change is named before a run. |
+      | port | estate-circuits | platform | software-manifest.v1 | /workspace/circuits | Read the bound provider's current revision and contracts. |
 
   @scenario:reopen-page @providers:ide-js
   Scenario: Open a saved page
@@ -92,7 +94,7 @@ Feature: Run an SEJ project in Project code
     And Latest hit catches up with the running application
     And Active circuit resumes following the application without replaying any input
 
-  @scenario:build-page-files @providers:ide-js,run-scenario-circuit
+  @scenario:build-page-files @providers:ide-js,run-scenario-circuit,estate-circuits
   Scenario: Build a new page from declarations
     Given I have a new user interface project
     When I choose Build from files and supply the feature, binding and fixtures
@@ -105,7 +107,7 @@ Feature: Run an SEJ project in Project code
     Then Live preview shows its input fields, the provider and the request
     And the circuit waits for me to submit
 
-  @scenario:show-result @providers:run-scenario-circuit,invocation-join
+  @scenario:show-result @providers:run-scenario-circuit,invocation-join,estate-circuits
   Scenario: Read a result from the provider
     Given the request and binding match the published declaration
     When I submit the form
@@ -120,7 +122,7 @@ Feature: Run an SEJ project in Project code
     Then Live preview shows the failure and lets me try again
     And the previous result is gone
 
-  @scenario:stale-binding @providers:ide-js
+  @scenario:stale-binding @providers:ide-js,estate-circuits
   Scenario: Decline a changed provider
     Given the estate provider has changed since the project was assembled
     When I submit the form
@@ -197,7 +199,7 @@ Feature: Run an SEJ project in Project code
     Then I see what needs fixing and how to proceed
     And no old response or fixture answer stands in for the result
 
-  @scenario:provider-input @providers:run-scenario-circuit,invocation-join
+  @scenario:provider-input @providers:run-scenario-circuit,invocation-join,estate-circuits
   Scenario: Send each provider the fields its input declares
     Given a circuit step asks a provider for a document by capabilityId
     When I press Send request

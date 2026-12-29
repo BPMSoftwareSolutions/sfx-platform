@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/conversion-inspection-request.v1.json",
+ "title": "Inspect a conversion: what is opened",
+ "description": "The converted file, the pair of original and writing a link names, and the part selected.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "file",
+  "pair",
+  "selection"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "conversion-inspection-request.v1"
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "description": "The converted file to inspect."
+  },
+  "pair": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300,
+   "description": "The original and the writing a link names; null for the current pair."
+  },
+  "selection": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300,
+   "description": "The part of the code or the step selected; null for none."
+  }
+ }
+}

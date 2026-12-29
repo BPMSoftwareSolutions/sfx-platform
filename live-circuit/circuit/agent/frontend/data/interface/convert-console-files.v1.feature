@@ -25,11 +25,13 @@ Feature: Convert the console's own files to SEJ
       | read    | read-code-into-circuit | capability     | console-file-conversion-request.v1  | read-code-into-circuit         | Read the file by rule into circuits.                                        |
       | syntax  | parse-frontend-syntax | capability      | console-file-conversion-request.v1  | parse-frontend-syntax          | Read the file and the files it links to as syntax.                          |
       | keep    | keep-sej-conversion   | capability      | console-file-conversion-request.v1  | keep-sej-conversion            | Keep the conversion with the file's path and digest.                        |
-      | restore | read-sej-conversion   | published reads | console-file-conversion-request.v1  | read-sej-conversion            | Read the conversion kept for a file.                                        |
-      | turn    | read-agent-conversation | published reads | console-file-conversion-request.v1 | read-agent-conversation       | Read the conversation the files were read in.                               |
+      | restore | read-sej-conversion   | capability      | console-file-conversion-request.v1  | read-sej-conversion            | Read the conversion kept for a file.                                        |
+      | turn    | read-agent-conversation | capability      | console-file-conversion-request.v1 | read-agent-conversation       | Read the conversation the files were read in.                               |
       | name    | ask-model             | capability      | console-file-conversion-request.v1  | ask-model                      | Propose what each step is for, from the lines it was written from.          |
+      | type | ask-system-one | capability | console-file-conversion-request.v1 | ask-system-one | Choose the type of an input the rule could not type, from the lines that use it. |
       | run     | node-page             | platform        | console-file-conversion-request.v1  | kernel/js/live.js              | Run the SEJ in the page.                                                    |
       | circuit | sej-editor            | module          | console-file-conversion-request.v1  | sej-editor                     | Draw the circuits and light a fixture on them.                              |
+      | prior | run-reads | module | console-file-conversion-request.v1 | /workspace/runs/{runId}/output | Read the answer of an earlier run. Reading admits no run. |
 
   @scenario:restore-saved @providers:frontend-kernel-js,read-sej-conversion
   Scenario: See which files are already converted
@@ -38,7 +40,7 @@ Feature: Convert the console's own files to SEJ
     Then each file shows Converted, Partial or Source changed from its kept conversion, the open folder first
     And opening Files starts no conversion
 
-  @scenario:open-conversation-reading @providers:frontend-kernel-js,read-agent-conversation
+  @scenario:open-conversation-reading @providers:frontend-kernel-js,read-agent-conversation,run-reads
   Scenario: Open the files a conversation read
     Given the agent read console files in a conversation
     When the engineer opens Frontend kernel from that conversation
@@ -58,7 +60,7 @@ Feature: Convert the console's own files to SEJ
     Then the list names the app's release beside the number of documents
     And an app that can't name its release shows the number alone
 
-  @scenario:convert-file @providers:frontend-kernel-js,parse-frontend-syntax,read-code-into-circuit
+  @scenario:convert-file @providers:frontend-kernel-js,parse-frontend-syntax,read-code-into-circuit,ask-system-one
   Scenario: Convert one file
     Given a file is still code
     When the engineer presses Convert to SEJ
@@ -80,6 +82,15 @@ Feature: Convert the console's own files to SEJ
     Then the model proposes a name and a purpose for each step, marked Inferred
     And the SEJ stays as the rules wrote it
     And the conversion is kept even when no name is accepted
+
+  @scenario:generate-by-rounds @providers:frontend-kernel-js,ask-model
+  Scenario: Have the model complete a file's spec, round by round
+    Given the engineer opens a file the agent read in a conversation
+    When the engineer presses Generate SEJ for the file
+    Then the page names each round's run and says whether the round passed or why it was returned for correction
+    And the proposed spec shows once two replies agree
+    And Stop after this round lets the round finish and starts no other
+    And the installed file is unchanged
 
   @scenario:convert-remaining @providers:frontend-kernel-js,parse-frontend-syntax,keep-sej-conversion
   Scenario: Convert every remaining file
@@ -129,7 +140,7 @@ Feature: Convert the console's own files to SEJ
     Then each matching file is read once more
     And a file counts as learned only when its own fixtures pass
 
-  @scenario:learn-from-run @providers:frontend-kernel-js,node-page,keep-sej-conversion
+  @scenario:learn-from-run @providers:frontend-kernel-js,node-page,keep-sej-conversion,run-reads,read-sej-conversion
   Scenario: Learn from an earlier run I name
     Given a converted file is open
     When the engineer enters an earlier run of it and presses Check fixtures and learn

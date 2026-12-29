@@ -1,0 +1,520 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A project’s file is one thing seen two ways: its SEJ JSON and its circuit. This contract holds the editor, and everything a file is bound, run or repaired by, to the file as it stands.",
+ "feature": "frontend/data/interface/view-project-file.v1.feature",
+ "service": {
+  "id": "view-project-file",
+  "title": "Read and change a project file",
+  "consumer": "An engineer",
+  "goal": "I read a file as SEJ JSON or as its circuit in one tab, trace any part to its line, and bind, run and repair it without losing my place.",
+  "surface": "The editor, Explorer and Circuit in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The editor keeps the text, the selection and the place. The project draws the circuit, its evidence and its bindings, and says when a change is saved.",
+    "by": [
+     "sej-editor",
+     "ide-js",
+     "run-reads"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The estate compiles the Gherkin, declares the ports, runs the file and keeps every change with the project.",
+    "by": [
+     "run-scenario-circuit",
+     "compile-gherkin",
+     "read-agent-project",
+     "send-agent-message",
+     "estate-circuits",
+     "host-catalog-active",
+     "project-store"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the catalogue realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "sej-editor",
+   "word": "SEJ editor",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-file.v1",
+    "sej-source",
+    "feature-spec",
+    "circuit-selection.v1",
+    "scenario-run.v1"
+   ],
+   "produces": [
+    "project-file-view.v1"
+   ],
+   "serves": [
+    "open-project",
+    "reopen-saved-files",
+    "isolate-file",
+    "explain-file-error",
+    "recompile-project",
+    "review-provider-change",
+    "map-each-request",
+    "revise-fixture",
+    "debug-file",
+    "editor-shortcuts",
+    "toggle-breakpoint",
+    "find-definition",
+    "find-references",
+    "highlight-component",
+    "debug-shortcuts",
+    "open-source",
+    "inspect-declaration",
+    "scroll-file",
+    "view-circuit",
+    "return-json",
+    "locate-operation",
+    "locate-component",
+    "follow-uses",
+    "explore-sej",
+    "gherkin-source",
+    "canonical-feature",
+    "worked-out-step",
+    "request-address",
+    "request-condition",
+    "write-step",
+    "scenario-evidence",
+    "write-scenario-fixture",
+    "run-preflight",
+    "verify-provider-stop",
+    "transform-feature-first",
+    "resume-feature-first",
+    "debug-prior-run",
+    "repair-provider",
+    "save-repair",
+    "rerun-repair",
+    "debug-estate",
+    "inspect-platform-provider",
+    "estate-compiler",
+    "compile-with-cases",
+    "compiler-stopped",
+    "feature-rule",
+    "feature-case",
+    "saved-project-input",
+    "quote-rule",
+    "invalid-file"
+   ],
+   "given": [
+    "the file’s path and its current text"
+   ],
+   "when": [
+    "the engineer opens it, edits it or changes its view"
+   ],
+   "then": [
+    "the tab shows the current text or its circuit, with the selection and the scroll kept",
+    "text that does not read stays open with its error"
+   ],
+   "never": [
+    "change a file by showing it",
+    "show a circuit for text that does not read"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "view-project-file.test.mjs, scenario-evidence.test.mjs and transform-feature.test.mjs hold the views, the evidence and the compiled feature."
+   }
+  },
+  {
+   "id": "ide-js",
+   "word": "Project code",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "sej-source",
+    "feature-spec",
+    "scenario-run.v1",
+    "agent-project-code.v1",
+    "agent-occurrence.v1",
+    "run-evidence.v1",
+    "circuit-catalog.v1",
+    "capability-operations.v1",
+    "active-host-catalog.v1",
+    "project-document.v1"
+   ],
+   "produces": [
+    "project-file.v1",
+    "circuit-selection.v1"
+   ],
+   "serves": [
+    "open-project",
+    "reopen-saved-files",
+    "isolate-file",
+    "explain-file-error",
+    "recompile-project",
+    "review-provider-change",
+    "map-each-request",
+    "revise-fixture",
+    "editor-shortcuts",
+    "highlight-component",
+    "inspect-declaration",
+    "view-circuit",
+    "locate-operation",
+    "locate-component",
+    "follow-uses",
+    "explore-sej",
+    "gherkin-source",
+    "canonical-feature",
+    "keep-provider-binding",
+    "bind-estate-ports",
+    "rebind-providers",
+    "large-fixture",
+    "worked-out-step",
+    "scenario-evidence",
+    "retain-attempt",
+    "run-preflight",
+    "keep-project-evidence",
+    "provider-receipt",
+    "bind-transform-provider",
+    "transform-feature-first",
+    "resume-feature-first",
+    "recover-transform",
+    "resume-transform",
+    "resume-admitted-call",
+    "watch-transform",
+    "step-live-provider",
+    "debug-prior-run",
+    "repair-provider",
+    "save-repair",
+    "confirm-estate-repair",
+    "debug-estate",
+    "inspect-platform-provider",
+    "inspect-failure",
+    "estate-compiler",
+    "compile-with-cases",
+    "compiler-stopped",
+    "feature-rule",
+    "saved-project-input",
+    "quote-rule"
+   ],
+   "given": [
+    "the project’s files as they were last kept"
+   ],
+   "when": [
+    "the engineer opens a file, selects a part or presses a command"
+   ],
+   "then": [
+    "the circuit shows the file as it stands, and a selection opens its declaration",
+    "a change reads as saved only once the project answers with it",
+    "a binding names the revision and contracts it was bound at"
+   ],
+   "never": [
+    "call a file saved before it is read back",
+    "count an attempt on an earlier revision for this one",
+    "admit a provider’s run twice for one press"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "scenario-evidence.test.mjs, project-verbs.test.mjs and estate-project.test.mjs hold the evidence, the bindings and the debugger."
+   }
+  },
+  {
+   "id": "run-scenario-circuit",
+   "word": "Scenario runner",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "scenario-run.v1"
+   ],
+   "serves": [
+    "debug-file",
+    "debug-shortcuts",
+    "write-scenario-fixture",
+    "verify-provider-stop",
+    "provider-receipt",
+    "rerun-repair",
+    "confirm-estate-repair",
+    "feature-case"
+   ],
+   "given": [
+    "the working file and a fixture or a verified input"
+   ],
+   "when": [
+    "the engineer runs or debugs it"
+   ],
+   "then": [
+    "each step runs in order on the recorded answers, and the run ends at its outcome or at the call it lacks"
+   ],
+   "never": [
+    "pass a run that ends in a refusal",
+    "answer a call the fixture does not record"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "scenario-evidence.test.mjs runs saved fixtures through the kernel to the outcomes they declare."
+   }
+  },
+  {
+   "id": "compile-gherkin",
+   "word": "Gherkin compiler",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "feature-spec",
+    "sej-source"
+   ],
+   "serves": [
+    "map-each-request",
+    "estate-compiler",
+    "compile-with-cases",
+    "compiler-stopped"
+   ],
+   "given": [
+    "the saved feature at its exact digest"
+   ],
+   "when": [
+    "the engineer presses Compile feature"
+   ],
+   "then": [
+    "the specification and its scaffold come back for that text, or the line that stops them"
+   ],
+   "never": [
+    "compile other text than the text saved",
+    "add an outcome or a provider the feature does not declare"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "scenario-evidence.test.mjs holds its answer to the text it was asked for and to the revision that answered."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Saved project",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "agent-project-code.v1"
+   ],
+   "serves": [
+    "open-project",
+    "reopen-saved-files",
+    "isolate-file",
+    "explain-file-error",
+    "keep-provider-binding",
+    "keep-project-evidence",
+    "bind-transform-provider",
+    "recover-transform",
+    "resume-transform",
+    "save-repair",
+    "saved-project-input"
+   ],
+   "given": [
+    "a project the engineer owns"
+   ],
+   "when": [
+    "the page opens it, or reads back what it saved"
+   ],
+   "then": [
+    "every change that stands is answered, in order, with the conversation it is kept in"
+   ],
+   "never": [
+    "admit a run",
+    "answer an earlier version of a file as the current one"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The page folds the changes into files and names any it cannot read, so the rest still open."
+   }
+  },
+  {
+   "id": "send-agent-message",
+   "word": "Message and edit keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "keep-provider-binding",
+    "bind-estate-ports",
+    "rebind-providers",
+    "write-scenario-fixture",
+    "retain-attempt",
+    "keep-project-evidence",
+    "bind-transform-provider",
+    "recover-transform",
+    "save-repair"
+   ],
+   "given": [
+    "a message for a conversation, or the edits of a project"
+   ],
+   "when": [
+    "the engineer sends it, or the page saves a change"
+   ],
+   "then": [
+    "it is kept once, with the conversation it is in, and a message starts, steers or waits for a turn"
+   ],
+   "never": [
+    "answer KEPT for something it did not keep",
+    "start a turn for a project’s saved edits"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Run evidence",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "run-evidence.v1"
+   ],
+   "serves": [
+    "reopen-saved-files",
+    "provider-receipt",
+    "recover-transform",
+    "resume-transform",
+    "resume-admitted-call",
+    "debug-prior-run",
+    "repair-provider"
+   ],
+   "given": [
+    "the id of a run the engineer can read"
+   ],
+   "when": [
+    "the page opens it"
+   ],
+   "then": [
+    "its record, its events in order and its answer come back as they were kept"
+   ],
+   "never": [
+    "admit a run",
+    "fill in an event the run did not record"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A run whose record or events cannot be read is named as unread."
+   }
+  },
+  {
+   "id": "estate-circuits",
+   "word": "Estate capabilities",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "circuit-catalog.v1",
+    "capability-operations.v1"
+   ],
+   "serves": [
+    "keep-provider-binding",
+    "bind-estate-ports",
+    "rebind-providers",
+    "bind-transform-provider",
+    "resume-transform",
+    "repair-provider",
+    "save-repair",
+    "estate-compiler",
+    "compile-with-cases",
+    "compiler-stopped"
+   ],
+   "given": [
+    "the estate’s current model"
+   ],
+   "when": [
+    "the page lists its capabilities, or reads one’s contracts"
+   ],
+   "then": [
+    "each capability is answered at its current revision"
+   ],
+   "never": [
+    "admit a run",
+    "answer a revision without its digest"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A row the page cannot identify, or a port that does not resolve, is refused."
+   }
+  },
+  {
+   "id": "host-catalog-active",
+   "word": "Active catalogue",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "active-host-catalog.v1"
+   ],
+   "serves": [
+    "bind-estate-ports"
+   ],
+   "given": [
+    "the active catalogue"
+   ],
+   "when": [
+    "the engineer binds a port"
+   ],
+   "then": [
+    "its manifest and each capability’s document are answered with their digests"
+   ],
+   "never": [
+    "admit a run"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Each digest is worked out again before a port is bound (api-catalogue/js/publication.js)."
+   }
+  },
+  {
+   "id": "project-store",
+   "word": "Project documents",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-file.v1"
+   ],
+   "produces": [
+    "project-document.v1"
+   ],
+   "serves": [
+    "bind-transform-provider",
+    "resume-transform",
+    "debug-prior-run"
+   ],
+   "given": [
+    "a project the engineer owns, and a document’s kind and digest"
+   ],
+   "when": [
+    "the page reads it for a request"
+   ],
+   "then": [
+    "the exact text kept under that digest comes back, or why there is none"
+   ],
+   "never": [
+    "answer text whose digest is not the one asked for",
+    "keep anything on a read"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "docs/coding-agent/project-store/project-store.test.mjs holds each answer to its digest, and the page checks the text again."
+   }
+  }
+ ]
+}

@@ -12,11 +12,12 @@ Feature: Build and run the software from a source run
     When I work on a project made from a run
     Then it ends at one of its outcomes in run-project-result.v1
       | outcome | classification | what it means | decided by |
-      | READY | success | The requested work completed. | read.status is "READY" |
-      | BLOCKED | failure | The project says what is missing or failed. | read.status is "BLOCKED" |
+      | READY | success | The requested work completed. | open.status is "READY" |
+      | BLOCKED | failure | The project says what is missing or failed. | open.status is "BLOCKED" |
     And it calls its providers
       | step | provider | kind | takes | spec | what it is asked for |
       | read | run-reads | module | run-project-request.v1 | run-reads | Read the source run and every page of its evidence. |
+      | declared | estate-circuits | platform | run-project-request.v1 | estate-circuits | Read the current contracts of the capabilities a source run reached. |
       | open | ide-js | module | run-project-request.v1 | ide-js | Open the project's saved SEJ and canonical features. |
       | replay | sej-editor | module | run-project-request.v1 | sej-editor | Generate and run the fixtures on the project's circuits. |
       | build | assemble-software | platform | assemble-software-request.v1 | assemble-software | Assemble the checked page. |
@@ -241,7 +242,7 @@ Feature: Build and run the software from a source run
     And Run live opens the same page with Live selected
     And changing the ticker or data source clears the previous report and calls
 
-  @scenario:report-fixtures @providers:run-reads,sej-editor
+  @scenario:report-fixtures @providers:run-reads,sej-editor,estate-circuits
   Scenario: Check another source run against the saved project
     Given I entered a Fixture run ID in Fixtures
     When I press Load fixtures

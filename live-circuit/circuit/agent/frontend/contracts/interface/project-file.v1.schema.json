@@ -1,0 +1,27 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-file.v1.json",
+ "title": "Read a project file: the file opened",
+ "description": "The file the editor holds: its path in the project and its text as it stands, saved or not.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "path",
+  "text"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-file.v1"
+  },
+  "path": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The selected file."
+  },
+  "text": {
+   "type": "string",
+   "description": "Its current contents."
+  }
+ }
+}

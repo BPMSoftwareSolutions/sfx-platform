@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/active-host-catalog.v1.json",
+ "title": "The active catalogue’s documents",
+ "description": "What the active catalogue’s read answers (GET /workspace/host-catalog/active), as the page takes it: the manifest by its digest and every capability’s document by its own. The page verifies each digest before it binds a port (api-catalogue/js/publication.js verifiedActiveRead).",
+ "type": "object",
+ "required": [
+  "contractId",
+  "catalogDigest",
+  "manifest",
+  "documents"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "active-host-catalog.v1"
+  },
+  "catalogDigest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "manifest": {
+   "type": "object",
+   "required": [
+    "contractId",
+    "generation",
+    "capabilities",
+    "operations"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "host-catalog.v1"
+    },
+    "generation": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "capabilities": {
+     "type": "array"
+    },
+    "operations": {
+     "type": "array"
+    }
+   }
+  },
+  "documents": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "digest",
+     "document"
+    ],
+    "properties": {
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "document": {
+      "type": "object"
+     }
+    }
+   }
+  }
+ }
+}

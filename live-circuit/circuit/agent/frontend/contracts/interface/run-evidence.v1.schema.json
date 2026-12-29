@@ -1,0 +1,74 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/run-evidence.v1.json",
+ "title": "What a run left",
+ "description": "What a run’s published reads answer, as the page gathers them (workbench/js/reads.js runRead): the run’s own record, its events in the order of their cursors and, once it ended, its answer. Reading them admits no run.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "runId",
+  "state",
+  "capability",
+  "events"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "run-evidence.v1"
+  },
+  "runId": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{8,80}$"
+  },
+  "state": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S"
+  },
+  "capability": {
+   "type": "object",
+   "required": [
+    "subject",
+    "namespace"
+   ],
+   "properties": {
+    "subject": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S"
+    },
+    "namespace": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "events": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "cursor",
+     "kind"
+    ],
+    "properties": {
+     "cursor": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "kind": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+     },
+     "payload": {}
+    }
+   }
+  },
+  "output": {
+   "description": "What the run answered, left out while it has not ended."
+  }
+ }
+}

@@ -131,6 +131,9 @@ export const CIRCUIT_FILES = new Map([
   ...agentRegistry.features.map(file => ['/circuit/agent/' + file, ['agent/' + file, 'text/plain; charset=utf-8']]),
   // Its interface decisions outside the scenes, each the Gherkin feature written before it was built.
   ...(agentRegistry.interface ?? []).map(file => ['/circuit/agent/' + file, ['agent/' + file, 'text/plain; charset=utf-8']]),
+  // The contracts that bind those features and the page, and each schema they name that is the interface's own: served, loaded by no page.
+  ...[...agentRegistry.interfaceBindings, ...Object.values(agentRegistry.interfaceContracts).filter(file => !file.startsWith('../') && !agentRegistry.contracts.includes(file))]
+    .map(file => ['/circuit/agent/' + file, ['agent/' + file, 'application/json; charset=utf-8']]),
   ['/circuit/estate-foundry', ['estate-foundry.html', 'text/html; charset=utf-8']],
   ['/circuit/estate-foundry/foundry.css', ['estate-foundry/foundry.css', 'text/css; charset=utf-8']],
   ...['page', 'view', 'work', 'camera', 'sources'].map(name => ['/circuit/estate-foundry/js/' + name + '.js', ['estate-foundry/js/' + name + '.js', 'text/javascript; charset=utf-8']]),

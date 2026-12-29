@@ -3,7 +3,7 @@
  "consumers": [
   {
    "id":"ide-js","word":"Project code","kind":"module","side":"micro-frontend",
-   "consumes":["run-project-request.v1","executive-report-page-request.v1","executive-financial-report.v1","software-build-result.v1"],
+   "consumes":["run-project-request.v1","run-evidence.v1","scenario-run.v1","run-output.v1","circuit-selection.v1","executive-report-page-request.v1","executive-financial-report.v1","software-build-result.v1"],
    "produces":["run-project-result.v1","executive-report-page-result.v1","executive-financial-report-request.v3","assemble-software-request.v1"],
    "serves":["all-scenarios","run-experience","experience-controls","experience-source","standalone-application","application-source-tree","experience-review","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result","download-report"],
    "given":["I open a project from a run."],"when":["I choose a circuit or report."],"then":["I can see its result and inspect the evidence behind it."],
@@ -11,14 +11,14 @@
   },
   {
    "id":"run-reads","word":"Run evidence","kind":"module","side":"micro-frontend",
-   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "consumes":["run-project-request.v1"],"produces":["run-evidence.v1"],
    "serves":["all-scenarios","run-experience","experience-controls","standalone-application","application-source-tree","automatic-fixtures","incomplete-run","debug-visit","reopen-request","report-fixtures","report-replay"],
    "given":["The project identifies a saved run."],"when":["I open its evidence."],"then":["Every retained invocation has its own identity."],
    "never":["Admit a run on a read."],"proven":{"by":"render","says":"The project accounts for each visit or identifies the gap."}
   },
   {
    "id":"sej-editor","word":"SEJ editor","kind":"module","side":"micro-frontend",
-   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "consumes":["run-project-request.v1","run-evidence.v1","capability-operations.v1"],"produces":["scenario-run.v1"],
    "serves":["experience-controls","experience-source","standalone-application","application-source-tree","automatic-fixtures","linked-replay","incomplete-run","assemble-page","bound-coverage","import-page","inspect-expressions","debug-visit","report-fixtures","report-replay"],
    "given":["I have the recorded answers."],"when":["I run or debug a fixture."],"then":["The kernel evaluates the project SEJ with its linked answers."],
    "never":["Fall back to a live request."],"proven":{"by":"fixtures","says":"Each invocation reaches its expected outcome or reports a mismatch."}
@@ -32,24 +32,31 @@
   },
   {
    "id":"run-scenario-circuit","word":"Live request","kind":"platform","side":"backend",
-   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "consumes":["run-project-request.v1"],"produces":["run-output.v1"],
    "serves":["built-page","live-input","working-circuit","live-children","report-page","report-live"],
    "given":["I chose Live."],"when":["I send a valid request."],"then":["The bound provider runs on my input."],
    "never":["Send a request when I change modes."],"proven":{"by":"fixtures","says":"The request uses the declared provider and input."}
   },
   {
    "id":"run-stream","word":"Run events","kind":"module","side":"micro-frontend",
-   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "consumes":["run-project-request.v1"],"produces":["run-evidence.v1"],
    "serves":["request-experience","live-children","watch-invocation","inspect-call","inspect-expressions","report-live"],
    "given":["A request has a trace."],"when":["I inspect a child."],"then":["I see the observations for that invocation."],
    "never":["Merge repeated invocations by name."],"proven":{"by":"render","says":"Caller and child resolve by execution identity."}
   },
   {
    "id":"explorer-experience","word":"Explorer Experience","kind":"module","side":"micro-frontend",
-   "consumes":["run-project-request.v1"],"produces":["run-project-result.v1"],
+   "consumes":["run-project-request.v1","run-evidence.v1"],"produces":["circuit-selection.v1"],
    "serves":["run-experience","experience-controls","experience-source","standalone-application","application-source-tree","experience-review","request-experience"],
    "given":["The project identifies the run and its components."],"when":["I view the experience."],"then":["Explorer renders the stages and evidence from that run."],
    "never":["Render another request's output."],"proven":{"by":"render","says":"The project binds the same components and evidence as Explorer."}
+  },
+  {
+   "id":"estate-circuits","word":"Estate capabilities","kind":"platform","side":"backend",
+   "consumes":["run-project-request.v1"],"produces":["capability-operations.v1"],
+   "serves":["report-fixtures"],
+   "given":["The source run names the capabilities it reached."],"when":["I load another run's fixtures."],"then":["Each capability is answered at its current revision."],
+   "never":["Admit a run on a read."],"proven":{"by":"render","says":"A declaration that does not name the capability asked for is refused."}
   },
   {
    "id":"generate-executive-financial-report","word":"Generate report","kind":"capability","side":"backend",
@@ -66,7 +73,7 @@
     "given":["I choose A run and name my project","I enter the run ID or paste its Live circuit or Experience link","I select Create a user interface"],
     "when":["I press Create"],
     "then":["one project opens in Build with User interface selected","the run experience is the application's user interface","Create generates the application sources without asking for a second project","Estate capabilities opens the run's converted circuits","reopening the project keeps both workspaces","the project records only the run ID from the link"],
-    "providers":["ide-js","run-reads","convert-estate-capabilities","arrange-agent-conversation","send-agent-message"],
+    "providers":["ide-js","run-reads","convert-estate-capabilities","arrange-agent-conversation","send-agent-message","estate-circuits","read-agent-project"],
     "implementation":["ide.js#startRequest","project-experience.js#runProjectSnapshot","run-experience.js#experienceBinding"],
     "proof":"converted-project.test.mjs",
     "routes":["/circuit/explorer","/circuit/experience"]
@@ -342,7 +349,7 @@
    "given": "I entered a Fixture run ID in Fixtures",
    "when": "I press Load fixtures",
    "then": ["every invocation must pass on the saved circuits before I can use those fixtures","a report with a recorded owner must match the source run's principal and my exact ticker request","I see the active run ID and the number of invocations that passed","a refused run leaves the active fixtures unchanged","Project fixtures restores the original run without changing the saved project"],
-   "providers": ["run-reads","sej-editor"],
+   "providers": ["run-reads","sej-editor","estate-circuits"],
    "implementation": ["report-page.js#checkReportFixtures","run-project.js#loadRunFixtures","run-project.js#replayRunFixtures","report-page.js#reportPanel","report-page.js#matchesReportRequest"],
    "proof": "run-project.staging.test.mjs"
   },

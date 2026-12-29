@@ -1,0 +1,40 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/sej-conversion.v1.json",
+ "title": "The conversion kept of a file",
+ "description": "What read-sej-conversion answers: the document the page kept, gzip-compressed and in base64, or null where none is kept. The producer’s declaration is tools/frontend-kernel/keeping/commands.mjs.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "path",
+  "kept"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "sej-conversion.v1"
+  },
+  "path": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S"
+  },
+  "kept": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "content"
+   ],
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The document, gzip-compressed, in base64."
+    }
+   }
+  }
+ }
+}

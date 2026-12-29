@@ -1,0 +1,24 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/executive-financial-report.v1.json",
+ "title": "Generate the executive financial report: the provider’s answer",
+ "description": "The estate owns this contract; this is its declaration as it was read on 2026-11-08 (docs/analysis/financial-capability-authoring-2026-11-08/evidence.json). At run time the page holds a request and an answer to the schemas the bound revision declares.",
+ "type": "object",
+ "additionalProperties": true,
+ "required": [
+  "contractId",
+  "status"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "executive-financial-report.v1"
+  },
+  "status": {
+   "enum": [
+    "GENERATED",
+    "PARTIAL",
+    "NOT_RETAINED"
+   ]
+  }
+ }
+}

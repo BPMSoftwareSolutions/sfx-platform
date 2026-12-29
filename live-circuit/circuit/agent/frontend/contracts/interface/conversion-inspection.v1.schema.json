@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/conversion-inspection.v1.json",
+ "title": "Inspect a conversion: what the inspection shows",
+ "description": "One selection shown in the original, the circuit and the SEJ, or a review kept beside the unchanged conversion. ABSENT and NOT_KEPT say why, and leave what was kept as it was.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "file",
+  "pair",
+  "selection",
+  "says"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "conversion-inspection.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "SHOWN",
+    "REVIEWED",
+    "ABSENT",
+    "NOT_KEPT"
+   ],
+   "description": "SHOWN: The original, the circuit and the SEJ show one selection. REVIEWED: The review is kept with the conversion. ABSENT: The conversion can't be opened, or the pair a link names is no longer available. Say which. NOT_KEPT: The review could not be saved. Say so, and leave the conversion and the earlier review as they were."
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "description": "The converted file to inspect."
+  },
+  "pair": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300,
+   "description": "The original and the writing a link names; null for the current pair."
+  },
+  "selection": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300,
+   "description": "The part of the code or the step selected; null for none."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "What is absent or was not kept; null otherwise."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "SHOWN"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "says": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "REVIEWED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "says": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "ABSENT"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "says": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "NOT_KEPT"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "says": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

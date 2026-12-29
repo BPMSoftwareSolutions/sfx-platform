@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-file-view.v1.json",
+ "title": "Read a project file: how the editor shows it",
+ "description": "The view the editor stands in for the file’s current text. NEEDS_EDIT keeps SEJ JSON open with the error, and Circuit is unavailable.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "path",
+  "view",
+  "error"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-file-view.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "SHOWN",
+    "NEEDS_EDIT"
+   ],
+   "description": "SHOWN: The selected view shows the current file. NEEDS_EDIT: The editor shows the error beside the SEJ JSON."
+  },
+  "path": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The selected file."
+  },
+  "view": {
+   "enum": [
+    "json",
+    "circuit",
+    "gherkin"
+   ],
+   "description": "What the tab shows: the file’s own text as SEJ JSON, its circuit, or a feature’s Gherkin."
+  },
+  "error": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "What is wrong with the text, by its line where one is known; null when it reads."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "SHOWN"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "error": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "NEEDS_EDIT"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "view": {
+      "const": "json"
+     },
+     "error": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

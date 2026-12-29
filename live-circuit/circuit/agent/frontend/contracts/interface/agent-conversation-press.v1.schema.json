@@ -1,0 +1,84 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/agent-conversation-press.v1.json",
+ "title": "Work with SideFX’s agent: what the engineer pressed",
+ "description": "The message as it stands when the engineer sends it: where it goes, what it carries, and whether it starts a turn, steers the running one or waits for it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "conversationId",
+  "project",
+  "text",
+  "attachment",
+  "as"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-conversation-press.v1"
+  },
+  "conversationId": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "The conversation open, as the catalogue names it; null for a new one."
+  },
+  "project": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "The project whose page is open; null when none is."
+  },
+  "text": {
+   "type": "string",
+   "maxLength": 8000,
+   "description": "What the engineer wrote, up to 8000 characters."
+  },
+  "attachment": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "digest",
+    "size"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "size": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "description": "The file attached, by name, size and SHA-256; null when none is."
+  },
+  "as": {
+   "type": "string",
+   "enum": [
+    "turn",
+    "steer",
+    "queue"
+   ],
+   "description": "Whether the message starts a turn, steers the running one or waits for it."
+  }
+ }
+}

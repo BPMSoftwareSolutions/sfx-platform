@@ -19,9 +19,15 @@ Feature: Read a project file as SEJ JSON or as a circuit
       | read | sej-editor | module | project-file.v1 | sej-editor | Keep the text, selection and scroll position.   |
       | draw | ide-js     | module | project-file.v1 | ide-js     | Draw the current circuit in the same tab.       |
       | run  | run-scenario-circuit | platform | project-file.v1 | run-scenario-circuit | Run the working file with the selected fixture. |
-      | compile | compile-gherkin | capability | working-project.v1 | compile-gherkin | Compile the saved Gherkin at its exact digest using the selected estate revision. |
+      | compile | compile-gherkin | capability | project-file.v1 | compile-gherkin | Compile the saved Gherkin at its exact digest using the selected estate revision. |
+      | saved | read-agent-project | capability | project-file.v1 | read-agent-project | Read the project's files as they were last kept. |
+      | keep | send-agent-message | capability | project-file.v1 | send-agent-message | Keep the change with the project. |
+      | runs | run-reads | module | project-file.v1 | workbench/js/reads.js | Read a recorded run, its calls and its answer. Reading admits no run. |
+      | ports | estate-circuits | platform | project-file.v1 | /workspace/circuits | Read a provider's current revision and contracts from the estate. |
+      | active | host-catalog-active | platform | project-file.v1 | /workspace/host-catalog/active | Read the capabilities the active catalogue publishes, each by its digest. |
+      | documents | project-store | capability | project-file.v1 | project-store | Read a project document by its kind and digest. |
 
-  @scenario:open-project @providers:sej-editor,ide-js
+  @scenario:open-project @providers:sej-editor,ide-js,read-agent-project
   Scenario: Open any project in Project code
     Given the project has a built or transformed circuit
     When the engineer opens the project
@@ -32,7 +38,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a field with more than one allowed type keeps its declared types
     And opening the project runs no fixture
 
-  @scenario:reopen-saved-files @providers:sej-editor,ide-js
+  @scenario:reopen-saved-files @providers:sej-editor,ide-js,read-agent-project,run-reads
   Scenario: Reopen every file that Project code reports as saved
     Given Propose Project Scenarios saved two fixtures on one line of 201872 characters
     When I reopen the project
@@ -40,7 +46,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And every other saved file is still available
     And opening the project runs no fixture
 
-  @scenario:isolate-file @providers:sej-editor,ide-js
+  @scenario:isolate-file @providers:sej-editor,ide-js,read-agent-project
   Scenario: Keep working when one file cannot be read
     Given one saved file has an invalid edit
     When I open the project
@@ -48,7 +54,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And Project code keeps the unreadable file out of the working copy
     And the project list remains available
 
-  @scenario:explain-file-error @providers:sej-editor,ide-js
+  @scenario:explain-file-error @providers:sej-editor,ide-js,read-agent-project
   Scenario: See what needs repair
     Given a saved edit cannot be applied
     When I open the project
@@ -236,7 +242,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a missing, invalid or conflicting feature prevents Build from replacing the last assembly
     And I can still inspect the running declaration
 
-  @scenario:keep-provider-binding @providers:ide-js
+  @scenario:keep-provider-binding @providers:ide-js,estate-circuits,read-agent-project,send-agent-message
   Scenario: Keep the provider I bind in Build
     Given my feature calls a declared estate capability
     When I press Bind providers
@@ -248,7 +254,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a failed bind names each provider it could not bind and why
     And a changed declaration stops the request before it runs
 
-  @scenario:bind-estate-ports @providers:ide-js
+  @scenario:bind-estate-ports @providers:ide-js,host-catalog-active,estate-circuits,send-agent-message
   Scenario: Bind every provider the estate declares, ports included
     Given my feature calls a capability, an estate port and a provider the estate does not declare
     When I press Bind providers
@@ -259,7 +265,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And an estate read that fails saves no binding
     And a request to a port stops before it runs and says to publish the circuit first
 
-  @scenario:rebind-providers @providers:ide-js
+  @scenario:rebind-providers @providers:ide-js,estate-circuits,send-agent-message
   Scenario: Refresh the providers of a saved project
     Given my scenario has a saved estate provider binding
     When I press Rebind providers in its evidence
@@ -320,7 +326,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a fixture that ends in a refusal never counts as a pass
     And selecting a scenario runs nothing
 
-  @scenario:write-scenario-fixture @providers:sej-editor,run-scenario-circuit
+  @scenario:write-scenario-fixture @providers:sej-editor,run-scenario-circuit,send-agent-message
   Scenario: Add a fixture the scenario names
     Given the scenario names a fixture the project has not saved
     When I choose Write fixture
@@ -329,7 +335,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I can run the saved fixtures from the scenario and see each result there
     And each result is still there after I reopen the project
 
-  @scenario:retain-attempt @providers:ide-js
+  @scenario:retain-attempt @providers:ide-js,send-agent-message
   Scenario: Keep what stopped before a run started
     Given a binding or a request stops before the estate admits it
     When I reopen the project
@@ -348,7 +354,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And the attempt survives reopening without a request or a run identifier
     And a later successful request on this revision clears the failure and keeps its history
 
-  @scenario:keep-project-evidence @providers:ide-js
+  @scenario:keep-project-evidence @providers:ide-js,read-agent-project,send-agent-message
   Scenario: Know when my project changes are safe to close
     Given I keep a change or record a scenario result
     When I try to leave while the save is still in progress
@@ -366,7 +372,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a verified stop shows as Refusal only without a successful outcome
     And I can reopen the fixture and see the exact step and reason
 
-  @scenario:provider-receipt @providers:ide-js,run-scenario-circuit
+  @scenario:provider-receipt @providers:ide-js,run-scenario-circuit,run-reads
   Scenario: Read the same provider outcome as Explorer
     Given a provider answered my request
     When Project code reads the receipt of that run
@@ -374,7 +380,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a missing or undeclared outcome shows as a failed check beside the response
     And Explorer shows the same outcome for the same run
 
-  @scenario:bind-transform-provider @providers:ide-js
+  @scenario:bind-transform-provider @providers:ide-js,estate-circuits,read-agent-project,send-agent-message,project-store
   Scenario: Bind Transform to a reviewed estate declaration
     Given I open an imported repository
     When I choose Bind provider and review the Transform provider
@@ -400,7 +406,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a compiler error leaves the saved Gherkin visible with the failing line
     And I keep the last verified checkpoint and the previous Assembly
 
-  @scenario:recover-transform @providers:ide-js
+  @scenario:recover-transform @providers:ide-js,run-reads,read-agent-project,send-agent-message
   Scenario: Recover progress from a retained Transform run
     Given I open a stopped Transform run in Run history
     When I press Recover checkpoint
@@ -410,7 +416,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a plan without a saved result cannot advance the checkpoint
     And a partial response keeps the original request envelope and every operation receipt
 
-  @scenario:resume-transform @providers:ide-js
+  @scenario:resume-transform @providers:ide-js,read-agent-project,estate-circuits,run-reads,project-store
   Scenario: Continue Transform at the first unfinished operation
     Given a Transform run stopped after some providers returned
     When I reopen the project
@@ -423,7 +429,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a failed save keeps the previous checkpoint and Assembly
     And a completed proposal waiting for evidence shows the remaining work without repeating the calls
 
-  @scenario:resume-admitted-call @providers:ide-js
+  @scenario:resume-admitted-call @providers:ide-js,run-reads
   Scenario: Reopen Transform after a provider call starts
     Given I resumed Transform and the next provider received the request
     When I reopen the project before the response arrives
@@ -455,7 +461,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I can inspect the same trace after the command stops
     And First failure selects the failed operation and shows its failure code
 
-  @scenario:debug-prior-run @providers:ide-js,sej-editor
+  @scenario:debug-prior-run @providers:ide-js,sej-editor,run-reads,project-store
   Scenario: Debug a previous failure without running the provider again
     Given I have a bound Transform provider or an imported estate capability
     When I choose Run history and open a recorded run
@@ -469,7 +475,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a mismatched or incomplete trace explains why I cannot use it
     And opening evidence starts no provider run
 
-  @scenario:repair-provider @providers:sej-editor,ide-js
+  @scenario:repair-provider @providers:sej-editor,ide-js,run-reads,estate-circuits
   Scenario: Repair the provider at the failing call
     Given I have selected an estate operation in the trace
     When I choose Repair provider
@@ -479,7 +485,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And Back to trace takes me to the same call
     And no shared revision changes until I explicitly publish a qualified repair
 
-  @scenario:save-repair @providers:sej-editor,ide-js
+  @scenario:save-repair @providers:sej-editor,ide-js,read-agent-project,send-agent-message,estate-circuits
   Scenario: Save my repair and pick up where the capability failed
     Given I opened the first failure in Run history
     And I changed the failing operation in Repair provider
@@ -533,7 +539,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then I see the failed check, the project revision and the provider binding it requires
     And I can tell whether the provider started and open its live circuit if it did
 
-  @scenario:estate-compiler @providers:sej-editor,compile-gherkin,ide-js
+  @scenario:estate-compiler @providers:sej-editor,compile-gherkin,ide-js,estate-circuits
   Scenario: Compile my saved feature with the estate compiler
     Given I have saved my feature in Project code
     When I press Compile feature
@@ -546,7 +552,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a change to the order of steps or to a guard stops compilation
     And opening a feature starts no provider run
 
-  @scenario:compile-with-cases @providers:sej-editor,compile-gherkin,ide-js
+  @scenario:compile-with-cases @providers:sej-editor,compile-gherkin,ide-js,estate-circuits
   Scenario: Keep the cases in my feature when the estate compiler returns its circuit
     Given Project Store MongoDB names 12 examples and supplies each one in a #@case row
     When I press Compile feature and compile-gherkin returns COMPILED for the saved text
@@ -555,7 +561,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I see the same 12 fixtures when I reopen the project
     And a compilation that would change or drop a saved fixture still stops
 
-  @scenario:compiler-stopped @providers:sej-editor,compile-gherkin,ide-js
+  @scenario:compiler-stopped @providers:sej-editor,compile-gherkin,ide-js,estate-circuits
   Scenario: Keep my circuit when the estate compiler cannot confirm the feature
     Given my last compiled circuit is saved
     When I press Compile feature and compile-gherkin is unavailable or refuses the text
@@ -584,7 +590,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And the expected result is checked independently of the outcome name
     And a refusal is never counted as a success
 
-  @scenario:saved-project-input @providers:sej-editor,ide-js
+  @scenario:saved-project-input @providers:sej-editor,ide-js,read-agent-project
   Scenario: Load the saved project as my request input
     Given I am preparing a request in Live preview
     When I select a saved project and press Load saved project

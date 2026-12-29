@@ -1,0 +1,74 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/agent-occurrence.v1.json",
+ "title": "What an agent command answered",
+ "description": "The one answer every command of the coding agent writes, kept with its run: the command, whether it was kept, and why not. Each command adds the members it is for (the project, the message, the turn, the reading), and the conversation is read from the kept ones. Written by the commands themselves (docs/coding-agent, docs/frontend-kernel/parser/answer.js). The page takes KEPT, or WRITTEN for a reading, as an answer; anything else is a refusal.",
+ "type": "object",
+ "required": [
+  "contractId",
+  "status"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-occurrence.v1"
+  },
+  "command": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "status": {
+   "enum": [
+    "KEPT",
+    "WRITTEN",
+    "READ",
+    "REFUSED"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "detail": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "conversationId": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "projectId": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "REFUSED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "code"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ ]
+}

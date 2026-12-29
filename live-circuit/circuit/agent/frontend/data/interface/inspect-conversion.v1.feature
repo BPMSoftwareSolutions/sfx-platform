@@ -22,7 +22,7 @@ Feature: Inspect how a file became SEJ
     And it calls its providers
       | step    | provider            | kind            | takes                            | spec                | what it is asked for                                               |
       | inspect | inspect-js          | module          | conversion-inspection-request.v1 | agent/js/inspect.js | Tie each part of the code to its steps, and draw the selection.    |
-      | read    | read-sej-conversion | published reads | conversion-inspection-request.v1 | read-sej-conversion | Read the conversion and the review kept for the file.              |
+      | read    | read-sej-conversion | capability      | conversion-inspection-request.v1 | read-sej-conversion | Read the conversion and the review kept for the file.              |
       | keep    | keep-sej-conversion | capability      | conversion-inspection-request.v1 | keep-sej-conversion | Keep the review beside the unchanged conversion.                   |
       | circuit | sej-editor          | module          | conversion-inspection-request.v1 | sej-editor          | Draw the circuit the selection went to.                            |
 

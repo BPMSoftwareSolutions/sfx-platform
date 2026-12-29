@@ -1,0 +1,444 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A console file becomes SEJ by rule, and what is left as code stays visible. This contract holds each conversion to the source it was read from.",
+ "feature": "frontend/data/interface/convert-console-files.v1.feature",
+ "service": {
+  "id": "convert-console-files",
+  "title": "Convert the console’s files to SEJ",
+  "consumer": "An engineer",
+  "goal": "I convert files one by one or all together, see exactly what is left as code, and keep each conversion with the source it came from.",
+  "surface": "Files, a file and its circuits in Frontend kernel.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "Frontend kernel lists the files and their states, runs the conversion step by step and lights each circuit on its lines.",
+    "by": [
+     "frontend-kernel-js",
+     "sej-editor",
+     "run-reads"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The catalogue reads the code by rule, proposes names and keeps the conversion. The page’s own kernel runs the SEJ.",
+    "by": [
+     "read-code-into-circuit",
+     "parse-frontend-syntax",
+     "keep-sej-conversion",
+     "read-sej-conversion",
+     "read-agent-conversation",
+     "ask-model",
+     "ask-system-one",
+     "node-page"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the catalogue realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "frontend-kernel-js",
+   "word": "Frontend kernel",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-occurrence.v1",
+    "sej-conversion.v1",
+    "sej-conversion-kept.v1",
+    "agent-conversation.v1",
+    "frontend-turn",
+    "system-one-answers.v1",
+    "scenario-run.v1",
+    "run-evidence.v1",
+    "circuit-selection.v1"
+   ],
+   "produces": [
+    "console-file-conversion-request.v1",
+    "console-file-conversion.v1"
+   ],
+   "serves": [
+    "restore-saved",
+    "open-conversation-reading",
+    "open-file",
+    "see-release",
+    "convert-file",
+    "keep-conversion",
+    "name-steps",
+    "generate-by-rounds",
+    "convert-remaining",
+    "convert-changed",
+    "stop-after-current",
+    "pause-unread",
+    "retry-pattern",
+    "learn-repair",
+    "retry-learned",
+    "learn-from-run",
+    "light-lines",
+    "play-fixture",
+    "try-live",
+    "open-document",
+    "walk-history"
+   ],
+   "given": [
+    "a file at the source the engineer is looking at"
+   ],
+   "when": [
+    "the engineer converts it, or its kept conversion is read"
+   ],
+   "then": [
+    "its state is what the kept conversion and the source’s digest say",
+    "each place left as code is listed with its lines"
+   ],
+   "never": [
+    "show a conversion of other source as current",
+    "replace a kept conversion with a failed one",
+    "start a conversion when a list or a file is only opened"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "convert-console-files.test.mjs, remaining.test.mjs and scenes.test.mjs hold the states, the batch and the board."
+   }
+  },
+  {
+   "id": "read-code-into-circuit",
+   "word": "Code reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "convert-file"
+   ],
+   "given": [
+    "a file and its SHA-256"
+   ],
+   "when": [
+    "the engineer converts it"
+   ],
+   "then": [
+    "the file is read by rule into circuits, and each place left as code is named with its lines"
+   ],
+   "never": [
+    "run the code it reads",
+    "report a place it could not write as converted"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "A reading it kept on staging on 2026-12-10 is held to this contract."
+   }
+  },
+  {
+   "id": "parse-frontend-syntax",
+   "word": "Syntax reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "convert-file",
+    "convert-remaining",
+    "convert-changed",
+    "retry-pattern",
+    "learn-repair",
+    "retry-learned"
+   ],
+   "given": [
+    "a file, and the files it links to"
+   ],
+   "when": [
+    "the page reads them by rule"
+   ],
+   "then": [
+    "the answer holds the writing at the rules’ revision, or why there is none"
+   ],
+   "never": [
+    "run the code it reads"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The page takes it only when the command, the status, the digest and the rules’ revision all agree."
+   }
+  },
+  {
+   "id": "keep-sej-conversion",
+   "word": "Conversion keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "sej-conversion-kept.v1"
+   ],
+   "serves": [
+    "keep-conversion",
+    "convert-remaining",
+    "convert-changed",
+    "learn-repair",
+    "retry-learned",
+    "learn-from-run"
+   ],
+   "given": [
+    "a file’s path and the conversion the page drew"
+   ],
+   "when": [
+    "a conversion or a review is saved"
+   ],
+   "then": [
+    "the document is kept for the engineer under that path, and the answer names it"
+   ],
+   "never": [
+    "keep a conversion for another person",
+    "answer kept before the document is stored"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its declaration and its fixtures are in tools/frontend-kernel/keeping."
+   }
+  },
+  {
+   "id": "read-sej-conversion",
+   "word": "Kept conversion",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "sej-conversion.v1"
+   ],
+   "serves": [
+    "restore-saved",
+    "open-file",
+    "convert-changed",
+    "pause-unread",
+    "learn-from-run"
+   ],
+   "given": [
+    "a file’s path"
+   ],
+   "when": [
+    "the page opens the file or its list"
+   ],
+   "then": [
+    "the document the engineer kept comes back, or null where none is kept"
+   ],
+   "never": [
+    "admit a run",
+    "answer another path’s conversion"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The page takes it only when it names this contract and the path asked for."
+   }
+  },
+  {
+   "id": "read-agent-conversation",
+   "word": "Conversation",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "agent-conversation.v1"
+   ],
+   "serves": [
+    "open-conversation-reading"
+   ],
+   "given": [
+    "a conversation the engineer owns"
+   ],
+   "when": [
+    "the page opens it"
+   ],
+   "then": [
+    "every turn, line and queued message kept for it comes back whole"
+   ],
+   "never": [
+    "admit a run",
+    "answer part of a conversation as the whole"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The conversation is held to contracts/conversation.schema.json before it is drawn; one that departs is refused with its code."
+   }
+  },
+  {
+   "id": "ask-model",
+   "word": "Model",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "frontend-turn"
+   ],
+   "serves": [
+    "name-steps",
+    "generate-by-rounds"
+   ],
+   "given": [
+    "the steps the rules wrote, each with the lines it came from"
+   ],
+   "when": [
+    "every part of the file is SEJ"
+   ],
+   "then": [
+    "a name and a purpose are proposed for each step, to be shown as Inferred"
+   ],
+   "never": [
+    "change the SEJ the rules wrote",
+    "see a classified value before it is redacted",
+    "decide whether a conversion is kept"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each answer is held to its part of the turn’s contract, and one that departs is not used."
+   }
+  },
+  {
+   "id": "ask-system-one",
+   "word": "Type chooser",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "system-one-answers.v1"
+   ],
+   "serves": [
+    "convert-file"
+   ],
+   "given": [
+    "the numbered lines of a function whose input the rule could not type"
+   ],
+   "when": [
+    "the engineer converts the file"
+   ],
+   "then": [
+    "one type is chosen for each input asked about, or unknown where the lines settle none"
+   ],
+   "never": [
+    "answer with a type the question did not offer",
+    "see code that names a secret"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "The page takes only an answer to the exact questions it asked, and leaves an input untyped otherwise."
+   }
+  },
+  {
+   "id": "node-page",
+   "word": "Page kernel",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "scenario-run.v1"
+   ],
+   "serves": [
+    "learn-repair",
+    "learn-from-run",
+    "play-fixture",
+    "try-live"
+   ],
+   "given": [
+    "SEJ and the input or fixture it runs on"
+   ],
+   "when": [
+    "the engineer runs it, or a repair is checked"
+   ],
+   "then": [
+    "each step is reported as the kernel reaches it, and the run ends on its outcome or its failure"
+   ],
+   "never": [
+    "run the original code in place of the SEJ",
+    "answer a call its fixture does not record"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The kernel’s own cases run in kernel/, on the same law as the Node kernel."
+   }
+  },
+  {
+   "id": "sej-editor",
+   "word": "Circuit view",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "console-file-conversion-request.v1",
+    "console-file-conversion.v1",
+    "scenario-run.v1"
+   ],
+   "produces": [
+    "circuit-selection.v1"
+   ],
+   "serves": [
+    "light-lines",
+    "play-fixture"
+   ],
+   "given": [
+    "a converted file’s circuits"
+   ],
+   "when": [
+    "the engineer presses a part, or a fixture runs"
+   ],
+   "then": [
+    "the part’s lines light, and each part lights as the kernel reaches it"
+   ],
+   "never": [
+    "light a part the kernel did not reach"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "scenes.test.mjs replays each board against the kept evidence."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Run evidence",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "console-file-conversion-request.v1"
+   ],
+   "produces": [
+    "run-evidence.v1"
+   ],
+   "serves": [
+    "open-conversation-reading",
+    "learn-from-run"
+   ],
+   "given": [
+    "the id of a run the engineer can read"
+   ],
+   "when": [
+    "the page opens it"
+   ],
+   "then": [
+    "its record, its events in order and its answer come back as they were kept"
+   ],
+   "never": [
+    "admit a run",
+    "fill in an event the run did not record"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A run whose record or events cannot be read is named as unread."
+   }
+  }
+ ]
+}

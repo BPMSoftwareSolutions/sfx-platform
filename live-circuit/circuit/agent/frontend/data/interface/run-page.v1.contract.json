@@ -1,0 +1,282 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Running a page means running the software Build assembled, on its bound providers, beside the circuit that explains it. This contract holds one press of Run to that.",
+ "feature": "frontend/data/interface/run-page.v1.feature",
+ "service": {
+  "id": "run-page",
+  "title": "Run a page",
+  "consumer": "An engineer",
+  "goal": "I run the software I built or converted, use it, and see every call and outcome of that run on its circuit.",
+  "surface": "Live preview, Circuit view and Scenario run in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The project shows Run for a current build, draws the page and its outcome beside the circuit, and opens the lines behind a part.",
+    "by": [
+     "ide-js",
+     "invocation-join",
+     "sej-editor"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The estate runs each provider the page calls, and its reads say whether a binding or a converted capability is still current.",
+    "by": [
+     "run-scenario-circuit",
+     "convert-estate-capabilities",
+     "estate-circuits"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the catalogue realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Project code",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "software-manifest.v1",
+    "capability-operations.v1",
+    "convert-estate-capabilities-result.v1",
+    "component-source.v1"
+   ],
+   "produces": [
+    "scenario-run-request.v1",
+    "convert-estate-capabilities-request.v1"
+   ],
+   "serves": [
+    "reopen-page",
+    "arrange-live",
+    "watch-interactions",
+    "watch-assembly",
+    "inspect-live",
+    "step-live",
+    "build-page-files",
+    "stale-binding",
+    "run-converted",
+    "converted-moved-on",
+    "build-beside-estate",
+    "reopen-beside-estate",
+    "changed-page",
+    "project-run",
+    "run-request",
+    "explain-run"
+   ],
+   "given": [
+    "a build whose files match its manifest, or a converted capability"
+   ],
+   "when": [
+    "the engineer presses Run or submits an input"
+   ],
+   "then": [
+    "the entry runs on that input only while its bindings and SEJ are current",
+    "what has changed since is named, and no run starts"
+   ],
+   "never": [
+    "run a file that changed since assembly",
+    "start a run when the project is only opened"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "run-page.test.mjs holds the build, its request and its stale bindings; converted-project.test.mjs holds a converted capability’s run."
+   }
+  },
+  {
+   "id": "run-scenario-circuit",
+   "word": "Live request",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "software-manifest.v1",
+    "scenario-run-request.v1"
+   ],
+   "produces": [
+    "run-output.v1"
+   ],
+   "serves": [
+    "preview-page",
+    "watch-page",
+    "build-page-files",
+    "ask-input",
+    "show-result",
+    "clear-result",
+    "run-converted",
+    "unsupported-page",
+    "run-request",
+    "watch-request",
+    "explain-run",
+    "provider-input",
+    "provider-answer"
+   ],
+   "given": [
+    "an entry, its bindings and the engineer’s input"
+   ],
+   "when": [
+    "the engineer submits it"
+   ],
+   "then": [
+    "the bound provider runs on that input and its own status decides the outcome"
+   ],
+   "never": [
+    "answer from a fixture in place of a live call",
+    "send a request the engineer did not press for"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "run-page.test.mjs holds the request it is sent and the answer it gives to the provider’s declared schemas."
+   }
+  },
+  {
+   "id": "invocation-join",
+   "word": "Scenario run",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "run-output.v1"
+   ],
+   "produces": [
+    "page-run.v1",
+    "circuit-selection.v1"
+   ],
+   "serves": [
+    "preview-page",
+    "watch-page",
+    "arrange-live",
+    "watch-interactions",
+    "watch-assembly",
+    "inspect-live",
+    "step-live",
+    "show-result",
+    "clear-result",
+    "unsupported-page",
+    "run-request",
+    "watch-request",
+    "provider-input",
+    "provider-answer"
+   ],
+   "given": [
+    "the output of the run on the screen"
+   ],
+   "when": [
+    "the kernel reaches a step or returns"
+   ],
+   "then": [
+    "the page, the circuit and the outcome show that one run",
+    "a page that could not open says why"
+   ],
+   "never": [
+    "show an earlier run’s result for a failed one",
+    "light an outcome the kernel did not return"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "run-page.test.mjs replays the calls and the outcome of a run on its circuit."
+   }
+  },
+  {
+   "id": "sej-editor",
+   "word": "SEJ editor",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "run-output.v1",
+    "circuit-selection.v1"
+   ],
+   "produces": [
+    "component-source.v1"
+   ],
+   "serves": [
+    "inspect-live",
+    "watch-request"
+   ],
+   "given": [
+    "a part or an operation selected in the running circuit"
+   ],
+   "when": [
+    "the engineer opens it"
+   ],
+   "then": [
+    "its SEJ shows, with the original lines where the revision proves them"
+   ],
+   "never": [
+    "link to a line the revision does not prove",
+    "restart the page to inspect it"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "run-page.test.mjs opens a part of a running page at its declaration."
+   }
+  },
+  {
+   "id": "convert-estate-capabilities",
+   "word": "Estate converter",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "convert-estate-capabilities-request.v1"
+   ],
+   "produces": [
+    "convert-estate-capabilities-result.v1"
+   ],
+   "serves": [
+    "run-converted",
+    "converted-moved-on"
+   ],
+   "given": [
+    "capabilities of the estate, each at the revision chosen"
+   ],
+   "when": [
+    "the page asks for them as project files, or compares what a project keeps"
+   ],
+   "then": [
+    "each one’s canonical Gherkin, SEJ and fixtures come back exactly as the estate has them, with every capability they call",
+    "each gap names its capability and what is missing"
+   ],
+   "never": [
+    "write anything in place of missing Gherkin",
+    "convert a revision other than the one it names"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its declared contract is this one, and an answer it gave on staging is held to it."
+   }
+  },
+  {
+   "id": "estate-circuits",
+   "word": "Estate capabilities",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "software-manifest.v1"
+   ],
+   "produces": [
+    "capability-operations.v1"
+   ],
+   "serves": [
+    "build-page-files",
+    "show-result",
+    "stale-binding",
+    "provider-input"
+   ],
+   "given": [
+    "the estate’s current model"
+   ],
+   "when": [
+    "the page lists its capabilities, or reads one’s contracts"
+   ],
+   "then": [
+    "each capability is answered at its current revision"
+   ],
+   "never": [
+    "admit a run",
+    "answer a revision without its digest"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A row the page cannot identify, or a port that does not resolve, is refused."
+   }
+  }
+ ]
+}

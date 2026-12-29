@@ -12,9 +12,17 @@ and [test resumption](../../sla/authoring-sla.md#repair-and-resumption-evidence)
 The [Transform Agent guide](../../transform-agent/README.md) separates the observed
 mp3-editor failure from the proposed SEJ projects and acceptance cases.
 
-Every behavior of its page, `js/page.js`, stands in a canonical feature. Write the scenario before the code, then name it
-in the [line map](../../frontend-kernel/agent-page-traceability-2026-12-28.md#how-the-lines-are-linked). The
-[coverage check](../../../live-circuit/circuit/agent/frontend/page-coverage.test.mjs) names any function that has none.
+Every line of its page, `js/page.js`, is bound to a canonical scenario and to JSON contracts. When you change it:
+
+1. Write the scenario first, and name every provider it calls.
+2. Give a new contract id its schema in `frontend/contracts/interface/`, and list it in [`registry.json`](../../../live-circuit/circuit/agent/registry.json).
+3. Give a new provider its consumer contract in the feature's `.contract.json`.
+4. Bind the lines in the [page binding](../../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json).
+
+The [contract check](../../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs) and the
+[coverage check](../../../live-circuit/circuit/agent/frontend/page-coverage.test.mjs) name whatever is missing. The
+[traceability record](../../frontend-kernel/agent-page-traceability-2026-12-28.md#how-the-contracts-bind-the-page) says what
+they hold, and what the page enforces while it runs.
 
 The coding agent is a place of the one shell, *Coding agent*, at `/circuit/agent` (a new conversation),
 `/circuit/agent?conversation=<id>` and `/circuit/agent?project=<id>` (a project's page). It is the same in the

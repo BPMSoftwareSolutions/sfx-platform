@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/system-one-answers.v1.json",
+ "title": "Choose between named answers: the provider’s answer",
+ "description": "The estate owns this contract; this is its declaration as it was read into tools/estate-engineering/structured-objective/inputs/evidence/system-one-document.json. The page takes only ANSWERED, for the exact questions it asked, and an answer only from the choices the question offers (agent/js/convert-module.js selectedTypes).",
+ "type": "object",
+ "additionalProperties": true,
+ "required": [
+  "contractId",
+  "status"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "system-one-answers.v1"
+  },
+  "status": {
+   "enum": [
+    "ANSWERED",
+    "REFUSED",
+    "CONTEXT_EXCEEDED",
+    "UNAUTHORIZED",
+    "TOO_LARGE",
+    "RATE_LIMITED",
+    "OVERLOADED",
+    "FAILED"
+   ]
+  },
+  "httpStatus": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "model": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "answers": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "usage": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "detail": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "context": {
+   "type": [
+    "object",
+    "null"
+   ]
+  }
+ }
+}

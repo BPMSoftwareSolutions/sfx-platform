@@ -60,8 +60,10 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
   assert.equal(run.id, 'run-project.v1');
   assert.deepEqual(behaviorIssues(run,run.id),[]);
   assert.ok(schema.$id.endsWith('/' + run.input.contract + '.json'));
-  assert.deepEqual(schema.required, run.input.fields.map((/** @type {any} */ f) => f.name));
-  assert.deepEqual(schema.properties, Object.fromEntries(run.input.fields.map((/** @type {any} */ f) => [f.name, f.schema])));
+  assert.deepEqual(schema.required, ['contractId', ...run.input.fields.map((/** @type {any} */ f) => f.name)]);
+  const { contractId, ...members } = schema.properties;
+  assert.deepEqual(contractId, { const: run.input.contract });
+  assert.deepEqual(members, Object.fromEntries(run.input.fields.map((/** @type {any} */ f) => [f.name, f.schema])));
   assert.deepEqual(schema.properties.runId, contracts.get('frontend/contracts/estate-project.schema.json').properties.origin.properties.runId);
   assert.deepEqual(run.outcomes.map((/** @type {any} */ o) => o.id), ['READY','BLOCKED']);
   const uses = Object.fromEntries(run.scenarios.map((/** @type {any} */ sc) => [sc.id, sc.providers]));
@@ -91,7 +93,7 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'debug-visit': ['ide-js','sej-editor','run-reads'],
     'reopen-request': ['ide-js','run-reads'],
     'report-page': ['ide-js','run-scenario-circuit'],
-    'report-fixtures': ['run-reads','sej-editor'],
+    'report-fixtures': ['run-reads','sej-editor','estate-circuits'],
     'report-replay': ['run-reads','sej-editor'],
     'report-live': ['run-scenario-circuit','run-stream'],
     'report-result': ['ide-js'],

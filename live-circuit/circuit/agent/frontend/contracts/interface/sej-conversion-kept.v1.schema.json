@@ -1,0 +1,27 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/sej-conversion-kept.v1.json",
+ "title": "A conversion was kept",
+ "description": "What keep-sej-conversion answers once the document is stored: the file’s path and the object’s name. The producer’s declaration is tools/frontend-kernel/keeping/commands.mjs.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "path",
+  "name"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "sej-conversion-kept.v1"
+  },
+  "path": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S"
+  },
+  "name": {
+   "type": "string",
+   "pattern": "^conversions/.+[.]json[.]gz$"
+  }
+ }
+}

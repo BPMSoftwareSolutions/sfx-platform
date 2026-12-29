@@ -5,8 +5,9 @@
  "description": "Consumer of run-project.v1.feature in Project code. Open and Previous runs read evidence. Fixtures runs linked circuits against recorded answers only. Assemble checks the reviewed binding, replay and manifest digest. Live follows admitted providers after Send request or Generate report. Inspect SEJ joins by run, invocation, captured graph, scenario, operation and cursor. Only a separately selected local fixture can enter the project debugger.",
  "type": "object",
  "additionalProperties": false,
- "required": ["runId", "action"],
+ "required": ["contractId", "runId", "action"],
  "properties": {
+  "contractId": { "const": "run-project-request.v1" },
   "runId": { "type": "string", "pattern": "^[A-Za-z0-9-]{8,80}$" },
   "action": { "type": "string", "enum": ["open", "fixtures", "assemble", "live"] }
  }

@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/convert-estate-capabilities-request.v1.json",
+ "title": "Convert estate capabilities: the request",
+ "description": "The capabilities chosen together, each at the revision that was chosen. The estate owns this contract; this is its declaration (tools/estate-changes/convert-estate-capabilities).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "capabilities"
+ ],
+ "properties": {
+  "capabilities": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 25,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "namespaceId",
+     "capabilityId"
+    ],
+    "properties": {
+     "namespaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "capabilityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "definitionDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   }
+  }
+ }
+}

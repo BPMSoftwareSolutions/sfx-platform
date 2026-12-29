@@ -1,0 +1,100 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-start-result.v1.json",
+ "title": "Start a project: where Create ends",
+ "description": "What New project comes to: the project identity made and where it opened, or why there is none, with the form kept as it was typed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "opens",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-start-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "OPENED",
+    "REFUSED"
+   ],
+   "description": "OPENED: Identity made the project and it opened in Build, Transform or the debugger. REFUSED: The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again."
+  },
+  "project": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The project identity made, by its id; null when none was made."
+  },
+  "opens": {
+   "enum": [
+    "build",
+    "transform",
+    "debugger",
+    null
+   ],
+   "description": "Where it opened: Build for new software and a run’s user interface, Transform for a repository or an empty project, the debugger for converted estate capabilities."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "Why no project opened, as the answer named it; null when it opened."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "OPENED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "project": {
+      "type": "string"
+     },
+     "opens": {
+      "enum": [
+       "build",
+       "transform",
+       "debugger"
+      ]
+     },
+     "code": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "REFUSED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "opens": {
+      "type": "null"
+     },
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

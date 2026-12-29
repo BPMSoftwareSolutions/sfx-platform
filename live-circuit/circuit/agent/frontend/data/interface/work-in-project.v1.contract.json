@@ -1,0 +1,172 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Whatever an engineer does in a project, they should not lose their place or press something that silently does nothing. This contract holds the project to its address, its arrangement and its answers.",
+ "feature": "frontend/data/interface/work-in-project.v1.feature",
+ "service": {
+  "id": "work-in-project",
+  "title": "Keep my place while I work in a project",
+  "consumer": "An engineer",
+  "goal": "I open the project an address names, find it as I left it, and always see what a press waits for.",
+  "surface": "Every view of a project in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The project draws the view the address names and says what a press waits for. The layout puts each window and panel where it was.",
+    "by": [
+     "ide-js",
+     "workspace-layout-js"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The published reads answer the project’s files and the commands the catalogue publishes.",
+    "by": [
+     "read-agent-project",
+     "host-catalog-index"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the catalogue realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Project code",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-project-code.v1",
+    "host-catalog-list.v1",
+    "workspace-arrangement.v1"
+   ],
+   "produces": [
+    "project-place-request.v1",
+    "project-place.v1"
+   ],
+   "serves": [
+    "open-address",
+    "name-unread",
+    "walk-back",
+    "change-theme",
+    "wait-for-command",
+    "answer-differs"
+   ],
+   "given": [
+    "the address, and the project as it was last kept"
+   ],
+   "when": [
+    "the engineer opens it, moves through it or presses a command"
+   ],
+   "then": [
+    "the project stands in the view asked for",
+    "a press that cannot run names the command it waits for, and an answer that differs is shown beside what was expected"
+   ],
+   "never": [
+    "start a command the catalogue does not publish",
+    "show an unread project as an empty one"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "work-in-project.test.mjs draws each answer. Two cases fail today and are kept as open: Build shows neither a waiting command nor a differing answer."
+   }
+  },
+  {
+   "id": "workspace-layout-js",
+   "word": "Window layout",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-place-request.v1"
+   ],
+   "produces": [
+    "workspace-arrangement.v1"
+   ],
+   "serves": [
+    "keep-arrangement",
+    "resize-panels",
+    "agent-window"
+   ],
+   "given": [
+    "the arrangement this device kept"
+   ],
+   "when": [
+    "the project opens, or a window or panel is moved"
+   ],
+   "then": [
+    "each window and panel stands where it was left"
+   ],
+   "never": [
+    "give a window less than its least size"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "arrange-workspace.v1’s scene replays every arrangement (resolution.test.mjs)."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Saved project",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-place-request.v1"
+   ],
+   "produces": [
+    "agent-project-code.v1"
+   ],
+   "serves": [
+    "open-address",
+    "name-unread"
+   ],
+   "given": [
+    "a project the engineer owns"
+   ],
+   "when": [
+    "the page opens it, or reads back what it saved"
+   ],
+   "then": [
+    "every change that stands is answered, in order, with the conversation it is kept in"
+   ],
+   "never": [
+    "admit a run",
+    "answer an earlier version of a file as the current one"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The page folds the changes into files and names any it cannot read, so the rest still open."
+   }
+  },
+  {
+   "id": "host-catalog-index",
+   "word": "Catalogue index",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-place-request.v1"
+   ],
+   "produces": [
+    "host-catalog-list.v1"
+   ],
+   "serves": [
+    "wait-for-command"
+   ],
+   "given": [
+    "the active catalogue"
+   ],
+   "when": [
+    "a press needs a command"
+   ],
+   "then": [
+    "the commands it publishes are listed with their routes"
+   ],
+   "never": [
+    "admit a run",
+    "answer a document or a fixture"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "api-catalogue/js/publication.js refuses a listing that departs from this contract."
+   }
+  }
+ ]
+}

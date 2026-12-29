@@ -22,7 +22,7 @@ Feature: Keep working on a project when its workspace can't open
     And it calls its providers
       | step   | provider                      | kind            | takes                     | spec                          | what it is asked for                                             |
       | show   | ide-js                        | module          | project-editor-request.v1 | ide-js                        | Draw the files, the circuit, the preview and the playback.       |
-      | saved  | read-agent-project            | published reads | project-editor-request.v1 | read-agent-project            | Read the files and drawings as they were last kept.              |
+      | saved  | read-agent-project            | capability      | project-editor-request.v1 | read-agent-project            | Read the files and drawings as they were last kept.              |
       | keep   | send-agent-message            | capability      | project-editor-request.v1 | send-agent-message            | Keep each edit and each drawing with the project.                |
       | syntax | parse-frontend-syntax         | capability      | project-editor-request.v1 | parse-frontend-syntax         | Read the draft's files by rule into circuits.                    |
       | run    | node-page                     | platform        | project-editor-request.v1 | kernel/js/live.js             | Run the draft's SEJ in the preview.                              |

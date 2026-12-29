@@ -1,0 +1,141 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/agent-conversation-view.v1.json",
+ "title": "Work with SideFX’s agent: what the press came to",
+ "description": "What the conversation shows after a press or a read. NOT_SENT names the command and why. UNCONFIRMED names the run that was admitted, and nothing is sent again. UNREAD says why a read failed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "conversationId",
+  "command",
+  "run",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-conversation-view.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "DRAWN",
+    "NOT_SENT",
+    "UNCONFIRMED",
+    "UNREAD"
+   ],
+   "description": "DRAWN: The conversation shows every turn the catalogue keeps, and what the press changed. NOT_SENT: The command was refused. Say why, and put the message back in an empty composer. UNCONFIRMED: The command was admitted and its result is unknown. Name the run, and send nothing again. UNREAD: The conversation or the list could not be read. Say why, and keep the draft."
+  },
+  "conversationId": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "The conversation shown; null while none is open."
+  },
+  "command": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The command the press admitted; null for a read."
+  },
+  "run": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The run the catalogue admitted; null when none was."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "Why it was refused, unconfirmed or unread; null when drawn."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "DRAWN"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "code": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "NOT_SENT"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "command": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNCONFIRMED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "command": {
+      "type": "string"
+     },
+     "run": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNREAD"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "command": {
+      "type": "null"
+     },
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

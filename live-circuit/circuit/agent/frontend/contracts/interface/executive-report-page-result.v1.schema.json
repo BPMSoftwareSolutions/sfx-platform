@@ -1,0 +1,109 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/executive-report-page-result.v1.json",
+ "title": "Generate the executive report: where the page ends",
+ "description": "What the report page shows for the ticker asked for, taken from the provider’s own status in executive-financial-report.v1. PARTIAL is a report without analyst commentary. NOT_RETAINED says the report could not be saved.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "ticker",
+  "document",
+  "says"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "executive-report-page-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "GENERATED",
+    "PARTIAL",
+    "NOT_RETAINED"
+   ],
+   "description": "GENERATED: Your executive report is ready. PARTIAL: Your report is available without analyst commentary. NOT_RETAINED: The report could not be saved."
+  },
+  "ticker": {
+   "type": "string",
+   "title": "Ticker",
+   "minLength": 1,
+   "maxLength": 24,
+   "pattern": "^[A-Za-z0-9.^=-]{1,24}$",
+   "description": "The company's stock ticker."
+  },
+  "document": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The report as Markdown, as the page draws and downloads it; null when none was saved."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "What the page says of a report it could not save; null otherwise."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "GENERATED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "says": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "PARTIAL"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "says": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "NOT_RETAINED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "says": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

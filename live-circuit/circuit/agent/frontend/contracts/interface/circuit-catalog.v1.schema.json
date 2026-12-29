@@ -1,0 +1,55 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/circuit-catalog.v1.json",
+ "title": "The estate’s capabilities",
+ "description": "What the estate’s list of circuits answers (GET /workspace/circuits), as the page takes it: every capability by its namespace, id and current revision. A row the page cannot identify refuses the whole list (agent/js/estate-project.js estateChoices).",
+ "type": "object",
+ "required": [
+  "contractId",
+  "capabilities"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "circuit-catalog.v1"
+  },
+  "capabilities": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "capabilityId",
+     "namespaceId",
+     "definitionDigest"
+    ],
+    "properties": {
+     "capabilityId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+     },
+     "namespaceId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+     },
+     "definitionDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "declaredRootScenarioId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

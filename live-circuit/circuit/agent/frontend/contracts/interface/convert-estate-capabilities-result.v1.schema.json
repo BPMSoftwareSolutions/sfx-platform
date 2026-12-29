@@ -1,0 +1,174 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/convert-estate-capabilities-result.v1.json",
+ "title": "Convert estate capabilities: the answer",
+ "description": "Every file of the project the capabilities become, and each gap by its capability. The estate owns this contract; this is its declaration (tools/estate-changes/convert-estate-capabilities).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "estateModel",
+  "capabilities",
+  "gaps",
+  "files"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "convert-estate-capabilities-result.v1"
+  },
+  "status": {
+   "enum": [
+    "CONVERTED",
+    "PARTLY_CONVERTED",
+    "NOT_CONVERTED"
+   ]
+  },
+  "estateModel": {
+   "type": "integer"
+  },
+  "capabilities": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "namespaceId",
+     "capabilityId",
+     "definitionDigest",
+     "rootScenarioId",
+     "chosen",
+     "calls",
+     "calledBy",
+     "feature",
+     "featureDigest",
+     "sej",
+     "sejDigest",
+     "fixtures"
+    ],
+    "properties": {
+     "namespaceId": {
+      "type": "string"
+     },
+     "capabilityId": {
+      "type": "string"
+     },
+     "definitionDigest": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "rootScenarioId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "chosen": {
+      "type": "boolean"
+     },
+     "calls": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "calledBy": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "feature": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "featureDigest": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "sej": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "sejDigest": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "fixtures": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "gaps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capabilityId",
+     "namespaceId",
+     "gap",
+     "says"
+    ],
+    "properties": {
+     "capabilityId": {
+      "type": "string"
+     },
+     "namespaceId": {
+      "type": "string"
+     },
+     "gap": {
+      "enum": [
+       "NOT_FOUND",
+       "CHANGED",
+       "NO_SCENARIO",
+       "SEJ_MISSING",
+       "GHERKIN_MISSING",
+       "GHERKIN_MISMATCH",
+       "GHERKIN_EARLIER",
+       "GHERKIN_INCOMPLETE",
+       "CALL_OPEN"
+      ]
+     },
+     "says": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

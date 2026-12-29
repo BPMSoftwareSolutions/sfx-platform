@@ -18,7 +18,7 @@ browser tests, the converted files behaved like the originals on every example a
 selected revisions. On staging, catalogue generation 57 supplied none of the 25 results
 needed to verify the proposed reader. Its only reader case expected a refusal.
 
-To see what the coding agent's `page.js` depends on, and which scenario each line serves,
+To see what the coding agent's `page.js` depends on, and which scenario and contracts each line is bound to,
 read its [traceability record](agent-page-traceability-2026-12-28.md) (December 28).
 
 To check a file yourself, [open the comparison page](#the-bench). To see why a

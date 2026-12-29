@@ -1,0 +1,25 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/executive-report-page-request.v1.json",
+ "title": "Generate the executive report: what the page asks",
+ "description": "What Generate report asks: exactly the report page’s input. The page turns it into the provider’s own request, executive-financial-report-request.v3.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "ticker"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "executive-report-page-request.v1"
+  },
+  "ticker": {
+   "type": "string",
+   "title": "Ticker",
+   "minLength": 1,
+   "maxLength": 24,
+   "pattern": "^[A-Za-z0-9.^=-]{1,24}$",
+   "description": "The company's stock ticker."
+  }
+ }
+}
