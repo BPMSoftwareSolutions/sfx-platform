@@ -297,12 +297,14 @@
   "frontend/data/interface/convert-console-files.v1.feature",
   "frontend/data/interface/converse-with-agent.v1.feature",
   "frontend/data/interface/inspect-conversion.v1.feature",
+  "frontend/data/interface/read-page-address.v1.feature",
   "frontend/data/interface/work-in-project.v1.feature"
  ],
  "interfaceBindings": [
   "frontend/data/interface/converse-with-agent.v1.contract.json",
   "frontend/data/interface/convert-console-files.v1.contract.json",
   "frontend/data/interface/inspect-conversion.v1.contract.json",
+  "frontend/data/interface/read-page-address.v1.contract.json",
   "frontend/data/interface/run-page.v1.contract.json",
   "frontend/data/interface/start-project.v1.contract.json",
   "frontend/data/interface/view-project-file.v1.contract.json",
@@ -341,6 +343,8 @@
   "executive-report-page-result.v1": "frontend/contracts/interface/executive-report-page-result.v1.schema.json",
   "frontend-turn": "frontend/contracts/frontend-turn.schema.json",
   "host-catalog-list.v1": "frontend/contracts/interface/host-catalog-list.v1.schema.json",
+  "page-address-request.v1": "frontend/contracts/interface/page-address-request.v1.schema.json",
+  "page-address.v1": "frontend/contracts/interface/page-address.v1.schema.json",
   "page-run.v1": "frontend/contracts/interface/page-run.v1.schema.json",
   "project-file-view.v1": "frontend/contracts/interface/project-file-view.v1.schema.json",
   "project-file.v1": "frontend/contracts/interface/project-file.v1.schema.json",

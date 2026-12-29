@@ -11,7 +11,7 @@ const object = (/** @type {any} */ fields) => ({ op:'object', fields });
 const ops = new Map([
   ['type','value'], ['length','value'], ['unique','value'], ['trim','value'], ['lower-case','value'],
   ['sha256','value'], ['json-canonical','value'], ['json-stringify','value'], ['try-parse-json','value'],
-  ['object-from-entries','value'], ['object-entries','value'], ['object-values','value'],
+  ['object-from-entries','value'], ['object-entries','value'], ['object-values','value'], ['query-pairs','value'],
   ['equals','left right'], ['structural-equals','left right'], ['greater-than','left right'],
   ['add','left right'], ['subtract','left right'], ['includes','in value'], ['lookup','value path'],
   ['if','when then else'], ['join','value'], ['map','from as value'], ['flat-map','from as value'],

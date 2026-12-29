@@ -268,6 +268,17 @@ const candidate = {
   })),
 };
 
+// Part of a page, opened where the page stood (kernel/js/open-sej.js). One compiled from its feature names that feature. One the rule read
+// whole carries what its kernel run needs: the calls it may make, the contract each is held to and the profile that answers.
+const part = { ...record({
+  $schema: schemaLink, file: { type: 'string', pattern: '^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9-]*\\.sej\\.json$' },
+  module: record({ n: positive, decision: ref('decision'), sources: sourceMap('source'), trace: ref('trace'), holes: noHoles, app: ref('app'),
+    original: ref('shape'), controller: { ...object, ...required('module', 'bindings', 'entries'), properties: { module: yes } } }, ['sources', 'app', 'original']),
+  feature: { type: 'string', pattern: '^agent/frontend/data/interface/[a-z0-9.-]+\\.feature$' },
+  registry: object, contracts: map(object, 1), profiles: map(record({ kernel: word, profile: word, entry: word, digest }), 1),
+}, ['$schema', 'file', 'module']), oneOf: [required('feature'), { ...required('registry', 'contracts', 'profiles'),
+  properties: { module: required('n', 'decision', 'trace', 'holes', 'controller') } }] };
+
 const toolOriginal = {
   ...record({
     kind: named('tool', 'library'), call: word, given: word, out: map(word), async: bool,
@@ -365,10 +376,10 @@ export function schemaOf() {
   const { $schema, $id, $defs, ...writing } = written;
   return {
     $schema, title: 'SideFX SEJ document',
-    description: 'Installed frontend and Node tool modules. Use #/$defs/source to check one draft source and #/$defs/candidate for a frontend document awaiting its proof. Generated evidence belongs to migration tooling.',
+    description: 'Installed frontend and Node tool modules, and the parts of a page that stand as SEJ. Use #/$defs/source to check one draft source and #/$defs/candidate for a frontend document awaiting its proof. Generated evidence belongs to migration tooling.',
     type: 'object', required: ['file'],
     if: required('retired'),
-    then: ref('tool'), else: ref('frontend'),
+    then: ref('tool'), else: { if: required('module'), then: ref('part'), else: ref('frontend') },
     $defs: {
       ...conversionProfile(),
       source: sourceOf('expression'),
@@ -379,7 +390,7 @@ export function schemaOf() {
       frontend: { ...ref('candidate'), ...required('proof'), properties: { boundary: { ...required('approval'), properties: { approval } } }, description: 'Installed frontend modules must carry their approval and proof.' },
       candidate, written: importsOf(writing, { app: 'app', shape: 'shape', sources: 'sourceNames' }),
       app: importsOf($defs.app, { sej: 'expression' }), shape, sourceNames: $defs.sources,
-      boundary, checks, trace, parity, evidence, proof, tool,
+      boundary, checks, trace, parity, evidence, proof, tool, part,
       toolApp: importsOf($defs.app, { sej: 'toolExpression' }), toolSource: sourceOf('toolExpression'),
       toolExpression: importsOf(expression([...shared, ...node]), { operand: 'toolOperand' }),
       toolOperand: operand('toolExpression'),

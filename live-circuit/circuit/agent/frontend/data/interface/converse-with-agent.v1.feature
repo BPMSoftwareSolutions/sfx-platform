@@ -44,6 +44,13 @@ Feature: Work with SideFX's agent in a conversation
     Then the app's bars, the list's place and the composer stand before anything is read
     And opening, switching and reloading send nothing
 
+  @scenario:agent-panel @providers:conversation-js
+  Scenario: Open and close the agent beside a conversation
+    Given no project is open in the workspace
+    When the engineer presses Agent in the shell
+    Then the agent's panel opens beside the page
+    And pressing Agent again closes the panel and keeps what was said
+
   @scenario:draw-conversation @providers:conversation-js,read-agent-conversation
   Scenario: Open a conversation
     Given the engineer has a conversation in the list
@@ -218,3 +225,10 @@ Feature: Work with SideFX's agent in a conversation
     When the page opens
     Then the composer holds the request, and nothing is sent until the engineer presses Send
     And the draft of the engineer's own new conversation is untouched
+
+  @scenario:review-elsewhere @providers:conversation-js
+  Scenario: Open what the address names before a review request
+    Given an address holds a review request and also names a conversation, a project or a view
+    When the page opens
+    Then what the address names opens as this device left it
+    And the composer doesn't take the review request

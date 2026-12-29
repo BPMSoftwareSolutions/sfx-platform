@@ -1,0 +1,4779 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/opening.sej.json",
+  "module": {
+    "n": 41,
+    "decision": {
+      "revision": 41,
+      "digest": "sha256:d4ac287f2dffa243b204ff50086e5c55634a0c3f59de869ae62c78943252374d",
+      "finding": null
+    },
+    "sources": {
+      "agent-opening-initialize": {
+        "id": "agent-opening-initialize",
+        "intent": "Load initialize once, in the order its statements stand, and keep its top-level values for the ports it exports.",
+        "given": [],
+        "steps": [
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": false,
+                "value": {
+                  "op": "literal",
+                  "value": {
+                    "absent": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "agent-opening-open": {
+        "id": "agent-opening-open",
+        "intent": "Run open on the page instance that owns this port.",
+        "given": [
+          {
+            "name": "screen"
+          },
+          {
+            "name": "inWorkspace"
+          }
+        ],
+        "steps": [
+          {
+            "name": "global-1",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "location"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-2",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "global-1.value.item"
+                },
+                "name": "search"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "import-3",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "readPageAddress",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "read-2.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-4",
+            "expression": {
+              "op": "path",
+              "path": "import-3.value.item"
+            }
+          },
+          {
+            "name": "read-5",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-4"
+                },
+                "name": "status"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "value-6",
+            "expression": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "read-5.value.item"
+              },
+              "right": "VIEW_NAMED"
+            }
+          },
+          {
+            "name": "let-7",
+            "expression": {
+              "op": "path",
+              "path": "value-6"
+            }
+          },
+          {
+            "name": "test-8",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "let-7"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "let-7"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-9",
+            "expression": {
+              "op": "path",
+              "path": "test-8"
+            }
+          },
+          {
+            "name": "when-10",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-8"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "read-11",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-4"
+                },
+                "name": "conversation"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-10"
+            }
+          },
+          {
+            "name": "value-12",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-8"
+              },
+              "then": null,
+              "else": {
+                "op": "path",
+                "path": "read-11.value.item"
+              }
+            }
+          },
+          {
+            "name": "let-13",
+            "expression": {
+              "op": "path",
+              "path": "value-12"
+            }
+          },
+          {
+            "name": "test-14",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "let-7"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "let-7"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-15",
+            "expression": {
+              "op": "path",
+              "path": "test-14"
+            }
+          },
+          {
+            "name": "when-16",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-14"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "read-17",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-4"
+                },
+                "name": "project"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-16"
+            }
+          },
+          {
+            "name": "value-18",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-14"
+              },
+              "then": null,
+              "else": {
+                "op": "path",
+                "path": "read-17.value.item"
+              }
+            }
+          },
+          {
+            "name": "let-19",
+            "expression": {
+              "op": "path",
+              "path": "value-18"
+            }
+          },
+          {
+            "name": "bind-20",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "bind",
+                "port": "changed",
+                "captures": {
+                  "op": "object",
+                  "fields": {}
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "record-21",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "record",
+                "parts": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "body",
+                        "item": null
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "window",
+                        "item": false
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "changed",
+                        "item": {
+                          "op": "path",
+                          "path": "bind-20.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-22",
+            "expression": {
+              "op": "path",
+              "path": "record-21.value.item"
+            }
+          },
+          {
+            "name": "imported-23",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "imported",
+                "name": "W"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-24",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "imported-23.value.item"
+                },
+                "name": "surface"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-25",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "read-24.value.item"
+                },
+                "name": "page"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-26",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "read-25.value.item"
+                },
+                "name": "listReading"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "record-27",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "record",
+                "parts": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "current",
+                        "item": {
+                          "op": "path",
+                          "path": "let-13"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "said",
+                        "item": {
+                          "op": "path",
+                          "path": "read-26.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "bind-28",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "bind",
+                "port": "reload",
+                "captures": {
+                  "op": "object",
+                  "fields": {}
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "bind-29",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "bind",
+                "port": "dock",
+                "captures": {
+                  "op": "object",
+                  "fields": {
+                    "dock": {
+                      "op": "path",
+                      "path": "let-22"
+                    },
+                    "inWorkspace": {
+                      "op": "path",
+                      "path": "inWorkspace"
+                    }
+                  }
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "record-30",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "record",
+                "parts": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "place",
+                        "item": "agent"
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "subject",
+                        "item": null
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "list",
+                        "item": {
+                          "op": "path",
+                          "path": "record-27.value.item"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "reload",
+                        "item": {
+                          "op": "path",
+                          "path": "bind-28.value.item"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "dock",
+                        "item": {
+                          "op": "path",
+                          "path": "bind-29.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "import-31",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "mountShell",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "record-30.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-32",
+            "expression": {
+              "op": "path",
+              "path": "import-31.value.item"
+            }
+          },
+          {
+            "name": "global-33",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "document"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-34",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "global-33.value.item"
+                },
+                "name": "createElement",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": "div"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-35",
+            "expression": {
+              "op": "path",
+              "path": "method-34.value.item"
+            }
+          },
+          {
+            "name": "global-36",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "document"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-37",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "global-36.value.item"
+                },
+                "name": "createElement",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": "div"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-38",
+            "expression": {
+              "op": "path",
+              "path": "method-37.value.item"
+            }
+          },
+          {
+            "name": "global-39",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "document"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-40",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "global-39.value.item"
+                },
+                "name": "createElement",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": "div"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-41",
+            "expression": {
+              "op": "path",
+              "path": "method-40.value.item"
+            }
+          },
+          {
+            "name": "write-42",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-35"
+                },
+                "name": "className",
+                "value": "ca-surface"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "write-43",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-38"
+                },
+                "name": "className",
+                "value": "ca-root"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-44",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-38"
+                },
+                "name": "setAttribute",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": "aria-busy"
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": "true"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "write-45",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-41"
+                },
+                "name": "className",
+                "value": "ca-surface ca-dock-surface"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-46",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-35"
+                },
+                "name": "append",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-38"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-47",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-32"
+                },
+                "name": "page"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-48",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "read-47.value.item"
+                },
+                "name": "append",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-35"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "import-49",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "bindAttempts",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-32"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "bind-50",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "bind",
+                "port": "themed",
+                "captures": {
+                  "op": "object",
+                  "fields": {
+                    "surface": {
+                      "op": "path",
+                      "path": "let-35"
+                    }
+                  }
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-51",
+            "expression": {
+              "op": "path",
+              "path": "bind-50.value.item"
+            }
+          },
+          {
+            "name": "imported-52",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "imported",
+                "name": "theme"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "bind-53",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "bind",
+                "port": "on-line-43",
+                "captures": {
+                  "op": "object",
+                  "fields": {
+                    "surface": {
+                      "op": "path",
+                      "path": "let-35"
+                    },
+                    "dockSurface": {
+                      "op": "path",
+                      "path": "let-41"
+                    },
+                    "themed": {
+                      "op": "path",
+                      "path": "let-51"
+                    }
+                  }
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-54",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "imported-52.value.item"
+                },
+                "name": "follow",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "bind-53.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-55",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-4"
+                },
+                "name": "status"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "value-56",
+            "expression": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "read-55.value.item"
+              },
+              "right": "REVIEW_ASKED"
+            }
+          },
+          {
+            "name": "test-57",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "value-56"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "value-56"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-58",
+            "expression": {
+              "op": "path",
+              "path": "test-57"
+            }
+          },
+          {
+            "name": "global-59",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "location"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-58"
+            }
+          },
+          {
+            "name": "read-60",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "global-59.value.item"
+                },
+                "name": "href"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-58"
+            }
+          },
+          {
+            "name": "create-61",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "create",
+                "name": "URL",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "read-60.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-58"
+            }
+          },
+          {
+            "name": "read-62",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "create-61.value.item"
+                },
+                "name": "searchParams"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-58"
+            }
+          },
+          {
+            "name": "import-63",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "fixtureRequest",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "read-62.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-58"
+            }
+          },
+          {
+            "name": "when-64",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-57"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "value-65",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-57"
+              },
+              "then": {
+                "op": "path",
+                "path": "import-63.value.item"
+              },
+              "else": ""
+            }
+          },
+          {
+            "name": "let-66",
+            "expression": {
+              "op": "path",
+              "path": "value-65"
+            }
+          },
+          {
+            "name": "test-67",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "let-66"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "let-66"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-68",
+            "expression": {
+              "op": "path",
+              "path": "test-67"
+            }
+          },
+          {
+            "name": "when-69",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-67"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "apply-70",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "apply",
+                "receiver": {
+                  "op": "path",
+                  "path": "screen"
+                },
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-13"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-19"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-69"
+            }
+          },
+          {
+            "name": "value-71",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-67"
+              },
+              "then": null,
+              "else": {
+                "op": "path",
+                "path": "apply-70.value.item"
+              }
+            }
+          },
+          {
+            "name": "wall-72",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "read": "wall"
+              }
+            },
+            "provider": "clock"
+          },
+          {
+            "name": "import-73",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "initial",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-13"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "value-71"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "wall-72.now"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-19"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "let-74",
+            "expression": {
+              "op": "path",
+              "path": "import-73.value.item"
+            }
+          },
+          {
+            "name": "test-75",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "let-66"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "let-66"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-76",
+            "expression": {
+              "op": "path",
+              "path": "test-75"
+            }
+          },
+          {
+            "name": "record-77",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "record",
+                "parts": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "prompt",
+                        "item": {
+                          "op": "path",
+                          "path": "let-66"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-76"
+            }
+          },
+          {
+            "name": "record-78",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "record",
+                "parts": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "form",
+                        "item": {
+                          "op": "path",
+                          "path": "record-77.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-76"
+            }
+          },
+          {
+            "name": "imported-79",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "imported",
+                "name": "W"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-76"
+            }
+          },
+          {
+            "name": "import-80",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "step",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "let-74"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "record-78.value.item"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "imported-79.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-76"
+            }
+          },
+          {
+            "name": "read-81",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "import-80.value.item"
+                },
+                "name": "S"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-76"
+            }
+          },
+          {
+            "name": "when-82",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-75"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "value-83",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-75"
+              },
+              "then": {
+                "op": "path",
+                "path": "read-81.value.item"
+              },
+              "else": {
+                "op": "path",
+                "path": "let-74"
+              }
+            }
+          },
+          {
+            "name": "create-84",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "create",
+                "name": "Map",
+                "args": {
+                  "op": "array",
+                  "items": []
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "record-85",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "record",
+                "parts": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "address",
+                        "item": {
+                          "op": "path",
+                          "path": "let-4"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "shell",
+                        "item": {
+                          "op": "path",
+                          "path": "let-32"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "surface",
+                        "item": {
+                          "op": "path",
+                          "path": "let-35"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "root",
+                        "item": {
+                          "op": "path",
+                          "path": "let-38"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "dock",
+                        "item": {
+                          "op": "path",
+                          "path": "let-22"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "dockSurface",
+                        "item": {
+                          "op": "path",
+                          "path": "let-41"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "themed",
+                        "item": {
+                          "op": "path",
+                          "path": "let-51"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "fixturePrompt",
+                        "item": {
+                          "op": "path",
+                          "path": "let-66"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "S",
+                        "item": {
+                          "op": "path",
+                          "path": "value-83"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "files",
+                        "item": {
+                          "op": "path",
+                          "path": "create-84.value.item"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": "selection",
+                        "item": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "completion-86",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "kind": "return",
+                "value": {
+                  "op": "path",
+                  "path": "record-85.value.item"
+                }
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "completion-86.kind"
+                  },
+                  "right": "throw"
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "completion-86"
+                    },
+                    "right": null
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "completion-86.value"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "agent-opening-changed": {
+        "id": "agent-opening-changed",
+        "intent": "Run changed on the page instance that owns this port.",
+        "given": [],
+        "steps": [
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": false,
+                "value": {
+                  "op": "literal",
+                  "value": {
+                    "absent": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "agent-opening-reload": {
+        "id": "agent-opening-reload",
+        "intent": "Run reload on the page instance that owns this port.",
+        "given": [],
+        "steps": [
+          {
+            "name": "global-1",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "location"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-2",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "global-1.value.item"
+                },
+                "name": "reload",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": []
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "completion-3",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "kind": "return",
+                "value": {
+                  "op": "path",
+                  "path": "method-2.value.item"
+                }
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "completion-3.kind"
+                  },
+                  "right": "throw"
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "completion-3"
+                    },
+                    "right": null
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "completion-3.value"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "agent-opening-dock": {
+        "id": "agent-opening-dock",
+        "intent": "Run dock on the page instance that owns this port.",
+        "given": [
+          {
+            "name": "body"
+          },
+          {
+            "name": "captures",
+            "type": "object"
+          }
+        ],
+        "steps": [
+          {
+            "name": "value-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "body"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": {
+                        "absent": true
+                      }
+                    }
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "body"
+                  },
+                  "then": true,
+                  "else": false
+                },
+                "else": false
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "value-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "value-1"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": {
+                        "absent": true
+                      }
+                    }
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "value-1"
+                  },
+                  "then": true,
+                  "else": false
+                },
+                "else": false
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "test-3",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "value-2"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "value-2"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-4",
+            "expression": {
+              "op": "path",
+              "path": "test-3"
+            }
+          },
+          {
+            "name": "apply-5",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "apply",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.inWorkspace"
+                },
+                "args": {
+                  "op": "array",
+                  "items": []
+                }
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "path",
+              "path": "when-4"
+            }
+          },
+          {
+            "name": "value-6",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-3"
+              },
+              "then": {
+                "op": "path",
+                "path": "apply-5.value.item"
+              },
+              "else": {
+                "op": "path",
+                "path": "value-2"
+              }
+            }
+          },
+          {
+            "name": "write-7",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.dock"
+                },
+                "name": "window",
+                "value": {
+                  "op": "path",
+                  "path": "value-6"
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "write-8",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.dock"
+                },
+                "name": "body",
+                "value": {
+                  "op": "path",
+                  "path": "body"
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "method-9",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.dock"
+                },
+                "name": "changed",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": []
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-10",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.dock"
+                },
+                "name": "window"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "test-11",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "read-10.value.item"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "read-10.value.item"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-12",
+            "expression": {
+              "op": "path",
+              "path": "test-11"
+            }
+          },
+          {
+            "name": "when-13",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-11"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "value-14",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-11"
+              },
+              "then": "page",
+              "else": {
+                "op": "literal",
+                "value": {
+                  "absent": true
+                }
+              }
+            }
+          },
+          {
+            "name": "completion-15",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "kind": "return",
+                "value": {
+                  "op": "path",
+                  "path": "value-14"
+                }
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "completion-15.kind"
+                  },
+                  "right": "throw"
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "completion-15"
+                    },
+                    "right": null
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "completion-15.value"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "agent-opening-themed": {
+        "id": "agent-opening-themed",
+        "intent": "Run themed on the page instance that owns this port.",
+        "given": [
+          {
+            "name": "captures",
+            "type": "object"
+          }
+        ],
+        "steps": [
+          {
+            "name": "method-1",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.surface"
+                },
+                "name": "querySelectorAll",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": ".ca-circuit, .ca-bp"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "bind-2",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "bind",
+                "port": "each-line-42",
+                "captures": {
+                  "op": "object",
+                  "fields": {
+                    "surface": {
+                      "op": "path",
+                      "path": "captures.surface"
+                    }
+                  }
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "each-3",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "each",
+                "list": {
+                  "op": "path",
+                  "path": "method-1.value.item"
+                },
+                "handler": {
+                  "op": "path",
+                  "path": "bind-2.value.item"
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": false,
+                "value": {
+                  "op": "literal",
+                  "value": {
+                    "absent": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "agent-opening-on-line-43": {
+        "id": "agent-opening-on-line-43",
+        "intent": "Run on-line-43 on the page instance that owns this port.",
+        "given": [
+          {
+            "name": "t"
+          },
+          {
+            "name": "captures",
+            "type": "object"
+          }
+        ],
+        "steps": [
+          {
+            "name": "read-1",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.surface"
+                },
+                "name": "dataset"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "write-2",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "read-1.value.item"
+                },
+                "name": "theme",
+                "value": {
+                  "op": "path",
+                  "path": "t"
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-3",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.dockSurface"
+                },
+                "name": "dataset"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "write-4",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "read-3.value.item"
+                },
+                "name": "theme",
+                "value": {
+                  "op": "path",
+                  "path": "t"
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "apply-5",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "apply",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.themed"
+                },
+                "args": {
+                  "op": "array",
+                  "items": []
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": false,
+                "value": {
+                  "op": "literal",
+                  "value": {
+                    "absent": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "agent-opening-each-line-42": {
+        "id": "agent-opening-each-line-42",
+        "intent": "Run each-line-42 on the page instance that owns this port.",
+        "given": [
+          {
+            "name": "el"
+          },
+          {
+            "name": "captures",
+            "type": "object"
+          }
+        ],
+        "steps": [
+          {
+            "name": "read-1",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "el"
+                },
+                "name": "dataset"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-2",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "captures.surface"
+                },
+                "name": "dataset"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "read-3",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "read-2.value.item"
+                },
+                "name": "theme"
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "write-4",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "write",
+                "receiver": {
+                  "op": "path",
+                  "path": "read-1.value.item"
+                },
+                "name": "theme",
+                "value": {
+                  "op": "path",
+                  "path": "read-3.value.item"
+                }
+              }
+            },
+            "provider": "embody"
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": false,
+                "value": {
+                  "op": "literal",
+                  "value": {
+                    "absent": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      }
+    },
+    "trace": {
+      "agent-opening-initialize": [
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 4,
+          "at": "answer"
+        }
+      ],
+      "agent-opening-open": [
+        {
+          "form": "port:global",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 21,
+          "at": "global-1"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 21,
+          "at": "read-2"
+        },
+        {
+          "form": "port:import",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 21,
+          "at": "import-3"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 21,
+          "at": "let-4"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 21,
+          "at": "read-5"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 21,
+          "at": "value-6"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 21,
+          "at": "let-7"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 22,
+          "at": "test-8"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 22,
+          "at": "when-9"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 22,
+          "at": "when-10"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 22,
+          "at": "read-11"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 22,
+          "at": "value-12"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 22,
+          "at": "let-13"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 22,
+          "at": "test-14"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 22,
+          "at": "when-15"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 22,
+          "at": "when-16"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 22,
+          "at": "read-17"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 22,
+          "at": "value-18"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 22,
+          "at": "let-19"
+        },
+        {
+          "form": "port:bind",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 25,
+          "at": "bind-20"
+        },
+        {
+          "form": "port:record",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 25,
+          "at": "record-21"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 25,
+          "at": "let-22"
+        },
+        {
+          "form": "port:imported",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "imported-23"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "read-24"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "read-25"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "read-26"
+        },
+        {
+          "form": "port:record",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "record-27"
+        },
+        {
+          "form": "port:bind",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "bind-28"
+        },
+        {
+          "form": "port:bind",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 27,
+          "at": "bind-29"
+        },
+        {
+          "form": "port:record",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "record-30"
+        },
+        {
+          "form": "port:import",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "import-31"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 26,
+          "at": "let-32"
+        },
+        {
+          "form": "port:global",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 33,
+          "at": "global-33"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 33,
+          "at": "method-34"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 33,
+          "at": "let-35"
+        },
+        {
+          "form": "port:global",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 33,
+          "at": "global-36"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 33,
+          "at": "method-37"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 33,
+          "at": "let-38"
+        },
+        {
+          "form": "port:global",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 33,
+          "at": "global-39"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 33,
+          "at": "method-40"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 33,
+          "at": "let-41"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 34,
+          "at": "write-42"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 35,
+          "at": "write-43"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 36,
+          "at": "method-44"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 37,
+          "at": "write-45"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 38,
+          "at": "method-46"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 39,
+          "at": "read-47"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 39,
+          "at": "method-48"
+        },
+        {
+          "form": "port:import",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 40,
+          "at": "import-49"
+        },
+        {
+          "form": "port:bind",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "bind-50"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 42,
+          "at": "let-51"
+        },
+        {
+          "form": "port:imported",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "imported-52"
+        },
+        {
+          "form": "port:bind",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "bind-53"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "method-54"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 45,
+          "at": "read-55"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 45,
+          "at": "value-56"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 45,
+          "at": "test-57"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 45,
+          "at": "when-58"
+        },
+        {
+          "form": "port:global",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 45,
+          "at": "global-59"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 45,
+          "at": "read-60"
+        },
+        {
+          "form": "port:create",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 45,
+          "at": "create-61"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 45,
+          "at": "read-62"
+        },
+        {
+          "form": "port:import",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 45,
+          "at": "import-63"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 45,
+          "at": "when-64"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 45,
+          "at": "value-65"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 45,
+          "at": "let-66"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 46,
+          "at": "test-67"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 46,
+          "at": "when-68"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 46,
+          "at": "when-69"
+        },
+        {
+          "form": "port:apply",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 46,
+          "at": "apply-70"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 46,
+          "at": "value-71"
+        },
+        {
+          "form": "port:wall",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 46,
+          "at": "wall-72"
+        },
+        {
+          "form": "port:import",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 46,
+          "at": "import-73"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 46,
+          "at": "let-74"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 48,
+          "at": "test-75"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 48,
+          "at": "when-76"
+        },
+        {
+          "form": "port:record",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 48,
+          "at": "record-77"
+        },
+        {
+          "form": "port:record",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 48,
+          "at": "record-78"
+        },
+        {
+          "form": "port:imported",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 48,
+          "at": "imported-79"
+        },
+        {
+          "form": "port:import",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 48,
+          "at": "import-80"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 48,
+          "at": "read-81"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 48,
+          "at": "when-82"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 48,
+          "at": "value-83"
+        },
+        {
+          "form": "port:create",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 48,
+          "at": "create-84"
+        },
+        {
+          "form": "port:record",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 48,
+          "at": "record-85"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 48,
+          "at": "completion-86"
+        },
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 19,
+          "at": "answer"
+        }
+      ],
+      "agent-opening-changed": [
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 25,
+          "at": "answer"
+        }
+      ],
+      "agent-opening-reload": [
+        {
+          "form": "port:global",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "global-1"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "method-2"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 26,
+          "at": "completion-3"
+        },
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 26,
+          "at": "answer"
+        }
+      ],
+      "agent-opening-dock": [
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 28,
+          "at": "value-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 28,
+          "at": "value-2"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 28,
+          "at": "test-3"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 28,
+          "at": "when-4"
+        },
+        {
+          "form": "port:apply",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 28,
+          "at": "apply-5"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 28,
+          "at": "value-6"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 28,
+          "at": "write-7"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 29,
+          "at": "write-8"
+        },
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 30,
+          "at": "method-9"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 31,
+          "at": "read-10"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 31,
+          "at": "test-11"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 31,
+          "at": "when-12"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 31,
+          "at": "when-13"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "rule": "controller-value",
+          "n": 41,
+          "of": "normalization",
+          "line": 31,
+          "at": "value-14"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "rule": "controller-test",
+          "n": 41,
+          "of": "branch",
+          "line": 31,
+          "at": "completion-15"
+        },
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 27,
+          "at": "answer"
+        }
+      ],
+      "agent-opening-themed": [
+        {
+          "form": "port:method",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "method-1"
+        },
+        {
+          "form": "port:bind",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "bind-2"
+        },
+        {
+          "form": "port:each",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "each-3"
+        },
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "answer"
+        }
+      ],
+      "agent-opening-on-line-43": [
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "read-1"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "write-2"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "read-3"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "write-4"
+        },
+        {
+          "form": "port:apply",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "apply-5"
+        },
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 43,
+          "at": "answer"
+        }
+      ],
+      "agent-opening-each-line-42": [
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "read-1"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "read-2"
+        },
+        {
+          "form": "port:read",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "read-3"
+        },
+        {
+          "form": "port:write",
+          "by": "rule",
+          "rule": "controller-binding",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "write-4"
+        },
+        {
+          "form": "answer",
+          "by": "rule",
+          "rule": "controller-port",
+          "n": 41,
+          "of": "boundary",
+          "line": 42,
+          "at": "answer"
+        }
+      ]
+    },
+    "holes": [],
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "initialize": {
+          "says": "initialize",
+          "source": "agent-opening-initialize",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        },
+        "open": {
+          "says": "open",
+          "source": "agent-opening-open",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        },
+        "changed": {
+          "says": "changed",
+          "source": "agent-opening-changed",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        },
+        "reload": {
+          "says": "reload",
+          "source": "agent-opening-reload",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        },
+        "dock": {
+          "says": "dock",
+          "source": "agent-opening-dock",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        },
+        "themed": {
+          "says": "themed",
+          "source": "agent-opening-themed",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        },
+        "on-line-43": {
+          "says": "on-line-43",
+          "source": "agent-opening-on-line-43",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        },
+        "each-line-42": {
+          "says": "each-line-42",
+          "source": "agent-opening-each-line-42",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "initialize",
+      "out": {
+        "open": "open"
+      },
+      "construct": [
+        {
+          "port": "initialize",
+          "params": [],
+          "type": "function"
+        },
+        {
+          "port": "open",
+          "params": [
+            {
+              "name": "screen",
+              "mode": "value"
+            },
+            {
+              "name": "inWorkspace",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        }
+      ],
+      "throws": {}
+    },
+    "controller": {
+      "probes": [
+        "match-comparisons",
+        "clear-condition",
+        "string-results"
+      ],
+      "bindings": [
+        {
+          "path": "shell.js",
+          "digest": "sha256:03119dc136058e64462f1a039e49ba43ea448a82b2e7ebc7ea01cc67efbedf18",
+          "name": "mountShell",
+          "local": "mountShell"
+        },
+        {
+          "path": "shell.js",
+          "digest": "sha256:03119dc136058e64462f1a039e49ba43ea448a82b2e7ebc7ea01cc67efbedf18",
+          "name": "theme",
+          "local": "theme"
+        },
+        {
+          "path": "verification/js/attempts.js",
+          "digest": "sha256:6b969456326d527c2993320cd5b56a0d8ba804af3bcc30cec2d73f696ab868e1",
+          "name": "bindAttempts",
+          "local": "bindAttempts"
+        },
+        {
+          "path": "sej/js/fixture-drafts.js",
+          "digest": "sha256:33a2a93cf055fc90579a0f137aff0288a08e294700d6dd47a2f96a3983db76f3",
+          "name": "fixtureRequest",
+          "local": "fixtureRequest"
+        },
+        {
+          "path": "agent/js/app.js",
+          "digest": "sha256:d944d910338bb4bfda4189c759613acadbd6b990a78288a49929e74ca6674670",
+          "name": "initial",
+          "local": "initial"
+        },
+        {
+          "path": "agent/js/app.js",
+          "digest": "sha256:d944d910338bb4bfda4189c759613acadbd6b990a78288a49929e74ca6674670",
+          "name": "step",
+          "local": "step"
+        },
+        {
+          "path": "agent/js/data.js",
+          "digest": "sha256:d8f58fff886fe490b0bdb9b09a57ad6591fadd87d68e46f672dc20387d78b5f9",
+          "name": "W",
+          "local": "W"
+        },
+        {
+          "path": "agent/js/address.js",
+          "digest": "sha256:d0f9a3e85f7b6f52f480cfb3a287c529058d81803986f3cc825a7c944a8b4e40",
+          "name": "readPageAddress",
+          "local": "readPageAddress"
+        }
+      ],
+      "entries": {
+        "initialize": {
+          "params": [],
+          "async": false,
+          "captured": [],
+          "line": 4,
+          "end": 49
+        },
+        "open": {
+          "params": [
+            "screen",
+            "inWorkspace"
+          ],
+          "async": false,
+          "captured": [],
+          "line": 19,
+          "end": 49
+        },
+        "changed": {
+          "params": [],
+          "async": false,
+          "captured": [],
+          "line": 25,
+          "end": 25
+        },
+        "reload": {
+          "params": [],
+          "async": false,
+          "captured": [],
+          "line": 26,
+          "end": 26
+        },
+        "dock": {
+          "params": [
+            "body"
+          ],
+          "async": false,
+          "captured": [
+            "dock",
+            "inWorkspace"
+          ],
+          "line": 27,
+          "end": 32
+        },
+        "themed": {
+          "params": [],
+          "async": false,
+          "captured": [
+            "surface"
+          ],
+          "line": 42,
+          "end": 42
+        },
+        "on-line-43": {
+          "params": [
+            "t"
+          ],
+          "async": false,
+          "captured": [
+            "surface",
+            "dockSurface",
+            "themed"
+          ],
+          "line": 43,
+          "end": 43
+        },
+        "each-line-42": {
+          "params": [
+            "el"
+          ],
+          "async": false,
+          "captured": [
+            "surface"
+          ],
+          "line": 42,
+          "end": 42
+        }
+      },
+      "shared": [],
+      "module": true,
+      "loads": []
+    }
+  },
+  "registry": {
+    "imports": {
+      "workspace-url.mjs": [
+        "workspaceUrl"
+      ],
+      "dom.js": [
+        "el"
+      ],
+      "deck-trace.js": [
+        "newRun",
+        "applyRecord",
+        "observeRecord"
+      ],
+      "run-evidence.mjs": [
+        "runReplayTimeline"
+      ],
+      "playback-clock.js": [
+        "PlaybackClock"
+      ],
+      "navigation.js": [
+        "relatedLinks",
+        "renderDetail"
+      ],
+      "traversal.js": [
+        "buildTraversal",
+        "traversalState",
+        "LiveMotion"
+      ],
+      "observe-panel.js": [
+        "createObservePanel"
+      ],
+      "run-context.js": [
+        "createRunContext"
+      ],
+      "view-runtime.js": [
+        "createViewRuntime",
+        "readView"
+      ],
+      "nested-execution.js": [
+        "executionGraph",
+        "scopeExecution"
+      ],
+      "estate-runs.mjs": [
+        "liveRow",
+        "joinedRow",
+        "bareRunId"
+      ]
+    },
+    "construct": [
+      "LiveMotion",
+      "PlaybackClock"
+    ],
+    "exposes": {
+      "LiveMotion": [
+        "reset",
+        "update"
+      ],
+      "PlaybackClock": [
+        "pause",
+        "resume",
+        "next",
+        "seek",
+        "speed",
+        "cancel"
+      ],
+      "createRunContext": [
+        "model",
+        "snapshot",
+        "update"
+      ],
+      "createObservePanel": [
+        "select",
+        "reset",
+        "open"
+      ],
+      "createViewRuntime": [
+        "render"
+      ]
+    },
+    "mutable": [
+      "newRun"
+    ],
+    "pageRequest": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "bind",
+            "raise",
+            "take",
+            "keep",
+            "read",
+            "write",
+            "list",
+            "record",
+            "each",
+            "pattern",
+            "imported",
+            "predicate",
+            "create",
+            "static",
+            "method",
+            "caller",
+            "construct",
+            "import",
+            "apply",
+            "global",
+            "meta",
+            "load",
+            "operate",
+            "rest",
+            "repeat",
+            "remove",
+            "effect"
+          ]
+        },
+        "args": {
+          "type": "array"
+        },
+        "name": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "captures": {
+          "type": "object"
+        },
+        "port": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "string"
+        },
+        "omit": {
+          "type": "array"
+        },
+        "parts": {
+          "type": "array"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "receiver": {},
+        "value": {},
+        "list": {},
+        "handler": {},
+        "test": {},
+        "catch": {
+          "const": true
+        },
+        "exits": {
+          "const": true
+        },
+        "waits": {
+          "const": true
+        }
+      }
+    },
+    "constructors": [
+      "Set",
+      "Map",
+      "AbortController",
+      "EventSource",
+      "Error",
+      "URLSearchParams",
+      "URL",
+      "DOMParser",
+      "Date",
+      "RegExp",
+      "WeakMap",
+      "WeakSet",
+      "Promise",
+      "TextEncoder",
+      "TextDecoder",
+      "Option",
+      "Intl.DateTimeFormat",
+      "Event",
+      "CustomEvent",
+      "MutationObserver",
+      "ResizeObserver",
+      "Uint8Array",
+      "Uint32Array",
+      "ArrayBuffer",
+      "DataView",
+      "TypeError",
+      "RangeError",
+      "Blob",
+      "Response",
+      "CompressionStream",
+      "DecompressionStream",
+      "FormData",
+      "DOMException",
+      "SpeechSynthesisUtterance",
+      "Image",
+      "DOMPoint",
+      "MouseEvent",
+      "FileReader",
+      "XMLSerializer",
+      "MessageChannel",
+      "FinalizationRegistry",
+      "Array"
+    ],
+    "statics": [
+      "Boolean",
+      "String",
+      "Array.isArray",
+      "Number.isFinite",
+      "Object.assign",
+      "Object.values",
+      "JSON.parse",
+      "JSON.stringify",
+      "Date.parse",
+      "Math.max",
+      "document.getElementById",
+      "document.querySelectorAll",
+      "performance.now",
+      "Date.now",
+      "matchMedia",
+      "fetch",
+      "encodeURIComponent",
+      "setTimeout",
+      "clearTimeout",
+      "requestAnimationFrame",
+      "cancelAnimationFrame",
+      "Number",
+      "Number.isInteger",
+      "Number.parseFloat",
+      "Number.parseInt",
+      "Object.entries",
+      "Object.fromEntries",
+      "Object.hasOwn",
+      "Object.keys",
+      "Object.freeze",
+      "Array.from",
+      "Array.of",
+      "Promise.all",
+      "Promise.allSettled",
+      "Promise.resolve",
+      "Promise.reject",
+      "Math.min",
+      "Math.abs",
+      "Math.floor",
+      "Math.ceil",
+      "Math.round",
+      "Math.trunc",
+      "Math.sign",
+      "Math.sqrt",
+      "Math.pow",
+      "Math.hypot",
+      "decodeURIComponent",
+      "encodeURI",
+      "structuredClone",
+      "queueMicrotask",
+      "Intl.DateTimeFormat",
+      "CSS.escape",
+      "parseFloat",
+      "parseInt",
+      "BigInt",
+      "Symbol",
+      "Number.isNaN",
+      "Number.isSafeInteger",
+      "Math.log",
+      "Math.log2",
+      "Object.is",
+      "Promise.race",
+      "String.fromCharCode",
+      "String.fromCodePoint",
+      "btoa",
+      "atob",
+      "crypto.randomUUID",
+      "crypto.getRandomValues",
+      "addEventListener",
+      "removeEventListener",
+      "getComputedStyle",
+      "getSelection",
+      "setInterval",
+      "clearInterval",
+      "Math.random"
+    ],
+    "methods": [
+      "abort",
+      "append",
+      "at",
+      "cancel",
+      "catch",
+      "close",
+      "delete",
+      "filter",
+      "find",
+      "findIndex",
+      "findLast",
+      "flatMap",
+      "get",
+      "has",
+      "join",
+      "json",
+      "keys",
+      "map",
+      "model",
+      "next",
+      "open",
+      "pause",
+      "querySelector",
+      "reduce",
+      "render",
+      "replace",
+      "replaceChildren",
+      "reset",
+      "resume",
+      "seek",
+      "select",
+      "set",
+      "slice",
+      "snapshot",
+      "some",
+      "speed",
+      "splice",
+      "split",
+      "then",
+      "toUpperCase",
+      "update",
+      "values"
+    ],
+    "caller": [
+      "selection",
+      "location",
+      "component",
+      "scenario",
+      "prepareReplay",
+      "frame",
+      "openRun",
+      "loadRoot",
+      "authenticationRequired",
+      "runsChanged"
+    ],
+    "globals": [
+      "document",
+      "window",
+      "globalThis",
+      "location",
+      "navigator",
+      "Number",
+      "String",
+      "Object",
+      "Math",
+      "Array",
+      "Date",
+      "NaN",
+      "Infinity",
+      "Map",
+      "Set",
+      "URL",
+      "Symbol",
+      "BigInt",
+      "Error",
+      "TypeError",
+      "parseFloat",
+      "parseInt",
+      "innerWidth",
+      "innerHeight",
+      "HTMLElement",
+      "HTMLInputElement",
+      "HTMLTextAreaElement",
+      "HTMLSelectElement",
+      "Element",
+      "Node",
+      "Event",
+      "DOMException",
+      "Uint8Array",
+      "Uint32Array",
+      "ArrayBuffer",
+      "Intl",
+      "JSON",
+      "Promise",
+      "performance",
+      "history",
+      "AbortSignal",
+      "ResizeObserver",
+      "scrollX",
+      "scrollY",
+      "SyntaxError",
+      "crypto",
+      "btoa",
+      "atob",
+      "SpeechSynthesisUtterance",
+      "speechSynthesis",
+      "MutationObserver",
+      "TextEncoder",
+      "TextDecoder",
+      "Blob",
+      "FormData",
+      "Response",
+      "URLSearchParams",
+      "AbortController",
+      "CustomEvent",
+      "getSelection",
+      "Request",
+      "FinalizationRegistry",
+      "self",
+      "global",
+      "MouseEvent",
+      "HTMLButtonElement"
+    ],
+    "unsafe": [
+      "innerHTML",
+      "outerHTML",
+      "srcdoc",
+      "insertAdjacentHTML",
+      "setHTMLUnsafe",
+      "createContextualFragment",
+      "write",
+      "writeln",
+      "execCommand",
+      "eval"
+    ],
+    "arithmetic": {
+      "+": "fraction-add",
+      "-": "fraction-subtract",
+      "*": "fraction-multiply",
+      "/": "fraction-divide"
+    },
+    "rules": [
+      {
+        "id": "controller-port",
+        "of": "boundary",
+        "says": "Run {name} on the page instance that owns this port.",
+        "n": 30
+      },
+      {
+        "id": "controller-test",
+        "of": "branch",
+        "says": "Only the selected branch can reach a call or return.",
+        "n": 30
+      },
+      {
+        "id": "controller-value",
+        "of": "normalization",
+        "says": "Compute a value using this port's input and the answers before it.",
+        "n": 30
+      },
+      {
+        "id": "controller-binding",
+        "of": "boundary",
+        "says": "Exchange data at a declared page binding. A caller's reference stays on its page.",
+        "n": 30
+      },
+      {
+        "id": "controller-module",
+        "of": "boundary",
+        "says": "Load {name} once, in the order its statements stand, and keep its top-level values for the ports it exports.",
+        "n": 31
+      }
+    ],
+    "preferences": [
+      "sfx.theme",
+      "sfx.console.theme",
+      "sfx.rail",
+      "sfx.dock",
+      "sfx.panels",
+      "ca-panels",
+      "fk-panels",
+      "ac-panels",
+      "cm-panels",
+      "ra-panels",
+      "capability-experience-panels"
+    ],
+    "recognition": [
+      "SpeechRecognition",
+      "webkitSpeechRecognition"
+    ],
+    "intervals": {
+      "provider": "timer",
+      "set": "setInterval",
+      "clear": "clearInterval",
+      "callbacks": [
+        "ArrowFunctionExpression",
+        "FunctionExpression"
+      ]
+    },
+    "probes": [
+      "match-comparisons",
+      "clear-condition",
+      "string-results"
+    ],
+    "effects": [
+      "show-text",
+      "cache",
+      "wrap-fetch",
+      "preference",
+      "diagnostic",
+      "edit",
+      "frame",
+      "same-type",
+      "markup",
+      "define-class",
+      "receiver",
+      "dispose",
+      "plain",
+      "copy",
+      "dictionary",
+      "binary",
+      "parameters",
+      "reflect",
+      "yield",
+      "delegate",
+      "self",
+      "scope",
+      "reject-with",
+      "deferred"
+    ],
+    "grammar": {
+      "methods": [
+        "method",
+        "constructor"
+      ],
+      "storage": [
+        "getItem",
+        "setItem",
+        "removeItem"
+      ],
+      "edits": [
+        "copy",
+        "cut",
+        "insertText",
+        "delete",
+        "undo",
+        "redo",
+        "selectAll"
+      ],
+      "synchronous": [
+        "every",
+        "some",
+        "reduce",
+        "find",
+        "filter",
+        "map",
+        "forEach"
+      ],
+      "deferred": [
+        "IfStatement",
+        "SwitchCase",
+        "ConditionalExpression",
+        "LogicalExpression"
+      ]
+    },
+    "scope": {
+      "cache": "sfx-workspace-reads",
+      "localStorage": [
+        "sfx.api-catalogue.sql-ui"
+      ],
+      "prefixes": [
+        "sfx.agent.screen.",
+        "sfx.project."
+      ],
+      "sessionStorage": [
+        "sfx.project.carried",
+        "sfx.maintenance.changes",
+        "sfx.api-catalogue.changes",
+        "sfx.api-catalogue.engineering",
+        "sfx.api-catalogue.repairs"
+      ],
+      "frame": {
+        "path": "generated-page-session.mjs",
+        "verify": "verifyPage",
+        "sandbox": "allow-scripts",
+        "prefix": "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'\">"
+      }
+    }
+  },
+  "contracts": {
+    "embody": {
+      "request": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "bind",
+              "raise",
+              "take",
+              "keep",
+              "read",
+              "write",
+              "list",
+              "record",
+              "each",
+              "pattern",
+              "imported",
+              "predicate",
+              "create",
+              "static",
+              "method",
+              "caller",
+              "construct",
+              "import",
+              "apply",
+              "global",
+              "meta",
+              "load",
+              "operate",
+              "rest",
+              "repeat",
+              "remove",
+              "effect"
+            ]
+          },
+          "args": {
+            "type": "array"
+          },
+          "name": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "captures": {
+            "type": "object"
+          },
+          "port": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "flags": {
+            "type": "string"
+          },
+          "omit": {
+            "type": "array"
+          },
+          "parts": {
+            "type": "array"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "receiver": {},
+          "value": {},
+          "list": {},
+          "handler": {},
+          "test": {},
+          "catch": {
+            "const": true
+          },
+          "exits": {
+            "const": true
+          },
+          "waits": {
+            "const": true
+          }
+        }
+      },
+      "answer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "drawn",
+              "digest"
+            ],
+            "properties": {
+              "drawn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {}
+            }
+          }
+        ]
+      }
+    },
+    "clock": {
+      "request": {
+        "type": "object",
+        "required": [
+          "read"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "read": {
+            "enum": [
+              "now",
+              "wall"
+            ]
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "now"
+        ],
+        "properties": {
+          "now": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "profiles": {
+    "embody": {
+      "kernel": "node-page",
+      "profile": "node-page/embody",
+      "entry": "kernel/js/controller.js#embody",
+      "digest": "sha256:e88513ca2e31c8d676c2508a090b3e25ac8a15f6a8b1c1b209aba16a9a2ab049"
+    },
+    "clock": {
+      "kernel": "node-page",
+      "profile": "node-page/clock",
+      "entry": "kernel/js/controller.js#clock",
+      "digest": "sha256:e88513ca2e31c8d676c2508a090b3e25ac8a15f6a8b1c1b209aba16a9a2ab049"
+    }
+  }
+}

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { inlined, problems } from '../../contract-check.js';
-import { callsIn, contractsOf, featuresOf, json, kept, rangesOf, read, schemaOf } from './interface-binding.mjs';
+import { HEADER, callsIn, contractsOf, featuresOf, headerOf, json, kept, rangesOf, read, schemaOf } from './interface-binding.mjs';
 
 const binding = json('frontend/data/interface/page.binding.json'), page = read('js/page.js'), lines = page.replace(/\n$/, '').split('\n');
 const bound = featuresOf(), units = binding.units;
@@ -61,6 +61,16 @@ test('every range carries the contracts of its features and its providers, and e
     assert.deepEqual(u.contracts, contractsOf(u, bound), at(i));
     assert.deepEqual(u.contracts.filter((/** @type {string} */ k) => !kept.has(k)), [], at(i));
   }
+});
+
+test('every range says above its code what it is bound to, in the tags its features are written with', () => {
+  /** @type {string[]} */ const off = [];
+  for (const [i, u] of units.entries()) {
+    const want = headerOf(u, bound), here = lines.slice(ranges[i][0] - 1, ranges[i][1]).map((l) => l.trim()), said = here.filter((l) => HEADER.test(l));
+    const first = i === 0 ? here.findIndex((l) => HEADER.test(l)) : 0; // The page's own description stands above the first.
+    if (said.join('\n') !== want.join('\n') || here.slice(first, first + want.length).join('\n') !== want.join('\n')) off.push(`${at(i)}: put this above it\n${want.join('\n')}`);
+  }
+  assert.equal(off.length, 0, `${off.length} of ${units.length} ranges don't:\n${off.slice(0, 3).join('\n\n')}`);
 });
 
 test('a range that uses the page’s client calls a provider, or is one of the helpers the others call through', () => {

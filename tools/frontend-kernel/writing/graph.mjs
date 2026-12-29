@@ -114,7 +114,9 @@ const latestOf = reader => reader.mechanics?.writes.revisions.at(-1).n ?? 0;
 
 export async function graphOf(reader, targets) {
   const assets = new Set([...CIRCUIT_FILES.keys()].filter(route => route.startsWith(circuitPrefix))
-    .map(route => route.slice(circuitPrefix.length)).filter(file => !file.startsWith('retirement/')));
+    .map(route => route.slice(circuitPrefix.length)).filter(file => !file.startsWith('retirement/')
+      // A page's part stands as SEJ alone: it has no source to read.
+      && !(CIRCUIT_FILES.get(circuitPrefix + file)[0].endsWith('.sej.json') && !fs.existsSync(path.join(CIRCUIT, 'retirement', file)))));
   const ids = new Map();
   const paths = new Map();
   function add(relative, id = 'client/' + relative) {

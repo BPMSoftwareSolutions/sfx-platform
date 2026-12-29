@@ -1,0 +1,89 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/page-address.v1.json",
+ "title": "The page's address: what it names",
+ "description": "Which one thing the page's address opens, and what it names there. Every part of the page reads the address here.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "conversation",
+  "screen",
+  "project",
+  "view",
+  "folder",
+  "file",
+  "doc"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "page-address.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "VIEW_NAMED",
+    "CONVERSATION_NAMED",
+    "PROJECT_NAMED",
+    "REVIEW_ASKED",
+    "NOTHING_NAMED"
+   ],
+   "description": "Which of the things the address names opens."
+  },
+  "conversation": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The conversation the address names; beside a view, the one it was opened from."
+  },
+  "screen": {
+   "enum": [
+    "ide",
+    "files",
+    "kernel",
+    "file",
+    "doc",
+    "inspect",
+    null
+   ],
+   "description": "The view that opens: ide is a project's workspace; null for the conversation page."
+  },
+  "project": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The project that opens, in its workspace or for a new conversation."
+  },
+  "view": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The project's view, where the address names one."
+  },
+  "folder": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The folder of the files."
+  },
+  "file": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The file."
+  },
+  "doc": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The document."
+  }
+ }
+}

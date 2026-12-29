@@ -1,0 +1,22 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/page-address-request.v1.json",
+ "title": "The page's address: what is read",
+ "description": "What follows the page in the address.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "query"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "page-address-request.v1"
+  },
+  "query": {
+   "type": "string",
+   "maxLength": 8192,
+   "description": "What follows the page in the address, from its question mark on."
+  }
+ }
+}

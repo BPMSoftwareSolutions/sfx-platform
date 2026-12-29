@@ -20,6 +20,8 @@ needed to verify the proposed reader. Its only reader case expected a refusal.
 
 To see what the coding agent's `page.js` depends on, and which scenario and contracts each line is bound to,
 read its [traceability record](agent-page-traceability-2026-12-28.md) (December 28).
+For the decisions its parts can share as SEJ, and the order to make them in, read the
+[shared objects proposal](agent-page-shared-objects-2026-12-29.md) (December 29).
 
 To check a file yourself, [open the comparison page](#the-bench). To see why a
 successful inspection can leave a question open, [review the provider example](read-by-rule.md#walk-the-recorded-inspection).

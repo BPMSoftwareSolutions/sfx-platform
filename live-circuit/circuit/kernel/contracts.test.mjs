@@ -102,9 +102,11 @@ const loaded = async (/** @type {string} */ file, change = (/** @type {any} */ _
 };
 const failing = (/** @type {any} */ d) => d.loads.filter((/** @type {any} */ x) => !x.holds).map((/** @type {any} */ x) => x.id);
 
-test('the list of documents is every one standing in the build, and each loads with all seven checks holding', async () => {
+test('the list of documents is every converted one standing in the build, and each loads with all seven checks holding', async () => {
   assert.deepEqual(problems(await json('./contracts/documents.schema.json'), documents), []);
-  const standing = [...CIRCUIT_FILES.values()].map(([f]) => f).filter((f, i, all) => f.endsWith('.sej.json') && all.indexOf(f) === i).map((f) => f.replace(/\.sej\.json$/, '.js'));
+  const standing = [...CIRCUIT_FILES.values()].map(([f]) => f).filter((f, i, all) => f.endsWith('.sej.json') && all.indexOf(f) === i).map((f) => f.replace(/\.sej\.json$/, '.js'))
+    // A page's part was never a file of its own, so it has no original to compare.
+    .filter((f) => CIRCUIT_FILES.has('/circuit/retirement/' + f));
   assert.deepEqual(documents.documents.map((/** @type {any} */ d) => d.file).sort(), standing.sort());
   for (const { file, kind, revision } of documents.documents) {
     const d = await loaded(file);

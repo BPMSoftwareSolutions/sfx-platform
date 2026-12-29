@@ -6,8 +6,9 @@
 //   lawOf(F, consumers) → what breaks the flow from a feature's input to its outcome
 //   callsIn(text, …)    → the providers a piece of the page's code calls, itself or through a module it hands its client to
 //   rangesOf(units, page) → where each range of the binding begins now, by the line it starts with
+//   headerOf(unit, features) → the comment that stands above a range in the page, naming what it is bound to
 import { readFileSync } from 'node:fs';
-import { featureOfGherkin } from '../../sej/js/feature.js';
+import { featureOfGherkin, WORKED_OUT } from '../../sej/js/feature.js';
 
 const AGENT = new URL('../', import.meta.url);
 export const read = (/** @type {string} */ file) => readFileSync(new URL(file, AGENT), 'utf8');
@@ -29,6 +30,10 @@ export function featuresOf() {
   const own = new Map(registry.interfaceBindings.map((/** @type {string} */ f) => [f, json(f)]).filter((/** @type {any} */ [, d]) => d.feature).map((/** @type {any} */ [f, d]) => [d.feature, { file: f, doc: d }]));
   return new Map([...registry.features, ...registry.interface].map((/** @type {string} */ file) => {
     const spec = featureOfGherkin(read(file)).spec, mine = own.get(file);
+    // A step the feature's own rules work out is the circuit's: it holds its consumer contract under the capability's name.
+    const itself = (/** @type {string} */ id) => (id === WORKED_OUT ? spec.id.replace(/\.v\d+$/, '') : id);
+    for (const p of spec.providers) p.id = itself(p.id);
+    for (const s of spec.scenarios) s.providers = s.providers?.map(itself);
     const [by, consumers] = registry.features.includes(file) ? ['frontend/data/resolution/experience-contract.json', scenes.consumers]
       : mine ? [mine.file, mine.doc.consumers]
         : behavior[spec.id] || behavior[spec.input.contract] ? ['frontend/data/project-behavior.json', behavior.consumers] : [null, []];
@@ -111,8 +116,11 @@ const code = (text) => text.replace(/^import\b[^;]*;/gm, '').replace(/\/\*[\s\S]
 /** A module's functions by name, each with its code, and what it imports. @type {Map<string, { functions: Map<string, string>, imports: Map<string, [string, string]> }>} */
 const modules = new Map();
 const JS = new URL('js/', AGENT);
+/** Modules loaded at once: `const [{ a }, { b }] = await Promise.all([import('…'), import('…')])`, each paired with the names taken from it. @param {string} text @returns {string[][]} */
+const together = (text) => [...text.matchAll(/\[((?:\s*\{[^{}]*\}\s*,?)+)\]\s*=\s*await Promise\.all\(\[((?:\s*import\('[^']+'\)\s*,?)+)\]\)/g)]
+  .flatMap(([, names, files]) => { const from = [...files.matchAll(/'([^']+)'/g)]; return [...names.matchAll(/\{([^{}]*)\}/g)].map((m, i) => ['', m[1], from[i][1]]); });
 /** @param {string} text @param {URL} at */
-const importsOf = (text, at) => new Map([...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g), ...text.matchAll(/\{([^{}]*)\}\s*=\s*await import\('([^']+)'\)/g)]
+const importsOf = (text, at) => new Map([...together(text), ...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g), ...text.matchAll(/\{([^{}]*)\}\s*=\s*await import\('([^']+)'\)/g)]
   .flatMap(([, names, from]) => names.split(',').map((n) => n.trim()).filter(Boolean).map((n) => { const [name, as] = n.split(/\s+as\s+|\s*:\s*/); return /** @type {[string, [string, string]]} */ ([as ?? name, [name, new URL(from, at).href]]); })));
 /** @param {string} href */
 function moduleOf(href) {
@@ -162,8 +170,8 @@ function reached(href, name, seen, unknown) {
   return [...asksOf(text, `${href.split('/').pop()}#${name}`, unknown), ...namesIn(text).flatMap((n) => (n === name ? [] : mod.functions.has(n) ? reached(href, n, seen, unknown)
     : mod.imports.has(n) ? reached(/** @type {any} */ (mod.imports.get(n))[1], /** @type {any} */ (mod.imports.get(n))[0], seen, unknown) : []))];
 }
-/** @param {string} text */
-const namesIn = (text) => [...new Set([...text.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\b/g)].map((m) => m[1]))];
+/** The names a piece of code uses. One inside a quoted reference ('page-provider.js#runRequest') is a word, not a call. @param {string} text */
+const namesIn = (text) => [...new Set([...text.replace(/'[\w./-]+\.js#\w+'/g, "''").matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\b/g)].map((m) => m[1]))];
 /** What the page asks for through a value it holds, not an imported name. @type {[RegExp, string[]][]} */
 const HELD = [
   [/\bcall\(INDEX\)/, ['host-catalog-index']], [/\bcall\(ACTIVE\)/, ['host-catalog-active']],
@@ -191,7 +199,29 @@ export function contractsOf(unit, features) {
   return [...ids].sort();
 }
 
-/** Where each range stands in the page as it is now: each begins at the next line that reads as the binding says it starts. @param {any[]} units @param {string} page */
+const WIDE = 150;
+/** A line of a range's header, without its indent. */
+export const HEADER = /^\/\/ (@capability:|  (@scenario:|calls |backend ))/;
+/**
+ * What stands above a range in the page, so its links are read with its code: each feature it serves and that feature's scenarios, by the
+ * tags its .feature file writes them with, the contracts the feature takes and ends in, and each provider it calls with what that answers.
+ * @param {any} unit @param {Map<string, any>} features @returns {string[]}
+ */
+export function headerOf(unit, features) {
+  const answers = new Map(unit.calls.map((/** @type {string} */ id) => [id, new Set()])), at = new Set(unit.scenarios.map((/** @type {string} */ s) => s.split('#')[0]));
+  const served = [...at].flatMap((id) => {
+    const { spec, consumers } = features.get(id), rows = [`// @capability:${id} (${spec.input.contract} → ${spec.outcomeContract})`];
+    for (const c of consumers) if (spec.providers.some((/** @type {any} */ p) => p.id === c.id)) c.produces.forEach((/** @type {string} */ k) => answers.get(c.id)?.add(k));
+    for (const s of unit.scenarios) if (s.startsWith(id + '#')) {
+      const tag = ' @scenario:' + s.split('#')[1];
+      if (/** @type {string} */ (rows.at(-1)).length + tag.length > WIDE) rows.push('//  ' + tag); else rows[rows.length - 1] += tag;
+    }
+    return rows;
+  });
+  return [...served, ...[...answers].map(([id, made]) => `//   calls ${id}${made.size ? ' → ' + [...made].sort().join(', ') : ''}`), ...(unit.backend ?? []).map((/** @type {string} */ b) => '//   backend ' + b)];
+}
+
+/** Where each range stands in the page as it is now: each begins at the next line that reads as the binding says it starts, with its header above it. @param {any[]} units @param {string} page */
 export function rangesOf(units, page) {
   const lines = page.split('\n').map((l) => l.trim());
   if (lines.at(-1) === '') lines.pop();
@@ -201,7 +231,9 @@ export function rangesOf(units, page) {
     const want = u.starts, k = lines.findIndex((_, n) => n >= from && want.every((/** @type {string} */ w, /** @type {number} */ j) => lines[n + j] === w));
     if (k < 0) { lost.push(`${u.does} (it started “${want.find((/** @type {string} */ w) => w).slice(0, 70)}”)`); return null; }
     from = k + 1;
-    return i === 0 ? 1 : k + 1; // What is put above the first range is in it.
+    let top = k;
+    while (HEADER.test(lines[top - 1] ?? '')) top--;
+    return i === 0 ? 1 : top + 1; // What is put above the first range is in it.
   });
   return { lost, ranges: starts.map((s, i) => [s, (starts.slice(i + 1).find((x) => x !== null) ?? lines.length + 1) - 1]) };
 }

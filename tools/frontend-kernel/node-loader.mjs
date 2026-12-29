@@ -21,6 +21,8 @@ async function libraryOf(file, document) {
   if (registered !== name || !adapter) return;
   const body = readFileSync(document, 'utf8').replace(/\r\n/g, '\n');
   const bundle = JSON.parse(body);
+  // A page's part stands as SEJ alone, with no original: it opens on the frontend kernel, as its address does in both clients.
+  if (bundle.module) return adapter.toString().replaceAll("'/circuit/", `'${circuit.href}`);
   if (bundle.written.original.kind !== 'library') return;
   const seal = 'sha256:' + createHash('sha256').update(body).digest('hex');
   if (!adapter.equals(moduleScript('/circuit/' + name, bundle, seal, circuit)))

@@ -22,18 +22,24 @@
  * The page keeps nothing of a conversation. This device keeps only its own screen of each: which lines are open, the anchor, whether it
  * follows the latest, the draft and the attachment's name (localStorage sfx.agent.screen.<id>), so leaving for Explorer or Maintenance
  * and coming back, or a reload, lands where it was.
+ *
+ * Above each part stands what it is bound to: the feature and the scenarios it serves, by the tags of their .feature file, with the contracts
+ * that feature takes and ends in, then each provider it calls and the contract that answers. Search a tag to go from the code to its Gherkin,
+ * or back. frontend/page-coverage.test.mjs fails when one is missing or wrong.
  */
-import { mountShell, theme } from '../../shell.js';
-import { beginAttempt, bindAttempts } from '../../verification/js/attempts.js';
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-page
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address
+import { theme } from '../../shell.js';
+import { beginAttempt } from '../../verification/js/attempts.js';
 import { readEventStream } from '../../observe-panel.js';
 import { morph, paintOnce } from '../../workbench/js/morph.js';
 import { resizable } from '../../sej/js/splitter.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
-import { fixtureRequest } from '../../sej/js/fixture-drafts.js';
+import { openSej } from '../../kernel/js/open-sej.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts, registry } from './data.js';
 import { holding, startAsked, startEnded, notMade, runLeft, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, fileShown, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
-import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
+import { read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import { boardCamera } from './boardcam.js';
 import { inferMeaning } from './infer-meaning.js';
 import { keepReview } from './review.js';
@@ -74,14 +80,10 @@ import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeP
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
-// Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc|inspect): drawn with js/frontend.js in place of the
-// conversation; Project (?frontend=project&project=<id>) opens a coding agent project in its workspace (js/resolution-view.js).
-const FRONTEND = /^(project|files|kernel|file|doc|inspect)$/.test(new URL(location.href).searchParams.get('frontend') ?? '');
 /** The view's data and state once its reads have answered, and why they could not. @type {{ D: any, S: any } | null} */
 let fk = null;
 let fkFailed = '';
-const at = FRONTEND ? null : new URL(location.href).searchParams.get(KEY);
-const project = at || FRONTEND ? null : new URL(location.href).searchParams.get(PROJECT);
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:keep-place
 /** Where this device keeps a screen: a conversation's, a project's page's, or a new conversation's. @param {string | null} id @param {string | null} [p] */
 const kept = (id, p = null) => `sfx.agent.screen.${id ?? (p ? `${PROJECT}-${p}` : 'new')}`;
 /** @param {string | null} id @param {string | null} [p] */
@@ -92,44 +94,22 @@ function keptScreen(id, p = null) {
   } catch { return null; }
 }
 
-// ------------------------------------------------------------------ the shell, then the page's frame, before any read
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-page @scenario:agent-panel
+//   @scenario:keep-place @scenario:review-fixture @scenario:review-elsewhere
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address @scenario:agent-window @scenario:change-theme
+// @capability:read-page-address.v1 (page-address-request.v1 → page-address.v1) @scenario:name-view @scenario:name-conversation
+//   @scenario:name-project-page @scenario:name-review @scenario:name-nothing
+// The shell, the page's frame and the screen it starts from: agent/js/opening.sej.json, run on the frontend kernel.
+let { address, shell, surface, root, dock, dockSurface, themed, fixturePrompt, S, files, selection } = (await openSej('agent/js/opening.sej.json')).open(keptScreen, () => !!fk?.D.resolution);
+// Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc|inspect): drawn with js/frontend.js in place of the
+// conversation; Project (?frontend=project&project=<id>) opens a coding agent project in its workspace (js/resolution-view.js).
+const FRONTEND = address.status === 'VIEW_NAMED';
+// What the address names, each time it is asked: agent/js/address.sej.json, compiled from its feature.
+const { readPageAddress } = await openSej('agent/js/address.sej.json'), pageAddress = () => readPageAddress(location.search);
 
-// The repair agent's dock is the shell's panel `agent`: the body it hands the page as it opens is drawn with js/repairs.js agentHtml, and the
-// state's dock (S.repair.open) follows it, as the API catalogue's and Maintenance's do. A project's agent is a window of its workspace
-// (Arrange the windows of the workspace), so on a project the shell's Agent shows and hides that window and its panel stays empty.
-let dockBody = /** @type {HTMLElement | null} */ (null);
-let docked = () => {};
-/** Whether the shell's open dock was answered by a project, which lays its agent out in its own workspace. */
-let dockInWorkspace = false;
-const shell = mountShell({ place: 'agent', subject: null, list: { current: at, said: W.surface.page.listReading }, reload: () => location.reload(),
-  dock: (/** @type {HTMLElement | null} */ body) => {
-    dockInWorkspace = !!body && !!fk?.D.resolution;
-    dockBody = body; docked();
-    return dockInWorkspace ? 'page' : undefined;
-  } });
-const surface = document.createElement('div');
-surface.className = 'ca-surface';
-surface.innerHTML = '<div class="ca-root" aria-busy="true"></div>';
-shell.page.append(surface);
-bindAttempts(shell);
-theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; themed(); });
-/** A run's circuits are drawn in Maintenance's styles, which take the shell's theme on their own surface. */
-function themed() { for (const el of surface.querySelectorAll('.ca-circuit, .ca-bp')) /** @type {HTMLElement} */ (el).dataset.theme = surface.dataset.theme ?? 'dark'; }
-const root = /** @type {HTMLElement} */ (surface.querySelector('.ca-root'));
-/** The dock's surface, drawn into the body the shell hands the page, with the Workbench's look and the shell's theme. */
-const dockSurface = document.createElement('div');
-dockSurface.className = 'ca-surface ca-dock-surface';
-theme.follow((/** @type {string} */ t) => { dockSurface.dataset.theme = t; });
-
-// A board hands over a request for review. Only Send admits a conversation.
-// Keep the ordinary new-conversation draft separate from this handoff.
-let fixturePrompt = !FRONTEND && !at && !project ? fixtureRequest(new URL(location.href).searchParams) : '';
-let S = initial(at, fixturePrompt ? null : keptScreen(at, project), Date.now(), project);
-if (fixturePrompt) S = step(S, { form: { prompt: fixturePrompt } }, W).S;
-/** The files the person attached, by digest: their bytes go with keep-agent-attachment, never into the state. @type {Map<string, File>} */
-const files = new Map();
-let selection = 0;
-
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:name-unread-conversation
+//   @scenario:open-run-circuit
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // ------------------------------------------------------------------ calls
 
 /** @param {string} path @param {any} [init] */
@@ -166,6 +146,8 @@ function partHeld(ev) {
 /** @param {string} path @param {(kind: string, event: any, id: string | null) => void} on @param {AbortSignal} signal */
 const runStream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-page @scenario:draw-conversation
+//   @scenario:read-earlier
 // ------------------------------------------------------------------ drawing
 
 let shownList = '';
@@ -235,17 +217,20 @@ function draw() {
   addressed();
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:repair-in-conversation
 /** The dock, drawn in place into the body the shell handed the page, while it is open; the engine comes in as it opens. @param {{ agent: string }} drawn */
 function drawDock(drawn) {
   if (S.repair?.open && !cm) void loadEngine();
-  if (!dockBody) return;
-  if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
+  if (!dock.body) return;
+  if (dockSurface.parentNode !== dock.body) dock.body.replaceChildren(dockSurface);
   morph(dockSurface, drawn.agent);
 }
 // The dock opened or closed in the shell (its Agent, its keys, its close): the state follows it.
-docked = () => {
-  if (FRONTEND) { if (fk && fk.S.dock !== !!dockBody) { fk.S = { ...fk.S, dock: !!dockBody, ...(fk.D.resolution ? { resolution: { ...fk.S.resolution, dock: !!dockBody } } : {}) }; drawFrontend(); } return; }
-  if (!!S.repair?.open === !!dockBody) return; S = step(S, { repair: { open: !!dockBody } }, W).S; draw();
+dock.changed = () => {
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:agent-window
+  if (FRONTEND) { if (fk && fk.S.dock !== !!dock.body) { fk.S = { ...fk.S, dock: !!dock.body, ...(fk.D.resolution ? { resolution: { ...fk.S.resolution, dock: !!dock.body } } : {}) }; drawFrontend(); } return; }
+  // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:repair-in-conversation
+  if (!!S.repair?.open === !!dock.body) return; S = step(S, { repair: { open: !!dock.body } }, W).S; draw();
 };
 /** The shell's dock kept in step with the state's: a repair's close, or the estate's repairs opened. */
 const redock = () => { if (!!S.repair?.open !== shell.docked()) shell.command('agent'); };
@@ -265,7 +250,8 @@ dockSurface.addEventListener('input', (e) => {
 });
 
 /** The address the page stands at: a project's page, a conversation, or a new one; a project made opens its page in place. */
-let shownAt = `${at ?? ''}|${project ?? ''}`;
+let shownAt = `${S.at ?? ''}|${S.project ?? ''}`;
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:conversation-address
 function addressed() {
   const now = `${S.at ?? ''}|${S.project ?? ''}`;
   if (now === shownAt) return;
@@ -278,6 +264,9 @@ function addressed() {
   shownAt = now;
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-evidence
+//   calls estate-circuits → agent-declaration.v1
+//   calls run-reads → agent-code-run.v1, agent-inspection.v1, agent-program.v1, agent-proposal.v1, agent-repository.v1, run-evidence.v1
 // ------------------------------------------------------------------ an attached code file's program, in the conversation
 
 /** The console's emblem art by subject ID (console/registry.json emblems), read once for every circuit the page draws. @type {Promise<Record<string, string>> | null} */
@@ -338,6 +327,9 @@ async function readOutput(as, run) {
   draw();
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-run-circuit
+//   calls estate-circuits → agent-declaration.v1
+//   calls run-reads → agent-code-run.v1, agent-inspection.v1, agent-program.v1, agent-proposal.v1, agent-repository.v1, run-evidence.v1
 // ------------------------------------------------------------------ a turn's run on its circuits, in the conversation
 
 /** Maintenance's engine and words, loaded once the person first opens a run's circuits. @type {Promise<any> | null} */
@@ -366,6 +358,7 @@ const keptStream = (/** @type {string} */ path, /** @type {(kind: string, event:
   const L = id ? liveRuns.get(decodeURIComponent(id)) : null;
   return runStream(path, (kind, event, eventId) => { if (L && event && typeof event === 'object') L.events.push(event); on(kind, event, eventId); }, signal);
 };
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-run-circuit
 /**
  * A run on its circuits, read through the reads the API host publishes and drawn as Maintenance's In the estate draws it: once the run is
  * read, then again as each circuit is read. While the run works, it is drawn from the events its live stream has sent, again as more arrive,
@@ -415,6 +408,8 @@ async function readCircuits(run) {
     draw();
   }
 }
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-run-circuit
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 /** A read's body, or a throw that carries its status and code. @param {string} path */
 async function fetched(path) {
   const r = await call(path).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
@@ -422,6 +417,7 @@ async function fetched(path) {
   return r.body;
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:keep-place
 // Navigation can leave before the debounced save, including a link opened from a line.
 window.addEventListener('pagehide', () => { clearTimeout(saving); keep(); });
 function keep() {
@@ -430,6 +426,7 @@ function keep() {
   try { localStorage.setItem(kept(S.at, S.project), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:take-script-to-project
 /** Where a script on its way from a conversation to a project waits, in this tab only. */
 const CARRIED = 'sfx.project.carried';
 /** @returns {{ project: string | null, file: string, text: string } | null} */
@@ -453,6 +450,9 @@ function act(cmd) {
   if (r.aside) { asides.push(...r.aside); while (asking < 4 && asides.length) void arrange(); }
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:archive-conversations
+//   calls arrange-agent-conversation → agent-occurrence.v1
+//   backend sfx-api:features/coding-agent-conversations.feature#A conversation is renamed, pinned, archived or moved to a project
 /**
  * Conversations archived or restored, each a command of its own, sent beside whatever else is. Four are asked at a time, the next as soon as
  * one is admitted, never waiting for an answer, so a long clearing is on its way in seconds; one conversation's go in the order asked.
@@ -490,6 +490,7 @@ async function arrange() {
   asking--;
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:draw-conversation
 // The clock moves only while some turn works, a message asked is sent or worked, or the stream is down.
 let clock = 0;
 function ticking() {
@@ -498,6 +499,8 @@ function ticking() {
   if (!need && clock) { clearInterval(clock); clock = 0; }
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:send-message @scenario:keep-unsent-message
+//   @scenario:command-absent
 // ------------------------------------------------------------------ the person's word: each command admitted, its request whole
 
 /** @param {{ command: string, request: any }[]} send */
@@ -506,9 +509,11 @@ async function admit(send) {
   // while the first run is in flight. Keep the encoded copy only for this submission.
   let content;
   const ended = (/** @type {any} */ sent) => { act({ sent }); void holder.outcome(pressEnded(S.at, sent, sent.runId)); };
+  // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:hold-message
   // The message is held before anything is admitted, its file included.
   const asked = await holder.request(pressAsked(send));
   if (!asked.ok) return ended({ command: send[send.length - 1].command, ok: false, state: 'local', code: asked.says });
+  // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:attach-file @scenario:changed-attachment
   for (const s of send) {
     let request = s.request;
     if (s.command === 'keep-agent-attachment') {
@@ -527,6 +532,17 @@ async function admit(send) {
     if (s.command === 'read-code-into-circuit') {
       request = { ...request, file: { ...request.file, content } };
     }
+    // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:send-message @scenario:queue-follow-up
+    //   @scenario:stop-turn @scenario:resume-turn @scenario:answer-decision @scenario:attach-file @scenario:archive-conversations
+    //   calls arrange-agent-conversation → agent-occurrence.v1
+    //   calls keep-agent-attachment → agent-occurrence.v1
+    //   calls resume-agent-turn → agent-occurrence.v1
+    //   calls send-agent-message → agent-occurrence.v1
+    //   calls stop-agent-turn → agent-occurrence.v1
+    //   calls withdraw-agent-message → agent-occurrence.v1
+    //   backend sfx-api:features/coding-agent-conversations.feature#A message starts a turn, worked to its finish by the pursuit
+    //   backend sfx-api:features/coding-agent-conversations.feature#A file is kept once its bytes are measured to be the file it names
+    //   backend sfx-api:features/coding-agent-conversations.feature#Stop, resume and withdraw are kept as the person's word
     // The run's live events are kept while it works, so its circuit can be drawn under its turn before its kept events can be read.
     let live = null;
     const admitted = (/** @type {string} */ runId) => { live = runId; liveRuns.set(runId, { events: [], ended: false, whole: false }); act({ admitted: { command: s.command, runId } }); };
@@ -536,6 +552,8 @@ async function admit(send) {
       if (L) { L.ended = true; L.whole = L.events.some((x) => x?.kind === 'run.exited'); }
       if (!L?.whole) liveRuns.delete(live);
     }
+    // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:send-message @scenario:conversation-address
+    //   @scenario:keep-unsent-message @scenario:command-absent
     const sent = sentOf(s.command, r, C.absent), from = S.project;
     ended(live && !sent.ok ? { ...sent, runId: live } : sent);
     if (!sent.ok) return;
@@ -547,6 +565,7 @@ async function admit(send) {
   }
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:conversation-address
 /**
  * A new conversation the first message started: its address, its read, and the stream for it. The screen the device kept for the new
  * conversation, on the project's page it was sent from or none, is forgotten.
@@ -568,6 +587,7 @@ function opened(id, from) {
   follow(true);
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:attach-file
 /** @param {ArrayBuffer} buffer */
 function base64(buffer) {
   const bytes = new Uint8Array(buffer);
@@ -581,6 +601,12 @@ async function digestOf(buffer) {
   return `sha256:${[...h].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:draw-conversation @scenario:open-page
+//   calls list-agent-conversations → agent-conversation-list.v1
+//   calls read-agent-conversation → agent-conversation.v1
+//   backend sfx-api:features/coding-agent-conversations.feature#The caller's conversations, most recently changed first
+//   backend sfx-api:features/coding-agent-conversations.feature#One conversation whole
+//   backend sfx-api:features/coding-agent-conversations.feature#A conversation the caller has no message in is not found
 // ------------------------------------------------------------------ reads
 
 /** The list being read: whatever else needs the person's projects waits for this one reading. @type {Promise<void>} */
@@ -605,6 +631,10 @@ async function readConversation(id) {
   if (!h.ok) void holder.outcome(readEnded(id, h.code));
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:follow-live @scenario:reconnect
+// @capability:read-page-address.v1 (page-address-request.v1 → page-address.v1) @scenario:name-conversation
+//   calls follow-agent-conversations → stream
+//   backend sfx-api:features/coding-agent-conversations.feature#One live stream of the caller's conversations
 // One live stream: the open conversation's occurrences and each change to the others, after the last ID the screen had. A drop is said,
 // and the stream is followed again, waiting longer each time; a stream the catalogue does not publish is said, and not asked for again.
 let streaming = /** @type {AbortController | null} */ (null);
@@ -620,7 +650,7 @@ async function follow(restart = false) {
   const mine = new AbortController();
   streaming = mine;
   const q = new URLSearchParams();
-  const id = S.conv?.conversationId ?? new URL(location.href).searchParams.get(KEY);
+  const id = S.conv?.conversationId ?? pageAddress().conversation;
   if (id) q.set('conversation', id);
   if (S.cursor) q.set('after', S.cursor);
   try {
@@ -659,6 +689,7 @@ async function follow(restart = false) {
   }
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:keep-place
 // ------------------------------------------------------------------ the person's clicks, keys and typing
 
 let scrolling = 0;
@@ -672,6 +703,8 @@ function onScroll() {
   }, 80);
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-run-circuit @scenario:send-message
+//   @scenario:export-conversation
 /** A chip of a run's circuits, as its words say: Maintain ↗ opens that circuit in Maintenance, at the run. @param {Element | null} chip */
 function maintain(chip) {
   if (chip?.closest('.sr-trace')) return false;
@@ -696,12 +729,14 @@ root.addEventListener('click', (e) => {
   act(cmd);
   if (cmd.menu === undefined && !cmd.open) /** @type {HTMLElement | null} */ (root.querySelector('#ca-prompt'))?.focus({ preventScroll: true });
 });
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:send-message
 root.addEventListener('input', (e) => {
   if (FRONTEND) return;
   const t = /** @type {HTMLTextAreaElement} */ (e.target);
   // A field the screen draws says what it writes (data-form); its value goes to the page's step as that field.
   if (t.dataset.form) { S = step(S, { form: { [t.dataset.form]: t.value } }, W).S; draw(); }
 });
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:attach-file
 root.addEventListener('change', async (e) => {
   const t = /** @type {HTMLInputElement} */ (e.target);
   if (t.dataset.t !== 'input:file' || !t.files?.[0]) return;
@@ -715,6 +750,8 @@ root.addEventListener('change', async (e) => {
   files.set(digest, file);
   act({ attach: { name: file.name, digest, size: file.size, type: file.type || null } });
 });
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:steer-turn @scenario:queue-follow-up
+//   @scenario:arrange-conversation
 document.addEventListener('keydown', (e) => {
   if (FRONTEND) return;
   const inComposer = /** @type {HTMLElement} */ (e.target).closest?.('.ca-composer');
@@ -735,6 +772,7 @@ document.addEventListener('click', (e) => {
 });
 // What the person does in the shell's list: a conversation's menu, a move, a new project and its name, each the list's command for the one step.
 document.addEventListener('pp-list-do', (e) => { const cmd = /** @type {CustomEvent} */ (e).detail; if (cmd && typeof cmd === 'object') act(cmd); });
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:sign-in-again
 // A sign-in under the same principal keeps the draft: the page takes it, and reads again.
 function resetCircuits() {
   // Drop the entire queue and store together. Outstanding callbacks belong to the old engine.
@@ -748,6 +786,7 @@ function resetCircuits() {
 document.addEventListener('pp-signed-out', () => { signedOut = true; resetCircuits(); draw(); });
 document.addEventListener('pp-signed-in', (e) => { signedOut = false; resetCircuits(); e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); if (!FRONTEND) void follow(true); });
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:export-conversation
 /** Hands source to the browser or the desktop download folder. @param {string} file @param {BlobPart} text @param {string} type */
 function downloadText(file, text, type) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: file });
@@ -756,10 +795,10 @@ function downloadText(file, text, type) {
 }
 function exportConversation() { downloadText(W.surface.transcript.file, transcriptOf(S, W), 'text/markdown'); }
 
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:restore-saved
 // ------------------------------------------------------------------ Frontend kernel, a view of the coding agent's place
 
-/** The screen, the folder and the file or the document the address names. */
-const frontendAt = () => { const q = new URL(location.href).searchParams, f = q.get('frontend'); return { conversation: q.get(KEY), screen: f === 'project' ? 'ide' : f ?? 'files', project: f === 'project' ? q.get(PROJECT) : null, view: q.get('view'), folder: q.get('folder'), file: q.get('file'), doc: q.get('doc') }; };
 /** A text's digest as the kernel's documents name one: its lines ended as the repository keeps them. @param {string} text */
 const shaOf = async (text) => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replace(/\r\n/g, '\n'))))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 /** @type {Promise<any> | null} */
@@ -793,12 +832,15 @@ async function readRecordFiles() {
   return { modules, written, sources, parity, fixtures };
 }
 const NO_RECORDS = { modules: {}, written: {}, sources: {}, parity: {}, fixtures: {} };
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address @scenario:workspace-unopened
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-file
+//   calls read-agent-project → agent-project-code.v1
 /** What the address names, read and drawn: the screen, and where it is a project, that project and its draft. */
 let frontendTurn = 0;
 async function frontendRead() {
   const turn = ++frontendTurn, address = location.href;
   fkFailed = '';
-  const selection = frontendAt(), id = selection.screen === 'ide' ? selection.project : null;
+  const selection = pageAddress(), id = selection.screen === 'ide' ? selection.project : null;
   // Asked for at once, beside the page's own files. One just made here has none to read until it is made.
   const code = id && !(born.get(id) && !born.get(id)?.made) ? call(`/workspace/agent-projects/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' })) : null;
   /** @type {{ D: any, S: any } | null} The project named, once it was read: what fails after that keeps its workspace from being drawn. */
@@ -816,10 +858,11 @@ async function frontendRead() {
     D.sejOffered = sejOpens();
     if (turn !== frontendTurn) return;
     const inspecting = selection.screen === 'inspect';
-    fk = { D, S: { ...frontend.initial(D, inspecting ? { ...selection, screen:'file' } : selection), dock: !!dockBody } };
+    fk = { D, S: { ...frontend.initial(D, inspecting ? { ...selection, screen:'file' } : selection), dock: !!dock.body } };
     keptFiles = fk.S.ide ? JSON.stringify(fk.S.ide.files) : '';
     // Nothing of a project is drawn until its workspace is, or why it couldn't be.
     if (fk.S.ide) { page = fk; D.opening = true; }
+    // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:open-inspection @scenario:reopen-link
     if (inspecting) {
       D.opening = true;
       const asked = inspectAsked(selection.file ?? '', address);
@@ -837,6 +880,7 @@ async function frontendRead() {
         return drawFrontend();
       }
     }
+    // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:take-script-to-project
     if (fk.S.ide && born.has(fk.S.ide.project) && !born.get(fk.S.ide.project)?.made) D.keeping = keepingOf(fk.S.ide.project);
     // A script brought from a conversation is added to the project it was brought to, or to the one chosen or made for it.
     const brought = selection.screen === 'ide' ? carried() : null;
@@ -846,6 +890,7 @@ async function frontendRead() {
       D.added = fill(W.frontendIde.tree.add.brought, { file: brought.file });
       edits();
     } else if (brought) D.added = fill(W.frontendIde.tree.add.waiting, { file: brought.file });
+    // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project
     // Project code's own address is the experience, for every project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay
     // plays, from what was read here and nothing else. Opening it admits nothing.
     if (page) {
@@ -855,13 +900,19 @@ async function frontendRead() {
       // The import pins its files by digest: its commit names the revision only while every one of them stands.
       const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build, estate: data.estateText !== undefined });
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:isolate-file @scenario:explain-file-error
       X.fileIssues = data.fileIssues;
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:saved-project-input
       X.inputProjects = (data.places?.projects ?? []).filter((/** @type {any} */ p) => p.projectId !== P.id && !p.repository?.repo)
         .map((/** @type {any} */ p) => ({ id:p.projectId, name:p.name }));
       X.projectInputShape = projectInputShape;
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
       X.keeping = data.keeping;
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:reopen-saved-files
       Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:resume-transform
       if (data.checkpointText !== undefined) X.checkpoint = checkpointOf(X,data.checkpointText);
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-feature-first
       if (pin && X.providerText && data.transformIndexes?.length) {
         try {
           const binding = bindingOf(X,'transform');
@@ -869,9 +920,13 @@ async function frontendRead() {
             X.transformFeatures = readTransformFeatures(X,binding);
         } catch (error) { X.featureError = codeOf(error); }
       }
+      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
       if (data.pageText) Object.assign(X, { pageText: data.pageText, pageKernel: data.kernel });
+      // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
+      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:reopen-beside-estate @scenario:reopen-page
+      // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:reopen-estate
       // A project of converted estate capabilities keeps its estate workspace whatever else it holds.
       const estate = data.estateText !== undefined ? (X.estateProject = estateWorkspace(X, data.estateText, data.snapshot.files)) : null;
       // Reopened where it was from the files it keeps, its feature and SEJ included; one that keeps nothing of Build's but its manifest opens
@@ -882,9 +937,11 @@ async function frontendRead() {
         const own = estate ? Object.fromEntries(Object.entries(code).filter(([p]) => p === wp.manifest || !(p in estate.files))) : code;
         state = buildOpened(X, state, own, (y) => resolution.namedBuild(X, y, P.name, build.interface));
       }
+      // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:keep-arrangement
       // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
       const lay = keptLayout();
       if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
+      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:build-beside-estate @scenario:reopen-beside-estate
       if (estate) {
         const wp = X.surface.workspace.paths;
         const estateIde = { ...openWorkspace(X, wp.manifest), expanded: [wp.features, wp.circuits] };
@@ -892,11 +949,17 @@ async function frontendRead() {
         // (run-page.v1 build-beside-estate).
         if (build) state = { ...state, aside: { build: null, ide: estateIde } };
         else state.ide = estateIde;
+        // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:run-experience
         if (build?.interface === 'ui' && estate.origin && estate.files[experience.file] &&
             (!state.build?.feature || state.build.assembled?.entry?.kind === 'page'))
           state = resolution.apply(X,state,'build:run');
         else if (build?.interface === 'ui' && estate.origin && estate.files['experience/source/'+experience.application.path.slice('/circuit/'.length)])
           state = resolution.apply(X,state,'experience:preview');
+        // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
+        // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:automatic-fixtures
+        // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
+        //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+        //   calls run-reads → run-evidence.v1
         if (!drawnOr(read, () => showProject(X, state))) return;
         const current = () => fk?.D.resolution === X;
         // A converted project is already open, from its own files.
@@ -906,6 +969,9 @@ async function frontendRead() {
         if (current()) drawnOr(read, () => drawFrontend());
         return;
       }
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:reopen-saved-files
+      // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
+      //   calls run-reads → run-evidence.v1
       /** @type {any} */
       let saved = null;
       try {
@@ -925,14 +991,21 @@ async function frontendRead() {
         void restoreProvider(saved.data, saved.receipt);
         return void readServed(saved.data);
       }
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-feature-first
       if (X.transformFeatures) state = resolution.openTransformFeature(X,state,X.transformFeatures);
       if (X.featureError) X.verbRun = {verb:'transform',phase:'Reading saved Gherkin',error:X.featureError};
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project
+      // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
       if (!drawnOr(read, () => showProject(X, state))) return;
       void readServed(X);
       return;
     }
+    // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:see-release
     // Said once the client knows it: the commit this app, and every document in it, was built at.
     shell.release().then((/** @type {string | null} */ r) => { data.release = r; if (fk) { fk.D.release = r; drawFrontend(); } });
+    // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-conversation-reading
+    //   calls read-agent-conversation → agent-conversation.v1
+    //   calls run-reads → run-evidence.v1
     if (selection.conversation && !inspecting) {
       drawFrontend();
       const id = selection.conversation;
@@ -941,7 +1014,7 @@ async function frontendRead() {
         return r?.status === 200 ? r.body : null;
       };
       const conv = await read(`/workspace/conversations/${encodeURIComponent(id)}`);
-      if (fk?.D !== D || frontendAt().conversation !== id) return;
+      if (fk?.D !== D || pageAddress().conversation !== id) return;
       if (conv?.conversationId !== id || !held('contracts/conversation.schema.json', conv).ok) {
         D.readFailed = true;
         return drawFrontend();
@@ -951,12 +1024,13 @@ async function frontendRead() {
       const { paced } = await import('../../workbench/js/reads.js');
       const fetchOutput = paced(read, 2).forTurn(() => fk?.D === D ? 0 : -1);
       const result = await fromConversation(conv, need, own.manifest, contracts, (as, key) => fetchOutput(OUTPUT_PATH(as, key)));
-      if (fk?.D !== D || frontendAt().conversation !== id) return;
+      if (fk?.D !== D || pageAddress().conversation !== id) return;
       fk.D = frontend.dataOf({ ...data, ...result });
       fk.D.whole = whole;
+    // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened @scenario:name-unread
     }
   } catch (err) {
-    if (turn !== frontendTurn || frontendAt().conversation !== selection.conversation) return;
+    if (turn !== frontendTurn || pageAddress().conversation !== selection.conversation) return;
     if (page) return unopened(page, err);
     if (fk) fk.D.readFailed = true;
     else fkFailed = String(/** @type {any} */ (err)?.message ?? err);
@@ -977,6 +1051,9 @@ function unopened(page, err) {
   fk = page;
   drawFrontend();
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:reopen-saved-files
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
+//   calls run-reads → run-evidence.v1
 /**
  * Project's reads, beside the view's own: the person's projects, as the page's one list has them, and, for the project named, its draft: the
  * repository it holds (the output of the run that read it, by its record's repo) with the changes its files stand at folded over it
@@ -1008,6 +1085,8 @@ async function projectRead(data, id, kernels, code) {
       ? `${data.places.openCode}. The response does not identify this project and its saved changes.` : data.places.openCode} Refresh and try opening the project again.`;
     return;
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:reopen-saved-files @scenario:isolate-file
+  //   @scenario:explain-file-error @scenario:resume-transform
   const { edits, issues } = openedCode;
   let draft = openedCode.files;
   data.fileIssues = issues;
@@ -1019,15 +1098,21 @@ async function projectRead(data, id, kernels, code) {
   data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
   data.transformIndexes = edits.map((/** @type {any} */ e) => e.file).filter((/** @type {string} */ f) => f.startsWith('scenarios/transform-features/'));
   if (edits.some((/** @type {any} */ e) => e.file === CHECKPOINT)) data.checkpointText = draft[CHECKPOINT] ?? '';
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:reopen-estate
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:reopen-beside-estate
   // Only an identity-kept project edit can select estate reads. A repository file cannot. Build's manifest is never read as the frontend
   // kernel's declaration, so a converted project that keeps Build content keeps its estate workspace too.
   if (!record.repository?.repo && (!draft[DECLARED] || !!projectFilesOf(draft).build) && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project
   data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
   if (!edits.length && !issues.size && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
   if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
   data.editsIn = c?.body.conversationId ?? null;
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:explain-file-error @scenario:open-project
   // A project made in Build keeps Build's manifest where the Frontend kernel keeps its declaration: never read as one, never stripped.
   const opened = projectFilesOf(draft), built = !!opened.build, declared = opened.declared;
   const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), kernels);
@@ -1037,11 +1122,13 @@ async function projectRead(data, id, kernels, code) {
     (built || path !== DECLARED) && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
   data.projects = { [id]: P };
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
 /** The draft this device keeps for a project, or null. @param {string} id */
 function keptDraft(id) {
   try { const v = JSON.parse(localStorage.getItem(`sfx.project.${id}.draft`) ?? 'null'); return v && typeof v === 'object' && Object.values(v).every((x) => typeof x === 'string') ? v : null; } catch { return null; }
 }
 let keptFiles = '';
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:take-script-to-project
 /** After a script is brought from a conversation: the draft kept on this device, and the script sent to the project. */
 function edits() {
   if (!fk?.S.ide) return;
@@ -1058,6 +1145,9 @@ function edits() {
   }
   if (wrote) void keepWritten(id);
 }
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software @scenario:start-empty
+//   @scenario:start-refused
+//   calls arrange-agent-conversation → agent-occurrence.v1
 /** The projects made on this page: each one's record, the projects beside it, whether it is made, why not, how a new SEJ project's user reaches it, and the answer it waits for. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null, reach: string | null, answered: Promise<any> }>} */
 const born = new Map();
 /**
@@ -1115,6 +1205,10 @@ async function makeProject(again = null, sej = null) {
   fk.D.keeping = keepingOf(id);
   drawFrontend();
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
+//   calls read-agent-project → agent-project-code.v1
+//   calls send-agent-message → agent-occurrence.v1
 /** The projects whose files are on their way to being kept, and why the last that wasn't kept wasn't. @type {Set<string>} */
 const onWay = new Set();
 let notKept = '';
@@ -1215,6 +1309,8 @@ function keepAgain() {
   if (born.get(id)?.code) return void makeProject(id);
   void keepWritten(id);
 }
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 /** @param {string} path */
 async function estateRead(path) {
   const response = await call(path).then(holder.read);
@@ -1222,6 +1318,8 @@ async function estateRead(path) {
   return response.body;
 }
 
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
+//   calls estate-circuits → circuit-catalog.v1
 async function chooseEstate() {
   const page = fk;
   if (page.D.estateChoices || page.D.readingEstate) return;
@@ -1233,6 +1331,9 @@ async function chooseEstate() {
   if (fk === page) drawFrontend();
 }
 
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run @scenario:start-run-ui
+//   calls arrange-agent-conversation → agent-occurrence.v1
+//   calls send-agent-message → agent-occurrence.v1
 /** @param {any} asked */
 async function createEstate(asked) {
   const page = fk;
@@ -1244,6 +1345,10 @@ async function createEstate(asked) {
     const { saveSnapshot } = await import('./github-project.js');
     const say = (/** @type {string} */ words, /** @type {any} */ filled) => { page.D.makingSays = fill(page.D.ide.projects[words], filled); drawFrontend(); };
     let pins = asked.capabilities, origin = /** @type {any} */ (null), named = /** @type {any[]} */ ([]);
+    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-run @scenario:start-run-ui
+    //   @scenario:run-reads-nothing @scenario:name-run-gaps
+    //   calls estate-circuits → circuit-catalog.v1
+    //   calls run-reads → run-evidence.v1
     if (asked.start === 'run') {
       // A run's kept evidence names the capabilities (start-run), through the published reads the console already makes: reading admits nothing.
       say('readingRun', { run: asked.run.slice(0, 8) });
@@ -1266,20 +1371,32 @@ async function createEstate(asked) {
       ({ pins, gaps: named } = runProjectPins(catalog, reached, asked.run));
       origin = { runId: asked.run, capabilityId: run?.capability?.subject ?? reached[0]?.capability ?? null, namespaceId: run?.capability?.namespace ?? null };
     }
+    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run
+    //   @scenario:nothing-converted @scenario:name-estate-gaps @scenario:name-run-gaps
+    //   calls convert-estate-capabilities → convert-estate-capabilities-result.v1
     // The estate converts them: their Gherkin, SEJ and fixtures, and those of what they call.
     const converted = await convertEstate(pins, { current, said: (done, all) => say('converting', { done, all }),
       run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)) });
     current();
     converted.gaps.push(...named);
+    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-run-ui
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-controls
+    //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+    //   calls run-reads → run-evidence.v1
     const snapshot = await runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface,
       { read:fetched,asset:readApplicationSource });
     current();
+    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run
+    //   calls arrange-agent-conversation → agent-occurrence.v1
+    //   calls send-agent-message → agent-occurrence.v1
     say('keeping', { n: snapshot.count });
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
       color: colors[page.D.places.projects.length % colors.length], current, progress: () => {},
       run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)),
     });
+    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run @scenario:start-run-ui
+    //   calls read-agent-project → agent-project-code.v1
     current();
     const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
     const read = readProjectCode(id, saved, {});
@@ -1292,6 +1409,7 @@ async function createEstate(asked) {
     fk = null;
     await frontendRead();
     void holder.outcome(startEnded(asked, id));
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:nothing-converted @scenario:run-reads-nothing
   } catch (err) {
     page.D.making = codeOf(err);
     page.D.makingSays = '';
@@ -1299,6 +1417,7 @@ async function createEstate(asked) {
     if (fk === page) drawFrontend();
   }
 }
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-departs
 /** Create, once what the form says holds its contract. One that doesn't names where in New project, and nothing is admitted. @param {any} asked */
 async function createProject(asked) {
   const page = fk;
@@ -1311,11 +1430,14 @@ async function createProject(asked) {
   if (!held.ok) void holder.outcome(startEnded(asked, null, held.says));
   if (fk !== page) return;
   if (!held.ok) return drawFrontend();
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository @scenario:start-estate
+  //   @scenario:start-run @scenario:start-software @scenario:start-empty
   if (asked.start === 'repository') return importGithub();
   if (asked.start === 'estate' || asked.start === 'run') return createEstate(asked);
   return makeProject(null, asked.interface);
 }
 
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
 // Import is a single explicit action. On navigation, stop before admitting
 // further work. Opening a saved project never replays the GitHub requests.
 async function importGithub() {
@@ -1330,6 +1452,8 @@ async function importGithub() {
     page.D.github = { open: true, busy: true, message, run: run ?? page.D.github?.run };
     drawFrontend();
   };
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:reuse-saved-page
+  //   calls read-agent-project → agent-project-code.v1
   const savedPage = async (/** @type {string} */ name) => {
     const matches = page.D.places.projects.filter((/** @type {any} */ p) => p.name.toLowerCase() === name.toLowerCase());
     if (matches.length !== 1) return null;
@@ -1343,6 +1467,12 @@ async function importGithub() {
     for (const file of Object.keys(files)) if (file.startsWith('drawings/') && file.endsWith('.drawing.json')) delete files[file];
     return { id, files };
   };
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
+  //   calls arrange-agent-conversation → agent-occurrence.v1
+  //   calls host-catalog-index → host-catalog-list.v1
+  //   calls read-public-source-file → read-public-source-file-result.v1
+  //   calls read-public-source-repository → read-public-source-repository-result.v1
+  //   calls send-agent-message → agent-occurrence.v1
   page.D.github = { open: true };
   stage(labels.start);
   let opened = false;
@@ -1392,9 +1522,11 @@ async function importGithub() {
     drawFrontend();
   }
 }
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
 // Read the current page again after an asynchronous navigation.
 const frontendPage = () => fk;
 
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-document
 /** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
 const loadedDocs = {};
 /** The schema every document names, read once. @type {Promise<{ contract: any, schema: string }> | null} */
@@ -1427,6 +1559,7 @@ async function readDocument(id) {
   }
   if (fk?.S.screen === 'doc' && fk.S.doc === id) drawFrontend();
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:light-lines
 /** What a press picked, brought into its own pane's view: the part into the middle of the circuit, and the first line it lit in the code. */
 function settle() {
   // The pane that scrolls it, along one axis: none past the view's own stage, so the page itself stays where the person has it.
@@ -1445,8 +1578,10 @@ function settle() {
   if (fk?.S.sel) bring(root.querySelector(`.fk-circuit [data-t="part:${CSS.escape(fk.S.sel)}"]`), true);
 }
 let playing = 0;
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:play-fixture
 /** A fixture run on a board, step by step at the look's pace. The view's state is the run's end all along, so any press shows it whole. */
 async function playRun() {
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:play-fixture
   const token = ++playing, page = fk, steps = page ? frontend.runSteps(page.D, page.S) : 0;
   if (!page || !steps || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
   const S1 = page.S;
@@ -1457,6 +1592,8 @@ async function playRun() {
   }
   if (token === playing && fk === page && page.S === S1) drawFrontend();
 }
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:one-way-in
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
 let shownSteps = '';
 /**
  * The view, drawn in place: its bar and its screen, the five panels resized, the dock's conversation, the trail and the address.
@@ -1469,7 +1606,7 @@ function drawFrontend(state = fk?.S) {
   if (fk?.D.resolution) return drawProject(fk.D, state);
   closeExperience();
   // A dock a project answered with its workspace's window is asked again once the view isn't a project's, so this view draws it.
-  if (dockInWorkspace) return void shell.redock();
+  if (dock.window) return void shell.redock();
   if (fk?.D.opening) return;
   if (fk && state?.screen === 'inspect') state.reviewUrl = frontend.reviewAddress(fk.D, state);
   root.classList.remove('sr-surface');
@@ -1479,6 +1616,7 @@ function drawFrontend(state = fk?.S) {
   morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   if (fk) { resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split }); watchPanels(fk.D.look.panels); }
+  // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:select-code @scenario:zoom-circuit
   if (fk && state.screen === 'inspect') camera ??= boardCamera(root, fk.D.look.camera, () => 1);
   if (fk && state.screen === 'inspect') {
     const ed = root.querySelector('.fk-ined'), next = state.file + ':' + ed?.getAttribute('data-hit');
@@ -1489,13 +1627,18 @@ function drawFrontend(state = fk?.S) {
     hit = next;
   } else hit = '';
   camera?.draw();
-  if (dockBody && fk) {
-    if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-file
+  if (dock.body && fk) {
+    if (dockSurface.parentNode !== dock.body) dock.body.replaceChildren(dockSurface);
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:restore-saved
+  //   @scenario:open-document @scenario:open-file
   if (fk?.S.screen === 'files') restoreFiles(fk);
   if (fk?.S.screen === 'doc') void readDocument(fk.S.doc);
   if (fk?.S.screen === 'file' && frontend.convertible(fk.D, fk.S, fk.S.file)) void readCode(fk.S.file);
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address @scenario:walk-back
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:walk-history
   // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
   const S1 = fk?.S, view = [W.frontendIde.view, ...W.frontend.shell.views].find((/** @type {any} */ v) => v.id === S1?.screen), opened = S1?.ide ? fk?.D.projects[S1.ide.project] : null;
   const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...((S1?.screen === 'file' || S1?.screen === 'inspect') && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf({ ...S1, ide: null }), label: view.label, glyph: view.glyph }, ...(opened ? [{ href: frontend.addressOf(S1), label: opened.name, glyph: opened.glyph }] : [])] : [])];
@@ -1507,13 +1650,14 @@ function drawFrontend(state = fk?.S) {
   if (fk) {
     const want = frontend.addressOf(fk.S), now = `${location.pathname}${location.search}`;
     if (want !== now) {
-      if (fk.S.screen === 'inspect' && frontendAt().screen === 'inspect') history.replaceState(null, '', want);
+      if (fk.S.screen === 'inspect' && pageAddress().screen === 'inspect') history.replaceState(null, '', want);
       else history.pushState(null, '', want);
     }
   }
   placeLive();
   placePreview();
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:try-live
 // Try it: the kernel's live page (kernel/live.html) in a frame of its own, standing over the file page's live pane and clipped to the part
 // of it the page shows, so a redraw of the view never reloads it. Each live control pressed since it opened is posted to it in order; it is
 // opened afresh on another module or theme, or when the presses don't continue what it has.
@@ -1566,6 +1710,7 @@ function placeLive() {
   if (src !== liveSrc || livePosted.length > lives.length || livePosted.some((x, i) => x !== lives[i])) { liveSrc = src; livePosted = []; liveFrame.src = src; }
   void postLives();
 }
+// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:preview-page
 // A project's running page: the kernel's project page (kernel/project.html) in a sandboxed frame of its own, standing over the workspace's
 // application window and clipped to what the page shows of it, so a redraw never reloads it.
 /** @type {HTMLIFrameElement | null} */
@@ -1581,6 +1726,8 @@ function removePreview() {
   previewFrame = null;
   previewPosted = '';
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:recover-transform
+//   calls run-reads → run-evidence.v1
 /** Derive the run link from the actual admission, even after rebinding.
  * This optional read never blocks opening a saved Assembly.
  * @param {any} D @param {{id:string, outcome:string}} receipt */
@@ -1591,6 +1738,10 @@ async function restoreProvider(D, receipt) {
   drawFrontend();
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence @scenario:keep-provider-binding
+//   @scenario:recover-transform
+//   calls read-agent-project → agent-project-code.v1
+//   calls send-agent-message → agent-occurrence.v1
 /** Full revision operations must never certify a partially reopened project.
  * @param {any} D @param {any} body @param {string|null} conversation @param {Record<string,string>} expected */
 function confirmSnapshot(D, body, conversation, expected) {
@@ -1625,18 +1776,21 @@ async function keepVerified(D, edits, current) {
   return receipt;
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:retain-attempt
 /** The state with what was tried kept in it (view-project-file.v1 @scenario:retain-attempt), saved as any change of Build's is. An attempt its
  * contract refuses is not saved in part: the reason is shown. @param {any} D @param {any} s @param {any} attempt */
 function attempted(D, s, attempt) {
   try { return withAttempt(D, s, attempt); }
   catch (err) { D.bindingNotice = codeOf(err); return s; }
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-scenario-fixture
 /** The fixtures a press of Build's just ran, kept for the revision they ran on. @param {any} D @param {any} was the state before it @param {any} s */
 function fixturesKept(D, was, s) {
   if (!D.takes) return s;
   try { return fixturesRan(D, was, s, new Date().toISOString()); }
   catch (err) { D.bindingNotice = codeOf(err); return s; }
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-provider-binding
 /** A save already on its way finishes first, so the next one starts from what the project then keeps. @param {string} id */
 async function savesDone(id) { while (onWay.has(id)) await new Promise(next => setTimeout(next, 100)); }
 /** One estate read for a bind. A read nothing answers ends with its reason and never holds the bind open. @param {string} path */
@@ -1644,6 +1798,10 @@ const bindRead = (path) => call(path, { signal:AbortSignal.timeout(60000) }).cat
   throw Error(err?.name === 'TimeoutError' ? 'The estate did not answer in 60 seconds.' : 'The estate could not be reached.');
 }).then(holder.read);
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:estate-compiler @scenario:compiler-stopped
+//   @scenario:compile-with-cases
+//   calls compile-gherkin → feature-spec, sej-source
+//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
 /** @scenario:estate-compiler and @scenario:compiler-stopped. Only the saved
  * feature is sent, and only the project that asked can receive its answer.
  * @param {any} D @param {any} s */
@@ -1710,6 +1868,9 @@ async function compileProjectFeature(D, s) {
   }
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-provider-binding @scenario:bind-estate-ports
+//   @scenario:rebind-providers
+//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
 /** Resolve the feature's estate calls together, its ports included. Everything the estate declares is bound, and a provider it does not declare
  * stays unbound and is named. An estate read that fails binds nothing: the bind names each provider it stopped at and why. Either is kept with
  * the project. @param {any} D @param {any} s */
@@ -1774,6 +1935,12 @@ async function bindBuildPorts(D,s) {
   }
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:bind-transform-provider
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:review-assembler
+//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+//   calls project-store → project-document.v1
+//   calls read-agent-project → agent-project-code.v1
+//   calls send-agent-message → agent-occurrence.v1
 /** @param {any} D @param {string} action */
 async function editBinding(D, action) {
   if (D.verbRun?.pending || D.bindingEditor?.saving) return;
@@ -1843,6 +2010,9 @@ async function editBinding(D, action) {
   finally { editor.busy = ''; editor.saving = false; if (current()) drawFrontend(); }
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-prior-run
+//   calls project-store → project-document.v1
+//   calls run-reads → run-evidence.v1
 /** @param {any} D @param {any} s @param {string} action */
 async function openHistory(D,s,action) {
   if (D.verbRun?.pending || D.repair) return;
@@ -1899,6 +2069,8 @@ async function openHistory(D,s,action) {
   finally { panel.busy = ''; if (current()) drawFrontend(); }
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:watch-transform
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:live-children @scenario:watch-invocation
 /** A live drawing uses the same engine, cache and event stream as a conversation.
  * Every redraw is driven by events from the admitted run, without polling.
  * @param {any} live @param {()=>boolean} current @param {any[]} [events] */
@@ -1997,6 +2169,11 @@ function projectStream(live, current, events = []) {
     }, signal);
 }
 
+// @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
+// @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:assemble-software
+// @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:verify
+// @capability:publish-repository.v1 (scenario-publication-request.v1 → published-scenarios.v1) @scenario:publish
+// @capability:execute-scenario-circuit.v1 (scenario-run-request.v1 → scenario-execution-result.v1) @scenario:execute
 /** @param {any} D @param {string} verb */
 async function projectVerb(D, verb, recover = false) {
   if (D.verbRun?.pending || D.bindingEditor) return;
@@ -2005,6 +2182,7 @@ async function projectVerb(D, verb, recover = false) {
   const live = D.verbRun = { verb, pending: true, phase: 'Checking provider' };
   const current = () => fk?.D.resolution === D && D.verbRun === live && state().rev === s.rev;
   const show = (/** @type {string} */ phase) => { live.phase = phase; if (current()) drawFrontend(); };
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-feature-first
   const features = /** @type {any[]} */ ([]);
   const feature = (/** @type {any} */ f) => features.push(f);
   const prepare = async () => {
@@ -2024,12 +2202,14 @@ async function projectVerb(D, verb, recover = false) {
       }
     });
   };
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:resume-transform
   const save = async (/** @type {any} */ doc) => {
     show('Checking checkpoint readback');
     await saveCheckpoint(base,doc,edits => keepVerified(base,edits,current));
     D.editsIn = base.editsIn;
     D.checkpoint = base.checkpoint;
   };
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:resume-transform @scenario:step-live-provider
   const follow = (/** @type {any} */ source, /** @type {any[]} */ events) => {
     Object.assign(live,{ id:source.id,provider:source.provider,trace:source.trace,recorded:source.recorded });
     if (!current()) return;
@@ -2037,6 +2217,13 @@ async function projectVerb(D, verb, recover = false) {
     projectStream(live,current,events);
     void live.render();
   };
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:resume-transform @scenario:resume-admitted-call
+  //   @scenario:recover-transform
+  // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
+  //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+  //   calls project-store → project-document.v1
+  //   calls run-reads → run-evidence.v1
+  //   calls transformation-agent → repository-transformation-result.v1, scenario-repair.v1
   const resume = async (/** @type {any} */ request, /** @type {any} */ record, /** @type {boolean} */ execute) => {
     if (record.error) throw Error(record.error);
     show('Checking retained run and inputs');
@@ -2083,12 +2270,26 @@ async function projectVerb(D, verb, recover = false) {
     if (result?.output?.status === 'UNTRANSFORMED') throw Error(result.output.code ?? result.output.status);
     return result;
   };
+  // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:resume-transform
+  // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:assemble-software
+  // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:verify
+  // @capability:publish-repository.v1 (scenario-publication-request.v1 → published-scenarios.v1) @scenario:publish
+  // @capability:execute-scenario-circuit.v1 (scenario-run-request.v1 → scenario-execution-result.v1) @scenario:execute
+  //   calls assemble-software → software-build-result.v1, software-manifest.v1
+  //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+  //   calls project-store → project-document.v1
+  //   calls publish-project-scenarios → published-scenarios.v1
+  //   calls run-scenario-circuit → debug-pause.v1, run-output.v1, scenario-run.v1
+  //   calls transformation-agent → repository-transformation-result.v1, scenario-repair.v1
+  //   calls verify-scenario → observation-request.v1, scenario-debug-result.v1, scenario-verification.v1
   const invoke = async (/** @type {any} */ request) => {
     if (verb === 'transform' && base.checkpoint && !base.checkpoint.complete) return resume(request,base.checkpoint,true);
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
       call: (/** @type {string} */ path, /** @type {any} */ init) => call(path, init).then(holder.read),
       current, feature, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
       ...(verb === 'build' ? { assembleRequest: (/** @type {any} */ req) => assembleRequest(D, s, req) } : {}),
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-feature-first @scenario:resume-admitted-call
       async beforeTransform(/** @type {any} */ admission) {
         await prepare();
         await save({ scope:scopeOf(base,bindingOf(base,'transform')),run:null,requestId:live.proposal?.requestId ?? null,
@@ -2100,6 +2301,7 @@ async function projectVerb(D, verb, recover = false) {
           await resume(request,base.checkpoint,false);
         } else await save({ ...base.checkpoint, next:null, status:receipt.output.status, complete:true });
       },
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:watch-transform @scenario:resume-admitted-call
       proposal: (/** @type {any} */ request) => { live.proposal = request; },
       stage: (/** @type {string} */ phase) => { if (phase === 'Requesting admission') live.admitting = true; show(phase); },
       admitted: (/** @type {string} */ id) => {
@@ -2116,6 +2318,8 @@ async function projectVerb(D, verb, recover = false) {
     if (run) live.outcome = run.output.status;
     return run;
   };
+  // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:assemble-software
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:assemble-page
   try {
     if (verb === 'build' && !canonicalBuild(D, s.build)) throw Error('CANONICAL_FEATURE_REQUIRED');
     if (verb === 'build' && D.estateProject?.origin) {
@@ -2123,12 +2327,14 @@ async function projectVerb(D, verb, recover = false) {
       const unchanged = () => current() && state().build === s.build && state().aside === s.aside;
       await holder.ends(checkRunBuild(D, s, unchanged), (err) => runWorkEnded(D.estateProject.origin, 'assemble', err));
     }
+    // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:inspect-failure
     live.provider = bindingOf(D, verb).provider;
     show('Checking revision');
     if (Object.keys(s.ide.edits).length) throw Error('UNSAVED_EDITS');
     await checkSnapshot(base);
     if (!current()) return;
     show('Resolving provider');
+    // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:recover-transform
     if (verb === 'transform') {
       if (recover) {
         if (!history?.recorded || !history.id || base.checkpoint?.run && history.id !== base.checkpoint.run)
@@ -2138,6 +2344,8 @@ async function projectVerb(D, verb, recover = false) {
         await resume(transformRequestOf(base),{ ...base.checkpoint,run:history.id },false);
         return;
       }
+      // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:watch-transform
       const result = await transformTurn(base, {
         current, invoke, state: () => ({ ...state(), verified: [], published: [], executed: [], chip: null, trigger: null, run: null }),
         async keep(/** @type {any[]} */ edits) {
@@ -2155,6 +2363,9 @@ async function projectVerb(D, verb, recover = false) {
       showProject(result.data, resolution.openProviderTrace(result.data, result.state));
       return;
     }
+    // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:verify
+    // @capability:publish-repository.v1 (scenario-publication-request.v1 → published-scenarios.v1) @scenario:publish
+    // @capability:execute-scenario-circuit.v1 (scenario-run-request.v1 → scenario-execution-result.v1) @scenario:execute
     const run = await invoke(verb === 'build' ? { ...buildRequest(D, s), project: D.project.id } : null);
     if (!run || !current()) return;
     const next = state();
@@ -2162,11 +2373,14 @@ async function projectVerb(D, verb, recover = false) {
     live.phase = run.output.status;
     const key = { verify: 'verified', publish: 'published', execute: 'executed' }[verb];
     if (key) showProject(D, { ...next, [key]: [...new Set([...next[key], s.rev])] });
+    // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:assemble-software
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:assemble-page
     if (verb === 'build') {
       const assembled = buildPress(D, next, 'assemble');
       if (!assembled.build?.assembled) throw Error('BUILD_NOT_ASSEMBLED');
       showProject(D, assembled);
     }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:inspect-failure @scenario:step-live-provider
   } catch (err) {
     live.error = codeOf(err);
   } finally {
@@ -2180,8 +2394,10 @@ async function projectVerb(D, verb, recover = false) {
     if (current()) drawFrontend();
   }
 }
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 /** @param {unknown} err */
 const codeOf = (err) => String(err instanceof Error ? err.message : err);
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:one-way-in
 /** @type {boolean | null} */
 let sejOpened = null;
 /**
@@ -2197,6 +2413,8 @@ function sejOpens() {
   } catch { sejOpened = false; }
   return sejOpened;
 }
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:wait-for-command
+//   calls host-catalog-index → host-catalog-list.v1
 /** The commands the active catalogue's index lists. */
 async function catalogueListed() {
   const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
@@ -2222,6 +2440,7 @@ async function readServed(D, redraw = true) {
   if (code) for (const k of Object.keys(D.missing)) D.missing[k] = [...D.missing[k], code];
   if (redraw && fk?.D.resolution === D && JSON.stringify([D.served, D.missing]) !== was) showProject(D, fk.S.resolution);
 }
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:wait-for-command
 /**
  * A press that runs a provider outside the page (resolution-view needOfPress), on the engineer's word. Not served, the index is read again
  * first: it waits, naming the ids still missing, until an activation serves them, and the next press runs. Served by the page itself, it runs
@@ -2242,16 +2461,57 @@ async function needPress(D, t, need) {
   };
   const said = (/** @type {string[]} */ lacks, /** @type {any} */ code = null) => settle(resolution.waitedOn(D, s, N, N.title, lacks), { lacks, code });
   if (!held.ok) return said([held.says ?? '']);
+  // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:bind-providers
   // The binder binds each provider by the port its capability declares: read, on its press, from the active catalogue's published documents
   // (a synchronous query: it admits nothing), over the ports the project already keeps. Unread, the press waits and says why.
   if (D.served.includes(need) && t.startsWith('build:stage:')) {
     try { await readPorts(D); } catch (err) { return current() && fk.S.resolution === s ? said([codeOf(err)]) : undefined; }
     if (!current() || fk.S.resolution !== s) return;
   }
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:wait-for-command
   let x;
   try { x = resolution.apply(D, s, t); } catch (err) { return said([codeOf(err)]); }
   const by = D.served.includes(need) ? catalogued(D.experience, N, new Set(D.active ?? [])) : [];
   if (!by.length) return settle(x, { lacks: D.served.includes(need) ? [] : D.missing[need] ?? [need] });
+  // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:bind-providers @scenario:write-feature
+  //   @scenario:scaffold-circuit @scenario:refuse-feature @scenario:update-feature @scenario:keep-in-sync @scenario:settle-outcome
+  //   @scenario:cover-outcomes @scenario:close-coverage @scenario:generate-fixtures @scenario:assemble-software
+  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:save-layout @scenario:apply-layout
+  // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:decompose
+  //   @scenario:exception @scenario:distinguish-alternatives @scenario:infer @scenario:compare-alternatives @scenario:check-default
+  //   @scenario:account-for-steps @scenario:retain-decision @scenario:read-behavior @scenario:transform
+  // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:rules
+  // @capability:publish-repository.v1 (scenario-publication-request.v1 → published-scenarios.v1) @scenario:inspect-spec @scenario:persist-features
+  //   @scenario:moved @scenario:publish @scenario:publish-binding @scenario:inspect-publication @scenario:publish-savings
+  // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:propose-fix @scenario:apply-fix
+  // @capability:prove-capability-end-to-end.v1 (end-to-end-proof-request.v1 → end-to-end-proof-result.v1) @scenario:write-backend
+  //   @scenario:write-frontend @scenario:bind-database @scenario:bind-backend @scenario:admit-backend @scenario:refuse-operator
+  //   @scenario:find-divergence @scenario:prove-backend @scenario:prove-end-to-end @scenario:prove-projection @scenario:generate-backend-fixtures
+  //   @scenario:generate-adapters @scenario:repair-implementation
+  // @capability:edit-circuit-in-language.v1 (circuit-language-edit-request.v1 → circuit-language-edit-result.v1) @scenario:read-projection
+  //   @scenario:accept-change @scenario:preserve-identity @scenario:review-change @scenario:reject-unsupported @scenario:protect-feature
+  //   @scenario:compare-values @scenario:discard-change @scenario:hold-failed-draft @scenario:refuse-stale
+  //   calls admit-sej-program → program-admission.v1
+  //   calls apply-circuit-edit → circuit-language-edit-result.v1
+  //   calls assemble-software → software-build-result.v1, software-manifest.v1
+  //   calls bind-feature-obligation → feature-obligation.v1
+  //   calls bind-provider-port → sej-source
+  //   calls compare-kernel-runs → end-to-end-proof-result.v1, kernel-comparison.v1
+  //   calls compile-gherkin → feature-spec, sej-source
+  //   calls declare-feature-obligation → feature-obligation.v1, feature-spec
+  //   calls generate-adapters → adapter-generation.v1
+  //   calls generate-fixtures → fixture-generation.v1
+  //   calls keep-workspace-layout → workspace-layout.v1
+  //   calls project-sej-expression → expression-projection.v1
+  //   calls propose-project-scenarios → observation-request.v1, project-scenarios.v1
+  //   calls publish-project-scenarios → published-scenarios.v1
+  //   calls read-code-into-circuit → project-facts.v1, sej-source
+  //   calls read-expression-into-sej → expression-change.v1
+  //   calls resolve-scenario-obligation → project-resolution.v1
+  //   calls retain-scenario-identity → accepted-identity.v1
+  //   calls transformation-agent → repository-transformation-result.v1, scenario-repair.v1
+  //   calls verify-circuit-coverage → circuit-coverage.v1
+  //   calls verify-expression-projection → expression-verification.v1
   try {
     let y = x;
     for (const id of by) {
@@ -2261,15 +2521,21 @@ async function needPress(D, t, need) {
       const route = t.startsWith('lay:') ? D.routes?.get(id) : null;
       const run = route ? await routed(route, r.request) : await projectCommands(D, call, keptStream).start(id, r.request);
       if (!current() || fk.S.resolution !== s) return;
+      // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:answer-differs
       const answer = answerHeld(D.experience, id, run);
       y = foldAnswer(s, y, { need, by: id, answer, predicted: producedOf(D.experience, id, docsAt(D, s, x, t, true)) },
         (m) => mismatchOf(D.surface.assembly, D.glyphs, m));
       if (!y.answers.at(-1).agrees) break;
+    // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:bind-providers
+    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:save-layout
     }
     const end = y.answers.at(-1);
     settle(y, end.agrees ? {} : { differs: { command: end.by, expected: end.predicted ?? 'NOT_PREDICTED', answered: end.answer } });
   } catch (err) { if (current() && fk.S.resolution === s) said([codeOf(err)]); }
 }
+// @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:bind-providers
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:bind-estate-ports
+//   calls host-catalog-active → active-host-catalog.v1
 /**
  * The ports the active catalogue's published documents declare, read on the binder's press (api-catalogue publication.js ACTIVE, verified by
  * digest) and handed the binder over the ports the project keeps (project-experience.js portsOf). @param {any} D
@@ -2289,6 +2555,7 @@ async function routed(route, request) {
   const r = await call(`/workspace${route.path}`, { method: route.method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) });
   return r.status === 200 ? { runId: `${route.method} ${route.path}`, output: r.body } : { code: r.code ?? `HTTP_${r.status}` };
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
 /**
  * What a live Build project keeps as the project's edit lines, after a press: every file Build keeps for it that the press changed
  * (project-experience.js buildChanges: the build-project document and the files it names, the features, SEJ, bindings, fixtures and
@@ -2304,6 +2571,7 @@ function keepBuild(D, s) {
   void keepWritten(id);
   D.keeping = keepingOf(id);
 }
+// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:preview-page @scenario:ask-input
 /** @param {HTMLIFrameElement} frame @param {any} run */
 function startPage(frame, run) {
   previewPosted = run.key;
@@ -2312,6 +2580,8 @@ function startPage(frame, run) {
   // The page object belongs to one Run press. A replacement, edit, close or
   // navigation retires its private port, including any pending acknowledgement.
   const watching = () => frame === previewFrame && fk?.S.resolution?.build?.preview?.page === run.key;
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:stale-binding
+  //   calls estate-circuits → capability-operations.v1
   /** @type {any} */
   let answer;
   const invoke = async (/** @type {any} */ request) => {
@@ -2323,6 +2593,8 @@ function startPage(frame, run) {
     try { input = await providerOf(page, (/** @type {string} */ path) => call(path).then(holder.read)); }
     catch { return complete({ unavailable: true }); }
     if (!watching()) return;
+    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:show-result
+    //   calls run-scenario-circuit → run-output.v1
     const admission = pageAdmission(page, request, input);
     clearTimeout(timeout);
     // Only the parent owns the signed-in transport. Keep the circuit on its
@@ -2340,6 +2612,7 @@ function startPage(frame, run) {
     timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
     channel.port1.postMessage({ answer });
   };
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-page
   const advance = async (/** @type {any} */ progress) => {
     if (!fk || !watching()) return;
     clearTimeout(timeout);
@@ -2356,6 +2629,7 @@ function startPage(frame, run) {
     timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
     channel.port1.postMessage({ observed: true });
   };
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:show-result @scenario:preview-page
   const complete = (/** @type {any} */ message) => {
     const s = fk?.S.resolution, preview = s?.build?.preview;
     if (!fk || frame !== previewFrame || preview?.page !== run.key) return;
@@ -2370,18 +2644,21 @@ function startPage(frame, run) {
         result = { ...message, given: page.given, ...view };
       } catch { /* An unverified return cannot light the circuit's outcome. */ }
     }
+    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:clear-result @scenario:stale-binding @scenario:unsupported-page
     const error = result ? null : message?.unavailable ? 'pageUnavailable' : page.form ? 'pageFailed' : message?.unsupported ? 'unsupportedPreview' : 'failedPreview';
     fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error, trace: null, pending: false } } } };
     drawFrontend();
     const D = fk.D.resolution;
     void holder.outcome(pageEnded(D.project.id, preview.runId, { outcome: result?.outcome, says: error && (D.surface.workspace.words[error] ?? error) }));
   };
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:clear-result
   const fail = () => {
     if (run.page.build) return complete(null);
     if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
     run.live.error = 'failedPreview';
     drawFrontend();
   };
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
   let timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
   let repaint = false, drawn = -1;
   channel.port1.onmessage = ({ data }) => {
@@ -2415,6 +2692,7 @@ function startPage(frame, run) {
     if (run.page.build && data?.progress) return void advance(data.progress).catch(fail);
     complete(data);
   };
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:preview-page @scenario:arrange-live
   // This frame has an opaque origin. Transfer a private port only to the new platform frame.
   frame.addEventListener('load', () => {
     if (frame === previewFrame) frame.contentWindow?.postMessage(run.page, '*', [channel.port2]);
@@ -2456,6 +2734,7 @@ function placePreview() {
   Object.assign(previewFrame.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, clipPath: `inset(${Math.max(0, top - r.top)}px ${Math.max(0, r.right - right)}px ${Math.max(0, r.bottom - bottom)}px ${Math.max(0, left - r.left)}px)` });
   previewFrame.hidden = bottom <= top || right <= left || !!box.closest('[inert]');
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:try-live
 let posting = 0;
 async function postLives() {
   const token = ++posting, frame = liveFrame;
@@ -2467,6 +2746,7 @@ async function postLives() {
     livePosted.push(c);
   }
 }
+// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:arrange-live
 if (FRONTEND) {
   // Each frame stands over its pane wherever that pane is now. A splitter sets only its panel's size variable, so a panel resized moves
   // no part of the page but the panes themselves: those are watched too, as are the window and every scroll.
@@ -2476,6 +2756,8 @@ if (FRONTEND) {
   root.addEventListener('scroll', place, true);
   window.addEventListener('resize', place);
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-file @scenario:restore-saved
+//   calls read-sej-conversion → sej-conversion.v1
 /** Each file of the list as the app serves it, read when it is opened, and each one converted: since the page opened, or kept before. @type {Record<string, any>} */
 const codes = {}, converted = {};
 /** A file the app serves, as the repository keeps its lines: one that is a document by now is read as the original it replaced. @param {string} path */
@@ -2513,6 +2795,8 @@ async function readKept(id, retry = false) {
   return result;
 }
 
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:restore-saved
+//   @scenario:pause-unread
 /** Restore the visible folder first. Only GETs, with a bounded number in flight.
  * @param {{D:any,S:any}} page */
 function restoreFiles(page) {
@@ -2534,6 +2818,8 @@ function restoreFiles(page) {
   void Promise.all([worker(), worker(), worker()]).finally(() => { D.restoring = false; });
 }
 
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-remaining
+//   @scenario:stop-after-current @scenario:retry-pattern @scenario:retry-learned @scenario:convert-changed
 /** Share source fetches across overlapping import graphs. A pattern can only
  * narrow the normal queue. runBatch checks membership again after each read.
  * @param {{D:any,S:any}} page @param {string} [pattern] @param {'learned'|'fresh'} [mode] */
@@ -2563,6 +2849,8 @@ async function convertRemaining(page, pattern, mode) {
     convert: id => convertCode(id, current, source)
   });
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:keep-conversion
+//   calls keep-sej-conversion → sej-conversion-kept.v1
 /**
  * Kept on the same press as the conversion (keep-sej-conversion): the file's path and the document packed, replacing the one kept before.
  * The host keeps it under the caller's principal. Said on the file's screen while it is kept, and once it is or isn't.
@@ -2588,6 +2876,9 @@ async function keepConversion(id, path, conversion) {
   mark(r.status === 200 && r.body?.contractId === 'sej-conversion-kept.v1' && r.body.path === path ? { state: 'kept', at: doc.keptAt, name: r.body.name }
     : { state: absentOf(r.code) ? 'absent' : 'refused', code: r.code ?? `HTTP_${r.status}` });
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-file
+//   calls ask-system-one → system-one-answers.v1
+//   calls parse-frontend-syntax → agent-occurrence.v1
 /**
  * Only a press admits a conversion. Each subsequent step belongs to the
  * same open file or the active batch. @param {string} id @param {(()=>boolean)|null} [batch] @param {typeof servedCode} [source]
@@ -2629,11 +2920,15 @@ async function convertCode(id, batch = null, source = servedCode) {
           say({ ...preview, running: true, step, files, run });
         }).then((r) => holder.command(request.subject, r));
       } });
+    // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:learn-repair
     // A complete reading can teach a retry even when the former attempt
     // had no usable source. Qualification failure must not lose the reading.
     const lesson = await frontend.learnRepair(page.D, id, previous, doc).catch(() => null);
     if (lesson) doc.lesson = lesson;
     else if (doc?.lesson) delete doc.lesson;
+    // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:name-steps
+    //   @scenario:keep-conversion
+    //   calls ask-model → frontend-turn
     if (doc?.sources && !doc.failed) {
       record(doc.order?.length && !doc.holes?.length && !doc.unresolved?.length ? 'written' : 'partial',
         {run:doc.run ?? lastRun, digest:doc.digest});
@@ -2653,6 +2948,7 @@ async function convertCode(id, batch = null, source = servedCode) {
       record('failed', {run:lastRun, digest:file.digest});
       say(doc);
     }
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-file
   } catch (err) {
     const diagnostic = /** @type {any} */ (err)?.diagnostic;
     record(current() ? 'failed' : 'cancelled', {run:lastRun, digest:diagnostic?.digest});
@@ -2664,6 +2960,9 @@ async function convertCode(id, batch = null, source = servedCode) {
     if (!converted[id]?.running) void holder.outcome(convertEnded(f.path, converted[id]));
   }
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:learn-from-run
+//   calls read-sej-conversion → sej-conversion.v1
+//   calls run-reads → run-evidence.v1
 /** Learn from an older run without rerunning the objective or evaluating
  * supplied code. Recheck the current stored copy before attaching evidence.
  * @param {{D:any,S:any}} page @param {string} run */
@@ -2688,6 +2987,8 @@ async function learnFromRun(page, run) {
   } catch { D.trainingError = id; }
   finally { D.training = null; if (fk === page) drawFrontend(); }
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:generate-by-rounds
+//   calls ask-model → frontend-turn
 /** Explicit file action only. Changing files or conversations prevents any subsequent admission.
  * @param {{ D: any, S: any }} page */
 async function convertFile(page) {
@@ -2730,6 +3031,8 @@ async function convertFile(page) {
   }
 }
 
+// @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:select-code @scenario:follow-steps
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-file
 /** A press on the view or in its dock: a target the screen draws now goes to the view's one step; Agent opens and closes the shell's dock. @param {Event} e */
 function frontendClick(e) {
   if (!fk) return;
@@ -2739,6 +3042,8 @@ function frontendClick(e) {
   if (!el || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || /** @type {HTMLButtonElement} */ (el).disabled) return;
   frontendAction(/** @type {string} */ (el.dataset.t), !!el.closest('.fk-board'));
 }
+// @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:select-code @scenario:line-only
+//   @scenario:see-unmapped
 /** @param {MouseEvent} ev */
 function pickSource(ev) {
   if (!fk) return;
@@ -2754,6 +3059,7 @@ function pickSource(ev) {
   frontendAction(t, true);
 }
 
+// @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:review-name @scenario:decide-boundary
 /** @param {{D:any,S:any}} page @param {string} t */
 async function reviewPress(page, t) {
   const { D, S } = page;
@@ -2763,7 +3069,10 @@ async function reviewPress(page, t) {
   const asked = reviewAsked(S.file, S.insp);
   let keeps = false;
   try {
+    // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:copy-link
     if (t === 'link:copy') await navigator.clipboard.writeText(new URL(frontend.reviewAddress(D, S), location.href).href);
+    // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:review-name @scenario:decide-boundary
+    //   calls keep-sej-conversion → sej-conversion-kept.v1
     const next = frontend.apply(D, S, t);
     if (next.insp.store !== S.insp.store || next.insp.decisions !== S.insp.decisions) {
       keeps = true;
@@ -2775,6 +3084,7 @@ async function reviewPress(page, t) {
       void holder.outcome(inspectEnded(asked, 'REVIEWED'));
     }
     if (page.S === S) page.S = next;
+  // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:review-not-saved @scenario:copy-link
   } catch (err) {
     D.reviewError = t === 'link:copy' ? D.inspect.absent.copy : codeOf(err).startsWith('REQUEST_DEPARTS') ? codeOf(err) : D.inspect.absent.review;
     if (keeps) void holder.outcome(inspectEnded(asked, 'NOT_KEPT', D.reviewError));
@@ -2783,6 +3093,8 @@ async function reviewPress(page, t) {
     if (fk === page) drawFrontend();
   }
 }
+// @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:zoom-circuit @scenario:review-name
+//   @scenario:copy-link
 /** @param {string} t @param {boolean} onBoard */
 function frontendAction(t, onBoard) {
   if (!fk || !frontend.targets(fk.D, fk.S).has(t)) return;
@@ -2792,11 +3104,20 @@ function frontendAction(t, onBoard) {
     if (t.startsWith('zoom:')) return camera?.tool(t.slice(5));
     if (/^(link:copy$|mean:(accept|save|reject)$|decide:)/.test(t)) return void reviewPress(fk, t);
   }
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-remaining
+  //   @scenario:convert-file @scenario:stop-after-current
   if (t === 'batch:start') return void convertRemaining(fk);
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:retry-learned
   if (t === 'batch:learned') return void convertRemaining(fk, undefined, 'learned');
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-changed
   if (t === 'batch:fresh') return void convertRemaining(fk, undefined, 'fresh');
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-remaining
+  //   @scenario:convert-file @scenario:stop-after-current
   if (t.startsWith('pattern:')) return void convertRemaining(fk, t.slice(8));
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:learn-from-run
   if (t === 'learn:run') return void learnFromRun(fk, /** @type {HTMLInputElement|null} */ (root.querySelector('[data-training-run]'))?.value.trim() ?? '');
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:convert-remaining
+  //   @scenario:convert-file @scenario:stop-after-current
   if (t === 'batch:stop') { fk.D.batch.stop = true; return drawFrontend(); }
   if (t === 'convert:start') return void convertFile(fk);
   if (t.startsWith('rules:')) { fk.S = frontend.apply(fk.D, fk.S, t); return void convertCode(t.slice(6)); }
@@ -2806,7 +3127,10 @@ function frontendAction(t, onBoard) {
   }
   // A document that couldn't be read is read again when it is opened again.
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
   if (t === 'github:run') return void importGithub();
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software @scenario:start-repository
+  //   @scenario:start-estate @scenario:start-run @scenario:start-empty
   // New project (start-project.v1.feature): what it starts from, how new software's user reaches it, then Create, which makes what the
   // form says: new software made as a project reached as chosen and opened in Build, a repository read into one, or an empty one.
   if (t.startsWith('start:')) {
@@ -2817,13 +3141,18 @@ function frontendAction(t, onBoard) {
     if (t === 'start:estate') void chooseEstate();
     return;
   }
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:select-shown
   if (t === 'estate:shown') { fk.S = { ...fk.S, form: selectShown(fk.D, fk.S.form) }; return drawFrontend(); }
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software
   if (t.startsWith('sej:reach:')) { fk.S = { ...fk.S, form: { ...fk.S.form, sejReach: t.slice(10) } }; return drawFrontend(); }
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:create-waits
   if (t === 'project:create') {
     const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);
     if (asked) void createProject(asked);
     return;
   }
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
+  // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:take-script-to-project
   // A project whose workspace couldn't be drawn (work-in-project.v1 workspace-unopened) is read again and its workspace drawn again.
   if (t === 'open:again') {
     fk.D.unopened = { ...fk.D.unopened, again: true };
@@ -2832,10 +3161,14 @@ function frontendAction(t, onBoard) {
     return void frontendRead();
   }
   if (fk.D.added) fk.D.added = null;
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:one-way-in
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project
   // Project from another screen opens at its address, where the person's projects are read.
   if (t === 'view:ide' && !fk.D.places) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: null, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
+  // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:follow-steps
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-file
   try {
     fk.S = frontend.apply(fk.D, fk.S, t);
   }
@@ -2851,6 +3184,7 @@ function frontendAction(t, onBoard) {
   // A board stands whole in the view: a press on one keeps it there.
   if (onBoard) root.querySelector('.fk-board')?.scrollIntoView({ block: 'nearest' });
 }
+// @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:play-fixture
 if (FRONTEND) {
   // Follow the selected example on the same board as the kernel advances.
   // Keep only a completed selection.
@@ -2890,6 +3224,7 @@ if (FRONTEND) {
     step(-1);
   });
   root.addEventListener('click', frontendClick);
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-result @scenario:reopen-request
   root.addEventListener('toggle', (e) => {
     const el = e.target;
     if (!(el instanceof HTMLDetailsElement) || !el.matches('.rp-validation')) return;
@@ -2902,6 +3237,7 @@ if (FRONTEND) {
       if (el.value) void openReportTrace(fk.D.resolution,fk.S.resolution,el.value);
       return;
     }
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:inspect-expressions
     if ((el instanceof HTMLSelectElement || el instanceof HTMLInputElement) && el.dataset.inspectFilter) {
       const index = el.closest('[data-inspection]')?.getAttribute('data-inspection')?.split(':')[1];
       const p = fk?.S.resolution?.build?.preview, live = p?.recalled ?? p?.calls?.[Number(index)];
@@ -2911,11 +3247,14 @@ if (FRONTEND) {
       }
       return;
     }
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-fixtures
     if (el instanceof HTMLInputElement && el.hasAttribute('data-fixture-run')) {
       const p = fk?.S.resolution?.build?.preview;
       if (p?.report && !p.pending && !p.reading) p.fixtureId = el.value;
       return;
     }
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-page
+    // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:ticker-input
     if (el instanceof HTMLInputElement && el.hasAttribute('data-report-ticker')) {
       const p = fk?.S.resolution?.build?.preview;
       if (p?.report && !p.pending) {
@@ -2925,6 +3264,7 @@ if (FRONTEND) {
       }
       return;
     }
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-result
     if (el instanceof HTMLSelectElement && el.hasAttribute('data-report-section')) {
       if (/^\d+$/.test(el.value)) {
         const section = /** @type {HTMLElement|null} */ (el.closest('.rp-paper')?.querySelector('[data-section="' + el.value + '"]'));
@@ -2934,6 +3274,8 @@ if (FRONTEND) {
       el.value = '';
       return;
     }
+    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-request
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:live-input
     if (el instanceof HTMLTextAreaElement && el.hasAttribute('data-project-request')) {
       const p = fk?.S.resolution?.build?.preview;
       if (p?.page.request && !p.pending) {
@@ -2945,6 +3287,7 @@ if (FRONTEND) {
       }
       return;
     }
+    // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-estate
     if (el instanceof HTMLTextAreaElement && el.dataset.estateInput && fk?.D.resolution?.estateProject) {
       const ide = fk.S.resolution.ide;
       if (!ide.frames.length && ide.file === el.dataset.estateInput) {
@@ -2956,10 +3299,12 @@ if (FRONTEND) {
       }
       return;
     }
+    // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:review-name
     if (fk?.S.screen === 'inspect' && !fk.D.saving && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.dataset.form?.startsWith('insp-')) {
       fk.S = frontend.typeIn(fk.S, 'input:' + el.dataset.form, el.value);
       return drawFrontend();
     }
+    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:select-shown @scenario:create-waits
     if (fk && !fk.S.ide && el instanceof HTMLInputElement && (el.dataset.estateKey || el.dataset.form === 'estateSearch')) {
       const form = { ...fk.S.form };
       if (el.dataset.estateKey) {
@@ -2976,9 +3321,11 @@ if (FRONTEND) {
       if (!fk.S.ide && fk.S.screen === 'ide' && ['projectName', 'repoUrl', 'runId', 'runUi'].includes(el.dataset.form)) drawFrontend();
     }
   });
+  // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:follow-steps
   root.addEventListener('change', (e) => {
     if (e.target instanceof HTMLSelectElement && e.target.hasAttribute('data-step-picker')) frontendAction('spot:' + e.target.value, true);
   });
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:watch-invocation @scenario:report-page
   root.addEventListener('keydown', (ev) => {
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target instanceof Element && inspectChip(ev.target)) {
       ev.preventDefault();
@@ -2990,6 +3337,7 @@ if (FRONTEND) {
       if (!ev.repeat && !ev.isComposing) projectPress('build:send-request');
       return;
     }
+    // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:use-keyboard
     const on = /** @type {HTMLElement} */ (ev.target).closest?.('[data-t]');
     if (!fk || !on || !on.closest('.fk-ins')) return;
     const key = `${ev.ctrlKey ? 'Ctrl+' : ''}${ev.altKey ? 'Alt+' : ''}${ev.shiftKey && ev.key.length > 1 ? 'Shift+' : ''}${ev.key === ' ' ? 'Space' : ev.key}`;
@@ -3000,24 +3348,29 @@ if (FRONTEND) {
     frontendAction(press, true);
     requestAnimationFrame(() => /** @type {HTMLElement | null} */ (root.querySelector(`[data-t="${CSS.escape(t ?? '')}"]`))?.focus({ preventScroll: true }));
   }, true);
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository @scenario:create-waits
   root.addEventListener('keydown', (e) => {
     const el = e.target;
     if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('github:run', false); }
     if (el instanceof HTMLInputElement && ['projectName', 'runId'].includes(el.dataset.form ?? '') && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
   });
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-document
   root.addEventListener('change', e => {
     const el = e.target;
     if (el instanceof HTMLSelectElement && el.hasAttribute('data-document') && el.value) frontendAction(el.value, false);
   });
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-file
   // A row or a tile that is a target answers Enter and Space as a press, as a button does.
   root.addEventListener('keydown', (e) => {
     const el = /** @type {HTMLElement} */ (e.target);
     if (!fk?.D.resolution && (e.key === 'Enter' || e.key === ' ') && el.dataset?.t && el.tagName !== 'BUTTON' && el.tagName !== 'TEXTAREA') { e.preventDefault(); frontendClick(e); }
   });
+  // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:walk-history
   // Back and forward walk the view's addresses.
   window.addEventListener('popstate', () => {
     if (!fk) return void frontendRead();
-    const back = frontendAt();
+    const back = pageAddress();
+    // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:walk-back
     if (back.screen === 'ide' && back.project && back.project === fk.S.ide?.project && back.conversation === fk.S.conversation) {
       const view = projectView(back.view).id;
       if (fk.D.resolution) return showProject(fk.D.resolution, resolution.apply(fk.D.resolution, fk.S.resolution, 'view:' + view), false);
@@ -3025,13 +3378,17 @@ if (FRONTEND) {
       fk = null;
       return void frontendRead();
     }
+    // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:walk-history
     if (back.screen === 'inspect' || fk.S.screen === 'inspect' || fk.D.opening || fk.S.conversation !== back.conversation || (back.screen === 'ide' && (back.project ?? null) !== (fk.S.ide?.project ?? null)) || (back.screen !== 'ide' && !fk.D.whole)) { fk = null; void frontendRead(); return; }
-    fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock };
+    fk.S = { ...frontend.initial(fk.D, pageAddress()), dock: fk.S.dock };
     drawFrontend();
   });
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:change-theme
   theme.follow(() => { if (fk || fkFailed) drawFrontend(); });
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:locate-component
+// @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:track-circuit
 // Project code occupies the IDE in both clients. Its agent and evidence live in
 // the shell's dock. No reader, preview or admission is started by navigation.
 /** @type {ReturnType<typeof projectCamera> | undefined} */
@@ -3044,9 +3401,12 @@ function projectSteps(project, view) {
     { href: projectAddress(project.id, chosen.id), label: chosen.label, glyph: chosen.glyph }];
 }
 function frameProject() {
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:resize-panels
   // The dock's evidence stands in the agent's window of the workspace now, so every panel is the look's, at its own selector.
   resizable(document.body, W.resolutionLook.panels.filter(p => ['assembly','rules','evidence'].includes(p.id)),
     { key: 'project-code-panels', words: W.surface.split });
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:locate-component
+  // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:track-circuit
   projectCam ??= projectCamera(root, W.resolutionLook.camera);
   projectCam.frame();
 }
@@ -3059,9 +3419,12 @@ export function showProject(data, state, push = false) {
   ++frontendTurn;
   fk = { D: { resolution: data }, S };
   keepBuild(data, state);
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:agent-window
   if (shell.docked() !== S.dock) shell.command('agent');
   // A dock another view left open is asked again, so the project answers it with its workspace's window.
-  else if (S.dock && (!dockBody || !dockInWorkspace)) shell.redock();
+  else if (S.dock && (!dock.body || !dock.window)) shell.redock();
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:locate-component
+  // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:track-circuit
   const href = frontend.addressOf(S);
   if (href !== location.pathname + location.search) {
     if (push) history.pushState(null, '', href);
@@ -3071,6 +3434,8 @@ export function showProject(data, state, push = false) {
   holdLooks(data, state);
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:run-experience @scenario:request-experience
+//   calls run-reads → run-evidence.v1
 const experiencePage = experienceView(fetched);
 const closeExperience = experiencePage.close;
 
@@ -3079,6 +3444,8 @@ function syncExperience(D,s) {
   experiencePage.sync(root,D.estateProject,s.build?.preview,()=>fk?.D.resolution === D);
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address
 /** @param {any} D @param {any} state */
 function drawProject(D, state) {
   const data = D.resolution, current = state.resolution, theme = surface.dataset.theme;
@@ -3101,8 +3468,11 @@ function drawProject(D, state) {
   }
   updateEditorLine();
   placePreview();
+  // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:track-circuit
   const tracked = root.querySelector('#project-explorer .ed-symbol.on') ?? root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:watch-transform
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:inspect-expressions
   for (const activeRow of root.querySelectorAll('.sr-steps button[aria-current=true], .si-list button[aria-current=true]')) {
     const list = activeRow.parentElement;
     if (!list) continue;
@@ -3111,6 +3481,8 @@ function drawProject(D, state) {
   }
   requestAnimationFrame(() => projectCam?.frame());
 }
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project
 /** What the project shows, held once it is drawn: the view it stands in, and the file open as it is shown. @param {any} D @param {any} s */
 function holdLooks(D, s) {
   const ide = s.ide, path = ide?.file, circuit = !!path && ide.diagram === path, asked = placeAsked(D.project.id, s.view);
@@ -3119,6 +3491,7 @@ function holdLooks(D, s) {
     fileShown(bufferOf(D, projectFiles(D, resolution.workspaceApi(D, s)), ide, path), circuit));
 }
 
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:keep-arrangement
 /** The arrangement of the workspace's windows kept on this device: each mode's and the layouts kept, nothing else. */
 const LAYOUT = 'sfx.project.layout';
 function keptLayout() {
@@ -3126,6 +3499,7 @@ function keptLayout() {
 }
 /** @param {any} lay */
 function keepLayout(lay) { try { localStorage.setItem(LAYOUT, JSON.stringify({ modes: lay.modes, saved: lay.saved })); } catch { /* the device keeps nothing more */ } }
+// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
 /** @param {any} D @param {any} s */
 async function openLinkedPage(D, s) {
   if (!resolution.canPreview(D, s)) return;
@@ -3140,6 +3514,10 @@ async function openLinkedPage(D, s) {
   } catch { live.error = 'pageMismatch'; }
   if (fk?.S.resolution?.livePage === live) drawFrontend();
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:save-repair
+//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+//   calls read-agent-project → agent-project-code.v1
+//   calls send-agent-message → agent-occurrence.v1
 /** @param {any} D @param {any} ide @param {any} file */
 function restoreRepair(D,ide,file) {
   const text = D.snapshot?.files?.[file.repair];
@@ -3177,6 +3555,8 @@ async function saveRepair(D,s) {
   finally { D.savingRepair = false; if (here()) drawFrontend(); }
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:repair-provider @scenario:debug-prior-run
+//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
 /** @param {any} D @param {any} s */
 async function openRepair(D, s) {
   const live = D.verbRun, trace = live.trace, index = trace.index, row = trace.rows[index];
@@ -3217,6 +3597,9 @@ async function openRepair(D, s) {
   finally { trace.opening = false; }
 }
 
+// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-converted @scenario:converted-moved-on @scenario:watch-request
+//   calls convert-estate-capabilities → convert-estate-capabilities-result.v1
+//   calls run-scenario-circuit → run-output.v1
 /** Run the converted capability on the kernel, once at a time, with the input written for it. Its run is watched here as it
  * executes: admitted, its trace opens over the circuit and the shared engine draws it live from the run's own events, as a
  * recorded run from Run history is drawn, ending with the outcome it reached and its answer. @param {any} D @param {any} s
@@ -3265,12 +3648,15 @@ async function runOnKernel(D, s, at) {
     if (fk?.D.resolution === D) drawFrontend();
   }
 }
+// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-live @scenario:report-replay
 /** One Send owns one session. A repaint, tab switch or layout change cannot
  * submit it twice. Closing or editing the circuit retires outstanding replies.
  * @param {any} D @param {any} s */
 async function sendProjectRequest(D, s) {
   const p = buildPreview(D,s);
   if (!p?.page.request || p.problem || p.pending || p.recalled || p.reading) return;
+  // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:invalid-ticker
   const source = p.report && reportSource(p.mode);
   if (p.report) {
     try {
@@ -3280,6 +3666,7 @@ async function sendProjectRequest(D, s) {
       changeReport(p,ticker,p.mode);
     } catch (err) { p.failure = codeOf(err); drawFrontend(); return; }
   }
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
   const token = {};
   Object.assign(p, { token, pending:true, calls:[], result:null, trace:null, failure:'' });
   drawFrontend();
@@ -3293,11 +3680,15 @@ async function sendProjectRequest(D, s) {
     void holder.outcome(pageEnded(D.project.id, end.run, end));
     if (p.report) void holder.outcome(reportEnded(p.ticker, end.document, end.says));
   };
+  // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:invalid-ticker
   if (p.report) {
     const asked = await holder.request(reportAsked(p.ticker));
     if (!current()) return;
     if (!asked.ok) { close({ says:asked.says }); return update({ pending:false, failure:asked.says }); }
   }
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-replay
+  // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:fixture-report
+  //   @scenario:unavailable-fixture @scenario:watch-children
   if (source?.handler === 'report-page.js#replayReport') {
     try {
       const result = await replayReport(D.estateProject,s.aside?.ide ?? s.ide,p,{
@@ -3321,10 +3712,12 @@ async function sendProjectRequest(D, s) {
     }
     return;
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:retain-attempt
   // Where the request stands, kept with the project when it ends or stops, before a run is admitted included.
   const log = /** @type {any} */ ({}), from = { at:new Date().toISOString(), input:sha256(p.text), ...(s.build.scenario ? { scenario:s.build.scenario } : {}) };
   const ended = (/** @type {{ outcome?: string, error?: string }} */ end) =>
     showProject(D, attempted(D, fk.S.resolution, { ...from, ...requestEnded({ log, outcomes:p.page.source.outcomes, ...end }) }));
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
   const observe = async (/** @type {any} */ progress) => {
     if (!current()) throw Error('Request closed');
     for (const trace of resolution.previewFrames(D, fk.S.resolution, progress)) {
@@ -3332,6 +3725,12 @@ async function sendProjectRequest(D, s) {
       await new Promise(next => setTimeout(next, D.look.player.gap));
     }
   };
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request @scenario:provider-input @scenario:provider-answer
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:provider-receipt
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-live
+  // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:live-report @scenario:watch-children
+  //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+  //   calls run-scenario-circuit → run-output.v1, scenario-run.v1
   try {
     const result = await runRequest(p.page, p.text, {
       read: (/** @type {string} */ path) => call(path).then(holder.read), observe, log,
@@ -3355,13 +3754,19 @@ async function sendProjectRequest(D, s) {
         }
       }
     });
+    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
+    // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:generated @scenario:partial
+    //   @scenario:not-retained
     await observe({ phase:'finish', steps:result.steps });
     const document = p.report ? reportDocument(p,result) : null;
     update({ result, trace:null, pending:false, ...(document ? { document } : {}) });
     close({ outcome:result.outcome, run:log.runs.at(-1)?.run, document });
+    // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-scenario-fixture @scenario:retain-attempt
     // A fixture can be written from this input and these answers, by the engineer's own press. Nothing of them is kept until then.
     D.build = { ...D.build, run:{ given:result.given, answers:log.answers } };
     ended({ outcome:result.outcome });
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:explain-run
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:retain-attempt
   } catch (err) {
     if (!current()) return;
     update({ pending:false, failure:codeOf(err), trace:null });
@@ -3370,6 +3775,8 @@ async function sendProjectRequest(D, s) {
   }
 }
 
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:saved-project-input
+//   calls read-agent-project → agent-project-code.v1
 /** Read only on the engineer's press. A closed or edited request cannot take a late read.
  * @param {any} D @param {any} s */
 async function loadProjectInput(D,s) {
@@ -3399,6 +3806,7 @@ async function loadProjectInput(D,s) {
   drawFrontend();
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:linked-replay @scenario:incomplete-run
 /** @param {any} D @param {any} s */
 async function runSourceFixtures(D, s) {
   const estate = D.estateProject;
@@ -3416,6 +3824,9 @@ async function runSourceFixtures(D, s) {
   if (fk?.D.resolution === D) drawFrontend();
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-fixtures
+//   calls estate-circuits → capability-operations.v1
+//   calls run-reads → run-evidence.v1
 /** @param {any} D @param {any} s @param {any} p */
 async function loadReportFixtures(D,s,p) {
   const id = p.fixtureId?.trim() || '';
@@ -3436,6 +3847,8 @@ async function loadReportFixtures(D,s,p) {
   }
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:reopen-request
+//   calls run-reads → run-evidence.v1
 /** @param {any} D @param {any} s @param {string} id */
 async function openReportTrace(D,s,id) {
   const p = buildPreview(D,s);
@@ -3457,6 +3870,7 @@ async function openReportTrace(D,s,id) {
   finally { p.reading = ''; if (current()) drawFrontend(); }
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:watch-invocation @scenario:inspect-expressions
 /** Use the precise occurrence the shared drawing lit, including repeated chips.
  * @param {Element} element */
 function inspectChip(element) {
@@ -3487,6 +3901,7 @@ function inspectChip(element) {
   return true;
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-source
 /** @param {any} D */
 async function saveComponent(D) {
   const editor = D.componentEditor, area = /** @type {HTMLTextAreaElement} */ (root.querySelector('[data-component-text]'));
@@ -3512,6 +3927,7 @@ async function saveComponent(D) {
   }
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:application-source-tree
 /** Download only the build the engineer opened and saved. No provider is admitted.
  * @param {any} D */
 async function downloadApplication(D) {
@@ -3538,24 +3954,35 @@ async function downloadApplication(D) {
   }
 }
 
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-source
 /** @param {string} t */
 function projectPress(t) {
   if (t === 'experience:source') fk.D.resolution.componentEditor = {};
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:wait-for-command
   // What Build last said goes on every press that moves the work on, those the page answers itself among them.
   const D = fk.D.resolution, s = resolution.movedOn(fk.S.resolution, t);
   if (s !== fk.S.resolution) fk.S = { ...fk.S, resolution: s };
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:application-source-tree
   if (t === 'experience:download' && s.build?.assembled) return void downloadApplication(D);
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:linked-replay
   if (t === 'ide:replay-source' && D.estateProject?.origin && !s.build) return void runSourceFixtures(D, s);
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:live-input
   if (t === 'ide:live' && !D.kernelRun?.pending) delete D.kernelRun;
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:recover-transform
   if (t === 'checkpoint:recover') return void projectVerb(D,'transform',true);
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:estate-compiler
   if (t === 'build:compile' && D.takes) return void compileProjectFeature(D,s);
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-provider-binding @scenario:bind-estate-ports
   if (t === 'build:stage:bind' && D.takes && estateProviders(s.build?.spec?.providers ?? []).length)
     return void bindBuildPorts(D,s);
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:request-experience
   if (t.startsWith('report:')) {
     const p = buildPreview(D,s);
     if (!p?.report || p.reading) return;
     if (t === 'report:expand') { p.expanded = !p.expanded; drawFrontend(); return; }
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-fixtures
     if (p.pending) return;
     if (t === 'report:load-fixtures') return void loadReportFixtures(D,s,p);
     if (t === 'report:restore-fixtures') {
@@ -3565,14 +3992,21 @@ function projectPress(t) {
       drawFrontend();
       return;
     }
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:reopen-request
     if (t === 'report:return') { p.recalled = null; drawFrontend(); return; }
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:download-report
     if (t === 'report:download') {
       if (p.document && !p.document.issue) downloadText(p.ticker + '-executive-report.md',p.document.answer.delivery.content,'text/markdown');
+    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-page
     } else if (t.slice(7) !== p.mode) { changeReport(p,p.ticker,t.slice(7)); drawFrontend(); }
     return;
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:saved-project-input
   if (t === 'build:load-project') return void loadProjectInput(D,s);
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-prior-run
   if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-request @scenario:watch-request @scenario:run-converted
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-estate
   // Send the request the engineer edited beside a converted circuit (run-page.v1 run-request, watch-request): the root scenario runs
   // on the estate's kernel and is watched live on its circuit; any other runs in the local debugger. Nothing runs before this press.
   if (t === 'run-request:send' && D.estateProject && s.ide.ask) {
@@ -3588,14 +4022,17 @@ function projectPress(t) {
     fk.S.resolution = resolution.apply(D, fk.S.resolution, 'ide:open:' + file.path);
     return projectPress('ide:run');
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:repair-provider
   if (t === 'trace:repair') return void openRepair(D,s);
   if (t === 'repair:back' && D.repair) {
     const { data, state, index } = D.repair;
     data.verbRun.draft = { data: D, state: s, index };
     return showProject(data, { ...state, lay:s.lay });
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:save-repair
   if (D.estateProject && t === 'ide:repair') return showProject(D,{ ...s, ide: restoreRepair(D,s.ide,D.estateProject.files[s.ide.file]) });
   if (D.estateProject && t === 'ide:save-repair') return void saveRepair(D,s);
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:rerun-repair
   if (t === 'ide:rerun-repair' && D.repair?.input && D.repair.path === s.ide.file) {
     const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
     const expected = s.ide.repairExpected ?? '';
@@ -3606,12 +4043,16 @@ function projectPress(t) {
     catch (err) { D.repairError = codeOf(err); }
     return showProject(D,{ ...s, ide:{ ...s.ide, repairResult } });
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-prior-run
   if (t === 'ide:recorded-input' && D.repair?.input && D.repair.path === s.ide.file) {
     const next = resolution.apply(D,s,'ide:fixture:input');
     const ide = { ...next.ide, estateInputs:{ ...next.ide.estateInputs, [s.ide.file]:D.repair.input } };
     return showProject(D,{ ...next, ide });
   }
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-converted
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:confirm-estate-repair
   if (t === 'ide:run-kernel' && D.estateProject?.converted) return void runOnKernel(D, s);
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:repair-provider
   if (D.repair && t === 'ide:compare-proposal') {
     const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
     try {
@@ -3619,7 +4060,10 @@ function projectPress(t) {
       return showProject(D,{ ...s, ide:{ ...s.ide, comparison, message:'' } });
     } catch (err) { return showProject(D,{ ...s, ide:{ ...s.ide, comparison:null, message:codeOf(err) } }); }
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:bind-transform-provider
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:review-assembler
   if (t.startsWith('provider:')) return void editBinding(D, t.slice(9));
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:inspect-call @scenario:inspect-expressions
   if (t.startsWith('request-trace:')) {
     const [, index, action] = t.split(':');
     const p = buildPreview(D,s), live = p?.recalled ?? p?.calls?.[index];
@@ -3629,6 +4073,7 @@ function projectPress(t) {
       const selection = /^(open|(?:watch|call|event)-[0-9]+)$/.test(cmd);
       const binding = !selection && inspectionControls(D.estateProject,live).controls.find(c => c.action === cmd && c.enabled);
       if (!selection && !binding) return;
+      // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:debug-visit
       if (binding && binding.handler === 'resolution-view.js#openInspectedStep') {
         if (p.pending || live.pending) return;
         const next = resolution.openInspectedStep(D,s,live,cmd);
@@ -3636,6 +4081,8 @@ function projectPress(t) {
         else { live.trace.notice = 'The selected project step is unavailable.'; drawFrontend(); }
         return;
       }
+      // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:inspect-call @scenario:inspect-expressions
+      //   @scenario:watch-invocation
       if (selection || binding.handler === 'request-debug.js#inspectAction') inspectAction(live,cmd);
     } else {
       if (action === 'live') live.trace.inspect = null;
@@ -3652,6 +4099,7 @@ function projectPress(t) {
     void live.render();
     return;
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:step-live-provider
   if (t.startsWith('trace:') && D.verbRun?.trace) {
     stepTrace(D.verbRun.trace, t.slice(6));
     if (t === 'trace:show') fk.S.resolution = resolution.openProviderTrace(D,s);
@@ -3660,7 +4108,9 @@ function projectPress(t) {
     void D.verbRun.render?.();
     return;
   }
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
   if (t === 'page:run') return void openLinkedPage(D, s);
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-source
   if (t === 'experience:file' && D.componentEditor && !D.componentEditor.saving) {
     const path = /** @type {HTMLSelectElement} */ (root.querySelector('[data-component-source]')).value;
     D.componentEditor = {path};
@@ -3676,6 +4126,9 @@ function projectPress(t) {
     if (!workspace.build) showProject(D,resolution.apply(D,workspace,'ide:visit:'+t.split(':')[2]));
     return;
   }
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:build-page-files
+  // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:import-page
+  //   calls estate-circuits → capability-operations.v1
   if (t === 'page-files' && D.takes && s.build?.iface === 'ui' && !s.build.created) {
     const picker = document.createElement('input');
     picker.type = 'file';
@@ -3694,28 +4147,44 @@ function projectPress(t) {
     };
     return picker.click();
   }
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:agent-window
   if (t === 'agent') return void shell.command('agent');
+  // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
+  // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:assemble-software
+  // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:verify
+  // @capability:publish-repository.v1 (scenario-publication-request.v1 → published-scenarios.v1) @scenario:publish
+  // @capability:execute-scenario-circuit.v1 (scenario-run-request.v1 → scenario-execution-result.v1) @scenario:execute
   // Only an explicit project command admits a bound provider. Local Build
   // compilation and previews remain independent of external invocations.
   const verb = D.takes && projectVerbOf(t);
   if (verb) return void projectVerb(D, verb);
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:wait-for-command
   // A press of Build's, a language view's or the layout keeper's that runs a provider outside the page waits on what serves it, or runs.
   const need = D.takes ? resolution.needOfPress(D, s, t) : null;
   if (need) return void needPress(D, t, need);
+  // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:keep-arrangement
   if (t.startsWith('lay:')) { const x = resolution.apply(D, s, t); keepLayout(x.lay); return void showProject(D, x); }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-scenario-fixture
+  // @capability:execute-scenario-circuit.v1 (scenario-run-request.v1 → scenario-execution-result.v1) @scenario:run-integrated
   let x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, s, resolution.apply(D, s, t));
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:run-preflight
   if (D.takes && (t === 'build:run' || t === 'build:run-live')) {
     try { x = runPreflight(D, x, new Date().toISOString()); }
     catch (err) { D.bindingNotice = codeOf(err); }
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-step @scenario:write-scenario-fixture
   showProject(D, x, x.view !== s.view);
   if (/^build:(write|fixture-for):/.test(t) && x.build?.writing && x.build.writing !== s.build?.writing) revealWriting();
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:inspect-live @scenario:step-live
   if (x.inspection && x.inspection !== s.inspection) {
     const body = root.querySelector('.sr-hit-body');
     if (body) body.scrollTop = 0;
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:locate-operation @scenario:locate-component
+  //   @scenario:debug-file
   if (x !== s && !x.ide.diagram && (x.ide.source && x.ide.source !== s.ide.source || /^(ide:line:|part:operation:)/.test(t) ||
       (x.ide.frames.length && x.ide.frames !== s.ide.frames))) revealEditorStep();
+  // @capability:execute-scenario-circuit.v1 (scenario-run-request.v1 → scenario-execution-result.v1) @scenario:run-integrated
   if (x.playback && !x.playback.paused) {
     function advance() {
       if (fk?.D.resolution !== D || !fk.S.resolution.playback || fk.S.resolution.playback.paused) return;
@@ -3726,6 +4195,8 @@ function projectPress(t) {
     if (!s.playback || s.playback.paused || t === 'integrate') setTimeout(advance, D.look.player.hold);
   }
 }
+// @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:review-operation
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
 /** @param {any} e */
 function pressProject(e) {
   if (projectCam?.dragged() && e.detail) return;
@@ -3748,6 +4219,7 @@ function pressProject(e) {
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);
   if (t && resolution.targets(fk.D.resolution, fk.S.resolution).has(t)) projectPress(t);
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-step
 /** The field a press just opened for writing, brought into view and focused at its start: it stands under the code, which can be long. */
 function revealWriting() {
   const field = /** @type {HTMLTextAreaElement | null} */ (root.querySelector('[data-writing] textarea'));
@@ -3755,6 +4227,8 @@ function revealWriting() {
   field?.focus({ preventScroll:true });
   field?.setSelectionRange(0, 0);
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:scroll-file
+// @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:run-to-cursor
 /** The line the caret stands on in the code. @param {HTMLTextAreaElement} code */
 const caretLine = (code) => code.value.slice(0, code.selectionStart).split('\n').length - 1;
 const editorSize = new ResizeObserver(entries => {
@@ -3765,6 +4239,7 @@ function updateEditorLine() {
   const input = activeEditor(), label = input?.closest('.ed-main')?.querySelector('[data-editor-line]');
   if (input && label) label.textContent = W.resolutionSurface.workspace.words.line + ' ' + (caretLine(input) + 1);
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:locate-operation
 // Only a deliberate jump moves the caret. A view switch or redraw never does.
 function revealEditorStep() {
   const key = /** @type {HTMLElement | null} */ (root.querySelector('.ed-buffer:not([inert]) .ed-key') ?? root.querySelector('.ed-buffer:not([inert]) .sr-bcode .ed-line.ed-pc'));
@@ -3787,6 +4262,9 @@ function revealEditorStep() {
   syncEditorScroll(input);
   updateEditorLine();
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
+// @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:step-into @scenario:step-over
+//   @scenario:step-out
 /**
  * The debugger's keys in the project editor, as an IDE has them: F5 debugs, or continues while paused (with Shift, stops); F9 sets or clears
  * the breakpoint on the caret's step; F10 steps over (with Ctrl, runs to the caret's step); F11 steps into (with Shift, out). A key acts only
@@ -3806,6 +4284,7 @@ function debugKey(e) {
   projectPress('ide:' + key);
   return true;
 }
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:editor-shortcuts
 /** @type {((restore?:boolean)=>void) | undefined} */
 let dismissShortcuts;
 // Native right-click can move a textarea's selection before contextmenu
@@ -3844,11 +4323,15 @@ function editorShortcut(e) {
     if (path !== s.ide.file) projectPress('ide:open:' + path);
     if (fk.S.resolution.ide.file === path) projectPress(action);
   };
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:toggle-breakpoint @scenario:find-definition
+  //   @scenario:gherkin-source
+  // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:run-to-cursor
   if (key && key !== 'Shift+F10' && key !== 'ContextMenu' && key !== 'Shift+F12') {
     const action = menu.commands.find(x => x.key === key)?.action;
     if (action && !e.repeat) choose(action);
     return;
   }
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:find-references @scenario:editor-shortcuts
   if (key === 'Shift+F12' && !menu.uses.length) return;
   dismissShortcuts?.(false);
   dismissShortcuts = shortcutPopup(root.querySelector('.sr-main') ?? root,menu,point,choose,key === 'Shift+F12');
@@ -3862,6 +4345,9 @@ if (FRONTEND) {
   },true);
   root.addEventListener('contextmenu', editorShortcut);
   root.addEventListener('keydown', editorShortcut, true);
+  // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:edit-sej @scenario:condition-breakpoint
+  // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:write-feature
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-converted
   for (const node of [root, dockSurface]) {
     node.addEventListener('input', e => {
       const el = /** @type {HTMLInputElement} */ (e.target);
@@ -3869,6 +4355,7 @@ if (FRONTEND) {
       if (el.dataset.t.startsWith('input:ask-field:') && !fk.D.resolution.kernelRun?.pending) delete fk.D.resolution.kernelRun;
       showProject(fk.D.resolution, resolution.typeIn(fk.S.resolution, el.dataset.t, el.value, fk.D.resolution));
     });
+    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:inspect-live
     node.addEventListener('keydown', e => {
       const el = /** @type {HTMLElement} */ (e.target);
       if (!fk?.D.resolution) return;
@@ -3877,19 +4364,26 @@ if (FRONTEND) {
         projectPress('page:back');
         return;
       }
+      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:show-result
       if (el.dataset.form?.startsWith('build-field:') && e.key === 'Enter' && !e.isComposing) {
         e.preventDefault();
         if (!e.repeat) projectPress('build:submit-page');
         return;
       }
+      // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:hide-explorer
+      //   @scenario:restore-explorer
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); projectPress('explorer'); }
+      // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:condition-breakpoint
       else if (el.dataset.form === 'condition' && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); projectPress(e.key === 'Enter' ? 'ide:keep' : 'ide:cancel'); }
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts @scenario:locate-component
       else if (debugKey(e)) e.preventDefault();
       else if (['Enter', ' '].includes(e.key) && el.matches('[data-t]:not(button,input,textarea,select)')) {
         e.preventDefault(); pressProject(e);
       }
     });
   }
+  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:resize-split @scenario:dock-window
+  //   @scenario:float-window
   // The workspace's windows, arranged by hand (Arrange the windows of the workspace), as Visual Studio arranges them: a sash dragged or moved
   // by the arrow keys, a tab dragged onto a dock guide or anywhere else to float it, a floating window moved by its title and sized by its
   // corner, and the workspace's keys. Each is the windows engine's press (sej/js/windows.js); the page decides nothing about where a window
@@ -3900,9 +4394,11 @@ if (FRONTEND) {
     const target = /** @type {HTMLElement} */ (ev.target);
     if (!fk?.D.resolution || ev.button !== 0) return;
     const s = fk.S.resolution;
+    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:split-editor
     // A file worked on in a window of its own: pressing into its editor makes it the file being worked on first.
     const body = /** @type {HTMLElement | null} */ (target.closest('.wl-body[data-window^="file:"]'));
     if (body && target.closest('.ed-code, .sr-bfeature') && body.dataset.window !== `file:${s.ide.file}`) hand(`ide:open:${/** @type {string} */ (body.dataset.window).slice(5)}`);
+    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:resize-split
     const sash = /** @type {HTMLElement | null} */ (target.closest('.wl-sash'));
     if (sash && !target.closest('.wl-flip')) {
       ev.preventDefault();
@@ -3920,6 +4416,8 @@ if (FRONTEND) {
       addEventListener('pointermove', move); addEventListener('pointerup', up);
       return;
     }
+    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:dock-window @scenario:tab-windows
+    //   @scenario:float-window
     const tab = /** @type {HTMLElement | null} */ (target.closest('.wl-tab[data-window]'));
     if (tab && !target.closest('.wl-float')) {
       const x0 = ev.clientX, y0 = ev.clientY, id = /** @type {string} */ (tab.dataset.window);
@@ -3935,6 +4433,7 @@ if (FRONTEND) {
       addEventListener('pointermove', move); addEventListener('pointerup', up);
       return;
     }
+    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:float-window
     const grab = /** @type {HTMLElement | null} */ (target.closest('.wl-grab, .wl-corner'));
     if (grab && !target.closest('button')) {
       const win = /** @type {HTMLElement} */ (grab.closest('.wl-float')), wl = /** @type {HTMLElement} */ (grab.closest('.wl')).getBoundingClientRect(), r = win.getBoundingClientRect();
@@ -3951,10 +4450,12 @@ if (FRONTEND) {
       addEventListener('pointermove', move); addEventListener('pointerup', up);
     }
   });
+  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:dock-window
   root.addEventListener('dblclick', (ev) => {
     const grab = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('.wl-grab'));
     if (grab && !(/** @type {HTMLElement} */ (ev.target).closest('button'))) hand(`lay:dock:${grab.dataset.place}`);
   });
+  // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:resize-split
   root.addEventListener('keydown', (ev) => {
     if (!fk?.D.resolution) return;
     const el = /** @type {HTMLElement} */ (ev.target), D = fk.D.resolution, s = fk.S.resolution;
@@ -3968,6 +4469,8 @@ if (FRONTEND) {
       requestAnimationFrame(() => /** @type {HTMLElement | null} */ (root.querySelector(`[data-sash="${CSS.escape(/** @type {string} */ (sash.dataset.sash))}"]`))?.focus());
       return;
     }
+    // @capability:arrange-workspace.v1 (workspace-layout-request.v1 → workspace-layout-result.v1) @scenario:maximize-window @scenario:apply-layout
+    //   @scenario:save-layout
     if (el.tagName === 'SELECT') return;
     // The workspace's keys: maximize or restore the window worked in, a kept layout's key, Escape out of a move; a layout named with Enter.
     const k = ev.code.startsWith('Digit') ? ev.code.slice(5) : ev.code.startsWith('Key') ? ev.code.slice(3) : ev.key;
@@ -3976,6 +4479,8 @@ if (FRONTEND) {
     if (lay && (el.tagName !== 'INPUT' || lay === 'lay:cancel')) { ev.preventDefault(); hand(lay); return; }
     if (el.dataset?.form === 'lay-name' && ev.key === 'Enter') { ev.preventDefault(); hand('lay:save'); }
   });
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:scroll-file
+  // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:run-to-cursor
   // Element scroll events do not bubble. Capture the scroll where it happened.
   root.addEventListener('scroll', e => {
     const el = e.target;
@@ -3995,6 +4500,8 @@ if (FRONTEND) {
       : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? input.clientHeight : 1;
     input.scrollBy(e.deltaX * unit, e.deltaY * unit);
   }, { passive: false });
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-file @scenario:rerun-repair
+  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:step-live
   root.addEventListener('change', e => {
     const el = /** @type {HTMLSelectElement} */ (e.target);
     if (fk?.D.resolution && el.hasAttribute('data-editor-fixture')) projectPress('ide:fixture:' + el.value);
@@ -4007,11 +4514,13 @@ if (FRONTEND) {
   });
 }
 
+// @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:open-page
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address
 // ------------------------------------------------------------------ mount, then read
 
 void readList();
 if (FRONTEND) void frontendRead();
 draw();
-if (at) void readConversation(at);
+if (S.at) void readConversation(S.at);
 // Frontend kernel's screens draw no live conversation, so they follow none.
 if (!FRONTEND) void follow();

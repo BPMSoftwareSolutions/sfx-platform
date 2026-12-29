@@ -1,0 +1,1077 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/address.sej.json",
+  "feature": "agent/frontend/data/interface/read-page-address.v1.feature",
+  "module": {
+    "sources": {
+      "read-page-address": {
+        "id": "read-page-address",
+        "intent": "An address can name more than one thing. A view opens first, then a conversation, then a project, then a review request. Every part of the page reads the address here.",
+        "given": [
+          {
+            "name": "query",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "maxLength": 8192
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "named",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "names": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "query-pairs",
+                      "value": {
+                        "op": "path",
+                        "path": "query"
+                      }
+                    },
+                    "as": "pair",
+                    "where": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "pair",
+                          "path": "1"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    }
+                  },
+                  "as": "pair",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "name": {
+                        "op": "path",
+                        "from": "pair",
+                        "path": "0"
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "pair",
+                        "path": "1"
+                      }
+                    }
+                  }
+                },
+                "asked": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "find",
+                    "from": {
+                      "op": "path",
+                      "from": "names",
+                      "path": ""
+                    },
+                    "as": "item",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "item",
+                        "path": "name"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "frontend"
+                      }
+                    }
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "value"
+                  }
+                },
+                "screen": {
+                  "op": "if",
+                  "when": {
+                    "op": "includes",
+                    "in": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "literal",
+                          "value": "files"
+                        },
+                        {
+                          "op": "literal",
+                          "value": "kernel"
+                        },
+                        {
+                          "op": "literal",
+                          "value": "file"
+                        },
+                        {
+                          "op": "literal",
+                          "value": "doc"
+                        },
+                        {
+                          "op": "literal",
+                          "value": "inspect"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "asked",
+                      "path": ""
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "from": "asked",
+                    "path": ""
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "asked",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "project"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "ide"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                },
+                "conversation": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "find",
+                    "from": {
+                      "op": "path",
+                      "from": "names",
+                      "path": ""
+                    },
+                    "as": "item",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "item",
+                        "path": "name"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "conversation"
+                      }
+                    }
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "value"
+                  }
+                },
+                "project": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "find",
+                    "from": {
+                      "op": "path",
+                      "from": "names",
+                      "path": ""
+                    },
+                    "as": "item",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "item",
+                        "path": "name"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "project"
+                      }
+                    }
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "value"
+                  }
+                },
+                "fixture": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "find",
+                    "from": {
+                      "op": "path",
+                      "from": "names",
+                      "path": ""
+                    },
+                    "as": "item",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "item",
+                        "path": "name"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "fixture"
+                      }
+                    }
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "value"
+                  }
+                },
+                "viewed": {
+                  "op": "includes",
+                  "in": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "ide"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "files"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "kernel"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "file"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "doc"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "inspect"
+                      }
+                    ]
+                  },
+                  "value": {
+                    "op": "path",
+                    "from": "screen",
+                    "path": ""
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "viewed",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "VIEW_NAMED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "conversation",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "CONVERSATION_NAMED"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "project",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "PROJECT_NAMED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "fixture",
+                                "path": ""
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "matches",
+                            "value": {
+                              "op": "path",
+                              "from": "fixture",
+                              "path": ""
+                            },
+                            "pattern": "[A-Za-z0-9_.:/-]{1,256}"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "REVIEW_ASKED"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "NOTHING_NAMED"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "page-address.v1"
+                  },
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "conversation": {
+                    "op": "path",
+                    "from": "conversation",
+                    "path": ""
+                  },
+                  "screen": {
+                    "op": "path",
+                    "from": "screen",
+                    "path": ""
+                  },
+                  "project": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "viewed",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "screen",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "ide"
+                        }
+                      },
+                      "else": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "PROJECT_NAMED"
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "project",
+                      "path": ""
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "view": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "viewed",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "lookup",
+                      "value": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "from": "names",
+                          "path": ""
+                        },
+                        "as": "item",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "item",
+                            "path": "name"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "view"
+                          }
+                        }
+                      },
+                      "path": {
+                        "op": "literal",
+                        "value": "value"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "folder": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "viewed",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "lookup",
+                      "value": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "from": "names",
+                          "path": ""
+                        },
+                        "as": "item",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "item",
+                            "path": "name"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "folder"
+                          }
+                        }
+                      },
+                      "path": {
+                        "op": "literal",
+                        "value": "value"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "file": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "viewed",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "lookup",
+                      "value": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "from": "names",
+                          "path": ""
+                        },
+                        "as": "item",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "item",
+                            "path": "name"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "file"
+                          }
+                        }
+                      },
+                      "path": {
+                        "op": "literal",
+                        "value": "value"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "doc": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "viewed",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "lookup",
+                      "value": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "from": "names",
+                          "path": ""
+                        },
+                        "as": "item",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "item",
+                            "path": "name"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "doc"
+                          }
+                        }
+                      },
+                      "path": {
+                        "op": "literal",
+                        "value": "value"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "VIEW_NAMED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "named.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "VIEW_NAMED"
+              }
+            }
+          },
+          {
+            "id": "CONVERSATION_NAMED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "named.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "CONVERSATION_NAMED"
+              }
+            }
+          },
+          {
+            "id": "PROJECT_NAMED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "named.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "PROJECT_NAMED"
+              }
+            }
+          },
+          {
+            "id": "REVIEW_ASKED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "named.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "REVIEW_ASKED"
+              }
+            }
+          },
+          {
+            "id": "NOTHING_NAMED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "named.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOTHING_NAMED"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "A view of a project",
+            "given": {
+              "query": "?frontend=project&project=p-1b7f3c&view=transform"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "VIEW_NAMED",
+              "check": {
+                "status": "VIEW_NAMED",
+                "conversation": null,
+                "screen": "ide",
+                "project": "p-1b7f3c",
+                "view": "transform",
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A file, opened from a conversation",
+            "given": {
+              "query": "?frontend=file&file=agent%2Fjs%2Fpage.js&conversation=c-0262dcd1cd6a"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "VIEW_NAMED",
+              "check": {
+                "status": "VIEW_NAMED",
+                "conversation": "c-0262dcd1cd6a",
+                "screen": "file",
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": "agent/js/page.js",
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A folder of the files",
+            "given": {
+              "query": "?frontend=files&folder=agent&project=p-1b7f3c"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "VIEW_NAMED",
+              "check": {
+                "status": "VIEW_NAMED",
+                "conversation": null,
+                "screen": "files",
+                "project": null,
+                "view": null,
+                "folder": "agent",
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A conversation",
+            "given": {
+              "query": "?conversation=c-0262dcd1cd6a"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "CONVERSATION_NAMED",
+              "check": {
+                "status": "CONVERSATION_NAMED",
+                "conversation": "c-0262dcd1cd6a",
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A conversation and a project",
+            "given": {
+              "query": "?project=p-1b7f3c&conversation=c-0262dcd1cd6a"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "CONVERSATION_NAMED",
+              "check": {
+                "status": "CONVERSATION_NAMED",
+                "conversation": "c-0262dcd1cd6a",
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A project",
+            "given": {
+              "query": "?project=p-1b7f3c"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "PROJECT_NAMED",
+              "check": {
+                "status": "PROJECT_NAMED",
+                "conversation": null,
+                "screen": null,
+                "project": "p-1b7f3c",
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A project and a review request",
+            "given": {
+              "query": "?fixture=compile-gherkin&project=p-1b7f3c"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "PROJECT_NAMED",
+              "check": {
+                "status": "PROJECT_NAMED",
+                "conversation": null,
+                "screen": null,
+                "project": "p-1b7f3c",
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A review request",
+            "given": {
+              "query": "?fixture=compile-gherkin"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REVIEW_ASKED",
+              "check": {
+                "status": "REVIEW_ASKED",
+                "conversation": null,
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A review request with empty names",
+            "given": {
+              "query": "?fixture=compile-gherkin&conversation=&project="
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REVIEW_ASKED",
+              "check": {
+                "status": "REVIEW_ASKED",
+                "conversation": null,
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "Nothing",
+            "given": {
+              "query": ""
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOTHING_NAMED",
+              "check": {
+                "status": "NOTHING_NAMED",
+                "conversation": null,
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "Empty names",
+            "given": {
+              "query": "?conversation=&project="
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOTHING_NAMED",
+              "check": {
+                "status": "NOTHING_NAMED",
+                "conversation": null,
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A view the page doesn’t have",
+            "given": {
+              "query": "?frontend=estate"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOTHING_NAMED",
+              "check": {
+                "status": "NOTHING_NAMED",
+                "conversation": null,
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          },
+          {
+            "label": "A review request that names no fixture",
+            "given": {
+              "query": "?fixture=%3Cb%3E"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOTHING_NAMED",
+              "check": {
+                "status": "NOTHING_NAMED",
+                "conversation": null,
+                "screen": null,
+                "project": null,
+                "view": null,
+                "folder": null,
+                "file": null,
+                "doc": null
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "conversation",
+            "screen",
+            "project",
+            "view",
+            "folder",
+            "file",
+            "doc"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "page-address.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "VIEW_NAMED",
+                "CONVERSATION_NAMED",
+                "PROJECT_NAMED",
+                "REVIEW_ASKED",
+                "NOTHING_NAMED"
+              ],
+              "description": "Which of the things the address names opens."
+            },
+            "conversation": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The conversation the address names; beside a view, the one it was opened from."
+            },
+            "screen": {
+              "enum": [
+                "ide",
+                "files",
+                "kernel",
+                "file",
+                "doc",
+                "inspect",
+                null
+              ],
+              "description": "The view that opens: ide is a project's workspace; null for the conversation page."
+            },
+            "project": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The project that opens, in its workspace or for a new conversation."
+            },
+            "view": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The project's view, where the address names one."
+            },
+            "folder": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The folder of the files."
+            },
+            "file": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The file."
+            },
+            "doc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The document."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "read-page-address": {
+          "says": "readPageAddress",
+          "source": "read-page-address",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "readPageAddress",
+      "out": {
+        "readPageAddress": "read-page-address"
+      },
+      "construct": [
+        {
+          "port": "read-page-address",
+          "type": "function",
+          "params": [
+            {
+              "name": "query",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -2,21 +2,47 @@
 
 **Audit record · December 28, 2026, brought up to date December 29.** The counts are of the page after the repairs of December 29. What the rule reader makes of it was read at commit `0a231893`.
 
-[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,017 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which canonical scenario and contract each line is bound to. It is the groundwork for deciding whether to convert it to SEJ.
+[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,526 lines, 542 of them the [headers](#how-to-read-the-links-in-the-code) that say what each part is bound to. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which canonical scenario and contract each line is bound to. It is the groundwork for deciding whether to convert it to SEJ.
 
 ## What it found
 
 - **Every line serves a canonical scenario.** On December 28 it was 64%. [What was added](#what-was-added) lists the scenarios that closed the gap.
-- **Every line is bound to JSON contracts, and all 18 features behind the page are covered by them.** [How the contracts bind the page](#how-the-contracts-bind-the-page) says what that holds and what it doesn't.
+- **Every line is bound to JSON contracts, and all 19 features behind the page are covered by them.** [How the contracts bind the page](#how-the-contracts-bind-the-page) says what that holds and what it doesn't.
 - **A scenario says what should happen, not that it does.** The two that failed in Build are [repaired](#what-was-repaired-on-december-29).
-- **It is two pages in one file.** Lines 1–757 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
-- **All of it runs in the browser, and 29% of it does work that has to hold after the tab closes.** Saving a project is the main case.
+- **It is two pages in one file.** Lines 1–799 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
+- **All of it runs in the browser, and 30% of it does work that has to hold after the tab closes.** Saving a project is the main case.
 - **The project editor used before December 22 is gone.** A project whose workspace can't be drawn now [says so](#the-earlier-project-editor).
-- **It can't be converted as it stands.** The rule reader writes no circuit from it: 439 places are left as code and 47 dependencies are unresolved.
+- **It can't be converted as it stands, so it goes piece by piece.** The rule reader writes no circuit from the whole file: 439 places are left as code and 47 dependencies are unresolved. Its opening and its page address [now stand as SEJ](#converting-it).
+
+## How to read the links in the code
+
+Each part of `page.js` has a header above it that says what it is bound to:
+
+```js
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-run @scenario:start-run-ui
+//   @scenario:run-reads-nothing @scenario:name-run-gaps
+//   calls estate-circuits → circuit-catalog.v1
+//   calls run-reads → run-evidence.v1
+if (asked.start === 'run') {
+```
+
+| In the header | What it says |
+| --- | --- |
+| `@capability:` | The feature the code serves, by the tag at the top of its `.feature` file |
+| `(… → …)` | The contract that feature takes, and the one it ends in |
+| `@scenario:` | Each scenario the code serves, by the tag above it in the `.feature` file |
+| `calls … → …` | Each provider the code calls, and the contracts it answers with |
+| `backend …` | The provider's own scenario in sfx-api's feature |
+
+To follow a link, search the repository for the tag. It finds the scenario in its `.feature` file and every part of the page that serves it. [`registry.json`](../../live-circuit/circuit/agent/registry.json) names each contract's schema.
+
+In a review, read the scenario's Given, When and Then beside the code under its header. A header says which scenario the code is for. It doesn't say the scenario holds.
+
+Of the 290 parts, 269 serve three scenarios or fewer. One serves 56: every press that needs a published command is sent by the same few lines, and [`needs.json`](../../live-circuit/circuit/agent/frontend/data/resolution/needs.json) says which press needs which command.
 
 ## How the lines are linked
 
-The [page binding](../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json) puts each line in exactly one of 154 ranges. Each range names:
+The [page binding](../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json) puts each line in exactly one of 290 ranges. Each range names:
 
 - the scenarios it serves, in features Project code registers;
 - the providers it calls;
@@ -31,7 +57,8 @@ The [coverage check](../../live-circuit/circuit/agent/frontend/page-coverage.tes
 - a range calls a provider that no scenario it serves names, or that holds no consumer contract;
 - the code admits a command and nothing says who answers it;
 - a contract a range carries has no schema;
-- the page declares a function or value that no range names.
+- the page declares a function or value that no range names;
+- a range's header is missing, or differs from what the range is bound to. The failure prints the header to put there.
 
 It can't see new behavior that calls nothing new, added inside a function that is already bound. Whoever adds it writes the scenario first.
 
@@ -41,28 +68,29 @@ The links are a reading of the code against the scenarios. The [fulfillment gate
 
 | What | Count |
 | --- | ---: |
-| Features behind the page | 18 |
-| Their scenarios | 368 |
+| Features behind the page | 19 |
+| Their scenarios | 375 |
 | Experience contracts that bind them | 9 |
-| Consumer contracts | 101 |
-| Contract ids they name, each with one JSON Schema | 98 |
-| Contracts the page's ranges carry | 81 |
+| Consumer contracts | 102 |
+| Contract ids they name, each with one JSON Schema | 100 |
+| Contracts the page's ranges carry | 83 |
 
-Nine features are bound by [Project code's experience contract](../../live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json), and two by the [run and report contract](../../live-circuit/circuit/agent/frontend/data/project-behavior.json). The other seven each have a contract beside the feature, named `<feature>.contract.json`:
+Nine features are bound by [Project code's experience contract](../../live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json), and two by the [run and report contract](../../live-circuit/circuit/agent/frontend/data/project-behavior.json). The other eight each have a contract beside the feature, named `<feature>.contract.json`:
 [start a project](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.contract.json),
 [run a page](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.contract.json),
 [read a project file](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.contract.json),
 [convert the console's files](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.contract.json),
 [the conversation](../../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.contract.json),
-[inspect a conversion](../../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.contract.json) and
-[keep my place](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.contract.json).
+[inspect a conversion](../../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.contract.json),
+[keep my place](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.contract.json) and
+[the page address](../../live-circuit/circuit/agent/frontend/data/interface/read-page-address.v1.contract.json).
 
 The [contract check](../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs) holds every feature to these rules:
 
 - its input contract carries exactly the feature's input fields, and its outcome contract allows exactly the feature's outcomes;
 - every provider holds a consumer contract that serves exactly the scenarios naming it;
 - one consumer decides the outcome, and every other stands on a path from the input to it;
-- in all 18 features, a named step decides each outcome, and every status the contract allows reaches an outcome in the circuit compiled from the feature;
+- in all 19 features, a named step decides each outcome, and every status the contract allows reaches an outcome in the circuit compiled from the feature;
 - every contract id has one schema, listed in [`registry.json`](../../live-circuit/circuit/agent/registry.json).
 
 It also holds answers kept from the live estate to the schemas for seven of the providers' contracts, and a kept run's record to an eighth. No kept answer was found for the others, so those schemas follow the code that writes or reads the answer.
@@ -106,7 +134,8 @@ The [holding check](../../live-circuit/circuit/agent/frontend/contract-holding.t
 
 | Feature | Scenarios added | What they cover |
 | --- | ---: | --- |
-| [Work with SideFX's agent in a conversation](../../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.feature) | 28, new | The conversation, lines 1–757, and a message that breaks its contract |
+| [Work with SideFX's agent in a conversation](../../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.feature) | 30, new | The conversation, lines 1–799, a message that breaks its contract, the agent's panel, and a review request that doesn't take over a draft |
+| [Open the one thing an address names](../../live-circuit/circuit/agent/frontend/data/interface/read-page-address.v1.feature) | 5, new | A view, a conversation, a project, a review request, and an address that names nothing |
 | [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature) | 10, new | Addresses, Back, theme, windows and panels, the agent's window, a command that isn't published, an answer that differs, a workspace that can't be drawn |
 | [Inspect how a file became SEJ](../../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.feature) | 12, new | Selecting code, following it to its steps, reviewing names and boundaries, links |
 | [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature) | 8 | Opening a file, the release, new and changed files, step names, the model's rounds, learning a repair |
@@ -157,13 +186,15 @@ The commands are listed in [`commands.json`](../../live-circuit/circuit/agent/da
 
 ## Frontend and backend
 
+The counts leave out the headers.
+
 | Side | Lines | Share |
 | --- | ---: | ---: |
-| Screen: draws, or turns a press into what is shown | 1,140 | 28.4% |
-| Browser: storage, frames, files, the address, timers | 517 | 12.9% |
-| Calls: asks a capability and shows its answer | 1,080 | 26.9% |
-| Process: decides something that must outlast the tab | 1,169 | 29.1% |
-| Shared | 111 | 2.8% |
+| Screen: draws, or turns a press into what is shown | 1,118 | 28.1% |
+| Browser: storage, frames, files, the address, timers | 509 | 12.8% |
+| Calls: asks a capability and shows its answer | 1,070 | 26.9% |
+| Process: decides something that must outlast the tab | 1,178 | 29.6% |
+| Shared | 109 | 2.7% |
 
 The process lines are where backend work sits in the page:
 
@@ -194,7 +225,18 @@ These went with it, and nothing replaces them:
 
 ## Converting it
 
+Two pieces stand as SEJ, and `page.js` loads each and runs it on the frontend kernel:
+
+| Piece | SEJ | Written from |
+| --- | --- | --- |
+| Opening the page: the shell, the surface, the agent's place and the first state | [`opening.sej.json`](../../live-circuit/circuit/agent/js/opening.sej.json) | The code that stood in `page.js`, by the rule reader |
+| What the page address opens | [`address.sej.json`](../../live-circuit/circuit/agent/js/address.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/read-page-address.v1.feature), by rule, with no code |
+
+Neither carries a record of the owner's approval. [The objects the page can share](agent-page-shared-objects-2026-12-29.md) names the decisions to make next as SEJ, and in what order.
+
 Convert it by responsibility, never whole. The [migration rules](../implementation-skills/frontend-kernel/README.md) still hold: parity in the browser, and fixtures that reach every outcome.
+
+The counts were taken before the headers were added.
 
 | Responsibility | Lines | Of which process |
 | --- | ---: | ---: |

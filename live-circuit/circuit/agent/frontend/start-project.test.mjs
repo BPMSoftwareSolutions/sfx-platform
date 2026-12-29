@@ -32,7 +32,7 @@ const waitsSaid = (/** @type {string} */ what) => W.waits.said.replace('{what}',
 
 test('the feature is Project code\'s own interface decision: registered, served as text and read by the one engine', () => {
   assert.deepEqual(registry.interface, [FILE, RUN, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature','frontend/data/interface/executive-report-ui.feature', 'frontend/data/interface/convert-console-files.v1.feature',
-    'frontend/data/interface/converse-with-agent.v1.feature', 'frontend/data/interface/inspect-conversion.v1.feature', 'frontend/data/interface/work-in-project.v1.feature']);
+    'frontend/data/interface/converse-with-agent.v1.feature', 'frontend/data/interface/inspect-conversion.v1.feature', 'frontend/data/interface/read-page-address.v1.feature', 'frontend/data/interface/work-in-project.v1.feature']);
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
   assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'reuse-saved-page', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused', 'start-departs']);

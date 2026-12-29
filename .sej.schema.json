@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SideFX SEJ document",
-  "description": "Installed frontend and Node tool modules. Use #/$defs/source to check one draft source and #/$defs/candidate for a frontend document awaiting its proof. Generated evidence belongs to migration tooling.",
+  "description": "Installed frontend and Node tool modules, and the parts of a page that stand as SEJ. Use #/$defs/source to check one draft source and #/$defs/candidate for a frontend document awaiting its proof. Generated evidence belongs to migration tooling.",
   "type": "object",
   "required": [
     "file"
@@ -15,7 +15,17 @@
     "$ref": "#/$defs/tool"
   },
   "else": {
-    "$ref": "#/$defs/frontend"
+    "if": {
+      "required": [
+        "module"
+      ]
+    },
+    "then": {
+      "$ref": "#/$defs/part"
+    },
+    "else": {
+      "$ref": "#/$defs/frontend"
+    }
   },
   "$defs": {
     "conversion38": {
@@ -1539,7 +1549,33 @@
               "answer": {
                 "type": "object",
                 "description": "The JSON Schema of what it answers."
+              },
+              "definitionDigest": {
+                "type": "string",
+                "pattern": "^(sha256:)?[a-f0-9]{64}$"
+              },
+              "inputContract": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resultContract": {
+                "type": "string",
+                "minLength": 1
               }
+            },
+            "dependentRequired": {
+              "definitionDigest": [
+                "inputContract",
+                "resultContract"
+              ],
+              "inputContract": [
+                "definitionDigest",
+                "resultContract"
+              ],
+              "resultContract": [
+                "definitionDigest",
+                "inputContract"
+              ]
             }
           }
         },
@@ -1575,6 +1611,10 @@
                 ],
                 "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
                 "properties": {
+                  "check": {
+                    "type": "object",
+                    "description": "Independently expected values keyed by a path into the result."
+                  },
                   "outcome": {
                     "type": "string",
                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
@@ -5593,6 +5633,150 @@
         }
       }
     },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "file",
+        "module"
+      ],
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "pattern": "^(?:\\.\\./)+\\.sej\\.schema\\.json$",
+          "description": "Relative path from the installed module to the repository SEJ schema."
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9-]*\\.sej\\.json$"
+        },
+        "module": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sources",
+            "app",
+            "original"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "decision": {
+              "$ref": "#/$defs/decision"
+            },
+            "sources": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/source"
+              },
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              }
+            },
+            "trace": {
+              "$ref": "#/$defs/trace"
+            },
+            "holes": {
+              "type": "array",
+              "maxItems": 0
+            },
+            "app": {
+              "$ref": "#/$defs/app"
+            },
+            "original": {
+              "$ref": "#/$defs/shape"
+            },
+            "controller": {
+              "type": "object",
+              "required": [
+                "module",
+                "bindings",
+                "entries"
+              ],
+              "properties": {
+                "module": {
+                  "const": true
+                }
+              }
+            }
+          }
+        },
+        "feature": {
+          "type": "string",
+          "pattern": "^agent/frontend/data/interface/[a-z0-9.-]+\\.feature$"
+        },
+        "registry": {
+          "type": "object"
+        },
+        "contracts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          },
+          "minProperties": 1
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kernel",
+              "profile",
+              "entry",
+              "digest"
+            ],
+            "properties": {
+              "kernel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "profile": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entry": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          },
+          "minProperties": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "feature"
+          ]
+        },
+        {
+          "required": [
+            "registry",
+            "contracts",
+            "profiles"
+          ],
+          "properties": {
+            "module": {
+              "required": [
+                "n",
+                "decision",
+                "trace",
+                "holes",
+                "controller"
+              ]
+            }
+          }
+        }
+      ]
+    },
     "toolApp": {
       "type": "object",
       "additionalProperties": false,
@@ -6097,7 +6281,33 @@
               "answer": {
                 "type": "object",
                 "description": "The JSON Schema of what it answers."
+              },
+              "definitionDigest": {
+                "type": "string",
+                "pattern": "^(sha256:)?[a-f0-9]{64}$"
+              },
+              "inputContract": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resultContract": {
+                "type": "string",
+                "minLength": 1
               }
+            },
+            "dependentRequired": {
+              "definitionDigest": [
+                "inputContract",
+                "resultContract"
+              ],
+              "inputContract": [
+                "definitionDigest",
+                "resultContract"
+              ],
+              "resultContract": [
+                "definitionDigest",
+                "inputContract"
+              ]
             }
           }
         },
@@ -6133,6 +6343,10 @@
                 ],
                 "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
                 "properties": {
+                  "check": {
+                    "type": "object",
+                    "description": "Independently expected values keyed by a path into the result."
+                  },
                   "outcome": {
                     "type": "string",
                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$"

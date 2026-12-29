@@ -1,0 +1,60 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "An address can name more than one thing, and one of them opens. This contract holds every part of the page to the same answer.",
+ "feature": "frontend/data/interface/read-page-address.v1.feature",
+ "service": {
+  "id": "read-page-address",
+  "title": "Open the one thing an address names",
+  "consumer": "An engineer",
+  "goal": "I open a link or a bookmark, or go back, and the page opens the one thing the address names.",
+  "surface": "The Coding agent's page, in a conversation and in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page asks what its address names, and opens that. The answer is worked out in the page, by the feature's own rules.",
+    "by": [
+     "read-page-address"
+    ]
+   }
+  ],
+  "boundaries": "One circuit, compiled from its feature and run on the frontend kernel. It calls no provider and reads nothing but the address it is given."
+ },
+ "consumers": [
+  {
+   "id": "read-page-address",
+   "word": "Page address",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "page-address-request.v1"
+   ],
+   "produces": [
+    "page-address.v1"
+   ],
+   "serves": [
+    "name-view",
+    "name-conversation",
+    "name-project-page",
+    "name-review",
+    "name-nothing"
+   ],
+   "given": [
+    "what follows the page in the address"
+   ],
+   "when": [
+    "the page opens, or the engineer goes back or forward"
+   ],
+   "then": [
+    "one thing opens: a view, else a conversation, else a project, else a review request, else a new conversation"
+   ],
+   "never": [
+    "open more than one of the things an address names",
+    "take a name left empty as a name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "opening.test.mjs runs every case of the feature on the frontend kernel, and opens the page at addresses of each kind."
+   }
+  }
+ ]
+}

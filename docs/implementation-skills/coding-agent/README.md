@@ -17,7 +17,7 @@ Every line of its page, `js/page.js`, is bound to a canonical scenario and to JS
 1. Write the scenario first, and name every provider it calls.
 2. Give a new contract id its schema in `frontend/contracts/interface/`, and list it in [`registry.json`](../../../live-circuit/circuit/agent/registry.json).
 3. Give a new provider its consumer contract in the feature's `.contract.json`.
-4. Bind the lines in the [page binding](../../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json).
+4. Bind the lines in the [page binding](../../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json), and put its header above them in `page.js`. The coverage check prints the header. Give a branch that serves another scenario a range of its own, so [the link can be read in the code](../../frontend-kernel/agent-page-traceability-2026-12-28.md#how-to-read-the-links-in-the-code).
 5. Hold what a press asks, what a provider answers and what the press came to with [`contract-holding.js`](../../../live-circuit/circuit/agent/js/contract-holding.js). Check a provider's schema against an answer kept from the live estate first, so it never refuses a real one.
 
 The [contract check](../../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs) and the

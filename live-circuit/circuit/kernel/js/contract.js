@@ -103,11 +103,11 @@ export function contractOf(given) {
       checkSource(document, '$');
       return errors;
     }
-    const { written, file } = document;
+    const { module, file, written = module } = document;
     const tool = Object.hasOwn(document, 'retired');
     equal('$.$schema', document.$schema, schemaReference(tool ? file : 'live-circuit/circuit/' + file));
-    const sources = tool ? written.sources : document.sources;
-    const at = tool ? '$.written.sources' : '$.sources';
+    const sources = tool || module ? written.sources : document.sources;
+    const at = tool ? '$.written.sources' : module ? '$.module.sources' : '$.sources';
     const keys = Object.keys(sources).sort();
     for (const [name, source] of Object.entries(sources)) {
       const where = at + '.' + name;
@@ -125,8 +125,9 @@ export function contractOf(given) {
       if (!Object.hasOwn(sources, source) || !sources[source].outcomes.some(o => o.id === outcome))
         errors.push(where + ' names an unknown source or outcome');
     }
-    const trace = tool ? written.trace : document.evidence?.trace;
-    if (trace) equal(tool ? '$.written.trace' : '$.evidence.trace', Object.keys(trace).sort(), keys);
+    const trace = tool || module ? written.trace : document.evidence?.trace;
+    if (trace) equal(tool ? '$.written.trace' : module ? '$.module.trace' : '$.evidence.trace', Object.keys(trace).sort(), keys);
+    if (module) return errors;
     if (tool) {
       equal('$.retired', document.retired, 'tools/retirement/' + file.slice(6));
       equal('$.written.n', written.n, document.writer.revision);

@@ -241,7 +241,8 @@ test("the coding agent draws the shell, its conversations as the shell's list, a
   const html = await text('agent.html'), js = await text('agent/js/page.js'), app = await text('agent/js/app.js');
   assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
   assert.doesNotMatch(html, /<header|<nav|<footer|<aside/);
-  assert.match(js, /mountShell\(\{ place: 'agent'/);
+  // The shell is mounted by the page's opening, at the agent's place: agent/opening.test.mjs opens it and reads the place it stands at.
+  assert.match(js, /openSej\('agent\/js\/opening\.sej\.json'\)\)\.open\(/);
   assert.match(js, /shell\.list\(/);
   assert.doesNotMatch(app, /wb-rail|wb-side|wb-brand|data-theme-choice|sfx\.console\.theme/);
   const agent = nav.places.find(p => p.id === 'agent');

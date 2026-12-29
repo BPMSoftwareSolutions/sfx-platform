@@ -41,10 +41,11 @@ test('dynamic markup, an existing receiver, a different parent, shadowing and ac
     ['= \'<div','= text + \'<div'],['desk.page.append(region)','desk.page.append(other)']
   ]) assert.equal(read(sample.replace(a,b)).written?.repair,undefined,b);
 });
-test('the training example and three independent page entries each supply their own mount evidence', async () => {
+test('the training example and two independent page entries each supply their own mount evidence', async () => {
   const previous = await linkedReader({revision:36}), records = {}, old = {}, fresh = {};
-  for(const [folder,classes] of [['agent',['ca-root']],['run-analysis',['ra-root']],
-    ['workbench',['app','pop-float']],['api-catalogue',['app','pop-float']]]) {
+  // The coding agent's page opens from its own SEJ (agent/js/opening.sej.json), so it mounts nothing to learn from.
+  for(const [folder,classes] of [['workbench',['app','pop-float']],['run-analysis',['ra-root']],
+    ['api-catalogue',['app','pop-float']]]) {
     const input=await inputOf(folder+'/js/page.js');
     input.file.name=folder+'/page.js';
     const answer=reader.read(input), {written}=answer;
@@ -91,12 +92,12 @@ test('the training example and three independent page entries each supply their 
       assert.deepEqual(R.mountPlan(records).ids,others);
       assert.deepEqual(F.learnedRetries(D,S).files.map(f=>f.id).sort(),[...others].sort());
       assert.ok(F.targets(D,S).has('batch:learned'));
-      assert.match(F.batchHtml(D,S),/Apply page initialization lesson · 3/);
+      assert.match(F.batchHtml(D,S),/Apply page initialization lesson · 2/);
     }
   }
   assert.deepEqual(R.mountPlan(records).ids,[]);
-  assert.equal(R.mountPlan(records).transfers.length,3);
-  assert.match(F.batchHtml(D,S),/3 independent repairs/);
+  assert.equal(R.mountPlan(records).transfers.length,2);
+  assert.match(F.batchHtml(D,S),/2 independent repairs/);
   assert.ok(!F.targets(D,S).has('batch:learned'));
   const detail=F.viewHtml(D,F.initial(D,{screen:'file',file:seed}));
   assert.match(detail,/Learned here/);
@@ -109,7 +110,7 @@ test('the training example and three independent page entries each supply their 
   await F.learnRepair(D,seed,records[seed],retry);
   records[seed]=await restore(retry);
   assert.equal(records[seed].mount.history[0].after.run,'new-'+seed);
-  assert.equal(R.mountPlan(records).transfers.length,3);
+  assert.equal(R.mountPlan(records).transfers.length,2);
   const changed=structuredClone(fresh[seed]);
   changed.mount.source.steps.splice(1,1);
   assert.equal(R.mountLesson(await restore(changed)),null);

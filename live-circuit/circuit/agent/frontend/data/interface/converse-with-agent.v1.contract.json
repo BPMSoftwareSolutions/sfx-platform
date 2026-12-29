@@ -63,6 +63,7 @@
    ],
    "serves": [
     "open-page",
+    "agent-panel",
     "draw-conversation",
     "name-unread-conversation",
     "conversation-address",
@@ -89,7 +90,8 @@
     "sign-in-again",
     "export-conversation",
     "take-script-to-project",
-    "review-fixture"
+    "review-fixture",
+    "review-elsewhere"
    ],
    "given": [
     "the conversation as the catalogue keeps it"

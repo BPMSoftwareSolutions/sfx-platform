@@ -23,12 +23,15 @@ function element(name) {
   /** @type {Record<string, any>} */ const own = { tagName: name.toUpperCase(), dataset: {}, style: { setProperty() {}, removeProperty() {}, getPropertyValue: () => '' }, children: [], hidden: false, isConnected: true, parentNode: null, parentElement: null, listeners,
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     addEventListener(/** @type {string} */ kind, /** @type {any} */ f) { (listeners[kind] ??= []).push(f); }, removeEventListener() {},
-    querySelector: (/** @type {string} */ sel) => (sel === '.ca-root' ? root : null), querySelectorAll: () => [], closest: () => null, matches: () => false, contains: () => false,
+    querySelector: () => null, querySelectorAll: () => [], closest: () => null, matches: () => false, contains: () => false,
     append() {}, appendChild() {}, replaceChildren() {}, remove() {}, setAttribute() {}, removeAttribute() {}, getAttribute: () => null, hasAttribute: () => false, focus() {}, click() {}, scrollIntoView() {},
     getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }) };
   return own;
 }
-const root = element('div'), body = element('body');
+const body = element('body');
+/** Every element the page made. The one it draws into is the one it names ca-root. @type {any[]} */
+const made = [];
+const rootOf = () => made.find((el) => el.className === 'ca-root');
 const answer = (/** @type {any} */ value, status = 200) => new Response(typeof value === 'string' || value instanceof Uint8Array ? /** @type {any} */ (value) : JSON.stringify(value), { status });
 
 /** The page's address, as the browser keeps it. */
@@ -36,13 +39,13 @@ let address = new URL(`http://localhost/circuit/agent?frontend=project&project=$
 const go = (/** @type {any} */ _state, /** @type {string} */ _title, /** @type {string | URL} */ to) => { address = new URL(to, address); };
 Object.assign(globalThis, {
   window: globalThis, innerWidth: 1440, innerHeight: 900, addEventListener() {}, removeEventListener() {},
-  document: Object.assign(element('document'), { body, documentElement: element('html'), head: element('head'), hidden: true, createElement: element, getElementById: () => null, activeElement: null }),
+  document: Object.assign(element('document'), { body, documentElement: element('html'), head: element('head'), hidden: true, createElement: (/** @type {string} */ name) => made[made.push(element(name)) - 1], getElementById: () => null, activeElement: null }),
   history: { pushState: go, replaceState: go, state: null },
   localStorage: { getItem: (/** @type {string} */ k) => kept.get(k) ?? null, removeItem: (/** @type {string} */ k) => void kept.delete(k),
     setItem(/** @type {string} */ k, /** @type {string} */ v) { if (!room) throw Error('QuotaExceededError'); kept.set(k, v); } },
   sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
   matchMedia: () => ({ matches: false, addEventListener() {} }), getComputedStyle: () => ({}), requestAnimationFrame: () => 0,
-  ResizeObserver: class { observe() {} unobserve() {} disconnect() {} }, IntersectionObserver: class { observe() {} disconnect() {} }, Element: class {},
+  ResizeObserver: class { observe() {} unobserve() {} disconnect() {} }, IntersectionObserver: class { observe() {} disconnect() {} }, Element: class {}, Node: class {}, DOMStringMap: class {}, CSSStyleDeclaration: class {},
   CSS: { escape: (/** @type {string} */ s) => s },
   async fetch(/** @type {any} */ to, /** @type {any} */ init = {}) {
     const url = new URL(String(to), address), path = url.pathname;
@@ -59,7 +62,7 @@ Object.assign(globalThis, {
 Object.defineProperty(globalThis, 'location', { get: () => Object.assign(address, { reload() {} }) });
 Object.assign(globalThis, { unopened: { page: element('main'),
   morph(/** @type {any} */ target, /** @type {string} */ html) {
-    if (target !== root) return;
+    if (target !== rootOf()) return;
     if (html.includes('sr-main')) { seen.workspaces++; if (seen.fails) throw seen.fails; }
     seen.html = html;
   } } });
@@ -81,7 +84,7 @@ const until = async (/** @type {() => boolean} */ holds, /** @type {string} */ w
 function press(t) {
   assert.ok(seen.html.includes(`data-t="${t}"`), `the screen offers ${t}`);
   const el = Object.assign(element('button'), { dataset: { t }, closest: (/** @type {string} */ sel) => (sel === '[data-t]' ? el : null) });
-  for (const f of root.listeners.click) f({ target: el, preventDefault() {} });
+  for (const f of rootOf().listeners.click) f({ target: el, preventDefault() {} });
 }
 
 const CODE = `/workspace/agent-projects/${PROJECT}`, W = (await import('../js/data.js')).W.frontendIde.projects.unopened;
