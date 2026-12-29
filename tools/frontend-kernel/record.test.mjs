@@ -109,6 +109,16 @@ fs.writeFileSync(plainEntry, [
   'scenarioCaller(value, { cellId: null, parentCellId: null });',
 ].join('\n'));
 
+// A capture exists for a value the inline caps turn away, so its row has to survive the row budget
+// too. This one is past 8 KiB, the budget a recording with no retained pin runs under.
+const wideEntry = path.join(workspace, 'wide-entry.mjs');
+const wideValue = { rows: Array.from({ length: 400 }, (_, i) => ({ at: i, word: 'row number ' + i, on: i % 2 === 0 })) };
+fs.writeFileSync(wideEntry, [
+  "import { scenarioCaller } from '../../live-circuit/circuit/execution-cursor.js';",
+  `const value = ${JSON.stringify(wideValue)};`,
+  'scenarioCaller(value, { cellId: null, parentCellId: null });',
+].join('\n'));
+
 /** Run an entry with a capture config, and return its rows with the files it wrote. */
 function captured(name, argument, from = entry) {
   cleanKeeping();
@@ -145,6 +155,18 @@ test('a captured argument is written to the evidence folder, content-addressed, 
     const bound = bindInputs(evidence, row.retained.map(({ captured: _c, ...ref }) => ref));
     assert.deepEqual(bound.scenario.calls[0].args[0], { $retainedInput: row.retained[0].hash });
     assert.deepEqual(resolveInputs(bound), evidence);
+  } finally { cleanKeeping(); }
+});
+
+test('a captured argument past the row budget is still written', () => {
+  try {
+    assert.ok(Buffer.byteLength(JSON.stringify(wideValue)) > 8 * 1024,
+      'The case needs a value past the ordinary row budget');
+    const { rows, files } = captured('wide', 0, wideEntry);
+    assert.equal(files.length, 1, 'The evidence file is written');
+    assert.equal(rows.length, 1, 'A capture raises the row budget it is written under');
+    assert.deepEqual(rows[0].args[0], wideValue, 'The captured argument is kept whole');
+    assert.equal(rows[0].retained[0].captured, true);
   } finally { cleanKeeping(); }
 });
 

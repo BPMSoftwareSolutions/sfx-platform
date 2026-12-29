@@ -161,7 +161,9 @@ export function recordingOf() {
     modules.set(file, { exports: selected, hasDefault: names.$default === true });
   }
   if (!modules.size) throw Error('Frontend recording requires an explicitly selected module');
-  if ([...modules.values()].some(m => [...m.exports.values()].some(e => e.retained)))
+  // A pin and a capture both exist for a value the inline caps turn away, so a row that carries one
+  // has to survive the row budget as well. Raised for either, and for neither otherwise.
+  if ([...modules.values()].some(m => [...m.exports.values()].some(e => e.retained || e.capture)))
     budget = { bytes: wideBytes, row: wideRow };
   if ([...modules.values()].some(m => [...m.exports.values()].some(e => e.capture)) && !keeping)
     throw Error('Capturing an argument requires an evidence folder');
