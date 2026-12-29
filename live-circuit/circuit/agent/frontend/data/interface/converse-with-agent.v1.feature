@@ -4,7 +4,7 @@ Feature: Work with SideFX's agent in a conversation
   I want to ask, steer and stop the agent in one conversation, on any device
   So that I can follow its work, open what each line rests on, and pick it up where I left it.
 
-  Proposed 2026-12-28. The Coding agent opens on New conversation. My conversations are its list in the shell. The catalogue keeps each conversation; this device keeps only my screen.
+  The Coding agent opens on New conversation. My conversations are its list in the shell. The catalogue keeps each conversation; this device keeps only my screen.
 
   Background:
     Given the input agent-conversation-press.v1
@@ -36,12 +36,26 @@ Feature: Work with SideFX's agent in a conversation
       | evidence | run-reads                  | published reads | agent-conversation-press.v1 | workbench/js/reads.js      | Read the run or declaration a line names. Reading admits no run.           |
       | circuit  | sej-editor                 | module          | agent-conversation-press.v1 | sej-editor                 | Draw a run on its circuits, and a program a line names.                    |
 
+  @scenario:open-page @providers:conversation-js,list-agent-conversations
+  Scenario: Open the Coding agent
+    Given the engineer is signed in
+    When the engineer opens the Coding agent
+    Then the app's bars, the list's place and the composer stand before anything is read
+    And opening, switching and reloading send nothing
+
   @scenario:draw-conversation @providers:conversation-js,read-agent-conversation
   Scenario: Open a conversation
     Given the engineer has a conversation in the list
     When the engineer opens it
     Then the page shows each turn, what the agent did in it and how it finished
     And a turn still working shows Working and its seconds
+
+  @scenario:name-unread-conversation @providers:conversation-js,list-agent-conversations,read-agent-conversation
+  Scenario: See why a conversation could not be read
+    Given the API refuses a read, doesn't answer or answers what its contract doesn't allow
+    When the page would show the list or the conversation
+    Then it names the code instead
+    And the draft stays in the composer
 
   @scenario:conversation-address @providers:conversation-js
   Scenario: Return to a conversation by its address

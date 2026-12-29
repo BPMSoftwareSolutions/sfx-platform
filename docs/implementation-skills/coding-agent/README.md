@@ -12,6 +12,10 @@ and [test resumption](../../sla/authoring-sla.md#repair-and-resumption-evidence)
 The [Transform Agent guide](../../transform-agent/README.md) separates the observed
 mp3-editor failure from the proposed SEJ projects and acceptance cases.
 
+Every behavior of its page, `js/page.js`, stands in a canonical feature. Write the scenario before the code, then name it
+in the [line map](../../frontend-kernel/agent-page-traceability-2026-12-28.md#how-the-lines-are-linked). The
+[coverage check](../../../live-circuit/circuit/agent/frontend/page-coverage.test.mjs) names any function that has none.
+
 The coding agent is a place of the one shell, *Coding agent*, at `/circuit/agent` (a new conversation),
 `/circuit/agent?conversation=<id>` and `/circuit/agent?project=<id>` (a project's page). It is the same in the
 browser and the desktop app. One conversation with SideFX's agent fills the page, and the shell lists the person's

@@ -5,7 +5,7 @@
    "id":"ide-js","word":"Project code","kind":"module","side":"micro-frontend",
    "consumes":["run-project-request.v1","executive-report-page-request.v1","executive-financial-report.v1","software-build-result.v1"],
    "produces":["run-project-result.v1","executive-report-page-result.v1","executive-financial-report-request.v3","assemble-software-request.v1"],
-   "serves":["all-scenarios","run-experience","experience-controls","experience-source","standalone-application","application-source-tree","experience-review","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result"],
+   "serves":["all-scenarios","run-experience","experience-controls","experience-source","standalone-application","application-source-tree","experience-review","review-assembler","bound-coverage","built-page","import-page","live-input","working-circuit","watch-invocation","inspect-call","inspect-expressions","debug-visit","reopen-request","report-page","report-result","download-report"],
    "given":["I open a project from a run."],"when":["I choose a circuit or report."],"then":["I can see its result and inspect the evidence behind it."],
    "never":["Treat a missing result as a success."],"proven":{"by":"render","says":"Run opens the checked page and matching circuits."}
   },
@@ -366,6 +366,14 @@
    "given": "the report provider returned a result for my ticker",
    "when": "the page reaches its outcome",
    "then": ["I see the company, score, grade, save and delivery results","I can read the report sections and tables","Validation findings shows the errors and warnings even when the report is ready","Validation findings stays open while I inspect child calls","missing report content is shown as unavailable"],
+   "providers": ["ide-js"],
+   "implementation": ["report-page.js#reportDocument","report-page.js#reportPanel"],
+   "proof": "run-project.staging.test.mjs"
+  },
+  "download-report": {
+   "given": "the report for my ticker is open",
+   "when": "I press Download Markdown",
+   "then": ["I get a Markdown file named after the ticker","it holds the report exactly as the provider delivered it","the download sends no request","a report with missing or changed content offers no download"],
    "providers": ["ide-js"],
    "implementation": ["report-page.js#reportDocument","report-page.js#reportPanel"],
    "proof": "run-project.staging.test.mjs"

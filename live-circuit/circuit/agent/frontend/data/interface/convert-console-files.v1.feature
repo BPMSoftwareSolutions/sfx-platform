@@ -4,7 +4,7 @@ Feature: Convert the console's own files to SEJ
   I want to convert the console's files by rule and see what each one still lacks
   So that a file leaves only when its circuits do what it did.
 
-  Proposed 2026-12-28. Frontend kernel lists the console's files by folder. A conversion is read by rule and kept with its source digest. The original file stays in place; replacing it needs parity and fixtures.
+  Frontend kernel lists the console's files by folder. A conversion is read by rule and kept with its source digest. The original file stays in place; replacing it needs parity and fixtures.
 
   Background:
     Given the input console-file-conversion-request.v1
@@ -27,6 +27,7 @@ Feature: Convert the console's own files to SEJ
       | keep    | keep-sej-conversion   | capability      | console-file-conversion-request.v1  | keep-sej-conversion            | Keep the conversion with the file's path and digest.                        |
       | restore | read-sej-conversion   | published reads | console-file-conversion-request.v1  | read-sej-conversion            | Read the conversion kept for a file.                                        |
       | turn    | read-agent-conversation | published reads | console-file-conversion-request.v1 | read-agent-conversation       | Read the conversation the files were read in.                               |
+      | name    | ask-model             | capability      | console-file-conversion-request.v1  | ask-model                      | Propose what each step is for, from the lines it was written from.          |
       | run     | node-page             | platform        | console-file-conversion-request.v1  | kernel/js/live.js              | Run the SEJ in the page.                                                    |
       | circuit | sej-editor            | module          | console-file-conversion-request.v1  | sej-editor                     | Draw the circuits and light a fixture on them.                              |
 
@@ -43,6 +44,20 @@ Feature: Convert the console's own files to SEJ
     When the engineer opens Frontend kernel from that conversation
     Then the files show those readings, and only readings whose digests match
 
+  @scenario:open-file @providers:frontend-kernel-js,read-sej-conversion
+  Scenario: Open a file
+    Given the engineer sees the list of files
+    When the engineer opens one with the pointer or the keyboard
+    Then its original code shows in colour, beside its kept conversion when it has one
+    And opening it starts no conversion
+
+  @scenario:see-release @providers:frontend-kernel-js
+  Scenario: See which release the SEJ documents came from
+    Given the app holds installed SEJ documents
+    When the engineer opens Files
+    Then the list names the app's release beside the number of documents
+    And an app that can't name its release shows the number alone
+
   @scenario:convert-file @providers:frontend-kernel-js,parse-frontend-syntax,read-code-into-circuit
   Scenario: Convert one file
     Given a file is still code
@@ -58,12 +73,28 @@ Feature: Convert the console's own files to SEJ
     Then the file says when it was kept, and opens with that conversion next time
     And one the catalogue doesn't keep says it lasts until the page closes
 
+  @scenario:name-steps @providers:frontend-kernel-js,ask-model
+  Scenario: See what each step is for
+    Given every part of a file was written as SEJ
+    When the conversion finishes
+    Then the model proposes a name and a purpose for each step, marked Inferred
+    And the SEJ stays as the rules wrote it
+    And the conversion is kept even when no name is accepted
+
   @scenario:convert-remaining @providers:frontend-kernel-js,parse-frontend-syntax,keep-sej-conversion
   Scenario: Convert every remaining file
     Given some files are not converted
     When the engineer presses Convert remaining to SEJ
     Then the agent skips complete files, converts the rest and keeps each one
     And the page counts the files checked, partial and failed
+
+  @scenario:convert-changed @providers:frontend-kernel-js,read-sej-conversion,parse-frontend-syntax,keep-sej-conversion
+  Scenario: Convert only the files that are new or changed
+    Given some files have no kept conversion, or changed after theirs was kept
+    When the engineer presses Convert new and changed
+    Then the agent converts only those files and keeps each one
+    And a partial conversion of an unchanged file is left as it is
+    And the button counts those files, and goes away when there are none
 
   @scenario:stop-after-current @providers:frontend-kernel-js
   Scenario: Stop a batch without losing work
@@ -82,6 +113,29 @@ Feature: Convert the console's own files to SEJ
     Given several files stopped at the same unmet rule
     When the engineer presses Retry group
     Then only those files are read again
+
+  @scenario:learn-repair @providers:frontend-kernel-js,parse-frontend-syntax,node-page,keep-sej-conversion
+  Scenario: Learn from a file that was left incomplete before
+    Given an earlier reading of the same code was partial or failed
+    When the engineer converts the file again and every part of it becomes SEJ
+    Then the agent runs fixtures on each of its circuits
+    And once they all pass, the file says what was learned and keeps it with the conversion
+    And a fixture that doesn't pass teaches nothing
+
+  @scenario:retry-learned @providers:frontend-kernel-js,parse-frontend-syntax,keep-sej-conversion
+  Scenario: Retry the files a lesson matches
+    Given a file taught the agent a repair, and other files stopped at the same rule
+    When the engineer presses Retry learned patterns
+    Then each matching file is read once more
+    And a file counts as learned only when its own fixtures pass
+
+  @scenario:learn-from-run @providers:frontend-kernel-js,node-page,keep-sej-conversion
+  Scenario: Learn from an earlier run I name
+    Given a converted file is open
+    When the engineer enters an earlier run of it and presses Check fixtures and learn
+    Then the agent compares the two readings and runs the circuits' fixtures, and converts nothing again
+    And what it learned is saved with the conversion
+    And a run of other code, or one that left nothing incomplete, says No example saved
 
   @scenario:light-lines @providers:frontend-kernel-js,sej-editor
   Scenario: See the lines a part of the circuit came from

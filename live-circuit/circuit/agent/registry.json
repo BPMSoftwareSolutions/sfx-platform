@@ -294,6 +294,10 @@
   "frontend/data/interface/run-page.v1.feature",
   "frontend/data/interface/view-project-file.v1.feature",
   "frontend/data/interface/executive-report-ui.feature",
-    "frontend/data/interface/convert-console-files.v1.feature"
+  "frontend/data/interface/convert-console-files.v1.feature",
+  "frontend/data/interface/converse-with-agent.v1.feature",
+  "frontend/data/interface/inspect-conversion.v1.feature",
+  "frontend/data/interface/work-in-project.v1.feature",
+  "frontend/data/interface/edit-without-workspace.v1.feature"
  ]
 }

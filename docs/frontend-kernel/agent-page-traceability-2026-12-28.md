@@ -1,66 +1,52 @@
 # The coding agent's page.js: contracts, sides and scenarios
 
-**Audit record · December 28, 2026, brought up to date December 29.** Read at commit `0a231893`. No code was changed.
+**Audit record · December 28, 2026, brought up to date December 29.** `page.js` was read at commit `0a231893` and has not changed since.
 
-[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,246 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which Gherkin scenario each line serves. It is the groundwork for deciding whether to convert it to SEJ.
+[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,246 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which canonical scenario each line serves. It is the groundwork for deciding whether to convert it to SEJ.
 
 ## What it found
 
+- **Every line serves a canonical scenario.** On December 28 it was 64%. [What was added](#what-was-added) lists the 69 scenarios that closed the gap.
+- **A scenario says what should happen, not that it does.** Two of them [fail in Build today](#what-doesnt-hold).
 - **It is two pages in one file.** Lines 1–745 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
 - **All of it runs in the browser, and 29% of it does work that has to hold after the tab closes.** Saving a project is the main case.
-- **64% of the lines serve a canonical scenario.** Most of the rest is the conversation, which has no experience contract or canonical feature in this repository. [What isn't linked](#what-isnt-linked) lists it all.
-- **The links live in the line map, not in the code.** Nothing checks them, so new code can arrive without a scenario and nobody is told.
-- **327 lines belong to the project screen used before December 22.** From the code, no normal path opens it. This was not checked in the running app.
+- **327 lines are the project editor used before December 22.** It now appears only when a project's workspace can't be drawn, and nothing on the screen says so.
 - **It can't be converted as it stands.** The rule reader writes no circuit from it: 439 places are left as code and 47 dependencies are unresolved.
 
-## Every line, by what covers it
+## How the lines are linked
 
-| Covered by | Lines | Share |
-| --- | ---: | ---: |
-| A canonical scenario of Project code | 2,725 | 64.2% |
-| Nothing. Each line has a scenario proposed below. | 531 | 12.5% |
-| The older project screen | 327 | 7.7% |
-| A draft feature under `docs/` only | 260 | 6.1% |
-| Shared plumbing, covered through what calls it | 246 | 5.8% |
-| sfx-api's feature only, as the provider | 157 | 3.7% |
+The [line map](agent-page-traceability-2026-12-28/map.json) holds 172 ranges. Each line is in exactly one, and each range names at least one scenario in a feature Project code registers. Imports, state and helpers name the scenarios they exist for. Where sfx-api's feature holds the provider's half, the range names that too.
 
-The [line map](agent-page-traceability-2026-12-28/map.json) holds 171 ranges. Each line is in exactly one, and every scenario it names was found in its feature file. Each range also names the functions it stands in, so it can be found again after the lines move.
+The [coverage check](../../live-circuit/circuit/agent/frontend/page-coverage.test.mjs) fails when:
 
-The links are a reading of the code against the scenarios. They don't show that a scenario is fulfilled; the [fulfillment gate](../fulfillment/README.md) decides that. Inside the file, only eight places name a feature, and five of them name a scenario. No default test runs `page.js`. The contracts' `implementation` and `proof` links all name the modules it calls.
+- a range names no scenario, or one that isn't in a registered feature;
+- the page declares a function or value that no range names.
 
-## What isn't linked
+It can't see new behavior added inside a function that is already mapped. Whoever adds it writes the scenario first.
 
-### The conversation: 581 lines
+The links are a reading of the code against the scenarios. The [fulfillment gate](../fulfillment/README.md) decides whether a scenario is fulfilled.
 
-All of lines 1–745 except the shared plumbing and one line that opens the agent on a project. sfx-api's feature covers what the backend answers for 157 of them. Nothing canonical covers what the page does. The [proposed feature](../coding-agent/converse-with-agent.v1.feature) has a scenario for every part.
+## What was added
 
-### Project code and Frontend kernel: 107 lines
+| Feature | Scenarios added | What they cover |
+| --- | ---: | --- |
+| [Work with SideFX's agent in a conversation](../../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.feature) | 27, new | The conversation, lines 1–745 |
+| [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature) | 9, new | Addresses, Back, theme, windows and panels, the agent's window, a command that isn't published, an answer that differs |
+| [Inspect how a file became SEJ](../../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.feature) | 12, new | Selecting code, following it to its steps, reviewing names and boundaries, links |
+| [Keep working on a project when its workspace can't open](../../live-circuit/circuit/agent/frontend/data/interface/edit-without-workspace.v1.feature) | 12, new | The project editor used before December 22 |
+| [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature) | 7 | Opening a file, the release, new and changed files, step names, learning a repair |
+| [Start a project in Project code](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature) | 1 | Reusing a saved page |
+| [Build and run the software from a source run](../../live-circuit/circuit/agent/frontend/data/interface/run-project.v1.feature) | 1 | Downloading the report |
 
-| Behavior | Where | Lines | Proposed scenario |
-| --- | --- | ---: | --- |
-| Waits when a command isn't published | `catalogueListed`, `readServed`, `needPress` | 38 | `wait-for-command` |
-| Adds a script brought from a conversation and saves it | `frontendRead`, `edits` | 36 | `take-script-to-project` |
-| Keeps the window arrangement on this device | `keptLayout`, `keepLayout`, `frontendRead` | 11 | `keep-arrangement` |
-| Goes back through a project's views | the `popstate` listener | 6 | `walk-back` |
-| Opens and closes the agent on a project | `docked`, `showProject`, `projectPress` | 5 | `agent-window` |
-| Shows where the catalogue's answer differs from the page's prediction | `needPress` | 4 | `answer-differs` |
-| Downloads the report as Markdown | `projectPress` | 2 | `download-report` |
-| Names the release the app was built from | `frontendRead` | 2 | `see-release` |
-| Redraws when the theme changes | the `theme` listener | 2 | `change-theme` |
-| Converts new and changed files | `frontendAction` | 1 | `convert-changed` |
+Each is registered in [`registry.json`](../../live-circuit/circuit/agent/registry.json) and served as text.
 
-One of the agent's five lines, in `projectPress`, answers a press that no window of a project draws.
+Four of these behaviors were first proposed for [Build software](../../live-circuit/circuit/agent/frontend/data/resolution/features/build-software.v1.feature) and [Arrange the windows](../../live-circuit/circuit/agent/frontend/data/resolution/features/arrange-workspace.v1.feature). They stand in "Keep my place while I work in a project" instead. Every scenario in those two features is a step of a recorded scene, and these four have no recording.
 
-### Drafts only: 260 lines
+The earlier drafts stay as design examples: [inspection](inspect-conversion.feature), [repair](repair-transitions.feature), [page initialization](page-initialization.feature), [schema conversion](schema-conversion.feature) and [page project](page-project.feature). The canonical features above are the ones to follow.
 
-| Behavior | Where | Draft |
-| --- | --- | --- |
-| Converting a file by rule, and learning from a run | `convertCode`, `learnFromRun` | [Repair](repair-transitions.feature), [page initialization](page-initialization.feature), [schema conversion](schema-conversion.feature) |
-| Inspecting a conversion | `readKept`, `pickSource`, `reviewPress`, `frontendClick`, part of `frontendAction` | [Inspection](inspect-conversion.feature) |
-| Reusing a saved page when a library is imported | `savedPage` in `importGithub` | [Page project](page-project.feature) |
-| Resizing the panels inside a window | `frameProject` | [Page project](page-project.feature) |
+## What doesn't hold
 
-The first two rows would take scenario ids and consumer contracts beside [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature).
+`wait-for-command` and `answer-differs` fail in Build. The page keeps the message and opens the Inspector, but the Inspector never draws it, so the press seems to do nothing. Transform and Verify draw both. The gap is in `dock` in [`resolution-view.js`](../../live-circuit/circuit/agent/js/resolution-view.js), not in `page.js`. The [failing cases](../../live-circuit/circuit/agent/frontend/work-in-project.test.mjs) are kept until Build draws them. They draw each view from the design's data; the running app was not checked.
 
 ## Upstream: who depends on it
 
@@ -72,7 +58,7 @@ The first two rows would take scenario ids and consumer contracts beside [Conver
 | [Run and report behavior](../../live-circuit/circuit/agent/frontend/data/project-behavior.json) | Running the page, requests, reports and replays |
 | [Coding agent](../../live-circuit/circuit/api-catalogue/data/consumers/coding-agent.json) and [frontend kernel](../../live-circuit/circuit/api-catalogue/data/consumers/frontend-kernel.json) in the API catalogue | Use cases and needs, not Gherkin |
 
-The conversation is missing from this list. Its only Gherkin is `features/coding-agent-conversations.feature` in sfx-api, which describes what the backend answers.
+The conversation's screen has its own feature here, and sfx-api's `features/coding-agent-conversations.feature` describes what the backend answers.
 
 ## Downstream: what it depends on
 
@@ -94,9 +80,9 @@ The commands are listed in [`commands.json`](../../live-circuit/circuit/agent/da
 
 | Side | Lines | Share |
 | --- | ---: | ---: |
-| Screen: draws, or turns a press into what is shown | 1,224 | 28.8% |
+| Screen: draws, or turns a press into what is shown | 1,232 | 29.0% |
 | Browser: storage, frames, files, the address, timers | 622 | 14.6% |
-| Calls: asks a capability and shows its answer | 1,052 | 24.8% |
+| Calls: asks a capability and shows its answer | 1,044 | 24.6% |
 | Process: decides something that must outlast the tab | 1,237 | 29.1% |
 | Shared | 111 | 2.6% |
 
@@ -111,93 +97,11 @@ The process lines are where backend work sits in the page:
 
 These need capabilities declared in the catalogue. None needs a change to the API host or the SDA kernel. The first is a save that names the revision it expects and is refused when the project has moved on.
 
-## Proposed scenarios
+## The project editor used before December 22
 
-These cover the 531 lines nothing covers, and the page's side of the 157 only sfx-api covers. All are proposals. None joins an experience contract until the owner approves it. [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature) was proposed here too. It was registered on December 28 and now counts as canonical.
+Since December 22 every project opens in its workspace. The earlier editor's code is still here, with its playback, drawings and file dropping. It is drawn in one case: the project was read, and an error stopped its workspace from being drawn. The page then shows the earlier editor and doesn't say what went wrong.
 
-- [Work with SideFX's agent in a conversation](../coding-agent/converse-with-agent.v1.feature): 25 scenarios.
-- Nine more belong to features that already exist:
-
-```gherkin
-  # Build software from a new SEJ project
-  @scenario:wait-for-command @providers:ide-js
-  Scenario: Wait for a command that isn't published
-    Given the catalogue doesn't publish a command a press needs
-    When the engineer presses it
-    Then Build names the missing command and starts nothing
-    And the same press works once the command is published
-
-  @scenario:answer-differs @providers:verify-circuit-coverage,ide-js
-  Scenario: See an answer that differs from the one Build expected
-    Given Build worked out what a press should answer
-    When the catalogue's capability answers something else
-    Then Build shows the observed answer beside the expected one, each with its contract
-    And the project stays as it was before the press
-
-  # Arrange the windows of the workspace
-  @scenario:keep-arrangement @providers:workspace-layout-js
-  Scenario: Find the windows where I left them
-    Given the engineer arranged the windows of a project
-    When the engineer opens a project again on this device
-    Then every window stands where it was left
-
-  @scenario:agent-window @providers:workspace-layout-js
-  Scenario: Open and close the agent from the shell
-    Given a project is open in the workspace
-    When the engineer presses Agent in the shell
-    Then the agent's window joins the workspace where the layout keeps it
-    And a project in Build shows its Inspector there instead
-    And pressing Agent again takes the window away and keeps what was said
-
-  # Read a project file as SEJ JSON or as a circuit
-  @scenario:walk-back @providers:ide-js
-  Scenario: Go back to the view I came from
-    Given the engineer moved from one view of a project to another
-    When the engineer presses Back in the browser
-    Then the earlier view opens on the project as it stands, and nothing runs
-
-  @scenario:change-theme @providers:ide-js
-  Scenario: Change the theme without losing my place
-    Given I am editing a project or using its running application
-    When I choose the Dark or Light theme
-    Then the project is drawn in that theme
-    And my edits, my selection and the running application stay as they were
-    And nothing runs and nothing is saved
-
-  # Build and run the software from a source run
-  @scenario:download-report @providers:ide-js
-  Scenario: Keep a copy of the report I am reading
-    Given the report for my ticker is open
-    When I press Download Markdown
-    Then I get a Markdown file named after the ticker
-    And it holds the report exactly as the provider delivered it
-    And the download sends no request
-    And a report with missing or changed content offers no download
-
-  # Convert the console's own files to SEJ
-  @scenario:convert-changed @providers:frontend-kernel-js,read-sej-conversion,parse-frontend-syntax,keep-sej-conversion
-  Scenario: Convert only the files that are new or changed
-    Given some files have no kept conversion, or changed after theirs was kept
-    When the engineer presses Convert new and changed
-    Then the agent converts only those files and keeps each one
-    And a partial conversion of an unchanged file is left as it is
-    And the button counts those files, and goes away when there are none
-
-  @scenario:see-release @providers:frontend-kernel-js
-  Scenario: See which release the SEJ documents came from
-    Given the app holds installed SEJ documents
-    When the engineer opens Files
-    Then the list names the app's release beside the number of documents
-    And an app that can't name its release shows the number alone
-```
-
-Two of these don't hold in Build today: `wait-for-command` and `answer-differs`. The page records the notice and opens the Inspector, but the Inspector never draws it, so the press seems to do nothing. The same notices are drawn in the agent's window in Transform and Verify. This was seen by drawing each view from the design's data, not in the running app. The gap is in `dock` in [`resolution-view.js`](../../live-circuit/circuit/agent/js/resolution-view.js), not in `page.js`.
-
-## The older project screen
-
-Since December 22 every project opens in the new experience. The older screen's state is dropped as a project opens, so its editor, playback, drawings and file dropping have nothing to act on. The one path left is an error while a project opens.
-
-Two things still describe it: [page-project.feature](page-project.feature) and the [panel check](../../tools/frontend-kernel/page/project-panels.mjs). No canonical scenario covers saving a named drawing or dropping files on a project. The owner decides whether each is retired or written into a canonical feature.
+[Keep working on a project when its workspace can't open](../../live-circuit/circuit/agent/frontend/data/interface/edit-without-workspace.v1.feature) describes it, so every line has a scenario. It stands in a file of its own, so the feature and the code can be retired together. The owner decides whether to keep it.
 
 ## Converting it
 
@@ -210,13 +114,13 @@ Convert it by responsibility, never whole. The [migration rules](../implementati
 | Conversation | 591 | 36 |
 | Console files and inspection | 574 | 183 |
 | Running a page, requests and reports | 509 | 0 |
-| Older project screen | 327 | 120 |
+| Earlier project editor | 327 | 120 |
 | New project | 318 | 179 |
 | Saving | 248 | 216 |
 | Shared | 246 | 0 |
 
-1. Decide on the older screen, so nobody converts code that is about to go.
-2. Approve or correct the proposed scenarios, so every part has a contract to be converted against.
+1. Decide on the earlier editor, so nobody converts code that is about to go.
+2. Repair the two scenarios Build doesn't hold.
 3. Declare the project save that names its revision, then move the page's several saves onto it.
 4. Split the file by the responsibilities above, each behind its scenarios.
 5. Convert the modules it imports first. Of its 47 unresolved dependencies, 45 are files that are themselves incomplete.

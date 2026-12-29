@@ -276,3 +276,12 @@ Feature: Build and run the software from a source run
     And Validation findings shows the errors and warnings even when the report is ready
     And Validation findings stays open while I inspect child calls
     And missing report content is shown as unavailable
+
+  @scenario:download-report @providers:ide-js
+  Scenario: Keep a copy of the report I am reading
+    Given the report for my ticker is open
+    When I press Download Markdown
+    Then I get a Markdown file named after the ticker
+    And it holds the report exactly as the provider delivered it
+    And the download sends no request
+    And a report with missing or changed content offers no download

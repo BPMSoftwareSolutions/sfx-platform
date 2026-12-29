@@ -22,9 +22,9 @@ test('the feature is Project code\'s own interface decision: registered, served 
 
 test('every step of the scene is one scenario, in the order the screen offers them', () => {
   assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), [
-    'restore-saved', 'open-conversation-reading', 'convert-file', 'keep-conversion', 'convert-remaining',
-    'stop-after-current', 'pause-unread', 'retry-pattern', 'light-lines', 'play-fixture', 'try-live',
-    'open-document', 'walk-history']);
+    'restore-saved', 'open-conversation-reading', 'open-file', 'see-release', 'convert-file', 'keep-conversion', 'name-steps',
+    'convert-remaining', 'convert-changed', 'stop-after-current', 'pause-unread', 'retry-pattern', 'learn-repair', 'retry-learned',
+    'learn-from-run', 'light-lines', 'play-fixture', 'try-live', 'open-document', 'walk-history']);
 });
 
 test('what a conversion is asked for, and the outcomes it ends at', () => {

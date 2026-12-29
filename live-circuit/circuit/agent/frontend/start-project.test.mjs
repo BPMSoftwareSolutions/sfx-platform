@@ -31,10 +31,11 @@ const create = (html) => html.match(/<button[^>]*data-t="project:create"[^>]*>/g
 const waitsSaid = (/** @type {string} */ what) => W.waits.said.replace('{what}', what);
 
 test('the feature is Project code\'s own interface decision: registered, served as text and read by the one engine', () => {
-  assert.deepEqual(registry.interface, [FILE, RUN, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature','frontend/data/interface/executive-report-ui.feature', 'frontend/data/interface/convert-console-files.v1.feature']);
+  assert.deepEqual(registry.interface, [FILE, RUN, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature','frontend/data/interface/executive-report-ui.feature', 'frontend/data/interface/convert-console-files.v1.feature',
+    'frontend/data/interface/converse-with-agent.v1.feature', 'frontend/data/interface/inspect-conversion.v1.feature', 'frontend/data/interface/work-in-project.v1.feature', 'frontend/data/interface/edit-without-workspace.v1.feature']);
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
-  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused']);
+  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'reuse-saved-page', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused']);
   assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository', 'run']);
 });
 
@@ -94,6 +95,7 @@ test('run-project.v1 binds the controls, input schema and providers to the regis
     'report-replay': ['run-reads','sej-editor'],
     'report-live': ['run-scenario-circuit','run-stream'],
     'report-result': ['ide-js'],
+    'download-report': ['ide-js'],
   });
   assert.deepEqual(new Set(Object.values(uses).flat()), new Set(run.providers.map((/** @type {any} */ p) => p.id)));
 });

@@ -47,6 +47,14 @@ Feature: Start a project in Project code
     When the engineer presses Create
     Then the repository is read at its commit into a project named after it, and it opens in Transform
 
+  @scenario:reuse-saved-page @providers:ide-js,read-public-source-repository,arrange-agent-conversation,send-agent-message
+  Scenario: Open a library with the page I already made for it
+    Given the repository has no page of its own, and I keep a project with its name
+    When I leave Reuse my saved page checked and press Create
+    Then my page joins the new project only when its library matches the repository's files exactly
+    And my saved drawings stay in the project they belong to
+    And without a match the repository opens alone
+
   @scenario:select-shown @providers:ide-js
   Scenario: Select every capability my search shows
     Given I choose Estate capabilities and my search shows several
