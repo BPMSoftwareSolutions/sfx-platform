@@ -1,31 +1,66 @@
 # The coding agent's page.js: contracts, sides and scenarios
 
-**Audit record · December 28, 2026.** Read at commit `9e3c8deb`. No code was changed.
+**Audit record · December 28, 2026, brought up to date December 29.** Read at commit `0a231893`. No code was changed.
 
-[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,157 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which Gherkin scenario each line serves. It is the groundwork for deciding whether to convert it to SEJ.
+[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,246 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which Gherkin scenario each line serves. It is the groundwork for deciding whether to convert it to SEJ.
 
 ## What it found
 
-- **It is two pages in one file.** Lines 1–743 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
+- **It is two pages in one file.** Lines 1–745 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
 - **All of it runs in the browser, and 29% of it does work that has to hold after the tab closes.** Saving a project is the main case.
-- **57% of the lines serve a canonical scenario.** The conversation has no experience contract or feature in this repository.
-- **319 lines belong to the project screen used before December 22.** From the code, no normal path opens it. This was not checked in the running app.
-- **It can't be converted as it stands.** The rule reader writes no circuit from it: 428 places are left as code and 45 dependencies are unresolved.
+- **64% of the lines serve a canonical scenario.** Most of the rest is the conversation, which has no experience contract or canonical feature in this repository. [What isn't linked](#what-isnt-linked) lists it all.
+- **The links live in the line map, not in the code.** Nothing checks them, so new code can arrive without a scenario and nobody is told.
+- **327 lines belong to the project screen used before December 22.** From the code, no normal path opens it. This was not checked in the running app.
+- **It can't be converted as it stands.** The rule reader writes no circuit from it: 439 places are left as code and 47 dependencies are unresolved.
 
 ## Every line, by what covers it
 
 | Covered by | Lines | Share |
 | --- | ---: | ---: |
-| A canonical scenario of Project code | 2,383 | 57.3% |
-| Nothing until now. A scenario is proposed below. | 811 | 19.5% |
-| The older project screen | 319 | 7.7% |
-| Shared plumbing, covered through what calls it | 244 | 5.9% |
-| A draft feature under `docs/` only | 243 | 5.8% |
-| sfx-api's feature only, as the provider | 157 | 3.8% |
+| A canonical scenario of Project code | 2,728 | 64.2% |
+| Nothing. All but 12 lines have a scenario proposed below. | 528 | 12.4% |
+| The older project screen | 327 | 7.7% |
+| A draft feature under `docs/` only | 260 | 6.1% |
+| Shared plumbing, covered through what calls it | 246 | 5.8% |
+| sfx-api's feature only, as the provider | 157 | 3.7% |
 
-The [line map](agent-page-traceability-2026-12-28/map.json) holds 139 ranges. Each line is in exactly one, and every scenario it names was found in its feature file. The links are a reading of the code against the scenarios. They don't show that a scenario is fulfilled; the [fulfillment gate](../fulfillment/README.md) decides that.
+The [line map](agent-page-traceability-2026-12-28/map.json) holds 167 ranges. Each line is in exactly one, and every scenario it names was found in its feature file. Each range also names the functions it stands in, so it can be found again after the lines move.
 
-Only four places in the file name a feature or a scenario, and between them they name five scenarios. No default test runs `page.js`. The contracts' `implementation` and `proof` links all name the modules it calls.
+The links are a reading of the code against the scenarios. They don't show that a scenario is fulfilled; the [fulfillment gate](../fulfillment/README.md) decides that. Inside the file, only eight places name a feature, and five of them name a scenario. No default test runs `page.js`. The contracts' `implementation` and `proof` links all name the modules it calls.
+
+## What isn't linked
+
+### The conversation: 582 lines
+
+All of lines 1–745 except the shared plumbing. sfx-api's feature covers what the backend answers for 157 of them. Nothing canonical covers what the page does. The [proposed feature](../coding-agent/converse-with-agent.v1.feature) has a scenario for every part.
+
+### Project code and Frontend kernel: 103 lines
+
+| Behavior | Where | Lines | Scenario |
+| --- | --- | ---: | --- |
+| Waits when a command isn't published | `catalogueListed`, `readServed`, `needPress` | 38 | `wait-for-command`, proposed |
+| Adds a script brought from a conversation and saves it | `frontendRead`, `edits` | 36 | `take-script-to-project`, proposed |
+| Keeps the window arrangement on this device | `keptLayout`, `keepLayout`, `frontendRead` | 11 | `keep-arrangement`, proposed |
+| Goes back through a project's views | the `popstate` listener | 6 | `walk-back`, proposed |
+| Shows where the catalogue's answer differs from the page's prediction | `needPress` | 4 | None |
+| Downloads the report as Markdown | `projectPress` | 2 | None |
+| Asks which commit the app was built at | `frontendRead` | 2 | None |
+| Redraws when the theme changes | the `theme` listener | 2 | None |
+| Converts new and changed files | `frontendAction` | 1 | None |
+| Opens the agent from a project | `projectPress` | 1 | None |
+
+No canonical or draft feature states the six marked None. All six sit inside larger ranges that the first version of this map counted as linked or proposed.
+
+### Drafts only: 260 lines
+
+| Behavior | Where | Draft |
+| --- | --- | --- |
+| Converting a file by rule, and learning from a run | `convertCode`, `learnFromRun` | [Repair](repair-transitions.feature), [page initialization](page-initialization.feature), [schema conversion](schema-conversion.feature) |
+| Inspecting a conversion | `readKept`, `pickSource`, `reviewPress`, `frontendClick`, part of `frontendAction` | [Inspection](inspect-conversion.feature) |
+| Reusing a saved page when a library is imported | `savedPage` in `importGithub` | [Page project](page-project.feature) |
+| Resizing the panels inside a window | `frameProject` | [Page project](page-project.feature) |
+
+The first two rows would take scenario ids and consumer contracts beside [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature).
 
 ## Upstream: who depends on it
 
@@ -59,17 +94,17 @@ The commands are listed in [`commands.json`](../../live-circuit/circuit/agent/da
 
 | Side | Lines | Share |
 | --- | ---: | ---: |
-| Screen: draws, or turns a press into what is shown | 1,204 | 29.0% |
-| Browser: storage, frames, files, the address, timers | 611 | 14.7% |
-| Calls: asks a capability and shows its answer | 1,013 | 24.4% |
-| Process: decides something that must outlast the tab | 1,220 | 29.3% |
-| Shared | 109 | 2.6% |
+| Screen: draws, or turns a press into what is shown | 1,224 | 28.8% |
+| Browser: storage, frames, files, the address, timers | 622 | 14.6% |
+| Calls: asks a capability and shows its answer | 1,052 | 24.8% |
+| Process: decides something that must outlast the tab | 1,237 | 29.1% |
+| Shared | 111 | 2.6% |
 
 The process lines are where backend work sits in the page:
 
 | Work | Where | Why it matters |
 | --- | --- | --- |
-| Saving a project | `keepWritten`, `keepVerified`, `saveRepair`, and more in `editBinding` and `drawingPress` | Each follows its own rules. None sends the revision it expects, so two windows can save over each other. The page checks before and after, and can only report it. |
+| Saving a project | `keepWritten`, `keepVerified`, `saveRepair`, `saveComponent`, and more in `editBinding` and `drawingPress` | Each follows its own rules. None sends the revision it expects, so two windows can save over each other. The page checks before and after, and can only report it. |
 | Running Transform, Build, Verify, Publish and Execute | `projectVerb`, `compileProjectFeature`, `bindBuildPorts` | The tab holds the sequence. A closed tab relies on the next one to resume from the checkpoint. |
 | Making a project | `makeProject`, `createEstate`, `importGithub` | Several commands in order. If the tab closes, the project can be left half made. |
 | Converting the console's files | `convertRemaining`, `convertCode` | The queue lives in the tab, which has to stay open. |
@@ -78,10 +113,9 @@ These need capabilities declared in the catalogue. None needs a change to the AP
 
 ## Proposed scenarios
 
-These cover the 811 lines nothing covered, and the page's side of the 157 only sfx-api covers. All are proposals. None joins an experience contract until the owner approves it.
+These cover 516 of the 528 lines nothing covers, and the page's side of the 157 only sfx-api covers. All are proposals. None joins an experience contract until the owner approves it. [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature) was proposed here too. It was registered on December 28 and now counts as canonical.
 
 - [Work with SideFX's agent in a conversation](../coding-agent/converse-with-agent.v1.feature): 25 scenarios.
-- [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature): 13 scenarios. Registered as Project code's own interface decision on 2026-12-28; it is no longer a proposal. The drafts for [inspection](inspect-conversion.feature), [repair](repair-transitions.feature), [page initialization](page-initialization.feature) and [schema conversion](schema-conversion.feature) would take scenario ids and consumer contracts beside it.
 - Three more belong to features that already exist:
 
 ```gherkin
@@ -120,19 +154,19 @@ Convert it by responsibility, never whole. The [migration rules](../implementati
 
 | Responsibility | Lines | Of which process |
 | --- | ---: | ---: |
-| Project screen: open, draw, edit, debug, arrange | 729 | 77 |
+| Project screen: open, draw, edit, debug, arrange | 757 | 79 |
 | The verbs and their providers | 676 | 424 |
 | Conversation | 591 | 36 |
-| Console files and inspection | 580 | 183 |
-| Running a page, requests and reports | 473 | 0 |
-| New project | 323 | 190 |
-| Older project screen | 319 | 120 |
-| Shared | 244 | 0 |
-| Saving | 222 | 190 |
+| Console files and inspection | 574 | 183 |
+| Running a page, requests and reports | 509 | 0 |
+| Older project screen | 327 | 120 |
+| New project | 318 | 179 |
+| Saving | 248 | 216 |
+| Shared | 246 | 0 |
 
 1. Decide on the older screen, so nobody converts code that is about to go.
 2. Approve or correct the proposed scenarios, so every part has a contract to be converted against.
 3. Declare the project save that names its revision, then move the page's several saves onto it.
 4. Split the file by the responsibilities above, each behind its scenarios.
-5. Convert the modules it imports first. Of its 45 unresolved dependencies, 43 are files that are themselves incomplete.
+5. Convert the modules it imports first. Of its 47 unresolved dependencies, 45 are files that are themselves incomplete.
 6. Convert each part as its dependencies close.
