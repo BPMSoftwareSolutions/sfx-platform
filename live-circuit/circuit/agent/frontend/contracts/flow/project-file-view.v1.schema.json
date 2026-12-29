@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-file-view.v1.json",
+  "title": "Read a project file as SEJ JSON or as a circuit: where the view ends",
+  "description": "Exactly the outcomes of view-project-file.v1, as its canonical feature declares them. The feature settles the statuses and nothing else, so what a consumer carries beside the status is declared by the feature that adds it.",
+  "type": "object",
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "project-file-view.v1"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "SHOWN",
+        "NEEDS_EDIT"
+      ],
+      "description": "SHOWN (success): The selected view shows the current file. NEEDS_EDIT (failure): The editor shows the error beside the SEJ JSON."
+    }
+  }
+}

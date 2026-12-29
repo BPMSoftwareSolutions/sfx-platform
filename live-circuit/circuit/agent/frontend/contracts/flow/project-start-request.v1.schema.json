@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-start-request.v1.json",
+  "title": "Start a project in Project code: what Create asks",
+  "description": "Exactly the input of start-project.v1, as its canonical feature declares it: one way to start a project, saying what it starts from. Every field, its type and its schema are the feature's own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "name",
+    "start",
+    "capabilities",
+    "interface",
+    "repository",
+    "run"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "project-start-request.v1"
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The project's name, as the engineer types it; null for a repository named after itself."
+    },
+    "start": {
+      "type": "string",
+      "enum": [
+        "software",
+        "repository",
+        "estate",
+        "run",
+        "empty"
+      ],
+      "description": "What the engineer chose in Starts from."
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "capabilityId",
+          "namespaceId",
+          "definitionDigest"
+        ]
+      },
+      "description": "The estate capabilities selected together, empty for other starts."
+    },
+    "interface": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "cli",
+        "ui",
+        "api",
+        "agent",
+        null
+      ],
+      "description": "How users reach new software, ui for a run with a user interface, or null."
+    },
+    "repository": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300,
+      "description": "The public GitHub repository's address, at a full commit if given; null for any other start."
+    },
+    "run": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9-]{8,80}$",
+      "description": "The run ID entered or read from an Explorer link, or null for any other start."
+    }
+  }
+}

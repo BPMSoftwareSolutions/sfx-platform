@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/console-file-conversion-request.v1.json",
+  "title": "Convert the console's own files to SEJ: what the engineer asks of a file",
+  "description": "Exactly the input of convert-console-files.v1, as its canonical feature declares it: the console's files converted by rule, and what each one still lacks. Every field, its type and its schema are the feature's own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "path",
+    "digest",
+    "pattern"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "console-file-conversion-request.v1"
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 400,
+      "description": "The file to convert; null for every remaining file."
+    },
+    "digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The SHA-256 of the source the engineer is looking at."
+    },
+    "pattern": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200,
+      "description": "The unmet rule whose files to retry; null for the whole list."
+    }
+  }
+}

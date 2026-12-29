@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-start-result.v1.json",
+  "title": "Start a project in Project code: where it ends",
+  "description": "Exactly the outcomes of start-project.v1, as its canonical feature declares them. The feature settles the statuses and nothing else, so what a consumer carries beside the status is declared by the feature that adds it.",
+  "type": "object",
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "project-start-result.v1"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "OPENED",
+        "REFUSED"
+      ],
+      "description": "OPENED (success): Identity made the project and it opened in Build, Transform or the debugger. REFUSED (failure): The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again."
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/run-page-result.v1.json",
+  "title": "Run an SEJ project in Project code: where the run ends",
+  "description": "Exactly the outcomes of run-page.v1, as its canonical feature declares them. What the run displayed is its own record, run-output.v1, which the display and inspect steps take; this says only where the press ended, so what a consumer carries beside the status is declared by the feature that adds it.",
+  "type": "object",
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "run-page-result.v1"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "SHOWN",
+        "UNAVAILABLE"
+      ],
+      "description": "SHOWN (success): Live preview shows the page and its outcome. UNAVAILABLE (failure): The page could not open and the engineer sees why."
+    }
+  }
+}

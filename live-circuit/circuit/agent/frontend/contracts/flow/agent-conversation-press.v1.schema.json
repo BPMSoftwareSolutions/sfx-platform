@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/agent-conversation-press.v1.json",
+  "title": "Work with SideFX's agent in a conversation: what a press asks",
+  "description": "Exactly the input of converse-with-agent.v1, as its canonical feature declares it: asking, steering and stopping the agent in one conversation, on any device. Every field, its type and its schema are the feature's own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "conversationId",
+    "project",
+    "text",
+    "attachment",
+    "as"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "agent-conversation-press.v1"
+    },
+    "conversationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "description": "The conversation open, as the catalogue names it; null for a new one."
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "description": "The project whose page is open; null when none is."
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "What the engineer wrote, up to 8000 characters."
+    },
+    "attachment": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The file attached, by name, size and SHA-256; null when none is."
+    },
+    "as": {
+      "type": "string",
+      "enum": [
+        "turn",
+        "steer",
+        "queue"
+      ],
+      "description": "Whether the message starts a turn, steers the running one or waits for it."
+    }
+  }
+}

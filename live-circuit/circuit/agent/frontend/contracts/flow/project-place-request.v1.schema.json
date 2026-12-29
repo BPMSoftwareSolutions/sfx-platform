@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-place-request.v1.json",
+  "title": "Keep my place while I work in a project: the address and the press",
+  "description": "Exactly the input of work-in-project.v1, as its canonical feature declares it: a project stays where it was left, and each press says what it waits for. Every field, its type and its schema are the feature's own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "project",
+    "view",
+    "press"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "project-place-request.v1"
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "description": "The project the address names; null for the list of projects."
+    },
+    "view": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 40,
+      "description": "The view the address names; null for the project's first view."
+    },
+    "press": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300,
+      "description": "What the engineer pressed; null when the project is only opened."
+    }
+  }
+}

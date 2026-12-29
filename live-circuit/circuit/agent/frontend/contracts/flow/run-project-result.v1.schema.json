@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/run-project-result.v1.json",
+  "title": "Build and run the software from a source run: where it ends",
+  "description": "Exactly the outcomes of run-project.v1, as its canonical feature declares them. The feature settles the statuses and nothing else, so what a consumer carries beside the status is declared by the feature that adds it.",
+  "type": "object",
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "run-project-result.v1"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "READY",
+        "BLOCKED"
+      ],
+      "description": "READY (success): The requested work completed. BLOCKED (failure): The project says what is missing or failed."
+    }
+  }
+}

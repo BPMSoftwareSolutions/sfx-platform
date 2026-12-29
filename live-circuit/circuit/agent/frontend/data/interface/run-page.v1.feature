@@ -8,13 +8,14 @@ Feature: Run an SEJ project in Project code
 
   Background:
     Given the input software-manifest.v1
-      | field   | type   | what it is                       | schema                         |
-      | project | string | The project the engineer opened. | {"type":"string","minLength":1} |
-      | entry   | object | The assembled page entry.        | {"type":"object"}              |
-      | files   | array  | The files Build kept by digest.  | {"type":"array","minItems":1}  |
-      | kernels | array  | The bound providers.             | {"type":"array"}               |
+      | field     | type   | what it is | schema |
+      | project   | string | The project the engineer opened. | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80} |
+      | interface | string | How its user reaches the software. | {"type":"string","enum":["cli","ui","api","agent"]} |
+      | entry     | object | The assembled page entry, taking the feature's input contract and answering its outcome contract. | {"type":"object","additionalProperties":false,"required":["kind","circuit","takes","answers"],"properties":{"kind":{"enum":["command","page","endpoint","turn"]},"circuit":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"takes":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v\\d+)?$"},"answers":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v\\d+)?$"},"kernel":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}}} |
+      | files     | array  | Every feature, circuit, binding and fixture file Build kept by digest. | {"type":"array","minItems":4,"items":{"type":"object","additionalProperties":false,"required":["path","kind","digest","at"],"properties":{"path":{"type":"string","pattern":"^(features\|circuits\|bindings\|fixtures\|providers\|database)/[A-Za-z0-9._-]+$"},"kind":{"enum":["feature","circuit","binding","fixtures"]},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"at":{"type":"string","pattern":"^projects/[A-Za-z0-9-]{1,80}/[a-z0-9.-]+/[0-9a-f]{64}\\.json$"}}}} |
+      | kernels   | array  | The kernel bound over each provider. | {"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["provider","kernel"],"properties":{"provider":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"kernel":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"through":{"const":"generic-capability-invocation"}}}} |
     When the engineer presses Run in Project code
-    Then it ends at one of its outcomes in run-output.v1
+    Then it ends at one of its outcomes in run-page-result.v1
       | outcome     | classification | what it means                                      | decided by |
       | SHOWN       | success        | Live preview shows the page and its outcome.       |            |
       | UNAVAILABLE | failure        | The page could not open and the engineer sees why. |            |

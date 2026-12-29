@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/conversion-inspection.v1.json",
+  "title": "Inspect how a file became SEJ: where the inspection ends",
+  "description": "Exactly the outcomes of inspect-conversion.v1, as its canonical feature declares them. The feature settles the statuses and nothing else, so what a consumer carries beside the status is declared by the feature that adds it.",
+  "type": "object",
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "conversion-inspection.v1"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "SHOWN",
+        "REVIEWED",
+        "ABSENT",
+        "NOT_KEPT"
+      ],
+      "description": "SHOWN (success): The original, the circuit and the SEJ show one selection. REVIEWED (success): The review is kept with the conversion. ABSENT (failure): The conversion can't be opened, or the pair a link names is no longer available. Say which. NOT_KEPT (failure): The review could not be saved. Say so, and leave the conversion and the earlier review as they were."
+    }
+  }
+}

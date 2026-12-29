@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-file.v1.json",
+  "title": "Read a project file as SEJ JSON or as a circuit: the file the editor holds",
+  "description": "Exactly the input of view-project-file.v1, as its canonical feature declares it: the file the engineer opens in Project code. Every field, its type and its schema are the feature's own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "path",
+    "text"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "project-file.v1"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The selected file."
+    },
+    "text": {
+      "type": "string",
+      "description": "Its current contents."
+    }
+  }
+}

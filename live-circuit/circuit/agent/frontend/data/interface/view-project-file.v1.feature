@@ -19,7 +19,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
       | read | sej-editor | module | project-file.v1 | sej-editor | Keep the text, selection and scroll position.   |
       | draw | ide-js     | module | project-file.v1 | ide-js     | Draw the current circuit in the same tab.       |
       | run  | run-scenario-circuit | platform | project-file.v1 | run-scenario-circuit | Run the working file with the selected fixture. |
-      | compile | compile-gherkin | capability | feature | compile-gherkin | Compile the saved Gherkin at its exact digest using the selected estate revision. |
+      | compile | compile-gherkin | capability | working-project.v1 | compile-gherkin | Compile the saved Gherkin at its exact digest using the selected estate revision. |
 
   @scenario:open-project @providers:sej-editor,ide-js
   Scenario: Open any project in Project code
