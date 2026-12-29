@@ -153,7 +153,14 @@ Investigations, incidents, releases and requests. Each describes what was true o
   deterministic or inference-backed under the owner's rule, finds that six of the eleven tools first proposed already
   exist (`Resolve Project Module Exports`, `Check Against Original`, `generate-fixtures` among them), shows why
   Transform cannot be the route since it requires the canonical feature it ought to write, ranks the three model calls
-  by cost, and finds the single variable separating a whole conversion from a partial one.
+  by cost, and finds the single variable separating a whole conversion from a partial one. A later attempt to carry one
+  file to a committed document found the gating tool: `prepare.mjs` needs both zero holes and a recorded call, exactly
+  one of the 272 remaining files reads whole (`circuit/execution-cursor.js`, at revisions 39, 40 and 41 alike), and its
+  only caller passes a scene deck of 3,644 nodes at depth 9 against the recorder's cap of 256 nodes and depth 7, so
+  every row is dropped. The consumer for keeping such an input by reference is written (`retained.mjs`,
+  `$retainedInput`); nothing produces those rows, and that single absence blocks every route. The same attempt found
+  that the product's "converted whole" and the repository's hole count are not the same measurement, and that revision
+  skew does not explain the difference.
 - [Contract traceability: Project code's five scenes, 2026-12-22](frontend-kernel/contract-traceability-2026-12-22.md).
   A read-only audit at commit `abe67219`. It traces each of the 73 scenarios from its canonical feature, through each
   consumer contract and the 29 flow contracts, to the code, the proof and the live status. It also traces the 22

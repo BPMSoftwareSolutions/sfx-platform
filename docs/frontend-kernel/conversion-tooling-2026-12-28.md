@@ -437,3 +437,113 @@ reading, not the skill's: it forbids an `op` outright in `names`, `types` and `f
 permits one in `failures` and `holes` within the file's own operator vocabulary. Either the
 skill's sentence needs the exception written in, or the schema needs the `when` taken out and the
 reader taught to write it.
+
+---
+
+## 10. The attempt to land one file, and the one tool that blocks every route
+
+Written after §1–§9, by trying to carry a single file all the way to a committed `.sej.json`.
+It did not land. The reason is specific, measured, and it reorders §6.
+
+### 10.1 What is already finished
+
+Twenty-four files are fully migrated: each has its `<name>.sej.json` installed and its original
+under `live-circuit/circuit/retirement/`. Their stage read `prove` only because the proof receipt
+lives in the gitignored `artifacts/frontend-kernel/proofs/`, so a fresh checkout reports work that
+is already done as outstanding.
+
+Proving them restored the receipts. `migrate.mjs status` moved from
+`{"prove":24,"host":6,"read":262,"write":4}` to `{"retired":23,"host":6,"read":262,"prove":1,"write":4}`,
+and `tools/frontend-kernel/migration.test.mjs` went from **2 pass / 6 fail to 8 pass / 0 fail** —
+all six failures were this and nothing else (`expected: 'retired', actual: 'prove'`).
+
+The one still at `prove` is `circuit/place.js`: its prove drives a browser and times out at
+`page.waitForFunction` after 10 s ("Draw Providers and the desktop link"). That is the harness, not
+the conversion.
+
+### 10.2 `prepare.mjs` has two gates, and nothing clears both
+
+Every route through `writing/prepare.mjs` — the pure path, `--turn` and `--model` alike — asserts
+`Missing calls` (`writing/candidate.mjs:115`). The pure path additionally requires zero holes
+(`prepare.mjs:63-64`). So a file is preparable only if it reads **whole** *and* has **recorded calls**.
+
+**Whole:** of 272 remaining files, exactly **two** read with no holes — `circuit/execution-cursor.js`
+and `sej/model.js`. `sej/model.js` is a startup import, which `prepare.mjs` refuses outright
+(`prepare.mjs:29`). That leaves one candidate.
+
+**Recorded calls:** `circuit/execution-cursor.js` has none. I ran the recorder over sixteen test
+files that reach `traversal.js` — the console, shell, maintenance, estate-export, api-catalogue and
+frontend-kernel writing suites — and journalled **zero** rows. No Node test in the repository calls
+`executionCursor`, `executionCursors` or `scenarioCaller`. The only program that does,
+`live-circuit/circuit/verify-live-flow.mjs`, passes a scene deck measured at **3,644 nodes, depth 9,
+213 KB** against the recorder's cap of **256 nodes and depth 7** (`record.mjs:31-32`), so
+`recordExport` drops every row silently.
+
+The recorder itself is sound: pointed at `api-catalogue/js/art.js` over three api-catalogue suites
+it journalled **56 calls** first try. It works for small arguments and only for those.
+
+### 10.3 Gap count is the wrong metric
+
+`modules.mjs --inventory` ranks candidates by `nearest`, fewest gaps first. Each of the top three
+fails for a different reason, and none for its gap count:
+
+| File | Gaps | Why it cannot go next |
+|---|---|---|
+| `api-catalogue/start.js` | 1 | **No exports at all.** A page entry: one top-level `import().catch()`. Unrecordable by construction |
+| `api-catalogue/art.js` | 2 | Both holes are the same call, `btn`, from `workbench/js/lens.js` — cyclic, 147 gaps, 20 unresolved dependencies. Calls record fine (56); the callee is a hub |
+| `agent/js/relations.js` | 3 | `String.replace(regex, string)` ×2 and `Object.create(null)` — genuine shared rule gaps, not closure. But zero calls journalled from four agent suites |
+
+The gating metric is **zero holes × recordable calls**. Ranking by gaps points at files that can
+never be first.
+
+### 10.4 Revision skew is not the cause of the product/repo disagreement
+
+The product converted `agent/js/invocation-join.js` whole on 2026-12-28 — "3 of 3 functions, nothing
+left as code". The local reader finds **26 holes** in the same file. Reading it at each candidate
+revision settles the cause:
+
+| File | rev 39 | rev 40 | rev 41 |
+|---|---|---|---|
+| `agent/invocation-join.js` | 31 | 31 | 26 |
+| `sej/fit.js` | 15 | 15 | 15 |
+| `agent/relations.js` | 3 | 3 | 3 |
+| `circuit/execution-cursor.js` | 0 | 0 | 0 |
+
+Revision skew moves one file by five holes and nothing else. **The product's "converted whole" and
+the repository's hole count are not the same measurement.** `sej/fit.js` (15) and
+`sej/glyph-guard.js` (25) were also converted by the product. Until this is reconciled, a conversion
+count from the product is not evidence that a file can be migrated, and §7's twenty-five "whole"
+files should not be read as twenty-five files ready to install.
+
+### 10.5 The tool that blocks every route
+
+A large input is already meant to be kept **by reference**: `tools/frontend-kernel/retained.mjs`
+resolves a `$retainedInput` digest against offline evidence under
+`docs/<slug>/evidence/**/<name>.json[.gz]`, `bindInputs` swaps matching values for references, and
+`prepare.mjs:44` reads `row.retained` from each journal row to drive it.
+
+**Nothing produces those rows.** `record.mjs`'s `journal()` writes `{test, file, export, args, result}`
+and never `retained`; its only response to an oversized argument is to drop the call. So the consumer
+exists and the producer does not, and that single absence is why the one file that reads whole
+cannot be prepared.
+
+This is deterministic work — a digest and a pointer, no inference, nothing for a model to decide:
+when an argument exceeds the snapshot caps, write its digest and the evidence path instead of
+dropping the row. It is not a cap increase; raising the cap to 3,644 nodes would inline a 213 KB
+deck into every fixture.
+
+### 10.6 Revised build order
+
+Insert ahead of everything in §6:
+
+> **12 — Record a large input as a reference to retained evidence.** **BUILD, first.** Until it
+> exists, `prepare.mjs` refuses every file in the repository, so no other tool on the list can
+> change an outcome. The consumer is written (`retained.mjs`); only the producer is missing.
+
+Then **0** (a kept conversion as reading evidence), which §10.4 now makes more urgent, not less:
+before a kept conversion can be trusted as evidence, the product's measure and the repository's
+must be shown to be the same measure. Then 1, 2, 3, 4, 11 as §6 has them.
+
+Two rules are worth adding on their own account, from §10.3: `String.replace` with a regex and a
+string, and `Object.create(null)`. Both appear throughout the console, and both are the kind of gap
+§7.2 counts in the 0.8% — real, shared, and cheap to close by a revision of the rules.
