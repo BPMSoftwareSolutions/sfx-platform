@@ -649,3 +649,41 @@ pin emits. Deterministic, nothing inferred. Two things must be decided before bu
 neither is a tooling question: whether captured runtime data may be committed to `docs/` at all, and
 what happens when the secret heuristics refuse a capture — they must stay on for content not yet in
 the repository, and they refuse ordinary identifiers and embedded artwork.
+
+### 10.10 The frontier, measured, and capture built
+
+A single read of every file in the graph, the same mode `generate.mjs` uses:
+
+| | files |
+|---|---|
+| **Read whole** | **249** (234 with exports) |
+| Partial | 189, holding 9,964 holes |
+| Skipped (startup import or cycle) | 62 |
+| Errors | 0 |
+
+500 files, 915 seconds. The inventory's figure for the same writer was **one** fully written file.
+So roughly half the console is already writable by rule, and §1.0's "88.3% of what is left as code is
+the dependency closure" describes the batch read's holes, not the writer's.
+
+Capture (§10.9) is built and tested. An export may name argument positions to capture; the config
+names an evidence folder under `docs/<slug>/evidence/`, which must already exist, because committing
+runtime data is the author's decision and not the recorder's. The value is written content-addressed
+as `<digest>.json`, identical inputs share one file, and the row carries the same reference a pin
+carries. The secret heuristics stay **on** for a capture and off for a pin: a pin names a file already
+committed, a capture is about to write one. `record.test.mjs` holds both outcomes — a large
+scan-clean value is captured and round-trips through `bindInputs`/`resolveInputs`; the scene deck,
+whose three opaque matches and six long strings are embedded base64 artwork, is refused and writes
+neither a row nor a file.
+
+**`api-catalogue/art.js` still did not land, and capture is not why.** Across all sixteen
+api-catalogue suites it journals 235 rows for exactly one of its six exports. `artOf`, `picSvg`,
+`picHtml`, `artWord` and `picChoices` are never called through the instrumented binding by any of
+them, so there is nothing to capture. That is a gap in what the suites exercise, not in the writer,
+the rules, the reader or the recorder.
+
+So the gate has moved three times tonight and now sits here: **every export needs an observed call,
+and the repository's tests do not call most exports of most files.** The next measurement is which of
+the 249 whole-reading files have every export reached by some existing test. That number, not
+another tool, decides what can be installed now.
+
+Changing the recorder staled the 15 value-proved receipts a second time; all 15 re-proved unchanged.

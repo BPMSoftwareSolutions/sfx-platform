@@ -88,3 +88,102 @@ test('evidence beside its record is addressable, so a reference need not be nest
   assert.throws(() => bindInputs({ scenario: { calls: [{ args: [deck] }] }, fixtures: [] },
     [{ file: 'docs/../package.json', keys: [] }]), 'A path outside docs/<slug>/ is refused');
 });
+
+// Capture is the step past the pin: a large argument that equals no committed file is written into
+// the evidence folder the config names, content-addressed, and referenced the same way. The secret
+// heuristics stay on for it, because the value is not yet in the repository.
+const keeping = path.join(root, 'docs/frontend-kernel/evidence/record-test');
+const cleanKeeping = () => {
+  fs.rmSync(keeping, { recursive: true, force: true });
+  const parent = path.dirname(keeping);
+  if (fs.existsSync(parent) && !fs.readdirSync(parent).length) fs.rmSync(parent, { recursive: true });
+};
+
+// A value well past the snapshot caps that holds no token, address or long string: what a capture
+// may keep. The deck above is the opposite case, and the heuristics refuse it.
+const plainEntry = path.join(workspace, 'plain-entry.mjs');
+const plainValue = { rows: Array.from({ length: 120 }, (_, i) => ({ at: i, word: 'row ' + i, on: i % 2 === 0 })) };
+fs.writeFileSync(plainEntry, [
+  "import { scenarioCaller } from '../../live-circuit/circuit/execution-cursor.js';",
+  `const value = ${JSON.stringify(plainValue)};`,
+  'scenarioCaller(value, { cellId: null, parentCellId: null });',
+].join('\n'));
+
+/** Run an entry with a capture config, and return its rows with the files it wrote. */
+function captured(name, argument, from = entry) {
+  cleanKeeping();
+  fs.mkdirSync(keeping, { recursive: true });
+  const settings = path.join(workspace, `${name}.json`);
+  fs.writeFileSync(settings, JSON.stringify({
+    tests: [path.relative(root, from).split(path.sep).join('/')],
+    output: `artifacts/record-test/${name}`,
+    evidence: 'docs/frontend-kernel/evidence/record-test',
+    targets: { 'execution-cursor.js': { scenarioCaller: { capture: [argument] } } },
+  }));
+  execFileSync(process.execPath, ['--import', './tools/frontend-kernel/register.mjs', from],
+    { cwd: root, env: { ...process.env, SFX_FRONTEND_RECORD: settings }, stdio: 'pipe' });
+  const rows = fs.readdirSync(workspace).filter(f => f.startsWith(`${name}.`) && f.endsWith('.jsonl'))
+    .flatMap(f => fs.readFileSync(path.join(workspace, f), 'utf8').split(/\r?\n/).filter(Boolean))
+    .map(line => JSON.parse(line));
+  return { rows, files: fs.readdirSync(keeping) };
+}
+
+test('a captured argument is written to the evidence folder, content-addressed, and referenced', () => {
+  try {
+    const { rows, files } = captured('captured', 0, plainEntry);
+    assert.equal(rows.length, 1);
+    assert.equal(files.length, 1, 'One input, one file');
+    const [row] = rows;
+    assert.deepEqual(row.args[0], plainValue, 'The captured argument is kept whole');
+    assert.equal(row.retained.length, 1);
+    assert.equal(row.retained[0].captured, true);
+    assert.match(files[0], /^[0-9a-f]{64}\.json$/, 'Named by the digest of its own content');
+    assert.equal(row.retained[0].file, 'docs/frontend-kernel/evidence/record-test/' + files[0]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(keeping, files[0]), 'utf8')), plainValue,
+      'The evidence holds exactly what was recorded');
+    const evidence = { scenario: { calls: [{ args: row.args }] }, fixtures: [] };
+    const bound = bindInputs(evidence, row.retained.map(({ captured: _c, ...ref }) => ref));
+    assert.deepEqual(bound.scenario.calls[0].args[0], { $retainedInput: row.retained[0].hash });
+    assert.deepEqual(resolveInputs(bound), evidence);
+  } finally { cleanKeeping(); }
+});
+
+test('a capture is held to the secret heuristics, because it is not yet in the repository', () => {
+  try {
+    // This deck carries three opaque-token matches and six strings over 1,500 characters, all of it
+    // embedded base64 artwork. A pin may name it, because it is committed. A capture may not write it.
+    const { rows, files } = captured('refused', 0);
+    assert.deepEqual(rows, [], 'No row is written for a capture the heuristics refuse');
+    assert.deepEqual(files, [], 'And nothing is written into docs/');
+  } finally { cleanKeeping(); }
+});
+
+test('capturing requires an evidence folder that already exists', () => {
+  const settings = path.join(workspace, 'no-folder.json');
+  fs.writeFileSync(settings, JSON.stringify({
+    tests: [path.relative(root, entry).split(path.sep).join('/')],
+    output: 'artifacts/record-test/no-folder',
+    evidence: 'docs/frontend-kernel/evidence/record-test',
+    targets: { 'execution-cursor.js': { scenarioCaller: { capture: [0] } } },
+  }));
+  cleanKeeping();
+  assert.throws(() => execFileSync(process.execPath,
+    ['--import', './tools/frontend-kernel/register.mjs', entry],
+    { cwd: root, env: { ...process.env, SFX_FRONTEND_RECORD: settings }, stdio: 'pipe' }),
+  'Committing runtime data is the author\'s decision, so the recorder never creates the folder');
+});
+
+test('an argument cannot be both captured and named, and a capture needs a folder', () => {
+  const bad = (targets, evidence) => {
+    const settings = path.join(workspace, 'bad-' + Math.random().toString(36).slice(2) + '.json');
+    fs.writeFileSync(settings, JSON.stringify({
+      tests: [path.relative(root, entry).split(path.sep).join('/')],
+      output: 'artifacts/record-test/bad', ...(evidence ? { evidence } : {}), targets }));
+    return () => execFileSync(process.execPath, ['--import', './tools/frontend-kernel/register.mjs', entry],
+      { cwd: root, env: { ...process.env, SFX_FRONTEND_RECORD: settings }, stdio: 'pipe' });
+  };
+  assert.throws(bad({ 'execution-cursor.js': { scenarioCaller: { capture: [0], retained: { 0: reference } } } },
+    'docs/frontend-kernel/evidence/record-test'));
+  assert.throws(bad({ 'execution-cursor.js': { scenarioCaller: { capture: [0] } } }, undefined),
+    'A capture with no evidence folder is refused');
+});

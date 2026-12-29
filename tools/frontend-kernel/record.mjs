@@ -11,7 +11,7 @@
 // Such an argument is kept whole instead of being dropped for its size, the row
 // carries the reference, and writing/prepare.mjs hands it to retained.mjs so the
 // stored document holds a $retainedInput digest rather than the value.
-import { closeSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { types } from 'node:util';
@@ -30,6 +30,9 @@ const tight = { nodes: 256, depth: 7, string: 1500, chars: maxRow, array: 48, ke
 // re-auditing reviewed content; they are dropped for it and every structural check is kept. The row
 // holds the value only in the local journal, and the stored document holds its digest.
 const whole = { nodes: Infinity, depth: Infinity, string: Infinity, chars: Infinity, array: Infinity, keys: Infinity, scan: false };
+// A captured value is about to be written into docs/, so it is held to the secret heuristics as well.
+const fresh = { ...whole, scan: true };
+const mostCaptures = 64, mostCapture = 8 * 1024 * 1024;
 const wideBytes = 64 * 1024 * 1024, wideRow = 8 * 1024 * 1024;
 let budget = { bytes: maxBytes, row: maxRow };
 const ownValue = (value, key) => Object.getOwnPropertyDescriptor(value, key);
@@ -87,13 +90,23 @@ export function recordingOf() {
   const settings = process.env.SFX_FRONTEND_RECORD;
   if (!settings) return (config = null);
   if (statSync(settings).size > 64 * 1024) throw Error('Frontend recording config exceeds 64 KiB');
-  const { tests, targets, output } = JSON.parse(readFileSync(settings, 'utf8'));
+  const { tests, targets, output, evidence } = JSON.parse(readFileSync(settings, 'utf8'));
   if (!Array.isArray(tests) || !tests.length || tests.some(test => typeof test !== 'string' || !test) ||
     !targets || typeof targets !== 'object' || Array.isArray(targets) || typeof output !== 'string' || !output)
     throw Error('Frontend recording requires tests, targets and an output prefix');
   const entry = process.argv[1] && path.resolve(process.argv[1]);
   if (!entry || !tests.some(test => path.resolve(root, test) === entry))
     return (config = null);
+  // Where a captured argument is written. The retained reference is read back from here, so the
+  // folder must be one retained.mjs admits, and it must already exist.
+  let keeping;
+  if (evidence !== undefined) {
+    if (typeof evidence !== 'string' || !/^docs\/[a-z0-9-]+\/evidence(?:\/[a-zA-Z0-9_-]+)*$/.test(evidence))
+      throw Error('Frontend recording evidence must name docs/<slug>/evidence[/...]');
+    const at = path.resolve(root, evidence);
+    if (!statSync(at).isDirectory()) throw Error('Frontend recording evidence requires an existing directory');
+    keeping = { at, as: evidence, written: new Set() };
+  }
   const prefix = path.resolve(root, output);
   if (!statSync(path.dirname(prefix)).isDirectory()) throw Error('Frontend recording output requires an existing directory');
   const modules = new Map();
@@ -131,7 +144,18 @@ export function recordingOf() {
         }
         if (!retained.size) throw Error('Frontend recording retained inputs cannot be empty');
       }
-      selected.set(name, { args, callbacks, retained });
+      // Capture writes a large argument into the evidence folder the config names, content-addressed,
+      // and references it exactly as a pin does. The folder must already exist: committing runtime data
+      // is the author's decision, not the recorder's.
+      let capture;
+      if (options.capture !== undefined) {
+        if (!Array.isArray(options.capture) || !options.capture.length ||
+          options.capture.some(i => !Number.isSafeInteger(i) || i < 0) ||
+          new Set(options.capture).size !== options.capture.length) throw Error('Invalid capture positions');
+        if (options.capture.some(i => callbacks.includes(i) || retained?.has(i))) throw Error('An argument is captured or named, not both');
+        capture = new Set(options.capture);
+      }
+      selected.set(name, { args, callbacks, retained, capture });
     }
     if (!selected.size) throw Error('Frontend recording target requires an explicitly selected export');
     modules.set(file, { exports: selected, hasDefault: names.$default === true });
@@ -139,7 +163,9 @@ export function recordingOf() {
   if (!modules.size) throw Error('Frontend recording requires an explicitly selected module');
   if ([...modules.values()].some(m => [...m.exports.values()].some(e => e.retained)))
     budget = { bytes: wideBytes, row: wideRow };
-  return (config = { test: path.relative(root, entry).split(path.sep).join('/'), prefix, targets: modules });
+  if ([...modules.values()].some(m => [...m.exports.values()].some(e => e.capture)) && !keeping)
+    throw Error('Capturing an argument requires an evidence folder');
+  return (config = { test: path.relative(root, entry).split(path.sep).join('/'), prefix, targets: modules, keeping });
 }
 
 function save(line, prefix) {
@@ -152,6 +178,21 @@ function save(line, prefix) {
   writeFileSync(output, line + '\n');
   written += bytes;
   seen.add(line);
+}
+
+/** Write a captured argument into the evidence folder, content-addressed, and answer its reference.
+ * An identical input is kept once. Nothing is overwritten: a digest names its own content. */
+function capture(value, keeping) {
+  const body = JSON.stringify(value);
+  if (Buffer.byteLength(body) > mostCapture || keeping.written.size >= mostCaptures) throw unsafe;
+  const digest = createHash('sha256').update(body).digest('hex');
+  const as = keeping.as + '/' + digest + '.json';
+  if (!keeping.written.has(digest)) {
+    const at = path.join(keeping.at, digest + '.json');
+    if (!existsSync(at)) writeFileSync(at, body + '\n', { flag: 'wx' });
+    keeping.written.add(digest);
+  }
+  return { file: as, keys: [], hash: 'sha256:' + createHash('sha256').update(JSON.stringify(JSON.parse(body))).digest('hex') };
 }
 
 export function recordExport(file, name, fn) {
@@ -167,13 +208,18 @@ export function recordExport(file, name, fn) {
           if (selected.callbacks.length) {
             if (!selected.callbacks.every(i => typeof values[i] === 'function')) throw unsafe;
             args = snapshot(values.map((v, i) => selected.callbacks.includes(i) ? { $callback: i } : v));
-          } else if (!selected.retained) args = snapshot(values);
+          } else if (!selected.retained && !selected.capture) args = snapshot(values);
           else {
             // Each pinned argument is kept whole and checked against the evidence the config names.
             // A row is written only when every one of them is that evidence exactly.
             retained = [];
             args = [...values].map((value, i) => {
-              const reference = selected.retained.get(i);
+              if (selected.capture?.has(i)) {
+                const kept = snapshot(value, fresh);
+                retained.push({ ...capture(kept, config.keeping), captured: true });
+                return kept;
+              }
+              const reference = selected.retained?.get(i);
               if (!reference) return snapshot(value);
               const kept = snapshot(value, whole);
               const evidence = (select ??= selection())(reference);
@@ -181,7 +227,7 @@ export function recordExport(file, name, fn) {
               retained.push({ ...reference, hash: evidence.hash });
               return kept;
             });
-            if (retained.length !== selected.retained.size) throw unsafe;
+            if (retained.length !== (selected.retained?.size ?? 0) + (selected.capture?.size ?? 0)) throw unsafe;
           }
           if (selected.args && !selected.args.has(JSON.stringify(args))) args = undefined;
         } catch { args = retained = undefined; /* Keep the original call even when its arguments cannot be kept. */ }
