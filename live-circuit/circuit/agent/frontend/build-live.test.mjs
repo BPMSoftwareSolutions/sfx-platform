@@ -19,7 +19,7 @@ import { canonical } from '../../sej/js/declaration.js';
 import { applySejEdits } from '../../sej/js/from-sej.js';
 import { projectAt } from '../../sej/js/expression.js';
 import { initial, beatsOf, begin, act } from '../js/resolution-view.js';
-import { ideScreen, ideDock } from '../js/ide.js';
+import { ideScreen } from '../js/ide.js';
 import { worldOf, workOf, buildFiles, buildData, buildPress, buildType, buildResult, completionsOf, runOf, reopenBuild, buildProject, reopenProject, projectData, buildKernels, buildManifest, buildKeptFiles, buildFeaturePath, generationOf } from '../js/build.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
 import { langStart, langPress, langType, langDocs } from '../js/language.js';
@@ -222,7 +222,7 @@ const CONDITIONS = /** @type {Record<string, any>} */ ({ GREETED: found('greater
 /** The screen at a state, drawn as the page draws it: it never throws. @param {any} X @param {any} s @param {string} at */
 function drawn(X, s, at) {
   let html = '';
-  assert.doesNotThrow(() => { html = ideScreen({ resolution: X }, { resolution: s }) + (s.dock ? ideDock({ resolution: X }, { resolution: s }) : ''); }, `${at}: drawing throws`);
+  assert.doesNotThrow(() => { html = ideScreen({ resolution: X }, { resolution: s }); }, `${at}: drawing throws`);
   assert.ok(html.length > 0, `${at}: nothing drawn`);
   return html;
 }

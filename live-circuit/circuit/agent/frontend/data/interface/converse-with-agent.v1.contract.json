@@ -68,6 +68,7 @@
     "conversation-address",
     "send-message",
     "keep-unsent-message",
+    "hold-message",
     "command-absent",
     "steer-turn",
     "queue-follow-up",

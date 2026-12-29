@@ -21,8 +21,8 @@ test('a fresh list and the Coding agent offer the same operation, without changi
   const html = F.viewHtml(D, S);
   assert.match(row(html, id), />Converted</);
   assert.match(html, /Converted · installed/);
-  assert.match(html, /24 of 296 on the kernel/);
-  assert.equal(F.remaining(D, S).length, 271);
+  assert.match(html, /24 of 294 on the kernel/);
+  assert.equal(F.remaining(D, S).length, 269);
   assert.ok(!F.remaining(D, S).some(f => D.documents[f.id] || f.id === id));
   for (const view of [html, conversionHtml(D, S)]) assert.match(view, /data-t="batch:start"/);
   assert.ok(F.targets(D, S).has('batch:start'));
@@ -41,7 +41,7 @@ test('while restoring, a live row never claims Code or offers replacement before
     const html = F.viewHtml(D, S);
     assert.match(row(html, id), item?.kept.state === 'unread' ? /Check failed/ : /Checking…/);
     assert.doesNotMatch(row(html, id), />Code</);
-    assert.match(html, /272 unchecked · 0 remaining/);
+    assert.match(html, /270 unchecked · 0 remaining/);
     // A failed check leaves the explicit individual retry available.
     assert.equal(F.targets(D, S).has('rules:' + id), item?.kept.state === 'unread');
     assert.ok(F.targets(D, S).has('batch:start'));
@@ -61,11 +61,11 @@ test('the remaining count includes partial and failed retries, and saving has it
   D.converted[b.id] = { ...doc, order: [] };
   assert.deepEqual(F.remaining(D, S).map(f => f.id), [a.id, b.id]);
   for (const view of [F.viewHtml(D, S), conversionHtml(D, S)])
-    assert.match(view, /294 converted · 2 remaining \(1 partial · 1 failed\)/);
+    assert.match(view, /292 converted · 2 remaining \(1 partial · 1 failed\)/);
   D.converted[c.id] = { ...doc, kept: { state: 'keeping' } };
   assert.equal(statusOf(D.converted[c.id]), 'keeping');
   assert.equal(F.targets(D, S).has('rules:' + c.id), false);
-  assert.match(F.viewHtml(D, S), /293 converted · 3 remaining \(1 partial · 1 failed\)/);
+  assert.match(F.viewHtml(D, S), /291 converted · 3 remaining \(1 partial · 1 failed\)/);
 });
 
 test('a reload checks the caller’s kept writing against the served source, including same-length changes', async () => {
@@ -142,7 +142,7 @@ test('an unavailable read pauses the queue, preserves saved work and counts unch
   assert.equal(started.length, 3);
   assert.equal(D.batch.running, false);
   for (const html of [F.viewHtml(D, S), conversionHtml(D, S)]) {
-    assert.match(html, /3 unchecked · 269 remaining \(0 partial · 0 failed\)/);
+    assert.match(html, /3 unchecked · 267 remaining \(0 partial · 0 failed\)/);
     assert.match(html, /Paused.*UPSTREAM_UNAVAILABLE/);
     assert.match(html, /batch:start/);
   }

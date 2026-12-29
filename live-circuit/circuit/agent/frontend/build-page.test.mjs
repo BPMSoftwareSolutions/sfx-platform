@@ -3,7 +3,7 @@
 // page's functions on data the test supplies: an engineer's typing, the ids a catalogue lists, the ports it declares) or page (the presses
 // the page itself takes, through its served gate). None is served or walked: that is the staging walk, in both apps.
 //   - A project's files are read the same way at every place the page reads them: a Build manifest is never the Frontend kernel's
-//     declaration, nor stripped from the code (projectFilesOf, redeclared).
+//     declaration, nor stripped from the code (projectFilesOf).
 //   - A new SEJ project, as the page makes it (the manifest makeProject writes), opens in Build named and reached as the engineer chose;
 //     opening it keeps nothing, and Create keeps every file Build keeps (buildChanges), the build-project document among them.
 //   - Built through its presses, each press that runs a provider goes through the served gate: served by the page itself it runs; served by
@@ -22,7 +22,7 @@ import { problems, inlined } from '../../contract-check.js';
 import { canonical } from '../../sej/js/declaration.js';
 import { canonicalBuild, buildPress, compileOf, buildEditorFiles } from '../js/build.js';
 import { editorShortcuts } from '../js/resolution-view.js';
-import { projectExperience, projectFilesOf, redeclared, buildOpened, buildChanges, portsOf, keptPortsOf, portsWith, docsAt, servedTo, buildProjectOf } from '../js/project-experience.js';
+import { projectExperience, projectFilesOf, buildOpened, buildChanges, portsOf, keptPortsOf, portsWith, docsAt, servedTo, buildProjectOf } from '../js/project-experience.js';
 import { initial, apply, namedBuild, typeIn, needOfPress, targets } from '../js/resolution-view.js';
 import { buildType, buildFiles, buildKeptFiles, buildProject, buildResult, buildData, worldOf, workOf, buildFeaturePath, generationOf } from '../js/build.js';
 import { langStart, langDocs } from '../js/language.js';
@@ -149,9 +149,6 @@ test('rule: a project\'s files are read the same way wherever the page reads the
   assert.equal(read.build, null);
   assert.equal(read.declared, fk);
   assert.ok(!(DECLARED in read.code), 'the declaration is stripped from the code');
-  assert.ok(redeclared(fk, { ...fk, [DECLARED]: JSON.stringify({ page: true, entry: 'src/other.js' }) }), 'a declaration changed is worked out again');
-  assert.ok(!redeclared({ [P.manifest]: madeManifest }, { [P.manifest]: madeManifest.replace(REACH, B.interfaces[1].id) }), 'a Build manifest changed is not');
-  assert.ok(!redeclared(null, fk), 'nothing before, nothing redeclared');
 });
 
 test('test data: a new SEJ project, as the page makes it, opens in Build named and reached as chosen; opening keeps nothing, Create keeps every file', () => {

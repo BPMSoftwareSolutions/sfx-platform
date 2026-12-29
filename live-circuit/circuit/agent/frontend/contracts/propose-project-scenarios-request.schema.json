@@ -39,7 +39,7 @@
   "shown": {
    "type": "array",
    "maxItems": 400,
-   "description": "What the page showed when it opened, before any step, in a fresh preview frame of the revision (kernel/js/project-page.js shownOf): each element under its body in document order, by its tag, its trimmed text where it holds no element, and its attributes no longer than look.json live.shown.long. Absent where the revision has not opened in the preview.",
+   "description": "What the page showed when it opened, before any step: each element under its body in document order, by its tag, its trimmed text where it holds no element, and its short attributes. Absent where nothing looked at the page.",
    "items": {
     "type": "object",
     "additionalProperties": false,

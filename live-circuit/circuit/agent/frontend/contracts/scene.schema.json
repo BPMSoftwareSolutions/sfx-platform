@@ -271,7 +271,7 @@
     },
     "project": {
       "$ref": "#/$defs/id",
-      "description": "The project the scene opens in the IDE (agent/js/ide.js): a coding agent project, its files and fixtures kept with the scene."
+      "description": "The project the scene opened in the project editor removed on 2026-12-29: a coding agent project, its files and fixtures kept with the scene. The replay no longer plays these scenes."
     },
     "inspects": {
       "$ref": "#/$defs/id",

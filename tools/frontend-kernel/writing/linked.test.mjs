@@ -6,7 +6,6 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { createKernel, runSource } from '../../../live-circuit/circuit/kernel/js/kernel.js';
 import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
-import { pressData, uiOf } from '../../../live-circuit/circuit/kernel/js/embodied.js';
 import { closureOf, convertedOf, leftOf, linksIn, linkedPath } from '../../../live-circuit/circuit/agent/js/converted.js';
 import { CIRCUIT } from '../compose.mjs';
 import { fixturesOf } from '../catalogue.mjs';
@@ -15,6 +14,7 @@ import { guardOf } from '../parser/held.mjs';
 import { checkParserCases, checkParserProvider, preflightParser } from '../parser/preflight.mjs';
 import { graphOf } from './graph.mjs';
 import { attachmentOf, linkedReader } from './linked.mjs';
+import { pressData, uiOf } from './press.mjs';
 import { inventory, latest, moduleProposal, qualifyModules } from './modules.mjs';
 
 // One download for the whole file. Every reader still checks the archive's bytes itself.

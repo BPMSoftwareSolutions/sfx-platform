@@ -24,9 +24,10 @@
     "SHOWN",
     "UNREAD",
     "WAITING",
-    "DIFFERS"
+    "DIFFERS",
+    "UNOPENED"
    ],
-   "description": "SHOWN: The project stands in the view asked for, with its windows where they were left. UNREAD: A read was refused, went unanswered or broke its contract. Name the code where the answer would stand. WAITING: The catalogue doesn't publish a command the press needs. Name the command, and start nothing. DIFFERS: The catalogue answered something other than what the page expected. Show both, and keep the project."
+   "description": "SHOWN: The project stands in the view asked for, with its windows where they were left. UNREAD: A read was refused, went unanswered or broke its contract. Name the code where the answer would stand. WAITING: The catalogue doesn't publish a command the press needs. Name the command, and start nothing. DIFFERS: The catalogue answered something other than what the page expected. Show both, and keep the project. UNOPENED: The project was read and its workspace could not be drawn. Say why, and offer to open it again."
   },
   "project": {
    "type": [
@@ -50,7 +51,7 @@
     "null"
    ],
    "minLength": 1,
-   "description": "Why a read could not be drawn; null otherwise."
+   "description": "Why a read or a workspace could not be drawn; null otherwise."
   },
   "waits": {
    "type": "array",
@@ -120,6 +121,22 @@
     "properties": {
      "status": {
       "const": "UNREAD"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "UNOPENED"
      }
     }
    },

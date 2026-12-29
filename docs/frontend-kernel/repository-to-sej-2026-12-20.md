@@ -107,7 +107,7 @@ reading TypeScript, a safe place to operate the result, and the proof.
    to do this:
    - It opens only `.js` and `.mjs` files.
    - It asks only for a project reading.
-   - Its preview ([`kernel/js/preview.js`](../../live-circuit/circuit/kernel/js/preview.js)) draws view trees
+   - Its preview (`kernel/js/preview.js`, removed December 29) draws view trees
      with every provider answered by a fixture. It never loads the page adapter.
 3. **Proof.** For the repository's files this needs:
    - fixtures reaching every outcome through the kernel, on both `fixtureRun` and `fixtureRunOf`;

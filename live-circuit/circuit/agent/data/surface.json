@@ -11,6 +11,8 @@
   "refused": "{command} answered {code}. {why}",
   "unconfirmed": "The catalogue accepted {command}. Its result is still unknown. Check the run before sending again.",
   "sending": "Sending…",
+  "breaks": "Nothing was sent. The message doesn't hold its contract: {code}.",
+  "unheld": "The catalogue accepted {command}. Its answer can't be read: {code}. Check the run before sending again.",
   "unreadable": "The file changed or could not be read. Choose the file again before sending.",
   "kept": "Your message is kept here."
  },

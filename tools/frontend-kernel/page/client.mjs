@@ -52,17 +52,3 @@ export async function openClient(client, given, token, name) {
   const page = await context.newPage();
   return { page, origin, source: `${origin} release ${release}`, resize: (/** @type {number} */ width, /** @type {number} */ height) => page.setViewportSize({ width, height }), saved: null, close: () => browser.close() };
 }
-
-/**
- * The person's path to a project's code: Coding agent › Frontend kernel › Project code, then the project's code in the shell's list, the
- * first of its links a person can press where it stands (a group's code link can be drawn clipped while the group is folded).
- * @param {any} page @param {string} origin @param {string} project
- */
-export async function openProject(page, origin, project) {
-  await page.goto(`${origin}/circuit/agent?frontend=project`);
-  const links = page.locator(`a[href*="project=${project}"]`);
-  await links.first().waitFor({ state: 'attached', timeout: 60000 });
-  const reach = await links.evaluateAll((/** @type {HTMLAnchorElement[]} */ as) => as.findIndex((a) => { const b = a.getBoundingClientRect(), e = b.width && b.height ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null; return !!e && a.contains(e); }));
-  if (reach < 0) throw new Error('The project is listed but none of its links can be pressed');
-  await links.nth(reach).click();
-}

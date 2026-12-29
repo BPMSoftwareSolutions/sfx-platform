@@ -125,6 +125,10 @@
       },
       "description": "The file extensions a command reads: a message that starts a turn with a file of one of these is that command's turn, its file kept first (read-code-into-circuit reads code in a language the kernels run)."
      },
+     "answers": {
+      "const": "agent-occurrence.v1",
+      "description": "The contract the command's run answers, held as the page takes the answer (contract-holding.js). Named only where an answer a run gave is kept in the repository and holds it."
+     },
      "why": {
       "type": "string",
       "minLength": 1,

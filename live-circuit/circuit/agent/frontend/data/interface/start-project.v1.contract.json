@@ -75,7 +75,8 @@
     "run-reads-nothing",
     "start-empty",
     "create-waits",
-    "start-refused"
+    "start-refused",
+    "start-departs"
    ],
    "given": [
     "the engineer has chosen what the project starts from"

@@ -77,6 +77,14 @@ Feature: Work with SideFX's agent in a conversation
     Then the page says which, and puts the message back when the composer is empty
     And nothing is sent again until the engineer presses Send
 
+  @scenario:hold-message @providers:conversation-js
+  Scenario: Say why a message can't be sent
+    Given the engineer wrote more than 8000 characters
+    When the engineer presses Send
+    Then the page says the message breaks its contract and where
+    And the message stays in the composer
+    And nothing is sent
+
   @scenario:command-absent @providers:conversation-js
   Scenario: Say when a command is not published
     Given the catalogue does not publish a command the page calls

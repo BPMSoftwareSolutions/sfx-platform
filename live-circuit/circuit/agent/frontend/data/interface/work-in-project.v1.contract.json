@@ -46,6 +46,7 @@
    "serves": [
     "open-address",
     "name-unread",
+    "workspace-unopened",
     "walk-back",
     "change-theme",
     "wait-for-command",
@@ -59,15 +60,17 @@
    ],
    "then": [
     "the project stands in the view asked for",
+    "a workspace that couldn't be opened says why, what is safe and what isn't saved yet, and is opened again on a press",
     "a press that cannot run names the command it waits for, and an answer that differs is shown beside what was expected"
    ],
    "never": [
     "start a command the catalogue does not publish",
-    "show an unread project as an empty one"
+    "show an unread project as an empty one",
+    "leave a workspace that couldn't be opened without saying so"
    ],
    "proven": {
     "by": "render",
-    "says": "work-in-project.test.mjs draws each answer. Two cases fail today and are kept as open: Build shows neither a waiting command nor a differing answer."
+    "says": "workspace-unopened.test.mjs opens the page on a workspace that fails, then opens it again. work-in-project.test.mjs draws each answer. Two cases fail today and are kept as open: Build shows neither a waiting command nor a differing answer."
    }
   },
   {
@@ -116,7 +119,8 @@
    ],
    "serves": [
     "open-address",
-    "name-unread"
+    "name-unread",
+    "workspace-unopened"
    ],
    "given": [
     "a project the engineer owns"

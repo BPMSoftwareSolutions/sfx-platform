@@ -18,6 +18,7 @@ Every line of its page, `js/page.js`, is bound to a canonical scenario and to JS
 2. Give a new contract id its schema in `frontend/contracts/interface/`, and list it in [`registry.json`](../../../live-circuit/circuit/agent/registry.json).
 3. Give a new provider its consumer contract in the feature's `.contract.json`.
 4. Bind the lines in the [page binding](../../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json).
+5. Hold what a press asks, what a provider answers and what the press came to with [`contract-holding.js`](../../../live-circuit/circuit/agent/js/contract-holding.js). Check a provider's schema against an answer kept from the live estate first, so it never refuses a real one.
 
 The [contract check](../../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs) and the
 [coverage check](../../../live-circuit/circuit/agent/frontend/page-coverage.test.mjs) name whatever is missing. The
@@ -366,9 +367,10 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
 
   | Scene | Request | Outcome | Decided by |
   | --- | --- | --- | --- |
-  | Build | `software-build-request.v1` | `software-build-result.v1` | `compile-gherkin`, `bind-provider-port`, `verify-circuit-coverage`, `assemble-software` |
-  | Arrange | `workspace-layout-request.v1` | `workspace-layout-result.v1` | `workspace-layout-js`, `keep-workspace-layout` |
-  | Edit | `circuit-language-edit-request.v1` | `circuit-language-edit-result.v1` | `read-expression-into-sej`, `verify-expression-projection`, `apply-circuit-edit` |
+  | Build | `software-build-request.v1` | `software-build-result.v1` | `assemble-software` |
+  | Arrange | `workspace-layout-request.v1` | `workspace-layout-result.v1` | `workspace-layout-js` |
+  | Edit | `circuit-language-edit-request.v1` | `circuit-language-edit-result.v1` | `apply-circuit-edit` |
+  | Prove | `end-to-end-proof-request.v1` | `end-to-end-proof-result.v1` | `compare-kernel-runs` |
   | Transform | `repository-transformation-request.v1` | `repository-transformation-result.v1` | `transformation-agent` |
   | Verify | `scenario-verification-request.v1` | `scenario-verification.v1` | `verify-scenario` |
   | Publish | `scenario-publication-request.v1` | `published-scenarios.v1` | `publish-project-scenarios` |
@@ -475,7 +477,8 @@ design's share of the [contract-traceability audit](../../frontend-kernel/contra
     function and never closes it, so the reader refuses it as `INVALID_SYNTAX`. Both files carry `origin` in the
     design's project. The design's own example says all four are read with no holes, which no rule can do for
     those bytes. Settling it is the owner's call: import the whole files, take the excerpts out of the
-    project's files, or have the reader read an excerpt inside its origin.
+    project's files, or have the reader read an excerpt inside its origin. (The app's own `drawings.js` was
+    removed on December 29 with the earlier project editor. The design's excerpt stays in its project.)
   - `verify-rule-refused`, `verify-twin-refused` and `publish-rule-refused`: an UNVERIFIED verification needs a
     failing row, and a `rules` row needs a disposition both ways, which a refused run doesn't have. This is the
     owner's to settle in `scenario-verification.v1`.

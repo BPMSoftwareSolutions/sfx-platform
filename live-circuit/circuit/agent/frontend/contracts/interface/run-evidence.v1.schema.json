@@ -28,8 +28,7 @@
   "capability": {
    "type": "object",
    "required": [
-    "subject",
-    "namespace"
+    "subject"
    ],
    "properties": {
     "subject": {
@@ -38,6 +37,7 @@
      "pattern": "\\S"
     },
     "namespace": {
+     "description": "Left out of the records kept before the estate named it.",
      "type": [
       "string",
       "null"

@@ -14,9 +14,9 @@ Feature: Arrange the windows of the workspace
       | layout  | string | The arrangement it opens on: the layout the engineer kept, by its digest in storage. | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}               |
     When Arrange the windows of the workspace: resize and flip every split, dock, tab, float, hide and maximize every window, and keep each layout the engineer names by digest to apply again.
     Then it ends at one of its outcomes in workspace-layout-result.v1
-      | outcome    | classification | what it means                                                                                                                                              | decided by |
-      | ARRANGED   | success        | Every window stands where the arrangement puts it, none under its least size, and every layout kept is named by digest.                                    |            |
-      | UNARRANGED | failure        | The arrangement gave a window less than its least size or named a window the workspace doesn’t have. Name which, and keep the arrangement as it last held. |            |
+      | outcome    | classification | what it means                                                                                                                                              | decided by                     |
+      | ARRANGED   | success        | Every window stands where the arrangement puts it, none under its least size, and every layout kept is named by digest.                                    | arrange.status is "ARRANGED"   |
+      | UNARRANGED | failure        | The arrangement gave a window less than its least size or named a window the workspace doesn’t have. Name which, and keep the arrangement as it last held. | arrange.status is "UNARRANGED" |
     And it calls its providers
       | step    | provider              | kind       | takes                                            | spec                  | what it is asked for                                                                                                                                                                             |
       | arrange | workspace-layout-js   | module     | workspace-layout-request.v1, workspace-layout.v1 | workspace-layout-js   | Lay out every window from the arrangement: splits across or down, tool windows docked, groups of tabs, floating and auto-hidden windows and the one maximized, each circuit refit to its window. |

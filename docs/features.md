@@ -28,12 +28,11 @@ For publication status and observed results, consult the corresponding guide and
 - [Fold the place's list beside the work](../live-circuit/circuit/shell/data/features/fold-place-list.v1.feature)
 - [Work with SideFX's agent in a conversation](../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.feature)
 - [Keep my place while I work in a project](../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature)
-- [Keep working on a project when its workspace can't open](../live-circuit/circuit/agent/frontend/data/interface/edit-without-workspace.v1.feature)
 
 ## Conversion and preview
 
 - [Invoke a generated canonical capability page in the signed-in workspace](generated-capability-pages.feature)
-- [Operate a browser project by revision in the Project IDE](frontend-kernel/page-project.feature)
+- [Operate a browser project by revision in Project code](frontend-kernel/page-project.feature)
 - [Inspect how a file became SEJ](../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.feature)
 - [Inspect a conversion from either the original code or the saved SEJ](frontend-kernel/inspect-conversion.feature), the earlier draft
 - [Review a file by responsibility and improve its scenario boundaries](frontend-kernel/scenario-decomposition.feature)

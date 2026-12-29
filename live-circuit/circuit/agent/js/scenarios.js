@@ -9,7 +9,7 @@
  * more than one circuit, it doesn't hold, and its operation is stale. No step's or function's name or position finds a range: the steps
  * found only label it. On the revision a document names, a range that doesn't hold where the document says is a claim the revision refutes,
  * and the document is refused, never drawn. Pure: it reads what the page holds and admits nothing. Its findings are the contract's own
- * words and the ids they name; the page says them in data/ide.json's words.
+ * words and the ids they name.
  *
  *   SCENARIOS · readScenarios(files, revision, schema) · rangeFound(sources, range) · proposalRequestOf(o) · proposalEdits(output, revision, contracts)
  *   scenarioRevision(sources) · componentSourceOf(D, scenario, component, spans, stands)

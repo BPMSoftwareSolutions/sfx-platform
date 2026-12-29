@@ -157,14 +157,16 @@ Resolve the actual bindings and retained outcomes before proposing additions.
 
 ## Frontend kernel
 
-### F1 · Gap · 272 of 296 inventory entries remain
+### F1 · Gap · 270 of 294 inventory entries remain
 
 The [use cases](../live-circuit/circuit/kernel/data/uses.json) define order.
 The columns below are the stages returned by `migrate.mjs status --json`.
 A saved conversion in the product can exist while its repository entry still says `read`.
 The listing was refreshed on 2026-12-28: 181 entries became 296, every size and time taken again from
 the working tree, 115 files added, nothing dropped, and the 24 already retired keeping their entries
-because inventory identity survives retirement. The counts describe the tracked inventory.
+because inventory identity survives retirement. On 2026-12-29 the project editor used before
+December 22 was removed, and its two listed files, `agent/drawings.js` and `agent/playback.js`,
+left the inventory with it: 296 entries became 294. The counts describe the tracked inventory.
 
 | Use case | Retired | Host | Read | Write | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -176,8 +178,8 @@ because inventory identity survives retirement. The counts describe the tracked 
 | 7 Live streams | 1 | 2 | 11 | 0 | 14 |
 | 8 Downloads, print and files | 0 | 0 | 7 | 0 | 7 |
 | 9 Shared engine | 0 | 0 | 15 | 0 | 15 |
-| 10 Remaining inventory | 12 | 0 | 200 | 1 | 213 |
-| **Total** | **24** | **6** | **262** | **4** | **296** |
+| 10 Remaining inventory | 12 | 0 | 198 | 1 | 211 |
+| **Total** | **24** | **6** | **260** | **4** | **294** |
 
 - The four startup files at `host` need `keep`. The two stream files need `stream`.
   The inventory also flags `measure`, `download`, `print`, `clipboard` and `file` on later files.
@@ -268,12 +270,12 @@ scenarios, labels or comparison results from the design.
 
 ### F5 · Gap · Project evidence and admission
 
-The [project record](frontend-kernel/README.md) describes a working preview and a prior
-Login project check. The [page](../live-circuit/circuit/agent/js/project.js) calculates
-source links, reachable properties, fallback findings and page expectations. Verify which
-parts of `project-reading`, `source-links`, `reachable-properties`, `fallback-finding` and
-`page-expectation` the published declarations and their answers actually supply.
-The [IDE replay](../live-circuit/circuit/agent/js/ide.js) can display a supplied receipt.
+The [project record](frontend-kernel/README.md#the-project-ide-from-the-kept-evidence) describes
+a preview and a Login project check of the project editor removed on December 29, 2026. That editor
+calculated source links, reachable properties, fallback findings and page expectations in the page,
+and nothing calculates them there now. Verify which parts of `project-reading`, `source-links`,
+`reachable-properties`, `fallback-finding` and `page-expectation` the published declarations and
+their answers actually supply.
 
 **Close when** a real project revision, bindings, grant, findings and receipt agree by digest,
 an edit invalidates the receipt, and V1.6–7 pass. Keep project archiving, mentioned in the

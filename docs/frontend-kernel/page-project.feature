@@ -1,16 +1,4 @@
-Feature: Operate a browser project by revision in the Project IDE
-  Scenario: Save and reopen a named drawing
-    Given a running page with saveDrawing and openDrawing exports
-    When I enter a name and press Save drawing
-    Then the IDE asks the running SEJ for the drawing and checks the returned data
-    And keeps a drawing file in this project through an edit without changing the source or restarting the frame
-    And reports success only after the saved file reads back with those contents
-    When I reopen the project, run its circuit and open that drawing
-    Then the names, positions, colors, selection, paint order and nested groups return
-    And I can edit the drawing and save it again or keep a copy under another name
-    And opening a drawing admits no conversion or edit
-    And a stale frame, invalid name, malformed drawing or refused edit cannot report a successful save
-
+Feature: Operate a browser project by revision in Project code
   Scenario: Nest containers
     When I drag a container into another container
     Then it fits below the parent's label and retains its shapes and groups
@@ -33,38 +21,33 @@ Feature: Operate a browser project by revision in the Project IDE
     And the original JavaScript and the page's SEJ agree on the same gestures
     And reopening the saved source and running it again starts a fresh drawing
 
-  Scenario: Paste a public GitHub URL and run it
-    Given the signed-in Project IDE and a public GitHub repository URL
-    When I choose Import and run
+  Scenario: Start from a public GitHub URL
+    Given New project in Project code and a public GitHub repository URL
+    When I choose A GitHub repository, enter the URL and press Create
     Then read-public-source-repository resolves one full commit
     And read-public-source-file returns the verified text of each selected source at that commit
     And a new project keeps those sources, the entry, commit and inventory run as edit lines
-    And the saved draft is read back before parse-frontend-syntax converts its linked modules
-    And the preview runs the resulting SEJ on node-page without installing packages or building the repository
+    And it opens in Transform without installing packages or building the repository
     And reloading restores the files and import origin without admitting another run
 
   Scenario: Operate a library
     Given a library with no page of its own
     When I allow reuse of a saved page from a same-named project
     Then only a separate page whose entire library matches the verified snapshot can accompany it
-    And the IDE identifies that page separately from the repository files
+    And the saved page joins the project separately from the repository files
     And without a matching page the preview offers the module's exported functions with user-supplied arguments
 
   Scenario: Stop an unsafe or incomplete import
     Given a malformed or credential-bearing URL, a partial inventory, substituted file, unsupported entry or failed save
-    When I choose Import and run
-    Then the IDE identifies the failure and never starts an unverified preview
-    And the previously open project remains unchanged
+    When I press Create
+    Then Project code names the failure and never starts an unverified preview
 
   Scenario: Run an imported library without a package build
-    Given an edit history with a TypeScript library and a JavaScript page entry
-    And the project declares the page and its entry
-    When the person presses Run circuit
-    Then the catalogue reads the measured entry and its local imports by rule
-    And the preview runs just this revision's SEJ on node-page
+    Given a project with a TypeScript library and a JavaScript page entry, transformed at this revision
+    When the person presses Run
+    Then Live preview runs just this revision's SEJ on node-page
     And clicking Paint it red and Move right twice draws the same SVG as the original
-    And each press opens its callback circuit and identifies its source line
-    And an edit leaves the running revision pinned until the next Run circuit
+    And Live circuit lights the operations each press reaches
     And reopening the saved project restores its files without admitting a run
 
   Scenario: Zoom a long circuit on the board
@@ -87,16 +70,6 @@ Feature: Operate a browser project by revision in the Project IDE
     Then the preview's frame stands exactly over its pane at the pane's new place and size
     And the drawing inside fits the frame's new width
     And the running page keeps its state
-
-  Scenario: Download the circuits' SEJ
-    Given an open project whose board shows a circuit
-    When the person presses Download SEJ on the board
-    Then they receive the circuit the board shows, as the SEJ source its reading wrote, named after the circuit
-    When the person presses Download SEJ in the bar
-    Then they receive every circuit of the draft or revision the board shows, as each module's written SEJ
-    And the file is named after the project and that draft or revision, and carries its digest
-    And neither download asks the API anything or changes what the view keeps
-    And a draft no reading has answered offers neither
 
   Scenario: Open a project on its scenarios
     Given a project whose revision has scenarios kept with it
@@ -155,7 +128,7 @@ Feature: Operate a browser project by revision in the Project IDE
 
   Scenario: Refuse an incomplete or untrusted revision
     Given a missing import, mismatched digest, unsupported type syntax, or an unbound effect
-    When the person presses Run circuit
-    Then no incomplete revision starts and the IDE displays the failure
+    When the person presses Run
+    Then no incomplete revision starts and Project code says why
     And the preview cannot use the app's session, network, storage or parent document
     And an event attribute is refused even where the original would install it

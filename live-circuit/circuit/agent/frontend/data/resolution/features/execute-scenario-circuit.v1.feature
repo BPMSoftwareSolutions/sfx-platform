@@ -17,9 +17,9 @@ Feature: Execute a published circuit on project input or computational fixtures 
       | working       | string (optional) | For an edited working file, the working project that holds it, by its working-project.v1 digest.          | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}    |
     When Run the selected input or fixtures through the published circuit and stream each effect alongside the active call.
     Then it ends at one of its outcomes in scenario-execution-result.v1
-      | outcome    | classification | what it means                                                                                                                         | decided by |
-      | EXECUTED   | success        | The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal. |            |
-      | UNEXECUTED | failure        | The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation.                |            |
+      | outcome    | classification | what it means                                                                                                                         | decided by                     |
+      | EXECUTED   | success        | The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal. | display.status is "EXECUTED"   |
+      | UNEXECUTED | failure        | The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation.                | display.status is "UNEXECUTED" |
     And it calls its providers
       | step    | provider             | kind     | takes                                                         | spec                 | what it is asked for                                                                                                          |
       | files   | sej-editor           | module   | circuit-selection.v1, scenario-run.v1, debug-pause.v1         | sej-editor           | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review.       |

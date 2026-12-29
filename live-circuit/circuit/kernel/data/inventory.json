@@ -1,11 +1,11 @@
 {
  "$schema": "../contracts/inventory.schema.json",
- "about": "The files sfx-platform's live circuit is made of, listed again on 2026-12-28 (a directory listing of live-circuit/circuit and its folders): every name, its size in bytes and its time as listed. A file already listed that has since been retired keeps its entry and its listed size, because inventory identity survives retirement; its original stands under retirement/. First listed by the owner on 2026-12-12.",
+ "about": "The files sfx-platform's live circuit is made of, listed again on 2026-12-28 (a directory listing of live-circuit/circuit and its folders): every name, its size in bytes and its time as listed. A file already listed that has since been retired keeps its entry and its listed size, because inventory identity survives retirement; its original stands under retirement/. Two files left on 2026-12-29 with the project editor they were part of, agent/js/drawings.js and agent/js/playback.js, and are no longer listed: nothing took their place. First listed by the owner on 2026-12-12.",
  "given": "2026-12-28",
  "root": "live-circuit/circuit",
  "total": {
-  "files": 296,
-  "bytes": 6845130
+  "files": 294,
+  "bytes": 6835901
  },
  "folders": [
   {
@@ -331,8 +331,8 @@
    "word": "The coding agent",
    "glyph": "sparkle",
    "total": {
-    "files": 65,
-    "bytes": 2142886
+    "files": 63,
+    "bytes": 2133657
    },
    "files": [
     [
@@ -384,11 +384,6 @@
      "decompose.js",
      39081,
      "12/16/2026 05:02 PM"
-    ],
-    [
-     "drawings.js",
-     4091,
-     "12/21/2026 08:21 AM"
     ],
     [
      "editor.js",
@@ -499,11 +494,6 @@
      "parts.js",
      3292,
      "12/11/2026 10:44 AM"
-    ],
-    [
-     "playback.js",
-     5138,
-     "12/13/2026 09:15 PM"
     ],
     [
      "profiles.js",

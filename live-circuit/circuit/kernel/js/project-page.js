@@ -45,7 +45,7 @@ export async function runFixture(fx, ctx) {
     : [...doc.querySelectorAll('button')].find(b => b.textContent.trim() === t.text) ?? [...doc.body.querySelectorAll('*')].find(e => !e.children.length && e.textContent.trim() === t.text) ?? null;
   const found = t => { const e = named(t); if (!e) throw Error('NO_ELEMENT ' + (t.text ?? t.selector)); return e; };
   const call = (name, args = []) => {
-    // The drawing's own exports go the way the IDE's Save and Open go: a restore is checked and allowed its rows.
+    // The drawing's own exports go the page's own way: a restore is checked and allowed its rows.
     if (ctx.drawing && name === 'openDrawing') { if (ctx.drawing('open', args[0]) !== true) throw Error('NOT_OPENED'); return true; }
     if (ctx.drawing && name === 'saveDrawing') return ctx.drawing('save');
     if (typeof ctx.api?.[name] !== 'function') throw Error('NO_EXPORT ' + name);
@@ -84,25 +84,6 @@ export async function runFixture(fx, ctx) {
   } catch (error) {
     return { ran: true, before, after: null, completed: [...ctx.completed], error: String(error?.message ?? error) };
   }
-}
-
-/**
- * What the page shows, read by rule for the agent's proposal (docs/frontend-kernel/project-scenarios.md): each element under the body in
- * document order but a script or a style, by its tag, its text where it holds no element (trimmed, as a fixture's probe reads it) and its
- * attributes no longer than long, the first most that hold either. @param {any} doc @param {number} most @param {number} long
- */
-export function shownOf(doc, most, long) {
-  const out = [];
-  for (const e of doc.body.querySelectorAll('*')) {
-    if (out.length >= most) break;
-    const tag = String(e.tagName).toLowerCase();
-    if (tag === 'script' || tag === 'style') continue;
-    const attributes = Object.fromEntries([...e.attributes].filter(a => a.value.length <= long).map(a => [a.name, a.value]));
-    const text = e.children.length ? '' : e.textContent.trim();
-    if (!text && !Object.keys(attributes).length) continue;
-    out.push({ tag, ...(text ? { text } : {}), attributes });
-  }
-  return out;
 }
 
 // A library can expose a callable interface without drawing a page. The only
@@ -221,20 +202,9 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
           finally { requested = false; }
           return;
         }
-        // A look the IDE takes, in this fresh frame, before the agent proposes scenarios: what the page shows on opening, nothing pressed.
-        if (data?.look) return void channel.postMessage({ shown: shownOf(document, Number(data.most) || 0, Number(data.long) || 0) });
-        if (!drawing) return;
-        const { id, action, rows } = data;
-        try {
-          requested = true;
-          const result = drawing(action, rows);
-          channel.postMessage({ drawing: id, result });
-        } catch { channel.postMessage({ drawing: id, result: false }); }
-        finally { requested = false; }
       };
       // The IDE hears when the page has opened, so a fixture is sent only to a page ready for it.
       channel.postMessage({ opened: true });
-      if (drawing) channel.postMessage({ drawings: true });
     } catch { fail(); }
   };
   window.addEventListener('message', receive);

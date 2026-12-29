@@ -49,8 +49,7 @@ async function dataOf(bundle) {
   const contract = contractOf(JSON.parse(schemaText)), schema = await shaOf(schemaText), opens = [...new Set(Object.values(kept.scenes).flatMap((/** @type {any} */ s) => s.loads ?? []))];
   const loaded = Object.fromEntries(await Promise.all(opens.map(async (/** @type {string} */ id) => [id, loadedOf({ text: await text(`/circuit/${id}.sej.json`), code: await text(`/circuit/retirement/${id}.js`), contract, schema })])));
   return frontend.dataOf({ W, cm, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) },
-    inspection: kept.inspection, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents: standing.documents, loaded,
-    projects: kept.ide?.projects ?? {}, drafts: kept.ide?.drafts ?? {} });
+    inspection: kept.inspection, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents: standing.documents, loaded });
 }
 
 /** Wait for the shell's dock to stand open or closed, by its own Agent. @param {boolean} open */
@@ -88,7 +87,7 @@ export async function show(o) {
   const theme = surface.dataset.theme ?? 'dark';
   morph(root, `<div class="wb-surface fk-app" data-theme="${theme}"><div id="fk" class="app">${frontend.viewHtml(D, S)}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   resizable(root, D.look.panels, { key: 'fk-panels', words: W.surface.split });
-  if (S.screen === 'inspect' || S.screen === 'ide') {
+  if (S.screen === 'inspect') {
     camera ??= boardCamera(root, D.look.camera, () => 0);
     camera.draw();
   }
@@ -96,8 +95,7 @@ export async function show(o) {
   if (body && S.dock) {
     let at = /** @type {HTMLElement | null} */ (body.querySelector('.ca-dock-surface'));
     if (!at) { at = document.createElement('div'); at.className = 'ca-surface ca-dock-surface'; body.replaceChildren(at); }
-    // A project's agent stands beside the IDE (agent/js/ide.js ideDock); a file's conversation is the dock adapter's.
-    morph(at, `<div class="wb-surface fk-app fk-docked" data-theme="${theme}">${S.ide ? frontend.projectDock(D, S) : conversionHtml(D, S, { unavailable: W.frontend.dock.unavailable })}</div>`);
+    morph(at, `<div class="wb-surface fk-app fk-docked" data-theme="${theme}">${conversionHtml(D, S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
   // Try it: the page stands its frame over the live pane as the page lays out again, and the controls the scene pressed are posted to it
   // where the screen draws the pane.

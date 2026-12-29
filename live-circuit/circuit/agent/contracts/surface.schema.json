@@ -50,6 +50,8 @@
     "absent",
     "refused",
     "unconfirmed",
+    "breaks",
+    "unheld",
     "unreadable",
     "sending",
     "kept"
@@ -71,6 +73,12 @@
      "$ref": "#/$defs/words"
     },
     "unconfirmed": {
+     "$ref": "#/$defs/words"
+    },
+    "breaks": {
+     "$ref": "#/$defs/words"
+    },
+    "unheld": {
      "$ref": "#/$defs/words"
     },
     "unreadable": {

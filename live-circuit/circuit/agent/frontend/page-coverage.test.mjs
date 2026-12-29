@@ -87,10 +87,10 @@ test('every function and value the page declares is in the range that names it',
 test('a changed page is read again: moved lines stay bound, and a lost line or a new call is named', () => {
   const moved = rangesOf(units, '// A line above the page.\n' + page.replace('\nfunction ', '\n\nfunction '));
   assert.deepEqual(moved.lost, []);
-  const i = units.findIndex((/** @type {any} */ u) => u.calls.length === 1 && u.calls[0] === 'parse-frontend-syntax');
+  const i = units.findIndex((/** @type {any} */ u) => u.calls.length === 1 && u.calls[0] === 'read-sej-conversion');
   const first = units[i].starts.find((/** @type {string} */ l) => l);
   assert.ok(rangesOf(units, page.replace(first, '// gone')).lost.length, 'a range whose first line is gone is lost');
-  assert.deepEqual(callsIn(textOf(i) + "\nstarted(call, keptStream, hostAdmissionOf('stop-agent-turn', C.namespace, {}));", units[i].in, page), ['parse-frontend-syntax', 'stop-agent-turn']);
+  assert.deepEqual(callsIn(textOf(i) + "\nstarted(call, keptStream, hostAdmissionOf('stop-agent-turn', C.namespace, {}));", units[i].in, page), ['read-sej-conversion', 'stop-agent-turn']);
   const unknown = new Set();
   callsIn('started(call, keptStream, hostAdmissionOf(chosen, C.namespace, {}));', units[i].in, page, unknown);
   assert.equal(unknown.size, 1, 'a command whose name is computed is reported until someone says who answers it');
@@ -102,7 +102,7 @@ test('the line numbers are those of the page as it was read', (t) => {
   assert.equal(lines.length, binding.lines);
 });
 
-for (const id of ['converse-with-agent.v1', 'inspect-conversion.v1', 'work-in-project.v1', 'edit-without-workspace.v1']) {
+for (const id of ['converse-with-agent.v1', 'inspect-conversion.v1', 'work-in-project.v1']) {
   test(`${id} is whole: every scenario has its steps and its providers, and every provider and outcome is declared`, () => {
     const spec = features.get(id);
     assert.equal(spec?.id, id);

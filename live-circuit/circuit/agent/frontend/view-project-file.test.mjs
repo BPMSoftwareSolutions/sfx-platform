@@ -5,6 +5,8 @@ import { featureOfGherkin } from '../../sej/js/feature.js';
 import { CIRCUIT_FILES } from '../../web-assets.mjs';
 import { syncEditorScroll } from '../js/editor.js';
 import { circuitSites, stepLines, stepAtLine, editorTarget } from '../js/project-files.js';
+import { projectFrom, slugOf } from '../js/project.js';
+import { contracts } from '../js/data.js';
 
 const file = 'frontend/data/interface/view-project-file.v1.feature';
 test('the shared editor publishes its view and navigation scenarios', () => {
@@ -66,4 +68,12 @@ test('scroll-file: each viewport tracks both axes and reserves its scrollbar spa
   assert.deepEqual(a.paint.style, { height: '406px', width: '501px' });
   assert.equal(a.gutter.style.height, '406px');
   assert.deepEqual([a.paint.scrollTop, a.paint.scrollLeft, a.gutter.scrollTop], [0, 0, 0]);
+});
+
+test("open-project: a project's circuits are named by what it declares itself to be, or by its name", () => {
+  const record = { projectId: 'e8852290-73eb-d924-d10a-8b27c2043331', name: 'Sales dashboard' }, contract = contracts.get('frontend/contracts/project.schema.json'), kernels = { kernels: [], profiles: {} };
+  assert.equal(projectFrom(record, { 'src/app.js': '' }, contract, kernels).P.slug, slugOf(record.name));
+  assert.match(slugOf(record.name), /^[a-z][a-z0-9-]*$/);
+  const own = projectFrom(record, { 'src/app.js': '', 'project.json': JSON.stringify({ id: 'dash', entry: 'src/app.js' }) }, contract, kernels);
+  assert.deepEqual([own.P.slug, own.P.id, own.refused], ['dash', record.projectId, []]);
 });

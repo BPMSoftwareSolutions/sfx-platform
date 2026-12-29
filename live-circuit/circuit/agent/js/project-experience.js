@@ -169,9 +169,6 @@ export function savedProjectInput({ id, name, files, given }) {
   };
   return { digest, input:Object.fromEntries(given.filter(f => Object.hasOwn(data,f.name)).map(f => [f.name,Reflect.get(data,f.name)])) };
 }
-/** Whether an edit changed the Frontend kernel's declaration, so the project is worked out again from it: never where the file at its path
- * is Build's manifest. @param {Record<string, any> | null} was the files before @param {Record<string, any>} files the files after */
-export const redeclared = (was, files) => !!was && was[DECLARED] !== files[DECLARED] && !buildProjectOf(files[MANIFEST]);
 
 /** A flow contract by its id, with the contracts it names drawn in, or null where the platform holds none. @param {string} id */
 const flowContract = (id) => { const c = contracts.get(`frontend/contracts/flow/${id}.schema.json`); return c ? inlined(c, contracts.values()) : null; };

@@ -186,8 +186,19 @@ const LAY_NEEDS = /** @type {Record<string, string>} */ ({ save: 'keep-layout' }
 /** Nothing open beneath the assembly. */
 const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: null };
 
+/** The presses that arrange the windows or look at what is there, and move no work on. */
+const LOOKS = /^(lay:(?!save$)|cam:|theme$|agent$|close$|explorer$|ide:folder:)/;
+
+/**
+ * In Build what was said stands until the work moves on: a press that only arranges or looks leaves it on the screen. The page asks this for
+ * every press, for some it answers itself. @param {any} s @param {string} t
+ */
+export const movedOn = (s, t) => (s.build && s.said.length && !LOOKS.test(t) ? { ...s, said: [] } : s);
+
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
+  s = spoken(D, s);
+  s = movedOn(s, t);
   if (t === 'experience:preview' && s.build?.iface === 'ui' && D.estateProject?.origin && !s.build.assembled) {
     const view = apply(D,s,'build:run-live');
     const preview = view.build?.preview;
@@ -318,6 +329,20 @@ function applyTarget(D, s, t) {
 }
 /** The subject the dock shows a record of: whatever is pressed open. @param {any} x */
 const subjectOf = (x) => [x.focus, x.sel, x.run, x.fixture, x.trigger, x.tie, x.review?.component, x.build?.sel, x.build?.focus, x.lang?.focus, x.prove?.sel, x.prove?.focus];
+/** The window the dock stands in: Build's inspector, or the agent. @param {any} D @param {any} s */
+const dockWindow = (D, s) => (modeOf(D, s) === 'build' ? 'inspector' : 'agent');
+/**
+ * What was last said, brought into view once: the agent, or Build's Inspector, slides out from its edge, or comes forward where it is hidden
+ * or behind another window. After that it stands as the engineer leaves it. The page also adds to what was said without a press of the view's
+ * (served.js foldAnswer), so the drawing asks this as well as the next press. @param {any} D @param {any} s
+ */
+function spoken(D, s) {
+  const turn = s.dock ? s.said.at(-1) : null;
+  if (!turn || turn === s.heard) return s;
+  const x = { ...s, heard: turn }, id = dockWindow(D, s), a = arrangedOf(D, s), at = (/** @type {any[]} */ xs) => xs.some((f) => f.window === id);
+  if (at(a.auto)) return { ...x, lay: { ...s.lay, peek: id } };
+  return at(a.floating) || drawnOf(D, s, id) ? x : bringForward(D, x, id);
+}
 /**
  * A tool window folded to its edge slides out on its own when the step has something for it, and folds again when the work moves on, as
  * an auto-hidden window does: the Explorer when a press reveals a path in it, the Inspector (or the agent) when a press opens a record or
@@ -331,7 +356,7 @@ function peeked(D, s0, t, s1) {
   let peek = null;
   if (dock || tree) {
     const arr = arrangedOf(D, s1), folded = (/** @type {string} */ id) => arr.auto.some((/** @type {any} */ f) => f.window === id);
-    const d = modeOf(D, s1) === 'build' ? 'inspector' : 'agent';
+    const d = dockWindow(D, s1);
     peek = dock && folded(d) ? d : tree && folded('explorer') ? 'explorer' : null;
   }
   return peek === (s1.lay.peek ?? null) ? s1 : { ...s1, lay: { ...s1.lay, peek } };
@@ -377,9 +402,9 @@ const pressedAs = (D, s, t) => (s.build && t === 'build:part:fixtures' ? 'build:
 /** @param {any} D @param {any} s @param {string} t */
 /**
  * The two faces of a converted project that holds Build content, swapped in place: Build, and the estate workspace with its circuits and
- * local debugger. Each face keeps its open files, selection and language views while the other is in front, and the first press of Build
- * opens Build's own new-project editor, exactly as a Build scene starts (run-page.v1 build-beside-estate). @param {any} D @param {any} s
- * @param {string} id `workspace` to the estate workspace, `page` to Build
+ * local debugger. Each face keeps its open files, selection, language views and what was said in it while the other is in front, and the
+ * first press of Build opens Build's own new-project editor, exactly as a Build scene starts (run-page.v1 build-beside-estate).
+ * @param {any} D @param {any} s @param {string} id `workspace` to the estate workspace, `page` to Build
  */
 function buildBeside(D, s, id) {
   if (id === 'workspace' ? !s.build : s.build) return s;
@@ -387,8 +412,8 @@ function buildBeside(D, s, id) {
   const to = s.aside ?? (id === 'workspace'
     ? { build: null, ide: { ...openWorkspace(D, P.manifest), expanded: [P.features, P.circuits] }, lang: null, prove: null }
     : { build: buildStart(D.project.id), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] }, lang: null, prove: null });
-  return { ...s, ...SHUT, build: to.build ?? null, ide: to.ide, lang: to.lang ?? null, prove: to.prove ?? null,
-    aside: { build: s.build ?? null, ide: s.ide, lang: s.lang ?? null, prove: s.prove ?? null } };
+  return { ...s, ...SHUT, build: to.build ?? null, ide: to.ide, lang: to.lang ?? null, prove: to.prove ?? null, said: to.said ?? [],
+    aside: { build: s.build ?? null, ide: s.ide, lang: s.lang ?? null, prove: s.prove ?? null, said: s.said } };
 }
 
 /** @param {any} D @param {any} s @param {any} live @param {string} cmd */
@@ -759,7 +784,7 @@ export function editorShortcuts(D, s, path, offset, part) {
         }
       }
     }
-    const command = { label, action, key: 'F12', glyph: GL.code, group: 'go' };
+    const command = { label, action, key: 'F12', glyph: GL.code, group: 'navigate' };
     return { path, digest: file.digest, label: issue || file.name, step: '', commands: [command], uses: [] };
   }
   if (!file?.value || file.error || !path.endsWith(D.surface.workspace.paths.sej) || file.kind === 'binding') return null;
@@ -1421,26 +1446,6 @@ export function projectTabs(surface, view) {
   return surface.views.map((/** @type {any} */ v) => '<button type="button" class="seg-b' + (v.id === view ? ' on' : '') +
     '" aria-pressed="' + (v.id === view) + '" data-t="view:' + esc(v.id) + '" title="' + esc(v.about) + '">' +
     icon(v.glyph) + '<span>' + esc(v.label) + '</span></button>').join('');
-}
-
-/** Older project readings carry bound operations but no assembly edges. Use
- * their scenario blueprints without inferring a single call from file order.
- * @param {any} D @param {any[]} chips @param {any} s */
-export function savedDrawing(D, chips, s) {
-  const L = D.look.assembly, W = D.surface.assembly;
-  const open = chips.find(x => x.id === s.scenario);
-  if (open) {
-    const { lay, title, id } = open;
-    const svg = wideChipSvg(lay, { sel: s.selected, esc });
-    return camBar(D) + canvas('chip-' + id, lay.w, lay.h, svg, title, s.selected ?? '');
-  }
-  const items = chips.map(x => ({ ...x, glyph: GL.scenario, go: W.open, t: 'chip:' + x.id,
-    inner: wideChipSvg(x.lay, { mini: true, esc }) }));
-  const grid = projectAssembly(L, items, []), h = grid.bottom + L.pad;
-  const title = fill(W.board, { chips: items.length, calls: 0 });
-  const svg = '<svg class="estate sr-asm" viewBox="0 0 ' + grid.W + ' ' + h + '" width="' + grid.W + '" height="' + h + '">'
-    + items.map(item => chipSvg(L, item)).join('') + '</svg>';
-  return camBar(D) + canvas('asm-' + items.map(x => x.id).join('-'), grid.W, h, svg, title);
 }
 
 /** One chip: its head, its drawing, its foot. @param {any} L @param {any} c { t?, title, glyph, go?, end, foot, n, inner, on?, badge? } */
@@ -2456,19 +2461,22 @@ export function visualData(D, s) {
 
 // ------------------------------------------------------------------ the dock: the agent, and the record behind what is pressed
 
+/** One turn of what was said: the person's own, or the answer to it with what it rests on. @param {any} D @param {any} t */
+const turnHtml = (D, t) => (t.you ? `<li class="rp-item sr-you"><small>${esc(D.surface.dock.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item sr-turn"><div class="sr-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="sr-ev"><p class="sr-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`);
 /** The agent's dock, or Build's inspector; framed, the workspace's window gives it its title and its commands. @param {any} D @param {any} s @param {boolean} [framed] */
 function dock(D, s, framed = false) {
   const W = D.surface.dock;
   const head = `<header>${icon(GL.agent)}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', D.shell.dock.label)}</header>`;
-  const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item sr-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item sr-turn"><div class="sr-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="sr-ev"><p class="sr-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
+  const turns = s.said.map((/** @type {any} */ t) => turnHtml(D, t)).join('');
   // Build's next step is on its own page, so the dock suggests Transform only where a project is there to transform.
   const V = D.surface.verbs, suggest = s.resolved.includes(s.rev) || s.build ? '' : `<p class="ed-note">${icon(GL.agent)}<span>${esc(V.suggest)}</span></p><span class="opts">${btn('transform', `${icon(GL.transform)}<span>${esc(V.transform.asks)}</span>`, 'act', V.transform.about)}</span>`;
   const ask = `${suggest}<textarea class="sr-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
   const ev = s.quiet || (s.ide.enabled && !s.build) ? '' : evidenceHtml(D, s), src = sourceHtml(D, s);
-  // Build uses no agent, so its dock is an inspector: the record behind what is pressed, and nothing to ask.
+  // Build uses no agent, so its dock is an inspector: what the last press said, the record behind what is pressed, and nothing to ask.
   if (s.build) {
-    const BW = D.build.words;
-    return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(BW.dock)}">${framed ? '' : `<header>${icon(GL.process)}<div><b>${esc(BW.dock)}</b><small>${esc(BW.dockLine)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', BW.dockAbout)}</header>`}${src}${ev}${src || ev ? '' : `<p class="ed-note">${esc(BW.dockLine)}</p>`}</aside>`;
+    const BW = D.build.words, last = s.said.at(-1);
+    const told = last ? `<div class="sr-talk" role="status"><ol class="rp-list">${turnHtml(D, { ...last, glyph: GL.note })}</ol></div>` : '';
+    return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(BW.dock)}">${framed ? '' : `<header>${icon(GL.process)}<div><b>${esc(BW.dock)}</b><small>${esc(BW.dockLine)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', BW.dockAbout)}</header>`}${told}${src}${ev}${told || src || ev ? '' : `<p class="ed-note">${esc(BW.dockLine)}</p>`}</aside>`;
   }
   return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(D.shell.dock.label)}">${framed ? '' : head}${src}${ev}<div class="sr-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
@@ -3005,6 +3013,7 @@ export function waitedOn(D, s, need, says, lacks = []) {
 
 /** The whole page: the view bar with the Window menu, and every window the workspace lays out, the dock among them. The shell draws the bar. @param {any} D @param {any} s */
 export function resolutionPage(D, s) {
+  s = spoken(D, s);
   const mode = modeOf(D, s), I = { icon }, wins = /** @type {any[]} */ ([]);
   const W = D.surface.workspace.words, win = (/** @type {string} */ id) => D.windows.windows.find((/** @type {any} */ x) => x.id === id);
   const add = (/** @type {string} */ id, /** @type {any} */ o) => wins.push({ id, title: win(id.split(':')[0]).word, glyph: win(id.split(':')[0]).glyph, ...o });

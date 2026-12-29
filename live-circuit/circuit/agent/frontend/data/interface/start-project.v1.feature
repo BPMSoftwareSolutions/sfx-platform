@@ -166,3 +166,11 @@ Feature: Start a project in Project code
     Given identity couldn't make the project
     When its answer comes back
     Then New project says why, keeps what was typed, and offers Make it again
+
+  @scenario:start-departs @providers:ide-js
+  Scenario: Name what doesn't hold before anything is made
+    Given what I typed breaks the request's contract, such as a name longer than 80 characters
+    When I press Create
+    Then New project names what doesn't hold
+    And what I typed stays in the form
+    And no project is made

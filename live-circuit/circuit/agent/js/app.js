@@ -526,9 +526,11 @@ function liveOf(S, t, last) {
 
 /** What a command the catalogue does not publish, or refused, says. @param {any} W @param {any} r */
 function refusalOf(W, r) {
-  if (r.state === 'local' && r.code === 'ATTACHMENT_UNREADABLE') return W.surface.page.unreadable;
+  if (r.state === 'local') return r.code === 'ATTACHMENT_UNREADABLE' ? W.surface.page.unreadable : fill(W.surface.page.breaks, { code: r.code });
   const P = W.surface.page, why = W.commands.commands.find((/** @type {any} */ c) => c.id === r.command)?.why ?? '';
   if (r.runId && r.code === 'RUN_UNFINISHED') return fill(P.unconfirmed, { command: r.command });
+  // Admitted, and answered with what its contract doesn't allow: it may have been kept, so it is never said that nothing was sent.
+  if (r.runId && (r.code === 'ANSWER_DEPARTS_FROM_CONTRACT' || r.code === 'AGENT_OCCURRENCE_INVALID')) return fill(P.unheld, { command: r.command, code: r.code });
   return r.state === 'absent' ? fill(P.absent, { command: r.command, why }) : fill(P.refused, { command: r.command, code: r.code ?? '', why });
 }
 

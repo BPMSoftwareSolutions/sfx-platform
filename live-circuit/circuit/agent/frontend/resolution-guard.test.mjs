@@ -68,8 +68,6 @@ function fixedNames() {
  * @returns {Record<string, Set<string>>}
  */
 function ownNames() {
-  const play = JSON.parse(fs.readFileSync(new URL('frontend/contracts/ide.schema.json', AGENT), 'utf8')).properties.play;
-  assert.equal(play.additionalProperties, false, 'the IDE contract fixes its transport');
   const circuit = JSON.parse(fs.readFileSync(new URL('../console/contracts/circuit.schema.json', AGENT), 'utf8'));
   const lights = /cm-lt-\(([a-z|]+)\)/.exec(circuit.$defs.drawing.properties.lights.items.properties.values.pattern);
   assert.ok(lights, 'the console\'s circuit contract fixes the phases a part is lit in');
@@ -78,8 +76,6 @@ function ownNames() {
     // A part a scene clicks is pressed as the page presses it (resolution-view.js press): the circuit's fixtures part runs every fixture.
     .map((/** @type {string} */ c) => (c === 'build:part:fixtures' ? 'run-fixtures' : c.slice(6).split(':')[0]));
   return {
-    // The IDE's transport: each control pressed by the name its contract fixes, and said in that control's words.
-    'js/ide.js': new Set(play.required),
     // Build's own: each press by the name its scenes press (a press may share a scenario's name, as run-fixtures does), and the need each
     // press that runs a provider waits on, by the id the needs data fixes for it (a need may share a scenario's name, as generate-fixtures
     // does). Its toolbar holds no tiles since the design's 1e3cfd13, so no kind of a tile's is its own.

@@ -9,54 +9,59 @@ The entry is local to the project. Nothing is written to the library repository.
 The [editable drawing project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=f6180f81-a232-3d96-fcf1-87a678e95529)
 uses a [larger entry](../../tools/frontend-kernel/page/editor/main.js) with the same library.
 
+> **Changed on December 29, 2026.** The project editor used before December 22 is removed. Project code
+> opens every project in its workspace, and a project whose workspace can't be opened says why and offers
+> **Try again** ([workspace-unopened](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature)).
+> Saving and opening drawings by name, playing a run step by step in the preview, adding files from this
+> device and downloading a circuit's SEJ went with it. A drawing saved before then is still kept with its
+> project, at `drawings/<name>.drawing.json`, and no screen opens it.
+
 ## Open and run
 
 In [Project code](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project)
-paste a public GitHub URL into **GitHub repository URL** and press **Import
-and run**. From an open project, choose **GitHub** in Files to show the same
-controls. Import creates a new project. A plain repository URL selects the
-head once. To select an exact revision, paste its GitHub commit link or a
-tree link with a full 40-character commit SHA. The importer accepts HTTPS
-URLs without credentials, query parameters or fragments. Private sources
-and branch links are outside this flow.
+choose **A GitHub repository** under New project, paste the public URL into
+**GitHub repository URL** and press **Create**. Each import is a new project and
+opens in Transform. A plain repository URL selects the head once. To select an
+exact revision, paste its GitHub commit link or a tree link with a full
+40-character commit SHA. The importer accepts HTTPS URLs without credentials,
+query parameters or fragments. Private sources and branch links are outside
+this flow.
 
-The IDE asks the published public inventory and file reads used by Foundry.
+Project code asks the published public inventory and file reads used by Foundry.
 It verifies the commit, path and SHA-256 of each file. It keeps the import
-origin, run ID and original source digests in project.json. The Files
-pane links to the inventory in Run analysis. Reopening reads the saved
-edits. Press **Run circuit** to run that draft again. A later import at
-another commit creates a separate project.
+origin, run ID and original source digests in project.json. Reopening reads the
+saved edits and starts no run. Once the project is transformed, **Run** starts
+it in Live preview ([Run](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature)).
+A later import at another commit creates a separate project.
 
 The browser profile accepts small source trees with up to 98 JavaScript
 or TypeScript files and a 1 MB draft. It skips test files, type declaration
 files, configuration scripts, hidden directories, dependencies and generated
 build folders. The entry can be given explicitly as a repository-relative
-path. Otherwise the IDE looks for the entry in project.json, then for
+path. Otherwise the importer looks for the entry in project.json, then for
 main, app or index in src or the root, or a sole source file. An ambiguous
 choice requires an entry. Only the entry field is taken from a remote
 project.json. No package scripts are used.
 
 For a library with no page, **Reuse my saved page if the library matches
-exactly** lets the IDE copy a separate caller from a single same-named
-project if all the imported sources match. The Files pane identifies the
-caller. Clear this option to run just the repository. When the entry draws
-nothing, choose a function from its exports and enter arguments as a JSON
-array. **Call** invokes the converted export. With **Pass an SVG rectangle
-first** selected the frame creates a rectangle and passes it as the first
-argument. For tiny-svg-editor, call `setAttrs` with `[{"fill":"red"}]`,
-then `translate` with `[20,0]`. Both should return true. The same rectangle
-stays in the preview between calls.
+exactly** lets the importer copy a separate caller from a single same-named
+project if all the imported sources match. Clear this option to import just the
+repository. When the entry draws nothing, the preview's frame lists its exports:
+choose a function and enter arguments as a JSON array. **Call** invokes the
+converted export. With **Pass an SVG rectangle first** selected the frame creates
+a rectangle and passes it as the first argument. For tiny-svg-editor, call
+`setAttrs` with `[{"fill":"red"}]`, then `translate` with `[20,0]`. Both should
+return true. The same rectangle stays in the preview between calls.
 
-## Change the drawing in the IDE
+## Use the drawing page
 
-Open the editable drawing project and choose **Run circuit**. Expand Preview
-for more room. Choose a shape button to add and select a rectangle, circle,
-triangle or diamond. Drag from any point on a shape. A highlighted container
-will accept it when released. The caption shows the selection and its parent.
-Drag the container by its label or background to move its contents together.
-Drop a shape onto another container to transfer it, or onto the canvas to
-remove it from the group. **Paint it red** and **Move right** act on the
-selection.
+Run the editable drawing project. Choose a shape button to add and select a
+rectangle, circle, triangle or diamond. Drag from any point on a shape. A
+highlighted container will accept it when released. The caption shows the
+selection and its parent. Drag the container by its label or background to move
+its contents together. Drop a shape onto another container to transfer it, or
+onto the canvas to remove it from the group. **Paint it red** and **Move right**
+act on the selection.
 
 To nest groups, drag a container by its header into another container. Aim
 at the background of the intended parent and release when it highlights.
@@ -65,108 +70,14 @@ back onto the canvas to restore its original scale. A drawing supports up
 to four container levels and 64 items in total. A parent cannot be dropped
 inside its own descendants.
 
-### Save a drawing and open it again
+The page's source is `src/main.js`. Change the radius in the Circle branch of
+`makeShape`, for instance, to change what the Circle button draws. A new run
+starts a fresh drawing.
 
-1. Enter a **Drawing name** in Preview and press **Save drawing**. Use up to
-   48 letters, digits, spaces, underscores or hyphens starting with a letter or
-   digit. Wait for **Saved** and the name. Change the name to save a copy.
-2. Return to the same project and press **Run circuit**. Select the name
-   under **Saved drawings** and press **Open drawing**. If the current canvas
-   has unsaved changes, the IDE asks for a second press before replacing it.
-3. Continue editing and save under the same name to update the drawing.
-   If another tab has changed the stored file, reload the project or save
-   the current drawing under a different name. The IDE checks before writing
-   and verifies afterward. Avoid simultaneous saves to the same drawing.
+## Declare a page project
 
-The IDE stores each drawing in a separate `drawings/*.drawing.json` project
-edit through the project's conversation. It reads the file back before
-showing **Saved**. The list belongs to this project. It stays outside the
-source tree, the revision digest and GitHub page reuse. The original library
-repository never receives these files.
-
-A page opts in by exporting `saveDrawing()` and `openDrawing(rows)`. The IDE
-invokes those exports on the running SEJ through the frame's private port.
-The [version 1 checks](../../live-circuit/circuit/agent/js/drawings.js)
-accept an ordered list of shape kind, name, parent, local x and y, paint
-and selection. Parents precede children. Only the IDE chooses the file path
-and admits a save on a button press. The frame receives no file access.
-The restore allowance scales with the number of checked items and ends
-when the operation returns.
-
-### Change the source
-
-Change `src/main.js` in Project code to edit the controls or drawing logic.
-For instance, change the radius in the Circle branch of `makeShape`. Once the
-edit is kept, **Run circuit** reads the new draft and starts a fresh drawing.
-Source edits and drawing saves are independent. Save the drawing first to
-keep the current layout across runs.
-The drawing buttons come from the page entry. Importing the original TypeScript
-alone exposes the library exports.
-
-### Read a long circuit on the board
-
-A circuit opens fitted to the board, so a long one such as
-`src-main-initialize` starts as a thin strip. **Zoom in** and **Zoom out**
-change the scale by one step about the centre. The wheel zooms about the
-pointer, and a drag moves the circuit without pressing the part it ends on.
-**Fit** shows the whole circuit again. Pressing a part frames it with the parts
-it touches, at a scale its labels can be read, even after a zoom or drag.
-With a part open, Fit returns to that part if you have moved away. Otherwise
-it shows the whole circuit and keeps the part open. A manual view stays put
-across redraws until Fit or until another part or check opens. The board uses
-the [inspection's camera](../../live-circuit/circuit/agent/js/boardcam.js).
-Zooming changes no project state, admits no run and leaves a playing run playing.
-Presses in quick succession each count a whole step.
-
-### Resize the panels around the preview
-
-Drag any splitter, collapse a panel or resize the window while the preview runs.
-The preview's frame stands over its pane, not inside it, so the page moves and
-sizes the frame whenever a panel, the pane, the window or a scroll changes. The
-drawing inside fits the frame's new width. The running page keeps its state.
-
-### Download the SEJ
-
-The download button in the board's header, beside the zoom tools, saves the
-circuit the board shows as `<circuit>.sej.json`. That file is the SEJ source the
-reading wrote, unchanged. **Download SEJ** in the bar saves every circuit of the
-draft or revision the board shows as `<project>.draft.sej.json` or
-`<project>.revision-<n>.sej.json`. The file holds the project's name, that side,
-its digest and each module's written SEJ, as the preview runs it. Both files are
-made from what the page already holds
-([`ideSej`](../../live-circuit/circuit/agent/js/ide.js)), so neither asks the API
-anything. A draft no reading has answered draws no circuit, so neither download
-is offered until **Run circuit** reads it. The desktop asks where to save the
-file, unless `SFX_DESKTOP_DOWNLOADS` names a folder.
-
-### Check the board and the preview
-
-Check both in a visible signed-in client with the saved `sfx login` session:
-
-```powershell
-node tools/frontend-kernel/page/project-panels.mjs web          # sidefx-web-staging
-node tools/frontend-kernel/page/project-panels.mjs web local    # this checkout's web image, against api-staging
-node tools/frontend-kernel/page/project-panels.mjs desktop      # the desktop app from this checkout
-```
-
-The [check](../../tools/frontend-kernel/page/project-panels.mjs) opens the editable
-drawing project from the shell's list. Pass `--project <id>` for another project.
-Opening a project admits no reading, so the check presses **Run circuit** when the
-board has no circuit yet. That admits the project's `parse-frontend-syntax` reading
-and nothing else. The check then presses each zoom control and measures the drawn
-scale and label height. It drags the preview, lower row and Files splitters and
-resizes the window. After each change it compares the frame with its pane and the
-drawing with the frame. Last, it presses both downloads and reads the files: the
-board's file must be the circuit it shows, and the bar's must hold it and every
-circuit tab, named by the side the bar names. Panel sizes and the desktop's
-downloads stay in the check's fresh profile. It fails on
-any other request that isn't a read. Leave its window alone while it runs, because
-your own press changes what it measures.
-
-## Import from a folder
-
-In Frontend kernel › Project, add the source folder and a project.json file
-with the following settings. The entry imports the library as `./index.js`.
+A page project names its entry in its own project.json. The entry imports the
+library as `./index.js`.
 
 ```json
 {
@@ -177,12 +88,11 @@ with the following settings. The entry imports the library as `./index.js`.
 }
 ```
 
-Run circuit admits one reading for each module reachable through local bindings.
-The entry is read first. All attachments carry their own byte digests. The page
+A reading admits one module at a time, through local bindings, the entry first. All attachments carry their own byte digests. The page
 checks each answer, its conversion policy and each import's digest and export.
 It rejects gaps, unsupported effects, cycles and mixed reader revisions.
 Opening a project reads edit lines only. An edit does not change the running
-page. Run circuit starts a fresh frame for the selected revision.
+page. A run starts a fresh frame for the selected revision.
 
 Revision 40 recognizes erasable TypeScript with the pinned Acorn plugin.
 Type annotations, assertions and type declarations have no runtime effect.
@@ -201,16 +111,16 @@ gestures on SVG elements. The page can inspect pointer coordinates and the
 scale and translation of an SVG screen matrix, hit test within the frame and
 capture the pointer on press. The provider rejects event attributes, navigation,
 HTML injection, network calls and storage. An opaque sandbox and a private
-message port separate it from the signed-in application. The IDE follows the
-outermost returned circuit to its source. This trace identifies the callback.
+message port separate it from the signed-in application. Project code follows
+the outermost returned circuit to its source. This trace identifies the callback.
 It does not establish parity.
 
 ## Reproduce the comparison
 
 From this repository run the following commands with Node 24. The first
 assembles a folder of original text under `artifacts/frontend-kernel/tiny-svg-editor`
-after checking the pinned upstream digest. The second exercises the IDE,
-including negative cases. The last prints a loopback address for a browser.
+after checking the pinned upstream digest. The second runs the page project's
+checks, including negative cases. The last prints a loopback address for a browser.
 
 ```sh
 node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/project.mjs
@@ -430,6 +340,6 @@ in the imported project. The library and project declaration stayed unchanged.
 The local comparison exposed a restore that exhausted the normal per-event
 allowance at 32 containers. With the bounded restore allowance, all 28
 observations matched between JavaScript and SEJ, including 64 containers.
-The [storage checks](../../tools/frontend-kernel/page/drawings.test.mjs)
-also cover refused edits, mismatched readback and stale requests. The live
+The storage checks, removed with the editor on December 29, also
+covered refused edits, mismatched readback and stale requests. The live
 check did not exercise concurrent clients, physical touch or native desktop.

@@ -182,11 +182,12 @@ const SURFACES = {
     ready: '#fk .viewbar',
     look: lookOf('agent/frontend/data/look.json'),
     scene: async (screen) => {
-      const wide = /^frontend-kernel\/wide\/([^/]+)\/([^/]+)$/.exec(screen.id);
+      // The screens named wide/ are the retired project editor's, as its scenes' are (fkBeatOf).
+      const wide = /^frontend-kernel\/wide\/([^/]+)\//.exec(screen.id);
       const meaning = screen.id === 'frontend-kernel/meaning';
       const scene = wide?.[1] ?? (meaning ? 'inspect-difference' : screen.scene.slice(screen.design.length + 1));
       const beat = wide ? '' : meaning ? 'where/bound' : screen.beat.slice(screen.scene.length + 1);
-      const { S, address, answer } = await fkBeatOf(scene, beat, wide?.[2]);
+      const { S, address, answer } = await fkBeatOf(scene, beat);
       return { address, answer, ready: S.screen === 'inspect' ? '#fk .fk-stage' : undefined, host: '/circuit/agent/frontend-capture.js', show: { beat: '/circuit/__design__/fk-beat.json', bundle: '/circuit/__design__/frontend-kernel.json' }, payload: { 'fk-beat': { S } } };
     },
   },
@@ -294,19 +295,19 @@ async function agentBeatOf(scene, beat) {
 /** The Frontend kernel view's data with the kept evidence, and the replay's beat, read once. @type {Promise<{ D: any, R: any, F: any }> | null} */
 let fkReplay = null;
 /** The state the Frontend kernel view stands in after a beat of a design scene, and the address it stands at. @param {string} scene @param {string} beat */
-async function fkBeatOf(scene, beat, wide = '') {
+async function fkBeatOf(scene, beat) {
   fkReplay ??= (async () => {
     const R = await import('../../live-circuit/circuit/agent/frontend/replay.mjs');
     const F = await import('../../live-circuit/circuit/agent/js/frontend.js');
     return { D: R.dataOfKept(), R, F };
   })();
   const { D, R, F } = await fkReplay;
-  const S = wide ? F.apply(D, F.seek(D, scene, F.beatsOf(D.scenes[scene]).length), 'wide:' + wide) : R.beatOf(D, scene, beat);
-  if (wide && S.ide?.wide !== wide) throw Error('Could not expand ' + wide);
-  // Project waits for the caller's project list. The isolated capture has no
-  // conversations. Use the retained writing for inspection, never a live read.
+  // A scene that opens a project was drawn by the project editor retired on 2026-12-29: no client draws its screens, and the captures taken of
+  // them stay in the map as they were taken.
+  if (D.scenes[scene].project) throw Error('drawn by the project editor retired on 2026-12-29, which no client draws');
+  const S = R.beatOf(D, scene, beat);
+  // Use the retained writing for inspection, never a live read.
   const answer = /** @type {Record<string,any>} */ ({});
-  if (S.screen === 'ide') answer['/workspace/conversations'] = { contractId:'agent-conversation-list.v1', conversations:[], projects:[] };
   if (S.screen === 'inspect') {
     const B = D.inspections[S.insp.id], path = F.fileOf(D, B.listing).path;
     // There is no caller's personal conversion in the capture session.

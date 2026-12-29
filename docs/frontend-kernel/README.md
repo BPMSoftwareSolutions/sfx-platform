@@ -5,7 +5,7 @@
 See the [integration register](../integration-status.md) for current results, remaining
 files and live acceptance. The dated sections below describe their own revisions.
 
-For the Project IDE's source files, browser sandbox, reader release procedure
+For a browser project's source files, browser sandbox, reader release procedure
 and SVG checks, see [Running a page project](page-project.md).
 
 The console uses SEJ for navigation and replay in both the browser and desktop.
@@ -767,13 +767,20 @@ Each draft was read in about a tenth of a second. This was run here, not in a cl
 
 ### The project IDE, from the kept evidence
 
+**Record of December 13–14, 2026. The editor it describes was removed on December 29, 2026.** Project code opens
+every project in its workspace, and where one can't be opened it says why
+([workspace-unopened](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature)). The files
+named below without a link, `ide-evidence.mjs`, `kernel/preview.html`, `kernel/js/embodied.js` and
+`preview.test.mjs` among them, were removed with it. Its two scenes and their evidence stay kept in the
+[coverage map](../coverage/frontend-kernel.json), and no replay claims the app draws them.
+
 Decision 15 of the plan, at design revision `ae360ff6`. Project is the view's screen at
 `/circuit/agent?frontend=project&project=<id>`: a project's files and source, its circuit on the board, its running UI and
 the pane of checks, each leading to the other two, with the agent in the shell's dock. [`agent/js/ide.js`](../../live-circuit/circuit/agent/js/ide.js)
 is the design's `js/ide.js`, and [`agent/js/project.js`](../../live-circuit/circuit/agent/js/project.js) its `js/project.js`
 without the design's reader: a draft's circuits are what the reading answered for exactly its files, kept by their digest.
 
-**Where the readings come from.** [`ide-evidence.mjs`](../../tools/frontend-kernel/ide-evidence.mjs) takes the design's two
+**Where the readings come from.** `tools/frontend-kernel/ide-evidence.mjs` takes the design's two
 projects and scenes once, plays both scenes through the view's own step, draws every screen, and has every draft a screen asks
 for read by the program `parse-frontend-syntax` runs. That took rules revision 27: a project's entry that fills its first
 parameter reads as a view with the files beside it in place; every form names its file, span and the press it was written for;
@@ -791,12 +798,12 @@ Every beat is played on a clean screen, and after each one the view draws exactl
 `kernel/js/kernel.js` itself to the same state and the same page. A press traced to what it drew opens at one line, and each of
 the four views given the whole screen leaves the others out of reach and comes back as it was.
 
-**The preview's frame** (December 13). A revision runs in [`kernel/preview.html`](../../live-circuit/circuit/kernel/preview.html),
+**The preview's frame** (December 13). A revision runs in `kernel/preview.html`,
 a sandboxed frame the page keeps over the preview pane. The page posts the revision's app and sources, each provider's profile,
 the fixture's answers and the presses made (`ide.js` `previewRun`). The frame runs them on `node-page` (`createKernel`) and draws
-what the run drew with the kernel's own drawer ([`kernel/js/embodied.js`](../../live-circuit/circuit/kernel/js/embodied.js)),
+what the run drew with the kernel's own drawer (`kernel/js/embodied.js`),
 the same one the IDE's pane uses. A press is the browser's own. Its default is prevented, and only its target (`ui:<name>`) goes
-back to the page. [`preview.test.mjs`](../../live-circuit/circuit/agent/frontend/preview.test.mjs) (Test 10, 5 tests) holds
+back to the page. `preview.test.mjs` (Test 10, 5 tests) holds
 this over every view tree the kept runs draw: no excluded element or attribute is drawn, a link goes nowhere, the frame reaches
 no module the kernel doesn't, and no line of a project's code reaches it.
 

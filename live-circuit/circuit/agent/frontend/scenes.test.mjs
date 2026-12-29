@@ -6,7 +6,8 @@
 // Nothing is answered by a model and nothing is admitted: the reading and the rules are the kept ones, parity is kernel/parity/, and the
 // fixtures run through node-page for real. After every beat the view draws exactly the targets the view's targets() gives (the shared
 // strip's own landmarks aside), every word it draws is a word of agent/frontend/data/surface.json or the data (a word the surface lacks
-// is drawn as ‹its path›, and found), and no screen draws undefined, NaN or an unfilled {name}. A scene that moves a file ends with parity
+// is drawn as ‹its path›, and found), and no screen draws undefined, NaN or an unfilled {name}. The two scenes of the retired project editor
+// are kept as records and not played (RETIRED). A scene that moves a file ends with parity
 // run and held on its last revision and the file replaced, every source carrying its feature spec, in step with its SEJ, and every outcome of
 // every source reached by a fixture holding through both runners. The scene that loads ends with each document it names opened, its seven
 // checks holding, every fixture that carries its inputs held through node-page and every other one's inputs retained, as its proof counts
@@ -24,10 +25,7 @@ import { kept, dataOfKept, loadDocument } from './replay.mjs';
 import { conversionHtml } from '../js/repairs.js';
 import { featureFindingsOf } from '../../sej/js/feature.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
-import { fixtureRun, createKernel } from '../../kernel/js/kernel.js';
-import * as IDE from '../js/ide.js';
-import { admissionOf, composed, runApp, uiOf } from '../js/project.js';
-import { canonical } from '../../sej/js/declaration.js';
+import { fixtureRun } from '../../kernel/js/kernel.js';
 import { navigation } from '../../shell-data.js';
 import { problems } from '../../contract-check.js';
 import { hooksOf, playScene, recorder } from '../../../../tools/coverage/evidence.mjs';
@@ -88,8 +86,7 @@ const rec = recorder({ id: 'frontend-kernel-scenes', tool: 'live-circuit/circuit
 /** The shell's Agent: the dock's panel, which the shell's bar draws. */
 const AGENT = navigation.dock.panel;
 /** The screen a state draws: the view, and the shell's dock beside it while it is open. @param {any} S */
-// A project's agent stands beside the IDE; a file's conversation is the dock adapter's.
-const screenOf = (S) => F.viewHtml(D, S) + (S.dock ? (S.ide ? F.projectDock(D, S) : conversionHtml(D, S, { unavailable })) : '');
+const screenOf = (S) => F.viewHtml(D, S) + (S.dock ? conversionHtml(D, S, { unavailable }) : '');
 /** A part drawn: its data-t, and whether it is disabled. @param {string} html @param {string} t */
 const partIn = (html, t) => {
   const m = new RegExp(`<[a-z]+\\b[^>]*\\bdata-t="${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"[^>]*>`).exec(html);
@@ -112,7 +109,7 @@ for (const f of (await readdir(at('../../sej/js/'))).filter((x) => x.endsWith('.
 const engines = (/** @type {string} */ t) => ENGINE.whole.has(t) || ENGINE.starts.some((x) => t.startsWith(x));
 /** Every target the view draws. @param {string} html */
 /** A screen without what can't be reached: a view another is laid over (inert), whole. @param {string} html */
-const reachable = (html) => html.replace(/<style\b[\s\S]*?<\/style>/g, '').replace(/<section inert\b[\s\S]*?<\/section>(?=<\/div>|<section|<div class="fk-idlow")/g, '');
+const reachable = (html) => html.replace(/<style\b[\s\S]*?<\/style>/g, '').replace(/<section inert\b[\s\S]*?<\/section>(?=<\/div>|<section)/g, '');
 const drawnOf = (html) => new Set([...reachable(html).matchAll(/data-t="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).filter((t) => !engines(t)));
 // What a screen draws is clean when every word is filled: code drawn in colour is the file's or the SEJ's own text, and is data; the
 // shared strip's words and the answers it runs are the shared engine's (Maintenance's words, held by its own tests).
@@ -158,7 +155,7 @@ function played(id) {
         return F.apply(D,S,target);
       }
       if (a.click) return F.apply(D, S, a.click);
-      if (a.type) return F.typeInto(D, S, a.type, a.text, a);
+      if (a.type) return F.typeIn(S, a.type, a.text);
       return S;
     },
     found: (html, h) => h === AGENT || !!partIn(html, h),
@@ -176,7 +173,11 @@ function played(id) {
   return { ...r, evidence: r.beats, scene, beats };
 }
 
-const PLAYED = new Map(Object.keys(kept.scenes).map((id) => [id, played(id)]));
+// The scenes the project editor drew. The editor was retired on 2026-12-29 and Project code opens every project in its workspace, so the app
+// draws none of their screens and none is played here. The scenes, the map's record of them and their evidence stay as they were kept.
+const RETIRED = ['click', 'stock'];
+const DRAWN = Object.keys(kept.scenes).filter((id) => !RETIRED.includes(id));
+const PLAYED = new Map(DRAWN.map((id) => [id, played(id)]));
 for (const [id, p] of PLAYED) {
   for (const b of p.evidence) rec?.beat(b.id, { held: b.held, hooks: b.hooks, ...(b.view ? { view: b.view } : {}) });
   rec?.say(`scene ${id}: ${p.evidence.filter((b) => b.held).length}/${p.beats.length} beats held${p.stopped ? `, stopped at ${p.stopped}` : ''}`);
@@ -256,88 +257,16 @@ test('every kept scene holds the view\'s scene contract', () => {
   for (const [id, scene] of Object.entries(kept.scenes)) assert.deepEqual(problems(C, { ...scene, $schema: C.properties.$schema.const }), [], id);
 });
 
-/**
- * A project's fixture run by the kernel itself, as decision 15's preview runs it: the fixture's answers as its hosts, the project opened on
- * its given, and each press raised at the port its element names, toggles tracked as the browser tracks them. Its state and its page.
- * @param {any} c the IDE's screen worked out (IDE.here) @param {any} fx
- */
-async function kernelRun(c, fx) {
-  const R = c.RR, views = [], profiles = { ...D.X.kernels.profiles, ...c.P.kernels.profiles };
-  const hosts = new Proxy({}, { get: (_, id) => (/** @type {any} */ req) => { if (req?.view) { views.push(req.view); return { drawn: true }; } return fx.answers?.[/** @type {string} */ (id)]; } });
-  const k = createKernel({ app: R.app, sources: R.sources, profiles, hosts });
-  for (const v of R.app.views) k.mountSync(v.region, {});
-  const opened = R.shape.kind === 'view' ? 'open' : D.mechanics.writes.boundary.machine.load;
-  await k.raise(opened, composed(c.P, fx.given));
-  const open = new Set();
-  for (const t of fx.do ?? []) {
-    const ui = uiOf(views.at(-1) ?? [], open).get(t.replace(/^ui:/, ''));
-    if (!ui) return { missing: t };
-    if (ui.event === 'toggle') { if (ui.data.open) open.add(ui.key); else open.delete(ui.key); }
-    await k.raise(ui.port, ui.data);
+test('the scenes not played are the ones that open a project in the retired editor, kept whole, and nothing the view draws offers their presses', () => {
+  assert.deepEqual(Object.keys(kept.scenes).filter((id) => kept.scenes[id].project).sort(), [...RETIRED].sort());
+  for (const id of RETIRED) {
+    assert.ok(LISTED.some((/** @type {any} */ s) => s.id === `frontend-kernel/${id}`), `${id} is still the map's`);
+    // A project of theirs stands in the view as any project whose workspace isn't drawn does: with no editor behind it.
+    const project = kept.scenes[id].project, X = { ...D, unopened: { code: 'NOT_DRAWN' } }, S = F.initial(X, { screen: 'ide', project });
+    assert.equal(S.ide.project, project);
+    assert.deepEqual([...drawnOf(F.viewHtml(X, S))].filter((t) => !t.startsWith('view:')), ['open:again'], id);
   }
-  return { state: k.state(), page: views.at(-1) ?? [] };
-}
-
-/** A scene that opens a project in the IDE (decision 15): what it must leave. @param {string} id */
-function project(id) {
-  test(`${id}: it ends on a draft that reads whole and is the revision last run, nothing found, every fixture added and holding, every property holding, no tie open`, () => {
-    const p = whole(id), S = p.S, c = IDE.here(D, S), M = IDE.boardOf(D, S), out = [];
-    const board = F.viewHtml(D, S);
-    assert.ok(board.includes(`data-sej-target="${M.src.id}" data-sej-mode="verify"`), `${id}: the displayed project source carries Verify`);
-    if (!c.R.ok || c.R.holes.length) out.push('the draft does not read whole');
-    if (!c.same) out.push('the draft is not the revision last run');
-    for (const f of c.draft.findings) out.push(`found ${f.id}`);
-    if (canonical([...S.ide.fixtures].sort()) !== canonical(c.P.fixtures.map((/** @type {any} */ f) => f.id).sort())) out.push('a fixture the project declares was never added');
-    for (const r of c.draft.runs) if (!r.holds) out.push(`"${r.f.label}" ends at ${r.outcome}, not ${r.f.expect.outcome}`);
-    for (const x of c.draft.properties) if (x.breaks.length) out.push(`${x.word} breaks at ${x.breaks.map((/** @type {any} */ b) => b.step).join(', ')}`);
-    for (const t of M.ties) if (t.reached && !t.same) out.push(`the tie ${t.id} differs`);
-    if (c.P.live && canonical(S.ide.receipt?.admission ?? null) !== canonical(admissionOf(c.P, c.R))) out.push('the receipt does not cover the draft');
-    // Every provider of every circuit stands under the kernel its profile names, the project's own operations among them.
-    for (const src of Object.values(c.B.sources)) {
-      const { lay } = IDE.circuitFor(D, c.P, src);
-      for (const h of new Set((/** @type {any} */ (src).steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))) {
-        const k = c.P.kernels.profiles[h]?.kernel ?? D.X.kernels.profiles[h]?.kernel ?? null;
-        if (!k) { out.push(`${h} has no kernel`); continue; }
-        if (lay.wires.filter((/** @type {any} */ w) => w.kind === 'kernel' && [w.from, w.to].includes(`provider:${h}`) && [w.from, w.to].includes(`kernel:${k}`)).length !== 1) out.push(`${h} is not wired once to ${k}`);
-      }
-    }
-    assert.deepEqual(out, []);
-  });
-
-  test(`${id}: each of its fixtures runs through kernel.js itself to the state and the page the IDE's run reaches`, async () => {
-    const p = whole(id), c = IDE.here(D, p.S), out = [];
-    for (const fx of c.P.fixtures.filter((/** @type {any} */ f) => p.S.ide.fixtures.includes(f.id))) {
-      const ide = runApp(D, c.P, c.RR, fx, fx.do ?? []), own = await kernelRun(c, fx);
-      if (own.missing) { out.push(`"${fx.label}": nothing to press at ${own.missing}`); continue; }
-      if (canonical(own.state) !== canonical(ide.state)) out.push(`"${fx.label}": the kernel keeps another state`);
-      if (canonical(own.page) !== canonical(ide.tree)) out.push(`"${fx.label}": the kernel draws another page`);
-    }
-    assert.deepEqual(out, []);
-  });
-
-  test(`${id}: a press traced to what it drew opens at one line`, () => {
-    const p = whole(id), out = [];
-    for (const b of p.beats) for (const a of b.do ?? []) {
-      if (!/^hop:(draw|shows)$/.test(a.click ?? '')) continue;
-      const S = p.after[b.id], hit = S.ide.hit;
-      if (!hit?.file || !Number.isInteger(hit.line)) out.push(`${b.id}: ${a.click} opens no line`);
-    }
-    assert.deepEqual(out, []);
-  });
-
-  test(`${id}: each view given the whole screen leaves the others out of reach, offers only what it draws, and comes back as it was`, () => {
-    const p = whole(id), S = p.S, before = F.viewHtml(D, S), out = [];
-    for (const v of Object.keys(D.ide.wide.what)) {
-      const W = F.apply(D, S, `wide:${v}`), html = F.viewHtml(D, W), drawn = drawnOf(html), want = new Set([...F.targets(D, W)].filter((t) => t !== AGENT));
-      const extra = [...drawn].filter((t) => !want.has(t)), lack = [...want].filter((t) => !drawn.has(t));
-      if (extra.length || lack.length) out.push(`${v}: draws ${extra.join(', ') || 'nothing more'}; lacks ${lack.join(', ') || 'nothing'}`);
-      const inert = (html.match(/<section inert\b/g) ?? []).length;
-      if (inert !== 4) out.push(`${v}: ${inert} other views are out of reach`);
-      if (F.viewHtml(D, F.apply(D, W, `wide:${v}`)) !== before) out.push(`${v}: put back, the screen is not as it was`);
-    }
-    assert.deepEqual(out, []);
-  });
-}
+});
 
 /** A scene that loads: what it must leave. @param {string} id */
 function loads(id) {
@@ -370,7 +299,7 @@ function loads(id) {
   });
 }
 
-for (const id of Object.keys(kept.scenes)) {
+for (const id of DRAWN) {
   test(`${id}: every beat plays on a clean screen, every part it presses drawn and enabled`, () => {
     const p = /** @type {any} */ (PLAYED.get(id));
     assert.deepEqual(p.stopped ? [`${p.evidence.filter((/** @type {any} */ b) => b.held).length}/${p.beats.length} beats play; it stops at ${p.stopped}`] : [], []);
@@ -400,7 +329,6 @@ for (const id of Object.keys(kept.scenes)) {
     assert.deepEqual(out, []);
   });
 
-  if (kept.scenes[id].project) { project(id); continue; }
   if (!moduleOfScene(id)) { loads(id); continue; }
 
   test(`${id}: after every beat the dock's lines are the conversation's, each edit written by then marked by who wrote its forms`, () => {

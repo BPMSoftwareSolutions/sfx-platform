@@ -43,7 +43,7 @@ const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 // A contract of the shared engine's its registry names (../sej/contracts/) is the engine's, served at the engine's address.
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts.filter(f => !f.startsWith('../'))];
-const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','drawings','github-project','estate-project','run-project','run-experience','application-source','application','report-page','request-debug','transform-debug','transform-checkpoint','transform-feature','playback','scenarios','resolution','resolution-view','build','page-provider','project-verbs','language','prove','served','project-experience','resolution-camera','resolution-trials','project-files','editor','scenario-evidence','invocation-join'];
+const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','github-project','estate-project','run-project','run-experience','application-source','application','report-page','request-debug','transform-debug','transform-checkpoint','transform-feature','scenarios','resolution','resolution-view','build','page-provider','project-verbs','language','prove','served','project-experience','resolution-camera','resolution-trials','project-files','editor','scenario-evidence','invocation-join','contract-holding'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
@@ -67,7 +67,7 @@ export function previewDocument(html, origin, prefix, build) {
   const declaration = new URL(prefix + previewDeclaration, origin).href;
   return page.replace("default-src 'none';", "default-src 'none'; connect-src " + declaration + ";");
 }
-const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied','preview','controller','project-page','build-page','page-policy','run-scenario-circuit','debug-session'];
+const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','controller','project-page','build-page','page-policy','run-scenario-circuit','debug-session'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
@@ -155,7 +155,6 @@ export const CIRCUIT_FILES = new Map([
   // Try it: a converted file live beside its sources, kept by the Frontend kernel view in a frame over a file page's live pane.
   ['/circuit/kernel/live.html', ['kernel/live.html', 'text/html; charset=utf-8']],
   ['/circuit/kernel/project.html', ['kernel/project.html', 'text/html; charset=utf-8']],
-  ['/circuit/kernel/preview.html', ['kernel/preview.html', 'text/html; charset=utf-8']],
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],

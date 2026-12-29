@@ -448,8 +448,7 @@ values with the contracts and the run data.
 
 ## The scenarios document
 
-The scenarios are kept in the project at `scenarios/scenarios.json`, as a project edit, like a
-[drawing](page-project.md#save-a-drawing-and-open-it-again). Beside it are the resolution record at
+The scenarios are kept in the project at `scenarios/scenarios.json`, as a project edit. Beside it are the resolution record at
 `scenarios/resolution.json`, one answer for each action (contract `project-resolution.v1`), and the
 inference record at `scenarios/inference.json`, the model's alternatives, recommended default,
 rationale and case comparisons for each unexplained action. All three are data beside the executable

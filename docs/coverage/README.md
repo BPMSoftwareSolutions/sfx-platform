@@ -45,7 +45,7 @@ Each plan's replays, run for its ledger:
 | `run-analysis` | `live-circuit/circuit/run-analysis/scenes.test.mjs` |
 | `capability-experience` | None: the plan has no scenes, only screens reached at an address |
 | `foundry` | `live-circuit/circuit/estate-foundry/scenes.test.mjs` replays the [inspection inputs](../foundry/README.md). The contract test also verifies generated SEJ and specs. |
-| `frontend-kernel` | `live-circuit/circuit/agent/frontend/scenes.test.mjs`, over the kept evidence (`docs/frontend-kernel/design/scenes.json.gz`) |
+| `frontend-kernel` | `live-circuit/circuit/agent/frontend/scenes.test.mjs`, over the kept evidence (`docs/frontend-kernel/design/scenes.json.gz`). Its scenes `click` and `stock`, and the screens named `wide/`, were drawn by the project editor removed on December 29, 2026: their record and captures stay as they were taken, and neither the replay nor the capture tool draws them again |
 
 ```
 SFX_COVERAGE=api-catalogue-maintenance node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/api-catalogue/scenes.test.mjs live-circuit/circuit/api-catalogue/lifecycle.test.mjs

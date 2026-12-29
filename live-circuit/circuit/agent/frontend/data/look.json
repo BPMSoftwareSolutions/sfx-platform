@@ -10,23 +10,11 @@
   "live": {
     "frameLoad": 6000,
     "fixtureStep": 600,
-    "fixtureRepeat": 400,
-    "shown": {
-      "most": 300,
-      "long": 160
-    }
+    "fixtureRepeat": 400
   },
   "board": {
     "width": 1200,
-    "step": 650,
-    "run": 6000,
-    "press": 1600,
-    "speeds": [
-      0.5,
-      1,
-      2
-    ],
-    "typed": 500
+    "step": 650
   },
   "panels": [
     {
@@ -73,51 +61,6 @@
       "min": 160,
       "max": 1600,
       "size": 680
-    },
-    {
-      "id": "source",
-      "selector": "#fk .fk-idleft",
-      "edge": "right",
-      "variable": "--fk-idleft",
-      "min": 260,
-      "max": 1000,
-      "size": 400
-    },
-    {
-      "id": "tree",
-      "selector": "#fk .fk-idtree",
-      "edge": "bottom",
-      "variable": "--fk-idtree",
-      "min": 60,
-      "max": 500,
-      "size": 132
-    },
-    {
-      "id": "under",
-      "selector": "#fk .fk-idlow",
-      "edge": "top",
-      "variable": "--fk-idlow",
-      "min": 120,
-      "max": 900,
-      "size": 340
-    },
-    {
-      "id": "preview",
-      "selector": "#fk .fk-idprev",
-      "edge": "right",
-      "variable": "--fk-idprev",
-      "min": 200,
-      "max": 900,
-      "size": 300
-    },
-    {
-      "id": "beside",
-      "selector": "#fk .fk-idp.is-beside",
-      "edge": "left",
-      "variable": "--fk-idside",
-      "min": 280,
-      "max": 1000,
-      "size": 440
     },
     {
       "id": "inselection",

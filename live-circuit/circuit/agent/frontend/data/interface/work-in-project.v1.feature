@@ -19,6 +19,7 @@ Feature: Keep my place while I work in a project
       | UNREAD  | failure        | A read was refused, went unanswered or broke its contract. Name the code where the answer would stand. | show.status is "UNREAD" |
       | WAITING | failure        | The catalogue doesn't publish a command the press needs. Name the command, and start nothing.         | show.status is "WAITING" |
       | DIFFERS | failure        | The catalogue answered something other than what the page expected. Show both, and keep the project.  | show.status is "DIFFERS" |
+      | UNOPENED | failure       | The project was read and its workspace could not be drawn. Say why, and offer to open it again.       | show.status is "UNOPENED" |
     And it calls its providers
       | step    | provider              | kind            | takes                    | spec                          | what it is asked for                                                      |
       | show    | ide-js                | module          | project-place-request.v1 | ide-js                        | Draw the project in the view asked for, and say what a press waits for.   |
@@ -40,6 +41,17 @@ Feature: Keep my place while I work in a project
     When the page would show the answer
     Then it names the code instead
     And it never shows an answer that breaks its contract
+
+  @scenario:workspace-unopened @providers:ide-js,read-agent-project
+  Scenario: See why a project's workspace couldn't be opened
+    Given the project was read and its workspace could not be drawn
+    When the page would show the workspace
+    Then it says this project's workspace couldn't be opened, and why
+    And it says what was saved in the project is safe
+    And it says how many files have changes that aren't saved yet, and that they are still kept on this device
+    And when this device had no room for them, it says they are kept only while this page stays open
+    And pressing Try again reads the project and opens its workspace again
+    And nothing runs
 
   @scenario:walk-back @providers:ide-js
   Scenario: Go back to the view I came from

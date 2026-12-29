@@ -83,9 +83,8 @@ for (const [id, F] of features) {
   });
 }
 
-test('every outcome of an interface feature is decided by one of its steps, and every status its contract allows reaches an outcome', () => {
-  for (const [id, { spec, file }] of features) {
-    if (!registry.interface.includes(file)) continue;
+test('every outcome of every feature, a scene’s or the interface’s, is decided by one of its steps, and every status its contract allows reaches an outcome', () => {
+  for (const [id, { spec }] of features) {
     const steps = new Map(spec.providers.map((/** @type {any} */ p) => [p.step, p.id]));
     for (const o of spec.outcomes) assert.ok(steps.has(o.decidedBy?.step), `${id}: no step of the feature decides ${o.id}`);
     // The circuit the compiler writes from the feature, with its deciding step answering the outcome contract, as Build binds it.

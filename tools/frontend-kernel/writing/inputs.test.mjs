@@ -1,17 +1,10 @@
-// What a person enters in a project's page, from the code to what is told of it: a field heard as it is typed in and a button, read by rule,
-// run as the kernel runs them, and told by the circuit that answered. The code is a page's own; its SEJ is the reading's; nothing is typed
-// of either's answer.
+// What a person enters in a project's page, from the code to the state it leaves: a field heard as it is typed in and a button, read by rule
+// and run by the kernel. The code is a page's own; its SEJ is the reading's; nothing is typed of either's answer.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
 import { linkedReader, attachmentOf } from './linked.mjs';
-import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
-import { projectFrom, draftKey, runApp, hopsOf, answeredBy } from '../../../live-circuit/circuit/agent/js/project.js';
-import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
-import * as IDE from '../../../live-circuit/circuit/agent/js/ide.js';
-import { framesOf, segmentsOf } from '../../../live-circuit/circuit/agent/js/playback.js';
+import { pressData, pressOf, uiOf } from './press.mjs';
 import { createKernel } from '../../../live-circuit/circuit/kernel/js/kernel.js';
-import { uiOf, pressOf, pressData } from '../../../live-circuit/circuit/kernel/js/embodied.js';
 
 const CODE = `export class Door {
   constructor(title) {
@@ -45,58 +38,46 @@ const CODE = `export class Door {
   }
 }
 `;
-const own = { id: 'door', entry: 'src/door.js', examples: { title: 'Door' }, fixtures: [{ id: 'arrives', label: 'Arrives', given: { title: { $example: 'title' } }, answers: {}, do: [], expect: { source: 'door-load', outcome: 'LOAD_DONE', shows: 'Open' } }] };
-const files = { 'project.json': `${JSON.stringify(own, null, 1)}\n`, 'src/door.js': CODE };
 const reader = await linkedReader();
-const read = reader.read({ file: attachmentOf({ name: own.entry, path: own.entry, source: CODE }), links: [], frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } }, project: { id: own.id, operations: [], outcomes: [] } });
-const K = dataOfKept(), contract = JSON.parse(readFileSync(new URL('../../../live-circuit/circuit/agent/frontend/contracts/project.schema.json', import.meta.url), 'utf8'));
-const { P, refused } = projectFrom({ projectId: 'door', name: 'Door' }, files, contract, K.X.kernels);
-const D = dataOfKept({ projects: { door: P }, drafts: { [draftKey(P, files)]: { written: read.written, linked: read.linked, links: read.links } }, places: { code: null, projects: [] }, mechanics: null, plays: true });
-const begun = F.apply(D, F.initial(D, { screen: 'ide', project: 'door' }), 'run:go');
-const c = IDE.here(D, begun), after = (/** @type {string[]} */ ...presses) => runApp(D, P, c.RR, P.fixtures[0], presses);
+const read = reader.read({ file: attachmentOf({ name: 'src/door.js', path: 'src/door.js', source: CODE }), links: [], frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } }, project: { id: 'door', operations: [], outcomes: [] } });
+const { app, sources } = read.written;
 
-test('the code reads whole, and its one fixture holds', () => {
-  assert.deepEqual(refused, []);
-  assert.equal(read.written.holes.length, 0);
-  assert.ok(c.proven.runs.every((r) => r.holds));
+/** The page opened by the kernel, then each press made as the page makes it: every run in order, the state left, and what is drawn. @param {string[]} presses */
+async function after(...presses) {
+  const views = [], embody = { kernel: 'node', profile: 'embody', entry: 'embody', digest: 'embody' };
+  const kernel = createKernel({ app, sources, profiles: { embody }, hosts: { embody: (/** @type {any} */ r) => { views.push(r.view); return { drawn: true }; } } });
+  for (const v of app.views) kernel.mountSync(v.region, {});
+  let from = kernel.runs.length;
+  await kernel.raise('load', { title: 'Door' });
+  for (const t of presses) {
+    const { name, value } = pressOf(t), ui = uiOf(views.at(-1), new Set()).get(name);
+    from = kernel.runs.length;
+    await kernel.raise(ui.port, pressData(ui, value));
+  }
+  const drawing = new Set(app.views.map((/** @type {any} */ v) => v.source));
+  return { state: kernel.state(), page: views.at(-1), answered: kernel.runs.slice(from).filter((/** @type {any} */ r) => !drawing.has(r.source)).map((/** @type {any} */ r) => [r.source, r.outcome]) };
+}
+
+test('the code reads whole, and the page opens on its title', async () => {
+  assert.deepEqual(read.written.holes, []);
+  const { answered, state, page } = await after();
+  assert.deepEqual(answered, [['door-load', 'LOAD_DONE']]);
+  assert.equal(state.door.title, 'Door');
+  assert.ok(uiOf(page, new Set()).has('open'));
 });
 
-test('an entry is told by the circuit that answered it, with how it ended, and not by the listener that heard it', () => {
+test('an entry is answered by the circuit of the method that checks it, not by the listener that heard it', async () => {
   for (const [value, wrong] of [['ab', 'Too short.'], ['abcd', '']]) {
-    const app = after(`ui:word=${value}`), hops = hopsOf(D, P, c.RR, app);
-    assert.equal(answeredBy(app), 'door-check');
-    assert.equal(hops[0].kind, 'entered');
-    assert.equal(hops[0].value, value);
-    assert.equal(hops.filter((h) => h.kind === 'ended').map((h) => h.source).join(), 'door-check');
-    assert.ok(hops.find((h) => h.kind === 'state').value.some((/** @type {any} */ x) => x.at === 'door.word' && x.now === value));
-    assert.equal(app.state.door.wrong, wrong);
-    assert.ok(app.secrets.has(value), 'what is typed where the page hides it is not kept as hidden');
+    const { answered, state, page } = await after(`ui:word=${value}`);
+    assert.equal(answered.at(-1)[0], 'door-check');
+    assert.deepEqual([state.door.word, state.door.wrong], [value, wrong]);
+    // The button is refused while the word is wrong, so nothing can press it.
+    assert.equal(uiOf(page, new Set()).has('open'), wrong === '');
   }
 });
 
-test('a press is answered by its own circuit', () => {
-  const app = after('ui:word=abcd', 'ui:open');
-  assert.equal(answeredBy(app), 'door-open');
-  assert.deepEqual(hopsOf(D, P, c.RR, app).map((h) => h.kind), ['event', 'state', 'ended', 'draw', 'shows']);
-  assert.equal(app.state.door.said, 'Open.');
-});
-
-test('the circuits run in the order the kernel runs them, and the state it ends on is the kernel\'s', async () => {
-  const presses = ['ui:word=ab', 'ui:word=abcd', 'ui:open'], app = after(...presses), views = [];
-  const k = createKernel({ app: c.RR.app, sources: c.RR.sources, profiles: { ...D.X.kernels.profiles, ...P.kernels.profiles }, hosts: new Proxy({}, { get: () => (/** @type {any} */ r) => { if (r?.view) views.push(r.view); return { drawn: true }; } }) });
-  for (const v of c.RR.app.views) k.mountSync(v.region, {});
-  const from = k.runs.length;
-  await k.raise('load', { title: 'Door' });
-  for (const t of presses) { const { name, value } = pressOf(t), ui = uiOf(views.at(-1), new Set()).get(name); await k.raise(ui.port, pressData(ui, value)); }
-  const ran = k.runs.slice(from).map((/** @type {any} */ r) => r.source);
-  assert.deepEqual(segmentsOf(framesOf(app)).map((g) => g.source), ran);
-  assert.deepEqual(app.state, k.state());
-});
-
-test('the page is drawn again as an entry grows, though it is still one entry, and its key never holds what was entered', () => {
-  let S = begun;
-  const keys = ['a', 'ab', 'abcd'].map((v) => { S = F.apply(D, S, `ui:word=${v}`); return IDE.previewRun(D, S).key; });
-  assert.equal(S.ide.run.presses.length, 1);
-  assert.equal(new Set(keys).size, 3);
-  assert.ok(keys.every((k) => !k.includes('abcd')));
+test('a press is answered by its own circuit, on what was entered before it', async () => {
+  const { answered, state } = await after('ui:word=ab', 'ui:word=abcd', 'ui:open');
+  assert.equal(answered.at(-1)[0], 'door-open');
+  assert.deepEqual([state.door.word, state.door.said], ['abcd', 'Open.']);
 });

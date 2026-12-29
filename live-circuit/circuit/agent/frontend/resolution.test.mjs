@@ -22,7 +22,7 @@ import test from 'node:test';
 import { hooksOf, recorder } from '../../../../tools/coverage/evidence.mjs';
 import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf, pressesOf, presentOf, arrangedOf } from '../js/resolution-view.js';
 import { underOf } from '../../sej/js/windows.js';
-import { ideScreen, ideDock, projectAddress } from '../js/ide.js';
+import { ideScreen, projectAddress } from '../js/ide.js';
 import { checkedDefault } from '../js/resolution.js';
 import { visualFindings } from '../../sej/js/visual.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
@@ -50,8 +50,7 @@ function flowProblems(id, doc) {
   return whole ? problems(whole, doc) : [`no flow contract ${id}`];
 }
 function shellHtml(data, state) {
-  const inputs = { resolution: data }, view = { resolution: state };
-  return ideScreen(inputs, view) + (state.dock ? ideDock(inputs, view) : '');
+  return ideScreen({ resolution: data }, { resolution: state });
 }
 test('Project code keeps both contract addresses and encodes the project as one value', () => {
   for (const { id } of D.surface.views) {

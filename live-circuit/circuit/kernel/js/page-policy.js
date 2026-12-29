@@ -81,7 +81,7 @@ export function pagePolicy(win) {
     throw Error('PAGE_METHOD');
   }
   function reset(event, items = 0) {
-    // Only the IDE's explicit restore can supply additional, checked records.
+    // Only an explicit restore (project-page.js) can supply additional, checked records.
     remaining = 4096 + 256 * Math.min(items, 64);
     pressed = event?.type === 'pointerdown' && graphic(event.target) ? event.pointerId : null;
   }

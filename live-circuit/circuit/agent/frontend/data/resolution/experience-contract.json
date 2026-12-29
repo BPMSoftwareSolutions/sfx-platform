@@ -118,12 +118,22 @@
      {
       "id": "BUILT",
       "classification": "success",
-      "says": "Every fixture of every feature reaches its outcome through its kernels, every input reaches an outcome, and the manifest names the entry and every file by digest."
+      "says": "Every fixture of every feature reaches its outcome through its kernels, every input reaches an outcome, and the manifest names the entry and every file by digest.",
+      "decidedBy": {
+       "step": "assemble",
+       "path": "status",
+       "is": "BUILT"
+      }
      },
      {
       "id": "UNBUILT",
       "classification": "failure",
-      "says": "A fixture missed its outcome, a contract caught it, an input reaches no outcome, a provider has no kernel, or the project changed since it was built. Name which, and keep the last build as it was."
+      "says": "A fixture missed its outcome, a contract caught it, an input reaches no outcome, a provider has no kernel, or the project changed since it was built. Name which, and keep the last build as it was.",
+      "decidedBy": {
+       "step": "assemble",
+       "path": "status",
+       "is": "UNBUILT"
+      }
      }
     ],
     "providers": [
@@ -655,12 +665,22 @@
      {
       "id": "ARRANGED",
       "classification": "success",
-      "says": "Every window stands where the arrangement puts it, none under its least size, and every layout kept is named by digest."
+      "says": "Every window stands where the arrangement puts it, none under its least size, and every layout kept is named by digest.",
+      "decidedBy": {
+       "step": "arrange",
+       "path": "status",
+       "is": "ARRANGED"
+      }
      },
      {
       "id": "UNARRANGED",
       "classification": "failure",
-      "says": "The arrangement gave a window less than its least size or named a window the workspace doesn’t have. Name which, and keep the arrangement as it last held."
+      "says": "The arrangement gave a window less than its least size or named a window the workspace doesn’t have. Name which, and keep the arrangement as it last held.",
+      "decidedBy": {
+       "step": "arrange",
+       "path": "status",
+       "is": "UNARRANGED"
+      }
      }
     ],
     "providers": [
@@ -1027,17 +1047,32 @@
      {
       "id": "APPLIED",
       "classification": "success",
-      "says": "The accepted change made a new working revision of the same circuit."
+      "says": "The accepted change made a new working revision of the same circuit.",
+      "decidedBy": {
+       "step": "apply",
+       "path": "status",
+       "is": "APPLIED"
+      }
      },
      {
       "id": "UNCHANGED",
       "classification": "success",
-      "says": "The draft was discarded, or it reads back to the SEJ it came from."
+      "says": "The draft was discarded, or it reads back to the SEJ it came from.",
+      "decidedBy": {
+       "step": "apply",
+       "path": "status",
+       "is": "UNCHANGED"
+      }
      },
      {
       "id": "REFUSED",
       "classification": "failure",
-      "says": "A check failed. The editor names which, and the working revision stays as it was."
+      "says": "A check failed. The editor names which, and the working revision stays as it was.",
+      "decidedBy": {
+       "step": "apply",
+       "path": "status",
+       "is": "REFUSED"
+      }
      }
     ],
     "providers": [
@@ -1430,12 +1465,22 @@
      {
       "id": "PROVEN",
       "classification": "success",
-      "says": "Every fixture of both capabilities reaches its outcome on every kernel named, the kernels agree on every outcome and row, and every end-to-end run reaches the frontend’s outcome."
+      "says": "Every fixture of both capabilities reaches its outcome on every kernel named, the kernels agree on every outcome and row, and every end-to-end run reaches the frontend’s outcome.",
+      "decidedBy": {
+       "step": "compare",
+       "path": "status",
+       "is": "PROVEN"
+      }
      },
      {
       "id": "UNPROVEN",
       "classification": "failure",
-      "says": "The contract refused a program, a provider has no implementation on a kernel, a fixture missed its outcome, two kernels differ, or an end-to-end run missed its outcome. Name which, and where."
+      "says": "The contract refused a program, a provider has no implementation on a kernel, a fixture missed its outcome, two kernels differ, or an end-to-end run missed its outcome. Name which, and where.",
+      "decidedBy": {
+       "step": "compare",
+       "path": "status",
+       "is": "UNPROVEN"
+      }
      }
     ],
     "providers": [
@@ -1928,17 +1973,32 @@
      {
       "id": "TRANSFORMED",
       "classification": "success",
-      "says": "Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for."
+      "says": "Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for.",
+      "decidedBy": {
+       "step": "turn",
+       "path": "status",
+       "is": "TRANSFORMED"
+      }
      },
      {
       "id": "EXCEPTION",
       "classification": null,
-      "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides."
+      "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides.",
+      "decidedBy": {
+       "step": "turn",
+       "path": "status",
+       "is": "EXCEPTION"
+      }
      },
      {
       "id": "UNTRANSFORMED",
       "classification": "failure",
-      "says": "No choice is open, yet steps are left unplaced: the turn names each one, never reporting them as transformed."
+      "says": "No choice is open, yet steps are left unplaced: the turn names each one, never reporting them as transformed.",
+      "decidedBy": {
+       "step": "turn",
+       "path": "status",
+       "is": "UNTRANSFORMED"
+      }
      }
     ],
     "providers": [
@@ -2499,12 +2559,22 @@
      {
       "id": "VERIFIED",
       "classification": "success",
-      "says": "Every fixture reached the outcome it declares through its kernel, and every handoff to a downstream consumer held."
+      "says": "Every fixture reached the outcome it declares through its kernel, and every handoff to a downstream consumer held.",
+      "decidedBy": {
+       "step": "verify",
+       "path": "status",
+       "is": "VERIFIED"
+      }
      },
      {
       "id": "UNVERIFIED",
       "classification": "failure",
-      "says": "A fixture missed the outcome it declares: shown on its circuit, and nothing is published until it holds."
+      "says": "A fixture missed the outcome it declares: shown on its circuit, and nothing is published until it holds.",
+      "decidedBy": {
+       "step": "verify",
+       "path": "status",
+       "is": "UNVERIFIED"
+      }
      }
     ],
     "providers": [
@@ -2852,12 +2922,22 @@
      {
       "id": "PUBLISHED",
       "classification": "success",
-      "says": "Every verified feature is declared, and the features and their circuits are stored in cloud storage by digest. A later revision stores only its new binding."
+      "says": "Every verified feature is declared, and the features and their circuits are stored in cloud storage by digest. A later revision stores only its new binding.",
+      "decidedBy": {
+       "step": "publish",
+       "path": "status",
+       "is": "PUBLISHED"
+      }
      },
      {
       "id": "UNPUBLISHED",
       "classification": "failure",
-      "says": "Nothing is published: the approval isn’t the signed-in engineer’s, the verification is stale, or a digest read back differs. The reason is shown."
+      "says": "Nothing is published: the approval isn’t the signed-in engineer’s, the verification is stale, or a digest read back differs. The reason is shown.",
+      "decidedBy": {
+       "step": "publish",
+       "path": "status",
+       "is": "UNPUBLISHED"
+      }
      }
     ],
     "providers": [
@@ -3182,12 +3262,22 @@
      {
       "id": "EXECUTED",
       "classification": "success",
-      "says": "The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal."
+      "says": "The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal.",
+      "decidedBy": {
+       "step": "display",
+       "path": "status",
+       "is": "EXECUTED"
+      }
      },
      {
       "id": "UNEXECUTED",
       "classification": "failure",
-      "says": "The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation."
+      "says": "The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation.",
+      "decidedBy": {
+       "step": "display",
+       "path": "status",
+       "is": "UNEXECUTED"
+      }
      }
     ],
     "providers": [
@@ -3678,12 +3768,22 @@
      {
       "id": "FIX_VERIFIED",
       "classification": "success",
-      "says": "The original failure is resolved on the working revision and every affected check holds. Publication is separate."
+      "says": "The original failure is resolved on the working revision and every affected check holds. Publication is separate.",
+      "decidedBy": {
+       "step": "verify",
+       "path": "status",
+       "is": "FIX_VERIFIED"
+      }
      },
      {
       "id": "ISSUE_OPEN",
       "classification": "failure",
-      "says": "Reproduction, diagnosis, repair or regression evidence is missing or a check still fails. Keep publication blocked."
+      "says": "Reproduction, diagnosis, repair or regression evidence is missing or a check still fails. Keep publication blocked.",
+      "decidedBy": {
+       "step": "verify",
+       "path": "status",
+       "is": "ISSUE_OPEN"
+      }
      }
     ],
     "providers": [

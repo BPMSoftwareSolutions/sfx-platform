@@ -31,7 +31,8 @@ import { resizable } from '../../sej/js/splitter.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { fixtureRequest } from '../../sej/js/fixture-drafts.js';
 import { problems } from '../../contract-check.js';
-import { W, contracts } from './data.js';
+import { W, contracts, registry } from './data.js';
+import { holding, startAsked, startEnded, notMade, runLeft, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, fileShown, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import { boardCamera } from './boardcam.js';
 import { inferMeaning } from './infer-meaning.js';
@@ -45,9 +46,8 @@ import { packOf } from './kept.js';
 import { readConversion, repairGroups, runBatch, statusOf } from './remaining.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
-import { projectFrom, draftKey, openedFixture, DECLARED } from './project.js';
-import { readPageProject, linkedPage, PAGE_LINKS } from './page-project.js';
-import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
+import { projectFrom, DECLARED } from './project.js';
+import { linkedPage, PAGE_LINKS } from './page-project.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
@@ -57,26 +57,25 @@ import { transformRequestOf, savedProjectInput, projectInputShape } from './proj
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { CONVERTER, ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
 import { experience, experienceView, readApplicationSource, componentChange } from './run-experience.js';
 import { applicationSource, sourceArchive } from './application-source.js';
 import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
-import { openWorkspace, bufferOf } from './project-files.js';
+import { openWorkspace, bufferOf, projectFiles } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { keyPress } from '../../sej/js/windows.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, redeclared, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
-import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, selectShown, startRequest } from './ide.js';
-import { SCENARIOS } from './scenarios.js';
+import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, ideAdd, selectShown, startRequest } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
 // Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc|inspect): drawn with js/frontend.js in place of the
-// conversation; Project (?frontend=project&project=<id>) opens a coding agent project in the IDE (js/ide.js).
+// conversation; Project (?frontend=project&project=<id>) opens a coding agent project in its workspace (js/resolution-view.js).
 const FRONTEND = /^(project|files|kernel|file|doc|inspect)$/.test(new URL(location.href).searchParams.get('frontend') ?? '');
 /** The view's data and state once its reads have answered, and why they could not. @type {{ D: any, S: any } | null} */
 let fk = null;
@@ -149,6 +148,12 @@ function held(contract, doc) {
   const departures = problems(contracts.get(contract), doc);
   return departures.length ? { ok: false, code: 'ANSWER_DEPARTS_FROM_CONTRACT', departures } : { ok: true };
 }
+/** The page's interface contracts, held as it runs, each read when it is first needed. A departure no window can show is said in the console, by its places alone. */
+const holder = holding({ files: registry.interfaceContracts, loaded: contracts,
+  answers: { ...Object.fromEntries(C.commands.filter((/** @type {any} */ c) => c.answers).map((/** @type {any} */ c) => [c.id, c.answers])),
+    [CONVERTER]: `${CONVERTER}-result.v1`, [W.frontend.convert.inference.capability]: W.frontend.convert.inference.outcome },
+  read: async (file) => { const r = await call(`/circuit/agent/${file}`); if (r.status !== 200) throw Error('CONTRACT_UNREAD'); return r.body; },
+  told: (/** @type {any} */ d) => console.error(d.code, d.contract, d.places.join(' ')) });
 /** A line, turn or queue an occurrence carries, held to the conversation's own definitions of it. @param {any} ev */
 function partHeld(ev) {
   const conversation = contracts.get('contracts/conversation.schema.json');
@@ -471,9 +476,10 @@ async function arrange() {
     const { conversationId: id, archived: to } = s.request, command = s.command, request = s.request, before = askedOf.get(id);
     const asked = new Promise((/** @type {(v: void) => void} */ ok) => void (before ?? Promise.resolve()).then(() => {
       answering++;
-      void started(call, inTurn, hostAdmissionOf(command, C.namespace, request), () => { act({ arranged: { id, to, asked: true } }); ok(); }).catch(() => ({ code: 'RUN_UNFINISHED' })).then((r) => {
+      void started(call, inTurn, hostAdmissionOf(command, C.namespace, request), () => { act({ arranged: { id, to, asked: true } }); ok(); }).catch(() => ({ code: 'RUN_UNFINISHED' })).then((r) => holder.command(command, r)).then((r) => {
         const sent = sentOf(command, r, C.absent);
         ok();
+        void holder.outcome(pressEnded(id, sent, r.runId));
         act({ arranged: { id, to, ok: sent.ok, code: sent.ok ? null : sent.code } });
         if (!--answering && !asides.length) void readList();
       });
@@ -499,6 +505,10 @@ async function admit(send) {
   // Keep and read must refer to exactly the same bytes, even if the local file changes
   // while the first run is in flight. Keep the encoded copy only for this submission.
   let content;
+  const ended = (/** @type {any} */ sent) => { act({ sent }); void holder.outcome(pressEnded(S.at, sent, sent.runId)); };
+  // The message is held before anything is admitted, its file included.
+  const asked = await holder.request(pressAsked(send));
+  if (!asked.ok) return ended({ command: send[send.length - 1].command, ok: false, state: 'local', code: asked.says });
   for (const s of send) {
     let request = s.request;
     if (s.command === 'keep-agent-attachment') {
@@ -509,7 +519,7 @@ async function admit(send) {
         if (await digestOf(bytes) !== request.digest) throw Error('Changed file');
         content = base64(bytes);
       } catch {
-        act({ sent: { command: s.command, ok: false, state: 'local', code: 'ATTACHMENT_UNREADABLE' } });
+        ended({ command: s.command, ok: false, state: 'local', code: 'ATTACHMENT_UNREADABLE' });
         return;
       }
       request = { ...request, content };
@@ -520,14 +530,14 @@ async function admit(send) {
     // The run's live events are kept while it works, so its circuit can be drawn under its turn before its kept events can be read.
     let live = null;
     const admitted = (/** @type {string} */ runId) => { live = runId; liveRuns.set(runId, { events: [], ended: false, whole: false }); act({ admitted: { command: s.command, runId } }); };
-    const r = await started(call, keptStream, hostAdmissionOf(s.command, C.namespace, request), admitted).catch(() => ({ code: 'RUN_UNFINISHED' }));
+    const r = await started(call, keptStream, hostAdmissionOf(s.command, C.namespace, request), admitted).catch(() => ({ code: 'RUN_UNFINISHED' })).then((x) => holder.command(s.command, x));
     if (live) {
       const L = liveRuns.get(live);
       if (L) { L.ended = true; L.whole = L.events.some((x) => x?.kind === 'run.exited'); }
       if (!L?.whole) liveRuns.delete(live);
     }
     const sent = sentOf(s.command, r, C.absent), from = S.project;
-    act({ sent: live && !sent.ok ? { ...sent, runId: live } : sent });
+    ended(live && !sent.ok ? { ...sent, runId: live } : sent);
     if (!sent.ok) return;
     const again = rereadOf(S, s.command);
     // The conversation the answer opened, and none other, is read and followed once: the drawing has already put it at the address.
@@ -578,19 +588,21 @@ let listing = Promise.resolve();
 const readList = () => (listing = readTheList());
 async function readTheList() {
   const r = await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  if (r.status !== 200) { S = failed(S, 'list', failureOf(r)); return draw(); }
+  if (r.status !== 200) { S = failed(S, 'list', failureOf(r)); void holder.outcome(readEnded(null, failureOf(r).code)); return draw(); }
   const h = held('contracts/list.schema.json', r.body);
   S = h.ok ? listed(S, r.body) : failed(S, 'list', { state: 'refused', code: h.code });
   draw();
+  if (!h.ok) void holder.outcome(readEnded(null, h.code));
 }
 
 /** @param {string} id */
 async function readConversation(id) {
   const r = await call(`/workspace/conversations/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  if (r.status !== 200) { S = failed(S, 'read', failureOf(r)); return draw(); }
+  if (r.status !== 200) { S = failed(S, 'read', failureOf(r)); void holder.outcome(readEnded(id, failureOf(r).code)); return draw(); }
   const h = held('contracts/conversation.schema.json', r.body);
   S = h.ok ? read(S, r.body) : failed(S, 'read', { state: 'refused', code: h.code });
   draw();
+  if (!h.ok) void holder.outcome(readEnded(id, h.code));
 }
 
 // One live stream: the open conversation's occurrences and each change to the others, after the last ID the screen had. A drop is said,
@@ -789,11 +801,15 @@ async function frontendRead() {
   const selection = frontendAt(), id = selection.screen === 'ide' ? selection.project : null;
   // Asked for at once, beside the page's own files. One just made here has none to read until it is made.
   const code = id && !(born.get(id) && !born.get(id)?.made) ? call(`/workspace/agent-projects/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' })) : null;
+  /** @type {{ D: any, S: any } | null} The project named, once it was read: what fails after that keeps its workspace from being drawn. */
+  let page = null;
   try {
     const whole = selection.screen !== 'ide', [own, records] = await Promise.all([ownFiles(), whole ? recordFiles() : NO_RECORDS]), data = /** @type {any} */ ({ W, ...own, ...records, whole, loaded: loadedDocs, codes, converted });
     // Project is offered on every screen; the person's projects are read when it opens.
     data.offersProjects = true;
     if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels, code);
+    const unread = data.places?.openCode ?? data.places?.code;
+    if (unread) void holder.look('place', [data], () => { const asked = placeAsked(id, selection.view); return [asked, placeEnded(asked, { code: unread })]; });
     const D = frontend.dataOf(data);
     D.whole = whole;
     // A new SEJ project is offered only where Build draws a project of the engineer's own (served data, no example).
@@ -802,14 +818,21 @@ async function frontendRead() {
     const inspecting = selection.screen === 'inspect';
     fk = { D, S: { ...frontend.initial(D, inspecting ? { ...selection, screen:'file' } : selection), dock: !!dockBody } };
     keptFiles = fk.S.ide ? JSON.stringify(fk.S.ide.files) : '';
+    // Nothing of a project is drawn until its workspace is, or why it couldn't be.
+    if (fk.S.ide) { page = fk; D.opening = true; }
     if (inspecting) {
       D.opening = true;
-      if (selection.file) await readKept(selection.file);
+      const asked = inspectAsked(selection.file ?? '', address);
+      const [held] = await Promise.all([selection.file ? holder.request(asked) : { ok: true, says: null }, selection.file && readKept(selection.file)]);
       if (turn !== frontendTurn || fk?.D !== D) return;
       D.opening = false;
-      try { fk.S = frontend.inspectFile(D, fk.S, selection.file ?? '', address); }
-      catch (err) {
-        fkFailed = D.inspect.absent[err instanceof Error && err.message === 'STALE_INSPECTION' ? 'stale' : 'missing'];
+      try {
+        if (!held.ok) throw Error('REQUEST_DEPARTS');
+        fk.S = frontend.inspectFile(D, fk.S, selection.file ?? '', address);
+        void holder.outcome(inspectEnded(asked, 'SHOWN'));
+      } catch (err) {
+        fkFailed = held.says ?? D.inspect.absent[err instanceof Error && err.message === 'STALE_INSPECTION' ? 'stale' : 'missing'];
+        void holder.outcome(inspectEnded(asked, 'ABSENT', fkFailed));
         fk = null;
         return drawFrontend();
       }
@@ -819,14 +842,14 @@ async function frontendRead() {
     const brought = selection.screen === 'ide' ? carried() : null;
     if (brought && fk.S.ide && (!brought.project || brought.project === fk.S.ide.project)) {
       sessionStorage.removeItem(CARRIED);
-      fk.S = ideAdd(D, fk.S, { [brought.file]: brought.text });
+      fk.S = ideAdd(fk.S, { [brought.file]: brought.text });
       D.added = fill(W.frontendIde.tree.add.brought, { file: brought.file });
       edits();
     } else if (brought) D.added = fill(W.frontendIde.tree.add.waiting, { file: brought.file });
     // Project code's own address is the experience, for every project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay
     // plays, from what was read here and nothing else. Opening it admits nothing.
-    if (id && fk.S.ide && D.projects[id]) {
-      const P = D.projects[id];
+    if (page) {
+      const read = page, P = D.projects[page.S.ide.project];
       // A project made in Build keeps Build's manifest, which is never the Frontend kernel's declaration: it opens in Build, the manifest kept.
       const { build, code } = projectFilesOf({ ...data.projectCode, ...fk.S.ide.files });
       // The import pins its files by digest: its commit names the revision only while every one of them stands.
@@ -874,34 +897,37 @@ async function frontendRead() {
           state = resolution.apply(X,state,'build:run');
         else if (build?.interface === 'ui' && estate.origin && estate.files['experience/source/'+experience.application.path.slice('/circuit/'.length)])
           state = resolution.apply(X,state,'experience:preview');
-        showProject(X, state);
+        if (!drawnOr(read, () => showProject(X, state))) return;
         const current = () => fk?.D.resolution === X;
         // A converted project is already open, from its own files.
         if (!estate.converted) await loadEstate(X, estate, estateRead, current);
         else if (estate.origin) await loadRunFixtures(estate, estateRead, current);
-        if (current()) drawFrontend();
+        if (current() && estate.converted && estate.origin) void holder.outcome(runWorkEnded(estate.origin, 'open', estate.suite?.issue));
+        if (current()) drawnOr(read, () => drawFrontend());
         return;
       }
+      /** @type {any} */
+      let saved = null;
       try {
-        const saved = await savedTransformation(X, state, data.scenarioFiles, async run => {
+        saved = await savedTransformation(X, state, data.scenarioFiles, async run => {
           const result = await call(OUTPUT_PATH('transformation', run));
           if (result.status !== 200) throw Error(failureOf(result).code);
           return programOf(result.body);
         });
-        if (turn !== frontendTurn) return;
-        // What the page is served is read once its panes stand, and again just before a press would wait.
-        if (saved) {
-          showProject(saved.data, saved.state);
-          void restoreProvider(saved.data, saved.receipt);
-          return void readServed(saved.data);
-        }
       } catch (error) {
         if (turn !== frontendTurn) return;
         state = resolution.waitedOn(X, state, X.turn, '', [String(error instanceof Error ? error.message : error)]);
       }
+      if (turn !== frontendTurn) return;
+      // What the page is served is read once its panes stand, and again just before a press would wait.
+      if (saved) {
+        if (!drawnOr(read, () => showProject(saved.data, saved.state))) return;
+        void restoreProvider(saved.data, saved.receipt);
+        return void readServed(saved.data);
+      }
       if (X.transformFeatures) state = resolution.openTransformFeature(X,state,X.transformFeatures);
       if (X.featureError) X.verbRun = {verb:'transform',phase:'Reading saved Gherkin',error:X.featureError};
-      showProject(X, state);
+      if (!drawnOr(read, () => showProject(X, state))) return;
       void readServed(X);
       return;
     }
@@ -931,16 +957,30 @@ async function frontendRead() {
     }
   } catch (err) {
     if (turn !== frontendTurn || frontendAt().conversation !== selection.conversation) return;
+    if (page) return unopened(page, err);
     if (fk) fk.D.readFailed = true;
     else fkFailed = String(/** @type {any} */ (err)?.message ?? err);
   }
   drawFrontend();
 }
+/** A project's workspace drawn, or why it couldn't be. Drawing it takes the turn, so a failure is said here, never dropped with an earlier read.
+ * @param {{ D: any, S: any }} page the project as it was read @param {() => void} draw @returns {boolean} whether the workspace stands */
+function drawnOr(page, draw) {
+  try { draw(); return true; } catch (err) { unopened(page, err); return false; }
+}
+/** A project that was read and whose workspace couldn't be drawn (work-in-project.v1 workspace-unopened): its own screen says why, what is
+ * safe and what isn't saved yet, and a press there opens it again. @param {{ D: any, S: any }} page @param {unknown} err */
+function unopened(page, err) {
+  const { project, view } = page.S.ide, code = codeOf(err);
+  Object.assign(page.D, { opening: false, unopened: { code }, keeping: keepingOf(project) });
+  void holder.outcome(placeEnded(placeAsked(project, view), { unopened: code }));
+  fk = page;
+  drawFrontend();
+}
 /**
  * Project's reads, beside the view's own: the person's projects, as the page's one list has them, and, for the project named, its draft: the
  * repository it holds (the output of the run that read it, by its record's repo) with the changes its files stand at folded over it
- * (read-agent-project: each file's last whole writing and what was changed since, never an earlier version). Reads only: they admit nothing. No reading is admitted to open a project, so a draft no reading kept for says
- * why it can't be read yet; and an edit can't be kept until send-agent-message keeps edit lines, so the editor is read only.
+ * (read-agent-project: each file's last whole writing and what was changed since, never an earlier version). Reads only: they admit nothing.
  * @param {any} data the view's data, filled in @param {string | null} id @param {any} kernels the kernels every provider can stand under
  * @param {Promise<any> | null} code the project's code, being read
  */
@@ -951,8 +991,6 @@ async function projectRead(data, id, kernels, code) {
   if (!standing && S.list.state !== 'read') await listing;
   const listed = standing || S.list.state === 'read';
   data.places = listed ? { code: null, projects: standing ? isNew.beside : S.list.projects } : { code: S.list.code ?? 'API_UNREACHABLE', projects: [] };
-  // An edit is kept on this device, as the person's screen is, until the project's conversation keeps it as a line.
-  data.edits = true;
   if (listed && isNew && !data.places.projects.some((/** @type {any} */ p) => p.projectId === id)) data.places.projects = [...data.places.projects, isNew.record];
   const record = listed && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
   if (!record) return;
@@ -965,8 +1003,9 @@ async function projectRead(data, id, kernels, code) {
   const openedCode = !code ? { files, edits: [], issues: new Map() }
     : c.status === 200 ? readProjectCode(id, c.body, files) : null;
   if (!openedCode) {
+    data.places.openCode = c.status === 200 ? 'ANSWER_DEPARTS_FROM_CONTRACT' : failureOf(c).code;
     data.places.openError = `${record.name} could not be opened. ${c.status === 200
-      ? 'The response does not identify this project and its saved changes.' : failureOf(c).code} Refresh and try opening the project again.`;
+      ? `${data.places.openCode}. The response does not identify this project and its saved changes.` : data.places.openCode} Refresh and try opening the project again.`;
     return;
   }
   const { edits, issues } = openedCode;
@@ -974,9 +1013,6 @@ async function projectRead(data, id, kernels, code) {
   data.fileIssues = issues;
   // What the conversation keeps is the draft on every device, with what this device has written since and not kept over it (all it has,
   // where nothing is kept yet).
-  // Drawings are data, kept separately from the executable draft and its digest.
-  data.drawingFiles = drawingFiles(draft);
-  // So are its scenarios (docs/frontend-kernel/project-scenarios.md): the IDE reads them against the revision it shows.
   data.repository = record.repository?.repo ?? null;
   data.snapshot = { base: files, files: draft };
   // An imported repository cannot grant itself a provider binding.
@@ -988,35 +1024,25 @@ async function projectRead(data, id, kernels, code) {
   if (!record.repository?.repo && (!draft[DECLARED] || !!projectFilesOf(draft).build) && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
   data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
-  data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;
   if (!edits.length && !issues.size && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
   if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
-  data.adds = true;
-  data.plays = true;
   data.editsIn = c?.body.conversationId ?? null;
   // A project made in Build keeps Build's manifest where the Frontend kernel keeps its declaration: never read as one, never stripped.
   const opened = projectFilesOf(draft), built = !!opened.build, declared = opened.declared;
   const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), kernels);
   if (refused.length) issues.set(DECLARED, `${DECLARED} requires a valid project declaration. Correct ${refused.join(', ')} and save again.`);
-  const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : [])].join(' ');
+  // Its scenarios and its drawings are data, kept beside its code and apart from it.
   data.projectCode = Object.fromEntries(Object.entries(draft).filter(([path]) =>
     (built || path !== DECLARED) && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
   data.projects = { [id]: P };
-  data.reads = true;
-  data.readDraft = (/** @type {any} */ Q, /** @type {Record<string, string>} */ fs) => projectReads.get(draftKey(Q, fs)) ?? { unserved: true, code: why };
 }
-/** A draft nothing has read yet: no reading kept for it, the last one that read whole or not. @param {any} D @param {any} S */
-const notRead = (D, S) => { const c = ideHere(D, S); return c.unread || (!c.R.ok && c.R.error?.file === null); };
 /** The draft this device keeps for a project, or null. @param {string} id */
 function keptDraft(id) {
   try { const v = JSON.parse(localStorage.getItem(`sfx.project.${id}.draft`) ?? 'null'); return v && typeof v === 'object' && Object.values(v).every((x) => typeof x === 'string') ? v : null; } catch { return null; }
 }
 let keptFiles = '';
-/**
- * After an edit: the draft kept on this device, and, where the project's declaration changed, the project worked out again from it, so its
- * entry, fixtures and examples are the ones just written.
- */
+/** After a script is brought from a conversation: the draft kept on this device, and the script sent to the project. */
 function edits() {
   if (!fk?.S.ide) return;
   const id = fk.S.ide.project, files = fk.S.ide.files, now = JSON.stringify(files);
@@ -1031,14 +1057,6 @@ function edits() {
     wrote = true;
   }
   if (wrote) void keepWritten(id);
-  // Build's manifest, where a project made in Build keeps it, is never read as the declaration.
-  if (redeclared(was, files)) {
-    const record = fk.D.places?.projects.find((/** @type {any} */ p) => p.projectId === id), P = fk.D.projects[id];
-    if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
-    // The fixtures it runs on are the ones it declares now; one no longer declared is not the run's.
-    const ids = fk.D.projects[id].fixtures.map((/** @type {any} */ x) => x.id), run = fk.S.ide.run;
-    fk.S = { ...fk.S, ide: { ...fk.S.ide, fixtures: ids, run: run && !run.page && !run.live && !ids.includes(run.fixture) ? null : run } };
-  }
 }
 /** The projects made on this page: each one's record, the projects beside it, whether it is made, why not, how a new SEJ project's user reaches it, and the answer it waits for. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null, reach: string | null, answered: Promise<any> }>} */
 const born = new Map();
@@ -1078,17 +1096,19 @@ async function makeProject(again = null, sej = null) {
     opening = frontendRead();
   };
   const answer = started(call, keptStream, hostAdmissionOf('arrange-agent-conversation', C.namespace, { project: { name, color } }), opens).catch((err) => ({ code: String(err?.message ?? err) }));
-  const { code = null } = /** @type {any} */ (await answer);
+  const receipt = await holder.command('arrange-agent-conversation', await answer), code = notMade(receipt), asked = { start: reach ? 'software' : 'empty', interface: reach };
   const one = id ? born.get(id) : null;
   if (!id || !one) {
-    page.D.making = code ?? 'NOT_MADE';
+    page.D.making = code ?? receipt.code ?? 'NOT_MADE';
+    void holder.outcome(startEnded(asked, null, page.D.making));
     if (fk === page) drawFrontend();
     return;
   }
-  // A run whose end wasn't heard may have made it: what is written to it finds out.
-  if (code && code !== 'RUN_UNFINISHED') one.code = code; else one.made = true;
+  // A run whose end wasn't heard, or whose answer can't be read, may have made it: what is written to it finds out.
+  if (code) one.code = code; else one.made = true;
   answers();
   await opening;
+  void holder.outcome(startEnded(asked, id, code));
   if (one.made) void readList();
   if (fk?.S.ide?.project !== id) return;
   if (one.made && Object.keys(unkeptOf(id)).length) return void keepWritten(id);
@@ -1120,8 +1140,14 @@ window.addEventListener('beforeunload', event => {
   event.preventDefault();
   event.returnValue = true;
 });
-/** What the Files header says of the edits: on their way, not kept (a press keeps them), or kept. @param {string} id */
+/** What is said of a project's changes: on their way, not kept (a press keeps them), or kept; with how many files hold one, and whether only
+ * this page keeps them. @param {string} id */
 function keepingOf(id) {
+  const now = keepingNow(id);
+  return { ...now, left: Object.keys(unkeptOf(id)).length, onPage: pendingInMemory.has(id) };
+}
+/** @param {string} id */
+function keepingNow(id) {
   const K = W.frontendIde.tree.kept, left = Object.keys(unkeptOf(id)).length, one = born.get(id), Q = W.frontendIde.projects;
   if (one?.code) return { state: 'failed', words: Q.again, why: fill(Q.refused, { code: one.code }) };
   if (one && !one.made) return { state: 'saving', words: Q.creating };
@@ -1153,10 +1179,11 @@ async function keepWritten(id) {
     const text = changes.length > 1 ? fill(K.many, { n: changes.length }) : fill('drop' in first ? K.dropped : K.wrote, { file: first.file });
     const request = { conversationId: into, messageId: crypto.randomUUID(), text, attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit: changes.length > 1 ? changes : first };
     said();
-    const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }))), out = r.output;
+    const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' })).then((x) => holder.command('send-agent-message', x))), out = r.output;
     if (out?.status !== 'KEPT' || out.command !== 'send-agent-message') {
       const reason = out?.code ?? r.code;
-      notKept = `${first.file} was not saved. Check the edit and retry. (${/^[A-Z][A-Z_0-9]{1,95}$/.test(reason) ? reason : 'NOT_KEPT'})`;
+      notKept = reason === 'ANSWER_DEPARTS_FROM_CONTRACT' ? `${first.file} may have been saved. Reload and check your changes. (${reason})`
+        : `${first.file} was not saved. Check the edit and retry. (${/^[A-Z][A-Z_0-9]{1,95}$/.test(reason) ? reason : 'NOT_KEPT'})`;
       break;
     }
     if (!out.conversationId || (into && into !== out.conversationId) || (out.projectId && out.projectId !== id)) {
@@ -1190,7 +1217,7 @@ function keepAgain() {
 }
 /** @param {string} path */
 async function estateRead(path) {
-  const response = await call(path);
+  const response = await call(path).then(holder.read);
   if (response.status !== 200) throw Error('ESTATE_READ_FAILED');
   return response.body;
 }
@@ -1200,8 +1227,8 @@ async function chooseEstate() {
   if (page.D.estateChoices || page.D.readingEstate) return;
   page.D.estateError = '';
   page.D.readingEstate = true;
-  try { page.D.estateChoices = estateChoices(await estateRead('/workspace/circuits')); }
-  catch { page.D.estateError = 'Could not read the estate. Choose Estate capabilities to retry.'; }
+  try { page.D.estateChoices = estateChoices(await holder.answer('circuit-catalog.v1', await estateRead('/workspace/circuits'))); }
+  catch (err) { page.D.estateError = `Could not read the estate (${codeOf(err)}). Choose Estate capabilities to retry.`; }
   finally { page.D.readingEstate = false; }
   if (fk === page) drawFrontend();
 }
@@ -1226,20 +1253,22 @@ async function createEstate(asked) {
         if (r.status !== 200) throw Object.assign(Error(r.body?.code ?? 'RUN_NOT_READ'), { status: r.status });
         return r.body;
       };
-      const { run, built } = await runRead(read, asked.run);
+      const { run, events, built } = await runRead(read, asked.run);
       current();
       if (!built || built.refused) throw Error('RUN_NOT_READ');
+      await holder.answer('run-evidence.v1', runLeft(run, events));
+      current();
       // The root execution is nothing's invocation, so its namespace comes from the run's own document.
       const reached = runExecutions(built.run, built.entry).map(c => ({
         capability: c.capability, namespace: c.parent ? c.invocation?.namespaceId ?? null : run?.capability?.namespace ?? null }));
-      const catalog = estateChoices(await estateRead('/workspace/circuits'));
+      const catalog = estateChoices(await holder.answer('circuit-catalog.v1', await estateRead('/workspace/circuits')));
       current();
       ({ pins, gaps: named } = runProjectPins(catalog, reached, asked.run));
       origin = { runId: asked.run, capabilityId: run?.capability?.subject ?? reached[0]?.capability ?? null, namespaceId: run?.capability?.namespace ?? null };
     }
     // The estate converts them: their Gherkin, SEJ and fixtures, and those of what they call.
     const converted = await convertEstate(pins, { current, said: (done, all) => say('converting', { done, all }),
-      run: (/** @type {any} */ request) => started(call, keptStream, request) });
+      run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)) });
     current();
     converted.gaps.push(...named);
     const snapshot = await runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface,
@@ -1249,7 +1278,7 @@ async function createEstate(asked) {
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
       color: colors[page.D.places.projects.length % colors.length], current, progress: () => {},
-      run: (/** @type {any} */ request) => started(call, keptStream, request),
+      run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)),
     });
     current();
     const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
@@ -1262,18 +1291,36 @@ async function createEstate(asked) {
     history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: id } }));
     fk = null;
     await frontendRead();
+    void holder.outcome(startEnded(asked, id));
   } catch (err) {
     page.D.making = codeOf(err);
     page.D.makingSays = '';
+    void holder.outcome(startEnded(asked, null, page.D.making));
     if (fk === page) drawFrontend();
   }
+}
+/** Create, once what the form says holds its contract. One that doesn't names where in New project, and nothing is admitted. @param {any} asked */
+async function createProject(asked) {
+  const page = fk;
+  if (page.D.making === true) return;
+  // The form waits meanwhile, so a second press can't admit a second project.
+  page.D.making = true;
+  drawFrontend();
+  const held = await holder.request(startAsked(asked));
+  page.D.making = held.ok ? false : held.says;
+  if (!held.ok) void holder.outcome(startEnded(asked, null, held.says));
+  if (fk !== page) return;
+  if (!held.ok) return drawFrontend();
+  if (asked.start === 'repository') return importGithub();
+  if (asked.start === 'estate' || asked.start === 'run') return createEstate(asked);
+  return makeProject(null, asked.interface);
 }
 
 // Import is a single explicit action. On navigation, stop before admitting
 // further work. Opening a saved project never replays the GitHub requests.
 async function importGithub() {
   const page = fk;
-  if (!page || page.D.github?.busy || page.D.making === true || page.D.reading) return;
+  if (!page || page.D.github?.busy || page.D.making === true) return;
   const form = page.S.form, labels = page.D.ide.github, turn = frontendTurn;
   const current = () => {
     if (fk !== page || page.S.screen !== 'ide' || turn !== frontendTurn) throw Error('IMPORT_LEFT');
@@ -1292,8 +1339,8 @@ async function importGithub() {
     const saved = r.status === 200 && readProjectCode(id, r.body, {});
     if (!saved || saved.issues.size) throw Error('SAVED_PAGE_UNAVAILABLE');
     const files = saved.files;
-    // A reused caller never imports the person's drawings.
-    for (const name of drawingFiles(files).keys()) delete files[drawingPath(name)];
+    // A reused caller never imports the person's drawings, which a project keeps as data under drawings/.
+    for (const file of Object.keys(files)) if (file.startsWith('drawings/') && file.endsWith('.drawing.json')) delete files[file];
     return { id, files };
   };
   page.D.github = { open: true };
@@ -1305,7 +1352,7 @@ async function importGithub() {
     const snapshot = await githubSnapshot({
       url: String(form.repoUrl ?? ''), entry: String(form.repoEntry ?? '').trim(), call, current,
       savedPage: form.repoReuse === false ? null : savedPage,
-      run: (/** @type {any} */ request) => started(call, keptStream, request, run => stage(labels.start, run)),
+      run: (/** @type {any} */ request) => started(call, keptStream, request, run => stage(labels.start, run)).then((r) => holder.command(request.subject, r)),
       progress: (/** @type {any} */ file) => stage(fill(labels.file, { ...file, commit: file.commit.slice(0,8) })),
     });
     const named = String(form.projectName ?? '').trim();
@@ -1314,7 +1361,7 @@ async function importGithub() {
     const colors = W.look.projects.colors;
     const id = await saveSnapshot(snapshot, {
       current, color: colors[page.D.places.projects.length % colors.length],
-      run: (/** @type {any} */ request) => started(call, keptStream, request),
+      run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)),
       progress: () => stage(labels.save),
     });
     stage(labels.open);
@@ -1329,125 +1376,25 @@ async function importGithub() {
     const fresh = frontendPage();
     if (fresh?.D.resolution?.project.id === id) {
       checkSnapshot(snapshot, fresh.D.resolution.original, fresh.D.resolution.files);
+      void holder.outcome(startEnded({ start: 'repository' }, id));
       return;
     }
-    if (!fresh || frontendTurn !== turn + 1) return;
-    if (fresh.S.ide?.project !== id) throw Error('GITHUB_CHANGED');
-    checkSnapshot(snapshot, fresh.D.projects[id], fresh.S.ide.files);
-    await readProjectDraft();
+    // A workspace that couldn't be drawn says so on its own screen, and a press there opens it again.
+    if (!fresh || frontendTurn !== turn + 1 || fresh.D.unopened) return;
+    throw Error('GITHUB_CHANGED');
   } catch (err) {
     const target = frontendPage();
     if (!target || (opened ? frontendTurn !== turn + 1 : target !== page)) return;
     const message = String(/** @type {any} */ (err)?.message ?? err);
     if (message === 'IMPORT_LEFT') { page.D.github = null; return; }
     target.D.github = { open: true, error: message, run: page.D.github?.run };
+    void holder.outcome(startEnded({ start: 'repository' }, null, message));
     drawFrontend();
   }
 }
 // Read the current page again after an asynchronous navigation.
 const frontendPage = () => fk;
 
-/** The names the project's conversation keeps, and the files a project is made of. */
-const NAMED = /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/, TAKEN = /(\.m?[jt]s|(^|\/)project\.json)$/;
-/**
- * The person's own files added to the project together: picked or dropped alone, each goes beside the file open (src to begin with), and
- * project.json at the root; from a folder, each keeps its place in it. What a project doesn't take is named, and nothing of it is read.
- * @param {{ path: string, file: File }[]} found
- */
-async function addFiles(found) {
-  const page = fk;
-  if (!page?.S.ide || !found.length) return;
-  const A = W.frontendIde.tree.add, tab = page.S.ide.tab ?? W.frontendIde.start.file, beside = tab.includes('/') ? tab.slice(0, tab.lastIndexOf('/') + 1) : '';
-  // A folder that is the project itself (it holds project.json, package.json or src) gives its files their places from its root; any other keeps its own name.
-  const tops = new Set(found.filter((f) => /^[^/]+\/(project\.json|package\.json|src\/)/.test(f.path)).map((f) => f.path.split('/')[0]));
-  /** @type {Record<string, string>} */ const added = {};
-  /** @type {string[]} */ const left = [];
-  for (const { path, file } of found) {
-    if (/(^|\/)(node_modules|\.[^/]+)\//.test(path)) continue;
-    const to = !path.includes('/') ? (path === 'project.json' ? path : beside + path) : tops.has(path.split('/')[0]) ? path.slice(path.indexOf('/') + 1) : path;
-    if (!TAKEN.test(to) || !NAMED.test(to) || file.size > 1000000 || Object.keys(added).length >= 100) { left.push(path); continue; }
-    try { added[to] = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()).replace(/\r\n/g, '\n').replace(/\n*$/, '\n'); } catch { left.push(path); }
-  }
-  if (fk !== page) return;
-  page.S = ideAdd(page.D, page.S, added);
-  page.D.added = [fill(A.added, { n: Object.keys(added).length }), ...(left.length ? [fill(A.left, { n: left.length, list: left.slice(0, 3).join(', ') + (left.length > 3 ? '…' : '') })] : [])].join(' ');
-  edits();
-  drawFrontend();
-}
-/** The picker for the person's own files, or a folder of them. @param {boolean} folder */
-function pickFiles(folder) {
-  const el = document.createElement('input');
-  el.type = 'file'; el.multiple = true;
-  if (folder) el.webkitdirectory = true; else el.accept = '.js,.mjs,.ts,.mts,.json';
-  el.addEventListener('change', () => void addFiles([...(el.files ?? [])].map((file) => ({ path: file.webkitRelativePath || file.name, file }))));
-  el.click();
-}
-/** The files of what was dropped, a folder's all the way down. @param {DataTransfer} data */
-async function droppedOf(data) {
-  /** @type {{ path: string, file: File }[]} */ const out = [];
-  const walk = async (/** @type {any} */ e) => {
-    if (e.isFile) return void out.push({ path: e.fullPath.replace(/^\//, ''), file: await new Promise((ok, no) => e.file(ok, no)) });
-    if (/^(node_modules|\..+)$/.test(e.name)) return;
-    const r = e.createReader();
-    for (let some = [null]; some.length;) { some = await new Promise((ok, no) => r.readEntries(ok, no)); for (const x of some) await walk(x); }
-  };
-  for (const e of [...data.items].map((i) => i.webkitGetAsEntry()).filter(Boolean)) await walk(e);
-  return out;
-}
-/** What the reading answered for each draft read on the person's word, by the draft's digest: kept for this page only. @type {Map<string, any>} */
-const projectReads = new Map();
-/**
- * Run circuit on a draft no reading has answered: the person's word admits parse-frontend-syntax with the draft's files (its entry, the
- * rest beside it) and what the project declares; the reading's answer, kept by the draft's digest, is the draft's circuits, and the run
- * goes on to its fixtures on node-page. An answer that didn't read it as a project says why, and nothing more is run.
- */
-async function readProjectDraft() {
-  const page = fk;
-  if (!page?.S.ide) return;
-  const P = page.D.projects[page.S.ide.project], files = page.S.ide.files, key = draftKey(P, files);
-  if (page.D.reading || typeof files[P.entry] !== 'string') return;
-  page.D.reading = true;
-  drawFrontend();
-  const B = W.frontendIde.board;
-  try {
-    const attached = async (/** @type {string} */ path, /** @type {string} */ text) => { const bytes = new TextEncoder().encode(text).buffer; return { name: path, path, digest: await digestOf(bytes), content: base64(bytes) }; };
-    if (P.page) {
-      if (P.operations.length) throw Error('PAGE_OPERATION');
-      const [{ contract }, code] = await Promise.all([readSchema(), servedText('/circuit/kernel/js/controller.js')]);
-      const answer = await readPageProject({ entry: P.entry, files, attach: attached, contract, kernel: page.D.kernel, languages: W.languages.languages,
-        controllerDigest: await shaOf(code), invoke: (/** @type {any} */ request) =>
-          started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), () => {}) });
-      projectReads.set(key, answer);
-    } else {
-    // Its code is read: the entry, and every other script beside it. Its declaration goes as what the request declares.
-    const file = await attached(P.entry, files[P.entry]), links = await Promise.all(Object.keys(files).filter((f) => f !== P.entry && /\.(m?js)$/.test(f)).sort().map((f) => attached(f, files[f])));
-    const request = { file, links, frontend: { includeSource: false, model: { names: P.names ?? {}, types: {}, failures: [] } },
-      project: { id: P.slug, operations: P.operations.map((/** @type {any} */ o) => ({ module: o.module, call: o.call, step: o.step, provider: o.provider, effect: o.effect ?? 'read' })),
-        outcomes: P.intent.outcomes.map((/** @type {any} */ o) => ({ source: o.source, id: o.id, when: o.when, ...(o.classification ? { classification: o.classification } : {}) })) } };
-    const r = await started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), () => {});
-    const a = r.output;
-    // A project read as one answers what each file imports; a reading of one file alone doesn't.
-    projectReads.set(key, a?.written && Array.isArray(a.written.original?.imports) ? { written: a.written, linked: a.linked, links: a.links }
-      : a?.written ? { unserved: true, code: B.unserved } : { code: a?.code ?? r.code ?? 'NOT_WRITTEN', at: a?.at ?? null });
-    }
-  } catch (err) {
-    projectReads.set(key, { unserved: true, code: String(/** @type {any} */ (err)?.message ?? err) });
-  }
-  page.D.reading = false;
-  if (fk !== page) return;
-  if (!page.S.ide || page.S.ide.project !== P.id || draftKey(P, page.S.ide.files) !== key) return drawFrontend();
-  // A fresh screen, so the draft is worked out again from what was read.
-  page.S = { ...page.S, ide: { ...page.S.ide } };
-  if (P.page) {
-    if (ideHere(page.D, page.S).R.page) runProjectPreview(page);
-    return drawFrontend();
-  }
-  // Read, it runs on its fixtures; with none declared, on its own examples, where it declares each it takes; otherwise its circuits are
-  // drawn and the bar says what to declare.
-  const opened = openedFixture(page.D, P, ideHere(page.D, page.S).R, W.frontendIde.start.opened);
-  if (opened) { P.fixtures = [opened]; page.S = { ...page.S, ide: { ...page.S.ide, fixtures: [opened.id] } }; }
-  if (!ideHere(page.D, page.S).unread && P.fixtures.length) { runProjectPreview(page); void playRun(); } else drawFrontend();
-}
 /** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
 const loadedDocs = {};
 /** The schema every document names, read once. @type {Promise<{ contract: any, schema: string }> | null} */
@@ -1500,16 +1447,6 @@ function settle() {
 let playing = 0;
 /** A fixture run on a board, step by step at the look's pace. The view's state is the run's end all along, so any press shows it whole. */
 async function playRun() {
-  // A project's run plays on its transport: the whole of it when it is run, and a press from the event it raised, at a pace that keeps the page answering.
-  if (fk?.S.play === 'ide' && fk.D.plays) {
-    fk.S = { ...fk.S, frame: null, fxAt: null, rest: null, playing: false, still: false };
-    const from = answersFrom(fk.D, fk.S);
-    if (!framesNow(fk.D, fk.S).length || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
-    // What is entered in the page is answered in it at once, and its circuit plays beside it.
-    const typed = !!from && !!fk.S.ide.run.presses.at(-1)?.includes('=');
-    fk.S.still = typed;
-    return void playFrom(from, typed ? fk.D.look.board.typed : from ? fk.D.look.board.press : fk.D.look.board.run);
-  }
   const token = ++playing, page = fk, steps = page ? frontend.runSteps(page.D, page.S) : 0;
   if (!page || !steps || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
   const S1 = page.S;
@@ -1520,38 +1457,12 @@ async function playRun() {
   }
   if (token === playing && fk === page && page.S === S1) drawFrontend();
 }
-/** The run played from a step to its end, each step drawn on the board and in the preview; a pause, a step or any press stops it where it is. @param {number} from @param {number} [within] how long it takes at most */
-async function playFrom(from, within = fk?.D.look.board.run) {
-  const token = ++playing, page = fk;
-  if (!page) return;
-  const frames = framesNow(page.D, page.S), pace = Math.min(page.D.look.board.step, within / Math.max(1, frames.length - from)), began = performance.now();
-  // Beside typing it keeps its time: a step there was no time to draw is passed over.
-  for (let at = from; at < frames.length; at = page.S.still ? Math.min(Math.max(at + 1, from + Math.floor((performance.now() - began) / pace)), at === frames.length - 1 ? frames.length : frames.length - 1) : at + 1) {
-    if (token !== playing || fk !== page) return;
-    const drew = performance.now();
-    page.S = { ...playTo(page.D, page.S, at), playing: at < frames.length - 1 };
-    drawFrontend();
-    await new Promise((ok) => setTimeout(ok, Math.max(0, pace / (page.S.speed ?? 1) - (performance.now() - drew))));
-  }
-}
-/** One press on the run's transport. @param {string} what start, back, toggle, next, speed, from:<step>, or a step's number from the slider */
-function transport(what) {
-  if (!fk) return;
-  const S0 = fk.S, last = framesNow(fk.D, S0).length - 1, at = S0.frame ?? last;
-  if (last < 0) return;
-  if (what === 'speed') { const all = fk.D.look.board.speeds; fk.S = { ...S0, speed: all[(all.indexOf(S0.speed ?? 1) + 1) % all.length] }; return drawFrontend(); }
-  if (what === 'toggle' && !S0.playing) { fk.S = { ...S0, still: false }; return void playFrom(at >= last ? 0 : at); }
-  playing++;
-  const to = what === 'toggle' ? at : what === 'start' ? 0 : what === 'back' ? Math.max(0, at - 1) : what === 'next' ? at + 1 : Number(what.replace('from:', ''));
-  fk.S = { ...playTo(fk.D, S0, to), playing: false, still: false };
-  drawFrontend();
-}
 let shownSteps = '';
 /**
  * The view, drawn in place: its bar and its screen, the five panels resized, the dock's conversation, the trail and the address.
  * @param {any} [state] the state drawn: the view's, or a run on a board part way, as it plays
  */
-/** The camera over the board the screen draws (a .fk-cam canvas): the inspection's and Project's. @type {ReturnType<typeof boardCamera> | undefined} */
+/** The camera over the board the screen draws (a .fk-cam canvas): the inspection's. @type {ReturnType<typeof boardCamera> | undefined} */
 let camera;
 let hit = '';
 function drawFrontend(state = fk?.S) {
@@ -1568,7 +1479,7 @@ function drawFrontend(state = fk?.S) {
   morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   if (fk) { resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split }); watchPanels(fk.D.look.panels); }
-  if (fk && (state.screen === 'inspect' || state.screen === 'ide')) camera ??= boardCamera(root, fk.D.look.camera, () => 1);
+  if (fk && state.screen === 'inspect') camera ??= boardCamera(root, fk.D.look.camera, () => 1);
   if (fk && state.screen === 'inspect') {
     const ed = root.querySelector('.fk-ined'), next = state.file + ':' + ed?.getAttribute('data-hit');
     if (ed && next !== hit) {
@@ -1578,9 +1489,6 @@ function drawFrontend(state = fk?.S) {
     hit = next;
   } else hit = '';
   camera?.draw();
-  if (state?.ide) frameProject();
-  // The slider stands where the run does, whoever moved it last.
-  for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('input[data-play]'))) if (el.value !== el.dataset.play) el.value = /** @type {string} */ (el.dataset.play);
   if (dockBody && fk) {
     if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
@@ -1658,89 +1566,20 @@ function placeLive() {
   if (src !== liveSrc || livePosted.length > lives.length || livePosted.some((x, i) => x !== lives[i])) { liveSrc = src; livePosted = []; liveFrame.src = src; }
   void postLives();
 }
-// Project's preview: the kernel's preview page (kernel/preview.html) in a sandboxed frame of its own, standing over the preview pane's box and
-// clipped to what the page shows of it, so a redraw never reloads it. It is posted the revision to run (ide.js previewRun) whenever that
-// changes, runs it on node-page, and posts each press back as its target, which goes to the view's one step as a press on the page does.
+// A project's running page: the kernel's project page (kernel/project.html) in a sandboxed frame of its own, standing over the workspace's
+// application window and clipped to what the page shows of it, so a redraw never reloads it.
 /** @type {HTMLIFrameElement | null} */
 let previewFrame = null;
-let previewSrc = '';
 /** @type {string | object} A Build press owns a fresh page object even when the revision is unchanged. */
 let previewPosted = '';
 /** @type {MessagePort | null} */
 let pageChannel = null;
 function removePreview() {
-  ++previewing;
   pageChannel?.close();
   pageChannel = null;
   previewFrame?.remove();
   previewFrame = null;
-  previewSrc = previewPosted = '';
-}
-/** Only an explicit IDE toolbar press may admit a drawing edit. The frame
- * supplies data and never chooses a name, project or admission.
- * @param {string} action */
-async function drawingPress(action) {
-  const page = fk, port = pageChannel, I = page?.S.ide, d = I?.run?.drawing;
-  if (!page || !port || !d || d.busy || I.run.error) return;
-  const id = I.project, W = page.D.ide.drawing, files = page.D.drawingFiles;
-  const current = () => fk === page && pageChannel === port && page.S.ide?.project === id &&
-    page.S.ide.run?.drawing === d && !page.S.ide.run.error;
-  const saving = action === 'save', name = (saving ? d.name : d.choice).trim();
-  const confirmation = saving ? (files.has(name) && d.opened !== name ? 'replace' : '') : (d.dirty ? 'discard' : '');
-  d.error = false;
-  if (confirmation && d.confirm !== confirmation) {
-    d.confirm = confirmation;
-    d.message = fill(W[confirmation], { name });
-    return drawFrontend();
-  }
-  d.confirm = '';
-  d.busy = true;
-  d.message = fill(saving ? W.saving : W.opening, { name });
-  drawFrontend();
-  const read = async (/** @type {string} */ file) => {
-    const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
-    const saved = r.status === 200 && readProjectCode(id, r.body, {});
-    if (!saved || saved.issues.has(file)) throw Error('unavailable');
-    if (current()) page.D.editsIn = r.body.conversationId;
-    return saved.files[file];
-  };
-  const write = async (/** @type {any} */ edit) => {
-    const into = page.D.editsIn ?? null;
-    const request = { conversationId: into, messageId: crypto.randomUUID(), text: fill(page.D.ide.tree.kept.wrote, { file: edit.file }),
-      attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit };
-    const r = await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request));
-    if (!r.runId || r.output?.command !== 'send-agent-message' || (r.output.projectId && r.output.projectId !== id)) throw Error('failed');
-    if (current() && r.output.status === 'KEPT') page.D.editsIn ??= r.output.conversationId;
-    return r.output;
-  };
-  try {
-    const path = drawingPath(name), timeout = page.D.look.live.frameLoad;
-    if (saving) {
-      const rows = await askDrawing(port, action, undefined, timeout);
-      if (!current()) return;
-      d.afterSnapshot = false;
-      const kept = await saveDrawing({ name, rows, known: files.get(name), read, write, current });
-      files.set(name, kept);
-    } else {
-      const text = await read(path);
-      if (!current()) return;
-      const rows = readDrawing(text);
-      if (await askDrawing(port, action, rows, timeout) !== true) throw Error('frameFailed');
-      files.set(name, text);
-    }
-    if (current()) {
-      d.opened = d.name = d.choice = name;
-      d.dirty = saving && d.afterSnapshot;
-      d.message = d.dirty ? W.dirty : fill(saving ? W.kept : W.opened, { name });
-    }
-  } catch (err) {
-    const code = err instanceof Error ? err.message : '';
-    d.message = Object.hasOwn(W, code) ? W[code] : saving ? W.failed : W.unavailable;
-    d.error = true;
-  } finally {
-    d.busy = false;
-    if (current()) drawFrontend();
-  }
+  previewPosted = '';
 }
 /** Derive the run link from the actual admission, even after rebinding.
  * This optional read never blocks opening a saved Assembly.
@@ -1803,7 +1642,7 @@ async function savesDone(id) { while (onWay.has(id)) await new Promise(next => s
 /** One estate read for a bind. A read nothing answers ends with its reason and never holds the bind open. @param {string} path */
 const bindRead = (path) => call(path, { signal:AbortSignal.timeout(60000) }).catch((/** @type {any} */ err) => {
   throw Error(err?.name === 'TimeoutError' ? 'The estate did not answer in 60 seconds.' : 'The estate could not be reached.');
-});
+}).then(holder.read);
 
 /** @scenario:estate-compiler and @scenario:compiler-stopped. Only the saved
  * feature is sent, and only the project that asked can receive its answer.
@@ -1958,7 +1797,7 @@ async function editBinding(D, action) {
     if (action === 'open') {
       editor.busy = 'Reading estate declarations…';
       drawFrontend();
-      editor.choices = estateChoices(await estateRead('/workspace/circuits')).filter((/** @type {any} */ c) =>
+      editor.choices = estateChoices(await holder.answer('circuit-catalog.v1', await estateRead('/workspace/circuits'))).filter((/** @type {any} */ c) =>
         c.pin.rootScenarioId && c.pin.namespaceId === 'sidefx:capabilities');
       return;
     }
@@ -1968,7 +1807,7 @@ async function editBinding(D, action) {
     if (Object.keys(fk.S.resolution.ide.edits).length) throw Error('UNSAVED_EDITS');
     editor.busy = action === 'bind' ? 'Checking revision and saving binding…' : 'Checking contracts and project documents…';
     drawFrontend();
-    const ops = await estateRead('/workspace/circuits/' + encodeURIComponent(editor.name) + '/operations');
+    const ops = await holder.answer('capability-operations.v1', await estateRead('/workspace/circuits/' + encodeURIComponent(editor.name) + '/operations'));
     const verb = editor.verb ?? 'transform';
     const { providerText, binding } = verb === 'build' ? assembleBinding(base, choice.pin, ops) : transformBinding(base, choice.pin, ops);
     if (!current()) return;
@@ -2247,7 +2086,8 @@ async function projectVerb(D, verb, recover = false) {
   const invoke = async (/** @type {any} */ request) => {
     if (verb === 'transform' && base.checkpoint && !base.checkpoint.complete) return resume(request,base.checkpoint,true);
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
-      call, current, feature, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
+      call: (/** @type {string} */ path, /** @type {any} */ init) => call(path, init).then(holder.read),
+      current, feature, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
       ...(verb === 'build' ? { assembleRequest: (/** @type {any} */ req) => assembleRequest(D, s, req) } : {}),
       async beforeTransform(/** @type {any} */ admission) {
         await prepare();
@@ -2281,7 +2121,7 @@ async function projectVerb(D, verb, recover = false) {
     if (verb === 'build' && D.estateProject?.origin) {
       show('Checking source run fixtures');
       const unchanged = () => current() && state().build === s.build && state().aside === s.aside;
-      await checkRunBuild(D, s, unchanged);
+      await holder.ends(checkRunBuild(D, s, unchanged), (err) => runWorkEnded(D.estateProject.origin, 'assemble', err));
     }
     live.provider = bindingOf(D, verb).provider;
     show('Checking revision');
@@ -2362,7 +2202,7 @@ async function catalogueListed() {
   const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
   const r = await call(INDEX);
   if (r.status !== 200) throw Error(failureOf(r).code);
-  return catalogueIndex(r.body).commands;
+  return catalogueIndex(await holder.answer('host-catalog-list.v1', r.body)).commands;
 }
 /**
  * What a project's page is served, from the active catalogue's index (a published read: it admits nothing, and is never polled). Read once
@@ -2392,9 +2232,16 @@ async function readServed(D, redraw = true) {
 async function needPress(D, t, need) {
   const current = () => fk?.D.resolution === D;
   if (!D.served.includes(need)) { await readServed(D, false); if (!current()) return; }
+  const asked = placeAsked(D.project.id, fk.S.resolution.view, t), held = await holder.request(asked);
+  if (!current()) return;
   const s = fk.S.resolution, N = D.needs.find((/** @type {any} */ n) => n.id === need);
-  const settle = (/** @type {any} */ x) => { if (t.startsWith('lay:')) keepLayout(x.lay); showProject(D, fixturesKept(D, s, x), x.view !== s.view); };
-  const said = (/** @type {string[]} */ lacks) => settle(resolution.waitedOn(D, s, N, N.title, lacks));
+  const settle = (/** @type {any} */ x, /** @type {any} */ end = {}) => {
+    if (t.startsWith('lay:')) keepLayout(x.lay);
+    showProject(D, fixturesKept(D, s, x), x.view !== s.view);
+    void holder.outcome(placeEnded(asked, end));
+  };
+  const said = (/** @type {string[]} */ lacks, /** @type {any} */ code = null) => settle(resolution.waitedOn(D, s, N, N.title, lacks), { lacks, code });
+  if (!held.ok) return said([held.says ?? '']);
   // The binder binds each provider by the port its capability declares: read, on its press, from the active catalogue's published documents
   // (a synchronous query: it admits nothing), over the ports the project already keeps. Unread, the press waits and says why.
   if (D.served.includes(need) && t.startsWith('build:stage:')) {
@@ -2404,12 +2251,12 @@ async function needPress(D, t, need) {
   let x;
   try { x = resolution.apply(D, s, t); } catch (err) { return said([codeOf(err)]); }
   const by = D.served.includes(need) ? catalogued(D.experience, N, new Set(D.active ?? [])) : [];
-  if (!by.length) return settle(x);
+  if (!by.length) return settle(x, { lacks: D.served.includes(need) ? [] : D.missing[need] ?? [need] });
   try {
     let y = x;
     for (const id of by) {
       const r = requestOf(D.experience, s.scene, id, docsAt(D, s, x, t));
-      if (!('request' in r)) return said([id, r.code, ...r.lacks]);
+      if (!('request' in r)) return said([id, r.code, ...r.lacks], r.code);
       // The workspace's own presses send by the route the index names for the command, the request as it stands; the rest are admitted as runs.
       const route = t.startsWith('lay:') ? D.routes?.get(id) : null;
       const run = route ? await routed(route, r.request) : await projectCommands(D, call, keptStream).start(id, r.request);
@@ -2419,7 +2266,8 @@ async function needPress(D, t, need) {
         (m) => mismatchOf(D.surface.assembly, D.glyphs, m));
       if (!y.answers.at(-1).agrees) break;
     }
-    settle(y);
+    const end = y.answers.at(-1);
+    settle(y, end.agrees ? {} : { differs: { command: end.by, expected: end.predicted ?? 'NOT_PREDICTED', answered: end.answer } });
   } catch (err) { if (current() && fk.S.resolution === s) said([codeOf(err)]); }
 }
 /**
@@ -2430,7 +2278,7 @@ async function readPorts(D) {
   const { verifiedActiveRead, ACTIVE } = await import('../../api-catalogue/js/publication.js');
   const r = await call(ACTIVE);
   if (r.status !== 200) throw Error(failureOf(r).code);
-  const active = await verifiedActiveRead(r.body, new Date().toISOString());
+  const active = await verifiedActiveRead(await holder.answer('active-host-catalog.v1', r.body), new Date().toISOString());
   D.ports = portsWith(D.ports ?? [], portsOf(active.commands));
 }
 /**
@@ -2456,10 +2304,6 @@ function keepBuild(D, s) {
   void keepWritten(id);
   D.keeping = keepingOf(id);
 }
-/** @param {any} page */
-function runProjectPreview(page) {
-  page.S = frontend.apply(page.D, page.S, 'run:go');
-}
 /** @param {HTMLIFrameElement} frame @param {any} run */
 function startPage(frame, run) {
   previewPosted = run.key;
@@ -2476,7 +2320,7 @@ function startPage(frame, run) {
     clearTimeout(timeout);
     timeout = setTimeout(fail, 30000);
     let input;
-    try { input = await providerOf(page, call); }
+    try { input = await providerOf(page, (/** @type {string} */ path) => call(path).then(holder.read)); }
     catch { return complete({ unavailable: true }); }
     if (!watching()) return;
     const admission = pageAdmission(page, request, input);
@@ -2529,19 +2373,13 @@ function startPage(frame, run) {
     const error = result ? null : message?.unavailable ? 'pageUnavailable' : page.form ? 'pageFailed' : message?.unsupported ? 'unsupportedPreview' : 'failedPreview';
     fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error, trace: null, pending: false } } } };
     drawFrontend();
+    const D = fk.D.resolution;
+    void holder.outcome(pageEnded(D.project.id, preview.runId, { outcome: result?.outcome, says: error && (D.surface.workspace.words[error] ?? error) }));
   };
   const fail = () => {
     if (run.page.build) return complete(null);
-    if (run.live) {
-      if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
-      run.live.error = 'failedPreview';
-      return drawFrontend();
-    }
-    // A look that stopped shows nothing; the revision's own preview opens again after.
-    if (run.look) return;
-    if (!fk || frame !== previewFrame || fk.S.ide?.run?.error) return;
-    const I = fk.S.ide;
-    fk.S = { ...fk.S, ide: { ...I, run: { ...I.run, error: true } } };
+    if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
+    run.live.error = 'failedPreview';
     drawFrontend();
   };
   let timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
@@ -2575,34 +2413,7 @@ function startPage(frame, run) {
     }
     if (run.page.build?.form && data?.call) return void invoke(data.call).catch(fail);
     if (run.page.build && data?.progress) return void advance(data.progress).catch(fail);
-    if (run.page.build) return complete(data);
-    if (!fk || frame !== previewFrame || !fk.S.ide || previewRun(fk.D, fk.S)?.key !== run.key) return;
-    clearTimeout(timeout);
-    if (data?.failed) return fail();
-    // The page has opened: a look's frame is sent what to look at. While it looks, the page's own reports move nothing in the IDE.
-    if (data?.opened) {
-      if (run.look) pageChannel?.postMessage({ look: true, ...W.frontendLook.live.shown });
-      return;
-    }
-    if (run.look) return;
-    const I = fk.S.ide, R = ideHere(fk.D, fk.S).RR;
-    if (data?.drawings === true && !I.run.drawing && !I.run.error) {
-      const drawing = { name: '', choice: '', opened: '', dirty: false };
-      fk.S = { ...fk.S, ide: { ...I, run: { ...I.run, drawing } } };
-      return drawFrontend();
-    }
-    if (!Object.hasOwn(R.sources, data?.source) || typeof data.outcome !== 'string' || I.run.error) return;
-    const d = I.run.drawing;
-    if (d && !data.requested) {
-      d.dirty = d.afterSnapshot = true;
-      if (!d.busy) { d.message = d.confirm = ''; d.error = false; }
-    }
-    const source = data.source, form = R.trace[source]?.find((/** @type {any} */ f) => f.line);
-    const hit = form ? { file: form.file, line: form.line } : null;
-    const selection = I.typing || !hit ? {} : { source, hit, side: 'run', part: null, pane: 'sej',
-      tab: hit.file, open: [...new Set([...I.open, hit.file])] };
-    fk.S = { ...fk.S, ide: { ...I, ...selection, run: { ...I.run, outcome: data.outcome } } };
-    drawFrontend();
+    complete(data);
   };
   // This frame has an opaque origin. Transfer a private port only to the new platform frame.
   frame.addEventListener('load', () => {
@@ -2614,8 +2425,7 @@ function placePreview() {
   const D = fk?.D.resolution, live = fk?.S.resolution?.livePage, preview = live ?? (D && buildPreview(D, fk?.S.resolution));
   if (live && !live.page) return removePreview();
   if (preview?.page.request || (preview?.page.form && !preview.pending)) return removePreview();
-  const box = /** @type {HTMLElement | null} */ (D ? root.querySelector('.sr-preview')
-    : fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
+  const box = /** @type {HTMLElement | null} */ (D ? root.querySelector('.sr-preview') : null);
   // Switching tabs or maximizing another window hides the same frame. A layout change never admits a new run.
   if (preview && !preview.error && !box && previewFrame && previewPosted === preview.page) {
     previewFrame.hidden = true;
@@ -2623,20 +2433,18 @@ function placePreview() {
     return;
   }
   const run = live && !live.error ? { page: { ...live.page, tracePage: true }, key: live.page, live }
-    : D ? (preview && !preview.error ? { page: { build: preview.page }, key: preview.page } : null)
-    : box && fk ? previewRun(fk.D, fk.S) : null;
+    : preview && !preview.error ? { page: { build: preview.page }, key: preview.page } : null;
   watchPane('preview', run ? box : null);
   if (!box || !run) return removePreview();
-  const page = 'page' in run;
-  if (!!pageChannel !== page || (page && previewPosted !== run.key)) removePreview();
+  if (!pageChannel || previewPosted !== run.key) removePreview();
   if (previewFrame && !previewFrame.isConnected) root.querySelector('.fk-framehost')?.append(previewFrame);
   if (!previewFrame) {
     previewFrame = document.createElement('iframe');
-    previewFrame.className = D ? 'sr-preview-frame' : 'fk-frame fk-prevframe';
-    previewFrame.title = D ? D.surface.workspace.words.preview : W.frontendIde.preview.head;
+    previewFrame.className = 'sr-preview-frame';
+    previewFrame.title = D.surface.workspace.words.preview;
     // Its own scripts only, on this origin: no form, no popup, no navigation of the page.
-    previewFrame.setAttribute('sandbox', page ? 'allow-scripts' : 'allow-scripts allow-same-origin');
-    if (page) startPage(previewFrame, run);
+    previewFrame.setAttribute('sandbox', 'allow-scripts');
+    startPage(previewFrame, run);
     root.querySelector('.fk-framehost')?.append(previewFrame);
   }
   const r = box.getBoundingClientRect();
@@ -2647,35 +2455,7 @@ function placePreview() {
   }
   Object.assign(previewFrame.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, clipPath: `inset(${Math.max(0, top - r.top)}px ${Math.max(0, r.right - right)}px ${Math.max(0, r.bottom - bottom)}px ${Math.max(0, left - r.left)}px)` });
   previewFrame.hidden = bottom <= top || right <= left || !!box.closest('[inert]');
-  if (page) return;
-  // What the page draws in the box beneath stands in for the frame until it says it's drawn.
-  box.style.visibility = previewFrame.contentDocument?.body?.dataset.shown ? 'hidden' : '';
-  const src = `/circuit/kernel/preview.html?theme=${surface.dataset.theme ?? 'dark'}`;
-  if (src !== previewSrc) { previewSrc = src; previewPosted = ''; previewFrame.src = src; }
-  void postPreview(run);
 }
-let previewing = 0;
-/** @param {any} run */
-async function postPreview(run) {
-  if (previewPosted === run.key) return;
-  const token = ++previewing, frame = previewFrame;
-  const ready = () => { try { return frame?.contentDocument?.body?.dataset.ready === '1'; } catch { return false; } };
-  for (let waited = 0; !ready() && waited < W.frontendLook.live.frameLoad; waited += 150) await new Promise((ok) => setTimeout(ok, 150));
-  if (token !== previewing || frame !== previewFrame || !ready()) return;
-  previewPosted = run.key;
-  frame?.contentWindow?.postMessage({ preview: run }, location.origin);
-  // Once it has drawn, the frame stands for the box beneath it.
-  for (let waited = 0; waited < W.frontendLook.live.frameLoad; waited += 100) {
-    if (token !== previewing) return;
-    if (frame?.contentDocument?.body?.dataset.shown === run.key) return void placePreview();
-    await new Promise((ok) => setTimeout(ok, 100));
-  }
-}
-if (FRONTEND) window.addEventListener('message', (ev) => {
-  if (ev.origin !== location.origin || !previewFrame || ev.source !== previewFrame.contentWindow) return;
-  const t = ev.data?.pressed;
-  if (typeof t === 'string' && t.startsWith('ui:')) frontendAction(t, false);
-});
 let posting = 0;
 async function postLives() {
   const token = ++posting, frame = liveFrame;
@@ -2774,6 +2554,9 @@ async function convertRemaining(page, pattern, mode) {
     cache.set(path, next);
     return next;
   };
+  const asked = await holder.request(convertAsked(null, null, pattern ?? null));
+  if (!current()) return;
+  if (!asked.ok) { D.batch.paused = asked.says; return drawFrontend(); }
   await runBatch(D.batch, files, {
     current, pattern, eligible: plan?.eligible, change: () => { if (current()) drawFrontend(); },
     read: id => readKept(id, true),
@@ -2832,6 +2615,8 @@ async function convertCode(id, batch = null, source = servedCode) {
       return { name: listed.get(path) ?? `client/${path}`, path, digest: await digestOf(bytes), content: base64(bytes) };
     };
     const file = await attached(f.path, code);
+    const asked = await holder.request(convertAsked(f.path, file.digest));
+    if (!asked.ok) throw Error(asked.says ?? asked.code ?? '');
     const links = await Promise.all([...held].filter(([p]) => p !== f.path).map(([p, text]) => attached(p, text)));
     let preview = {};
     const doc = await convertModule({ file, links, code, current, previous, contract, schema, attach: text => attached(f.path, text),
@@ -2842,7 +2627,7 @@ async function convertCode(id, batch = null, source = servedCode) {
           lastRun = run;
           record('admitted', {run, digest:file.digest});
           say({ ...preview, running: true, step, files, run });
-        });
+        }).then((r) => holder.command(request.subject, r));
       } });
     // A complete reading can teach a retry even when the former attempt
     // had no usable source. Qualification failure must not lose the reading.
@@ -2875,6 +2660,8 @@ async function convertCode(id, batch = null, source = servedCode) {
       say(diagnostic);
       await keepConversion(id, f.path, diagnostic);
     } else say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
+  } finally {
+    if (!converted[id]?.running) void holder.outcome(convertEnded(f.path, converted[id]));
   }
 }
 /** Learn from an older run without rerunning the objective or evaluating
@@ -2917,6 +2704,8 @@ async function convertFile(page) {
   };
   drawFrontend();
   try {
+    const asked = await holder.request(convertAsked(module.file, null));
+    if (!asked.ok) { current.failed = asked.says; return; }
     const result = await completeReading(module, D.mechanics, state.conversation, async admission => {
       if (!here() || current.stopped) return;
       return started(call, keptStream, admission, run => {
@@ -2945,11 +2734,6 @@ async function convertFile(page) {
 function frontendClick(e) {
   if (!fk) return;
   if (fk.D.resolution) return pressProject(e);
-  const command = e.target.closest?.('[data-t^="cam:"]');
-  if (command && fk.S.ide) {
-    if (command.dataset.t === 'cam:expand') return frontendAction('wide:board', true);
-    return projectCam?.command(command.dataset.t.slice(4), command);
-  }
   if (fk.S.screen === 'inspect' && e instanceof MouseEvent && /** @type {Element} */ (e.target).closest('[data-caret]')) return pickSource(e);
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-t]'));
   if (!el || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || /** @type {HTMLButtonElement} */ (el).disabled) return;
@@ -2976,17 +2760,24 @@ async function reviewPress(page, t) {
   if (D.saving) return;
   D.saving = true;
   D.reviewError = '';
+  const asked = reviewAsked(S.file, S.insp);
+  let keeps = false;
   try {
     if (t === 'link:copy') await navigator.clipboard.writeText(new URL(frontend.reviewAddress(D, S), location.href).href);
     const next = frontend.apply(D, S, t);
     if (next.insp.store !== S.insp.store || next.insp.decisions !== S.insp.decisions) {
+      keeps = true;
+      const held = await holder.request(asked);
+      if (!held.ok) throw Error(held.says ?? '');
       const doc = converted[S.file], B = D.inspections[S.insp.id];
       const kept = await keepReview(doc, B, next.insp, call);
       if (converted[S.file] === doc) converted[S.file] = kept;
+      void holder.outcome(inspectEnded(asked, 'REVIEWED'));
     }
     if (page.S === S) page.S = next;
-  } catch {
-    D.reviewError = t === 'link:copy' ? D.inspect.absent.copy : D.inspect.absent.review;
+  } catch (err) {
+    D.reviewError = t === 'link:copy' ? D.inspect.absent.copy : codeOf(err).startsWith('REQUEST_DEPARTS') ? codeOf(err) : D.inspect.absent.review;
+    if (keeps) void holder.outcome(inspectEnded(asked, 'NOT_KEPT', D.reviewError));
   } finally {
     D.saving = false;
     if (fk === page) drawFrontend();
@@ -2994,18 +2785,13 @@ async function reviewPress(page, t) {
 }
 /** @param {string} t @param {boolean} onBoard */
 function frontendAction(t, onBoard) {
-  // A control's press carries what was given in it (ui:<name>=<value>); the view offers it by its name.
-  if (!fk || !frontend.targets(fk.D, fk.S).has(t.startsWith('ui:') ? t.split('=')[0] : t)) return;
+  if (!fk || !frontend.targets(fk.D, fk.S).has(t)) return;
   if (t === 'agent') return void shell.command('agent');
   if (fk.S.screen === 'inspect') {
     if (fk.D.saving) return;
     if (t.startsWith('zoom:')) return camera?.tool(t.slice(5));
     if (/^(link:copy$|mean:(accept|save|reject)$|decide:)/.test(t)) return void reviewPress(fk, t);
   }
-  // Project's zoom moves only the camera over its board: nothing the view keeps changes, and a run playing plays on.
-  if (fk.S.screen === 'ide' && t.startsWith('zoom:')) return camera?.tool(t.slice(5));
-  // Project's SEJ downloads hand over what the board read: nothing is asked of the API and nothing the view keeps changes.
-  if (fk.S.screen === 'ide' && (t === 'sej:one' || t === 'sej:all')) { const f = ideSej(fk.D, fk.S, t.slice(4)); if (f) downloadText(f.file, f.text, 'application/json'); return; }
   if (t === 'batch:start') return void convertRemaining(fk);
   if (t === 'batch:learned') return void convertRemaining(fk, undefined, 'learned');
   if (t === 'batch:fresh') return void convertRemaining(fk, undefined, 'fresh');
@@ -3020,21 +2806,7 @@ function frontendAction(t, onBoard) {
   }
   // A document that couldn't be read is read again when it is opened again.
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
-  // A draft no reading has answered is read first, on the same press.
-  if (t === 'run:go' && fk.S.ide && notRead(fk.D, fk.S)) return void readProjectDraft();
-  if (t.startsWith('play:')) return transport(t.slice(5));
-  // Anything else pressed while the run stands at a step takes it from where the person is looking: it stops there, or, on another circuit, at its end.
-  if (fk.S.playing) { playing++; fk.S = { ...fk.S, playing: false }; }
-  if (fk.S.frame != null && /^(src|side|fx|run|code|undo|tree|drop|new):/.test(t)) fk.S = playTo(fk.D, fk.S, null);
-  if (t === 'drawing:save' || t === 'drawing:open') return void drawingPress(t.slice(8));
   if (t === 'github:run') return void importGithub();
-  if (t === 'github:toggle') {
-    if (fk.D.github?.busy) return;
-    fk.D.github = { open: !fk.D.github?.open };
-    drawFrontend();
-    if (fk.D.github.open) root.querySelector('input[data-form="repoUrl"]')?.focus();
-    return;
-  }
   // New project (start-project.v1.feature): what it starts from, how new software's user reaches it, then Create, which makes what the
   // form says: new software made as a project reached as chosen and opened in Build, a repository read into one, or an empty one.
   if (t.startsWith('start:')) {
@@ -3049,21 +2821,23 @@ function frontendAction(t, onBoard) {
   if (t.startsWith('sej:reach:')) { fk.S = { ...fk.S, form: { ...fk.S.form, sejReach: t.slice(10) } }; return drawFrontend(); }
   if (t === 'project:create') {
     const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);
-    if (asked?.start === 'repository') return void importGithub();
-    if (asked?.start === 'estate' || asked?.start === 'run') return void createEstate(asked);
-    if (asked) void makeProject(null, asked.interface);
+    if (asked) void createProject(asked);
     return;
   }
-  if (t === 'add:files' || t === 'add:folder') return pickFiles(t === 'add:folder');
-  if (t === 'keep:again') return keepAgain();
+  // A project whose workspace couldn't be drawn (work-in-project.v1 workspace-unopened) is read again and its workspace drawn again.
+  if (t === 'open:again') {
+    fk.D.unopened = { ...fk.D.unopened, again: true };
+    drawFrontend();
+    fk = null;
+    return void frontendRead();
+  }
   if (fk.D.added) fk.D.added = null;
   // Project from another screen opens at its address, where the person's projects are read.
   if (t === 'view:ide' && !fk.D.places) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: null, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   try {
-    if (t === 'run:go' && fk.S.ide) runProjectPreview(fk);
-    else fk.S = frontend.apply(fk.D, fk.S, t);
+    fk.S = frontend.apply(fk.D, fk.S, t);
   }
   catch (err) {
     if (!t.startsWith('insp:')) throw err;
@@ -3072,7 +2846,6 @@ function frontendAction(t, onBoard) {
   }
   // From Project to a screen of the console's own files: it opens at its address, once what it draws is read.
   if (!fk.D.whole && fk.S.screen !== 'ide') { history.pushState(null, '', frontend.addressOf(fk.S)); fk = null; return void frontendRead(); }
-  edits();
   void playRun();
   if (/^(part|mech):/.test(t)) settle();
   // A board stands whole in the view: a press on one keeps it there.
@@ -3117,15 +2890,6 @@ if (FRONTEND) {
     step(-1);
   });
   root.addEventListener('click', frontendClick);
-  // Project's editor: what is typed lands in the draft when the person leaves the file or keeps it (Ctrl S), not on each key; a new file's
-  // name is taken as it is typed, and Enter makes it.
-  /** @param {HTMLTextAreaElement} el */
-  const typed = (el) => {
-    if (!fk?.S.ide || el.readOnly) return;
-    fk.S = frontend.typeInto(fk.D, fk.S, `code:${el.dataset.code}`, el.value.replace(/\r\n/g, '\n'));
-    edits();
-    drawFrontend();
-  };
   root.addEventListener('toggle', (e) => {
     const el = e.target;
     if (!(el instanceof HTMLDetailsElement) || !el.matches('.rp-validation')) return;
@@ -3193,16 +2957,9 @@ if (FRONTEND) {
       return;
     }
     if (fk?.S.screen === 'inspect' && !fk.D.saving && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.dataset.form?.startsWith('insp-')) {
-      fk.S = frontend.typeInto(fk.D, fk.S, 'input:' + el.dataset.form, el.value);
+      fk.S = frontend.typeIn(fk.S, 'input:' + el.dataset.form, el.value);
       return drawFrontend();
     }
-    if (fk && el instanceof HTMLInputElement && el.dataset.drawing === 'name' && fk.S.ide?.run?.drawing) {
-      const d = fk.S.ide.run.drawing;
-      d.name = el.value;
-      d.confirm = '';
-      return;
-    }
-    if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
     if (fk && !fk.S.ide && el instanceof HTMLInputElement && (el.dataset.estateKey || el.dataset.form === 'estateSearch')) {
       const form = { ...fk.S.form };
       if (el.dataset.estateKey) {
@@ -3213,23 +2970,15 @@ if (FRONTEND) {
       fk.S = { ...fk.S, form };
       return drawFrontend();
     }
-    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse','runId','runUi'].includes(el.dataset.form)) {
+    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['projectName','repoUrl','repoEntry','repoReuse','runId','runUi'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
       // New project's Create lights, and says what it waits for, as its name, address or run is typed.
       if (!fk.S.ide && fk.S.screen === 'ide' && ['projectName', 'repoUrl', 'runId', 'runUi'].includes(el.dataset.form)) drawFrontend();
     }
   });
   root.addEventListener('change', (e) => {
-    if (fk && e.target instanceof HTMLSelectElement && e.target.dataset.drawing === 'choice' && fk.S.ide?.run?.drawing) {
-      const d = fk.S.ide.run.drawing;
-      d.choice = e.target.value;
-      d.confirm = d.message = '';
-      d.error = false;
-      return drawFrontend();
-    }
     if (e.target instanceof HTMLSelectElement && e.target.hasAttribute('data-step-picker')) frontendAction('spot:' + e.target.value, true);
   });
-  root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
   root.addEventListener('keydown', (ev) => {
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target instanceof Element && inspectChip(ev.target)) {
       ev.preventDefault();
@@ -3251,20 +3000,8 @@ if (FRONTEND) {
     frontendAction(press, true);
     requestAnimationFrame(() => /** @type {HTMLElement | null} */ (root.querySelector(`[data-t="${CSS.escape(t ?? '')}"]`))?.focus({ preventScroll: true }));
   }, true);
-  // Files dropped anywhere on the project are added to it.
-  const dropping = (/** @type {DragEvent} */ e, /** @type {boolean} */ on) => {
-    if (!fk?.S.ide || !fk.D.adds || !e.dataTransfer?.types.includes('Files')) return false;
-    e.preventDefault();
-    root.querySelector('.fk-idpage')?.classList.toggle('is-dropping', on);
-    return true;
-  };
-  root.addEventListener('dragover', (e) => void dropping(e, true));
-  root.addEventListener('dragleave', (e) => { if (!root.contains(/** @type {Node | null} */ (e.relatedTarget))) dropping(e, false); });
-  root.addEventListener('drop', (e) => { if (dropping(e, false) && e.dataTransfer) void droppedOf(e.dataTransfer).then(addFiles); });
   root.addEventListener('keydown', (e) => {
     const el = e.target;
-    if (el instanceof HTMLTextAreaElement && el.dataset.form === 'code' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); typed(el); }
-    if (el instanceof HTMLInputElement && el.dataset.form === 'file' && e.key === 'Enter') { e.preventDefault(); frontendAction('new:go', false); }
     if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('github:run', false); }
     if (el instanceof HTMLInputElement && ['projectName', 'runId'].includes(el.dataset.form ?? '') && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
   });
@@ -3284,8 +3021,9 @@ if (FRONTEND) {
     if (back.screen === 'ide' && back.project && back.project === fk.S.ide?.project && back.conversation === fk.S.conversation) {
       const view = projectView(back.view).id;
       if (fk.D.resolution) return showProject(fk.D.resolution, resolution.apply(fk.D.resolution, fk.S.resolution, 'view:' + view), false);
-      fk.S = { ...fk.S, ide: { ...fk.S.ide, view } };
-      return drawFrontend();
+      // A project whose workspace couldn't be drawn is read again in the view the address names.
+      fk = null;
+      return void frontendRead();
     }
     if (back.screen === 'inspect' || fk.S.screen === 'inspect' || fk.D.opening || fk.S.conversation !== back.conversation || (back.screen === 'ide' && (back.project ?? null) !== (fk.S.ide?.project ?? null)) || (back.screen !== 'ide' && !fk.D.whole)) { fk = null; void frontendRead(); return; }
     fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock };
@@ -3330,6 +3068,7 @@ export function showProject(data, state, push = false) {
     else history.replaceState(null, '', href);
   }
   drawFrontend();
+  holdLooks(data, state);
 }
 
 const experiencePage = experienceView(fetched);
@@ -3371,6 +3110,13 @@ function drawProject(D, state) {
     list.scrollTop += Math.min(0, delta) + Math.max(0, delta + activeRow.clientHeight - list.clientHeight);
   }
   requestAnimationFrame(() => projectCam?.frame());
+}
+/** What the project shows, held once it is drawn: the view it stands in, and the file open as it is shown. @param {any} D @param {any} s */
+function holdLooks(D, s) {
+  const ide = s.ide, path = ide?.file, circuit = !!path && ide.diagram === path, asked = placeAsked(D.project.id, s.view);
+  void holder.look('place', [D.project.id, s.view], () => [asked, placeEnded(asked)]);
+  if (path) void holder.look('file', [D, s.build, path, ide.edits?.[path], circuit], () =>
+    fileShown(bufferOf(D, projectFiles(D, resolution.workspaceApi(D, s)), ide, path), circuit));
 }
 
 /** The arrangement of the workspace's windows kept on this device: each mode's and the layouts kept, nothing else. */
@@ -3483,10 +3229,16 @@ async function runOnKernel(D, s, at) {
   const current = () => fk?.D.resolution === D && D.verbRun === live;
   const stream = projectStream(live, current);
   const show = (/** @type {any} */ run) => { D.kernelRun = { path, ...run }; if (fk?.D.resolution === D) drawFrontend(); };
+  const origin = D.estateProject.origin;
+  const ended = (/** @type {any} */ run, /** @type {string | null | undefined} */ outcome, /** @type {any} */ says) => {
+    void holder.outcome(pageEnded(D.project.id, run, { outcome, says }));
+    if (origin) void holder.outcome(runWorkEnded(origin, 'live', outcome ? null : says ?? 'No confirmed response'));
+  };
   show({ pending:true });
   try {
     const r = await runConverted(D.estateProject, file, s.ide.estateInputs?.[path] ?? debugInput(file), {
-      run: (admission, admitted) => started(call, admitted ? stream : keptStream, admission, admitted),
+      // Only the converter's answer is held here. The run's own answer is the capability's, shown whatever it is.
+      run: (admission, admitted) => started(call, admitted ? stream : keptStream, admission, admitted).then((r) => admitted ? r : holder.command(admission.subject, r)),
       admitted: run => {
         live.id = run;
         live.trace = traceOf();
@@ -3497,9 +3249,11 @@ async function runOnKernel(D, s, at) {
     if (r.outcome) live.outcome = r.outcome; else live.phase = r.says ?? 'No confirmed response';
     if (Object.hasOwn(r, 'answer')) live.answer = r.answer;
     show(r);
+    ended(r.run, r.outcome, live.phase);
   } catch (err) {
     live.error = codeOf(err);
     show({ failure:codeOf(err), run:D.kernelRun?.run });
+    ended(D.kernelRun?.run, null, live.error);
   } finally {
     live.pending = false;
     if (live.trace) {
@@ -3535,6 +3289,15 @@ async function sendProjectRequest(D, s) {
     Object.assign(fk.S.resolution.build.preview, fields);
     drawFrontend();
   };
+  const close = (/** @type {{ outcome?: string, says?: any, run?: string, document?: any }} */ end) => {
+    void holder.outcome(pageEnded(D.project.id, end.run, end));
+    if (p.report) void holder.outcome(reportEnded(p.ticker, end.document, end.says));
+  };
+  if (p.report) {
+    const asked = await holder.request(reportAsked(p.ticker));
+    if (!current()) return;
+    if (!asked.ok) { close({ says:asked.says }); return update({ pending:false, failure:asked.says }); }
+  }
   if (source?.handler === 'report-page.js#replayReport') {
     try {
       const result = await replayReport(D.estateProject,s.aside?.ide ?? s.ide,p,{
@@ -3550,9 +3313,11 @@ async function sendProjectRequest(D, s) {
           await new Promise(next => setTimeout(next,D.look.player.gap));
         }
       });
-      update({ result, document:reportDocument(p,result), pending:false });
+      const document = reportDocument(p,result);
+      update({ result, document, pending:false });
+      close({ outcome:result.outcome, document });
     } catch (err) {
-      if (current()) update({ pending:false, failure:codeOf(err) });
+      if (current()) { update({ pending:false, failure:codeOf(err) }); close({ says:codeOf(err) }); }
     }
     return;
   }
@@ -3569,7 +3334,7 @@ async function sendProjectRequest(D, s) {
   };
   try {
     const result = await runRequest(p.page, p.text, {
-      read: call, observe, log,
+      read: (/** @type {string} */ path) => call(path).then(holder.read), observe, log,
       invoke: async (/** @type {any} */ admission, /** @type {any} */ event, /** @type {(id:string)=>void} */ admitted) => {
         if (!current()) throw Error('Request closed');
         const live = /** @type {any} */ ({ ...event, request:true, pending:true, phase:'Running', trace:traceOf() });
@@ -3591,13 +3356,16 @@ async function sendProjectRequest(D, s) {
       }
     });
     await observe({ phase:'finish', steps:result.steps });
-    update({ result, trace:null, pending:false, ...(p.report ? { document:reportDocument(p,result) } : {}) });
+    const document = p.report ? reportDocument(p,result) : null;
+    update({ result, trace:null, pending:false, ...(document ? { document } : {}) });
+    close({ outcome:result.outcome, run:log.runs.at(-1)?.run, document });
     // A fixture can be written from this input and these answers, by the engineer's own press. Nothing of them is kept until then.
     D.build = { ...D.build, run:{ given:result.given, answers:log.answers } };
     ended({ outcome:result.outcome });
   } catch (err) {
     if (!current()) return;
     update({ pending:false, failure:codeOf(err), trace:null });
+    close({ says:codeOf(err), run:log.runs?.at(-1)?.run });
     ended({ error:codeOf(err) });
   }
 }
@@ -3644,6 +3412,7 @@ async function runSourceFixtures(D, s) {
   } catch (error) {
     if (current()) estate.replay = { summary: 'Replay stopped', issue: codeOf(error), results: new Map() };
   }
+  if (estate.replay !== pending) void holder.outcome(runWorkEnded(estate.origin, 'fixtures', estate.replay?.issue));
   if (fk?.D.resolution === D) drawFrontend();
 }
 
@@ -3772,7 +3541,9 @@ async function downloadApplication(D) {
 /** @param {string} t */
 function projectPress(t) {
   if (t === 'experience:source') fk.D.resolution.componentEditor = {};
-  const D = fk.D.resolution, s = fk.S.resolution;
+  // What Build last said goes on every press that moves the work on, those the page answers itself among them.
+  const D = fk.D.resolution, s = resolution.movedOn(fk.S.resolution, t);
+  if (s !== fk.S.resolution) fk.S = { ...fk.S, resolution: s };
   if (t === 'experience:download' && s.build?.assembled) return void downloadApplication(D);
   if (t === 'ide:replay-source' && D.estateProject?.origin && !s.build) return void runSourceFixtures(D, s);
   if (t === 'ide:live' && !D.kernelRun?.pending) delete D.kernelRun;

@@ -1,22 +1,22 @@
 # The coding agent's page.js: contracts, sides and scenarios
 
-**Audit record · December 28, 2026, brought up to date December 29.** `page.js` was read at commit `0a231893` and has not changed since.
+**Audit record · December 28, 2026, brought up to date December 29.** The counts are of the page after the repairs of December 29. What the rule reader makes of it was read at commit `0a231893`.
 
-[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,246 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which canonical scenario and contract each line is bound to. It is the groundwork for deciding whether to convert it to SEJ.
+[`page.js`](../../live-circuit/circuit/agent/js/page.js) is 4,017 lines. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which canonical scenario and contract each line is bound to. It is the groundwork for deciding whether to convert it to SEJ.
 
 ## What it found
 
 - **Every line serves a canonical scenario.** On December 28 it was 64%. [What was added](#what-was-added) lists the scenarios that closed the gap.
-- **Every line is bound to JSON contracts, and all 19 features behind the page are covered by them.** [How the contracts bind the page](#how-the-contracts-bind-the-page) says what that holds and what it doesn't.
-- **A scenario says what should happen, not that it does.** Two of them [fail in Build today](#what-doesnt-hold).
-- **It is two pages in one file.** Lines 1–745 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
+- **Every line is bound to JSON contracts, and all 18 features behind the page are covered by them.** [How the contracts bind the page](#how-the-contracts-bind-the-page) says what that holds and what it doesn't.
+- **A scenario says what should happen, not that it does.** The two that failed in Build are [repaired](#what-was-repaired-on-december-29).
+- **It is two pages in one file.** Lines 1–757 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
 - **All of it runs in the browser, and 29% of it does work that has to hold after the tab closes.** Saving a project is the main case.
-- **327 lines are the project editor used before December 22.** It now appears only when a project's workspace can't be drawn, and nothing on the screen says so.
+- **The project editor used before December 22 is gone.** A project whose workspace can't be drawn now [says so](#the-earlier-project-editor).
 - **It can't be converted as it stands.** The rule reader writes no circuit from it: 439 places are left as code and 47 dependencies are unresolved.
 
 ## How the lines are linked
 
-The [page binding](../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json) puts each line in exactly one of 172 ranges. Each range names:
+The [page binding](../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json) puts each line in exactly one of 154 ranges. Each range names:
 
 - the scenarios it serves, in features Project code registers;
 - the providers it calls;
@@ -41,36 +41,54 @@ The links are a reading of the code against the scenarios. The [fulfillment gate
 
 | What | Count |
 | --- | ---: |
-| Features behind the page | 19 |
-| Their scenarios | 377 |
-| Experience contracts that bind them | 10 |
-| Consumer contracts | 107 |
-| Contract ids they name, each with one JSON Schema | 100 |
-| Contracts the page's ranges carry | 83 |
+| Features behind the page | 18 |
+| Their scenarios | 368 |
+| Experience contracts that bind them | 9 |
+| Consumer contracts | 101 |
+| Contract ids they name, each with one JSON Schema | 98 |
+| Contracts the page's ranges carry | 81 |
 
-Nine features are bound by [Project code's experience contract](../../live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json), and two by the [run and report contract](../../live-circuit/circuit/agent/frontend/data/project-behavior.json). The other eight each have a contract beside the feature, named `<feature>.contract.json`:
+Nine features are bound by [Project code's experience contract](../../live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json), and two by the [run and report contract](../../live-circuit/circuit/agent/frontend/data/project-behavior.json). The other seven each have a contract beside the feature, named `<feature>.contract.json`:
 [start a project](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.contract.json),
 [run a page](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.contract.json),
 [read a project file](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.contract.json),
 [convert the console's files](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.contract.json),
 [the conversation](../../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.contract.json),
-[inspect a conversion](../../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.contract.json),
-[keep my place](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.contract.json) and
-[the earlier editor](../../live-circuit/circuit/agent/frontend/data/interface/edit-without-workspace.v1.contract.json).
+[inspect a conversion](../../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.contract.json) and
+[keep my place](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.contract.json).
 
 The [contract check](../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs) holds every feature to these rules:
 
 - its input contract carries exactly the feature's input fields, and its outcome contract allows exactly the feature's outcomes;
 - every provider holds a consumer contract that serves exactly the scenarios naming it;
 - one consumer decides the outcome, and every other stands on a path from the input to it;
-- in the ten interface features, a named step decides each outcome, and every status the contract allows reaches an outcome in the circuit compiled from the feature;
+- in all 18 features, a named step decides each outcome, and every status the contract allows reaches an outcome in the circuit compiled from the feature;
 - every contract id has one schema, listed in [`registry.json`](../../live-circuit/circuit/agent/registry.json).
 
 It also holds answers kept from the live estate to the schemas for seven of the providers' contracts, and a kept run's record to an eighth. No kept answer was found for the others, so those schemas follow the code that writes or reads the answer.
 
-**The contracts are declared and checked by tests. The page enforces only some of them as it runs.** It holds these to their schemas as they arrive: the conversation list, a conversation, its live stream, what a line opens, a repository, a run project's request, and the commands Project code sends from its scenes. The new request and outcome contracts for the eight features above are not checked while the page runs. That would change `page.js`, and is a step of [converting it](#converting-it).
+### What the page holds as it runs
 
-**The nine scene features don't say which step decides their outcomes.** Each has an outcome contract, and one consumer contract that decides it, but the "decided by" column is empty for all 20 outcomes. The compiler leaves those conditions open. They are copied from the design's experience contract, so they are written there first.
+[`contract-holding.js`](../../live-circuit/circuit/agent/js/contract-holding.js) holds the page's documents to these contracts while it runs. It loads each contract when it is first needed, so opening the page loads none of them.
+
+| Document | What is held | When it doesn't hold |
+| --- | --- | --- |
+| A request | Start a project, send a message, convert a file, open or review an inspection, press in a project, make a report, run a project | The press stops before anything is admitted. The reason stands where that press already shows a failure. |
+| A provider's answer | The circuit catalogue, a capability's operations, the active catalogue and its index, the estate's conversion, the run a project is started from, the type the model chooses, and what seven commands write | It is never drawn. `ANSWER_DEPARTS_FROM_CONTRACT` stands where the answer would. A command that says it was kept stays kept, and none is sent again. |
+| An outcome | What each of those presses came to, and what opening a project, a page or a file showed, a workspace that couldn't be drawn included | Only the browser's console says so, with the places and no value. The work and its result stay as they are. |
+
+When a contract can't be loaded, the page goes on without holding that document and asks for the contract again the next time.
+
+The page already held the conversation list, a conversation, its live stream, what a line opens, a repository, a project's code, and the commands Project code sends from its scenes.
+
+These answers are not held to their schemas yet:
+
+| Answer | Why |
+| --- | --- |
+| `sej-conversion.v1`, `sej-conversion-kept.v1`, `project-document.v1`, what `parse-frontend-syntax` writes and what `read-repository-into-circuits` writes | No kept answer was found to check the schema against |
+| `run-evidence.v1` where a run is drawn, in the conversation and in the run experience | The shared engines read it a page at a time and make their own checks |
+
+The [holding check](../../live-circuit/circuit/agent/frontend/contract-holding.test.mjs) runs each rule and each refusal on the page's own functions. The running app was not checked.
 
 ### What writing the contracts corrected
 
@@ -78,21 +96,21 @@ It also holds answers kept from the live estate to the schemas for seven of the 
 - **One behavior with no scenario.** The model completes a file's spec round by round. It is now `generate-by-rounds` in [Convert the console's own files](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature).
 - **An outcome six consumers claimed to decide.** In the run contract each now produces what it answers, and `ide-js` alone decides `run-project-result.v1`.
 - **A feature that ended in the wrong contract.** [Run an SEJ project](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature) named `run-output.v1`, which has none of its outcomes. It now ends in `page-run.v1`.
-- **Outcomes nothing decided.** Nine interface features listed their outcomes and left each condition open. Each now names the step that decides it, and that step belongs to the one consumer whose contract decides the outcome.
+- **Outcomes nothing decided.** Every feature listed its outcomes and left the condition of most of them open, the nine scene features for all 20. Each now names the step that decides it, and that step belongs to the one consumer whose contract decides the outcome.
 - **A step that took a field name.** The report's provider took `ticker`, which is no contract. It now takes `executive-financial-report-request.v3`.
 - **A provider kind the shared feature contract doesn't have.** Reads were marked "published reads". Each now has the kind its consumer contract has.
+- **Four rules stricter than what is really answered.** A file whose source couldn't be read has no digest, and an import the rules couldn't read has no line: `console-file-conversion.v1` now allows both. A scenario that isn't resolved lists no inputs, and 101 of 862 kept capabilities have a dot in their id: `capability-operations.v1` allows both. Older run records name no namespace: `run-evidence.v1` no longer requires one.
 - **A request without an identity.** `run-project-request.v1` now names its own contract, and [`run-project.js`](../../live-circuit/circuit/agent/js/run-project.js) sends it.
 
 ## What was added
 
 | Feature | Scenarios added | What they cover |
 | --- | ---: | --- |
-| [Work with SideFX's agent in a conversation](../../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.feature) | 27, new | The conversation, lines 1–745 |
-| [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature) | 9, new | Addresses, Back, theme, windows and panels, the agent's window, a command that isn't published, an answer that differs |
+| [Work with SideFX's agent in a conversation](../../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.feature) | 28, new | The conversation, lines 1–757, and a message that breaks its contract |
+| [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature) | 10, new | Addresses, Back, theme, windows and panels, the agent's window, a command that isn't published, an answer that differs, a workspace that can't be drawn |
 | [Inspect how a file became SEJ](../../live-circuit/circuit/agent/frontend/data/interface/inspect-conversion.v1.feature) | 12, new | Selecting code, following it to its steps, reviewing names and boundaries, links |
-| [Keep working on a project when its workspace can't open](../../live-circuit/circuit/agent/frontend/data/interface/edit-without-workspace.v1.feature) | 12, new | The project editor used before December 22 |
 | [Convert the console's own files to SEJ](../../live-circuit/circuit/agent/frontend/data/interface/convert-console-files.v1.feature) | 8 | Opening a file, the release, new and changed files, step names, the model's rounds, learning a repair |
-| [Start a project in Project code](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature) | 1 | Reusing a saved page |
+| [Start a project in Project code](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature) | 2 | Reusing a saved page, and a request that breaks its contract |
 | [Build and run the software from a source run](../../live-circuit/circuit/agent/frontend/data/interface/run-project.v1.feature) | 1 | Downloading the report |
 
 Each is registered in [`registry.json`](../../live-circuit/circuit/agent/registry.json) and served as text.
@@ -101,9 +119,13 @@ Four of these behaviors were first proposed for [Build software](../../live-circ
 
 The earlier drafts stay as design examples: [inspection](inspect-conversion.feature), [repair](repair-transitions.feature), [page initialization](page-initialization.feature), [schema conversion](schema-conversion.feature) and [page project](page-project.feature). The canonical features above are the ones to follow.
 
-## What doesn't hold
+## What was repaired on December 29
 
-`wait-for-command` and `answer-differs` fail in Build. The page keeps the message and opens the Inspector, but the Inspector never draws it, so the press seems to do nothing. Transform and Verify draw both. The gap is in `dock` in [`resolution-view.js`](../../live-circuit/circuit/agent/js/resolution-view.js), not in `page.js`. The [failing cases](../../live-circuit/circuit/agent/frontend/work-in-project.test.mjs) are kept until Build draws them. They draw each view from the design's data; the running app was not checked.
+- **A press in Build that seemed to do nothing.** `wait-for-command` and `answer-differs` were kept and never drawn. Build's Inspector now draws both, and slides out to show them.
+- **The same messages in Transform and Verify.** They were drawn in the agent's window, which is folded to its edge until something opens it. It now slides out for them too.
+- **A message that outlived its press.** In Build it now goes with the next press that moves the work on.
+
+The [cases](../../live-circuit/circuit/agent/frontend/work-in-project.test.mjs) draw each view from the design's data. The running app was not checked.
 
 ## Upstream: who depends on it
 
@@ -129,7 +151,7 @@ The conversation's screen has its own feature here, and sfx-api's `features/codi
 | `compile-gherkin`, `bind-provider-port`, `assemble-software` and the providers a project binds | Build, Transform, Verify, Publish and Execute |
 | `convert-estate-capabilities`, `read-public-source-repository` | Starting a project from capabilities, a run or a repository |
 | Project, run, circuit and catalogue reads | What the screens draw |
-| Pages in frames: `project.html`, `preview.html`, `live.html` | Running a page, the older preview and the live comparison |
+| Pages in frames: `project.html`, `live.html` | Running a page and the live comparison |
 
 The commands are listed in [`commands.json`](../../live-circuit/circuit/agent/data/commands.json). The [page binding](#how-the-lines-are-linked) names the provider each range calls.
 
@@ -137,28 +159,38 @@ The commands are listed in [`commands.json`](../../live-circuit/circuit/agent/da
 
 | Side | Lines | Share |
 | --- | ---: | ---: |
-| Screen: draws, or turns a press into what is shown | 1,232 | 29.0% |
-| Browser: storage, frames, files, the address, timers | 622 | 14.6% |
-| Calls: asks a capability and shows its answer | 1,044 | 24.6% |
-| Process: decides something that must outlast the tab | 1,237 | 29.1% |
-| Shared | 111 | 2.6% |
+| Screen: draws, or turns a press into what is shown | 1,140 | 28.4% |
+| Browser: storage, frames, files, the address, timers | 517 | 12.9% |
+| Calls: asks a capability and shows its answer | 1,080 | 26.9% |
+| Process: decides something that must outlast the tab | 1,169 | 29.1% |
+| Shared | 111 | 2.8% |
 
 The process lines are where backend work sits in the page:
 
 | Work | Where | Why it matters |
 | --- | --- | --- |
-| Saving a project | `keepWritten`, `keepVerified`, `saveRepair`, `saveComponent`, and more in `editBinding` and `drawingPress` | Each follows its own rules. None sends the revision it expects, so two windows can save over each other. The page checks before and after, and can only report it. |
+| Saving a project | `keepWritten`, `keepVerified`, `saveRepair`, `saveComponent`, and more in `editBinding` | Each follows its own rules. None sends the revision it expects, so two windows can save over each other. The page checks before and after, and can only report it. |
 | Running Transform, Build, Verify, Publish and Execute | `projectVerb`, `compileProjectFeature`, `bindBuildPorts` | The tab holds the sequence. A closed tab relies on the next one to resume from the checkpoint. |
 | Making a project | `makeProject`, `createEstate`, `importGithub` | Several commands in order. If the tab closes, the project can be left half made. |
 | Converting the console's files | `convertRemaining`, `convertCode` | The queue lives in the tab, which has to stay open. |
 
 These need capabilities declared in the catalogue. None needs a change to the API host or the SDA kernel. The first is a save that names the revision it expects and is refused when the project has moved on.
 
-## The project editor used before December 22
+## The earlier project editor
 
-Since December 22 every project opens in its workspace. The earlier editor's code is still here, with its playback, drawings and file dropping. It is drawn in one case: the project was read, and an error stopped its workspace from being drawn. The page then shows the earlier editor and doesn't say what went wrong.
+The owner retired it on December 29. It had been drawn in one case since December 22: a project was read, and an error stopped its workspace from being drawn. It said nothing of the error.
 
-[Keep working on a project when its workspace can't open](../../live-circuit/circuit/agent/frontend/data/interface/edit-without-workspace.v1.feature) describes it, so every line has a scenario. It stands in a file of its own, so the feature and the code can be retired together. The owner decides whether to keep it.
+That case is now `workspace-unopened` in [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature). The page names the project and the reason, says that what was saved is safe, counts the changes not saved yet and where they are kept, and offers **Try again**.
+
+These went with it, and nothing replaces them:
+
+- adding files or a folder to a project;
+- saving a named drawing, and opening a saved one (drawings already saved stay in the project's files);
+- playing a run back and forward with a slider;
+- downloading a circuit's SEJ, or all of a project's;
+- previewing a draft that hasn't been transformed;
+- importing a repository from inside an open project;
+- editing a project whose workspace can't be drawn. If a change that isn't saved is what stops it, **Try again** stops the same way.
 
 ## Converting it
 
@@ -166,19 +198,16 @@ Convert it by responsibility, never whole. The [migration rules](../implementati
 
 | Responsibility | Lines | Of which process |
 | --- | ---: | ---: |
-| Project screen: open, draw, edit, debug, arrange | 757 | 79 |
-| The verbs and their providers | 676 | 424 |
-| Conversation | 591 | 36 |
-| Console files and inspection | 574 | 183 |
-| Running a page, requests and reports | 509 | 0 |
-| Earlier project editor | 327 | 120 |
-| New project | 318 | 179 |
-| Saving | 248 | 216 |
-| Shared | 246 | 0 |
+| Running a page, requests and reports | 718 | 0 |
+| The verbs and their providers | 685 | 433 |
+| Project screen: open, draw, edit, debug, arrange | 621 | 82 |
+| Conversation | 613 | 37 |
+| Console files and inspection | 583 | 192 |
+| New project | 286 | 202 |
+| Shared | 283 | 0 |
+| Saving | 228 | 223 |
 
-1. Decide on the earlier editor, so nobody converts code that is about to go.
-2. Repair the two scenarios Build doesn't hold.
-3. Declare the project save that names its revision, then move the page's several saves onto it.
-4. Split the file by the responsibilities above, each behind its scenarios, and hold each part's requests and outcomes to their contracts as it runs.
-5. Convert the modules it imports first. Of its 47 unresolved dependencies, 45 are files that are themselves incomplete.
-6. Convert each part as its dependencies close.
+1. Declare the project save that names its revision, then move the page's several saves onto it.
+2. Split the file by the responsibilities above, each behind its scenarios and holding its own requests and outcomes to their contracts.
+3. Convert the modules it imports first. Of its 47 unresolved dependencies, 45 are files that are themselves incomplete.
+4. Convert each part as its dependencies close.

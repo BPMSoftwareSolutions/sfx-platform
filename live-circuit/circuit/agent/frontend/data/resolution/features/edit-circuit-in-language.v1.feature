@@ -15,10 +15,10 @@ Feature: Edit a circuit expression in its language
       | profile  | string | The language profile it is written and read back by, by digest. | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}  |
     When Write one expression in a language the engineer reads, check the edit against its feature and fixtures, and apply only the change the engineer accepts.
     Then it ends at one of its outcomes in circuit-language-edit-result.v1
-      | outcome   | classification | what it means                                                                     | decided by |
-      | APPLIED   | success        | The accepted change made a new working revision of the same circuit.              |            |
-      | UNCHANGED | success        | The draft was discarded, or it reads back to the SEJ it came from.                |            |
-      | REFUSED   | failure        | A check failed. The editor names which, and the working revision stays as it was. |            |
+      | outcome   | classification | what it means                                                                     | decided by                  |
+      | APPLIED   | success        | The accepted change made a new working revision of the same circuit.              | apply.status is "APPLIED"   |
+      | UNCHANGED | success        | The draft was discarded, or it reads back to the SEJ it came from.                | apply.status is "UNCHANGED" |
+      | REFUSED   | failure        | A check failed. The editor names which, and the working revision stays as it was. | apply.status is "REFUSED"   |
     And it calls its providers
       | step    | provider                     | kind       | takes                                                                                                                                        | spec                         | what it is asked for                                                                            |
       | project | project-sej-expression       | capability | circuit-language-edit-request.v1, circuit-language-edit-result.v1                                                                            | project-sej-expression       | Write the circuit in the profile’s language, with a map from each range to its SEJ pointer.     |
