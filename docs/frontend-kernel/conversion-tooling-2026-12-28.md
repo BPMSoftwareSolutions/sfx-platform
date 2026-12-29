@@ -277,7 +277,9 @@ cheapest tool in the set. **Then 3**, which removes the dominant per-file cost. 
 until it exists every install is authorized by a boolean. **Then 11**, last, because its only job
 is to refuse what 8, 9 and 10 have not answered.
 
-One defect to fix on the way: `agent/invocation-join.js` answers `FILE_UNREADABLE` (§7).
+Two serving defects found on the way are already fixed (§7): `agent/invocation-join.js` and the shared
+engine's `adapter.js`, `fit.js` and `glyph-guard.js` were listed in the kernel inventory but absent from
+the served route table, so each answered `FILE_UNREADABLE`.
 
 Before building 5, 7 and 10, open the projects named and read their scenarios — three of the
 first draft's eleven tools already existed, and these are the remaining candidates.
@@ -288,20 +290,38 @@ first draft's eleven tools already existed, and these are the remaining candidat
 
 *(run, measured)*
 
-Thirty-five upper-layer `agent/js` modules, one press each: **25 whole, 6 partial, 1 unreadable,
-3 past the driver's five-minute ceiling.** Wall clock 6 s to 193 s a file; `build.js` at 157,943
-bytes converted **50 of 50 functions whole in 193 s**.
+Thirty-five upper-layer `agent/js` modules, one press each: **25 whole, 7 partial, 2 failed, 1
+unreadable.** Wall clock 6 s to 193 s for a file that answers; `build.js` at 157,943 bytes
+converted **50 of 50 functions whole in 193 s**.
 
-Three files hit the driver's ceiling rather than failing: `editor.js` (+301 s), `inspect.js`
-(+304 s), `page.js` (+302 s). `page.js` is known to have finished — read live afterwards at
-**444 places left as code** *(run)*. `editor.js` and `inspect.js` are unresolved. One genuine
-defect: **`agent/invocation-join.js` answered `FILE_UNREADABLE` in 6 s** — a file the inventory
-lists and the reader cannot read.
+Three of those answers were not read by the first driver, whose match pattern covered only
+"Converted whole", "Not converted" and "N of N functions converted whole". It logged them as
+"(no result in 5 min)". They had all finished, and re-reading each in the app gives *(run)*:
+
+| file | answer |
+|---|---|
+| `page.js` | 444 places left as code — **partial** |
+| `editor.js` (39.0 KB) | **Conversion failed · no complete circuits · 97 gaps · 4 unresolved links** |
+| `inspect.js` (139.6 KB) | **Conversion failed · no complete circuits · 239 gaps · 9 unresolved links** |
+
+`editor.js` takes over 9 minutes to answer, against 193 s for a file four times its size, so
+conversion time does not follow size.
+
+**"Unresolved links" is the product's own name for the cause §7.2 measures.** A failed conversion
+reports them separately from gaps, and these two files are the only ones in the batch to fail
+outright.
+
+One defect, now fixed: **`agent/invocation-join.js` answered `FILE_UNREADABLE` in 6 s** because the
+kernel inventory listed it but the served route table did not (`web-assets.mjs`). With the route
+added (`35908d26`) it converts **whole, 3 of 3 functions, nothing left as code** *(run, release
+`04bbf7d`)*. An audit of all six folders' route tables against their inventories then found the
+same gap for the shared engine's `adapter.js`, `fit.js` and `glyph-guard.js`, fixed in `04bbf7d0`;
+all six folders are now clean.
 
 ### 7.1 The prediction was refuted
 
 The §3 hypothesis predicted seven partials from import and export forms. Scored against the 32
-files with a known outcome:
+files that converted whole or partly:
 
 | | count | files |
 |---|---|---|
@@ -311,7 +331,12 @@ files with a known outcome:
 | predicted whole **and** whole | 23 | |
 
 Base rate of partial was 22%, so there is signal, but the perfect separation seen at n=20 did not
-survive at n=32. **Treat §3 as a correlate, not the rule.** Two further hypotheses were tested and
+survive at n=32. **Treat §3 as a correlate, not the rule.**
+
+Two further files, `editor.js` and `inspect.js`, failed outright — a third outcome the hypothesis
+did not contemplate at all. `editor.js` was predicted whole and reached no complete circuit, which
+counts as a further miss; `inspect.js` was predicted partial and also failed. So on the full 34,
+the hypothesis is right on 4 and wrong on 6. Two further hypotheses were tested and
 also failed: DOM density (`application.js` has the highest and converted whole; `page-provider.js`
 has none and converted 0 of 16) and file size (`build.js` is the largest and converted whole).
 
