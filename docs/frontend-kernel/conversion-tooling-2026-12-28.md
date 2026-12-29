@@ -547,3 +547,46 @@ must be shown to be the same measure. Then 1, 2, 3, 4, 11 as §6 has them.
 Two rules are worth adding on their own account, from §10.3: `String.replace` with a regex and a
 string, and `Object.create(null)`. Both appear throughout the console, and both are the kind of gap
 §7.2 counts in the 0.8% — real, shared, and cheap to close by a revision of the rules.
+
+### 10.7 The producer is built, and it uncovered a second wall
+
+Tool 12 of §10.6 now exists. `record.mjs` takes a `retained` option per export: an argument position
+mapped to the committed evidence that argument must equal.
+
+```json
+"targets": { "execution-cursor.js": { "executionCursors": {
+  "retained": { "0": { "file": "docs/replay-timing-fidelity/scene.json", "keys": [] } } } } }
+```
+
+A pinned argument is kept whole instead of dropped for its size, the recorder checks it against the
+named evidence and writes the row only when it matches exactly, and the row carries the reference
+that `prepare.mjs` already feeds to `bindInputs`. Nothing is inferred: the config names the evidence
+and the recorder verifies it. `tools/frontend-kernel/record.test.mjs` proves all four parts,
+including the control — with no pin the deck is dropped and no row is written, with the pin the row
+is written and `resolveInputs` returns exactly what was recorded.
+
+Two design points are worth stating. The size caps give way for a pinned argument but every
+structural check stays, so only plain JSON is ever kept. The secret heuristics are dropped for it,
+because the value must equal a file already committed under `docs/` — three `opaque` matches and six
+strings over 1,500 characters in this deck are all embedded base64 SVG artwork, and re-auditing
+reviewed, committed content is not the recorder's job. `retained.mjs`'s accepted path now also
+admits a file beside its record (`docs/<slug>/<name>.json`), since this deck predates the
+`docs/<slug>/evidence/` convention and is what the acceptance programs already run against.
+
+**The deck was not the only thing blocking `circuit/execution-cursor.js`.** With the pin working,
+argument 1 fails: `run` is **17,092 nodes, depth 10, 1.2 MB**, and it holds three `Map`s —
+`run.graphs`, `run.cells`, `run.edges`. A Map is not JSON and cannot become a fixture input, and a
+reference cannot stand in for it either, because `run` is derived state built by `applyRecord`, not
+committed evidence. So the one file that reads whole still cannot be journalled, for a reason the
+size cap was hiding.
+
+That reorders the work again. Pinning unblocks any export whose large arguments are documents;
+it does nothing for an export that takes a live index. The next question is not another tool but a
+measurement: across the 272 files, how many exports take only documents and values, and how many
+take a `Map`, a DOM host or other live state. That number decides whether the remaining conversion
+is a tooling problem or a boundary problem.
+
+**Cost of the change, as the system reported it.** `migration.mjs:117` folds `record.mjs`'s digest
+into the proof fingerprint for any document proved on recorded values, so changing the recorder
+staled 15 of the 24 receipts. All 15 re-proved unchanged, which is the evidence that the new option
+does not disturb the installed set. Expect the same bill for every future recorder change.

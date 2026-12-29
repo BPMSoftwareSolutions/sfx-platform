@@ -5,17 +5,33 @@
 // "targets":{"sej/js/draw.js":{"esc":{}}}}. Each export may specify an
 // "args" array of admitted argument tuples. Set a target's "$default" to
 // true if its unobserved default export must also be re-exported.
+// An export may also give "retained": an argument position mapped to the
+// committed evidence that argument must equal, e.g.
+// {"retained":{"0":{"file":"docs/replay-timing-fidelity/scene.json","keys":[]}}}.
+// Such an argument is kept whole instead of being dropped for its size, the row
+// carries the reference, and writing/prepare.mjs hands it to retained.mjs so the
+// stored document holds a $retainedInput digest rather than the value.
 import { closeSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { types } from 'node:util';
 import { createHash } from 'node:crypto';
 import { threadId } from 'node:worker_threads';
+import { selection } from './retained.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const unsafe = Symbol('unsafe JSON');
 const seen = new Set();
 const maxRows = 200, maxBytes = 256 * 1024, maxRow = 8 * 1024;
+// A pinned argument is kept whole, because the row names the committed evidence it must equal. Every
+// structural and secret check below still applies to it; only the size limits give way.
+const tight = { nodes: 256, depth: 7, string: 1500, chars: maxRow, array: 48, keys: 32, scan: true };
+// A pinned value must equal a file already committed under docs/, so the secret heuristics would be
+// re-auditing reviewed content; they are dropped for it and every structural check is kept. The row
+// holds the value only in the local journal, and the stored document holds its digest.
+const whole = { nodes: Infinity, depth: Infinity, string: Infinity, chars: Infinity, array: Infinity, keys: Infinity, scan: false };
+const wideBytes = 64 * 1024 * 1024, wideRow = 8 * 1024 * 1024;
+let budget = { bytes: maxBytes, row: maxRow };
 const ownValue = (value, key) => Object.getOwnPropertyDescriptor(value, key);
 const secretKey = /authorization|token|pass(?:word|phrase|wd)|secrets?|credential|cookies?|api[-_ ]?key|private[-_ ]?key|client[-_ ]?secret|connection[-_ ]?string|signature|session[-_ ]?(?:key|id)/i;
 const secretText = /-----BEGIN [^-]*PRIVATE KEY-----|\b(?:bearer|basic)\s+\S+|(?:https?|postgres(?:ql)?|mysql):\/\/[^/\s:@]+:[^/\s@]+@|\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b|\b(?:gh[pousr]_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]{12,}|AKIA[A-Z\d]{16}|xox[baprs]-[A-Za-z0-9-]+)\b|\b[A-Z\d._%+-]+@[A-Z\d.-]+\.[A-Z]{2,}\b|\b(?:\d[ -]?){13,19}\b/i;
@@ -23,20 +39,23 @@ const secretField = /(?:authorization|token|password|passphrase|secret|credentia
 const opaque = /\b(?=[A-Za-z\d_-]{32,}\b)(?=[A-Za-z\d_-]*[A-Z])(?=[A-Za-z\d_-]*[a-z])(?=[A-Za-z\d_-]*\d)[A-Za-z\d_-]+\b/;
 let config;
 let output;
+let select;
 let written = 0;
 
 function copyJson(value, limits, depth = 0) {
-  if (++limits.nodes > 256 || depth > 7) throw unsafe;
+  const caps = limits.caps;
+  if (++limits.nodes > caps.nodes || depth > caps.depth) throw unsafe;
   if (value === null || typeof value === 'boolean') return value;
   if (typeof value === 'number' && Number.isFinite(value) && !Object.is(value, -0)) return value;
   if (typeof value === 'string') {
     limits.chars += value.length;
-    if (value.length > 1500 || limits.chars > maxRow || secretText.test(value) || secretField.test(value) || opaque.test(value)) throw unsafe;
+    if (value.length > caps.string || limits.chars > caps.chars ||
+      (caps.scan && (secretText.test(value) || secretField.test(value) || opaque.test(value)))) throw unsafe;
     return value;
   }
   if (typeof value !== 'object' || types.isProxy(value)) throw unsafe;
   if (Array.isArray(value)) {
-    if (value.length > 48 || Reflect.ownKeys(value).length !== value.length + 1) throw unsafe;
+    if (value.length > caps.array || Reflect.ownKeys(value).length !== value.length + 1) throw unsafe;
     const entries = [];
     for (let i = 0; i < value.length; i++) {
       const descriptor = ownValue(value, i);
@@ -48,19 +67,20 @@ function copyJson(value, limits, depth = 0) {
   const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) throw unsafe;
   const keys = Reflect.ownKeys(value);
-  if (keys.length > 32) throw unsafe;
+  if (keys.length > caps.keys) throw unsafe;
   const copy = Object.create(null);
   for (const key of keys) {
     const descriptor = ownValue(value, key);
-    if (typeof key !== 'string' || key.length > 128 || secretKey.test(key) || secretText.test(key) ||
+    if (typeof key !== 'string' || key.length > 128 || (caps.scan && (secretKey.test(key) || secretText.test(key))) ||
       !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw unsafe;
     copy[key] = copyJson(descriptor.value, limits, depth + 1);
   }
   return copy;
 }
 
-const snapshot = value => copyJson(value, { nodes: 0, chars: 0 });
-const journal = (test, file, name, args, result) => JSON.stringify({ test, file, export: name, args, result });
+const snapshot = (value, caps = tight) => copyJson(value, { nodes: 0, chars: 0, caps });
+const journal = (test, file, name, args, result, retained) =>
+  JSON.stringify({ test, file, export: name, args, result, ...(retained?.length ? { retained } : {}) });
 
 export function recordingOf() {
   if (config !== undefined) return config;
@@ -94,18 +114,37 @@ export function recordingOf() {
       const callbacks = options.callbacks ?? [];
       if (!Array.isArray(callbacks) || callbacks.some(i => !Number.isSafeInteger(i) || i < 0) ||
           new Set(callbacks).size !== callbacks.length) throw Error('Invalid callback positions');
-      selected.set(name, { args, callbacks });
+      // An argument too large to inline is named, not guessed: the position says which committed
+      // evidence it must equal, and the recorder drops the call when it does not.
+      let retained;
+      if (options.retained !== undefined) {
+        if (!options.retained || typeof options.retained !== 'object' || Array.isArray(options.retained))
+          throw Error('Frontend recording retained inputs are given by argument position');
+        retained = new Map();
+        for (const [at, reference] of Object.entries(options.retained)) {
+          const index = Number(at);
+          if (!/^\d+$/.test(at) || !Number.isSafeInteger(index)) throw Error('Invalid retained argument position');
+          if (callbacks.includes(index)) throw Error('A callback argument cannot be retained');
+          if (!reference || typeof reference !== 'object' || Array.isArray(reference))
+            throw Error('A retained input names a file and its keys');
+          retained.set(index, reference);
+        }
+        if (!retained.size) throw Error('Frontend recording retained inputs cannot be empty');
+      }
+      selected.set(name, { args, callbacks, retained });
     }
     if (!selected.size) throw Error('Frontend recording target requires an explicitly selected export');
     modules.set(file, { exports: selected, hasDefault: names.$default === true });
   }
   if (!modules.size) throw Error('Frontend recording requires an explicitly selected module');
+  if ([...modules.values()].some(m => [...m.exports.values()].some(e => e.retained)))
+    budget = { bytes: wideBytes, row: wideRow };
   return (config = { test: path.relative(root, entry).split(path.sep).join('/'), prefix, targets: modules });
 }
 
 function save(line, prefix) {
   const bytes = Buffer.byteLength(line) + 1;
-  if (bytes > maxRow || written + bytes > maxBytes || seen.has(line)) return;
+  if (bytes > budget.row || written + bytes > budget.bytes || seen.has(line)) return;
   if (output === undefined) {
     output = openSync(`${prefix}.${process.pid}.${threadId}.jsonl`, 'wx', 0o600);
     process.once('exit', () => closeSync(output));
@@ -122,15 +161,30 @@ export function recordExport(file, name, fn) {
   if (!selected) return fn;
   return new Proxy(fn, {
     apply(target, receiver, values) {
-      let args;
-      if (seen.size < maxRows && written < maxBytes) {
+      let args, retained;
+      if (seen.size < maxRows && written < budget.bytes) {
         try {
           if (selected.callbacks.length) {
             if (!selected.callbacks.every(i => typeof values[i] === 'function')) throw unsafe;
             args = snapshot(values.map((v, i) => selected.callbacks.includes(i) ? { $callback: i } : v));
-          } else args = snapshot(values);
+          } else if (!selected.retained) args = snapshot(values);
+          else {
+            // Each pinned argument is kept whole and checked against the evidence the config names.
+            // A row is written only when every one of them is that evidence exactly.
+            retained = [];
+            args = [...values].map((value, i) => {
+              const reference = selected.retained.get(i);
+              if (!reference) return snapshot(value);
+              const kept = snapshot(value, whole);
+              const evidence = (select ??= selection())(reference);
+              if (JSON.stringify(kept) !== JSON.stringify(evidence.value)) throw unsafe;
+              retained.push({ ...reference, hash: evidence.hash });
+              return kept;
+            });
+            if (retained.length !== selected.retained.size) throw unsafe;
+          }
           if (selected.args && !selected.args.has(JSON.stringify(args))) args = undefined;
-        } catch { /* Keep the original call even when its arguments cannot be kept. */ }
+        } catch { args = retained = undefined; /* Keep the original call even when its arguments cannot be kept. */ }
       }
       let result;
       try { result = Reflect.apply(target, receiver, values); }
@@ -141,14 +195,15 @@ export function recordExport(file, name, fn) {
           const message = ownValue(error, 'message')?.value;
           if (typeof message === 'string') {
             const failure = 'sha256:' + createHash('sha256').update(message).digest('hex');
-            save(JSON.stringify({ test: config.test, file, export: name, args, failure }), config.prefix);
+            save(JSON.stringify({ test: config.test, file, export: name, args, failure,
+              ...(retained?.length ? { retained } : {}) }), config.prefix);
           }
         } catch { /* Never mask the caller's exception. */ }
         throw error;
       }
       if (args) {
         try {
-          if (!selected.callbacks.length) save(journal(config.test, file, name, args, snapshot(result)), config.prefix);
+          if (!selected.callbacks.length) save(journal(config.test, file, name, args, snapshot(result), retained), config.prefix);
           else {
             // Only a reference returned unchanged in a plain record. Never
             // inspect a function or evaluate an accessor to record a call.

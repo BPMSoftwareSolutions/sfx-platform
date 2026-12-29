@@ -39,7 +39,8 @@ When the work needs a tool, build it as a [deterministic SEJ project in Project 
 This includes a converter, a generator, a gatherer, a binder or a one-time fix.
 
 1. Write the canonical Gherkin for what the tool does.
-2. Compile its circuit, bind its providers and make its fixtures by rule. Write no SEJ by hand.
+2. Compile its circuit, bind its providers and make its fixtures by rule. Where no rule yet writes a form, write it by
+   hand, prove it on a fixture run, then write the rule that produces it and let the rule write it.
 3. Declare it in the estate database once its fixtures hold. Prove it with a live run.
 
 Use a script only to check work that is already done. If deleting the script would stop a step, or leave a saved

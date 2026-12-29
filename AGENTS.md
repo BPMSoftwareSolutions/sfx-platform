@@ -138,7 +138,8 @@ through the declarations that provide it and their results. Never require a sepa
   [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
 - SideFX Foundry is a place of the shell (`estate-foundry/`). Its Java reading is `js/java.js` and its writer
   `js/writer.js`, pure. Keep the rules, the model’s share, the accounting, the boundary and the cases
-  under contracts. No SEJ is written by hand. The page’s state is `js/view.js`, replayed by `scenes.test.mjs`.
+  under contracts. SEJ may be written by hand to establish what works, then produced by the writer. The page’s state
+  is `js/view.js`, replayed by `scenes.test.mjs`.
   Foundry is an IDE, so it holds the same experience contracts as Project code: Build, Arrange and the editor's
   scenarios, drawn by the same shared modules and data. Every IDE in the application does, and none keeps an IDE
   experience of its own ([the rule](docs/scenario-driven-architecture.md#how-it-is-held)).
@@ -153,8 +154,13 @@ through the declarations that provide it and their results. Never require a sepa
   page over `sej/js/sej.js`, with host providers for what only a browser can do. It is part of the SFX platform, not
   the SDA kernel: it follows the SDA kernel's Node law by design, and never runs on, asks anything of or changes the
   SDA kernel. The estate's reading
-  (`read-code-into-circuit`, `node-syntax-mappings`) detects mechanics and writes SEJ by rule. No SEJ is written by
-  hand, no model writes a form a rule writes, and parity differences require a revision of the rules. A file
+  (`read-code-into-circuit`, `node-syntax-mappings`) detects mechanics and writes SEJ by rule. **SEJ is written by hand
+  to find what works, and the rule is then written to produce it** (the owner, 2026-12-28: "we want SEJ written by hand
+  so that we can see what actually works, and then you can automate the shit"). A hand-written form is a finding, not a
+  delivery: it holds only once its fixtures pass on a real kernel run, and it is not left standing where a rule could
+  write it — the revision that generalizes it follows in the same work. What a rule already writes, a model never
+  rewrites, and parity differences still require a revision of the rules. Evidence is never written by hand: a fixture
+  value, a recorded call, a parity result and a proof receipt come from a run, never from an author. A file
   leaves only when parity holds and fixtures reach every outcome. Each migration adds only the adjacent
   `<name>.sej.json` and moves the unchanged original to `retirement/<relative-path>.js`. Existing imports
   resolve through the shared loader. Never edit callers, routes, manifests, tests or proof files for a migration.

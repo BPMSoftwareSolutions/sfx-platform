@@ -10,10 +10,12 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const digest = bytes => 'sha256:' + createHash('sha256').update(bytes).digest('hex');
 const mark = '$retainedInput';
-function selection() {
+/** Resolve retained references against the committed evidence, one archive read per file.
+ * A producer needs this too, to check that what it recorded is the evidence it names. */
+export function selection() {
   const archives = new Map();
   return ({ file, keys, slice }) => {
-    assert.ok(typeof file === 'string' && /^docs\/[a-z0-9-]+\/evidence\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.json(?:\.gz)?$/.test(file));
+    assert.ok(typeof file === 'string' && /^docs\/[a-z0-9-]+\/(?:evidence\/(?:[a-zA-Z0-9_-]+\/)*)?[a-zA-Z0-9_.-]+\.json(?:\.gz)?$/.test(file));
     assert.ok(Array.isArray(keys) && keys.every(k => typeof k === 'string' || Number.isSafeInteger(k)));
     if (!archives.has(file)) {
       const full = path.join(root, file);

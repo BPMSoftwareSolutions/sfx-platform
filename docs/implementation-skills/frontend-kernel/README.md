@@ -239,7 +239,10 @@ provider answers through both fixture runners. Keep the qualification adapter se
 An import supplied by the page remains a dependency even when the controller has no syntax gaps.
 
 The estate's writing rules select the first match for each expression. The boundary determines the app and
-original call shape. Each form records its source part and credit when written. Never edit SEJ by hand. A parity
+original call shape. Each form records its source part and credit when written. Write a form by hand when you do not
+yet know what the kernel will accept: prove it on a real fixture run, then write the rule that produces it and let the
+rule write it (the owner's decision, 2026-12-28 — see AGENTS.md). Leave no hand-written form standing where a rule
+could write it, and never hand-write evidence. A parity
 difference requires a new revision of the rules and another writing and parity run of every converted file.
 Navigation asked for ordered entries in revision 2 and playback for fraction arithmetic in revision 3.
 

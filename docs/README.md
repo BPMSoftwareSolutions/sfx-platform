@@ -157,8 +157,10 @@ Investigations, incidents, releases and requests. Each describes what was true o
   file to a committed document found the gating tool: `prepare.mjs` needs both zero holes and a recorded call, exactly
   one of the 272 remaining files reads whole (`circuit/execution-cursor.js`, at revisions 39, 40 and 41 alike), and its
   only caller passes a scene deck of 3,644 nodes at depth 9 against the recorder's cap of 256 nodes and depth 7, so
-  every row is dropped. The consumer for keeping such an input by reference is written (`retained.mjs`,
-  `$retainedInput`); nothing produces those rows, and that single absence blocks every route. The same attempt found
+  every row is dropped. The producer for keeping such an input by reference was the missing half and is now built and
+  tested (`record.mjs`'s `retained` option against `retained.mjs`'s `$retainedInput`), which uncovered a second wall
+  beneath the first: that file's other argument is a run of 17,092 nodes holding three `Map`s, which is not JSON and
+  cannot be referenced either, since it is derived state rather than committed evidence. The same attempt found
   that the product's "converted whole" and the repository's hole count are not the same measurement, and that revision
   skew does not explain the difference.
 - [Contract traceability: Project code's five scenes, 2026-12-22](frontend-kernel/contract-traceability-2026-12-22.md).
