@@ -31,6 +31,7 @@ import { specificationOf, valuesOf } from './syntax.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fact } from '../../sej/js/visual.js';
 import { preview } from '../../sej/js/sej.js';
+import { stepAnswer } from '../../sej/js/from-sej.js';
 import { J } from '../../sej/js/data.js';
 import { problems } from '../../contract-check.js';
 import WORKING from '../frontend/contracts/flow/working-project.v1.schema.json' with { type: 'json' };
@@ -504,9 +505,6 @@ export function completions(D, s, api, file, pos) {
     insert:text[start-1] === '"' ? key : JSON.stringify(key), start, end });
   return suggestions.slice(0, 8);
 }
-
-/** A step's answer, as the run's scope holds it for the steps after it. @param {any} step */
-const stepAnswer = (step) => step.skipped ? null : step.kind === 'value' ? step.value : step.kind === 'scenario' ? step.run?.result ?? null : step.calls?.[0]?.answer ?? null;
 
 /** A file run executes the parsed buffer, with the source and answers tied to
  * this visit. Index calls by parent plus operation, never by provider alone.

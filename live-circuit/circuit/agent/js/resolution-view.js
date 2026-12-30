@@ -44,7 +44,7 @@ import { projectAssembly, projectChip } from '../../console-layout.js';
 import { wideChipSvg } from '../../sej/js/wide-chip.js';
 import { cut } from '../../workbench/js/draw.js';
 import { lightsOf, routeOf } from '../../workbench/js/lights.js';
-import { fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
+import { fixtureRunOf, stepAnswer, circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip.js';
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -2751,7 +2751,7 @@ function evidenceHtml(D, s) {
   if (s.trial && !sc) return '';
   if (s.run && sc) {
     const x = caseRunOf(D, s, sc, s.run), k = caseOf(D, s.run);
-    const answered = Object.fromEntries(x.steps.filter((/** @type {any} */ y) => y.calls?.length).map((/** @type {any} */ y) => [y.name, y.calls[0].answer ?? null]));
+    const answered = Object.fromEntries(x.steps.filter((/** @type {any} */ y) => y.calls?.length).map((/** @type {any} */ y) => [y.name, stepAnswer(y)]));
     return wrap(`${head(x.holds ? GL.ok : GL.counterexample, fill(W.case, { case: k?.label ?? s.run, outcome: x.outcome ?? W.none }), x.holds ? W.holds : W.fails)}${block(E.run, { given: s.trial?.values ?? k?.fixture ?? null, answered, skipped: x.steps.filter((/** @type {any} */ y) => y.skipped).map((/** @type {any} */ y) => y.name), expect: x.expect, outcome: x.outcome, holds: x.holds, kernel: x.kernel, ...(x.visit ? { visit: x.visit.id } : {}) }, `${sc.id} · ${s.run}`)}${proc(x.recorded ? E.processes.trace : E.processes.fixture)}`);
   }
   if (s.run && tr && !sc) return wrap(`${head(GL.visit, fill(E.kinds.trace.label, { case: caseOf(D, s.run)?.label ?? s.run }), W.runAbout)}${block(E.trace, traceRecord(tr), D.assembly.runs.file)}${proc(E.processes.trace)}`);

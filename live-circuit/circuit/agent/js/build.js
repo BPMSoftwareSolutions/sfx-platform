@@ -33,7 +33,7 @@
  *   buildProjectFiles(D, s) · buildKeptFiles(D, s): what the page keeps · buildRunners({ needs, experience }): the runtime the page serves
  *   buildHeld(D, s) · scenarioRunDoc(D, b, src, f, r) · editRunDocs(D, s, edit, runs): what a served press sends and predicts by
  */
-import { applySejEdits, fixtureRunOf, circuitDocOfSej, addressOf } from '../../sej/js/from-sej.js';
+import { applySejEdits, fixtureRunOf, stepAnswer, circuitDocOfSej, addressOf } from '../../sej/js/from-sej.js';
 import { specOfPart, featureOfGherkin, formatGherkin, conditionOf, WORKED_OUT } from '../../sej/js/feature.js';
 import { featureRules } from '../../sej/js/feature-rules.js';
 import { coverageOf, inputWords } from '../../sej/js/coverage.js';
@@ -69,7 +69,7 @@ export const buildStart = (/** @type {string | null} */ project = null) => ({ pr
   done: /** @type {string[]} */ ([]), typed: /** @type {Record<string, any>} */ ({}), writing: /** @type {any} */ (null), ran: /** @type {string | null} */ (null),
   fixture: /** @type {string | null} */ (null), debug: /** @type {string | null} */ (null), condition: /** @type {any} */ (null), pauses: /** @type {string | null} */ (null),
   covered: /** @type {string | null} */ (null), assembled: /** @type {any} */ (false), executed: /** @type {any} */ (false), sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), edit: /** @type {any} */ (null),
-  extra: /** @type {any[]} */ ([]), repaired: false, generated: false, adapted: false,
+  extra: /** @type {any[]} */ ([]), rows: /** @type {any[] | null} */ (null), repaired: false, generated: false, adapted: false,
   scenario: /** @type {string | null} */ (null), attempts: /** @type {any[]} */ ([]), attemptsUnread: false });
 /** Where a project keeps what was tried on it (scenario-evidence.js): evidence about a revision, so no part of it. */
 export const ATTEMPTS = 'evidence/attempts.json';
@@ -165,14 +165,16 @@ const fileOf = (b) => b.name.replace(/[^A-Za-z0-9_.-]+/g, '-').replace(/^-+|-+$/
 /** What the engineer's steps have written over the feature as it last compiled (each edit by its key, in the order written), and each change
  * accepted after (an expression edited in its language), the key a world is kept under. @param {any} b */
 export const workOf = (b) => ({ project: b.project ?? null, spec: b.spec, done: b.done, typed: b.typed, extra: b.extra ?? [], scaffold:b.scaffold });
-/** Whether an edit has its place in a circuit. A fixture is independent evidence.
+/** Whether a step has the part a pointer writes in. @param {any} step @param {string[]} rest */
+const holds = (step, rest) => { const at = rest.slice(0, -1).reduce((v, k) => v?.[untok(k)], step); return !!at && typeof at === 'object'; };
+/** Whether an edit has its place in a circuit: never one set aside with its provider row (followRows). A fixture is independent evidence.
  * Keep even a stale expectation so the runner can report the mismatch. @param {any} src @param {any} e */
 function fits(src, e) {
-  if (!src) return false;
+  if (!src || e.aside) return false;
   if (e.provider) return src.steps.some((/** @type {any} */ x) => x.provider === e.provider.id);
   if (e.example) return true;
-  const [, part, at] = String(e.change).split('/'), id = untok(at);
-  return part === 'steps' ? src.steps.some((/** @type {any} */ x) => x.name === id) : part === 'outcomes' ? src.outcomes.some((/** @type {any} */ o) => o.id === id) : true;
+  const [, part, at, ...rest] = String(e.change).split('/'), id = untok(at);
+  return part === 'steps' ? src.steps.some((/** @type {any} */ x) => x.name === id && holds(x, rest)) : part === 'outcomes' ? src.outcomes.some((/** @type {any} */ o) => o.id === id) : true;
 }
 /** The edits the engineer wrote in a stage, each by its key, in the order written, on the circuit as it is. @param {any} w @param {any} st @param {string} id */
 const writtenIn = (w, st, id) => w.done.filter((/** @type {string} */ k) => k.startsWith(`${st.id}:`) && w.typed[k]).map((/** @type {string} */ k) => ({ source: id, ...w.typed[k] }));
@@ -226,8 +228,10 @@ function writtenOf(D, w) {
     // A later expression edit may target a local operation restored by an
     // earlier edit. Check it against the circuit that exists at that point.
     const extra = [];
-    for (const e of w.extra ?? []) {
-      if (!fits(x[e.source], e)) continue;
+    for (const own of w.extra ?? []) {
+      if (!fits(x[own.source], own)) continue;
+      const { before, ...edit } = own, at = [before ?? []].flat().find((n) => x[own.source].steps.some((/** @type {any} */ st) => st.name === n));
+      const e = at ? { ...edit, before: at } : edit;
       x = applySejEdits(x, [e]);
       extra.push(e);
     }
@@ -295,6 +299,86 @@ export function estateCompiled(D, s, answer) {
 }
 /** The provider a feature's row gives its step: none for one the project works out itself, which has nothing to bind. @param {any} row */
 const providerOfRow = (row) => (row?.id === WORKED_OUT ? undefined : row?.id);
+/** A feature's provider rows, each step with what works it out. @param {any} spec @returns {Map<string, string>} */
+const rowsOf = (spec) => new Map((spec?.providers ?? []).filter((/** @type {any} */ p) => p.step && p.kind !== 'statement').map((/** @type {any} */ p) => [p.step, p.id]));
+/** What a step's row makes it: a call to a provider, a rule of the project's own, or an operation no row names. @param {string | undefined} id */
+const kindOfRow = (id) => (id === undefined ? 'own' : id === WORKED_OUT ? 'rule' : 'call');
+/** The step an edit writes. @param {any} e @returns {string | null} */
+const stepOfEdit = (e) => e.step?.name ?? (e.change?.startsWith('/steps/') ? untok(groupOf(e)) : null);
+/** An expression with every read of a step under its new name. @param {any} v @param {string} from @param {string} to @returns {any} */
+const readsRenamed = (v, from, to) => {
+  if (Array.isArray(v)) return v.map((x) => readsRenamed(x, from, to));
+  if (!v || typeof v !== 'object') return v;
+  const next = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, readsRenamed(x, from, to)]));
+  return v.op === 'path' && v.from === undefined && (v.path === from || String(v.path).startsWith(from + '.')) ? { ...next, path: to + v.path.slice(from.length) } : next;
+};
+/** What was written for a step, and every read of it, under the step's new name. @param {any} e @param {string} from @param {string} to */
+const editRenamed = (e, from, to) => {
+  const answers = e.example?.answers, name = (/** @type {string} */ n) => (n === from ? to : n);
+  if (answers) return from in answers ? { ...e, example: { ...e.example, answers: Object.fromEntries(Object.entries(answers).map(([k, v]) => [name(k), v])) } } : e;
+  const next = readsRenamed(e, from, to);
+  return { ...next, ...(e.step?.name === from ? { step: { ...next.step, name: to } } : {}), ...(e.before ? { before: Array.isArray(e.before) ? e.before.map(name) : name(e.before) } : {}),
+    ...(e.change && stepOfEdit(e) === from ? { change: e.change.replace(`/steps/${tok(from)}`, `/steps/${tok(to)}`) } : {}) };
+};
+/**
+ * What the engineer wrote, following the provider table as they type it, so no press confirms what a row already says. A row given a new
+ * name takes along what was written for its step. A row taken away, or a step a row now works out another way, sets that aside, and it comes
+ * back with its row. A step whose provider changed keeps what was written and calls the new one, whose binding and evidence start again. A
+ * fixture a #@case row wrote stays that row's. @param {any} D @param {any} b @param {any} spec the feature as it now compiles
+ */
+function followRows(D, b, spec) {
+  const was = rowsOf(b.spec), now = rowsOf(spec), only = (/** @type {Map<string, string>} */ x, /** @type {Map<string, string>} */ y) => [...x.keys()].filter((n) => !y.has(n));
+  const gone = only(was, now), come = only(now, was), place = (/** @type {Map<string, string>} */ m, /** @type {string} */ n) => [...m.keys()].indexOf(n);
+  let work = { typed: /** @type {Record<string, any>} */ (b.typed), done: /** @type {string[]} */ (b.done), extra: (b.extra ?? []).map((/** @type {any} */ e) => (e.source === b.spec?.id ? { ...e, source: spec.id } : e)), rows: b.rows };
+  const each = (/** @type {(e: any) => any} */ f) => { work = { ...work, typed: Object.fromEntries(Object.entries(work.typed).map(([k, e]) => [k, f(e)])), extra: work.extra.map(f) }; };
+  const cases = new Map((casesOf(b.spec).examples ?? []).map((/** @type {any} */ x) => [x.label, canonical(x)])), rowed = Object.keys(work.typed).filter((k) => { const x = work.typed[k]?.example; return x && cases.get(x.label) === canonical(x); });
+  if (rowed.length) work = { ...work, typed: Object.fromEntries(Object.entries(work.typed).filter(([k]) => !rowed.includes(k))), done: work.done.filter((k) => !rowed.includes(k)) };
+  const [from] = gone, [to] = come;
+  if (gone.length === 1 && come.length === 1 && was.get(from) === now.get(to) && place(was, from) === place(now, to)) {
+    const key = (/** @type {string} */ k) => k.replace(`:/steps/${tok(from)}/`, `:/steps/${tok(to)}/`);
+    each((e) => editRenamed(e, from, to));
+    work = { ...work, typed: Object.fromEntries(Object.entries(work.typed).map(([k, e]) => [key(k), e])), done: work.done.map(key), rows: work.rows?.map((/** @type {any} */ r) => (r.now === from ? { ...r, now: to } : r)) };
+    was.set(to, /** @type {string} */ (was.get(from))); was.delete(from);
+  }
+  // A row added after one an operation of the project's own stands before is one it stands before too.
+  const rows = [...now.keys()];
+  for (const name of rows.filter((n) => !was.has(n))) {
+    const above = rows[rows.indexOf(name) - 1];
+    if (above) each((e) => (Array.isArray(e.before) && e.before.includes(above) && !e.before.includes(name) ? { ...e, before: e.before.flatMap((/** @type {string} */ n) => (n === above ? [n, name] : [n])) } : e));
+  }
+  const draft = worldOf(D, { spec, done: [], typed: {} })[spec.id], { steps: rules } = featureRules(spec, WORKED_OUT, spec.ruleRows ?? []);
+  let switched = false;
+  for (const name of new Set([...was.keys(), ...now.keys()])) {
+    const id = now.get(name), before = kindOfRow(was.get(name)), after = kindOfRow(id);
+    if (was.get(name) === id) continue;
+    if (before === 'call' && after === 'call') switched = true;
+    const base = draft?.steps.find((/** @type {any} */ x) => x.name === name), mapped = rules?.get(name)?.fields ?? {};
+    each((e) => {
+      if (stepOfEdit(e) !== name) return e;
+      const { aside = before, ...edit } = e;
+      if (aside !== after) return { ...edit, aside };
+      const st = edit.step;
+      if (after !== 'call' || !st || st.provider === id) return edit;
+      // A whole step also holds the provider it called: its guard and fields stand, a field only the new provider's request has joins them.
+      const merges = base && st.expression?.op === 'object' && (!st.each || canonical(st.each) === canonical(base.each ?? null));
+      return { ...edit, step: { ...(merges ? base : {}), ...st, provider: id, ...(merges ? { expression: { ...st.expression, fields: { ...base.expression.fields, ...st.expression.fields, ...mapped } } } : {}) } };
+    });
+  }
+  const presses = stagesBy(D, 'press').map((/** @type {any} */ st) => st.id);
+  return { ...work, ...(switched ? { done: work.done.filter((k) => !presses.includes(k)), assembled: false, ran: null, covered: null } : {}) };
+}
+/** Each operation whose row changed since the project was opened or last bound: the provider it called and the one it calls, its new name, or
+ * that it is gone. @param {any} D @param {any} b @returns {string[]} */
+function rowsFollowed(D, b) {
+  const W = D.surface.workspace.words, now = rowsOf(b.spec);
+  return (b.rows ?? []).flatMap((/** @type {any} */ r) => {
+    const id = now.get(r.now);
+    if (id === undefined) return [fill(W.rowRemoved, r)];
+    return [...(r.now !== r.step ? [fill(W.rowRenamed, r)] : []), ...(id !== r.id ? [fill(W.rowSwitched, { step: r.now, from: r.id, to: id })] : [])];
+  });
+}
+/** The rows as they stand, to say later which changed. @param {any} spec */
+const rowsNow = (spec) => [...rowsOf(spec)].map(([step, id]) => ({ step, now: step, id }));
 /**
  * What is still to write in a circuit, each with its reason: a step's own rule, a request field nothing supplies, an outcome's condition, a
  * field a bound port requires that the step doesn't hold, and a field that takes an input by its name whose contract admits a value the
@@ -452,7 +536,7 @@ const payloadsOf = (r) => sum(r.steps.flatMap((/** @type {any} */ st) => (st.cal
 function pauseOf(D, src, f, C) {
   const at = src.steps.findIndex((/** @type {any} */ x) => x.name === C.step);
   const r = runOf(D, { ...src, steps: src.steps.slice(0, at), outcomes: [] }, f), scope = { ...(f.given ?? {}) };
-  for (const st of r.steps) /** @type {any} */ (scope)[st.name] = st.calls?.[0]?.answer ?? st.value ?? null;
+  for (const st of r.steps) /** @type {any} */ (scope)[st.name] = stepAnswer(st);
   const v = r.caught ? null : preview(C.when, { input: scope });
   return { run: r, scope, holds: v?.value === true };
 }
@@ -852,7 +936,7 @@ export function reopenBuild(D, files, project = null) {
   const write = (/** @type {any} */ st, /** @type {string} */ k, /** @type {any} */ edit) => { done.push(groupKey(st.id, k)); typed[groupKey(st.id, k)] = edit; };
   // A project whose own stages keep whole steps, outcomes or its answer (Prove's, pasted under each part) reads back the same way.
   if (writesWhole(D))
-    return { ...b, feature: typedText, spec, ...wholeReopened(D, base, kept, json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? [], done), extra: [] };
+    return { ...b, feature: typedText, spec, rows: rowsNow(spec), ...wholeReopened(D, base, kept, json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? [], done), extra: [] };
   for (const step of kept?.steps ?? []) {
     const was = base?.steps.find((/** @type {any} */ x) => x.name === step.name)?.expression?.fields;
     if (!was) continue;
@@ -872,26 +956,23 @@ export function reopenBuild(D, files, project = null) {
   const cases = json(`${P.fixtures}/${id}${extOf(D, valuesOf(D.languages))}`) ?? [];
   if (E?.how === 'generate' && cases.length) done.push(E.id);
   for (const x of cases) if (E) write(E, E.how === 'generate' ? x.label : groupOf({ example: x }), { example: x });
-  return restoreOperations(D, { ...b, feature: typedText, spec, done, typed, extra }, kept);
+  return restoreOperations(D, { ...b, feature: typedText, spec, rows: rowsNow(spec), done, typed, extra }, kept);
 }
 
 /** Feature rows scaffold calls. The saved circuit also owns local operations,
  * complete request expressions, guards and iteration. Replay the parts that
  * the normal stage edits did not reproduce as whole, named SEJ edits. A
- * local step belongs before the next surviving call, or at the end.
+ * local step belongs before the first of the operations after it that the
+ * circuit still has, or at the end.
  * @param {any} D @param {any} b @param {any} kept */
 function restoreOperations(D, b, kept) {
   if (!kept?.steps?.length) return b;
   const source = b.spec.id, steps = worldOf(D, workOf(b))[source].steps;
   const byName = new Map(steps.map((/** @type {any} */ step) => [step.name, step]));
-  const edits = [];
-  let before;
-  for (const step of [...kept.steps].reverse()) {
-    const was = byName.get(step.name);
-    if (!was || canonical(was) !== canonical(step))
-      edits.unshift({ source, step, ...(!was && before ? { before } : {}) });
-    if (was) before = step.name;
-  }
+  const edits = kept.steps.flatMap((/** @type {any} */ step, /** @type {number} */ i) => {
+    const was = byName.get(step.name), before = kept.steps.slice(i + 1).map((/** @type {any} */ x) => x.name);
+    return was && canonical(was) === canonical(step) ? [] : [{ source, step, ...(!was && before.length ? { before } : {}) }];
+  });
   return edits.length ? { ...b, extra: [...b.extra, ...edits] } : b;
 }
 
@@ -1034,7 +1115,7 @@ export function reopenProject(D, doc, assembled = false, files = {}) {
   const P = Dp.surface.workspace.paths, kept = text(`${P.circuits}/${spec.id}${P.sej}`);
   const base = worldOf(Dp, { project: b.project, spec, done, typed, extra: [] })[spec.id], saved = kept != null ? reconciled(JSON.parse(kept), base) : null;
   const extra = saved ? changesAfter(Dp, base, saved, spec.id) : doc.extra ?? [];
-  return restoreOperations(Dp, { ...b, feature: typedText, spec, done, typed, extra }, saved);
+  return restoreOperations(Dp, { ...b, feature: typedText, spec, rows: rowsNow(spec), done, typed, extra }, saved);
 }
 
 /**
@@ -1135,8 +1216,6 @@ export function buildPress(D, s, id) {
       { ...open(at), ...kept([key, ...(b.ran ? fixtureKeys(D, to) : []), ...(b.covered ? coverKeys(D, to) : [])]) });
   };
   switch (cmd) {
-    case 'apply-providers':
-      return arg && arg === b.conflict?.review?.key ? buildType(D, s, 'build-feature', b.feature, arg) : s;
     case 'interface': return set({ iface: arg, invalid: false });
     case 'create': {
       // The project named, and its id and interface held to the Build feature's own input fields, as its request will be.
@@ -1149,7 +1228,7 @@ export function buildPress(D, s, id) {
       // A step written in one press of a tool that works by rule: the binder binds every provider by its port, and each one the feature adds after.
       const st = stageOf(D, arg);
       if (!st || st.how !== 'press' || b.done.includes(st.id) || !src) return s;
-      return applied({ done: [...b.done, st.id] }, st.id, '', `build|edits|${st.id}|0|${bindingsOf(D, src).length}`, '');
+      return applied({ done: [...b.done, st.id], rows: rowsNow(b.spec) }, st.id, '', `build|edits|${st.id}|0|${bindingsOf(D, src).length}`, '');
     }
     case 'revise-fixture': {
       const stage = stageFor(D, 'fixture')?.id;
@@ -1365,7 +1444,7 @@ export function buildPress(D, s, id) {
  * a feature that compiles to another spec updates the SEJ in place, the strip showing what the compile changed, and every fixture already
  * run runs again on it. @param {any} D @param {any} s @param {string} t @param {string} text
  */
-export function buildType(D, s, t, text, approval = '') {
+export function buildType(D, s, t, text) {
   D = projectData(D, s.build?.project);
   const b = s.build, field = t.replace(/^input:/, ''), form = { ...s.form, [field]: text };
   if (field.startsWith('build-field:') && b.preview?.page.form) {
@@ -1381,39 +1460,8 @@ export function buildType(D, s, t, text, approval = '') {
     let at = 0; while (at < n && was[at] === text[at]) at++;
     const c = compileOf(D, text), typed = { ...b, scaffold:undefined, conflict: null, preview: null, feature: text, line: text.slice(0, at).split('\n').length };
     if (!c?.spec || (b.spec && canonical(c.spec) === canonical(b.spec))) return { ...s, form, build: typed };
-    const from = workOf(b), before = sourcesOf(D, from)[0];
-    const extra = from.extra.map((/** @type {any} */ e) => e.source === b.spec?.id ? { ...e, source: c.spec.id } : e);
-    const to = { ...from, scaffold:undefined, spec: c.spec, extra };
-    // A review is only for an explicit capability-to-capability switch. The
-    // ordinary guard below still rejects deleted, renamed or shadowed steps.
-    const changes = new Map();
-    for (const old of before?.steps ?? []) {
-      const prior = b.spec?.providers.find((/** @type {any} */ p) => p.step === old.name);
-      const row = c.spec.providers.find((/** @type {any} */ p) => p.step === old.name);
-      if (row?.kind === 'capability' && prior?.kind === 'capability' && prior.id === old.provider &&
-          providerOfRow(row) && old.provider !== row.id) changes.set(old.name, { from:old.provider, to:row.id });
-    }
-    let review;
-    if (changes.size && c.spec.id === b.spec.id) {
-      const draft = worldOf(D, { spec:c.spec, done:[], typed:{} })[c.spec.id];
-      const rules = featureRules(c.spec, WORKED_OUT, c.spec.ruleRows ?? []);
-      // A whole-step edit also contains its previous provider. Keep the
-      // engineer's guard and fields unless a new mapping explicitly sets them.
-      const retarget = (/** @type {any} */ edit) => {
-        const st = edit.step, change = changes.get(st?.name);
-        if (!change || st.provider !== change.from) return edit;
-        const base = draft.steps.find((/** @type {any} */ x) => x.name === st.name);
-        if (!base || st.expression?.op !== 'object' || (st.each && canonical(st.each) !== canonical(base.each ?? null))) return edit;
-        const mapped = rules.steps?.get(st.name)?.fields ?? {};
-        return { ...edit, step:{ ...base, ...st, provider:change.to, expression:{ ...st.expression,
-          fields:{ ...base.expression.fields, ...st.expression.fields, ...mapped } } } };
-      };
-      to.typed = Object.fromEntries(Object.entries(from.typed).map(([k,e]) => [k,retarget(e)]));
-      to.extra = extra.map(retarget);
-      const presses = stagesBy(D, 'press').map((/** @type {any} */ st) => st.id);
-      to.done = from.done.filter((/** @type {string} */ k) => !presses.includes(k));
-      review = { key:sha256(canonical([from,text])), lines:[...changes].map(([name,c]) => name + ' · ' + c.from + ' → ' + c.to) };
-    }
+    const from = workOf(b), before = sourcesOf(D, from)[0], next = followRows(D, b, c.spec);
+    const to = { ...from, scaffold: undefined, spec: c.spec, typed: next.typed, done: next.done, extra: next.extra };
     const after = sourcesOf(D, to)[0];
     if (c.spec.ruleRows) {
       const generated = worldOf(D,{ spec:c.spec, done:[], typed:{} })[c.spec.id];
@@ -1426,22 +1474,9 @@ export function buildType(D, s, t, text, approval = '') {
           return { ...s, form, build:{ ...typed, conflict:{ refused:'Saved fixture differs from #@case · ' + example.label, line:typed.line } } };
       }
     }
-    // A parseable intermediate keystroke can still delete a provider row or
-    // give its name to another call. Never save such a partial revision.
-    const changed = before?.steps.find((/** @type {any} */ step) => {
-      const next = after.steps.find((/** @type {any} */ x) => x.name === step.name);
-      const row = c.spec.providers.find((/** @type {any} */ p) => p.step === step.name);
-      const expected = review && changes.has(step.name) ? changes.get(step.name).to : step.provider;
-      return !next || next.provider !== expected || providerOfRow(row) !== expected;
-    });
-    if (changed) return { ...s, form, build: { ...typed, conflict: {
-      refused: fill(D.surface.workspace.words.operationConflict, { step: changed.name }), line: typed.line } } };
-    if (review && approval !== review.key) return { ...s, form, build:{ ...typed, conflict:{
-      refused:D.surface.workspace.words.reviewProviders, line:typed.line, review } } };
-    if (review) Object.assign(typed, { typed:to.typed, done:to.done, assembled:false, ran:null, covered:null });
-    typed.extra = to.extra;
+    Object.assign(typed, next);
     const size = (/** @type {any} */ x) => (x ? x.steps.length + x.outcomes.length : 0), ports = (after?.providers?.length ?? 0) - (before?.providers?.length ?? 0);
-    const keys = [`build|${COMPILE}|${short(sha256(canonical(c.spec)))}|${Math.max(0, size(after) - size(before))}|${Math.max(0, ports)}`, ...(b.ran ? fixtureKeys(D, to) : []), ...(b.covered ? coverKeys(D, to) : [])];
+    const keys = [`build|${COMPILE}|${short(sha256(canonical(c.spec)))}|${Math.max(0, size(after) - size(before))}|${Math.max(0, ports)}`, ...(typed.ran ? fixtureKeys(D, to) : []), ...(typed.covered ? coverKeys(D, to) : [])];
     // The feature file takes the name of the capability it now declares: every tab open on it follows.
     const P = D.surface.workspace.paths, oldPath = buildFeaturePath(D, b), newPath = buildFeaturePath(D, { ...b, spec: c.spec }), moved = (/** @type {string} */ p) => (p === oldPath ? newPath : p);
     return { ...s, form, runs: [...s.runs, ...keys], ide: { ...s.ide, file: moved(s.ide.file), tabs: [...new Set(s.ide.tabs.map(moved))], expanded: [...new Set([...s.ide.expanded, P.circuits])] },
@@ -1682,8 +1717,8 @@ function belowHtml(D, s, d, f, ui) {
     return `<section class="sr-bdebug" data-run="${esc(d.run.outcome)}"><header>${icon(GL.run)}<b>${esc(W.user)}</b><small>${esc(d.run.input)}</small></header><p class="sr-q">${icon(d.run.holds ? GL.ok : GL.counterexample)}<b>${esc(d.run.outcome)}</b> · ${esc(d.run.says)}</p>${ui.json(r.result)}</section>`;
   }
   if (f.kind === 'feature') {
-    const review = b.conflict?.review, words = D.surface.workspace.words;
-    if (review) return `<div class="sr-diag" role="alert"><span>${esc(words.reviewProviders)}<br>${review.lines.map(esc).join('<br>')}</span>${ui.btn('build:apply-providers:' + review.key,esc(words.applyProviders),'tb',words.applyProviders)}</div>`;
+    const followed = d.refused ? [] : rowsFollowed(D, b);
+    if (followed.length) return `<p class="sr-diag" role="status">${followed.map((x) => `<span>${esc(x)}</span>`).join('')}</p>`;
     // The Gherkin compiler answers at every keystroke: a line it refuses stands under the editor as an IDE puts a problem, with the SEJ kept
     // as it last compiled; a feature it compiles needs nothing said, its SEJ updated in step.
     return d.refused ? `<p class="sr-diag" role="alert">${icon(GL.counterexample)}<b>${esc(fill(W.refusedAt, d.refused))}</b><span>${esc(d.refused.says)}</span>${d.sync.compiled ? `<small>${esc(fill(W.lastCompiledAbout, d))}</small>` : ''}</p>` : '';

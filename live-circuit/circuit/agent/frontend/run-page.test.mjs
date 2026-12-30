@@ -7,7 +7,7 @@ import { buildPort, providerOf, pageResult, pageAnswer, pageAdmission, runReques
 import { started } from '../../workbench/js/runs.js';
 import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf, editorShortcuts } from '../js/resolution-view.js';
 import { reopenBuild, reopenProject, buildProject } from '../js/build.js';
-import { buildType, buildPress, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
+import { buildType, buildPress, buildFeaturePath, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
 import { openBuildPage } from '../../kernel/js/build-page.js';
@@ -191,11 +191,24 @@ test('recompile-project: local operations and whole expressions survive both reo
     assert.equal(buildData(D, edited).sync.inSync, true);
     assert.deepEqual(worldOf(D, workOf(edited.build)).morning.steps, saved.steps);
     assert.deepEqual(JSON.parse(buildKeptFiles(D, edited)[path]).steps, saved.steps);
-    const changed = buildType(D, edited, 'build-feature', edited.build.feature.replace(/\bshow\b/g, 'present'));
-    assert.ok(buildData(D, changed).refused.says.includes('show'));
-    assert.deepEqual(buildFiles(D, changed)[path].value.steps, saved.steps);
-    assert.deepEqual(buildChanges(D, changed, buildChanges(D, edited, null).kept).changed, {});
-    assert.equal(apply(D, changed, 'build:assemble').build.assembled, changed.build.assembled);
+    const steps = (x) => worldOf(D, workOf(x.build)).morning.steps, type = (x, text) => buildType(D, x, 'build-feature', text), text = edited.build.feature;
+    // A row given a new name takes along what was written for its operation, and gives it back with its old name.
+    const renamed = type(edited, text.replace(/\bshow\b/g, 'present'));
+    assert.equal(buildData(D, renamed).refused, null);
+    assert.deepEqual(steps(renamed), saved.steps.map((x) => (x.name === 'show' ? { ...x, name: 'present' } : x)));
+    assert.deepEqual(steps(type(renamed, text)), saved.steps);
+    // A row taken away takes its operation out at once; put back, what was written for it stands where it stood.
+    const row = text.split('\n').find((x) => /^\s*\|\s*show\s*\|/.test(x)), other = row.replace('show', 'other');
+    const two = type(edited, text.replace(row, row + '\n' + other)), one = type(two, text.replace(row, other));
+    assert.deepEqual(steps(one).map((x) => x.name), ['prepare', 'check', 'other', 'finish', 'answer']);
+    assert.ok(shellHtml(D, apply(D, one, 'build:open:' + buildFeaturePath(D, one.build))).includes('Put its row back'));
+    assert.deepEqual(steps(type(two, text)), saved.steps);
+    assert.deepEqual(steps(type(one, text.replace(row, row + '\n' + other))), steps(two));
+    // A feature that doesn't compile names the line and leaves the circuit as it last compiled.
+    const broken = type(edited, text.replace(row, row.replace(/\|\s*$/, '')));
+    assert.ok(buildData(D, broken).refused.line);
+    assert.deepEqual(steps(broken), saved.steps);
+    assert.deepEqual(buildChanges(D, broken, buildChanges(D, edited, null).kept).changed, {});
   }
   assert.deepEqual(buildChanges(D, next, buildChanges(D, s, null).kept).changed, {});
   assert.equal(buildData(D, next).ran, false);

@@ -607,6 +607,15 @@ const resolutionOf = (provider, k, run) => {
   // A host provider of the frontend kernel names its profile (node-page/<host>); the estate's names its provider profile.
   return p ? { kernel: p.kernel, profile: typeof p.profile === 'string' ? p.profile : p.host?.providerProfileId ?? null, entry: p.entry ?? null, digest: p.digest ?? null } : { kernel: run, through: 'generic-capability-invocation' };
 };
+/**
+ * What a step gave the steps after it: every answer in order where it ran over a list, else its one answer, its scenario's result or the value it
+ * worked out. Whatever shows, checks or pauses on a run reads a step by this, so none of them differs from what the run itself passed on.
+ * @capability:view-project-file.v1 @scenario:map-each-request
+ * @param {any} step
+ */
+export const stepAnswer = (step) => step.skipped ? null : step.run ? step.run.result ?? null
+  : step.each ? step.calls.map((/** @type {any} */ c) => c.answer ?? null) : step.calls?.[0]?.answer ?? step.value ?? null;
+
 /** @param {any} source @param {any} fixture @param {{ world?: Record<string, any>, kernels?: { kernels?: any[], profiles?: Record<string, any> }, kernel?: string }} [o] */
 export function fixtureRunOf(source, fixture, o = {}) {
   const execution = fixtureSteps(source, fixture, o);
@@ -731,7 +740,7 @@ export function* fixtureSteps(source, fixture, o = {}, path = []) {
       caught = { step: st.name, side, errors: side === 'request' ? bad.holds : side === 'answer' ? bad.answerHolds : [{ at: '', message: String(bad.refused ?? '') }] };
       break;
     }
-    put(st.name, st.each ? calls.map((x) => x.answer) : calls[0]?.answer);
+    put(st.name, stepAnswer(steps.at(-1)));
     if (st.carrier && !st.each) carrier = carry(carrier, st.carrier.result, calls[0]?.answer ?? null);
   }
   const outcome = caught ? null : ((source.outcomes ?? []).find((/** @type {any} */ x) => preview(x.when, { input }, named).value === true)?.id ?? null);

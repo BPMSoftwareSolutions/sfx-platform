@@ -13,7 +13,7 @@
  */
 import { preview } from '../../sej/js/sej.js';
 import { canonical } from '../../sej/js/declaration.js';
-import { readsOf } from '../../sej/js/from-sej.js';
+import { readsOf, stepAnswer } from '../../sej/js/from-sej.js';
 
 /** The names a run's scope keeps for itself. A converted file may give its own inputs and steps any name, so the board's names always win. */
 const OWN = new Set(['calls', 'hosts', 'expect', 'outcome']);
@@ -34,7 +34,7 @@ export function runScopeOf(src, run, records = {}, o = {}) {
     const h = (hosts[x.provider] ??= { calls: 0, requests: 0, answers: 0, designated: [], resolved: [] });
     for (const c of x.calls ?? []) { h.calls++; h.requests += c.holds?.length ?? 0; h.answers += c.answerHolds?.length ?? 0; h.designated.push(o.designated?.(x.provider) ?? null); h.resolved.push(x.resolution?.kernel ?? null); }
   }
-  return { ...run.given, ...Object.fromEntries(ran.map((/** @type {any} */ x) => [x.name, x.kind === 'call' ? x.calls?.[0]?.answer ?? null : x.value ?? x.result ?? x.run?.result ?? null])), ...records, calls, hosts, outcome: run.outcome ?? null, expect: run.expect?.outcome ?? null };
+  return { ...run.given, ...Object.fromEntries(ran.map((/** @type {any} */ x) => [x.name, x.kind === 'call' ? stepAnswer(x) : x.value ?? x.result ?? x.run?.result ?? null])), ...records, calls, hosts, outcome: run.outcome ?? null, expect: run.expect?.outcome ?? null };
 }
 
 /** @param {any} x @param {Record<string, any>} input @param {string} what */

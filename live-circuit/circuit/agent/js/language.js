@@ -29,6 +29,7 @@
  */
 import { projectCircuit, projectAt, readExpression, firstDifference, valueOf, nodeAt, rangesOfTree } from '../../sej/js/expression.js';
 import { preview } from '../../sej/js/sej.js';
+import { stepAnswer } from '../../sej/js/from-sej.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
@@ -127,7 +128,7 @@ function replayOf(D, base, cand, f) {
   return r;
 }
 /** A fixture's input as an expression reads it on a run: the given, and each step's value there (a call's answer, else what it worked out). @param {any} f @param {any} run */
-const inputScope = (f, run) => ({ ...(f.given ?? {}), ...Object.fromEntries((run?.steps ?? []).map((/** @type {any} */ st) => [st.name, st.calls?.[0]?.answer ?? st.value ?? null])) });
+const inputScope = (f, run) => ({ ...(f.given ?? {}), ...Object.fromEntries((run?.steps ?? []).map((/** @type {any} */ st) => [st.name, stepAnswer(st)])) });
 /** The candidate's runs on every fixture. @param {any} D @param {any} s @param {any} r */
 function runsOf(D, s, r) {
   const base = circuitOf(D, s.build).src, cand = candidateOf(D, s, r);
@@ -148,7 +149,7 @@ function nativeOf(D, d, ver) {
 
 function pauseOf(D, src, f, step) {
   const at = src.steps.findIndex((/** @type {any} */ x) => x.name === step), r = runOf(D, { ...src, steps: src.steps.slice(0, at), outcomes: [] }, f), scope = /** @type {Record<string, any>} */ ({ ...(f.given ?? {}) });
-  for (const st of r.steps) scope[st.name] = st.calls?.[0]?.answer ?? st.value ?? null;
+  for (const st of r.steps) scope[st.name] = stepAnswer(st);
   return { run: r, scope };
 }
 

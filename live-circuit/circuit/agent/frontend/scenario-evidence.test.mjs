@@ -162,28 +162,26 @@ test('saved-project-input: only saved bytes and the matching fixture run may cro
   assert.deepEqual(kept,before);
 });
 
-test('review-provider-change: a deliberate switch preserves both operations, local edits and fixtures and expires the binding', () => {
+test('review-provider-change: a new provider name is called at once, with the operations, edits and fixtures kept and the binding expired', () => {
   const { D, s } = whole(['Exact public commit',200,'RETURNED']);
-  const before = sourceOf(D,s), text = s.build.feature.replaceAll(HTTP,HTTP + '-v2');
-  const review = buildType(D,s,'build-feature',text), key = review.build.conflict.review.key;
-  assert.deepEqual(sourceOf(D,review),before);
-  assert.deepEqual(buildChanges(D,review,buildChanges(D,s,null).kept).changed,{});
-  const html = shellHtml(D,apply(D,review,'build:open:features/read-public-source-repository.feature'));
-  assert.match(html,/Apply provider changes/);
-  for (const step of ['revision','tree']) assert.ok(html.includes(step + ' · ' + HTTP + ' → ' + HTTP + '-v2'));
-  const applyReview = state => apply(D,state,'build:apply-providers:' + key);
-  assert.ok(applyReview(buildType(D,review,'build-feature',text.replaceAll('-v2','-v3'))).build.conflict);
-  const lost = buildType(D,review,'build-feature',text.replaceAll('tree','renamed'));
-  assert.ok(!lost.build.conflict?.review);
-  assert.deepEqual(sourceOf(D,applyReview(lost)),before);
-  const changed = applyReview(review), after = sourceOf(D,changed);
+  const before = sourceOf(D,s), text = s.build.feature.replaceAll(HTTP,HTTP + '-v2'), path = 'build:open:features/read-public-source-repository.feature';
+  const changed = buildType(D,s,'build-feature',text), after = sourceOf(D,changed);
   assert.equal(changed.build.conflict,null);
   assert.deepEqual(after.steps,before.steps.map(step => step.provider ? {...step,provider:HTTP+'-v2'} : step));
   assert.deepEqual(after.examples,before.examples);
   assert.equal(after.providers?.length ?? 0,0);
   assert.ok(!changed.build.ran && !changed.build.covered);
+  const html = shellHtml(D,apply(D,changed,path));
+  assert.doesNotMatch(html,/Apply provider changes/);
+  for (const step of ['revision','tree']) assert.ok(html.includes(step + ' · ' + HTTP + ' → ' + HTTP + '-v2'));
+  // The changed project is what the next save keeps, and it opens the same.
+  assert.ok(Object.keys(buildChanges(D,changed,buildChanges(D,s,null).kept).changed).length);
   const reopened = open(buildKeptFiles(D,changed));
   assert.deepEqual(sourceOf(reopened.D,reopened.s).steps,after.steps);
+  // Typed one letter at a time, and typed back, it says nothing changed.
+  const typed = ['-','-v','-v2','-v','-',''].reduce((x,end) => buildType(D,x,'build-feature',text.replaceAll(HTTP + '-v2',HTTP + end)),s);
+  assert.deepEqual(sourceOf(D,typed).steps,before.steps);
+  assert.ok(!shellHtml(D,apply(D,typed,path)).includes(HTTP + ' → '));
 });
 
 test('map-each-request: one list drives both item fields and text rules round-trip', () => {
@@ -201,6 +199,16 @@ test('map-each-request: one list drives both item fields and text rules round-tr
     'if(true,each(revision.files,"url",100),null)','matches(commit,repository)','matches(commit,"[")']) {
     assert.ok(compileOf(D,feature.replace('each(revision.files,"url",100)',bad)).refused,bad);
   }
+  // While I debug, the step after the list reads every answer in order, and so does a breakpoint's condition.
+  const listed = ['one','two'].map(url => ({ url:'https://example.org/'+url, method:'GET' })), each = listed.map((x,i) => ({ ...answers(200).tree, body:String(i + 1) }));
+  const row = '\n#@case ' + JSON.stringify({ label:'Exact public commit', given, answers:{ revision:{ ...answers(200).revision, files:listed }, tree:each }, outcome:'RETURNED', check:{ status:'RETURNED' } });
+  const p = open(files(feature.replace('{ok:matches(commit,"[0-9a-f]{40}"),paths:slice(parts,0,1)}','{status:"RETURNED",paths:slice(parts,0,1)}') + row));
+  let at = apply(p.D,p.s,'ide:open:circuits/read-public-source-repository.sej.json');
+  at = ['ide:point:inventory','ide:debug'].reduce((x,t) => apply(p.D,x,t),at);
+  assert.equal(at.ide.frames.length,1,at.ide.message);
+  const frame = at.ide.frames.at(-1), now = frame.events[frame.index];
+  assert.equal(now.name,'inventory');
+  assert.deepEqual(now.scope.tree,each);
 });
 
 test('feature-rule: declarative mappings, objects, collections and checked cases survive a Build round trip', () => {
@@ -253,6 +261,13 @@ test('feature-rule: bad rows refuse at the source and preserve the previous circ
     assert.equal(result.line,text.split('\n').length,row);
     assert.deepEqual(sourceOf(D,buildType(D,s,'input:build-feature',text)),earlier);
   }
+  // A saved fixture follows the row that wrote it, in a project opened again too; one I changed apart from its row stops the feature.
+  const rowOf = (given) => reader + '#@case ' + JSON.stringify({label:'Exact public commit',given,answers:answers(200),outcome:'RETURNED',check:{status:'RETURNED'}});
+  const moved = { ...given, repository:'another' }, back = open(buildKeptFiles(D,buildType(D,open(files(reader)).s,'build-feature',rowOf(given))));
+  const followed = buildType(back.D,back.s,'build-feature',rowOf(moved));
+  assert.equal(followed.build.conflict,null);
+  assert.deepEqual(sourceOf(back.D,followed).examples.map(x => x.given),[moved]);
+  assert.deepEqual(sourceOf(back.D,buildType(back.D,followed,'build-feature',reader)).examples ?? [],[]);
   const clash = reader + '#@case ' + JSON.stringify({label:'Exact public commit',given,answers:answers(404),outcome:'REFUSED',check:{status:'REFUSED'}});
   const typed = buildType(D,s,'input:build-feature',clash);
   assert.match(typed.build.conflict.refused,/fixture differs/);
