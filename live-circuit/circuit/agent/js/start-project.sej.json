@@ -1925,69 +1925,6 @@
                 "opens": {
                   "op": "path",
                   "path": "ready.opens"
-                },
-                "keeps": {
-                  "op": "object",
-                  "fields": {
-                    "start": {
-                      "op": "path",
-                      "path": "start"
-                    },
-                    "source": {
-                      "op": "path",
-                      "path": "source"
-                    },
-                    "purpose": {
-                      "op": "if",
-                      "when": {
-                        "op": "equals",
-                        "left": {
-                          "op": "type",
-                          "value": {
-                            "op": "path",
-                            "path": "purpose"
-                          }
-                        },
-                        "right": {
-                          "op": "literal",
-                          "value": "string"
-                        }
-                      },
-                      "then": {
-                        "op": "path",
-                        "path": "purpose"
-                      },
-                      "else": {
-                        "op": "literal",
-                        "value": "work"
-                      }
-                    },
-                    "maker": {
-                      "op": "if",
-                      "when": {
-                        "op": "equals",
-                        "left": {
-                          "op": "type",
-                          "value": {
-                            "op": "path",
-                            "path": "maker"
-                          }
-                        },
-                        "right": {
-                          "op": "literal",
-                          "value": "string"
-                        }
-                      },
-                      "then": {
-                        "op": "path",
-                        "path": "maker"
-                      },
-                      "else": {
-                        "op": "literal",
-                        "value": "person"
-                      }
-                    }
-                  }
                 }
               }
             }
@@ -2758,6 +2695,53 @@
                       "from": "place",
                       "path": ""
                     }
+                  },
+                  "notes": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "stopped",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "begin.opens"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
                   }
                 }
               }
@@ -2797,6 +2781,129 @@
                 "stopped": {
                   "op": "path",
                   "path": "came.stopped"
+                }
+              }
+            }
+          },
+          {
+            "name": "noted",
+            "provider": "keep-project-list",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "came.notes"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "projects": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "path": "make.project"
+                    }
+                  ]
+                },
+                "change": {
+                  "op": "merge",
+                  "values": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "start": {
+                          "op": "path",
+                          "path": "start"
+                        },
+                        "purpose": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "purpose"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "path",
+                            "path": "purpose"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "work"
+                          }
+                        },
+                        "maker": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "maker"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "path",
+                            "path": "maker"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "person"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "source"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "object",
+                        "fields": {
+                          "source": {
+                            "op": "path",
+                            "path": "source"
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "object",
+                        "fields": {}
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -2867,6 +2974,46 @@
                 "code": {
                   "op": "path",
                   "path": "came.stopped"
+                },
+                "noted": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "came.notes"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "noted.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "KEPT"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
                 }
               }
             }
@@ -2934,6 +3081,7 @@
               "form": {
                 "says": null
               },
+              "tests": null,
               "reached": {
                 "code": "HTTP_404"
               },
@@ -2946,12 +3094,14 @@
               "keep": null,
               "saved": null,
               "listed": null,
-              "opened": null
+              "opened": null,
+              "noted": null
             },
             "expect": {
               "outcome": "REFUSED",
               "check": {
                 "code": "HTTP_404",
+                "noted": null,
                 "opens": null,
                 "project": null,
                 "status": "REFUSED"
@@ -2972,6 +3122,7 @@
               "form": {
                 "says": null
               },
+              "tests": null,
               "reached": null,
               "choose": null,
               "convert": null,
@@ -2987,12 +3138,14 @@
               "keep": null,
               "saved": null,
               "listed": null,
-              "opened": null
+              "opened": null,
+              "noted": null
             },
             "expect": {
               "outcome": "REFUSED",
               "check": {
                 "code": "GITHUB_URL",
+                "noted": null,
                 "opens": null,
                 "project": null,
                 "status": "REFUSED"
@@ -3013,6 +3166,7 @@
               "form": {
                 "says": null
               },
+              "tests": null,
               "reached": null,
               "choose": null,
               "convert": null,
@@ -3030,12 +3184,17 @@
               "keep": null,
               "saved": null,
               "listed": null,
-              "opened": null
+              "opened": null,
+              "noted": {
+                "status": "KEPT",
+                "code": null
+              }
             },
             "expect": {
               "outcome": "OPENED",
               "check": {
                 "code": null,
+                "noted": "YES",
                 "opens": "build",
                 "project": "e063014f-bb62-de44-bd85-c2d8a8a81b8b",
                 "status": "OPENED"
@@ -3063,6 +3222,7 @@
               "form": {
                 "says": null
               },
+              "tests": null,
               "reached": null,
               "choose": null,
               "convert": {
@@ -3092,12 +3252,17 @@
                 "code": null,
                 "listed": "YES"
               },
-              "opened": null
+              "opened": null,
+              "noted": {
+                "status": "KEPT",
+                "code": null
+              }
             },
             "expect": {
               "outcome": "OPENED",
               "check": {
                 "code": null,
+                "noted": "YES",
                 "opens": "debugger",
                 "project": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
                 "status": "OPENED"
@@ -3118,6 +3283,7 @@
               "form": {
                 "says": null
               },
+              "tests": null,
               "reached": null,
               "choose": null,
               "convert": null,
@@ -3158,12 +3324,17 @@
                 "code": null,
                 "listed": "YES"
               },
-              "opened": null
+              "opened": null,
+              "noted": {
+                "status": "KEPT",
+                "code": null
+              }
             },
             "expect": {
               "outcome": "OPENED",
               "check": {
                 "code": null,
+                "noted": "YES",
                 "opens": "transform",
                 "project": "08caad08-4ea2-7aec-b0e3-b64003d41a10",
                 "status": "OPENED"
@@ -3184,6 +3355,7 @@
               "form": {
                 "says": null
               },
+              "tests": null,
               "reached": {
                 "code": null,
                 "read": "YES",
@@ -3237,12 +3409,17 @@
                 "code": null,
                 "listed": "YES"
               },
-              "opened": null
+              "opened": null,
+              "noted": {
+                "status": "KEPT",
+                "code": null
+              }
             },
             "expect": {
               "outcome": "OPENED",
               "check": {
                 "code": null,
+                "noted": "YES",
                 "opens": "build",
                 "project": "0840ef40-0555-92d8-f457-428e88b25df1",
                 "status": "OPENED"
@@ -3263,6 +3440,7 @@
               "form": {
                 "says": null
               },
+              "tests": null,
               "reached": null,
               "choose": null,
               "convert": null,
@@ -3312,12 +3490,17 @@
                 "code": null,
                 "listed": "YES"
               },
-              "opened": null
+              "opened": null,
+              "noted": {
+                "status": "KEPT",
+                "code": null
+              }
             },
             "expect": {
               "outcome": "OPENED",
               "check": {
                 "code": null,
+                "noted": "YES",
                 "opens": "transform",
                 "project": "39b3b8f4-1ce9-ffc0-653c-28a4c1b40723",
                 "status": "OPENED"
@@ -3368,12 +3551,17 @@
               "keep": null,
               "saved": null,
               "listed": null,
-              "opened": null
+              "opened": null,
+              "noted": {
+                "status": "KEPT",
+                "code": null
+              }
             },
             "expect": {
               "outcome": "OPENED",
               "check": {
                 "code": null,
+                "noted": "YES",
                 "opens": "build",
                 "project": "be41b4cd-7ecd-450d-9cd4-45035b46b803",
                 "status": "OPENED"
@@ -3417,12 +3605,14 @@
               "keep": null,
               "saved": null,
               "listed": null,
-              "opened": null
+              "opened": null,
+              "noted": null
             },
             "expect": {
               "outcome": "REOPENED",
               "check": {
                 "code": null,
+                "noted": null,
                 "opens": null,
                 "project": "d216a021-544d-8359-2853-07957657de81",
                 "status": "REOPENED"
@@ -3438,7 +3628,8 @@
             "status",
             "project",
             "opens",
-            "code"
+            "code",
+            "noted"
           ],
           "properties": {
             "contractId": {
@@ -3473,6 +3664,13 @@
                 "null"
               ],
               "minLength": 1
+            },
+            "noted": {
+              "enum": [
+                "YES",
+                "NO",
+                null
+              ]
             }
           }
         }

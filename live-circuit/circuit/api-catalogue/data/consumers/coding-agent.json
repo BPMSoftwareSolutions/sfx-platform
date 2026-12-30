@@ -5401,7 +5401,7 @@
    ],
    "contract": "turn",
    "word": "Projects kept with the person",
-   "about": "Each person's projects kept in the identity database: their name and colour, what each starts from, whether it is work or a test, who made it, the project it is a draft of, the conversations in each, and what each holds by reference, a source by its digest and a circuit group by its revision.",
+   "about": "Each person's projects kept in the identity database: their name and colour, the conversations in each, and what each holds by reference, a source by its digest and a circuit group by its revision.",
    "addition": {
     "identity": "Creation run ID",
     "membership": "Latest explicit move, including removal, or opening project",
@@ -6086,7 +6086,7 @@
   {
    "id": "arrange-conversation",
    "word": "arrange-agent-conversation",
-   "what": "Rename a conversation, pin it, archive or restore it, make a project and move a conversation into it, as the Workbench does today. Rename, archive or restore projects, and keep them as work or tests. Every device shows the same.",
+   "what": "Rename a conversation, pin it, archive or restore it, make a project and move a conversation into it, as the Workbench does today. Every device shows the same.",
    "where": "catalogue",
    "via": "POST /runs",
    "shares": null,

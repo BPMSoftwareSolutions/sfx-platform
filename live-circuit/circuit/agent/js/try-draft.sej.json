@@ -877,7 +877,202 @@
                       "value": "NO"
                     }
                   },
-                  "arrangement": {
+                  "makes": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "press"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "try"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "begin.goes"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "YES"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "stopped",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "arranged",
+            "provider": "arrange-agent-conversation",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "asks.makes"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "project": {
+                  "op": "object",
+                  "fields": {
+                    "name": {
+                      "op": "path",
+                      "path": "stands.draft.name"
+                    },
+                    "color": {
+                      "op": "path",
+                      "path": "stands.draft.color"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "notes",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "made": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "arranged.code"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "arranged.project"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "on": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "asks.on"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "asks.makes"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "NO"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "made",
+                          "path": ""
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "projects": {
                     "op": "if",
                     "when": {
                       "op": "equals",
@@ -891,26 +1086,56 @@
                       }
                     },
                     "then": {
-                      "op": "object",
-                      "fields": {
-                        "project": {
-                          "op": "path",
-                          "path": "stands.draft"
-                        }
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "made",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "path",
+                            "path": "arranged.project"
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "array",
+                        "items": []
                       }
+                    },
+                    "else": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "path": "project"
+                        }
+                      ]
+                    }
+                  },
+                  "change": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "press"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "try"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "stands.draft.says"
                     },
                     "else": {
                       "op": "object",
                       "fields": {
-                        "projects": {
-                          "op": "array",
-                          "items": [
-                            {
-                              "op": "path",
-                              "path": "project"
-                            }
-                          ]
-                        },
                         "archived": {
                           "op": "equals",
                           "left": {
@@ -937,13 +1162,13 @@
             }
           },
           {
-            "name": "arranged",
-            "provider": "arrange-agent-conversation",
+            "name": "noted",
+            "provider": "keep-project-list",
             "when": {
               "op": "equals",
               "left": {
                 "op": "path",
-                "path": "asks.on"
+                "path": "notes.on"
               },
               "right": {
                 "op": "literal",
@@ -953,9 +1178,13 @@
             "expression": {
               "op": "object",
               "fields": {
-                "arrangement": {
+                "projects": {
                   "op": "path",
-                  "path": "asks.arrangement"
+                  "path": "notes.projects"
+                },
+                "change": {
+                  "op": "path",
+                  "path": "notes.change"
                 }
               }
             }
@@ -971,7 +1200,7 @@
                     "op": "equals",
                     "left": {
                       "op": "path",
-                      "path": "asks.on"
+                      "path": "notes.on"
                     },
                     "right": {
                       "op": "literal",
@@ -986,7 +1215,7 @@
                         "op": "type",
                         "value": {
                           "op": "path",
-                          "path": "arranged.code"
+                          "path": "noted.code"
                         }
                       },
                       "right": {
@@ -998,7 +1227,7 @@
                       "op": "equals",
                       "left": {
                         "op": "path",
-                        "path": "arranged.status"
+                        "path": "noted.status"
                       },
                       "right": {
                         "op": "literal",
@@ -1027,6 +1256,10 @@
                       {
                         "op": "path",
                         "path": "arranged.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "noted.code"
                       },
                       {
                         "op": "if",
@@ -1491,21 +1724,25 @@
                 "of": null,
                 "changed": [],
                 "draft": {
-                  "name": "Draft 1",
+                  "name": "Draft 2",
                   "color": "gold",
-                  "start": null,
-                  "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "d216a021-544d-8359-2853-07957657de81"
+                  "says": {
+                    "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "d216a021-544d-8359-2853-07957657de81"
+                  }
                 }
               },
               "parent": null,
               "write": null,
               "arranged": {
                 "code": null,
+                "project": "9fb64252-bd5e-c4f3-96c5-f39c26848734"
+              },
+              "noted": {
                 "status": "KEPT",
-                "project": "3bd140b9-b641-4943-a9ac-ce058a6c1747"
+                "code": null
               },
               "shown": null
             },
@@ -1513,7 +1750,7 @@
               "outcome": "TRYING",
               "check": {
                 "code": null,
-                "opens": "3bd140b9-b641-4943-a9ac-ce058a6c1747",
+                "opens": "9fb64252-bd5e-c4f3-96c5-f39c26848734",
                 "press": "try",
                 "status": "TRYING",
                 "undo": null
@@ -1524,7 +1761,7 @@
             "label": "Two changed files go into the project",
             "given": {
               "press": "keep",
-              "project": "3bd140b9-b641-4943-a9ac-ce058a6c1747"
+              "project": "9fb64252-bd5e-c4f3-96c5-f39c26848734"
             },
             "answers": {
               "stands": {
@@ -1540,11 +1777,12 @@
                 "draft": {
                   "name": "Draft 1",
                   "color": "gold",
-                  "start": null,
-                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "3bd140b9-b641-4943-a9ac-ce058a6c1747"
+                  "says": {
+                    "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "9fb64252-bd5e-c4f3-96c5-f39c26848734"
+                  }
                 }
               },
               "parent": {
@@ -1555,10 +1793,10 @@
                 "code": null,
                 "kept": "YES"
               },
-              "arranged": {
-                "code": null,
+              "arranged": null,
+              "noted": {
                 "status": "KEPT",
-                "project": null
+                "code": null
               },
               "shown": null
             },
@@ -1577,51 +1815,7 @@
             "label": "A draft that changed nothing",
             "given": {
               "press": "keep",
-              "project": "433d2fca-1ba2-42aa-8349-bb26cd4b5452"
-            },
-            "answers": {
-              "stands": {
-                "code": null,
-                "says": null,
-                "offered": "YES",
-                "saved": "YES",
-                "of": "b7316ad7-5f76-ef1d-ec28-af5bac55b870",
-                "changed": [],
-                "draft": {
-                  "name": "Draft 1",
-                  "color": "green",
-                  "start": null,
-                  "source": "sha256:c4b91f92374332e910cacc10207c6be8d50f7f87dfe6514148bb5c788accf749",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "433d2fca-1ba2-42aa-8349-bb26cd4b5452"
-                }
-              },
-              "parent": null,
-              "write": null,
-              "arranged": {
-                "code": null,
-                "status": "KEPT",
-                "project": null
-              },
-              "shown": null
-            },
-            "expect": {
-              "outcome": "KEPT",
-              "check": {
-                "code": null,
-                "opens": "b7316ad7-5f76-ef1d-ec28-af5bac55b870",
-                "press": "keep",
-                "status": "KEPT",
-                "undo": null
-              }
-            }
-          },
-          {
-            "label": "A draft is archived with its changes",
-            "given": {
-              "press": "drop",
-              "project": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c"
+              "project": "9fb64252-bd5e-c4f3-96c5-f39c26848734"
             },
             "answers": {
               "stands": {
@@ -1634,19 +1828,65 @@
                 "draft": {
                   "name": "Draft 1",
                   "color": "gold",
-                  "start": null,
-                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c"
+                  "says": {
+                    "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "9fb64252-bd5e-c4f3-96c5-f39c26848734"
+                  }
                 }
               },
               "parent": null,
               "write": null,
-              "arranged": {
-                "code": null,
+              "arranged": null,
+              "noted": {
                 "status": "KEPT",
-                "project": null
+                "code": null
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "KEPT",
+              "check": {
+                "code": null,
+                "opens": "d216a021-544d-8359-2853-07957657de81",
+                "press": "keep",
+                "status": "KEPT",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "A draft is archived with its changes",
+            "given": {
+              "press": "drop",
+              "project": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "d216a021-544d-8359-2853-07957657de81",
+                "changed": [],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "gold",
+                  "says": {
+                    "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
+                  }
+                }
+              },
+              "parent": null,
+              "write": null,
+              "arranged": null,
+              "noted": {
+                "status": "KEPT",
+                "code": null
               },
               "shown": null
             },
@@ -1664,7 +1904,7 @@
             "label": "A dropped draft opens again",
             "given": {
               "press": "restore",
-              "project": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c"
+              "project": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
             },
             "answers": {
               "stands": {
@@ -1675,21 +1915,22 @@
                 "of": "d216a021-544d-8359-2853-07957657de81",
                 "changed": [],
                 "draft": {
-                  "name": "Draft 3",
+                  "name": "Draft 4",
                   "color": "gold",
-                  "start": null,
-                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "d216a021-544d-8359-2853-07957657de81"
+                  "says": {
+                    "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "d216a021-544d-8359-2853-07957657de81"
+                  }
                 }
               },
               "parent": null,
               "write": null,
-              "arranged": {
-                "code": null,
+              "arranged": null,
+              "noted": {
                 "status": "KEPT",
-                "project": null
+                "code": null
               },
               "shown": null
             },
@@ -1697,7 +1938,7 @@
               "outcome": "TRYING",
               "check": {
                 "code": null,
-                "opens": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c",
+                "opens": "d563ef90-8c9f-dbca-cc98-016fcedf2daa",
                 "press": "restore",
                 "status": "TRYING",
                 "undo": null
@@ -1708,7 +1949,7 @@
             "label": "The project was changed since",
             "given": {
               "press": "keep",
-              "project": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+              "project": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
             },
             "answers": {
               "stands": {
@@ -1724,11 +1965,12 @@
                 "draft": {
                   "name": "Draft 1",
                   "color": "gold",
-                  "start": null,
-                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+                  "says": {
+                    "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
+                  }
                 }
               },
               "parent": {
@@ -1737,6 +1979,7 @@
               },
               "write": null,
               "arranged": null,
+              "noted": null,
               "shown": null
             },
             "expect": {
@@ -1754,7 +1997,7 @@
             "label": "One press keeps the draft’s version",
             "given": {
               "press": "replace",
-              "project": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+              "project": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
             },
             "answers": {
               "stands": {
@@ -1770,11 +2013,12 @@
                 "draft": {
                   "name": "Draft 1",
                   "color": "gold",
-                  "start": null,
-                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+                  "says": {
+                    "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
+                  }
                 }
               },
               "parent": {
@@ -1785,10 +2029,10 @@
                 "code": null,
                 "kept": "YES"
               },
-              "arranged": {
-                "code": null,
+              "arranged": null,
+              "noted": {
                 "status": "KEPT",
-                "project": null
+                "code": null
               },
               "shown": null
             },
@@ -1804,7 +2048,7 @@
             }
           },
           {
-            "label": "Drafts aren’t published yet",
+            "label": "A list whose changes weren’t read",
             "given": {
               "press": "try",
               "project": "d216a021-544d-8359-2853-07957657de81"
@@ -1818,12 +2062,20 @@
                 "of": null,
                 "changed": [],
                 "draft": {
-                  "name": "Draft 1"
+                  "name": "Draft 2",
+                  "color": "gold",
+                  "says": {
+                    "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "d216a021-544d-8359-2853-07957657de81"
+                  }
                 }
               },
               "parent": null,
               "write": null,
               "arranged": null,
+              "noted": null,
               "shown": null
             },
             "expect": {
@@ -1838,10 +2090,10 @@
             }
           },
           {
-            "label": "The command refuses to archive a draft",
+            "label": "A drop that couldn’t reach the estate",
             "given": {
               "press": "drop",
-              "project": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+              "project": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
             },
             "answers": {
               "stands": {
@@ -1850,33 +2102,31 @@
                 "offered": "YES",
                 "saved": "YES",
                 "of": "d216a021-544d-8359-2853-07957657de81",
-                "changed": [
-                  "features/check-saved-project.feature",
-                  "project.json"
-                ],
+                "changed": [],
                 "draft": {
                   "name": "Draft 1",
                   "color": "gold",
-                  "start": null,
-                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
-                  "purpose": "work",
-                  "maker": "person",
-                  "draftOf": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+                  "says": {
+                    "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                    "purpose": "test",
+                    "maker": "person",
+                    "draftOf": "d563ef90-8c9f-dbca-cc98-016fcedf2daa"
+                  }
                 }
               },
               "parent": null,
               "write": null,
-              "arranged": {
-                "code": "AGENT_ARRANGEMENT_REFUSED_HERE",
+              "arranged": null,
+              "noted": {
                 "status": "REFUSED",
-                "project": null
+                "code": "API_UNREACHABLE"
               },
               "shown": null
             },
             "expect": {
               "outcome": "REFUSED",
               "check": {
-                "code": "AGENT_ARRANGEMENT_REFUSED_HERE",
+                "code": "API_UNREACHABLE",
                 "opens": null,
                 "press": "drop",
                 "status": "REFUSED",

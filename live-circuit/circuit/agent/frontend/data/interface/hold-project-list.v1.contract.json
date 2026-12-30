@@ -1,0 +1,178 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "What an engineer says of their projects is kept apart from them, by one estate capability, and read back with them on every device.",
+ "feature": "frontend/data/interface/hold-project-list.v1.feature",
+ "service": {
+  "id": "hold-project-list",
+  "title": "Find my projects as I left them",
+  "consumer": "An engineer",
+  "goal": "Every device lists my projects the same, and a change I made is still there tomorrow.",
+  "surface": "The list of projects, in Project code and beside the conversations.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page puts what the engineer said over the projects as they were read, by the feature’s own rules.",
+    "by": [
+     "ide-js",
+     "run-reads"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The published read lists the projects, and one estate capability keeps each change in a run of the engineer’s.",
+    "by": [
+     "list-agent-conversations",
+     "keep-project-list"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page, the published reads and the estate capability realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Project list",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-conversation-list.v1",
+    "keep-project-list-result.v1"
+   ],
+   "produces": [
+    "project-list-request.v1",
+    "project-list.v1"
+   ],
+   "serves": [
+    "list-as-left",
+    "keep-change",
+    "change-on-its-way",
+    "what-i-said-unread",
+    "list-unread",
+    "change-not-kept"
+   ],
+   "given": [
+    "the engineer’s projects, and what they said of them"
+   ],
+   "when": [
+    "the list is read, or something about it changes"
+   ],
+   "then": [
+    "each project stands as the engineer last left it",
+    "a change that wasn’t kept says why"
+   ],
+   "never": [
+    "send a change while what was said before can’t be read",
+    "show a change as kept before the estate kept it"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "list-agent-conversations",
+   "word": "Project list read",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-list-request.v1"
+   ],
+   "produces": [
+    "agent-conversation-list.v1"
+   ],
+   "serves": [
+    "list-as-left",
+    "change-on-its-way",
+    "what-i-said-unread",
+    "list-unread"
+   ],
+   "given": [
+    "the engineer is signed in"
+   ],
+   "when": [
+    "the list is read"
+   ],
+   "then": [
+    "the engineer’s own projects and conversations are listed"
+   ],
+   "never": [
+    "admit a run",
+    "list another person’s projects"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The list is held to contracts/list.schema.json before it is drawn."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Kept answers",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-list-request.v1"
+   ],
+   "produces": [
+    "keep-project-list-result.v1"
+   ],
+   "serves": [
+    "list-as-left",
+    "keep-change",
+    "change-on-its-way",
+    "what-i-said-unread",
+    "list-unread",
+    "change-not-kept"
+   ],
+   "given": [
+    "the runs the engineer made"
+   ],
+   "when": [
+    "the list is read, or a change is kept"
+   ],
+   "then": [
+    "the newest answer that kept the engineer’s list is found"
+   ],
+   "never": [
+    "admit a run",
+    "read another person’s runs"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "keep-project-list",
+   "word": "List keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-list-request.v1"
+   ],
+   "produces": [
+    "keep-project-list-result.v1"
+   ],
+   "serves": [
+    "keep-change",
+    "change-not-kept"
+   ],
+   "given": [
+    "what was last kept, and one change"
+   ],
+   "when": [
+    "the engineer changes one or more of their projects"
+   ],
+   "then": [
+    "one run keeps the change, and answers with the whole list"
+   ],
+   "never": [
+    "touch a project, its files or its runs",
+    "drop what was said of another project"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
+   }
+  }
+ ]
+}

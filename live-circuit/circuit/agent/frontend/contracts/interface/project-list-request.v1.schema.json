@@ -1,0 +1,148 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-list-request.v1.json",
+ "title": "Find my projects as I left them: the list wanted, or a change to keep",
+ "description": "The engineer’s list of projects as they left it, or one change to it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "asks",
+  "projects",
+  "change",
+  "going",
+  "now"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-list-request.v1"
+  },
+  "asks": {
+   "type": "string",
+   "enum": [
+    "read",
+    "keep"
+   ],
+   "description": "read when the list is wanted, keep when something about it changed."
+  },
+  "projects": {
+   "type": "array",
+   "maxItems": 500,
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Za-z0-9-]{1,120}$"
+   },
+   "description": "The projects the change is for, each by its ID; none when the list is read."
+  },
+  "change": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "archived": {
+     "type": "boolean"
+    },
+    "purpose": {
+     "type": "string",
+     "enum": [
+      "work",
+      "test"
+     ]
+    },
+    "start": {
+     "type": "string",
+     "enum": [
+      "software",
+      "repository",
+      "estate",
+      "run",
+      "empty"
+     ]
+    },
+    "source": {
+     "type": "string",
+     "maxLength": 400
+    },
+    "maker": {
+     "type": "string",
+     "enum": [
+      "person",
+      "agent"
+     ]
+    },
+    "draftOf": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9-]{1,120}$"
+    }
+   },
+   "description": "What is now true of them; null when the list is read."
+  },
+  "going": {
+   "type": "array",
+   "maxItems": 5000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "projectId"
+    ],
+    "properties": {
+     "projectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,120}$"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "archived": {
+      "type": "boolean"
+     },
+     "purpose": {
+      "type": "string",
+      "enum": [
+       "work",
+       "test"
+      ]
+     },
+     "start": {
+      "type": "string",
+      "enum": [
+       "software",
+       "repository",
+       "estate",
+       "run",
+       "empty"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 400
+     },
+     "maker": {
+      "type": "string",
+      "enum": [
+       "person",
+       "agent"
+      ]
+     },
+     "draftOf": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,120}$"
+     }
+    }
+   },
+   "description": "The changes still on their way, one for each project they are for."
+  },
+  "now": {
+   "type": "number",
+   "description": "The time now, in milliseconds since 1970."
+  }
+ }
+}

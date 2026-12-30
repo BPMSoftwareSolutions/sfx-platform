@@ -20,7 +20,7 @@ const digestOf = (files) => 'sha256:' + String(sha256(canonical(files))).replace
 let said = null;
 
 // @capability:open-saved-project.v1 @scenario:open-draft
-// @capability:try-draft.v1 @scenario:try-draft @scenario:drafts-unpublished
+// @capability:try-draft.v1 @scenario:try-draft @scenario:drafts-unread
 /** How a project stands to its drafts: the project it is a draft of, or none, and what the next draft of it is named.
  * @param {any} record @param {any} of @param {any[]} projects @param {Record<string, string>} imported the files the project was imported with */
 export function draftStands(record, of, projects, imported) {
@@ -32,7 +32,7 @@ export function draftStands(record, of, projects, imported) {
 
 const btn = (/** @type {string} */ t, /** @type {string} */ glyph, /** @type {string} */ label, about = '', off = false) =>
   `<button type="button" class="tb" data-t="draft:${t}" title="${esc(about || label)}"${off ? ' disabled' : ''}>${icon(glyph)}<span>${esc(label)}</span></button>`;
-// @capability:try-draft.v1 @scenario:try-draft @scenario:keep-draft @scenario:drop-draft @scenario:drafts-unpublished
+// @capability:try-draft.v1 @scenario:try-draft @scenario:keep-draft @scenario:drop-draft @scenario:drafts-unread
 // @capability:open-saved-project.v1 @scenario:open-draft
 /** The workspace's draft controls: Try in a draft on a project; on a draft, whose it is, Keep and Drop. @param {any} D */
 export function draftTools(D) {
@@ -53,7 +53,7 @@ export function draftNote(D) {
 /** @param {any} on the page: what is on its screen (`now`), its list, and what it reads, runs, saves, opens and draws with */
 export function projectDrafts(on) {
   // @capability:try-draft.v1 @scenario:try-draft @scenario:keep-draft @scenario:drop-draft @scenario:take-back-drop @scenario:project-moved-on
-  //   @scenario:drafts-unpublished @scenario:draft-refused
+  //   @scenario:drafts-unread @scenario:draft-refused
   /** One press on a project's draft, once at a time. @param {string} t */
   return async function press(t) {
     const page = on.now(), D = page?.D.resolution, d = D?.draft, undo = t === 'undo' ? said?.undo : null, what = undo?.press ?? t, id = undo?.project ?? d?.id;
@@ -62,6 +62,8 @@ export function projectDrafts(on) {
     const gives = (/** @type {(step: any) => any} */ answer) => async (/** @type {any} */ step) => { try { if (on.now()?.D.resolution !== D) throw Error('PROJECT_CHANGED'); return { code: null, ...await answer(step) }; } catch (err) { return { code: codeOf(err) }; } };
     /** The project as it stands now, and where it keeps its changes. @type {any} */ let under = null;
     let wrote = false;
+    /** The draft just made, and what making it comes to: null, or the code that says why not. @type {any} */ let made = null;
+    /** @type {Promise<string | null> | null} */ let making = null;
     said = null;
     busy(fill(words.busy[what], { name }));
     const { tryDraft } = await openSej('agent/js/try-draft.sej.json');
@@ -70,10 +72,12 @@ export function projectDrafts(on) {
         if ('asked' in step) return gives(async () => {
           const held = await on.holder.request(step.asked);
           await on.savesDone(d.id);
+          // What an earlier page left on this device unsaved is saved first: the press is the engineer's word for it.
+          if (Object.keys(on.unkept.of(d.id)).length) await on.keepWritten(d.id);
           const { base, files } = D.snapshot, r = d.record;
           return { says: held.ok ? null : held.says, offered: yes(d.offered), saved: yes(!Object.keys(on.unkept.of(d.id)).length), of: back ? back.draftOf : d.of?.id ?? null,
             changed: d.of ? [...new Set([...Object.keys(base), ...Object.keys(files)])].filter((f) => base[f] !== files[f]).sort() : [],
-            draft: { name: d.next, color: r.color, start: r.start ?? null, source: digestOf(files), purpose: r.purpose ?? 'work', maker: MAKER, draftOf: d.id } };
+            draft: { name: d.next, color: r.color, says: { ...(r.start ? { start: r.start } : {}), source: digestOf(files), purpose: r.purpose ?? 'work', maker: MAKER, draftOf: d.id } } };
         })(step);
         d.busy = '';
         if (on.now()?.D.resolution !== D) return null;
@@ -102,13 +106,19 @@ export function projectDrafts(on) {
         wrote = true;
         return { kept: 'YES' };
       }),
-      'arrange-agent-conversation': gives(async ({ arrangement }) => {
-        const command = 'arrange-agent-conversation', r = await started(on.call, on.stream, hostAdmissionOf('arrange-agent-conversation', W.commands.namespace, arrangement)).then((/** @type {any} */ x) => on.holder.command(command, x)), out = r.output, kept = out?.status === 'KEPT';
-        const project = arrangement.project && kept ? out.projectId ?? r.runId : null, changed = new Date().toISOString(), all = on.list().projects;
+      // Its ID is its run's, so what the list keeps of it goes while it is being made.
+      'arrange-agent-conversation': gives((step) => new Promise((ok) => {
+        const command = 'arrange-agent-conversation';
+        making = started(on.call, on.stream, hostAdmissionOf('arrange-agent-conversation', W.commands.namespace, { project: step.project }), (/** @type {string} */ id) => { made = { projectId: id, ...step.project }; ok({ project: id }); })
+          .then((/** @type {any} */ x) => on.holder.command(command, x)).then(({ output, code }) => (output?.status === 'KEPT' ? null : output?.detail ?? output?.code ?? code ?? 'NOT_KEPT'), codeOf);
+        void making.then((code) => ok({ project: null, code }));
+      })),
+      'keep-project-list': gives(async (step) => {
+        const [kept, code] = await Promise.all([on.keeps(step.projects, step.change), making]), all = on.list().projects, says = { archived: false, ...step.change, at: Date.now() };
+        if (code) return { code };
         // The list stands as it was changed here until it is read again.
-        if (project) on.lists([{ projectId: project, archived: false, updatedAt: changed, ...arrangement.project }, ...all]);
-        else if (kept) on.lists(all.map((/** @type {any} */ p) => (p.projectId === id ? { ...p, archived: arrangement.archived } : p)));
-        return { status: out?.status ?? null, project, code: kept ? null : out?.detail ?? out?.code ?? r.code ?? 'NOT_KEPT' };
+        if (kept.status === 'KEPT') on.lists(made ? [{ ...made, ...says }, ...all.filter((/** @type {any} */ p) => p.projectId !== made.projectId)] : all.map((/** @type {any} */ p) => (step.projects.includes(p.projectId) ? { ...p, ...says } : p)));
+        return kept;
       }),
     });
     void on.holder.outcome(ended);

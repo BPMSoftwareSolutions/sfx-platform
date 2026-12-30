@@ -18,9 +18,9 @@
    },
    {
     "side": "backend",
-    "says": "The catalogue keeps each change as one run of the engineer’s, and the list answers with it.",
+    "says": "One estate capability keeps each change in a run of the engineer’s, and the list is read again with it.",
     "by": [
-     "arrange-agent-conversation",
+     "keep-project-list",
      "list-agent-conversations"
     ]
    }
@@ -35,7 +35,7 @@
    "side": "micro-frontend",
    "consumes": [
     "agent-conversation-list.v1",
-    "agent-occurrence.v1"
+    "keep-project-list-result.v1"
    ],
    "produces": [
     "arrange-projects-request.v1",
@@ -48,7 +48,7 @@
     "rename-project",
     "sort-tests",
     "nothing-to-change",
-    "arrange-unpublished",
+    "changes-unread",
     "change-refused"
    ],
    "given": [
@@ -63,7 +63,7 @@
    ],
    "never": [
     "ask the engineer to confirm a change Undo takes back",
-    "show a change as kept before the catalogue kept it"
+    "show a change as kept before the estate kept it"
    ],
    "proven": {
     "by": "fixtures",
@@ -71,15 +71,15 @@
    }
   },
   {
-   "id": "arrange-agent-conversation",
-   "word": "Project arranger",
+   "id": "keep-project-list",
+   "word": "List keeper",
    "kind": "capability",
    "side": "backend",
    "consumes": [
     "arrange-projects-request.v1"
    ],
    "produces": [
-    "agent-occurrence.v1"
+    "keep-project-list-result.v1"
    ],
    "serves": [
     "archive-projects",
@@ -99,12 +99,12 @@
     "one run keeps the change for all of them"
    ],
    "never": [
-    "delete a project, its files or its runs",
-    "change another person’s project"
+    "touch a project, its files or its runs",
+    "drop what was said of another project"
    ],
    "proven": {
     "by": "fixtures",
-    "says": "The catalogue activates it only once its own fixtures hold."
+    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
    }
   },
   {

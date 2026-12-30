@@ -102,7 +102,7 @@
    "name": "Draft {n}",
    "try": "Try in a draft",
    "tryAbout": "Try a change in a draft of this project. The project stays as it is until you keep the draft.",
-   "waits": "Drafts aren’t available yet. The catalogue doesn’t publish them.",
+   "waits": "What you said about your projects couldn’t be read just now, so a draft can’t be kept apart. Reload to try again.",
    "is": "{name}, a draft of {project}",
    "keep": "Keep",
    "keepAbout": "Write what this draft changed into {project}, and archive the draft.",
@@ -123,7 +123,7 @@
     "EMPTY": "{name} changed nothing, so {project} is as it was. The draft is archived.",
     "DROPPED": "{name} is dropped. {project} is as it was.",
     "MOVED": "{project} changed after {name} was started. Keeping it would replace {files}. Nothing is written yet.",
-    "WAITING": "Drafts aren’t available yet. The catalogue doesn’t publish them.",
+    "WAITING": "What you said about your projects couldn’t be read just now, so a draft can’t be kept apart. Reload to try again.",
     "REFUSED": "A draft couldn’t be made ({code}). {project} is as it was.",
     "HELD": "That couldn’t be done ({code}). {name} still holds every change.",
     "TAKEN": "{project} took {n} of {name}’s files, but the draft couldn’t be archived ({code})."
@@ -164,7 +164,8 @@
     "work": "{n} moved to My work."
    },
    "failed": "{n} couldn’t be changed ({code}). They are as they were.",
-   "waits": "Archiving, renaming and moving tests apart aren’t available yet. The catalogue doesn’t publish them.",
+   "waits": "What you archived, renamed or set apart couldn’t be read just now. Every project is listed, and none can be changed until it is.",
+   "again": "Read it again",
    "alike": "You already have",
    "more": "Show {n} more",
    "byAgent": "made by the agent",

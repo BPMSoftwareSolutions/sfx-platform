@@ -487,7 +487,7 @@
           },
           {
             "name": "asks",
-            "provider": "arrange-agent-conversation",
+            "provider": "keep-project-list",
             "when": {
               "op": "equals",
               "left": {
@@ -502,7 +502,11 @@
             "expression": {
               "op": "object",
               "fields": {
-                "arrangement": {
+                "projects": {
+                  "op": "path",
+                  "path": "projects"
+                },
+                "change": {
                   "op": "if",
                   "when": {
                     "op": "equals",
@@ -518,10 +522,6 @@
                   "then": {
                     "op": "object",
                     "fields": {
-                      "projects": {
-                        "op": "path",
-                        "path": "projects"
-                      },
                       "name": {
                         "op": "path",
                         "path": "begin.name"
@@ -562,10 +562,6 @@
                     "then": {
                       "op": "object",
                       "fields": {
-                        "projects": {
-                          "op": "path",
-                          "path": "projects"
-                        },
                         "purpose": {
                           "op": "path",
                           "path": "change"
@@ -575,10 +571,6 @@
                     "else": {
                       "op": "object",
                       "fields": {
-                        "projects": {
-                          "op": "path",
-                          "path": "projects"
-                        },
                         "archived": {
                           "op": "equals",
                           "left": {
@@ -656,83 +648,6 @@
                         "then": {
                           "op": "literal",
                           "value": "NOT_KEPT"
-                        },
-                        "else": {
-                          "op": "literal",
-                          "value": null
-                        }
-                      },
-                      {
-                        "op": "if",
-                        "when": {
-                          "op": "if",
-                          "when": {
-                            "op": "equals",
-                            "left": {
-                              "op": "path",
-                              "path": "begin.sends"
-                            },
-                            "right": {
-                              "op": "literal",
-                              "value": "YES"
-                            }
-                          },
-                          "then": {
-                            "op": "equals",
-                            "left": {
-                              "op": "every",
-                              "from": {
-                                "op": "path",
-                                "path": "projects"
-                              },
-                              "as": "p",
-                              "where": {
-                                "op": "includes",
-                                "in": {
-                                  "op": "if",
-                                  "when": {
-                                    "op": "equals",
-                                    "left": {
-                                      "op": "type",
-                                      "value": {
-                                        "op": "path",
-                                        "path": "asks.projects"
-                                      }
-                                    },
-                                    "right": {
-                                      "op": "literal",
-                                      "value": "array"
-                                    }
-                                  },
-                                  "then": {
-                                    "op": "path",
-                                    "path": "asks.projects"
-                                  },
-                                  "else": {
-                                    "op": "array",
-                                    "items": []
-                                  }
-                                },
-                                "value": {
-                                  "op": "path",
-                                  "from": "p",
-                                  "path": ""
-                                }
-                              }
-                            },
-                            "right": {
-                              "op": "literal",
-                              "value": false
-                            }
-                          },
-                          "else": {
-                            "op": "literal",
-                            "value": false
-                          }
-                        },
-                        "then": {
-                          "op": "literal",
-                          "value": "ANSWER_DEPARTS_FROM_CONTRACT"
                         },
                         "else": {
                           "op": "literal",
@@ -1144,7 +1059,7 @@
             "given": {
               "change": "archive",
               "projects": [
-                "20c15ac4-ebdc-cdc4-5f8b-5f4efdf6b0b1"
+                "08caad08-4ea2-7aec-b0e3-b64003d41a10"
               ],
               "name": null
             },
@@ -1153,17 +1068,14 @@
                 "code": null,
                 "says": null,
                 "offered": "YES",
-                "was": "Start check · compile"
+                "was": "is-odd · a80ee0d8"
               },
               "shown": {
                 "code": null
               },
               "asks": {
-                "code": null,
                 "status": "KEPT",
-                "projects": [
-                  "20c15ac4-ebdc-cdc4-5f8b-5f4efdf6b0b1"
-                ]
+                "code": null
               },
               "listed": {
                 "code": null
@@ -1184,7 +1096,7 @@
             "given": {
               "change": "restore",
               "projects": [
-                "20c15ac4-ebdc-cdc4-5f8b-5f4efdf6b0b1"
+                "08caad08-4ea2-7aec-b0e3-b64003d41a10"
               ],
               "name": null
             },
@@ -1193,17 +1105,14 @@
                 "code": null,
                 "says": null,
                 "offered": "YES",
-                "was": "Start check · compile"
+                "was": "is-odd · a80ee0d8"
               },
               "shown": {
                 "code": null
               },
               "asks": {
-                "code": null,
                 "status": "KEPT",
-                "projects": [
-                  "20c15ac4-ebdc-cdc4-5f8b-5f4efdf6b0b1"
-                ]
+                "code": null
               },
               "listed": {
                 "code": null
@@ -1224,26 +1133,23 @@
             "given": {
               "change": "rename",
               "projects": [
-                "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                "08caad08-4ea2-7aec-b0e3-b64003d41a10"
               ],
-              "name": "Empty project · test"
+              "name": "is-odd · a80ee0d8"
             },
             "answers": {
               "form": {
                 "code": null,
                 "says": null,
                 "offered": "YES",
-                "was": "Start check · empty"
+                "was": "is-odd by hand"
               },
               "shown": {
                 "code": null
               },
               "asks": {
-                "code": null,
                 "status": "KEPT",
-                "projects": [
-                  "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
-                ]
+                "code": null
               },
               "listed": {
                 "code": null
@@ -1264,29 +1170,14 @@
             "given": {
               "change": "test",
               "projects": [
-                "20c15ac4-ebdc-cdc4-5f8b-5f4efdf6b0b1",
-                "e063014f-bb62-de44-bd85-c2d8a8a81b8b",
                 "d216a021-544d-8359-2853-07957657de81",
-                "4965fb71-b08b-601e-a995-0a2c24268f10",
                 "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
-                "6c8b6aca-ca73-2cac-e3bd-2fea6536e29d",
-                "1b8d911b-3891-4fd2-0a49-32686d726ae8",
-                "b7316ad7-5f76-ef1d-ec28-af5bac55b870",
-                "548bd8b2-0afa-50c0-4720-aed53dc681ea",
-                "39b3b8f4-1ce9-ffc0-653c-28a4c1b40723",
                 "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
-                "d851ecea-8c5e-da69-67e4-688b5937b4dc",
                 "5f8483d0-8ee8-715c-8c84-7f5fffed3857",
-                "52ff2317-6757-0b8c-be81-c72cbe7abf2e",
-                "21262ddd-ab16-9031-30e1-9ab61463310f",
-                "527c0d91-70ea-d736-284a-4d8e98e7b8c0",
-                "bf7a0db5-01ab-6e01-92d3-7d5be58ac096",
-                "fa949193-f5b5-e06e-8509-1d3df6a6476d",
-                "eb2d274c-6ab2-c15f-2f55-fd4c33bad9ce",
+                "b7316ad7-5f76-ef1d-ec28-af5bac55b870",
                 "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
-                "138552b2-e010-7880-5bb3-c7e81f0039de",
                 "0840ef40-0555-92d8-f457-428e88b25df1",
-                "7c05b4f6-989b-2e96-4763-c845a87ec3c7"
+                "138552b2-e010-7880-5bb3-c7e81f0039de"
               ],
               "name": null
             },
@@ -1295,39 +1186,14 @@
                 "code": null,
                 "says": null,
                 "offered": "YES",
-                "was": "Start check · compile"
+                "was": "Start check · input"
               },
               "shown": {
                 "code": null
               },
               "asks": {
-                "code": null,
                 "status": "KEPT",
-                "projects": [
-                  "20c15ac4-ebdc-cdc4-5f8b-5f4efdf6b0b1",
-                  "e063014f-bb62-de44-bd85-c2d8a8a81b8b",
-                  "d216a021-544d-8359-2853-07957657de81",
-                  "4965fb71-b08b-601e-a995-0a2c24268f10",
-                  "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
-                  "6c8b6aca-ca73-2cac-e3bd-2fea6536e29d",
-                  "1b8d911b-3891-4fd2-0a49-32686d726ae8",
-                  "b7316ad7-5f76-ef1d-ec28-af5bac55b870",
-                  "548bd8b2-0afa-50c0-4720-aed53dc681ea",
-                  "39b3b8f4-1ce9-ffc0-653c-28a4c1b40723",
-                  "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
-                  "d851ecea-8c5e-da69-67e4-688b5937b4dc",
-                  "5f8483d0-8ee8-715c-8c84-7f5fffed3857",
-                  "52ff2317-6757-0b8c-be81-c72cbe7abf2e",
-                  "21262ddd-ab16-9031-30e1-9ab61463310f",
-                  "527c0d91-70ea-d736-284a-4d8e98e7b8c0",
-                  "bf7a0db5-01ab-6e01-92d3-7d5be58ac096",
-                  "fa949193-f5b5-e06e-8509-1d3df6a6476d",
-                  "eb2d274c-6ab2-c15f-2f55-fd4c33bad9ce",
-                  "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
-                  "138552b2-e010-7880-5bb3-c7e81f0039de",
-                  "0840ef40-0555-92d8-f457-428e88b25df1",
-                  "7c05b4f6-989b-2e96-4763-c845a87ec3c7"
-                ]
+                "code": null
               },
               "listed": {
                 "code": null
@@ -1348,16 +1214,16 @@
             "given": {
               "change": "rename",
               "projects": [
-                "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                "08caad08-4ea2-7aec-b0e3-b64003d41a10"
               ],
-              "name": "Empty project · test"
+              "name": "is-odd · a80ee0d8"
             },
             "answers": {
               "form": {
                 "code": null,
                 "says": null,
                 "offered": "YES",
-                "was": "Empty project · test"
+                "was": "is-odd · a80ee0d8"
               },
               "shown": null,
               "asks": null,
@@ -1375,11 +1241,11 @@
             }
           },
           {
-            "label": "A catalogue without the change",
+            "label": "A list whose changes weren’t read",
             "given": {
               "change": "archive",
               "projects": [
-                "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                "08caad08-4ea2-7aec-b0e3-b64003d41a10"
               ],
               "name": null
             },
@@ -1388,7 +1254,7 @@
                 "code": null,
                 "says": null,
                 "offered": "NO",
-                "was": "Start check · empty"
+                "was": "is-odd · a80ee0d8"
               },
               "shown": null,
               "asks": null,
@@ -1406,7 +1272,7 @@
             }
           },
           {
-            "label": "A change the command refuses",
+            "label": "A change that couldn’t reach the estate",
             "given": {
               "change": "archive",
               "projects": [
@@ -1419,15 +1285,14 @@
                 "code": null,
                 "says": null,
                 "offered": "YES",
-                "was": "Empty project · test"
+                "was": "Start check · empty"
               },
               "shown": {
                 "code": null
               },
               "asks": {
-                "code": "AGENT_ARRANGEMENT_REFUSED_HERE",
                 "status": "REFUSED",
-                "projects": null
+                "code": "API_UNREACHABLE"
               },
               "listed": null,
               "put": {
@@ -1438,7 +1303,7 @@
               "outcome": "REFUSED",
               "check": {
                 "change": "archive",
-                "code": "AGENT_ARRANGEMENT_REFUSED_HERE",
+                "code": "API_UNREACHABLE",
                 "status": "REFUSED",
                 "undo": null
               }

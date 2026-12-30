@@ -18,7 +18,7 @@ Feature: Try a change as a draft
       | KEPT    | success        | The project holds what the draft changed, and the draft is archived.                                            | ended.status is "KEPT"    |
       | DROPPED | success        | The project is as it was, and the draft is archived.                                                            | ended.status is "DROPPED" |
       | MOVED   | failure        | The project changed after the draft was started. Name the files that would be replaced, and write none of them. | ended.status is "MOVED"   |
-      | WAITING | failure        | The catalogue doesn’t publish drafts yet. Say so, and send nothing.                                             | ended.status is "WAITING" |
+      | WAITING | failure        | What the engineer said of the projects couldn’t be read. Say so, and send nothing.                              | ended.status is "WAITING" |
       | REFUSED | failure        | It couldn’t be done. Say why, and leave the draft open.                                                         | ended.status is "REFUSED" |
     And it calls its providers
       | step     | provider                             | kind       | takes                            | spec                                 | what it is asked for                                                                                                                          |
@@ -27,13 +27,15 @@ Feature: Try a change as a draft
       | parent   | read-agent-project                   | capability | of                               | read-agent-project                   | Only when begin.reads is "YES", read the project as it stands now, and say whether it changed after the draft was started.                    |
       | settles  | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide whether the draft’s files are written into the project.                                                                                |
       | write    | send-agent-message                   | capability | into, files                      | send-agent-message                   | Only when settles.writes is "YES", save the files the draft changed in the project, and read each of them back.                               |
-      | asks     | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide what is asked of the list: a new draft, or the draft put away or brought back.                                                         |
-      | arranged | arrange-agent-conversation           | capability | arrangement                      | arrange-agent-conversation           | Only when asks.on is "YES", make the draft, archive it or restore it.                                                                         |
+      | asks     | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide whether a draft is made, put away or brought back.                                                                                     |
+      | arranged | arrange-agent-conversation           | capability | project                          | arrange-agent-conversation           | Only when asks.makes is "YES", start making the draft, and answer its ID as soon as identity gives it one.                                    |
+      | notes    | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide what is kept with the engineer’s list: whose draft it is, or that it is put away or brought back.                                      |
+      | noted    | keep-project-list                    | capability | projects, change                 | keep-project-list                    | Only when notes.on is "YES", keep it with the list, and wait until a new draft is made.                                                       |
       | came     | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide what opens, and what Undo would send.                                                                                                  |
       | shown    | ide-js                               | module     | opens, status, undo, code, files | ide-js                               | Open the draft or its project, or say in the draft what stands in the way.                                                                    |
       | ended    | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Say what the press came to.                                                                                                                   |
 
-  @scenario:try-draft @providers:ide-js,arrange-agent-conversation
+  @scenario:try-draft @providers:ide-js,arrange-agent-conversation,keep-project-list
   Scenario: Try a change without touching the project
     Given I have a project open
     When I press Try in a draft
@@ -44,8 +46,9 @@ Feature: Try a change as a draft
     Examples: the fixtures that prove it
       | fixture                             |
       | A project’s draft is made and opens |
+      | A project’s draft is made and opens |
 
-  @scenario:keep-draft @providers:ide-js,read-agent-project,send-agent-message,arrange-agent-conversation
+  @scenario:keep-draft @providers:ide-js,read-agent-project,send-agent-message,keep-project-list
   Scenario: Keep a draft that worked
     Given a draft changed some of its project’s files
     When I press Keep
@@ -57,8 +60,10 @@ Feature: Try a change as a draft
       | fixture                               |
       | Two changed files go into the project |
       | A draft that changed nothing          |
+      | Two changed files go into the project |
+      | A draft that changed nothing          |
 
-  @scenario:drop-draft @providers:ide-js,arrange-agent-conversation
+  @scenario:drop-draft @providers:ide-js,keep-project-list
   Scenario: Drop a draft that didn’t
     Given a draft I no longer want
     When I press Drop
@@ -69,8 +74,9 @@ Feature: Try a change as a draft
     Examples: the fixtures that prove it
       | fixture                              |
       | A draft is archived with its changes |
+      | A draft is archived with its changes |
 
-  @scenario:take-back-drop @providers:ide-js,arrange-agent-conversation
+  @scenario:take-back-drop @providers:ide-js,keep-project-list
   Scenario: Take back a dropped draft
     Given I just dropped a draft
     When I press Undo
@@ -78,6 +84,7 @@ Feature: Try a change as a draft
 
     Examples: the fixtures that prove it
       | fixture                     |
+      | A dropped draft opens again |
       | A dropped draft opens again |
 
   @scenario:project-moved-on @providers:ide-js,read-agent-project
@@ -91,28 +98,32 @@ Feature: Try a change as a draft
       | fixture                             |
       | The project was changed since       |
       | One press keeps the draft’s version |
+      | The project was changed since       |
+      | One press keeps the draft’s version |
 
-  @scenario:drafts-unpublished @providers:ide-js
-  Scenario: Be told when drafts aren’t available yet
-    Given the catalogue doesn’t publish drafts yet
+  @scenario:drafts-unread @providers:ide-js
+  Scenario: Be told when a draft can’t be tried just now
+    Given what I said of my projects couldn’t be read
     When I look at Try in a draft
     Then it stays unlit and says so
     And nothing is sent
 
     Examples: the fixtures that prove it
-      | fixture                     |
-      | Drafts aren’t published yet |
+      | fixture                           |
+      | A list whose changes weren’t read |
+      | A list whose changes weren’t read |
 
-  @scenario:draft-refused @providers:ide-js,arrange-agent-conversation
+  @scenario:draft-refused @providers:ide-js,arrange-agent-conversation,keep-project-list
   Scenario: See why a draft couldn’t be made, kept or dropped
-    Given the command or a save is refused
+    Given the change or a save is refused
     When its answer comes back
     Then the draft or project stays open, and the code says why
     And nothing I wrote is lost
 
     Examples: the fixtures that prove it
-      | fixture                                |
-      | The command refuses to archive a draft |
+      | fixture                               |
+      | A drop that couldn’t reach the estate |
+      | A drop that couldn’t reach the estate |
 
     #@map stands.asked = {contractId:"try-draft-request.v1",press:press,project:project}
     #@rule begin.tries = equals(press,"try")
@@ -127,10 +138,14 @@ Feature: Try a change as a draft
     #@map write.into = stands.of
     #@map write.files = begin.files
     #@rule asks.stopped = find([settles.stopped,write.code,if(and(equals(settles.writes,"YES"),equals(equals(write.kept,"YES"),false)),"NOT_KEPT",null)],x,equals(type(x),"string"))
-    #@rule asks = {stopped:stopped,on:if(and(equals(begin.goes,"YES"),equals(settles.moved,"NO"),equals(type(stopped),"null")),"YES","NO"),arrangement:if(equals(press,"try"),{project:stands.draft},{projects:[project],archived:equals(equals(press,"restore"),false)})}
-    #@map arranged.arrangement = asks.arrangement
-    #@rule came.done = and(equals(asks.on,"YES"),equals(type(arranged.code),"null"),equals(arranged.status,"KEPT"))
-    #@rule came.code = find([asks.stopped,arranged.code,if(and(equals(asks.on,"YES"),equals(done,false)),"NOT_KEPT",null)],x,equals(type(x),"string"))
+    #@rule asks = {stopped:stopped,on:if(and(equals(begin.goes,"YES"),equals(settles.moved,"NO"),equals(type(stopped),"null")),"YES","NO"),makes:if(and(equals(press,"try"),equals(begin.goes,"YES"),equals(type(stopped),"null")),"YES","NO")}
+    #@map arranged.project = {name:stands.draft.name,color:stands.draft.color}
+    #@rule notes.made = and(equals(type(arranged.code),"null"),equals(type(arranged.project),"string"))
+    #@rule notes = {on:if(and(equals(asks.on,"YES"),or(equals(asks.makes,"NO"),made)),"YES","NO"),projects:if(equals(press,"try"),if(made,[arranged.project],[]),[project]),change:if(equals(press,"try"),stands.draft.says,{archived:equals(equals(press,"restore"),false)})}
+    #@map noted.projects = notes.projects
+    #@map noted.change = notes.change
+    #@rule came.done = and(equals(notes.on,"YES"),equals(type(noted.code),"null"),equals(noted.status,"KEPT"))
+    #@rule came.code = find([asks.stopped,arranged.code,noted.code,if(and(equals(asks.on,"YES"),equals(done,false)),"NOT_KEPT",null)],x,equals(type(x),"string"))
     #@rule came.status = if(equals(type(code),"string"),"REFUSED",if(equals(begin.waits,"YES"),"WAITING",if(equals(settles.moved,"YES"),"MOVED",if(or(equals(press,"try"),equals(press,"restore")),"TRYING",if(equals(press,"drop"),"DROPPED","KEPT")))))
     #@rule came = {status:status,code:code,opens:if(done,if(equals(press,"try"),arranged.project,if(equals(press,"restore"),project,stands.of)),null),undo:if(and(done,equals(press,"drop")),{press:"restore",project:project},null)}
     #@map shown.opens = came.opens
@@ -140,12 +155,12 @@ Feature: Try a change as a draft
     #@map shown.files = begin.files
     #@rule ended = {contractId:"tried-draft.v1",status:came.status,press:press,opens:came.opens,files:begin.files,undo:came.undo,code:came.code}
     #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","press","opens","files","undo","code"],"properties":{"contractId":{"const":"tried-draft.v1"},"status":{"type":"string","enum":["TRYING","KEPT","DROPPED","MOVED","WAITING","REFUSED"]},"press":{"type":"string","enum":["try","keep","replace","drop","restore"]},"opens":{"type":["string","null"]},"files":{"type":"array","items":{"type":"string"}},"undo":{"type":["object","null"]},"code":{"type":["string","null"]}}}
-    #@case {"label":"A project’s draft is made and opens","given":{"press":"try","project":"d216a021-544d-8359-2853-07957657de81"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":null,"changed":[],"draft":{"name":"Draft 1","color":"gold","start":null,"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"work","maker":"person","draftOf":"d216a021-544d-8359-2853-07957657de81"}},"parent":null,"write":null,"arranged":{"code":null,"status":"KEPT","project":"3bd140b9-b641-4943-a9ac-ce058a6c1747"},"shown":null},"outcome":"TRYING","check":{"code":null,"opens":"3bd140b9-b641-4943-a9ac-ce058a6c1747","press":"try","status":"TRYING","undo":null}}
-    #@case {"label":"Two changed files go into the project","given":{"press":"keep","project":"3bd140b9-b641-4943-a9ac-ce058a6c1747"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":["features/check-saved-project.feature","project.json"],"draft":{"name":"Draft 1","color":"gold","start":null,"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"work","maker":"person","draftOf":"3bd140b9-b641-4943-a9ac-ce058a6c1747"}},"parent":{"code":null,"moved":"NO"},"write":{"code":null,"kept":"YES"},"arranged":{"code":null,"status":"KEPT","project":null},"shown":null},"outcome":"KEPT","check":{"code":null,"opens":"d216a021-544d-8359-2853-07957657de81","press":"keep","status":"KEPT","undo":null}}
-    #@case {"label":"A draft that changed nothing","given":{"press":"keep","project":"433d2fca-1ba2-42aa-8349-bb26cd4b5452"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"b7316ad7-5f76-ef1d-ec28-af5bac55b870","changed":[],"draft":{"name":"Draft 1","color":"green","start":null,"source":"sha256:c4b91f92374332e910cacc10207c6be8d50f7f87dfe6514148bb5c788accf749","purpose":"work","maker":"person","draftOf":"433d2fca-1ba2-42aa-8349-bb26cd4b5452"}},"parent":null,"write":null,"arranged":{"code":null,"status":"KEPT","project":null},"shown":null},"outcome":"KEPT","check":{"code":null,"opens":"b7316ad7-5f76-ef1d-ec28-af5bac55b870","press":"keep","status":"KEPT","undo":null}}
-    #@case {"label":"A draft is archived with its changes","given":{"press":"drop","project":"3f0196e0-83ad-4f9d-b9d3-898ef35d316c"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":[],"draft":{"name":"Draft 1","color":"gold","start":null,"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"work","maker":"person","draftOf":"3f0196e0-83ad-4f9d-b9d3-898ef35d316c"}},"parent":null,"write":null,"arranged":{"code":null,"status":"KEPT","project":null},"shown":null},"outcome":"DROPPED","check":{"code":null,"opens":"d216a021-544d-8359-2853-07957657de81","press":"drop","status":"DROPPED"}}
-    #@case {"label":"A dropped draft opens again","given":{"press":"restore","project":"3f0196e0-83ad-4f9d-b9d3-898ef35d316c"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":[],"draft":{"name":"Draft 3","color":"gold","start":null,"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"work","maker":"person","draftOf":"d216a021-544d-8359-2853-07957657de81"}},"parent":null,"write":null,"arranged":{"code":null,"status":"KEPT","project":null},"shown":null},"outcome":"TRYING","check":{"code":null,"opens":"3f0196e0-83ad-4f9d-b9d3-898ef35d316c","press":"restore","status":"TRYING","undo":null}}
-    #@case {"label":"The project was changed since","given":{"press":"keep","project":"d106e4da-10d3-45d8-bbf5-fb828a2e3743"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":["features/check-saved-project.feature","project.json"],"draft":{"name":"Draft 1","color":"gold","start":null,"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"work","maker":"person","draftOf":"d106e4da-10d3-45d8-bbf5-fb828a2e3743"}},"parent":{"code":null,"moved":"YES"},"write":null,"arranged":null,"shown":null},"outcome":"MOVED","check":{"code":null,"opens":null,"press":"keep","status":"MOVED","undo":null}}
-    #@case {"label":"One press keeps the draft’s version","given":{"press":"replace","project":"d106e4da-10d3-45d8-bbf5-fb828a2e3743"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":["features/check-saved-project.feature","project.json"],"draft":{"name":"Draft 1","color":"gold","start":null,"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"work","maker":"person","draftOf":"d106e4da-10d3-45d8-bbf5-fb828a2e3743"}},"parent":{"code":null,"moved":"YES"},"write":{"code":null,"kept":"YES"},"arranged":{"code":null,"status":"KEPT","project":null},"shown":null},"outcome":"KEPT","check":{"code":null,"opens":"d216a021-544d-8359-2853-07957657de81","press":"replace","status":"KEPT","undo":null}}
-    #@case {"label":"Drafts aren’t published yet","given":{"press":"try","project":"d216a021-544d-8359-2853-07957657de81"},"answers":{"stands":{"code":null,"says":null,"offered":"NO","saved":"YES","of":null,"changed":[],"draft":{"name":"Draft 1"}},"parent":null,"write":null,"arranged":null,"shown":null},"outcome":"WAITING","check":{"code":null,"opens":null,"press":"try","status":"WAITING","undo":null}}
-    #@case {"label":"The command refuses to archive a draft","given":{"press":"drop","project":"d106e4da-10d3-45d8-bbf5-fb828a2e3743"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":["features/check-saved-project.feature","project.json"],"draft":{"name":"Draft 1","color":"gold","start":null,"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"work","maker":"person","draftOf":"d106e4da-10d3-45d8-bbf5-fb828a2e3743"}},"parent":null,"write":null,"arranged":{"code":"AGENT_ARRANGEMENT_REFUSED_HERE","status":"REFUSED","project":null},"shown":null},"outcome":"REFUSED","check":{"code":"AGENT_ARRANGEMENT_REFUSED_HERE","opens":null,"press":"drop","status":"REFUSED","undo":null}}
+    #@case {"label":"A project’s draft is made and opens","given":{"press":"try","project":"d216a021-544d-8359-2853-07957657de81"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":null,"changed":[],"draft":{"name":"Draft 2","color":"gold","says":{"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"test","maker":"person","draftOf":"d216a021-544d-8359-2853-07957657de81"}}},"parent":null,"write":null,"arranged":{"code":null,"project":"9fb64252-bd5e-c4f3-96c5-f39c26848734"},"noted":{"status":"KEPT","code":null},"shown":null},"outcome":"TRYING","check":{"code":null,"opens":"9fb64252-bd5e-c4f3-96c5-f39c26848734","press":"try","status":"TRYING","undo":null}}
+    #@case {"label":"Two changed files go into the project","given":{"press":"keep","project":"9fb64252-bd5e-c4f3-96c5-f39c26848734"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":["features/check-saved-project.feature","project.json"],"draft":{"name":"Draft 1","color":"gold","says":{"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"test","maker":"person","draftOf":"9fb64252-bd5e-c4f3-96c5-f39c26848734"}}},"parent":{"code":null,"moved":"NO"},"write":{"code":null,"kept":"YES"},"arranged":null,"noted":{"status":"KEPT","code":null},"shown":null},"outcome":"KEPT","check":{"code":null,"opens":"d216a021-544d-8359-2853-07957657de81","press":"keep","status":"KEPT","undo":null}}
+    #@case {"label":"A draft that changed nothing","given":{"press":"keep","project":"9fb64252-bd5e-c4f3-96c5-f39c26848734"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":[],"draft":{"name":"Draft 1","color":"gold","says":{"source":"sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee","purpose":"test","maker":"person","draftOf":"9fb64252-bd5e-c4f3-96c5-f39c26848734"}}},"parent":null,"write":null,"arranged":null,"noted":{"status":"KEPT","code":null},"shown":null},"outcome":"KEPT","check":{"code":null,"opens":"d216a021-544d-8359-2853-07957657de81","press":"keep","status":"KEPT","undo":null}}
+    #@case {"label":"A draft is archived with its changes","given":{"press":"drop","project":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":[],"draft":{"name":"Draft 1","color":"gold","says":{"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"test","maker":"person","draftOf":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"}}},"parent":null,"write":null,"arranged":null,"noted":{"status":"KEPT","code":null},"shown":null},"outcome":"DROPPED","check":{"code":null,"opens":"d216a021-544d-8359-2853-07957657de81","press":"drop","status":"DROPPED"}}
+    #@case {"label":"A dropped draft opens again","given":{"press":"restore","project":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":[],"draft":{"name":"Draft 4","color":"gold","says":{"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"test","maker":"person","draftOf":"d216a021-544d-8359-2853-07957657de81"}}},"parent":null,"write":null,"arranged":null,"noted":{"status":"KEPT","code":null},"shown":null},"outcome":"TRYING","check":{"code":null,"opens":"d563ef90-8c9f-dbca-cc98-016fcedf2daa","press":"restore","status":"TRYING","undo":null}}
+    #@case {"label":"The project was changed since","given":{"press":"keep","project":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":["features/check-saved-project.feature","project.json"],"draft":{"name":"Draft 1","color":"gold","says":{"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"test","maker":"person","draftOf":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"}}},"parent":{"code":null,"moved":"YES"},"write":null,"arranged":null,"noted":null,"shown":null},"outcome":"MOVED","check":{"code":null,"opens":null,"press":"keep","status":"MOVED","undo":null}}
+    #@case {"label":"One press keeps the draft’s version","given":{"press":"replace","project":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":["features/check-saved-project.feature","project.json"],"draft":{"name":"Draft 1","color":"gold","says":{"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"test","maker":"person","draftOf":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"}}},"parent":{"code":null,"moved":"YES"},"write":{"code":null,"kept":"YES"},"arranged":null,"noted":{"status":"KEPT","code":null},"shown":null},"outcome":"KEPT","check":{"code":null,"opens":"d216a021-544d-8359-2853-07957657de81","press":"replace","status":"KEPT","undo":null}}
+    #@case {"label":"A list whose changes weren’t read","given":{"press":"try","project":"d216a021-544d-8359-2853-07957657de81"},"answers":{"stands":{"code":null,"says":null,"offered":"NO","saved":"YES","of":null,"changed":[],"draft":{"name":"Draft 2","color":"gold","says":{"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"test","maker":"person","draftOf":"d216a021-544d-8359-2853-07957657de81"}}},"parent":null,"write":null,"arranged":null,"noted":null,"shown":null},"outcome":"WAITING","check":{"code":null,"opens":null,"press":"try","status":"WAITING","undo":null}}
+    #@case {"label":"A drop that couldn’t reach the estate","given":{"press":"drop","project":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"},"answers":{"stands":{"code":null,"says":null,"offered":"YES","saved":"YES","of":"d216a021-544d-8359-2853-07957657de81","changed":[],"draft":{"name":"Draft 1","color":"gold","says":{"source":"sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f","purpose":"test","maker":"person","draftOf":"d563ef90-8c9f-dbca-cc98-016fcedf2daa"}}},"parent":null,"write":null,"arranged":null,"noted":{"status":"REFUSED","code":"API_UNREACHABLE"},"shown":null},"outcome":"REFUSED","check":{"code":"API_UNREACHABLE","opens":null,"press":"drop","status":"REFUSED","undo":null}}

@@ -1,0 +1,100 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/keep-project-list-result.v1.json",
+ "title": "Keep what I say about my projects: the answer",
+ "description": "What the estate capability keep-project-list answers: the engineer’s whole list as it now stands.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "list",
+  "projects"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "keep-project-list-result.v1"
+  },
+  "status": {
+   "enum": [
+    "KEPT",
+    "REFUSED"
+   ]
+  },
+  "code": {
+   "enum": [
+    "NOTHING_CHANGED",
+    "ONE_NAME_FOR_SEVERAL",
+    "PROJECT_NAME_BLANK",
+    "DRAFT_OF_ITSELF",
+    null
+   ]
+  },
+  "list": {
+   "enum": [
+    "projects",
+    "check"
+   ],
+   "description": "projects for the engineer’s own list, check for one only tried."
+  },
+  "projects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "projectId"
+    ],
+    "properties": {
+     "projectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,120}$"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "archived": {
+      "type": "boolean"
+     },
+     "purpose": {
+      "type": "string",
+      "enum": [
+       "work",
+       "test"
+      ]
+     },
+     "start": {
+      "type": "string",
+      "enum": [
+       "software",
+       "repository",
+       "estate",
+       "run",
+       "empty"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 400
+     },
+     "maker": {
+      "type": "string",
+      "enum": [
+       "person",
+       "agent"
+      ]
+     },
+     "draftOf": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,120}$"
+     },
+     "at": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/prepare-capability-declaration-request.v1.json",
+ "title": "A saved feature, the circuit compiled from it, and where it is declared.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "circuit",
+  "feature",
+  "title",
+  "namespaceId",
+  "capabilityId",
+  "scenarioId"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "prepare-capability-declaration-request.v1"
+  },
+  "circuit": {
+   "type": "object",
+   "description": "The circuit compiled from the saved feature."
+  },
+  "feature": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The saved canonical feature, exactly."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "description": "The name people read."
+  },
+  "namespaceId": {
+   "type": "string",
+   "minLength": 1,
+   "description": "Where it is declared."
+  },
+  "capabilityId": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]{1,120}$",
+   "description": "Its ID, the same as the circuit’s."
+  },
+  "scenarioId": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]{1,120}$",
+   "description": "Its one scenario, named as it is."
+  },
+  "replaces": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The digest of the declaration it replaces. Nothing for a first release."
+  }
+ }
+}

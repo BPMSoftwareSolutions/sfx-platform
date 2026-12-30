@@ -22,6 +22,7 @@ Use the recorded revision and outcome when assessing a claim.
 | --- | --- |
 | Browser and desktop | [Shared shell observations](../app-parity/observed/), [experience evidence](../capability-experience/evidence/) and [visual references](../visual-assets/) |
 | Estate capability creation | [MongoDB Document Store, 2026-12-30](../maintenance/mongodb-document-store-2026-12-30.md) connects the [first release guide](../maintenance/create-estate-capability.md) to provider reviews, publication, activation, readback and live keep, reuse and read runs. |
+| Estate capability with no provider | [Keep Project List, 2026-12-30](../maintenance/keep-project-list-2026-12-30.md) connects its feature and cases to its receipts, fresh runs and first consumer. |
 | Estate capability repair | [Store Credential, 2026-12-30](../maintenance/store-credential-2026-12-30.md) connects the [maintenance lifecycle](../maintenance/estate-capability-lifecycle.md) to the projects, failed traces, restoration and verified receipts. |
 | Maintenance and catalogue | [Design](../maintenance/design/), [recorded checks by date](../maintenance/evidence/) and [earlier ontology screens](../ontology-maintenance/evidence/) |
 | Run analysis | [Design](../run-analysis/design/), [timing queries and measurements](../run-circuit-performance/) and [circuit mapping traces](../circuit-mapping-trace-2026-09-23/) |

@@ -18,9 +18,10 @@
    },
    {
     "side": "backend",
-    "says": "The catalogue makes, archives and restores the draft, reads the project as it stands, and saves the files it takes.",
+    "says": "The catalogue makes the draft, reads the project as it stands, and saves the files it takes. One estate capability keeps whose draft it is, and whether it is put away.",
     "by": [
      "arrange-agent-conversation",
+     "keep-project-list",
      "read-agent-project",
      "send-agent-message"
     ]
@@ -36,7 +37,8 @@
    "side": "micro-frontend",
    "consumes": [
     "agent-occurrence.v1",
-    "agent-project-code.v1"
+    "agent-project-code.v1",
+    "keep-project-list-result.v1"
    ],
    "produces": [
     "try-draft-request.v1",
@@ -48,7 +50,7 @@
     "drop-draft",
     "take-back-drop",
     "project-moved-on",
-    "drafts-unpublished",
+    "drafts-unread",
     "draft-refused"
    ],
    "given": [
@@ -83,26 +85,59 @@
    ],
    "serves": [
     "try-draft",
+    "draft-refused"
+   ],
+   "given": [
+    "a draft’s name"
+   ],
+   "when": [
+    "the engineer presses Try in a draft"
+   ],
+   "then": [
+    "the draft is made, and is known by the ID of the run that made it"
+   ],
+   "never": [
+    "change the project it is a draft of"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold."
+   }
+  },
+  {
+   "id": "keep-project-list",
+   "word": "List keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "try-draft-request.v1"
+   ],
+   "produces": [
+    "keep-project-list-result.v1"
+   ],
+   "serves": [
+    "try-draft",
     "keep-draft",
     "drop-draft",
     "take-back-drop",
     "draft-refused"
    ],
    "given": [
-    "a draft to make, archive or restore"
+    "a draft, and what is now true of it"
    ],
    "when": [
-    "the engineer presses for it"
+    "a draft is made, archived or brought back"
    ],
    "then": [
-    "one run keeps it, and a new draft is known by the ID of that run"
+    "one run keeps it with the engineer’s list"
    ],
    "never": [
-    "delete a draft, its files or its runs"
+    "touch a project, its files or its runs",
+    "drop what was said of another project"
    ],
    "proven": {
     "by": "fixtures",
-    "says": "The catalogue activates it only once its own fixtures hold."
+    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
    }
   },
   {

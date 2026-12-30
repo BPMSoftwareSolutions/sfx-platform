@@ -50,7 +50,7 @@ import { REUSE_KINDS, reuseNode } from './reuse.js';
 import { groupSvg, revisionAt } from './group.js';
 import { inspectionNode } from './inspection.js';
 import { addressOf as frontendAddress } from './frontend.js';
-import { MAKER, placesOf } from './project-list.js';
+import { placesOf } from './project-list.js';
 import { esc } from '../../sej/js/draw.js';
 
 export { esc, icon, fill };
@@ -252,7 +252,7 @@ export function apply(S, ev) {
   if (ev.event === 'live') return { ...next, recovered: next.recovering ?? next.recovered, recovering: null };
   if (ev.event === 'project') {
     const has = S.list.projects.some((/** @type {any} */ p) => p.projectId === d.projectId);
-    const projects = has ? S.list.projects.map((/** @type {any} */ p) => (p.projectId === d.projectId ? { ...p, ...d } : p)) : [d, ...S.list.projects];
+    const projects = has ? S.list.projects.map((/** @type {any} */ p) => (p.projectId === d.projectId ? { ...d, ...p } : p)) : [d, ...S.list.projects];
     const made = { ...next, list: { ...S.list, projects } };
     return S.creating?.runId === d.projectId ? toProject(made, d.projectId) : made;
   }
@@ -382,7 +382,7 @@ export function step(S, c, W) {
     const name = String(S.naming ?? '').trim();
     if (!name || S.pending) return { S };
     const colors = W.look.projects.colors, color = colors[S.list.projects.length % colors.length];
-    return { S: { ...S, menu: null, naming: null, refused: null, creating: { runId: null }, pending: { command: ARRANGE } }, send: [{ command: ARRANGE, request: { project: { name, color, start: 'empty', purpose: MAKER === 'agent' ? 'test' : 'work', maker: MAKER } } }] };
+    return { S: { ...S, menu: null, naming: null, refused: null, creating: { runId: null }, pending: { command: ARRANGE } }, send: [{ command: ARRANGE, request: { project: { name, color } } }] };
   }
   if (c.move) {
     if (S.pending) return { S: { ...S, menu: null } };

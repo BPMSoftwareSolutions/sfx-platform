@@ -1,0 +1,75 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/prepare-capability-declaration-result.v1.json",
+ "title": "The publication, the activation and the feature, each its own request, or why there is none.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "digest",
+  "featureDigest",
+  "circuitDigest",
+  "replaces",
+  "publish",
+  "activate",
+  "specify"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "prepare-capability-declaration-result.v1"
+  },
+  "status": {
+   "enum": [
+    "READY",
+    "REFUSED"
+   ]
+  },
+  "code": {
+   "enum": [
+    "CIRCUIT_ID_DIFFERS",
+    "CIRCUIT_CALLS_PROVIDERS",
+    "NOTHING_TO_REPLACE",
+    "ALREADY_DECLARED",
+    null
+   ]
+  },
+  "digest": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "featureDigest": {
+   "type": "string"
+  },
+  "circuitDigest": {
+   "type": "string"
+  },
+  "replaces": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "publish": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "activate": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "specify": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

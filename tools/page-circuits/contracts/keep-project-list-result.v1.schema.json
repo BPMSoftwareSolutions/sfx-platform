@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/keep-project-list-result.v1.json",
+ "title": "My whole list as it now stands, and why when the change isn’t kept.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "list",
+  "projects"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "keep-project-list-result.v1"
+  },
+  "status": {
+   "enum": [
+    "KEPT",
+    "REFUSED"
+   ]
+  },
+  "code": {
+   "enum": [
+    "NOTHING_CHANGED",
+    "ONE_NAME_FOR_SEVERAL",
+    "PROJECT_NAME_BLANK",
+    "DRAFT_OF_ITSELF",
+    null
+   ]
+  },
+  "list": {
+   "enum": [
+    "projects",
+    "check"
+   ]
+  },
+  "projects": {
+   "type": "array"
+  }
+ }
+}

@@ -19,8 +19,8 @@ mp3-editor failure from the proposed SEJ projects and acceptance cases.
 
 Don't make a project for each try. Open Project code at `/circuit/agent?frontend=project&by=agent`, keep one test project
 for each kind of check, and try a change with **Try in a draft**.
-[Keep the list of projects short](../../coding-agent/projects/README.md#keep-the-list-of-projects-short) says how, and what
-waits for the catalogue.
+[Keep the list of projects short](../../coding-agent/projects/README.md#keep-the-list-of-projects-short) says how, and where
+your changes are kept.
 
 Every line of its page, `js/page.js`, is bound to a canonical scenario and to JSON contracts. When you change it:
 

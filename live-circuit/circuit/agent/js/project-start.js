@@ -162,13 +162,15 @@ export function projectStarts(on) {
         const { colors } = W.look.projects, color = (again && born.get(again)?.record.color) ?? colors[(D.places?.projects.length ?? 0) % colors.length];
         if (github) say(fill(labels.create, { name: step.name }));
         /** @type {string | null} */ let id = null;
-        /** @type {any} */ const answer = await run(hostAdmissionOf('arrange-agent-conversation', W.commands.namespace, { project: { name: step.name, color, ...step.keeps } }), (/** @type {string} */ issued) => {
+        /** @type {any} */ const answer = await run(hostAdmissionOf('arrange-agent-conversation', W.commands.namespace, { project: { name: step.name, color } }), (/** @type {string} */ issued) => {
           id = issued;
-          if (step.opens === 'at once') opensAtOnce(page, asked, again, { projectId: id, name: step.name, color, ...step.keeps, updatedAt: new Date().toISOString() });
+          if (step.opens === 'at once') opensAtOnce(page, asked, again, { projectId: id, name: step.name, color, archived: false, start: asked.start, at: Date.now() });
         }).catch((err) => ({ code: codeOf(err) }));
         const out = answer.output;
         return { project: id ?? answer.runId ?? null, status: out?.status ?? null, command: out?.command ?? null, named: out?.project?.name ?? null, is: out?.projectId ?? null, code: out?.code ?? answer.code ?? null };
       }),
+      // The project is open by now, so what it starts from is kept behind it, wherever the engineer has gone since.
+      'keep-project-list': async (/** @type {any} */ step) => { const kept = await on.keeps(step.projects, step.change).catch((/** @type {any} */ err) => ({ code: codeOf(err) })); void on.readList(); return kept; },
       'send-agent-message': found(async (step) => {
         const { keepSnapshot } = await import('./github-project.js');
         say(github ? labels.save : fill(words.keeping, { n: snapshot.count }));

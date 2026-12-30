@@ -19,9 +19,10 @@
    },
    {
     "side": "backend",
-    "says": "The catalogue makes the project, reads the repository or converts the estate’s capabilities, and keeps the files. The published reads list what there is to choose from.",
+    "says": "The catalogue makes the project, reads the repository or converts the estate’s capabilities, and keeps the files. One estate capability keeps what it started from. The published reads list what there is to choose from.",
     "by": [
      "arrange-agent-conversation",
+     "keep-project-list",
      "convert-estate-capabilities",
      "send-agent-message",
      "read-public-source-repository",
@@ -50,7 +51,8 @@
     "read-public-source-repository-result.v1",
     "read-public-source-file-result.v1",
     "agent-occurrence.v1",
-    "agent-project-code.v1"
+    "agent-project-code.v1",
+    "keep-project-list-result.v1"
    ],
    "produces": [
     "project-start-request.v1",
@@ -137,6 +139,38 @@
    "proven": {
     "by": "fixtures",
     "says": "The catalogue activates it only once its own fixtures hold. The page takes only an answer that names this contract."
+   }
+  },
+  {
+   "id": "keep-project-list",
+   "word": "List keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-start-request.v1"
+   ],
+   "produces": [
+    "keep-project-list-result.v1"
+   ],
+   "serves": [
+    "record-purpose"
+   ],
+   "given": [
+    "a project just made, and what it starts from"
+   ],
+   "when": [
+    "the project opens"
+   ],
+   "then": [
+    "one run keeps what it starts from, what it is for and who made it"
+   ],
+   "never": [
+    "touch a project, its files or its runs",
+    "drop what was said of another project"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
    }
   },
   {

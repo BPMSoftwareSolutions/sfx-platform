@@ -581,6 +581,7 @@
       "said",
       "failed",
       "waits",
+      "again",
       "alike",
       "more",
       "byAgent",
@@ -697,6 +698,9 @@
        "$ref": "#/$defs/words"
       },
       "waits": {
+       "$ref": "#/$defs/words"
+      },
+      "again": {
        "$ref": "#/$defs/words"
       },
       "alike": {

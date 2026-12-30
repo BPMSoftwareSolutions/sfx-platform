@@ -1,0 +1,109 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-list.v1.json",
+ "title": "Find my projects as I left them: what it came to",
+ "description": "The engineer’s projects with everything they said of them, or whether a change was kept.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "projects",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-list.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "READ",
+    "KEPT",
+    "UNSAID",
+    "UNREAD",
+    "REFUSED"
+   ],
+   "description": "What it came to."
+  },
+  "projects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "projectId",
+     "name"
+    ],
+    "properties": {
+     "projectId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "archived": {
+      "type": "boolean"
+     },
+     "purpose": {
+      "type": "string",
+      "enum": [
+       "work",
+       "test"
+      ]
+     },
+     "start": {
+      "type": "string",
+      "enum": [
+       "software",
+       "repository",
+       "estate",
+       "run",
+       "empty"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 400
+     },
+     "maker": {
+      "type": "string",
+      "enum": [
+       "person",
+       "agent"
+      ]
+     },
+     "draftOf": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,120}$"
+     },
+     "opening": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The words of its first save, which say what an older project started from."
+     },
+     "updatedAt": {
+      "type": "string",
+      "description": "When it was last saved to."
+     },
+     "at": {
+      "type": "number",
+      "description": "When the engineer last said something of it, in milliseconds since 1970."
+     }
+    }
+   },
+   "description": "Each project as the engineer left it; none when a change is kept."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why it couldn’t be read or kept."
+  }
+ }
+}

@@ -17,22 +17,21 @@ otherwise. If a test project already starts from the same thing, **Create** open
 A test project moves to *Archived* after seven days without a change. Searching still finds it, and changing it brings it back.
 
 The features decide all of this: [find a project](../../../live-circuit/circuit/agent/frontend/data/interface/find-project.v1.feature),
+[find my projects as I left them](../../../live-circuit/circuit/agent/frontend/data/interface/hold-project-list.v1.feature),
 [arrange projects](../../../live-circuit/circuit/agent/frontend/data/interface/arrange-projects.v1.feature),
 [try a change in a draft](../../../live-circuit/circuit/agent/frontend/data/interface/try-draft.v1.feature) and
 [start a project](../../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature).
 
-**Not published yet.** Searching and matching by name work with today's catalogue. Groups, matching by repository,
-archive, rename, test projects and drafts wait for two catalogue revisions, and the page says so until then. Publish and activate each on its own, in this order:
+**Where it is kept.** The projects themselves come from the API catalogue's list, which is unchanged. What you say about
+them (a name, archived or not, work or test, what one started from, what it is a draft of) is kept by the estate capability
+`keep-project-list`. Each change is one run of yours, and its answer is your whole list as it now stands. The page reads the
+newest answer back on every device. [Its release record](../../maintenance/keep-project-list-2026-12-30.md) has the
+declaration, the receipts and the checks.
 
-1. Deploy the page. It reads the present list and the revised one. The released page refuses the revised list.
-2. `arrange-agent-conversation`: [its revised step](arrange-agent-conversation.steps.json), written from
-   [its feature](../../../tools/page-circuits/features/arrange-agent-projects.v1.feature). It keeps what a project starts
-   from, whether it is a test, who made it and what it is a draft of. It also keeps one change for several projects.
-   What it answers for conversations is unchanged.
-3. `list-agent-conversations`: [its revised statement](../reads/list-agent-conversations.sql). It answers with those facts
-   and applies each project's latest change. The page offers the presses once the list answers with them.
-
-Afterwards archive one project and restore it in the browser, and read the list in the desktop app.
+- If what you said can't be read, every project is still listed. The list says so, and nothing is sent until
+  **Read it again** succeeds.
+- Changes made on one device are kept one after another. Two devices changing the list in the same moment can still lose
+  one change, because each writes the whole list.
 
 ## How projects were first kept
 

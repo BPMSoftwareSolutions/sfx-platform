@@ -10,7 +10,8 @@
   "status",
   "project",
   "opens",
-  "code"
+  "code",
+  "noted"
  ],
  "properties": {
   "contractId": {
@@ -49,6 +50,14 @@
    ],
    "minLength": 1,
    "description": "Why no project opened, as the answer named it; null when it opened."
+  },
+  "noted": {
+   "enum": [
+    "YES",
+    "NO",
+    null
+   ],
+   "description": "Whether what it starts from, what it is for and who made it are kept with the engineer’s list; null where no project was made."
   }
  },
  "allOf": [

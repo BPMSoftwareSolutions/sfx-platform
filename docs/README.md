@@ -60,6 +60,8 @@ Choose the estate capability workflow by what the caller needs.
   **New software** and follows a complete Gherkin example through local checks. It explains the first release.
 - [MongoDB Document Store on staging](maintenance/mongodb-document-store-2026-12-30.md) follows a real
   first release through `author-provider`, estate publication, activation and three live Maintenance checks.
+- [Keep Project List on staging](maintenance/keep-project-list-2026-12-30.md) is a first release of one
+  decision with no provider, from its feature to the page that uses it.
 - [Maintain a capability](maintenance/estate-capability-lifecycle.md) follows a failing visit through
   import, debugging, separate publication and activation, recovery and caller verification.
 - [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects

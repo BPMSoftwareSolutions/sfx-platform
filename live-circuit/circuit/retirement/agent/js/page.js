@@ -54,7 +54,7 @@ import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectPlace } from './project-place.js';
 import { pageRuns } from './page-runs.js';
-import { finds, projectLists } from './project-list.js';
+import { finds, projectLists, projectsHeld } from './project-list.js';
 import { projectDrafts } from './project-draft.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
@@ -633,8 +633,12 @@ async function digestOf(buffer) {
 //   @scenario:read-departs @scenario:read-unreachable
 // @capability:open-saved-project.v1 (open-saved-project-request.v1 → saved-project.v1) @scenario:list-projects
 // @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:list-beside-conversations
+// @capability:hold-project-list.v1 (project-list-request.v1 → project-list.v1) @scenario:list-as-left @scenario:keep-change
+//   @scenario:change-on-its-way @scenario:what-i-said-unread @scenario:list-unread @scenario:change-not-kept
+//   calls keep-project-list → keep-project-list-result.v1
 //   calls list-agent-conversations → agent-conversation-list.v1
 //   calls read-agent-conversation → agent-conversation.v1
+//   calls run-reads → agent-code-run.v1, agent-inspection.v1, agent-program.v1, agent-proposal.v1, agent-repository.v1, keep-project-list-result.v1, run-evidence.v1
 //   backend sfx-api:features/coding-agent-conversations.feature#The caller's conversations, most recently changed first
 //   backend sfx-api:features/coding-agent-conversations.feature#One conversation whole
 //   backend sfx-api:features/coding-agent-conversations.feature#A conversation the caller has no message in is not found
@@ -642,10 +646,14 @@ async function digestOf(buffer) {
 
 /** The list being read: whatever else needs the person's projects waits for this one reading. @type {Promise<void>} */
 let listing = Promise.resolve();
+/** What the engineer said of their projects: read with the list, and kept by the estate (agent/js/hold-project-list.sej.json). */
+const projectsKept = projectsHeld({ call, stream: keptStream, fetched, holder });
 const readList = () => (listing = readTheList());
 async function readTheList() {
-  const [a] = await Promise.all([readFrom('/workspace/conversations', 'agent-conversation-list.v1'), finds()]);
-  S = a.status === 'ANSWERED' ? listed(S, a.doc) : failed(S, 'list', a);
+  const reading = readFrom('/workspace/conversations', 'agent-conversation-list.v1');
+  const [a, held] = await Promise.all([reading, projectsKept.list(reading.then(({ code, doc }) => ({ code, projects: doc?.projects ?? [],
+    conversations: (doc?.conversations ?? []).map(({ title, project = null, updatedAt }) => ({ title, project, updatedAt })) }))).catch(() => null), finds()]);
+  S = a.status === 'ANSWERED' ? listed(S, { ...a.doc, projects: held?.projects ?? a.doc.projects }) : failed(S, 'list', a);
   draw();
   if (a.code) void holder.outcome(readEnded(null, a.code));
 }
@@ -991,25 +999,24 @@ function edits() {
 // New project: agent/js/start-project.sej.json decides what is made and why there is none, and agent/js/project-start.js answers what it asks for.
 // Here it is handed the page: what is on the screen, the signed-in transport, the list, and what opens, keeps and draws.
 const { born, chooseEstate, createProject } = projectStarts({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, fetched, estateRead, catalogueListed, readList,
-  keepWritten, keepingOf, unkept: { of: unkeptOf, set: setUnkept }, list: () => S.list, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; },
+  keepWritten, keepingOf, unkept: { of: unkeptOf, set: setUnkept }, list: () => S.list, keeps: projectsKept.keep, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; },
   open: (/** @type {string} */ at, /** @type {boolean} */ again = false) => { if (again) history.replaceState(null, '', at); else history.pushState(null, '', at); fk = null; return frontendRead(); } });
 // @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:group-by-kind @scenario:search-projects
 //   @scenario:keep-tests-apart @scenario:drafts-inside
 // @capability:arrange-projects.v1 (arrange-projects-request.v1 → arranged-projects.v1) @scenario:archive-projects @scenario:undo-change
-//   @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:nothing-to-change @scenario:arrange-unpublished
+//   @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:nothing-to-change @scenario:changes-unread
 //   @scenario:change-refused
-//   calls arrange-agent-conversation → agent-occurrence.v1
 // What is pressed in the list of projects: agent/js/arrange-projects.sej.json decides what is sent and what takes it back, and
 // agent/js/project-list.js draws the list and answers what the circuit asks for.
-const projectList = projectLists({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, root: () => root, readList, list: () => S.list,
+const projectList = projectLists({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, root: () => root, readList, list: () => S.list, keeps: projectsKept.keep,
   lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; } });
 // @capability:try-draft.v1 (try-draft-request.v1 → tried-draft.v1) @scenario:try-draft @scenario:keep-draft @scenario:drop-draft
-//   @scenario:take-back-drop @scenario:project-moved-on @scenario:drafts-unpublished @scenario:draft-refused
+//   @scenario:take-back-drop @scenario:project-moved-on @scenario:drafts-unread @scenario:draft-refused
 //   calls arrange-agent-conversation → agent-occurrence.v1
 //   calls read-agent-project → agent-project-code.v1
 // A change tried as a draft: agent/js/try-draft.sej.json decides what is made, written and put away, and agent/js/project-draft.js answers what it asks for.
 const pressDraft = projectDrafts({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, estateRead, keepWritten, keepingOf, savesDone, unkept: { of: unkeptOf, set: setUnkept },
-  list: () => S.list, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; }, open: (/** @type {string} */ at) => { history.pushState(null, '', at); fk = null; return frontendRead(); } });
+  list: () => S.list, keeps: projectsKept.keep, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; }, open: (/** @type {string} */ at) => { const shown = root; history.pushState(null, '', at); fk = null; shown.inert = true; return frontendRead().finally(() => { shown.inert = false; }); } });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
@@ -2098,7 +2105,7 @@ function frontendAction(t, onBoard) {
   // @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:group-by-kind @scenario:search-projects
   //   @scenario:keep-tests-apart @scenario:drafts-inside @scenario:show-alike
   // @capability:arrange-projects.v1 (arrange-projects-request.v1 → arranged-projects.v1) @scenario:archive-projects @scenario:undo-change
-  //   @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:nothing-to-change @scenario:arrange-unpublished
+  //   @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:nothing-to-change @scenario:changes-unread
   //   @scenario:change-refused
   if (t.startsWith('projects:')) return projectList.press(t);
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:create-waits
@@ -2936,7 +2943,7 @@ function pressProject(e) {
   const t = el.dataset.t;
   if (t === 'keep:again') return keepAgain();
   // @capability:try-draft.v1 (try-draft-request.v1 → tried-draft.v1) @scenario:try-draft @scenario:keep-draft @scenario:drop-draft
-  //   @scenario:take-back-drop @scenario:project-moved-on @scenario:drafts-unpublished @scenario:draft-refused
+  //   @scenario:take-back-drop @scenario:project-moved-on @scenario:drafts-unread @scenario:draft-refused
   if (t.startsWith('draft:')) return void pressDraft(t.slice(6));
   // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:review-operation
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
