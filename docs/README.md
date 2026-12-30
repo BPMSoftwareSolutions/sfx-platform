@@ -54,6 +54,15 @@ gaps, evidence and acceptance checks, including the [unreadable circuit report](
 Start with [Contract-driven development in SideFX](implementation-skills/contract-driven/README.md)
 for the shared development, delivery and live verification workflow.
 
+Choose the estate capability workflow by what the caller needs.
+
+- [Create a capability from scratch](maintenance/create-estate-capability.md) starts in Project code with
+  **New software** and follows a complete Gherkin example through local checks. It explains the first release.
+- [Maintain a capability](maintenance/estate-capability-lifecycle.md) follows a failing visit through
+  import, debugging, separate publication and activation, recovery and caller verification.
+- [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects
+  and retained runs behind the repair decisions.
+
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
 is a defect in the guide.
 

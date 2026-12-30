@@ -49,6 +49,10 @@ report the gap. In the report say which tool did each step.
 
 ## Before the first edit
 
+When the caller needs a new estate capability, start with
+[New software in Project code](../../maintenance/create-estate-capability.md).
+The guide includes a complete feature, decision table and first-release checks.
+
 For every repair, first open the [canonical Gherkin in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
 Reuse the owning scenario when it already states the promise. Restore missing Gherkin
 or establish an approved change in the project before touching its implementation.
@@ -143,6 +147,11 @@ can independently check the visible workflow. Never copy a secret or classified 
 into a prompt, log, fixture or commit.
 
 ## Change the smallest owning declaration
+
+For an existing estate capability, follow the [estate capability lifecycle](../../maintenance/estate-capability-lifecycle.md)
+for the Project code steps, separate receipts, recovery checks and fresh caller verification.
+The [Store Credential record](../../maintenance/store-credential-2026-12-30.md)
+shows a single capability changed through an existing estate writer in Maintenance.
 
 1. Fix the first incorrect boundary. Keep working steps and preserve the original run.
    For an agentic network, bind each child to its exact invoking cell, execution,

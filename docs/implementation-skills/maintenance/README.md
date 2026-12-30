@@ -11,6 +11,11 @@ A script may only check.
 
 Maintenance and the API catalogue are two places in the one shell, the same in the browser and the desktop app.
 
+Use [Create an estate capability](../../maintenance/create-estate-capability.md) for a first release.
+To diagnose and repair an existing capability, follow the [estate capability lifecycle](../../maintenance/estate-capability-lifecycle.md).
+The [Store Credential walkthrough](../../maintenance/store-credential-2026-12-30.md)
+shows the evidence to retain when a live result differs from a passing fixture.
+
 - **Maintenance** maintains the estate's circuits, one page with three ways in:
   - *In the estate* (`/circuit/maintenance`) draws the circuits a run reached.
   - *Ontology review* (`/circuit/ontology`) draws the review of the estate's declarations, replacing the eleven

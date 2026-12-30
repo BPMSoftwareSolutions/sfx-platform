@@ -26,6 +26,42 @@ starts with [a file's responsibilities and scenario circuits](docs/frontend-kern
 It describes how a reviewer should trace code to SEJ, compare behavior, find missing
 logic and assess whether a proposed split improves the structure of the program.
 
+## Create an estate capability
+
+If no existing capability meets the caller's need, open **Project code → New project**
+and choose **New software**. Choose how the caller reaches it and press **Create**.
+In Build, select **New feature** and write the canonical Gherkin. Compile, bind
+providers, run fixtures and check coverage. Reopen the saved revision before release.
+
+[Create an estate capability from scratch](docs/maintenance/create-estate-capability.md)
+walks through a complete order pickup feature, four tests, assembly, separate
+publication and activation, and the first live consumer check. It also covers
+recovery when there is no earlier revision to restore.
+
+## Maintain an estate capability
+
+Start with the failing call in **Maintenance** and **Explorer**. Follow the
+[estate capability lifecycle](docs/maintenance/estate-capability-lifecycle.md)
+from the caller's first incorrect result to a verified repair.
+
+1. **Open the source.** Reopen the owning project, or choose **Project code → New
+   project → Estate capabilities** to import by name. Choose **A run** to follow
+   a safe retained invocation across capabilities.
+2. **Reproduce and repair.** Select or restore the canonical Gherkin, preserve the
+   failing fixture and debug the first wrong step. Compile, bind providers, check
+   coverage and rerun the cases after reopening the saved project.
+3. **Release the reviewed revision.** Check the expected base and recovery revision.
+   With authorization, publish the declaration, activate it separately and verify
+   the selected digest and bindings.
+4. **Prove the caller's result.** Retest in Maintenance on a fresh trace. Repeat
+   the original caller's action with safe input. Check the terminal result, the
+   intended effect and the absence of forbidden calls or disclosed data.
+
+The [store-credential walkthrough](docs/maintenance/store-credential-2026-12-30.md)
+links the saved projects, failed attempts, recovery and successful
+staging runs. Use the [handoff checklist](docs/maintenance/estate-capability-lifecycle.md#handoff-checklist)
+to leave the next engineer enough evidence to resume safely.
+
 ## Open staging
 
 Open the [staging Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer)

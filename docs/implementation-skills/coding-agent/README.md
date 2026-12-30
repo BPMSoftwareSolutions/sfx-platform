@@ -6,7 +6,10 @@ This is an implementation guide. The [product contract](../../sla/product-contra
 Every tool this work needs is a [deterministic SEJ project in Project code](../../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).
 A script may only check.
 
+For new software, [create an estate capability from scratch](../../maintenance/create-estate-capability.md).
 Start every repair with the [owning scenario in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
+For an estate capability, follow the [maintenance lifecycle](../../maintenance/estate-capability-lifecycle.md)
+to import, debug and qualify the change, then verify it in Maintenance and through the caller.
 For Transform, follow the [checkpoint contract](../../sla/product-contract.md#deterministic-transform-checkpoints)
 and [test resumption](../../sla/authoring-sla.md#repair-and-resumption-evidence).
 The [Transform Agent guide](../../transform-agent/README.md) separates the observed

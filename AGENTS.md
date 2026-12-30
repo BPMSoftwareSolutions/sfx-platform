@@ -44,6 +44,43 @@ reload and run them in Maintenance on a fresh trace. Check the original failure 
 Report what passed, what failed and any unverified step. These instructions grant
 no additional authority to run, publish, deploy or disclose data.
 
+## Creating an estate capability
+
+Use [Create an estate capability from scratch](docs/maintenance/create-estate-capability.md)
+when no existing capability owns the caller's promise. Confirm the namespace and ID.
+In **Project code → New project → New software**, choose the interface, press **Create**
+and start with **New feature**. Define the contracts, outcomes, providers and cases
+before compiling. Bind, run every case, check coverage and verify the saved revision.
+
+For a shared release, check the identity is still unused and review how to withdraw
+the first selection. Publish and activate separately within authority. Verify the
+selected declaration in Maintenance and the first consumer on a fresh trace.
+Report project, assembly and estate results separately.
+
+## Maintaining an estate capability
+
+Follow the [estate capability lifecycle](docs/maintenance/estate-capability-lifecycle.md).
+Keep one chain of evidence from the caller's scenario to the selected repair and back.
+
+1. In Maintenance and Explorer, identify the environment, namespace, selected revision,
+   failing visit and first incorrect operation. Preserve a working control. For sensitive
+   input, reproduce the shape with an isolated nonsecret marker and label it as such.
+2. Reopen the owning project or use **Project code → New project → Estate capabilities**
+   or **A run**. Match the canonical feature to the declaration. Restore missing or
+   incorrect Gherkin and keep the failing case before editing the implementation.
+3. Debug the case, repair the owning rule, compile, bind and check coverage. Reopen
+   the saved revision. Verify success, rejection and consumer cases, including
+   which providers must never run.
+4. Compare the generated declaration with the reviewed base and recovery revision.
+   Under the person's authority, publish and activate separately. Retain both receipts
+   and independently read back the selected digest, operations and bindings.
+5. Retest on fresh traces in Maintenance and through the original caller. Verify the
+   terminal result, effects and non-disclosure. If a proven path regresses, stop,
+   recover within authority and verify the restored selection before continuing.
+
+The [store-credential repair record](docs/maintenance/store-credential-2026-12-30.md)
+shows why a passing fixture and a committed activation still need caller evidence.
+
 ## Product boundaries
 
 SideFX owns the hosted browser, desktop, installed CLI and installer publication here. The declared
