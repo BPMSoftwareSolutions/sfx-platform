@@ -9,7 +9,8 @@ Today it can't turn legacy code into an SEJ project.
 
 **What changed on December 30.** Transform now reads the code and writes the features itself, so items 1 and 2 of
 [what has to change](#what-has-to-change) are done. [What a press does now](../../README.md#what-a-press-does-now) has the
-runs. Item 4 is still open: Transform answers `SCENARIO_EVIDENCE_REQUIRED` with no step placed.
+runs. Item 4 is done for a page its frame can run: tiny-svg-editor reached `TRANSFORMED` with all 104 steps placed.
+mp3-editor is still open, and each step that isn't placed is named with the reason.
 
 ## What the platform recorded
 
@@ -74,7 +75,7 @@ Use these to plan. Never report them as run evidence.
 2. **Write the features.** Done December 30. It works out each action a person can take and writes one canonical feature for it. What it
    can't work out stays listed, with the reason.
 3. **Compile and scaffold.** The Gherkin compiler turns each feature into its circuit by rule.
-4. **Bind and account.** The deterministic tools bind the providers. The accounting counts what is placed and names what is open.
+4. **Bind and account.** Done December 30 for a page its frame can run. The deterministic tools bind the providers. The accounting counts what is placed and names what is open.
 5. **Show the stopping point.** The run records the check that failed, and Explorer marks the step that decided the result.
 
 Two parts exist as Project code projects and are not connected to Transform: Work Out An Action and Write Canonical

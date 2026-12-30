@@ -1,0 +1,179 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Transform finishes once each step of the code belongs to an action. This contract holds that decision to what the page showed when its controls were pressed.",
+ "feature": "frontend/data/interface/place-code-steps.v1.feature",
+ "service": {
+  "id": "place-code-steps",
+  "title": "Place every step of the code under what each action does",
+  "consumer": "An engineer",
+  "goal": "I press Transform on my imported code. I see what each control does, how many steps are placed, and why a step is still open.",
+  "surface": "Transform in Project code, on an imported repository.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page runs the circuit compiled from this feature. Its rules decide what is pressed, what each press showed, and where each step belongs. The page’s own frame opens the candidate.",
+    "by": [
+     "place-code-steps",
+     "bound-kernel"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The estate decides between the explanations of each action and keeps the decision under the project.",
+    "by": [
+     "transform-resolve-action-set",
+     "project-store-v2"
+    ]
+   }
+  ],
+  "boundaries": "One circuit, compiled from its feature. It asks no model and admits nothing. It writes nothing to the repository."
+ },
+ "consumers": [
+  {
+   "id": "place-code-steps",
+   "word": "Step decision",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "place-code-steps-request.v1",
+    "bound-kernel-result.v1",
+    "transform-resolve-action-set-result.v1",
+    "project-store-v2-result.v1"
+   ],
+   "produces": [
+    "place-code-steps-result.v1"
+   ],
+   "serves": [
+    "place-every-step",
+    "tell-apart",
+    "count-once",
+    "name-refused",
+    "name-uncalled",
+    "not-kept"
+   ],
+   "given": [
+    "the circuits and features of one candidate, and the digest of its evidence"
+   ],
+   "when": [
+    "Transform asks where each step belongs"
+   ],
+   "then": [
+    "each step is under the actions that run it, and is counted once",
+    "a step nobody can place is named with its file, its line and the reason"
+   ],
+   "never": [
+    "decide an action from a press that was not made",
+    "place a step no case ran or reached",
+    "call a decision admitted"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the page’s frame and the estate answered in a run."
+   }
+  },
+  {
+   "id": "bound-kernel",
+   "word": "Page frame",
+   "kind": "platform",
+   "side": "micro-frontend",
+   "consumes": [
+    "place-code-steps-request.v1"
+   ],
+   "produces": [
+    "bound-kernel-result.v1"
+   ],
+   "serves": [
+    "place-every-step",
+    "tell-apart",
+    "count-once",
+    "name-refused",
+    "name-uncalled"
+   ],
+   "given": [
+    "the candidate’s own circuits, and the presses of each case"
+   ],
+   "when": [
+    "the circuit asks for the cases to be run"
+   ],
+   "then": [
+    "each case opens a fresh page and shows it before and after its presses, with the circuits that ran"
+   ],
+   "never": [
+    "run the imported code itself",
+    "run a step the frame’s policy refuses",
+    "carry one case’s page into the next"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the page’s frame and the estate answered in a run."
+   }
+  },
+  {
+   "id": "transform-resolve-action-set",
+   "word": "Explanation judge",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "place-code-steps-request.v1"
+   ],
+   "produces": [
+    "transform-resolve-action-set-result.v1"
+   ],
+   "serves": [
+    "place-every-step",
+    "tell-apart",
+    "count-once"
+   ],
+   "given": [
+    "four explanations of an action, and what its cases showed"
+   ],
+   "when": [
+    "the circuit asks which explanations stand"
+   ],
+   "then": [
+    "each explanation a case contradicts is set aside"
+   ],
+   "never": [
+    "choose between two explanations that both stand"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the page’s frame and the estate answered in a run."
+   }
+  },
+  {
+   "id": "project-store-v2",
+   "word": "Project documents",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "place-code-steps-request.v1"
+   ],
+   "produces": [
+    "project-store-v2-result.v1"
+   ],
+   "serves": [
+    "place-every-step",
+    "name-refused",
+    "name-uncalled",
+    "not-kept"
+   ],
+   "given": [
+    "a document’s text, kind and digest, under a project the engineer owns"
+   ],
+   "when": [
+    "the circuit keeps it or reads it back"
+   ],
+   "then": [
+    "the exact text kept under that digest comes back"
+   ],
+   "never": [
+    "keep text whose digest is not the one named"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the page’s frame and the estate answered in a run."
+   }
+  }
+ ]
+}

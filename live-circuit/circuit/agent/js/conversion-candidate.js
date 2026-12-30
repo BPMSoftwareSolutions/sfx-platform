@@ -9,6 +9,28 @@ import { inputAdmissionOf, RUNS } from '../../workbench/js/runs.js';
 import { resolvedPort } from './page-provider.js';
 import { PROVIDERS, bindingOf, candidateFile } from './project-verbs.js';
 
+/** What a document kept under the project, or read back from it, is said to be doing. @param {any} request */
+export const KEEPS = (request) => (request.operation === 'keep' ? 'Saving ' : 'Checking ') + request.kind;
+
+/** Each run a circuit's provider makes for the signed-in engineer: its declaration read once, its request held to it, and the first failure kept
+ * so the person sees why, not only that the circuit stopped.
+ * @param {{ read: (path: string) => Promise<any>, invoke: (admission: any, says: string) => Promise<any> }} io */
+export function askEstate(io) {
+  /** @type {Map<string, Promise<any>>} */ const ports = new Map();
+  /** @type {any} */ let failed = null;
+  const portOf = (/** @type {string} */ provider) => { if (!ports.has(provider)) ports.set(provider, resolvedPort(provider, io.read)); return ports.get(provider); };
+  const ask = (/** @type {string} */ provider, /** @type {(request: any) => string} */ says) => async (/** @type {any} */ request) => {
+    try {
+      const { input } = await portOf(provider), admission = inputAdmissionOf(provider, RUNS.namespace, input, request);
+      if (validate(input.schema, admission.input).length) throw Error('Request does not match ' + input.contract);
+      const run = await io.invoke(admission, says(request));
+      if (!run.output) throw Error(provider + ' · ' + (run.code ?? 'RUN_FAILED'));
+      return run.output;
+    } catch (err) { failed ??= err; throw err; }
+  };
+  return { ask, portOf, failed: () => failed };
+}
+
 const linesOf = (/** @type {any} */ o) => (!o.line ? '' : o.end > o.line ? `lines ${o.line} to ${o.end}` : 'line ' + o.line);
 /** Where a pass stands, as the engineer reads it: what is read, what is written, then each range left with its file, its lines and why.
  * @param {any} answer */
@@ -29,26 +51,15 @@ function saysOf({ counts, features, open }) {
 export async function prepareCandidate(D, io) {
   const { repo, commit, entry } = D.project.from, files = Object.entries(D.code).map(([path, text]) => ({ path, text }));
   const { prepareConversionCandidate } = await openSej('agent/js/prepare-conversion-candidate.sej.json');
-  /** @type {Map<string, Promise<any>>} */ const ports = new Map();
-  /** @type {any} */ let failed = null;
-  const ask = (/** @type {string} */ provider, /** @type {(request: any) => string} */ says) => async (/** @type {any} */ request) => {
-    try {
-      if (!ports.has(provider)) ports.set(provider, resolvedPort(provider, io.read));
-      const { input } = await ports.get(provider), admission = inputAdmissionOf(provider, RUNS.namespace, input, request);
-      if (validate(input.schema, admission.input).length) throw Error('Request does not match ' + input.contract);
-      const run = await io.invoke(admission, says(request));
-      if (!run.output) throw Error(provider + ' · ' + (run.code ?? 'RUN_FAILED'));
-      return run.output;
-    } catch (err) { failed ??= err; throw err; }
-  };
+  const estate = askEstate(io), { ask } = estate;
   const providers = {
     'sql-database-reader': ask('sql-database-reader', () => 'Pinning the imported files'),
     'extract-file-mechanics': ask('extract-file-mechanics', (request) => 'Reading ' + request.path),
-    'project-store-v2': ask('project-store-v2', (request) => (request.operation === 'keep' ? 'Saving ' : 'Checking ') + request.kind),
+    'project-store-v2': ask('project-store-v2', KEEPS),
   };
   /** @type {any} */ let answer = { read: [] };
   do {
-    try { answer = await prepareConversionCandidate(D.project.id, repo, commit, entry, files, answer.read, providers); } catch (err) { throw failed ?? err; }
+    try { answer = await prepareConversionCandidate(D.project.id, repo, commit, entry, files, answer.read, providers); } catch (err) { throw estate.failed() ?? err; }
     io.passed(saysOf(answer));
   } while (answer.status === 'MORE_TO_READ');
   if (answer.status !== 'PREPARED') throw Error(answer.why);

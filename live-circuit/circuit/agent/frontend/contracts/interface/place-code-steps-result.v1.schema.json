@@ -1,0 +1,160 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/place-code-steps-result.v1.json",
+ "title": "Place code steps: the answer",
+ "description": "Where each step belongs and what each action does, or what stays open with its file, its line and the reason.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "commit",
+  "revision",
+  "index",
+  "placed",
+  "open",
+  "counts"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "place-code-steps-result.v1"
+  },
+  "status": {
+   "enum": [
+    "PLACED",
+    "PARTLY_PLACED",
+    "NOT_KEPT"
+   ]
+  },
+  "project": {
+   "type": "string"
+  },
+  "commit": {
+   "type": "string"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The digest of every file of the candidate together."
+  },
+  "index": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The index that names each document by digest, as the project keeps it. It is null when a document did not read back."
+  },
+  "placed": {
+   "type": "array",
+   "description": "Each action that was decided, with what it does.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "action",
+     "choice",
+     "title",
+     "cases",
+     "circuits"
+    ],
+    "properties": {
+     "action": {
+      "type": "string",
+      "minLength": 1
+     },
+     "choice": {
+      "type": "string",
+      "pattern": "^[a-z]+(-[a-z]+)*\\.[a-z]+$",
+      "description": "The explanation the published rule left standing."
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "description": "What each press showed."
+     },
+     "circuits": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many circuits the action runs."
+     }
+    }
+   }
+  },
+  "open": {
+   "type": "array",
+   "description": "What could not be placed. Each names its file, its line and the reason.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "what",
+     "path",
+     "line",
+     "reason"
+    ],
+    "properties": {
+     "what": {
+      "type": "string",
+      "minLength": 1
+     },
+     "path": {
+      "type": "string"
+     },
+     "line": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "counts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "steps",
+    "placed",
+    "actions",
+    "decided",
+    "circuits"
+   ],
+   "properties": {
+    "steps": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "actions": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "decided": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "circuits": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}

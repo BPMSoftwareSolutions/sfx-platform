@@ -454,6 +454,16 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And the next press uses the saved candidate and reads nothing again
     And a project whose last run was asked before its code was read starts a new run
 
+  @scenario:place-steps @providers:ide-js,estate-circuits,project-store
+  Scenario: See where each step of the imported code belongs
+    Given the code is read and its candidate is saved
+    When I press Transform
+    Then I see each control named with what it does
+    And I see how many steps are placed
+    And I see each step still open with its file, its line and the reason
+    And a run asked before these steps were placed is not used again
+    And the next press uses the saved decision and presses no control again
+
   @scenario:resume-feature-first @providers:ide-js,sej-editor
   Scenario: Reach the feature when a proposal still needs scenario evidence
     Given the last verified checkpoint ended with SCENARIO_EVIDENCE_REQUIRED

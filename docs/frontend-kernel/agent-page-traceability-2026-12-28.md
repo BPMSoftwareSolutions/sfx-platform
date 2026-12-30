@@ -229,7 +229,7 @@ These went with it, and nothing replaces them:
 
 ## Converting it
 
-The page runs from SEJ: 431 circuits, written by the rule reader from `page.js`, with nothing left as code. Four features have their own circuit in place of 147 more: [Arrange workspace](#arrange-workspace-from-its-scenarios), [Run page](#run-page-from-its-scenarios), [Start a project](#start-a-project-from-its-scenarios) and [View a project file](#view-a-project-file-from-its-scenarios). Its code is out of the page and kept in `retirement/`, where it changes only when a feature's own circuit takes its place. The browser asks for `page.js` at the same address and gets three lines that open [`page.sej.json`](../../live-circuit/circuit/agent/js/page.sej.json) on the frontend kernel. No caller changed.
+The page runs from SEJ: 442 circuits, written by the rule reader from `page.js`, with nothing left as code. Four features have their own circuit in place of 147 more: [Arrange workspace](#arrange-workspace-from-its-scenarios), [Run page](#run-page-from-its-scenarios), [Start a project](#start-a-project-from-its-scenarios) and [View a project file](#view-a-project-file-from-its-scenarios). Its code is out of the page and kept in `retirement/`, where it changes only when a feature's own circuit takes its place. The browser asks for `page.js` at the same address and gets three lines that open [`page.sej.json`](../../live-circuit/circuit/agent/js/page.sej.json) on the frontend kernel. No caller changed.
 
 An earlier version of this record said the reader left 439 places as code and 47 dependencies unresolved. That was wrong. Three browser names stopped the reader (`KeyboardEvent`, `HTMLDetailsElement` and `WheelEvent`), it fell back to a form meant for libraries, and that form's gaps were counted as the page's. The files a page imports don't have to be SEJ first.
 
@@ -355,7 +355,7 @@ On December 29, one circuit written from [the View a project file feature](../..
 
 #### Every scenario in the signed-in app, December 30
 
-Each Then and And line was checked in the signed-in app on staging, at release `1b101bbf`. Four scenarios were still open. The [conversion candidate](#prepare-what-transform-starts-from-december-30) then closed three of them, checked at release `4ffcfb9a`. It also added a scenario, `transform-from-code`. The repairs below were served to the checking tab only. 65 of the 66 scenarios now hold on every line, and 264 of the 269 lines were shown. [What each line showed](../maintenance/evidence/2026-12-30/view-project-file-live/answers.json) is kept with the run and revision it came from.
+Each Then and And line was checked in the signed-in app on staging, at release `1b101bbf`. Four scenarios were still open. The [conversion candidate](#prepare-what-transform-starts-from-december-30) then closed three of them, checked at release `4ffcfb9a`. It also added a scenario, `transform-from-code`, and [placing the steps](#place-every-step-of-the-code-december-30) added `place-steps`. The repairs below were served to the checking tab only. 66 of the 67 scenarios now hold on every line, and 269 of the 274 lines were shown. [What each line showed](../maintenance/evidence/2026-12-30/view-project-file-live/answers.json) is kept with the run and revision it came from.
 
 One scenario is still open. `confirm-estate-repair` needs a repair published in the estate, and none of its five lines was shown.
 
@@ -385,8 +385,19 @@ The platform provider and saved fixture cases use [the project as staging kept i
 Transform's first step needs a conversion candidate: the code as SEJ, a feature for each action, and both kept by digest. Nothing in the product made one, so every newly imported repository stopped there. [Prepare a conversion candidate](../../live-circuit/circuit/agent/frontend/data/interface/prepare-conversion-candidate.v1.feature) now does.
 
 - **One circuit decides.** It is written from the feature's rules. It says what is read, what counts as an action, how each feature is worded and why a press stops. No model writes any of it.
-- **The browser's part is code.** [`conversion-candidate.js`](../../live-circuit/circuit/agent/js/conversion-candidate.js) answers the circuit's three providers for the signed-in engineer and saves its answer. It is 60 lines.
+- **The browser's part is code.** [`conversion-candidate.js`](../../live-circuit/circuit/agent/js/conversion-candidate.js) answers the circuit's three providers for the signed-in engineer and saves its answer.
 - **The cases are recorded runs.** Seven of the 8 scenarios have one. `not-kept` has none, because no document has failed to read back.
 - **It is a project of its own** in Project code, and isn't declared in the estate.
 
 [What a Transform press does now](../transform-agent/README.md#what-a-press-does-now) has the repositories it was tried on and what is still open.
+
+### Place every step of the code, December 30
+
+Transform finishes only when each step belongs to an action, and nothing in the product made that decision. [Place every step of the code](../../live-circuit/circuit/agent/frontend/data/interface/place-code-steps.v1.feature) now does.
+
+- **One circuit decides.** It says which controls to press, what each press showed, where each step belongs and why a step stays open. The published `transform-resolve-action-set` judges four explanations of each press. No model is asked.
+- **The browser's part is code.** [`step-decisions.js`](../../live-circuit/circuit/agent/js/step-decisions.js) opens a fresh frame for each case, answers the circuit's three providers and saves its answer.
+- **The page changed in three places.** [`page.js`](../../live-circuit/circuit/retirement/agent/js/page.js) places the steps after it reads the code, keeps the result on screen while Transform runs, and hands both tools the same way to run and save.
+- **The cases are recorded runs.** Five of the 6 scenarios have one. `not-kept` has none, because no document has failed to read back.
+- **Three runs prove those five.** tiny-svg-editor proves three, because its buttons differ and share a function. Its shared file alone proves another, and fpa-score proves the last.
+- **It is a project of its own** in Project code, and isn't declared in the estate.

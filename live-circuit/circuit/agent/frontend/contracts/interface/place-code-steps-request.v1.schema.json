@@ -1,0 +1,144 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/place-code-steps-request.v1.json",
+ "title": "Place code steps: what is asked",
+ "description": "One candidate: its circuits, its features, the digest of its evidence and the rules that read a step.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "repository",
+  "commit",
+  "entry",
+  "tested",
+  "judge",
+  "tool",
+  "modules",
+  "features",
+  "rules"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "place-code-steps-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][-A-Za-z0-9]{0,63}$",
+   "description": "The project that holds the import."
+  },
+  "repository": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+   "description": "The repository it was imported from, as its owner and name."
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$",
+   "description": "The exact commit it was imported at."
+  },
+  "entry": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The file the project opens first."
+  },
+  "tested": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The digest of the evidence kept with the candidate."
+  },
+  "judge": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The digest of the published rule that decides between explanations."
+  },
+  "tool": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The digest of this tool's own rules."
+  },
+  "modules": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "digest",
+     "reader",
+     "ports",
+     "imports",
+     "exports",
+     "sources",
+     "trace"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     },
+     "reader": {
+      "type": "integer"
+     },
+     "ports": {
+      "type": "array"
+     },
+     "imports": {
+      "type": "array"
+     },
+     "exports": {
+      "type": "array"
+     },
+     "sources": {
+      "type": "array"
+     },
+     "trace": {
+      "type": "object"
+     }
+    }
+   },
+   "description": "Each file of the candidate, with its circuits and the lines they were read from."
+  },
+  "features": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "scenarios"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "scenarios": {
+      "type": "array"
+     }
+    }
+   },
+   "description": "The features of the candidate, each with its scenarios."
+  },
+  "rules": {
+   "type": "object",
+   "required": [
+    "effects",
+    "reads",
+    "gestures"
+   ],
+   "properties": {
+    "effects": {
+     "type": "array"
+    },
+    "reads": {
+     "type": "object"
+    },
+    "gestures": {
+     "type": "array"
+    }
+   },
+   "description": "The project's rules for reading a step as a change to the page or as a read."
+  }
+ }
+}

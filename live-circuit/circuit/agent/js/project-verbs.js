@@ -7,7 +7,7 @@ import { admissionOf, RUNS, started } from '../../workbench/js/runs.js';
 import { problems, inlined } from '../../contract-check.js';
 import { contracts } from './data.js';
 import { estatePort } from './page-provider.js';
-import { proposalRequestOf, scenarioRevision } from './scenarios.js';
+import { proposalRequestOf, scenarioCircuit, scenarioRevision } from './scenarios.js';
 
 export const PROVIDERS = 'scenarios/providers.json';
 /** @type {Record<string, string[]>} */
@@ -67,8 +67,9 @@ export function bindingOf(D, verb) {
   const b = file.verbs[verb];
   if (!b) throw Error('PROVIDER_NOT_BOUND');
   if (typeof b.provider !== 'string' || typeof b.definitionDigest !== 'string' ||
-      !closed(b, ['provider','definitionDigest','inputContract','resultContract', ...(verb === 'transform' ? ['documents','candidate'] : verb === 'build' ? [] : ['request'])])
+      !closed(b, ['provider','definitionDigest','inputContract','resultContract', ...(verb === 'transform' ? ['documents','candidate','decisions'] : verb === 'build' ? [] : ['request'])])
       || ('candidate' in b && (!digest.test(b.candidate) || 'documents' in b))
+      || ('decisions' in b && (!digest.test(b.decisions) || !('candidate' in b)))
       || !/^[a-z][a-z0-9-]{0,119}$/.test(b.provider ?? '') || !/^[0-9a-f]{64}$/.test(b.definitionDigest ?? '')
       || ![b.inputContract, b.resultContract].every(id => typeof id === 'string' && /^[a-z][a-z0-9-]*\.v[1-9][0-9]*$/.test(id)))
     throw Error('INVALID_PROVIDER_BINDING');
@@ -96,6 +97,8 @@ async function documentText(io, project, ref) {
 
 /** Where the index of an import's candidate is kept: with the project, under the commit it was read at. @param {any} D */
 export const candidateFile = D => 'scenarios/candidates/' + D.project.from.commit + '/index.json';
+/** Where the decision made about that candidate is kept: beside it. @param {any} D */
+export const decisionFile = D => 'scenarios/candidates/' + D.project.from.commit + '/decision.json';
 /** @param {any} D */
 const candidateIndex = D => D.snapshot?.files?.[candidateFile(D)];
 
@@ -114,9 +117,9 @@ export function transformBinding(D, pin, ops) {
   const file = D.providerText === undefined ? { contractId: 'project-providers.v1', project: D.project.id,
     sourceRevision: D.project.revisions[0].id, verbs: {} } : JSON.parse(D.providerText);
   for (const verb of Object.keys(file.verbs)) bindingOf(D, verb);
-  const documents = file.verbs.transform?.documents, candidate = candidateIndex(D);
+  const { documents, candidate: was, decisions } = file.verbs.transform ?? {}, candidate = candidateIndex(D);
   file.verbs.transform = { provider, definitionDigest: ops.digest, inputContract: inputs[0].contract, resultContract: outputs[0].contract,
-    ...(documents ? { documents } : candidate ? { candidate: sha256(candidate) } : {}) };
+    ...(documents ? { documents } : candidate ? { candidate: sha256(candidate), ...(decisions && was === sha256(candidate) ? { decisions } : {}) } : {}) };
   const providerText = JSON.stringify(file, null, 2) + '\n';
   return { providerText, binding: bindingOf({ ...D, providerText }, 'transform') };
 }
@@ -164,9 +167,9 @@ async function unpack(base64) {
   return JSON.parse(text + decoder.decode());
 }
 
-/** Keep the candidate separate from accepted scenario evidence. Never supply decisions the project does not own.
+/** Open the candidate the binding names, held to the import: its index, both documents and every file in it by digest.
  * @param {any} D @param {any} binding @param {any} request @param {any} io */
-async function candidateInput(D, binding, request, io) {
+export async function openCandidate(D, binding, request, io) {
   const index = candidateIndex(D), project = D.project.id, inputRevision = D.project.revisions[0].id;
   const { repository, revision } = request, entry = D.project.from.entry;
   const stale = () => Error('STALE_PROJECT_DOCUMENT');
@@ -197,32 +200,60 @@ async function candidateInput(D, binding, request, io) {
     if (!f?.path || typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest) throw Error('Missing or changed feature · ' + (f?.path ?? 'candidate.json'));
     return { path: f.path, digest: f.digest, text: files[f.path] };
   });
-  const sources = Object.create(null), paths = new Set();
+  const sources = Object.create(null), paths = new Set(), modules = /** @type {any[]} */ ([]);
   let app, steps = 0;
   for (const m of a.modules) {
     if (paths.has(m.path) || (m.origin && (!Object.hasOwn(D.code, m.path) || sha256(D.code[m.path]) !== m.origin))) throw stale();
     paths.add(m.path);
-    const meta = JSON.parse(read(m.meta));
+    const meta = JSON.parse(read(m.meta)), own = [];
     if (m.path === entry) app = meta.app;
     for (const [key, ref] of Object.entries(meta.sources)) {
       const src = JSON.parse(read(ref));
       if (src.id !== key || sources[key]) throw stale();
       sources[key] = src;
+      own.push(src);
       steps += src.steps.length;
     }
+    modules.push({ path: m.path, digest: m.digest, app: meta.app, imports: meta.imports, exports: meta.exports, trace: meta.trace, sources: own });
   }
   if (!app || Object.keys(sources).length !== packed.sources || steps !== packed.steps || a.sources !== packed.sources || a.steps !== steps) throw stale();
-  const proposal = proposalRequestOf({ project, requestId: io.requestId ?? crypto.randomUUID(), entry, files: D.code,
+  return { refs, evidence, feature: a.feature, features, modules, sources, app, paths };
+}
+
+// @capability:place-code-steps.v1 @scenario:place-every-step @scenario:name-refused @scenario:name-uncalled
+/** What was decided about that candidate, by the index the binding names. A decision that left something open adds nothing to a run: only one
+ * that placed every step does. @param {any} D @param {any} binding @param {any} refs @param {any} sources @param {any} io */
+async function decided(D, binding, refs, sources, io) {
+  if (!binding.decisions) return null;
+  const text = D.snapshot?.files?.[decisionFile(D)], stale = () => Error('STALE_PROJECT_DOCUMENT');
+  if (typeof text !== 'string' || sha256(text) !== binding.decisions) throw stale();
+  const index = JSON.parse(text), revision = scenarioRevision(sources);
+  if (index.project !== D.project.id || index.commit !== D.project.from.commit || index.revision !== revision || index.tested !== refs.tested.digest) throw stale();
+  if (index.status !== 'PLACED') return null;
+  const doc = JSON.parse(await documentText(io, D.project.id, (({ kind, digest }) => ({ kind, digest }))(index.documents.find((/** @type {any} */ d) => d.kind === 'sej-step-decision'))));
+  if (doc.contractId !== 'sej-step-decision.v1' || doc.status !== 'PLACED' || doc.admitted !== false || doc.project !== index.project || doc.revision !== revision || doc.tested !== index.tested) throw stale();
+  const { obligations } = doc.reading.reading.obligations;
+  const scenarios = doc.evidence.compiled.map((/** @type {any} */ x) => scenarioCircuit({ ...x.spec, label: x.words }, obligations, D.project.id, D.ruleset.scenario));
+  return { evidence: doc.evidence, reading: { ...doc.reading, sources, implementations: Object.fromEntries(scenarios.map((/** @type {any} */ s) => [s.id, s])), agent: 'sha256:' + binding.definitionDigest } };
+}
+
+/** Keep the candidate separate from accepted scenario evidence. Never supply decisions the project does not own.
+ * @param {any} D @param {any} binding @param {any} request @param {any} io */
+async function candidateInput(D, binding, request, io) {
+  const { refs, evidence, feature, features, sources, app, paths } = await openCandidate(D, binding, request, io);
+  const { repository, revision } = request, project = D.project.id, inputRevision = D.project.revisions[0].id;
+  const proposal = proposalRequestOf({ project, requestId: io.requestId ?? crypto.randomUUID(), entry: D.project.from.entry, files: D.code,
     revision: { digest: scenarioRevision(sources), app, sources } });
   if (problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), proposal).length) throw Error('INVALID_PROPOSAL');
+  const decision = await decided(D, binding, refs, sources, io);
   // This is the only place where the complete, verified archive is in hand.
   // Keep the text available to the IDE without changing a retained admission.
   for (const f of features) io.feature?.(f);
   io.proposal?.(proposal);
   const reading = { ...request, request: proposal, inputRevision, inventory: proposal.files.length,
-    unread: proposal.files.filter(f => !paths.has(f.path)).map(f => f.path), feature: a.feature, candidate: refs.compiled };
+    unread: proposal.files.filter(f => !paths.has(f.path)).map(f => f.path), feature, candidate: refs.compiled, ...decision?.reading };
   return { repository, revision, reading: JSON.stringify(reading), evidence: JSON.stringify({ request: proposal, admitted: false,
-    tested: refs.tested, candidateReading: evidence.candidateReading, unsupported: evidence.unsupported }) };
+    tested: refs.tested, candidateReading: evidence.candidateReading, unsupported: evidence.unsupported, ...decision?.evidence }) };
 }
 
 /** @param {any} D @param {any} binding @param {any} request @param {any} io */

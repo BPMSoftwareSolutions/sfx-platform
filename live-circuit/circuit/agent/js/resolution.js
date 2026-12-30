@@ -153,7 +153,7 @@ export function resolverOf(D) {
             if (!bound || label === null) continue;
             const root = portSource(w, m, bound.port);
             if (!root) continue;
-            if (h.gathers) listeners.push({ event: label, root, at: `${start}/${st.name}` });
+            if (h.gathers) listeners.push({ event: label, action: m.named?.[st.name] ?? label, root, at: `${start}/${st.name}` });
             else triggers.push({ id: `${h.kind}:${label}`, kind: h.kind, action: String(label), glyph: h.glyph, roots: [root], at: [`${start}/${st.name}`] });
           }
         }
@@ -161,12 +161,13 @@ export function resolverOf(D) {
         if (libraries.includes(m.path)) continue;
         for (const [name, port] of Object.entries(m.out)) { const root = portSource(w, m, /** @type {string} */ (port)); if (root) triggers.push({ id: `${rules.entries.kind}:${name}`, kind: rules.entries.kind, action: name, glyph: rules.entries.glyph, roots: [root], at: [`${m.path}/${name}`] }); }
       }
-      // Listeners of one gesture are one trigger; any other listener is a trigger of its own.
+      // Listeners of one gesture are one trigger; any other listener is a trigger of its own, by the name the reading's module gives it (the
+      // words of its feature), else by its event.
       for (const g of rules.gestures) {
         const mine = listeners.filter((x) => g.events.includes(x.event));
         if (mine.length) triggers.push({ id: `${g.kind}:${g.id}`, kind: g.kind, action: g.label, glyph: g.glyph, roots: [...new Set(mine.map((x) => x.root))].sort(), events: mine.map((x) => x.event), at: mine.map((x) => x.at) });
       }
-      for (const x of listeners.filter((l) => !rules.gestures.some((/** @type {any} */ g) => g.events.includes(l.event)))) { const h = rules.handed.find((/** @type {any} */ y) => y.gathers); triggers.push({ id: `${h.kind}:${x.event}`, kind: h.kind, action: x.event, glyph: h.glyph, roots: [x.root], at: [x.at] }); }
+      for (const x of listeners.filter((l) => !rules.gestures.some((/** @type {any} */ g) => g.events.includes(l.event)))) { const h = rules.handed.find((/** @type {any} */ y) => y.gathers); triggers.push({ id: `${h.kind}:${x.action}`, kind: h.kind, action: x.action, glyph: h.glyph, roots: [x.root], at: [x.at] }); }
       for (const t of triggers) { t.sources = reach(w, t.roots); Object.assign(t, effectsOf(w, t.sources)); t.inventoryComplete = t.unclassed.length === 0; }
       const steps = Object.values(w.sources).reduce((n, /** @type {any} */ s) => n + s.steps.length, 0);
       const library = w.modules.filter((/** @type {any} */ m) => libraries.includes(m.path)).map((/** @type {any} */ m) => portSource(w, m, m.start)).filter(Boolean);

@@ -30,7 +30,8 @@ for (const doc of circuits) test(`${doc.file}: written from its feature, and eve
   assert.equal(refused, undefined);
   const [port] = Object.values(doc.module.original.out), source = doc.module.sources[port], { feature, ...compiled } = applySejEdits({}, [{ source: spec.id, feature: spec }])[spec.id];
   assert.deepEqual(source, { ...compiled, id: port });
-  assert.deepEqual(source.examples.map((/** @type {any} */ f) => f.label).sort(), spec.scenarios.flatMap((/** @type {any} */ s) => s.fixtures ?? []).sort());
+  // One recorded run can prove several scenarios. Every case proves at least one.
+  assert.deepEqual(source.examples.map((/** @type {any} */ f) => f.label).sort(), [...new Set(spec.scenarios.flatMap((/** @type {any} */ s) => s.fixtures ?? []))].sort());
   for (const f of source.examples) {
     assert.deepEqual(departs(spec.input.contract, { contractId: spec.input.contract, ...f.given }), [], `${f.label}: its input`);
     const run = /** @type {any} */ (await fixtureRun(source, f, { world: doc.module.sources }));

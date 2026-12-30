@@ -3,10 +3,10 @@
  "app": "https://sidefx-web-staging.azurewebsites.net",
  "release": "1b101bbf, with the local fixes of 2026-12-30 served to the checking tab only",
  "date": "2026-12-30",
- "scenarios": 66,
- "proven": 65,
- "lines": 269,
- "shown": 264,
+ "scenarios": 67,
+ "proven": 66,
+ "lines": 274,
+ "shown": 269,
  "answers": [
   {
    "scenario": "open-project",
@@ -1091,6 +1091,38 @@
      "line": "a project whose last run was asked before its code was read starts a new run",
      "shown": true,
      "saw": "run bebdbbc7 was asked before the code was read and stopped at OPERAND_NOT_PRIMITIVE. Resume Transform then read the code and started f57104ca"
+    }
+   ]
+  },
+  {
+   "scenario": "place-steps",
+   "proven": true,
+   "release": "3bfe69bf, with the step-placing changes served to the checking tab only",
+   "lines": [
+    {
+     "line": "I see each control named with what it does",
+     "shown": true,
+     "saw": "“click reaches red · Set fill on shape” and “click reaches right · Change transform on shape again with each press”, on “Start check · from code”"
+    },
+    {
+     "line": "I see how many steps are placed",
+     "shown": true,
+     "saw": "“Steps placed: 104 of 104”, and “Steps placed: 0 of 76” on “Start check · step over”"
+    },
+    {
+     "line": "I see each step still open with its file, its line and the reason",
+     "shown": true,
+     "saw": "“Start check · step over”: “click reaches components-resume-button · No rule says whether reload changes the page, on line 55 of …/ReconnectModal.razor.js”"
+    },
+    {
+     "line": "a run asked before these steps were placed is not used again",
+     "shown": true,
+     "saw": "f57104ca ended at SCENARIO_EVIDENCE_REQUIRED before the steps were placed. The next press started 01029210, which ended TRANSFORMED"
+    },
+    {
+     "line": "the next press uses the saved decision and presses no control again",
+     "shown": true,
+     "saw": "the next press on “Start check · step over” took 11 s. It opened no frame, and started no judge, save or Transform run"
     }
    ]
   },

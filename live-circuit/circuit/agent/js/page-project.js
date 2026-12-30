@@ -97,7 +97,8 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
     readings, page: { entry, modules, ...pageHost(kernel, controllerDigest), authority }, inventory, unread, unlinked };
 }
 
-function pageHost(kernel, controllerDigest) {
+/** What the page's frame runs a project's steps with: the page kernel's own contract and profile, pinned by the controller's digest. */
+export function pageHost(kernel, controllerDigest) {
   const embody = kernel.hosts.find(h => h.id === 'embody');
   const contracts = { embody: { request: projectRequest, answer: embody.answer } };
   const profiles = { embody: { kernel: kernel.kernel.id, profile: kernel.kernel.id + '/embody',

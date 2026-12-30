@@ -877,6 +877,16 @@ candidate's index and the provider binding in one edit, so a project never holds
 uses what was saved. To change what counts as an action, or the words of a written feature, change the rules in that
 feature, never the page.
 
+Where each step of that candidate belongs is decided by [Place every step of the code](../../../live-circuit/circuit/agent/frontend/data/interface/place-code-steps.v1.feature)'s
+own circuit, `agent/js/place-code-steps.sej.json`, the same way. It opens the converted page in the page's own frame and
+presses each control twice. It then offers four explanations of each press, and the published
+`transform-resolve-action-set` says which one stands. `agent/js/step-decisions.js` answers its providers in the page and
+saves the decision beside the candidate, as `decision.json`. Only a decision that placed every step is sent with a run.
+Any other is shown with what is open, and Transform still answers `SCENARIO_EVIDENCE_REQUIRED`. To change how a press is
+explained, change the rules in that feature. To let the frame run more of an imported page, change
+`kernel/js/page-policy.js`. To let a new step count as a change or a read, add it to
+`agent/frontend/data/resolution/reading.json`.
+
 ## Replace the page's circuits, one feature at a time
 
 Most of the page's circuits follow the code function by function. Three tools help one designed circuit take over a

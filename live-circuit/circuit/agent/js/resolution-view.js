@@ -37,6 +37,7 @@ import { gherkinPart, refreshProjectFiles, selectFile } from './project-files.js
 import { canonicalBuild } from './build.js';
 import { saysOf, scenarioList, trailHtml } from './scenario-evidence.js';
 import { checkedDefault, resolverOf } from './resolution.js';
+import { scenarioCircuit } from './scenarios.js';
 import { fact, visualFindings, visualGherkin } from '../../sej/js/visual.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
@@ -1202,38 +1203,13 @@ function chipKernels(D, sc) {
   return { kernel: b?.kernel ?? X.kernel, kernels: { kernels: D.cm.kernels.kernels, profiles } };
 }
 
-/**
- * A scenario's SEJ, written by rule from its obligation's declaration and the project's binding: its input the spec's fields, one step for
- * each operation (realized over the ranges it is bound to by the page kernel's host provider, by the capability it calls, or by the adapter
- * that discharges it, under the guard the binding declares), the probe after the Event that reports what it did, and one outcome for each
- * variant, selected by the change the probe answers. Nothing reads an operation's position. Written the same way for every obligation;
- * never by hand. @param {any} D @param {any} sc a scenario of the document
- */
-/** @type {WeakMap<object, Map<string,any>>} */
+/** A scenario's SEJ (scenarios.js scenarioCircuit), worked out once for a project and a scenario. @type {WeakMap<object, Map<string,any>>} */
 const sourcesByDeclaration = new WeakMap();
+/** @param {any} D @param {any} sc a scenario of the document */
 export function scenarioSej(D, sc) {
   if (!sourcesByDeclaration.has(D)) sourcesByDeclaration.set(D, new Map());
-  const scenarioSources = /** @type {Map<string,any>} */ (sourcesByDeclaration.get(D));
-  const key = JSON.stringify(sc);
-  if (!scenarioSources.has(key)) {
-    const d = declOf(D, sc.obligation), b = bindingOf(D, d), X = D.ruleset.scenario;
-    const opOf = (/** @type {string} */ id) => b?.operations.find((/** @type {any} */ o) => o.id === id) ?? {};
-    const providerOf = (/** @type {any} */ o) => (o.invokes ? declOf(D, o.invokes)?.intent.scenario ?? o.invokes : o.adapter ?? X.provider);
-    const lit = (/** @type {any} */ v) => ({ op: 'literal', value: v });
-    scenarioSources.set(key, {
-      id: sc.id, intent: sc.event.responsibility,
-      given: sc.input.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, schema: { type: f.type, description: f.says } })),
-      steps: [
-        ...sc.operations.map((/** @type {any} */ op) => {
-          const o = opOf(op.id), where = o.invokes ? { invokes: lit(o.invokes) } : o.adapter ? { adapter: lit(o.adapter) } : { at: lit(op.at) };
-          return { name: op.id, provider: providerOf(o), expression: { op: 'object', fields: { operation: op.label, ...where } }, ...(o.when ? { when: { op: 'equals', left: { op: 'path', path: `${o.when.op}.${X.change}` }, right: o.when.change } } : {}) };
-        }),
-        { name: X.observe, provider: d.evidence.probe, expression: { op: 'object', fields: { after: lit(sc.operations.map((/** @type {any} */ o) => o.id)) } } },
-        { name: X.answer, expression: { op: 'object', fields: { change: { op: 'path', path: `${X.observe}.${X.change}` } } } },
-      ],
-      outcomes: d.contracts.variants.map((/** @type {any} */ v) => ({ id: v.outcome, classification: X.classes[v.classification], when: { op: 'equals', left: { op: 'path', path: `${X.answer}.${X.change}` }, right: v.change } })),
-    });
-  }
+  const scenarioSources = /** @type {Map<string,any>} */ (sourcesByDeclaration.get(D)), key = JSON.stringify(sc);
+  if (!scenarioSources.has(key)) scenarioSources.set(key, scenarioCircuit(sc, D.obligations.obligations, D.project.id, D.ruleset.scenario));
   return scenarioSources.get(key);
 }
 

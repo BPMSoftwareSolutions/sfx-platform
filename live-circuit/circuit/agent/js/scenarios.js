@@ -12,7 +12,7 @@
  * words and the ids they name.
  *
  *   SCENARIOS · readScenarios(files, revision, schema) · rangeFound(sources, range) · proposalRequestOf(o) · proposalEdits(output, revision, contracts)
- *   scenarioRevision(sources) · componentSourceOf(D, scenario, component, spans, stands)
+ *   scenarioRevision(sources) · scenarioCircuit(sc, obligations, project, X) · componentSourceOf(D, scenario, component, spans, stands)
  */
 import { problems, inlined } from '../../contract-check.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -172,6 +172,34 @@ export function proposalEdits(output, revision, contracts) {
       !document.scenarios.length || !document.coverage.steps) throw Error('INCOMPLETE_TRANSFORMATION');
   return Object.entries({ 'scenarios/resolution.json': resolution, 'scenarios/inference.json': inference, [SCENARIOS]: document })
     .map(([file, data]) => ({ file, text: JSON.stringify(data, null, 1) + '\n' }));
+}
+
+/**
+ * A scenario's SEJ, written by rule from its obligation's declaration and the project's binding: its input the spec's fields, one step for
+ * each operation (realized over the ranges it is bound to by the page kernel's host provider, by the capability it calls, or by the adapter
+ * that discharges it, under the guard the binding declares), the probe after the Event that reports what it did, and one outcome for each
+ * variant, selected by the change the probe answers. Nothing reads an operation's position. Written the same way for every obligation;
+ * never by hand. @param {any} sc a scenario of the document @param {any[]} obligations @param {string} project @param {any} X the ruleset's words for a scenario
+ */
+export function scenarioCircuit(sc, obligations, project, X) {
+  const declared = (/** @type {string} */ id) => obligations.find((/** @type {any} */ o) => o.id === id);
+  const d = declared(sc.obligation), b = d?.bindings.find((/** @type {any} */ x) => x.project === project) ?? null;
+  const opOf = (/** @type {string} */ id) => b?.operations.find((/** @type {any} */ o) => o.id === id) ?? {};
+  const providerOf = (/** @type {any} */ o) => (o.invokes ? declared(o.invokes)?.intent.scenario ?? o.invokes : o.adapter ?? X.provider);
+  const lit = (/** @type {any} */ v) => ({ op: 'literal', value: v });
+  return {
+    id: sc.id, intent: sc.event.responsibility,
+    given: sc.input.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, schema: { type: f.type, description: f.says } })),
+    steps: [
+      ...sc.operations.map((/** @type {any} */ op) => {
+        const o = opOf(op.id), where = o.invokes ? { invokes: lit(o.invokes) } : o.adapter ? { adapter: lit(o.adapter) } : { at: lit(op.at) };
+        return { name: op.id, provider: providerOf(o), expression: { op: 'object', fields: { operation: op.label, ...where } }, ...(o.when ? { when: { op: 'equals', left: { op: 'path', path: `${o.when.op}.${X.change}` }, right: o.when.change } } : {}) };
+      }),
+      { name: X.observe, provider: d.evidence.probe, expression: { op: 'object', fields: { after: lit(sc.operations.map((/** @type {any} */ o) => o.id)) } } },
+      { name: X.answer, expression: { op: 'object', fields: { change: { op: 'path', path: `${X.observe}.${X.change}` } } } },
+    ],
+    outcomes: d.contracts.variants.map((/** @type {any} */ v) => ({ id: v.outcome, classification: X.classes[v.classification], when: { op: 'equals', left: { op: 'path', path: `${X.answer}.${X.change}` }, right: v.change } })),
+  };
 }
 
 /** The kinds of part component-source.v1 names, by the prefix the circuit gives a part. */

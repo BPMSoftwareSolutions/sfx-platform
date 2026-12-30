@@ -1,0 +1,139 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/bound-kernel-result.v1.json",
+ "title": "A candidate in its frame: what it showed",
+ "description": "What the page showed before and after each case, the circuits that ran, and the steps the frame does not run.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "kernel",
+  "refused",
+  "cases"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "bound-kernel-result.v1"
+  },
+  "kernel": {
+   "const": "node-page"
+  },
+  "refused": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "circuit",
+     "step",
+     "says"
+    ],
+    "properties": {
+     "circuit": {
+      "type": "string",
+      "minLength": 1
+     },
+     "step": {
+      "type": "string",
+      "minLength": 1
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "cases": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "opened",
+     "opening",
+     "ran",
+     "before",
+     "after",
+     "error"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "opened": {
+      "type": "boolean"
+     },
+     "opening": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "source",
+        "outcome"
+       ],
+       "properties": {
+        "source": {
+         "type": "string",
+         "minLength": 1
+        },
+        "outcome": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "The circuits that ran while the page opened."
+     },
+     "ran": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "source",
+        "outcome"
+       ],
+       "properties": {
+        "source": {
+         "type": "string",
+         "minLength": 1
+        },
+        "outcome": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "The circuits its presses ran."
+     },
+     "before": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "array"
+      },
+      "description": "Every element of the page, then every button."
+     },
+     "after": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "array"
+      },
+      "description": "Every element of the page, then every button."
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

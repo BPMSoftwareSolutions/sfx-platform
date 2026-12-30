@@ -9,7 +9,7 @@ const root = 'scenarios/transform-features/';
 /** @param {any} D */
 const featureExtension = D => D.languages[specificationOf(D.languages)].extensions[0];
 /** @param {any} D @param {any} binding */
-const scope = (D,binding) => ({project:D.project.id,source:D.project.revisions[0].id,
+const scope = (D,{ decisions, ...binding }) => ({project:D.project.id,source:D.project.revisions[0].id,
   commit:D.project.from.commit, binding:sha256(canonical(binding))});
 /** @param {any} pin */
 const folder = pin => root + sha256(canonical(pin)).slice(7) + '/';

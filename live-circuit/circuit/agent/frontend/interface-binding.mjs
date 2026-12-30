@@ -112,11 +112,10 @@ const ADMITS = {
   'page-provider.js#compileSavedFeature provider': ['compile-gherkin'], 'page-provider.js#runRequest provider': ['run-scenario-circuit'],
   'sources.js#requestOf command[action]': ['read-public-source-repository'], 'sources.js#requestOf command.public': [],
   'page-provider.js#checkRequest b.provider': [],
-  'conversion-candidate.js#prepareCandidate provider': ['sql-database-reader', 'extract-file-mechanics', 'project-store-v2'],
   'project-verbs.js#runProjectVerb b.provider': ['transformation-agent', 'assemble-software', 'verify-scenario', 'publish-project-scenarios', 'run-scenario-circuit'],
   'transform-checkpoint.js#recoverTransform b.provider': ['transformation-agent'], 'transform-checkpoint.js#checkedCall port.provider': ['transformation-agent'],
   // The input a declaration takes, put in its envelope: what is admitted is said where it is called.
-  'runs.js#inputAdmissionOf subject': [],
+  'runs.js#inputAdmissionOf subject': [], 'conversion-candidate.js#askEstate provider': [],
 };
 /** Code without its comments and imports, so words about a call are never taken for one. @param {string} text */
 const code = (text) => text.replace(/^import\b[^;]*;/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l)).join('\n');
@@ -158,6 +157,8 @@ function asksOf(text, where, unknown) {
     else if (ADMITS[`${where} ${name}`]) ids.push(...ADMITS[`${where} ${name}`]);
     else unknown.add(`${where} admits ${name}`);
   }
+  // A run a circuit's provider makes is named where it is asked (conversion-candidate.js askEstate).
+  if (/\baskEstate\(/.test(text)) for (const [, name] of text.matchAll(/\bask\('([^']+)'/g)) ids.push(name);
   return ids;
 }
 /** The admitter every command goes through reads the run it admitted: that is the command's own answer, not another read. The project's

@@ -65,6 +65,7 @@ import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-v
 import { transformRequestOf, projectInputShape } from './project-experience.js';
 import { CHECKPOINT, askedBeforeReading, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { prepareCandidate } from './conversion-candidate.js';
+import { placeSteps } from './step-decisions.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, recordedRun } from './transform-debug.js';
 import { CONVERTER, ESTATE_FILE, askGiven, estateWorkspace, loadEstate, runsOnKernel, compareProposal } from './estate-project.js';
@@ -1569,14 +1570,27 @@ async function projectVerb(D, verb, recover = false) {
       });
     } finally { await kept; }
   };
-  const readCode = async () => {
-    const providerText = await prepareCandidate(base, {
-      read:estateRead, invoke:admit, keep:(/** @type {any[]} */ edits) => keepVerified(base,edits,current),
-      passed:(/** @type {string} */ says) => { live.progress = says; show('Reading the code'); }
-    });
+  let placed = '';
+  const reads = (/** @type {string} */ doing) => ({
+    read:estateRead, invoke:admit, keep:(/** @type {any[]} */ edits) => keepVerified(base,edits,current),
+    passed:(/** @type {string} */ says) => { live.progress = placed = says; show(doing); }
+  });
+  const nowBound = (/** @type {string} */ providerText) => {
     for (const target of [base,D]) Object.assign(target,{ providerText,editsIn:base.editsIn });
     Object.assign(live,{ provider:bindingOf(base,'transform').provider,id:undefined,trace:undefined,operation:undefined });
   };
+  const readCode = async () => nowBound(await prepareCandidate(base,reads('Reading the code')));
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:place-steps
+  // @capability:place-code-steps.v1 (place-code-steps-request.v1 → place-code-steps-result.v1) @scenario:place-every-step @scenario:tell-apart
+  //   @scenario:count-once @scenario:name-refused @scenario:name-uncalled @scenario:not-kept
+  //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+  //   calls project-store → project-document.v1
+  //   calls project-store-v2 → project-store-v2-result.v1
+  //   calls transform-resolve-action-set → transform-resolve-action-set-result.v1
+  const placeCode = async () => nowBound(await placeSteps(base,{
+    ...reads('Placing each step'), stage:show, host:() => root.querySelector('.fk-framehost'), served:servedText, wait:W.frontendLook.live.frameLoad,
+    call:(/** @type {string} */ path, /** @type {any} */ init) => call(path,init).then(holder.read)
+  }));
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:resume-transform @scenario:resume-admitted-call
   //   @scenario:recover-transform
   // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
@@ -1603,7 +1617,7 @@ async function projectVerb(D, verb, recover = false) {
         void live.render();
       },
       progress(/** @type {string[]} */ reused, /** @type {string} */ next) {
-        live.progress = (execute ? 'Reused ' : 'Recovered ') + (reused.join(', ') || 'no earlier results') + (next ? ' · Next ' + next : '');
+        live.progress = (placed && placed + '\n') + (execute ? 'Reused ' : 'Recovered ') + (reused.join(', ') || 'no earlier results') + (next ? ' · Next ' + next : '');
         show(execute ? 'Resuming Transform' : 'Recovering checkpoint');
       },
       async invoke(/** @type {any} */ admission, /** @type {string} */ operation, /** @type {(id:string)=>Promise<void>} */ admitted) {
@@ -1690,9 +1704,10 @@ async function projectVerb(D, verb, recover = false) {
         await resume(transformRequestOf(base),{ ...base.checkpoint,run:history.id },false);
         return;
       }
-      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-from-code
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-from-code @scenario:place-steps
       const { candidate, documents } = bindingOf(base,'transform');
       if (!candidate && !documents) await readCode();
+      if (!documents) await placeCode();
       // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
       // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:watch-transform
       const result = await transformTurn(base, {

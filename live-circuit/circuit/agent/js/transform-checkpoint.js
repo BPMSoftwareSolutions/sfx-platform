@@ -16,18 +16,24 @@ const documentSuffix = CHECKPOINT.slice(CHECKPOINT.lastIndexOf('.'));
 const folder = 'scenarios/transform-checkpoints/';
 /** @param {any} x */
 const hash = x => sha256(canonical(x));
-/** @param {any} D @param {any} binding */
-const transformScopeOf = (D,binding) => ({
+/** @param {any} D @param {any} bound */
+const pinned = (D,bound) => ({
   project:D.project.id, repository:D.project.from.repo, commit:D.project.from.commit,
-  sourceRevision:D.project.revisions[0].id, binding:hash(binding)
+  sourceRevision:D.project.revisions[0].id, binding:hash(bound)
 });
+/** What a run was asked for: the provider's binding, and apart from it the candidate and the decision the run read.
+ * @param {any} D @param {any} binding */
+const transformScopeOf = (D,{ candidate = null, decisions = null, ...asked }) => ({ ...pinned(D,asked), candidate, decisions });
 
 // @capability:view-project-file.v1 @scenario:transform-from-code
-/** Whether the last run was asked before the imported code was read. It then holds nothing a run on the candidate can reuse.
+/** Whether the last run was asked before the imported code was read, or before what is now decided about it. It then holds nothing a run on
+ * them can reuse. A checkpoint kept before the two were told apart holds them within its binding.
  * @param {any} D @param {any} binding */
 export function askedBeforeReading(D,binding) {
-  const { candidate, ...asked } = binding;
-  return !!candidate && D.checkpoint?.scope?.binding === hash(asked);
+  const { candidate, decisions, ...asked } = binding, had = D.checkpoint?.scope;
+  if (!candidate || !had) return false;
+  if (Object.hasOwn(had,'candidate')) return had.binding === hash(asked) && (had.candidate !== candidate || had.decisions !== (decisions ?? null));
+  return had.binding === hash(asked) || (!!decisions && had.binding === hash({ ...asked,candidate }));
 }
 
 /** Read the project-owned pointer and the immutable, digest-addressed revision it selected.
@@ -178,7 +184,7 @@ async function original(record,io) {
  * @param {any} D @param {any} request @param {any} record @param {any} io */
 export async function recoverTransform(D,request,record,io) {
   const b = bindingOf(D,'transform'), scope = transformScopeOf(D,b);
-  if (record.scope && hash(scope) !== hash(record.scope)) throw Error('Transform project or binding changed');
+  if (record.scope && ![scope,pinned(D,b)].some(x => hash(x) === hash(record.scope))) throw Error('Transform project or binding changed');
   if (!record.run) throw Error('Unconfirmed Transform admission · reconcile in Run history');
   const evidence = await original({provider:b.provider,run:record.run},io);
   const payload = await transformInput(D,b,request,{call:io.call,requestId:record.requestId,feature:io.feature});
