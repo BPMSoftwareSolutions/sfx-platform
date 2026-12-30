@@ -1,0 +1,2738 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/start-project.sej.json",
+  "feature": "agent/frontend/data/interface/start-project.v1.feature",
+  "module": {
+    "sources": {
+      "start-project": {
+        "id": "start-project",
+        "intent": "Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities converts the ones I select, and those they call, into one project",
+        "given": [
+          {
+            "name": "name",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "start",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "software",
+                "repository",
+                "estate",
+                "run",
+                "empty"
+              ]
+            }
+          },
+          {
+            "name": "capabilities",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "required": [
+                  "capabilityId",
+                  "namespaceId",
+                  "definitionDigest"
+                ]
+              }
+            }
+          },
+          {
+            "name": "interface",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "cli",
+                "ui",
+                "api",
+                "agent",
+                null
+              ]
+            }
+          },
+          {
+            "name": "repository",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "run",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Za-z0-9-]{8,80}$"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "form",
+            "provider": "ide-js",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "asked": {
+                  "op": "object",
+                  "fields": {
+                    "contractId": {
+                      "op": "literal",
+                      "value": "project-start-request.v1"
+                    },
+                    "name": {
+                      "op": "path",
+                      "path": "name"
+                    },
+                    "start": {
+                      "op": "path",
+                      "path": "start"
+                    },
+                    "capabilities": {
+                      "op": "path",
+                      "path": "capabilities"
+                    },
+                    "interface": {
+                      "op": "path",
+                      "path": "interface"
+                    },
+                    "repository": {
+                      "op": "path",
+                      "path": "repository"
+                    },
+                    "run": {
+                      "op": "path",
+                      "path": "run"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "begin",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "reads": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "form.says"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "nothing"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "start"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "run"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "the run"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "start"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "repository"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "the repository"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "nothing"
+                      }
+                    }
+                  }
+                },
+                "needs": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "literal",
+                      "value": "read-public-source-repository"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "read-public-source-file"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "arrange-agent-conversation"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "send-agent-message"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "parse-frontend-syntax"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "reached",
+            "provider": "run-reads",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "begin.reads"
+              },
+              "right": {
+                "op": "literal",
+                "value": "the run"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "run": {
+                  "op": "path",
+                  "path": "run"
+                }
+              }
+            }
+          },
+          {
+            "name": "choose",
+            "provider": "estate-circuits",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "reached.read"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "reached": {
+                  "op": "path",
+                  "path": "reached.capabilities"
+                }
+              }
+            }
+          },
+          {
+            "name": "pinned",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "wanted": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "choose.capabilities"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "reached.capabilities"
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "found": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "wanted",
+                    "path": ""
+                  },
+                  "as": "w",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "capability": {
+                        "op": "path",
+                        "from": "w",
+                        "path": "capability"
+                      },
+                      "namespace": {
+                        "op": "path",
+                        "from": "w",
+                        "path": "namespace"
+                      },
+                      "pins": {
+                        "op": "filter",
+                        "from": {
+                          "op": "path",
+                          "path": "choose.capabilities"
+                        },
+                        "as": "p",
+                        "where": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "capabilityId"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "w",
+                              "path": "capability"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "w",
+                                  "path": "namespace"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "null"
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": true
+                            },
+                            "else": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "p",
+                                "path": "namespaceId"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "w",
+                                "path": "namespace"
+                              }
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "plain": {
+                  "op": "flat-map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "found",
+                      "path": ""
+                    },
+                    "as": "f",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "pins"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 1
+                      }
+                    }
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "path",
+                    "from": "f",
+                    "path": "pins"
+                  }
+                },
+                "pins": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "start"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "run"
+                    }
+                  },
+                  "then": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "plain",
+                      "path": ""
+                    },
+                    "as": "p",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "some",
+                        "from": {
+                          "op": "slice",
+                          "value": {
+                            "op": "path",
+                            "from": "plain",
+                            "path": ""
+                          },
+                          "from": {
+                            "op": "literal",
+                            "value": 0
+                          },
+                          "to": {
+                            "op": "path",
+                            "from": "pIndex",
+                            "path": ""
+                          }
+                        },
+                        "as": "q",
+                        "where": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "q",
+                              "path": "capabilityId"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "capabilityId"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "q",
+                              "path": "namespaceId"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "namespaceId"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "capabilities"
+                  }
+                },
+                "gaps": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "found",
+                      "path": ""
+                    },
+                    "as": "f",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "f",
+                            "path": "pins"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "capabilityId": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "capability"
+                      },
+                      "namespaceId": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "f",
+                              "path": "namespace"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": ""
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "namespace"
+                        }
+                      },
+                      "gap": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "length",
+                            "value": {
+                              "op": "path",
+                              "from": "f",
+                              "path": "pins"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "NOT_IN_ESTATE"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "AMBIGUOUS_IN_ESTATE"
+                        }
+                      },
+                      "says": {
+                        "op": "join",
+                        "value": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "literal",
+                              "value": "Run "
+                            },
+                            {
+                              "op": "slice",
+                              "value": {
+                                "op": "path",
+                                "path": "run"
+                              },
+                              "from": {
+                                "op": "literal",
+                                "value": 0
+                              },
+                              "to": {
+                                "op": "literal",
+                                "value": 8
+                              }
+                            },
+                            {
+                              "op": "literal",
+                              "value": " reached it, and the estate"
+                            },
+                            {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "length",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "f",
+                                    "path": "pins"
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 0
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": "’s catalogue does not list it."
+                              },
+                              "else": {
+                                "op": "join",
+                                "value": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "literal",
+                                      "value": " lists it in "
+                                    },
+                                    {
+                                      "op": "length",
+                                      "value": {
+                                        "op": "path",
+                                        "from": "f",
+                                        "path": "pins"
+                                      }
+                                    },
+                                    {
+                                      "op": "literal",
+                                      "value": " namespaces; the run does not say which."
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "stopped": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "form.says"
+                      },
+                      {
+                        "op": "path",
+                        "path": "reached.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "choose.code"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "start"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "run"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "pins",
+                                "path": ""
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 0
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "RUN_CONVERTS_NOTHING"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "pins": {
+                    "op": "path",
+                    "from": "pins",
+                    "path": ""
+                  },
+                  "gaps": {
+                    "op": "path",
+                    "from": "gaps",
+                    "path": ""
+                  },
+                  "converts": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "stopped",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "start"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "estate"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "start"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "run"
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "convert",
+            "provider": "convert-estate-capabilities",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "pinned.converts"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "capabilities": {
+                  "op": "path",
+                  "path": "pinned.pins"
+                },
+                "gaps": {
+                  "op": "path",
+                  "path": "pinned.gaps"
+                },
+                "origin": {
+                  "op": "path",
+                  "path": "reached.origin"
+                }
+              }
+            }
+          },
+          {
+            "name": "index",
+            "provider": "host-catalog-index",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "begin.reads"
+              },
+              "right": {
+                "op": "literal",
+                "value": "the repository"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "needs": {
+                  "op": "path",
+                  "path": "begin.needs"
+                }
+              }
+            }
+          },
+          {
+            "name": "published",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "stopped": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "index.code"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "index.code"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "index.unpublished"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "array"
+                        }
+                      },
+                      "then": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "index.unpublished"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "join",
+                      "value": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "literal",
+                            "value": "UNPUBLISHED "
+                          },
+                          {
+                            "op": "path",
+                            "path": "index.unpublished.0"
+                          }
+                        ]
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "reads": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "begin.reads"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "the repository"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "stopped",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "read",
+            "provider": "read-public-source-repository",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "published.reads"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "repository": {
+                  "op": "path",
+                  "path": "repository"
+                }
+              }
+            }
+          },
+          {
+            "name": "sources",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "stopped": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "read.code"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "read.sources"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "GITHUB_EMPTY"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "read.sources"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "number"
+                            }
+                          },
+                          "then": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "path",
+                              "path": "read.sources"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 98
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "GITHUB_LIMIT"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "read.unsafe"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "literal",
+                                "value": "GITHUB_PATH "
+                              },
+                              {
+                                "op": "path",
+                                "path": "read.unsafe"
+                              }
+                            ]
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "reads": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "published.reads"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "stopped",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "file",
+            "provider": "read-public-source-file",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "sources.reads"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "commit": {
+                  "op": "path",
+                  "path": "read.commit"
+                }
+              }
+            }
+          },
+          {
+            "name": "ready",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "stopped": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "pinned.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "path": "convert.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "published.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "path": "sources.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "path": "file.code"
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "makes": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "stopped",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "NO"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "YES"
+                    }
+                  },
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "name"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "name"
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "file.name"
+                    }
+                  },
+                  "opens": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "start"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "software"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "start"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "empty"
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "at once"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "once its files are kept"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "make",
+            "provider": "arrange-agent-conversation",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ready.makes"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "name": {
+                  "op": "path",
+                  "path": "ready.name"
+                },
+                "opens": {
+                  "op": "path",
+                  "path": "ready.opens"
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "untold": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "make.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "REFUSED"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "includes",
+                    "in": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "literal",
+                          "value": "RUN_UNFINISHED"
+                        },
+                        {
+                          "op": "literal",
+                          "value": "AGENT_OCCURRENCE_INVALID"
+                        },
+                        {
+                          "op": "literal",
+                          "value": "ANSWER_DEPARTS_FROM_CONTRACT"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "op": "path",
+                      "path": "make.code"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "whole": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "make.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "KEPT"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "make.command"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "arrange-agent-conversation"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "make.named"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "ready.name"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "make.is"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "make.is"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "make.project"
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "stopped": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "ready.makes"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "ready.opens"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "at once"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "make.project"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "untold",
+                            "path": ""
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "make.code"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "null"
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": null
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "make.code"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "make.code"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "NOT_MADE"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "make.project"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "whole",
+                          "path": ""
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": null
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "make.code"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "make.code"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "PROJECT_NOT_CREATED"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "keeps": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "ready.makes"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "ready.opens"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "once its files are kept"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "stopped",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "keep",
+            "provider": "send-agent-message",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.keeps"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "project": {
+                  "op": "path",
+                  "path": "make.project"
+                }
+              }
+            }
+          },
+          {
+            "name": "saved",
+            "provider": "read-agent-project",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "keep.kept"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "project": {
+                  "op": "path",
+                  "path": "make.project"
+                }
+              }
+            }
+          },
+          {
+            "name": "listed",
+            "provider": "list-agent-conversations",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "saved.same"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "project": {
+                  "op": "path",
+                  "path": "make.project"
+                }
+              }
+            }
+          },
+          {
+            "name": "came",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "stopped": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "ready.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "path": "made.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "path": "keep.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "saved.code"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "saved.same"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "NO"
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "start"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "repository"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "GITHUB_CHANGED"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "ESTATE_PROJECT_CHANGED"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      },
+                      {
+                        "op": "path",
+                        "path": "listed.code"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "start"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "repository"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "listed.listed"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "NO"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "PROJECT_NOT_LISTED"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                },
+                "place": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "start"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "software"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": true
+                    },
+                    "else": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "interface"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "build"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "start"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "estate"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "start"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "run"
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "debugger"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "transform"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "project": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "made.stopped"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": null
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "make.project"
+                    }
+                  },
+                  "opens": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "stopped",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": null
+                    },
+                    "else": {
+                      "op": "path",
+                      "from": "place",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "opened",
+            "provider": "ide-js",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "project": {
+                  "op": "path",
+                  "path": "make.project"
+                },
+                "stopped": {
+                  "op": "path",
+                  "path": "came.stopped"
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "project-start-result.v1"
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "came.stopped"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "REFUSED"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": "OPENED"
+                  }
+                },
+                "project": {
+                  "op": "path",
+                  "path": "came.project"
+                },
+                "opens": {
+                  "op": "path",
+                  "path": "came.opens"
+                },
+                "code": {
+                  "op": "path",
+                  "path": "came.stopped"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "OPENED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "OPENED"
+              }
+            }
+          },
+          {
+            "id": "REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "REFUSED"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "A run that isn’t there",
+            "given": {
+              "name": "Start check",
+              "start": "run",
+              "capabilities": [],
+              "interface": null,
+              "repository": null,
+              "run": "00000000-0000-4000-8000-000000000000"
+            },
+            "answers": {
+              "form": {
+                "says": null
+              },
+              "reached": {
+                "code": "HTTP_404"
+              },
+              "choose": null,
+              "convert": null,
+              "index": null,
+              "read": null,
+              "file": null,
+              "make": null,
+              "keep": null,
+              "saved": null,
+              "listed": null,
+              "opened": null
+            },
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "code": "HTTP_404",
+                "opens": null,
+                "project": null,
+                "status": "REFUSED"
+              }
+            }
+          },
+          {
+            "label": "An address with no repository",
+            "given": {
+              "name": "Start check",
+              "start": "repository",
+              "capabilities": [],
+              "interface": null,
+              "repository": "https://github.com/jonschlinkert",
+              "run": null
+            },
+            "answers": {
+              "form": {
+                "says": null
+              },
+              "reached": null,
+              "choose": null,
+              "convert": null,
+              "index": {
+                "code": null,
+                "unpublished": []
+              },
+              "read": {
+                "code": "GITHUB_URL"
+              },
+              "file": null,
+              "make": null,
+              "keep": null,
+              "saved": null,
+              "listed": null,
+              "opened": null
+            },
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "code": "GITHUB_URL",
+                "opens": null,
+                "project": null,
+                "status": "REFUSED"
+              }
+            }
+          },
+          {
+            "label": "New software opens in Build",
+            "given": {
+              "name": "Start check · software",
+              "start": "software",
+              "capabilities": [],
+              "interface": "cli",
+              "repository": null,
+              "run": null
+            },
+            "answers": {
+              "form": {
+                "says": null
+              },
+              "reached": null,
+              "choose": null,
+              "convert": null,
+              "index": null,
+              "read": null,
+              "file": null,
+              "make": {
+                "code": null,
+                "project": "e063014f-bb62-de44-bd85-c2d8a8a81b8b",
+                "status": "KEPT",
+                "command": "arrange-agent-conversation",
+                "named": "Start check · software",
+                "is": null
+              },
+              "keep": null,
+              "saved": null,
+              "listed": null,
+              "opened": null
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "code": null,
+                "opens": "build",
+                "project": "e063014f-bb62-de44-bd85-c2d8a8a81b8b",
+                "status": "OPENED"
+              }
+            }
+          },
+          {
+            "label": "One capability of the estate",
+            "given": {
+              "name": "Start check · estate",
+              "start": "estate",
+              "capabilities": [
+                {
+                  "namespaceId": "sidefx:capabilities",
+                  "capabilityId": "read-declared-identities",
+                  "definitionDigest": "sha256:e69905cac3868896399b44b70e438167a6df95c60116234ad611df451bd4ad1b",
+                  "rootScenarioId": "read-declared-identities"
+                }
+              ],
+              "interface": null,
+              "repository": null,
+              "run": null
+            },
+            "answers": {
+              "form": {
+                "says": null
+              },
+              "reached": null,
+              "choose": null,
+              "convert": {
+                "code": null,
+                "files": 3
+              },
+              "index": null,
+              "read": null,
+              "file": null,
+              "make": {
+                "code": null,
+                "project": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                "status": "KEPT",
+                "command": "arrange-agent-conversation",
+                "named": "Start check · estate",
+                "is": null
+              },
+              "keep": {
+                "code": null,
+                "kept": "YES"
+              },
+              "saved": {
+                "code": null,
+                "same": "YES"
+              },
+              "listed": {
+                "code": null,
+                "listed": "YES"
+              },
+              "opened": null
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "code": null,
+                "opens": "debugger",
+                "project": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                "status": "OPENED"
+              }
+            }
+          },
+          {
+            "label": "A public repository at its commit",
+            "given": {
+              "name": null,
+              "start": "repository",
+              "capabilities": [],
+              "interface": null,
+              "repository": "https://github.com/jonschlinkert/is-odd",
+              "run": null
+            },
+            "answers": {
+              "form": {
+                "says": null
+              },
+              "reached": null,
+              "choose": null,
+              "convert": null,
+              "index": {
+                "code": null,
+                "unpublished": []
+              },
+              "read": {
+                "code": null,
+                "commit": "a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                "sources": 2,
+                "unsafe": null
+              },
+              "file": {
+                "code": null,
+                "name": "is-odd · a80ee0d8",
+                "files": 3,
+                "entry": "index.js",
+                "pageFrom": null
+              },
+              "make": {
+                "code": null,
+                "project": "08caad08-4ea2-7aec-b0e3-b64003d41a10",
+                "status": "KEPT",
+                "command": "arrange-agent-conversation",
+                "named": "is-odd · a80ee0d8",
+                "is": null
+              },
+              "keep": {
+                "code": null,
+                "kept": "YES"
+              },
+              "saved": {
+                "code": null,
+                "same": "YES"
+              },
+              "listed": {
+                "code": null,
+                "listed": "YES"
+              },
+              "opened": null
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "code": null,
+                "opens": "transform",
+                "project": "08caad08-4ea2-7aec-b0e3-b64003d41a10",
+                "status": "OPENED"
+              }
+            }
+          },
+          {
+            "label": "A run opens with its user interface",
+            "given": {
+              "name": "Start check · run",
+              "start": "run",
+              "capabilities": [],
+              "interface": "ui",
+              "repository": null,
+              "run": "2307861a-ea1e-c5b4-47b2-708290aeebe1"
+            },
+            "answers": {
+              "form": {
+                "says": null
+              },
+              "reached": {
+                "code": null,
+                "read": "YES",
+                "origin": {
+                  "runId": "2307861a-ea1e-c5b4-47b2-708290aeebe1",
+                  "capabilityId": "read-capability-details",
+                  "namespaceId": "sidefx:capabilities"
+                },
+                "capabilities": [
+                  {
+                    "capability": "read-capability-details",
+                    "namespace": "sidefx:capabilities"
+                  }
+                ]
+              },
+              "choose": {
+                "code": null,
+                "capabilities": [
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "read-capability-details",
+                    "definitionDigest": "sha256:053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "rootScenarioId": "read-capability-details"
+                  }
+                ]
+              },
+              "convert": {
+                "code": null,
+                "files": 30
+              },
+              "index": null,
+              "read": null,
+              "file": null,
+              "make": {
+                "code": null,
+                "project": "0840ef40-0555-92d8-f457-428e88b25df1",
+                "status": "KEPT",
+                "command": "arrange-agent-conversation",
+                "named": "Start check · run",
+                "is": null
+              },
+              "keep": {
+                "code": null,
+                "kept": "YES"
+              },
+              "saved": {
+                "code": null,
+                "same": "YES"
+              },
+              "listed": {
+                "code": null,
+                "listed": "YES"
+              },
+              "opened": null
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "code": null,
+                "opens": "build",
+                "project": "0840ef40-0555-92d8-f457-428e88b25df1",
+                "status": "OPENED"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "project",
+            "opens",
+            "code"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "project-start-result.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "OPENED",
+                "REFUSED"
+              ]
+            },
+            "project": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "opens": {
+              "enum": [
+                "build",
+                "transform",
+                "debugger",
+                null
+              ]
+            },
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "start-project": {
+          "says": "startProject",
+          "source": "start-project",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "startProject",
+      "async": true,
+      "out": {
+        "startProject": "start-project"
+      },
+      "construct": [
+        {
+          "port": "start-project",
+          "type": "function",
+          "params": [
+            {
+              "name": "name",
+              "mode": "value"
+            },
+            {
+              "name": "start",
+              "mode": "value"
+            },
+            {
+              "name": "capabilities",
+              "mode": "value"
+            },
+            {
+              "name": "interface",
+              "mode": "value"
+            },
+            {
+              "name": "repository",
+              "mode": "value"
+            },
+            {
+              "name": "run",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,6 @@
 // credential is passed to the browser as an executable or a request target.
 import { requestOf, sourceOf, fileOf, fileRequestOf } from '../../estate-foundry/js/sources.js';
 import accounting from '../../estate-foundry/data/accounting.json' with { type: 'json' };
-import { catalogueIndex, INDEX } from '../../api-catalogue/js/publication.js';
 import { hostAdmissionOf, RUNS } from '../../workbench/js/runs.js';
 import { slugOf } from './project.js';
 
@@ -54,23 +53,18 @@ async function get(call, path) {
   return r.body;
 }
 
-// No draft is created until the complete selection has been verified.
-export async function githubSnapshot({ url, entry, call, run, savedPage, progress, current }) {
-  const request = githubRequest(url);
-  const { organization, repository } = request.input;
-  const active = catalogueIndex(await get(call, INDEX));
-  for (const id of [request.subject, 'read-public-source-file', 'arrange-agent-conversation', 'send-agent-message', 'parse-frontend-syntax']) {
-    if (!active.commands.some(c => c.id === id)) throw Error('UNPUBLISHED ' + id);
-  }
-  current();
-  const { output, runId, code } = await run(request);
+// What the repository holds at its commit. agent/js/start-project.sej.json decides whether that can be a project.
+export async function listRepository(url, run) {
+  const request = githubRequest(url), { output, runId, code } = await run(request);
   if (!runId || !output || output.status === 'REFUSED') throw Error(output?.code ?? code ?? 'INVALID_SOURCE_RESULT');
   const repo = sourceOf(request, output, null, accounting);
   if (repo.by !== 'github-git-trees') throw Error('INVALID_SOURCE_RESULT');
-  const paths = repo.paths.filter(sourcePath).sort();
-  if (!paths.length) throw Error('GITHUB_EMPTY');
-  if (paths.length > 98) throw Error('GITHUB_LIMIT');
-  for (const path of paths) if (!safe(path)) throw Error('GITHUB_PATH ' + path);
+  const { organization, repository } = request.input, paths = repo.paths.filter(sourcePath).sort();
+  return { organization, repository, repo, paths, inventory: runId, unsafe: paths.find(path => !safe(path)) ?? null };
+}
+
+// No draft is created until the complete selection has been verified.
+export async function githubSnapshot({ organization, repository, repo, paths, inventory }, { entry, call, savedPage, progress, current }) {
   const files = {}, sources = [];
   let bytes = 0;
   const read = async path => {
@@ -95,7 +89,7 @@ export async function githubSnapshot({ url, entry, call, run, savedPage, progres
     sources.push({ path, digest });
   }
   current();
-  const github = { organization, repository, commit: repo.commit, inventory: runId, sources };
+  const github = { organization, repository, commit: repo.commit, inventory, sources };
   let selected;
   if (!entry && !declared && savedPage && !paths.some(p => /^(?:src\/)?(?:main|app)\.m?[jt]s$/.test(p))) {
     const saved = await savedPage(repository);
@@ -127,18 +121,8 @@ function savesOf(edits) {
   return saves;
 }
 
-// Persist a single set of ordinary edit lines. The IDE checks the reloaded draft
-// against the snapshot before admitting any conversion.
-export async function saveSnapshot(snapshot, { color, run, current, progress }) {
-  const { name } = snapshot;
-  current();
-  const made = await run(hostAdmissionOf('arrange-agent-conversation', RUNS.namespace, { project: { name, color } }));
-  const id = made.runId;
-  if (!id || made.output?.status !== 'KEPT' || made.output.command !== 'arrange-agent-conversation' ||
-      made.output.project?.name !== name || (made.output.projectId && made.output.projectId !== id))
-    throw Error(made.output?.code ?? made.code ?? 'PROJECT_NOT_CREATED');
-  current();
-  progress(id);
+// Keep the project's files as ordinary edit lines. Answers them as they were sent, so what reads back is compared with them.
+export async function keepSnapshot(snapshot, id, { run, current }) {
   // A run with a UI keeps Build's manifest in this same edit history. Only identity can supply its project ID.
   const files = snapshot.filesForProject ? snapshot.filesForProject(id) : snapshot.files;
   const edits = Object.entries(files).map(([file,text]) => ({ file, write: text.replace(/\n$/, '').split('\n') }));
@@ -156,10 +140,5 @@ export async function saveSnapshot(snapshot, { color, run, current, progress }) 
     into ??= kept.output.conversationId ?? null;
     if (!into && i < saves.length - 1) throw Error('NOT_KEPT');
   }
-  return id;
-}
-
-export function checkSnapshot(snapshot, project, files) {
-  if (!project?.page || project.entry !== snapshot.entry || Object.keys(files).length !== Object.keys(snapshot.files).length ||
-      Object.entries(snapshot.files).some(([path,text]) => files[path] !== text)) throw Error('GITHUB_CHANGED');
+  return edits;
 }

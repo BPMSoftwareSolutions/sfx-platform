@@ -10,3 +10,4 @@ outputs/
 # Local coverage captures, logs and generated ledgers
 .coverage/
 *.evidence.json
+.claude/

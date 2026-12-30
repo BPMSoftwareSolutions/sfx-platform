@@ -158,22 +158,6 @@ const orNull = (v) => (v == null || v === '' ? null : String(v));
 
 // ------------------------------------------------------------------ start-project.v1
 
-/** @param {any} asked what the form says (ide.js startRequest) */
-export const startAsked = (asked) => ({ contractId: 'project-start-request.v1', ...asked });
-/** Where each start opens: Build for software a user reaches, the debugger for the estate's circuits, Transform for the rest. @param {any} asked */
-const opensOf = (asked) => (asked.start === 'software' || asked.interface ? 'build' : asked.start === 'estate' || asked.start === 'run' ? 'debugger' : 'transform');
-/** @param {any} asked @param {string | null} project @param {any} [code] why there is no project to open */
-export const startEnded = (asked, project, code = null) => ({ contractId: 'project-start-result.v1', status: code || !project ? 'REFUSED' : 'OPENED',
-  project: orNull(project), opens: code || !project ? null : opensOf(asked), code: code || !project ? named(code) : null });
-/**
- * Why a project was not made, from its command's receipt, or null. One whose result can't be told may have been made: it is opened, and
- * what is written to it finds out, so nothing offers to make it twice. @param {any} receipt
- */
-export function notMade(receipt) {
-  if (receipt?.output?.status === 'REFUSED') return named(receipt.output.code);
-  return receipt?.code && !UNTOLD.has(receipt.code) ? receipt.code : null;
-}
-
 /** What a run left, as its published reads answered it (workbench/js/reads.js runRead). @param {any} run its record @param {any[]} events */
 export const runLeft = (run, events) => ({ contractId: 'run-evidence.v1', runId: run?.runId, state: run?.state, capability: run?.capability, events });
 

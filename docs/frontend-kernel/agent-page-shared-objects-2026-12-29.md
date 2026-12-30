@@ -58,6 +58,7 @@ Call these. Don't write them again.
 | --- | --- | --- |
 | Window arrangement | The shared engine's `sej/js/windows.js`, from `windows.json`. What an engineer's move comes to is [`arrange-workspace.sej.json`](../../live-circuit/circuit/agent/js/arrange-workspace.sej.json) | Nothing |
 | A run of a project | Run page's own circuit, [`run-page.sej.json`](../../live-circuit/circuit/agent/js/run-page.sej.json), asked by `pageRun` in [`page-provider.js`](../../live-circuit/circuit/agent/js/page-provider.js) | Report replays still end in the page |
+| A project being started | Start a project's own circuit, [`start-project.sej.json`](../../live-circuit/circuit/agent/js/start-project.sej.json), asked by `createProject` in [`project-start.js`](../../live-circuit/circuit/agent/js/project-start.js) | Nothing |
 | Theme | The shell. Six pages each copy it onto their own surfaces. | The shell could do it for them |
 | File digest | [`sha256.sej.json`](../../live-circuit/circuit/api-catalogue/js/sha256.sej.json) | It takes text only. The page also digests a file's bytes, so it can't replace `digestOf` yet. |
 | Playback clock | [`playback-clock.sej.json`](../../live-circuit/circuit/playback-clock.sej.json) | Check that it fits the page's step and hold times |

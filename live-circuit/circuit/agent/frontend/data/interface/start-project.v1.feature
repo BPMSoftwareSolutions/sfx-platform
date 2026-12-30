@@ -8,31 +8,40 @@ Feature: Start a project in Project code
 
   Background:
     Given the input project-start-request.v1
-      | field      | type   | what it is                                                                                 | schema                                                                  |
-      | name       | string | The project's name, as the engineer types it; null for a repository named after itself.     | {"type":["string","null"],"minLength":1,"maxLength":80}             |
-      | start      | string | What the engineer chose in Starts from.                                                    | {"type":"string","enum":["software","repository","estate","run","empty"]} |
-      | capabilities | array | The estate capabilities selected together, empty for other starts.                        | {"type":"array","uniqueItems":true,"items":{"type":"object","required":["capabilityId","namespaceId","definitionDigest"]}} |
-      | interface  | string | How users reach new software, ui for a run with a user interface, or null.                 | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}       |
-      | repository | string | The public GitHub repository's address, at a full commit if given; null for any other start. | {"type":["string","null"],"maxLength":300}                              |
-      | run        | string | The run ID entered or read from an Explorer link, or null for any other start.             | {"type":["string","null"],"pattern":"^[A-Za-z0-9-]{8,80}$"}             |
+      | field        | type   | what it is                                                                                   | schema                                                                                                                     |
+      | name         | string | The project's name, as the engineer types it; null for a repository named after itself.      | {"type":["string","null"],"minLength":1,"maxLength":80}                                                                    |
+      | start        | string | What the engineer chose in Starts from.                                                      | {"type":"string","enum":["software","repository","estate","run","empty"]}                                                  |
+      | capabilities | array  | The estate capabilities selected together, empty for other starts.                           | {"type":"array","uniqueItems":true,"items":{"type":"object","required":["capabilityId","namespaceId","definitionDigest"]}} |
+      | interface    | string | How users reach new software, ui for a run with a user interface, or null.                   | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}                                                          |
+      | repository   | string | The public GitHub repository's address, at a full commit if given; null for any other start. | {"type":["string","null"],"maxLength":300}                                                                                 |
+      | run          | string | The run ID entered or read from an Explorer link, or null for any other start.               | {"type":["string","null"],"pattern":"^[A-Za-z0-9-]{8,80}$"}                                                                |
     When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
     Then it ends at one of its outcomes in project-start-result.v1
-      | outcome | classification | what it means                                                                                                   | decided by |
-      | OPENED  | success        | Identity made the project and it opened in Build, Transform or the debugger.                                    | form.status is "OPENED" |
-      | REFUSED | failure        | The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again.       | form.status is "REFUSED" |
+      | outcome | classification | what it means                                                                                               | decided by                |
+      | OPENED  | success        | Identity made the project and it opened in Build, Transform or the debugger.                                | ended.status is "OPENED"  |
+      | REFUSED | failure        | The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again. | ended.status is "REFUSED" |
     And it calls its providers
-      | step   | provider                      | kind       | takes                     | spec                          | what it is asked for                                                                       |
-      | form   | ide-js                        | module     | project-start-request.v1  | ide-js                        | Draw New project: its name, what it starts from, where each start opens, and Create with what it waits for. |
-      | make   | arrange-agent-conversation    | capability | project-start-request.v1  | arrange-agent-conversation    | Make the project, its id issued by identity.                                               |
-      | convert | convert-estate-capabilities  | capability | project-start-request.v1  | convert-estate-capabilities   | Convert the estate capabilities selected, and those they call, into the project's files.   |
-      | reached | run-reads                     | module | project-start-request.v1 | workbench/js/reads.js runRead | Name every capability the run reached, from the run's kept events and graphs. Reading admits no run. |
-      | keep   | send-agent-message            | capability | project-start-request.v1  | send-agent-message            | Keep the project's files.                                                                  |
-      | read   | read-public-source-repository | capability | project-start-request.v1  | read-public-source-repository | Read the public repository at its commit into the project, every file pinned by digest.     |
-      | listed | list-agent-conversations | capability | project-start-request.v1 | list-agent-conversations | List the engineer's projects. |
-      | choose | estate-circuits | platform | project-start-request.v1 | /workspace/circuits | List the estate's capabilities, each at its revision. |
-      | saved | read-agent-project | capability | project-start-request.v1 | read-agent-project | Read a project back as it was kept. |
-      | file | read-public-source-file | capability | project-start-request.v1 | read-public-source-file | Read one file at the repository's commit. |
-      | index | host-catalog-index | platform | project-start-request.v1 | /workspace/host-catalog/index | List the commands the catalogue publishes. Reading starts none of them. |
+      | step      | provider                             | kind       | takes                      | spec                                 | what it is asked for                                                                                                                   |
+      | form      | ide-js                               | module     | asked                      | ide-js                               | Check what the form says against this contract, and name what doesn’t hold.                                                            |
+      | begin     | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide what is read before a project is made.                                                                                          |
+      | reached   | run-reads                            | module     | run                        | workbench/js/reads.js runRead        | Only when begin.reads is "the run", name every capability the run reached, from its kept events and graphs. Reading admits no run.     |
+      | choose    | estate-circuits                      | platform   | reached                    | /workspace/circuits                  | Only when reached.read is "YES", list the estate’s capabilities by those names, each at its revision.                                  |
+      | pinned    | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide which capabilities are converted, and name each one the estate doesn’t list plainly.                                            |
+      | convert   | convert-estate-capabilities          | capability | capabilities, gaps, origin | convert-estate-capabilities          | Only when pinned.converts is "YES", convert them, and those they call, into the project’s files.                                       |
+      | index     | host-catalog-index                   | platform   | needs                      | /workspace/host-catalog/index        | Only when begin.reads is "the repository", name the commands it needs that the catalogue doesn’t publish. Reading starts none of them. |
+      | published | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide whether the repository can be read.                                                                                             |
+      | read      | read-public-source-repository        | capability | repository                 | read-public-source-repository        | Only when published.reads is "YES", list the public repository’s files at its commit.                                                  |
+      | sources   | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide whether its files can be a project.                                                                                             |
+      | file      | read-public-source-file              | capability | commit                     | read-public-source-file              | Only when sources.reads is "YES", read every source at that commit, each pinned by digest, and find what runs.                         |
+      | ready     | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide whether a project is made, what it is named and when it opens.                                                                  |
+      | make      | arrange-agent-conversation           | capability | name, opens                | arrange-agent-conversation           | Only when ready.makes is "YES", make the project, its id issued by identity.                                                           |
+      | made      | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide whether identity made it, and whether there are files to keep.                                                                  |
+      | keep      | send-agent-message                   | capability | project                    | send-agent-message                   | Only when made.keeps is "YES", keep the project’s files.                                                                               |
+      | saved     | read-agent-project                   | capability | project                    | read-agent-project                   | Only when keep.kept is "YES", read the project back and compare every file with what was sent.                                         |
+      | listed    | list-agent-conversations             | capability | project                    | list-agent-conversations             | Only when saved.same is "YES", list the engineer’s projects, the new one among them.                                                   |
+      | came      | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide whether the project opens and where, or why there is none.                                                                      |
+      | opened    | ide-js                               | module     | project, stopped           | ide-js                               | Open the project, or say in New project why there is none, with what was typed kept.                                                   |
+      | ended     | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Say what this press of Create came to.                                                                                                 |
 
   @scenario:one-way-in @providers:ide-js,list-agent-conversations
   Scenario: Project code offers one way to start a project
@@ -46,11 +55,20 @@ Feature: Start a project in Project code
     When the engineer presses Create
     Then identity makes the project, and it opens in Build, empty but for its manifest
 
+    Examples: the fixtures that prove it
+      | fixture                     |
+      | New software opens in Build |
+
   @scenario:start-repository @providers:ide-js,read-public-source-repository,arrange-agent-conversation,host-catalog-index,read-public-source-file,send-agent-message,list-agent-conversations
   Scenario: A GitHub repository opens in Transform
     Given the engineer has chosen A GitHub repository and entered its address
     When the engineer presses Create
     Then the repository is read at its commit into a project named after it, and it opens in Transform
+
+    Examples: the fixtures that prove it
+      | fixture                           |
+      | An address with no repository     |
+      | A public repository at its commit |
 
   @scenario:reuse-saved-page @providers:ide-js,read-public-source-repository,arrange-agent-conversation,send-agent-message,read-public-source-file,read-agent-project
   Scenario: Open a library with the page I already made for it
@@ -76,6 +94,10 @@ Feature: Start a project in Project code
     And every capability they call by name is in the project too, with the capability that calls it
     And each one keeps its revision and the digests of its Gherkin and its SEJ
     And Explorer opens them without running them
+
+    Examples: the fixtures that prove it
+      | fixture                      |
+      | One capability of the estate |
 
   @scenario:name-estate-gaps @providers:ide-js,convert-estate-capabilities
   Scenario: Name what a converted capability is missing
@@ -122,6 +144,10 @@ Feature: Start a project in Project code
     And reopening the project keeps both workspaces
     And the project records only the run ID from the link
 
+    Examples: the fixtures that prove it
+      | fixture                             |
+      | A run opens with its user interface |
+
   @scenario:source-run @providers:ide-js
   Scenario: Follow a converted project back to its run
     Given I open project.json in Estate capabilities for a project made from a run
@@ -149,6 +175,10 @@ Feature: Start a project in Project code
     Then New project says why and keeps what was typed
     And no project is made
 
+    Examples: the fixtures that prove it
+      | fixture                |
+      | A run that isn’t there |
+
   @scenario:start-empty @providers:ide-js,arrange-agent-conversation
   Scenario: An empty project waits for code from a conversation
     Given the engineer has named a new project and chosen Empty
@@ -174,3 +204,49 @@ Feature: Start a project in Project code
     Then New project names what doesn't hold
     And what I typed stays in the form
     And no project is made
+
+    #@map form.asked = {contractId:"project-start-request.v1",name:name,start:start,capabilities:capabilities,interface:interface,repository:repository,run:run}
+    #@rule begin = {reads:if(equals(type(form.says),"string"),"nothing",if(equals(start,"run"),"the run",if(equals(start,"repository"),"the repository","nothing"))),needs:["read-public-source-repository","read-public-source-file","arrange-agent-conversation","send-agent-message","parse-frontend-syntax"]}
+    #@map reached.run = run
+    #@map choose.reached = reached.capabilities
+    #@rule pinned.wanted = if(equals(type(choose.capabilities),"array"),reached.capabilities,[])
+    #@rule pinned.found = map(wanted,w,{capability:w.capability,namespace:w.namespace,pins:filter(choose.capabilities,p,and(equals(p.capabilityId,w.capability),or(equals(type(w.namespace),"null"),equals(p.namespaceId,w.namespace))))})
+    #@rule pinned.plain = flat-map(filter(found,f,equals(length(f.pins),1)),f,f.pins)
+    #@rule pinned.pins = if(equals(start,"run"),filter(plain,p,equals(some(slice(plain,0,pIndex),q,and(equals(q.capabilityId,p.capabilityId),equals(q.namespaceId,p.namespaceId))),false)),capabilities)
+    #@rule pinned.gaps = map(filter(found,f,equals(equals(length(f.pins),1),false)),f,{capabilityId:f.capability,namespaceId:if(equals(type(f.namespace),"null"),"",f.namespace),gap:if(equals(length(f.pins),0),"NOT_IN_ESTATE","AMBIGUOUS_IN_ESTATE"),says:concat("Run ",slice(run,0,8)," reached it, and the estate",if(equals(length(f.pins),0),"’s catalogue does not list it.",concat(" lists it in ",length(f.pins)," namespaces; the run does not say which.")))})
+    #@rule pinned.stopped = find([form.says,reached.code,choose.code,if(and(equals(start,"run"),equals(length(pins),0)),"RUN_CONVERTS_NOTHING",null)],x,equals(type(x),"string"))
+    #@rule pinned = {stopped:stopped,pins:pins,gaps:gaps,converts:if(and(equals(type(stopped),"null"),or(equals(start,"estate"),equals(start,"run"))),"YES","NO")}
+    #@map convert.capabilities = pinned.pins
+    #@map convert.gaps = pinned.gaps
+    #@map convert.origin = reached.origin
+    #@map index.needs = begin.needs
+    #@rule published.stopped = if(equals(type(index.code),"string"),index.code,if(and(equals(type(index.unpublished),"array"),greater-than(length(index.unpublished),0)),concat("UNPUBLISHED ",index.unpublished.0),null))
+    #@rule published = {stopped:stopped,reads:if(and(equals(begin.reads,"the repository"),equals(type(stopped),"null")),"YES","NO")}
+    #@map read.repository = repository
+    #@rule sources.stopped = find([read.code,if(equals(read.sources,0),"GITHUB_EMPTY",null),if(and(equals(type(read.sources),"number"),greater-than(read.sources,98)),"GITHUB_LIMIT",null),if(equals(type(read.unsafe),"string"),concat("GITHUB_PATH ",read.unsafe),null)],x,equals(type(x),"string"))
+    #@rule sources = {stopped:stopped,reads:if(and(equals(published.reads,"YES"),equals(type(stopped),"null")),"YES","NO")}
+    #@map file.commit = read.commit
+    #@rule ready.stopped = find([pinned.stopped,convert.code,published.stopped,sources.stopped,file.code],x,equals(type(x),"string"))
+    #@rule ready = {stopped:stopped,makes:if(equals(type(stopped),"string"),"NO","YES"),name:if(equals(type(name),"string"),name,file.name),opens:if(or(equals(start,"software"),equals(start,"empty")),"at once","once its files are kept")}
+    #@map make.name = ready.name
+    #@map make.opens = ready.opens
+    #@rule made.untold = and(equals(equals(make.status,"REFUSED"),false),includes(["RUN_UNFINISHED","AGENT_OCCURRENCE_INVALID","ANSWER_DEPARTS_FROM_CONTRACT"],make.code))
+    #@rule made.whole = and(equals(make.status,"KEPT"),equals(make.command,"arrange-agent-conversation"),equals(make.named,ready.name),or(equals(type(make.is),"null"),equals(make.is,make.project)))
+    #@rule made.stopped = if(equals(ready.makes,"NO"),null,if(equals(ready.opens,"at once"),if(and(equals(type(make.project),"string"),or(untold,equals(type(make.code),"null"))),null,if(equals(type(make.code),"string"),make.code,"NOT_MADE")),if(and(equals(type(make.project),"string"),whole),null,if(equals(type(make.code),"string"),make.code,"PROJECT_NOT_CREATED"))))
+    #@rule made = {stopped:stopped,keeps:if(and(equals(ready.makes,"YES"),equals(ready.opens,"once its files are kept"),equals(type(stopped),"null")),"YES","NO")}
+    #@map keep.project = make.project
+    #@map saved.project = make.project
+    #@map listed.project = make.project
+    #@rule came.stopped = find([ready.stopped,made.stopped,keep.code,saved.code,if(equals(saved.same,"NO"),if(equals(start,"repository"),"GITHUB_CHANGED","ESTATE_PROJECT_CHANGED"),null),listed.code,if(and(equals(start,"repository"),equals(listed.listed,"NO")),"PROJECT_NOT_LISTED",null)],x,equals(type(x),"string"))
+    #@rule came.place = if(or(equals(start,"software"),equals(type(interface),"string")),"build",if(or(equals(start,"estate"),equals(start,"run")),"debugger","transform"))
+    #@rule came = {stopped:stopped,project:if(equals(type(made.stopped),"string"),null,make.project),opens:if(equals(type(stopped),"string"),null,place)}
+    #@map opened.project = make.project
+    #@map opened.stopped = came.stopped
+    #@rule ended = {contractId:"project-start-result.v1",status:if(equals(type(came.stopped),"string"),"REFUSED","OPENED"),project:came.project,opens:came.opens,code:came.stopped}
+    #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","project","opens","code"],"properties":{"contractId":{"const":"project-start-result.v1"},"status":{"type":"string","enum":["OPENED","REFUSED"]},"project":{"type":["string","null"],"minLength":1},"opens":{"enum":["build","transform","debugger",null]},"code":{"type":["string","null"],"minLength":1}}}
+    #@case {"label":"A run that isn’t there","given":{"name":"Start check","start":"run","capabilities":[],"interface":null,"repository":null,"run":"00000000-0000-4000-8000-000000000000"},"answers":{"form":{"says":null},"reached":{"code":"HTTP_404"},"choose":null,"convert":null,"index":null,"read":null,"file":null,"make":null,"keep":null,"saved":null,"listed":null,"opened":null},"outcome":"REFUSED","check":{"code":"HTTP_404","opens":null,"project":null,"status":"REFUSED"}}
+    #@case {"label":"An address with no repository","given":{"name":"Start check","start":"repository","capabilities":[],"interface":null,"repository":"https://github.com/jonschlinkert","run":null},"answers":{"form":{"says":null},"reached":null,"choose":null,"convert":null,"index":{"code":null,"unpublished":[]},"read":{"code":"GITHUB_URL"},"file":null,"make":null,"keep":null,"saved":null,"listed":null,"opened":null},"outcome":"REFUSED","check":{"code":"GITHUB_URL","opens":null,"project":null,"status":"REFUSED"}}
+    #@case {"label":"New software opens in Build","given":{"name":"Start check · software","start":"software","capabilities":[],"interface":"cli","repository":null,"run":null},"answers":{"form":{"says":null},"reached":null,"choose":null,"convert":null,"index":null,"read":null,"file":null,"make":{"code":null,"project":"e063014f-bb62-de44-bd85-c2d8a8a81b8b","status":"KEPT","command":"arrange-agent-conversation","named":"Start check · software","is":null},"keep":null,"saved":null,"listed":null,"opened":null},"outcome":"OPENED","check":{"code":null,"opens":"build","project":"e063014f-bb62-de44-bd85-c2d8a8a81b8b","status":"OPENED"}}
+    #@case {"label":"One capability of the estate","given":{"name":"Start check · estate","start":"estate","capabilities":[{"namespaceId":"sidefx:capabilities","capabilityId":"read-declared-identities","definitionDigest":"sha256:e69905cac3868896399b44b70e438167a6df95c60116234ad611df451bd4ad1b","rootScenarioId":"read-declared-identities"}],"interface":null,"repository":null,"run":null},"answers":{"form":{"says":null},"reached":null,"choose":null,"convert":{"code":null,"files":3},"index":null,"read":null,"file":null,"make":{"code":null,"project":"ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b","status":"KEPT","command":"arrange-agent-conversation","named":"Start check · estate","is":null},"keep":{"code":null,"kept":"YES"},"saved":{"code":null,"same":"YES"},"listed":{"code":null,"listed":"YES"},"opened":null},"outcome":"OPENED","check":{"code":null,"opens":"debugger","project":"ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b","status":"OPENED"}}
+    #@case {"label":"A public repository at its commit","given":{"name":null,"start":"repository","capabilities":[],"interface":null,"repository":"https://github.com/jonschlinkert/is-odd","run":null},"answers":{"form":{"says":null},"reached":null,"choose":null,"convert":null,"index":{"code":null,"unpublished":[]},"read":{"code":null,"commit":"a80ee0d831a8ee69f1fad5b4673491847975eb26","sources":2,"unsafe":null},"file":{"code":null,"name":"is-odd · a80ee0d8","files":3,"entry":"index.js","pageFrom":null},"make":{"code":null,"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","status":"KEPT","command":"arrange-agent-conversation","named":"is-odd · a80ee0d8","is":null},"keep":{"code":null,"kept":"YES"},"saved":{"code":null,"same":"YES"},"listed":{"code":null,"listed":"YES"},"opened":null},"outcome":"OPENED","check":{"code":null,"opens":"transform","project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","status":"OPENED"}}
+    #@case {"label":"A run opens with its user interface","given":{"name":"Start check · run","start":"run","capabilities":[],"interface":"ui","repository":null,"run":"2307861a-ea1e-c5b4-47b2-708290aeebe1"},"answers":{"form":{"says":null},"reached":{"code":null,"read":"YES","origin":{"runId":"2307861a-ea1e-c5b4-47b2-708290aeebe1","capabilityId":"read-capability-details","namespaceId":"sidefx:capabilities"},"capabilities":[{"capability":"read-capability-details","namespace":"sidefx:capabilities"}]},"choose":{"code":null,"capabilities":[{"namespaceId":"sidefx:capabilities","capabilityId":"read-capability-details","definitionDigest":"sha256:053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1","rootScenarioId":"read-capability-details"}]},"convert":{"code":null,"files":30},"index":null,"read":null,"file":null,"make":{"code":null,"project":"0840ef40-0555-92d8-f457-428e88b25df1","status":"KEPT","command":"arrange-agent-conversation","named":"Start check · run","is":null},"keep":{"code":null,"kept":"YES"},"saved":{"code":null,"same":"YES"},"listed":{"code":null,"listed":"YES"},"opened":null},"outcome":"OPENED","check":{"code":null,"opens":"build","project":"0840ef40-0555-92d8-f457-428e88b25df1","status":"OPENED"}}

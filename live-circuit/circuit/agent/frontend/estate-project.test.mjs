@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { W } from '../js/data.js';
 import { ideChoose, startRequest, startWaits, foldEdits } from '../js/ide.js';
-import { saveSnapshot } from '../js/github-project.js';
+import { keepSnapshot } from '../js/github-project.js';
 import { projectExperience } from '../js/project-experience.js';
 import { openWorkspace } from '../js/project-files.js';
 import { initial, apply, shellHtml, targets, openProviderTrace, drawnOf } from '../js/resolution-view.js';
@@ -64,13 +64,13 @@ test('start-estate selects across searches and persists only the selected revisi
   assert.throws(() => estateSnapshot({ capabilities: [{ ...choices[0].pin, capabilityId: '..' }] }));
   assert.ok(!snapshot.files[ESTATE_FILE].includes('answers'));
   const calls = [];
-  await saveSnapshot(snapshot, { color: 'blue', current() {}, progress() {}, async run(req) {
+  const sent = await keepSnapshot(snapshot, 'id', { current() {}, async run(req) {
     calls.push(req);
-    const command = calls.length === 1 ? 'arrange-agent-conversation' : 'send-agent-message';
-    return { runId: 'id', output: { status: 'KEPT', command, project: { name: request.name } } };
+    return { runId: 'id', output: { status: 'KEPT', command: 'send-agent-message' } };
   } });
-  assert.equal(calls.length, 2);
-  const edit = calls[1].input.edit;
+  assert.equal(calls.length, 1);
+  const edit = calls[0].input.edit;
+  assert.deepEqual(sent, edit);
   assert.deepEqual(foldEdits({}, edit), snapshot.files);
 });
 

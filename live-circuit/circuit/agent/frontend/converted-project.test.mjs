@@ -11,13 +11,13 @@ import { sha256 } from '../../sej/js/declaration.js';
 import { inputAdmissionOf } from '../../workbench/js/runs.js';
 import { W } from '../js/data.js';
 import { foldEdits, ideChoose, ideTargets, selectShown, startRequest } from '../js/ide.js';
-import { saveSnapshot } from '../js/github-project.js';
+import { keepSnapshot } from '../js/github-project.js';
 import { buildOpened, projectExperience, projectFilesOf, runProjectSnapshot } from '../js/project-experience.js';
 import { bufferOf, editBuffer, openWorkspace } from '../js/project-files.js';
 import { loadRunFixtures, replayRunFixtures } from '../js/run-project.js';
 import { experience, boundComponents, experienceReads } from '../js/run-experience.js';
 import { apply, initial, namedBuild, openProviderTrace, shellHtml, targets, typeIn } from '../js/resolution-view.js';
-import { CONVERTER, ESTATE_FILE, askFields, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runProjectPins, runsOnKernel } from '../js/estate-project.js';
+import { CONVERTER, ESTATE_FILE, askFields, convertEstate, convertedSnapshot, debugEstate, debugInput, estateChoices, estateWorkspace, repairEdit, runConverted, runsOnKernel } from '../js/estate-project.js';
 
 const answer = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-26/estate-conversion/answer.json.gz', import.meta.url))).toString('utf8'));
 const pinOf = (/** @type {any} */ c) => ({ namespaceId: c.namespaceId, capabilityId: c.capabilityId, definitionDigest: c.definitionDigest, rootScenarioId: c.rootScenarioId });
@@ -46,11 +46,11 @@ const open = (/** @type {Record<string, string>} */ files, /** @type {string | u
 /** What a project reads back once it is saved and reopened. */
 async function saved(/** @type {any} */ snapshot) {
   const sent = /** @type {any[]} */ ([]);
-  await saveSnapshot(snapshot, { color: 'blue', current() {}, progress() {}, async run(/** @type {any} */ request) {
+  await keepSnapshot(snapshot, 'id', { current() {}, async run(/** @type {any} */ request) {
     sent.push(request);
     return { runId: 'id', output: { status: 'KEPT', command: request.subject, project: { name: snapshot.name }, projectId: 'id', conversationId: 'talk' } };
   } });
-  return { sent, files: sent.slice(1).reduce((files, r) => foldEdits(files, r.input.edit), {}) };
+  return { sent, files: sent.reduce((files, r) => foldEdits(files, r.input.edit), {}) };
 }
 /** A kept file's text as the estate has it: with the breaks a save adds taken out. @param {string} text */
 const own = (text) => [text.replace(/\n$/, ''), text.replaceAll('\n', '')];
@@ -123,7 +123,7 @@ test('start-estate: a text that is not what its digest names makes no project', 
 
 test('start-estate: a large project is saved in parts, into the one conversation', async () => {
   const snapshot = await convert(), big = { ...snapshot, files: { ...snapshot.files, ...Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`circuits/large-${i}.graph.json`, ('x'.repeat(900) + '\n').repeat(500)])) } };
-  const { sent, files } = await saved(big), saves = sent.slice(1);
+  const { sent: saves, files } = await saved(big);
   assert.ok(saves.length > 1);
   assert.deepEqual(files, big.files);
   assert.deepEqual(saves.map((r) => [r.input.conversationId, r.input.project ?? null]), saves.map((_, i) => (i ? ['talk', null] : [null, 'id'])));
@@ -222,36 +222,6 @@ test('name-estate-gaps: a scenario nothing runs and a port with no scenario are 
   assert.ok(!notes.some((/** @type {string} */ n) => /undefined|not a function|Cannot read/.test(n)), notes.join('\n'));
   assert.equal(shown['circuits/' + id + '.sej.json'].value.steps.length, 2);
   assert.ok(shown['circuits/' + id + '.graph.json'] && shown['circuits/' + port + '.graph.json']);
-});
-
-test('start-run: the run names the pins; one the estate lists plainly becomes a pin, the rest are named gaps, never guessed', () => {
-  const runId = '47acf817-a698-445a-af1c-21ec42108ed4';
-  const listed = estateChoices({ contractId: 'circuit-catalog.v1', capabilities: pins.map((/** @type {any} */ p) => ({ ...p, declaredRootScenarioId: p.rootScenarioId })) });
-  const reached = [
-    { capability: pins[0].capabilityId, namespace: pins[0].namespaceId },
-    { capability: pins[1].capabilityId, namespace: null },
-    { capability: 'a-catalogue-only-command', namespace: null },
-  ];
-  const picked = runProjectPins(listed, reached, runId);
-  assert.deepEqual(runProjectPins(listed, [...reached, ...reached], runId), picked);
-  assert.deepEqual(picked.pins.map((/** @type {any} */ p) => p.capabilityId), [pins[0].capabilityId, pins[1].capabilityId], 'one listing decides a run that does not say the namespace');
-  assert.deepEqual(picked.gaps.map((/** @type {any} */ g) => [g.capabilityId, g.gap]), [['a-catalogue-only-command', 'NOT_IN_ESTATE']]);
-  assert.match(picked.gaps[0].says, /47acf817/, 'the gap names the run');
-  // One name in two namespaces, with no namespace from the run, is named, never guessed; the run\u2019s namespace decides it.
-  const twice = estateChoices({ contractId: 'circuit-catalog.v1', capabilities: [
-    { ...pins[0], declaredRootScenarioId: pins[0].rootScenarioId },
-    { ...pins[0], namespaceId: 'sidefx:elsewhere', declaredRootScenarioId: pins[0].rootScenarioId },
-    { ...pins[1], declaredRootScenarioId: pins[1].rootScenarioId }] });
-  const two = runProjectPins(twice, [{ capability: pins[0].capabilityId, namespace: null }, { capability: pins[1].capabilityId, namespace: pins[1].namespaceId }], runId);
-  assert.deepEqual(two.gaps.map((/** @type {any} */ g) => g.gap), ['AMBIGUOUS_IN_ESTATE']);
-  assert.deepEqual(two.pins.map((/** @type {any} */ p) => p.capabilityId), [pins[1].capabilityId]);
-  const decided = runProjectPins(twice, [{ capability: pins[0].capabilityId, namespace: 'sidefx:elsewhere' }], runId);
-  assert.deepEqual(decided.pins.map((/** @type {any} */ p) => [p.capabilityId, p.namespaceId]), [[pins[0].capabilityId, 'sidefx:elsewhere']]);
-  const both = runProjectPins(twice, [reached[0], { ...reached[0], namespace: 'sidefx:elsewhere' }], runId);
-  assert.equal(both.pins.length, 2);
-  assert.deepEqual(decided.gaps, []);
-  // A run that reached nothing the estate lists makes no project.
-  assert.throws(() => runProjectPins(listed, [{ capability: 'a-catalogue-only-command', namespace: null }], runId), /RUN_CONVERTS_NOTHING/);
 });
 
 test('incomplete-run and assemble-page: missing evidence cannot pass or assemble, and live-input stays separate', async () => {
@@ -363,8 +333,7 @@ test('start-run-ui: identity issues one project, reopened in Build beside all th
   const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: pins[0].capabilityId, namespaceId: pins[0].namespaceId };
   const base = convertedSnapshot('Several', await convertEstate(pins, io()), origin);
   const snapshot = await runProjectSnapshot(base, 'ui');
-  const { sent, files } = await saved(snapshot);
-  assert.equal(sent.filter(r => r.subject === 'arrange-agent-conversation').length, 1);
+  const { files } = await saved(snapshot);
   assert.equal(snapshot.count, Object.keys(files).length);
   assert.deepEqual(files, snapshot.filesForProject('id'));
   assert.deepEqual(JSON.parse(files['project.json']), { project: 'id', interface: 'ui', files: [] });

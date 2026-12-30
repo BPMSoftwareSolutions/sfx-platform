@@ -854,6 +854,9 @@ Circuit and Circuit view against Scenario run. Float, resize, dock and select ea
 same receipt and result remain, and that the next input clears them. The file and drawing checks alone
 do not establish execution or behavioral equivalence.
 
+What a project is made from, when it opens and why there is none is decided by Start a project's own circuit,
+`agent/js/start-project.sej.json`, the same way. `agent/js/project-start.js` answers its providers in the page.
+
 ## Replace the page's circuits, one feature at a time
 
 Most of the page's circuits follow the code function by function. Three tools help one designed circuit take over a
@@ -870,6 +873,8 @@ feature. Each is SEJ compiled from its own feature, and a project in Project cod
    takes the ranges of `page.js` that go and what stands there instead. It writes the source with its links, the line
    map, the page's SEJ and the circuit together. If anything doesn't fit, it writes nothing and names the line. With no
    changes, it writes the page again from its source. Do that after changing a module the page imports.
+   Put what the browser does for the circuit in a module of its own, listed in `web-assets.mjs`: each function written in
+   `page.js` becomes a circuit. Write one import on each line. The reader follows only the first.
 4. **Keep what really happened.** [`keep-run-as-case`](../../../tools/page-circuits/features/keep-run-as-case.v1.feature)
    takes a recorded run, the scenario it proves and a label. It plays the run again and adds the case only if it ends
    the same way. It refuses a run that holds a credential. To record in the client, set `globalThis.sejRan` before the

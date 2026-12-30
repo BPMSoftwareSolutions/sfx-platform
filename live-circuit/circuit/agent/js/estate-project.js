@@ -274,28 +274,6 @@ export function convertedSnapshot(name, { estateModel, runs, capabilities, gaps,
     files: { [ESTATE_FILE]: JSON.stringify(membership, null, 2) + '\n', ...texts } };
 }
 
-/**
- * The estate pins a run's reached capabilities select (start-project.v1 start-run): each one the catalog lists plainly becomes a pin the
- * converter takes, and each one it does not is a named gap of the project, never filled (name-run-gaps). Nothing convertible refuses.
- * @param {ReturnType<typeof estateChoices>} choices @param {{ capability: string, namespace: string | null }[]} reached @param {string} runId
- */
-export function runProjectPins(choices, reached, runId) {
-  const short = String(runId).slice(0, 8);
-  const pins = /** @type {any[]} */ ([]), gaps = /** @type {any[]} */ ([]);
-  const distinct = new Map(reached.map(c => [JSON.stringify([c.namespace, c.capability]), c]));
-  for (const c of distinct.values()) {
-    const matches = choices.filter((x) => x.pin.capabilityId === c.capability && (!c.namespace || x.pin.namespaceId === c.namespace));
-    if (matches.length === 1) {
-      if (!pins.includes(matches[0].pin)) pins.push(matches[0].pin);
-    }
-    else gaps.push({ capabilityId: c.capability, namespaceId: c.namespace ?? '', gap: matches.length ? 'AMBIGUOUS_IN_ESTATE' : 'NOT_IN_ESTATE',
-      says: matches.length ? 'Run ' + short + ' reached it, and the estate lists it in ' + matches.length + ' namespaces; the run does not say which.'
-        : 'Run ' + short + ' reached it, and the estate\u2019s catalogue does not list it.' });
-  }
-  if (!pins.length) throw Error('RUN_CONVERTS_NOTHING');
-  return { pins, gaps };
-}
-
 /** What the two published reads say of a capability, said by its own SEJ: its fixtures are then read by the one law (inspection.js).
  * @param {any} row @param {any} graph @param {any[]} fixtures */
 function estateProjectReads(row, graph, fixtures) {

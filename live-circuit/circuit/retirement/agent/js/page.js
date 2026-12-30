@@ -38,7 +38,7 @@ import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { openSej } from '../../kernel/js/open-sej.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts, registry } from './data.js';
-import { holding, told, startAsked, startEnded, notMade, runLeft, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, fileShown, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
+import { holding, told, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, fileShown, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
 import { read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import { boardCamera } from './boardcam.js';
 import { inferMeaning } from './infer-meaning.js';
@@ -55,6 +55,7 @@ import { fill } from '../../sej/js/model.js';
 import { projectFrom, DECLARED } from './project.js';
 import { PAGE_LINKS } from './page-project.js';
 import { pageRuns } from './page-runs.js';
+import { projectStarts } from './project-start.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
@@ -64,9 +65,9 @@ import { transformRequestOf, savedProjectInput, projectInputShape } from './proj
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { CONVERTER, ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runsOnKernel, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { CONVERTER, ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, runsOnKernel, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
-import { experience, experienceView, readApplicationSource, componentChange } from './run-experience.js';
+import { experience, experienceView, componentChange } from './run-experience.js';
 import { applicationSource, sourceArchive } from './application-source.js';
 import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocument, reportSource, replayReport } from './report-page.js';
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
@@ -75,7 +76,7 @@ import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { arranging } from '../../sej/js/arranging.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
 import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, ideAdd, selectShown, startRequest } from './ide.js';
 
@@ -1161,66 +1162,23 @@ function edits() {
   }
   if (wrote) void keepWritten(id);
 }
-// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software @scenario:start-empty
-//   @scenario:start-refused
+// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software @scenario:start-repository
+//   @scenario:reuse-saved-page @scenario:start-estate @scenario:name-estate-gaps @scenario:nothing-converted @scenario:start-run
+//   @scenario:start-run-ui @scenario:name-run-gaps @scenario:run-reads-nothing @scenario:start-empty @scenario:start-refused @scenario:start-departs
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-controls
 //   calls arrange-agent-conversation → agent-occurrence.v1
-/** The projects made on this page: each one's record, the projects beside it, whether it is made, why not, how a new SEJ project's user reaches it, and the answer it waits for. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null, reach: string | null, answered: Promise<any> }>} */
-const born = new Map();
-/**
- * New project, on the person's word: arrange-agent-conversation makes it with the name typed (and the next of the list's colours), as the
- * coding agent's list makes one. Its id is its run's, so it opens at its address on admission; what is written to it meanwhile stays on this
- * device and is sent once it is made. One that couldn't be made says why, and is made again on a press with everything written to it.
- * A new SEJ project is made the same way, named and reached as the engineer chose: its manifest is Build's (the project, as identity issued
- * it, and how its user reaches it), written to it as any file is, so it opens, and reopens, in Build.
- * @param {string | null} [again] the project that couldn't be made @param {string | null} [sej] how a new SEJ project's user reaches it
- */
-async function makeProject(again = null, sej = null) {
-  const was = again ? born.get(again) : null, before = was?.record ?? null, reach = was ? was.reach ?? null : sej;
-  const page = fk, name = before?.name ?? String(page?.S.form.projectName ?? '').trim();
-  if (!page || !name || page.D.making === true) return;
-  const colors = W.look.projects.colors, color = before?.color ?? colors[(page.D.places?.projects.length ?? 0) % colors.length];
-  page.D.making = true;
-  drawFrontend();
-  /** @type {string | null} */
-  let id = null, opening = Promise.resolve(), answers = /** @type {(v?: any) => void} */ (() => {});
-  const opens = (/** @type {string} */ runId) => {
-    id = runId;
-    const record = { projectId: id, name, color }, others = S.list.projects.filter((/** @type {any} */ p) => p.projectId !== again);
-    born.set(id, { record, beside: others, made: false, code: null, reach, answered: new Promise((ok) => { answers = ok; }) });
-    S = { ...S, list: { ...S.list, projects: [...others, record] } };
-    if (again) for (const k of ['draft', 'unkept']) {
-      const v = localStorage.getItem(`sfx.project.${again}.${k}`);
-      if (v !== null) localStorage.setItem(`sfx.project.${id}.${k}`, v);
-      localStorage.removeItem(`sfx.project.${again}.${k}`);
-    }
-    // Build's manifest names the project by the id identity just issued, so one made again names its new one.
-    if (reach) setUnkept(id, { ...unkeptOf(id), ...newBuildFiles(id, reach) });
-    if (fk !== page) return;
-    const at = frontend.addressOf({ screen: 'ide', ide: { project: id }, conversation: page.S.conversation });
-    if (again) history.replaceState(null, '', at); else history.pushState(null, '', at);
-    fk = null;
-    opening = frontendRead();
-  };
-  const answer = started(call, keptStream, hostAdmissionOf('arrange-agent-conversation', C.namespace, { project: { name, color } }), opens).catch((err) => ({ code: String(err?.message ?? err) }));
-  const receipt = await holder.command('arrange-agent-conversation', await answer), code = notMade(receipt), asked = { start: reach ? 'software' : 'empty', interface: reach };
-  const one = id ? born.get(id) : null;
-  if (!id || !one) {
-    page.D.making = code ?? receipt.code ?? 'NOT_MADE';
-    void holder.outcome(startEnded(asked, null, page.D.making));
-    if (fk === page) drawFrontend();
-    return;
-  }
-  // A run whose end wasn't heard, or whose answer can't be read, may have made it: what is written to it finds out.
-  if (code) one.code = code; else one.made = true;
-  answers();
-  await opening;
-  void holder.outcome(startEnded(asked, id, code));
-  if (one.made) void readList();
-  if (fk?.S.ide?.project !== id) return;
-  if (one.made && Object.keys(unkeptOf(id)).length) return void keepWritten(id);
-  fk.D.keeping = keepingOf(id);
-  drawFrontend();
-}
+//   calls convert-estate-capabilities → convert-estate-capabilities-result.v1
+//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+//   calls read-agent-project → agent-project-code.v1
+//   calls read-public-source-file → read-public-source-file-result.v1
+//   calls read-public-source-repository → read-public-source-repository-result.v1
+//   calls run-reads → run-evidence.v1
+//   calls send-agent-message → agent-occurrence.v1
+// New project: agent/js/start-project.sej.json decides what is made and why there is none, and agent/js/project-start.js answers what it asks for.
+// Here it is handed the page: what is on the screen, the signed-in transport, the list, and what opens, keeps and draws.
+const { born, chooseEstate, createProject } = projectStarts({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, fetched, estateRead, catalogueListed, readList,
+  keepWritten, keepingOf, unkept: { of: unkeptOf, set: setUnkept }, list: () => S.list, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; },
+  open: (/** @type {string} */ at, /** @type {boolean} */ again = false) => { if (again) history.replaceState(null, '', at); else history.pushState(null, '', at); fk = null; return frontendRead(); } });
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
 //   calls read-agent-project → agent-project-code.v1
@@ -1321,7 +1279,7 @@ async function keepWritten(id) {
 function keepAgain() {
   const id = fk?.S.ide?.project;
   if (!id || onWay.has(id)) return;
-  if (born.get(id)?.code) return void makeProject(id);
+  if (born.get(id)?.code) return void createProject(born.get(id).asked, id);
   void keepWritten(id);
 }
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
@@ -1331,209 +1289,6 @@ function keepAgain() {
 async function estateRead(path) {
   return (await holder.read({ status: 200, body: await fetched(path) })).body;
 }
-
-// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
-//   calls estate-circuits → circuit-catalog.v1
-async function chooseEstate() {
-  const page = fk;
-  if (page.D.estateChoices || page.D.readingEstate) return;
-  page.D.estateError = '';
-  page.D.readingEstate = true;
-  try { page.D.estateChoices = estateChoices(await holder.answer('circuit-catalog.v1', await estateRead('/workspace/circuits'))); }
-  catch (err) { page.D.estateError = `Could not read the estate (${codeOf(err)}). Choose Estate capabilities to retry.`; }
-  finally { page.D.readingEstate = false; }
-  if (fk === page) drawFrontend();
-}
-
-// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run @scenario:start-run-ui
-//   calls arrange-agent-conversation → agent-occurrence.v1
-//   calls send-agent-message → agent-occurrence.v1
-/** @param {any} asked */
-async function createEstate(asked) {
-  const page = fk;
-  if (page.D.making === true) return;
-  const current = () => { if (fk !== page) throw Error('PROJECT_CHANGED'); };
-  page.D.making = true;
-  drawFrontend();
-  try {
-    const { saveSnapshot } = await import('./github-project.js');
-    const say = (/** @type {string} */ words, /** @type {any} */ filled) => { page.D.makingSays = fill(page.D.ide.projects[words], filled); drawFrontend(); };
-    let pins = asked.capabilities, origin = /** @type {any} */ (null), named = /** @type {any[]} */ ([]);
-    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-run @scenario:start-run-ui
-    //   @scenario:run-reads-nothing @scenario:name-run-gaps
-    //   calls estate-circuits → circuit-catalog.v1
-    //   calls run-reads → run-evidence.v1
-    if (asked.start === 'run') {
-      // A run's kept evidence names the capabilities (start-run), through the published reads the console already makes: reading admits nothing.
-      say('readingRun', { run: asked.run.slice(0, 8) });
-      const [{ runRead }, { runExecutions }] = await Promise.all([import('../../workbench/js/reads.js'), import('../../nested-execution.js')]);
-      const { run, events, built } = await runRead(fetched, asked.run);
-      current();
-      if (!built || built.refused) throw Error('RUN_NOT_READ');
-      await holder.answer('run-evidence.v1', runLeft(run, events));
-      current();
-      // The root execution is nothing's invocation, so its namespace comes from the run's own document.
-      const reached = runExecutions(built.run, built.entry).map(c => ({
-        capability: c.capability, namespace: c.parent ? c.invocation?.namespaceId ?? null : run?.capability?.namespace ?? null }));
-      const catalog = estateChoices(await holder.answer('circuit-catalog.v1', await estateRead('/workspace/circuits')));
-      current();
-      ({ pins, gaps: named } = runProjectPins(catalog, reached, asked.run));
-      origin = { runId: asked.run, capabilityId: run?.capability?.subject ?? reached[0]?.capability ?? null, namespaceId: run?.capability?.namespace ?? null };
-    }
-    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run
-    //   @scenario:nothing-converted @scenario:name-estate-gaps @scenario:name-run-gaps
-    //   calls convert-estate-capabilities → convert-estate-capabilities-result.v1
-    // The estate converts them: their Gherkin, SEJ and fixtures, and those of what they call.
-    const converted = await convertEstate(pins, { current, said: (done, all) => say('converting', { done, all }),
-      run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)) });
-    current();
-    converted.gaps.push(...named);
-    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-run-ui
-    // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-controls
-    //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
-    //   calls run-reads → run-evidence.v1
-    const snapshot = await runProjectSnapshot(convertedSnapshot(asked.name, converted, origin), asked.interface,
-      { read:fetched,asset:readApplicationSource });
-    current();
-    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run
-    //   calls arrange-agent-conversation → agent-occurrence.v1
-    //   calls send-agent-message → agent-occurrence.v1
-    say('keeping', { n: snapshot.count });
-    const colors = W.look.projects.colors;
-    const id = await saveSnapshot(snapshot, {
-      color: colors[page.D.places.projects.length % colors.length], current, progress: () => {},
-      run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)),
-    });
-    // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate @scenario:start-run @scenario:start-run-ui
-    //   calls read-agent-project → agent-project-code.v1
-    current();
-    const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
-    const read = readProjectCode(id, saved, {});
-    const expected = snapshot.filesForProject(id);
-    if (!read || read.issues.size || Object.keys(expected).some(path => read.files[path] !== expected[path]))
-      throw Error('ESTATE_PROJECT_CHANGED');
-    await readList();
-    current();
-    history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: id } }));
-    fk = null;
-    await frontendRead();
-    void holder.outcome(startEnded(asked, id));
-  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:nothing-converted @scenario:run-reads-nothing
-  } catch (err) {
-    page.D.making = codeOf(err);
-    page.D.makingSays = '';
-    void holder.outcome(startEnded(asked, null, page.D.making));
-    if (fk === page) drawFrontend();
-  }
-}
-// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-departs
-/** Create, once what the form says holds its contract. One that doesn't names where in New project, and nothing is admitted. @param {any} asked */
-async function createProject(asked) {
-  const page = fk;
-  if (page.D.making === true) return;
-  // The form waits meanwhile, so a second press can't admit a second project.
-  page.D.making = true;
-  drawFrontend();
-  const held = await holder.request(startAsked(asked));
-  page.D.making = held.ok ? false : held.says;
-  if (!held.ok) void holder.outcome(startEnded(asked, null, held.says));
-  if (fk !== page) return;
-  if (!held.ok) return drawFrontend();
-  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository @scenario:start-estate
-  //   @scenario:start-run @scenario:start-software @scenario:start-empty
-  if (asked.start === 'repository') return importGithub();
-  if (asked.start === 'estate' || asked.start === 'run') return createEstate(asked);
-  return makeProject(null, asked.interface);
-}
-
-// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
-// Import is a single explicit action. On navigation, stop before admitting
-// further work. Opening a saved project never replays the GitHub requests.
-async function importGithub() {
-  const page = fk;
-  if (!page || page.D.github?.busy || page.D.making === true) return;
-  const form = page.S.form, labels = page.D.ide.github, turn = frontendTurn;
-  const current = () => {
-    if (fk !== page || page.S.screen !== 'ide' || turn !== frontendTurn) throw Error('IMPORT_LEFT');
-  };
-  const stage = (/** @type {string} */ message, /** @type {string | undefined} */ run = undefined) => {
-    current();
-    page.D.github = { open: true, busy: true, message, run: run ?? page.D.github?.run };
-    drawFrontend();
-  };
-  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:reuse-saved-page
-  //   calls read-agent-project → agent-project-code.v1
-  const savedPage = async (/** @type {string} */ name) => {
-    const matches = page.D.places.projects.filter((/** @type {any} */ p) => p.name.toLowerCase() === name.toLowerCase());
-    if (matches.length !== 1) return null;
-    const id = matches[0].projectId;
-    if (Object.keys(unkeptOf(id)).length) return null;
-    const kept = await readFrom('/workspace/agent-projects/' + encodeURIComponent(id));
-    const saved = kept.doc && readProjectCode(id, kept.doc, {});
-    if (!saved || saved.issues.size) throw Error('SAVED_PAGE_UNAVAILABLE');
-    const files = saved.files;
-    // A reused caller never imports the person's drawings, which a project keeps as data under drawings/.
-    for (const file of Object.keys(files)) if (file.startsWith('drawings/') && file.endsWith('.drawing.json')) delete files[file];
-    return { id, files };
-  };
-  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
-  //   calls arrange-agent-conversation → agent-occurrence.v1
-  //   calls host-catalog-index → host-catalog-list.v1
-  //   calls read-public-source-file → read-public-source-file-result.v1
-  //   calls read-public-source-repository → read-public-source-repository-result.v1
-  //   calls send-agent-message → agent-occurrence.v1
-  page.D.github = { open: true };
-  stage(labels.start);
-  let opened = false;
-  try {
-    const { githubSnapshot, saveSnapshot, checkSnapshot } = await import('./github-project.js');
-    current();
-    const snapshot = await githubSnapshot({
-      url: String(form.repoUrl ?? ''), entry: String(form.repoEntry ?? '').trim(), call, current,
-      savedPage: form.repoReuse === false ? null : savedPage,
-      run: (/** @type {any} */ request) => started(call, keptStream, request, run => stage(labels.start, run)).then((r) => holder.command(request.subject, r)),
-      progress: (/** @type {any} */ file) => stage(fill(labels.file, { ...file, commit: file.commit.slice(0,8) })),
-    });
-    const named = String(form.projectName ?? '').trim();
-    if (named) snapshot.name = named;
-    stage(fill(labels.create, { name: snapshot.name }));
-    const colors = W.look.projects.colors;
-    const id = await saveSnapshot(snapshot, {
-      current, color: colors[page.D.places.projects.length % colors.length],
-      run: (/** @type {any} */ request) => started(call, keptStream, request).then((r) => holder.command(request.subject, r)),
-      progress: () => stage(labels.save),
-    });
-    stage(labels.open);
-    await readList();
-    current();
-    if (S.list.state !== 'read' || !S.list.projects.some((/** @type {any} */ p) => p.projectId === id))
-      throw Error('PROJECT_NOT_LISTED');
-    history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: id } }));
-    opened = true;
-    fk = null;
-    await frontendRead();
-    const fresh = frontendPage();
-    if (fresh?.D.resolution?.project.id === id) {
-      checkSnapshot(snapshot, fresh.D.resolution.original, fresh.D.resolution.files);
-      void holder.outcome(startEnded({ start: 'repository' }, id));
-      return;
-    }
-    // A workspace that couldn't be drawn says so on its own screen, and a press there opens it again.
-    if (!fresh || frontendTurn !== turn + 1 || fresh.D.unopened) return;
-    throw Error('GITHUB_CHANGED');
-  } catch (err) {
-    const target = frontendPage();
-    if (!target || (opened ? frontendTurn !== turn + 1 : target !== page)) return;
-    const message = String(/** @type {any} */ (err)?.message ?? err);
-    if (message === 'IMPORT_LEFT') { page.D.github = null; return; }
-    target.D.github = { open: true, error: message, run: page.D.github?.run };
-    void holder.outcome(startEnded({ start: 'repository' }, null, message));
-    drawFrontend();
-  }
-}
-// @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
-// Read the current page again after an asynchronous navigation.
-const frontendPage = () => fk;
 
 // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-document
 /** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
@@ -2979,8 +2734,6 @@ function frontendAction(t, onBoard) {
   }
   // A document that couldn't be read is read again when it is opened again.
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
-  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository
-  if (t === 'github:run') return void importGithub();
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software @scenario:start-repository
   //   @scenario:start-estate @scenario:start-run @scenario:start-empty
   // New project (start-project.v1.feature): what it starts from, how new software's user reaches it, then Create, which makes what the
@@ -3203,7 +2956,7 @@ if (FRONTEND) {
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository @scenario:create-waits
   root.addEventListener('keydown', (e) => {
     const el = e.target;
-    if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('github:run', false); }
+    if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
     if (el instanceof HTMLInputElement && ['projectName', 'runId'].includes(el.dataset.form ?? '') && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
   });
   // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-document

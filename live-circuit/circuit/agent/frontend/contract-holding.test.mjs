@@ -17,7 +17,8 @@ import { catalogueIndex } from '../../api-catalogue/js/publication.js';
 import { initial, render, sentOf, step } from '../js/app.js';
 import { startRequest } from '../js/ide.js';
 import { runBatch } from '../js/remaining.js';
-import { saveSnapshot } from '../js/github-project.js';
+import { keepSnapshot } from '../js/github-project.js';
+import { projectStarts } from '../js/project-start.js';
 import { CONVERTER, convertEstate, estateChoices } from '../js/estate-project.js';
 import { estatePort } from '../js/page-provider.js';
 import { pageRuns } from '../js/page-runs.js';
@@ -164,74 +165,6 @@ test('what is told names the contract and the places, never a value', async () =
 const D0 = (/** @type {any} */ more = {}) => ({ ide: W.frontendIde, places: { code: null, projects: [] }, making: false, github: null, sejOffered: true, ...more });
 const form = (/** @type {any} */ f) => startRequest(D0(), { screen: 'ide', ide: null, form: f, dock: false });
 
-test('start-departs: New project names what doesn’t hold, keeps what was typed, and nothing is admitted', async () => {
-  const asked = form({ start: 'software', projectName: 'n'.repeat(81), sejReach: 'ui' });
-  assert.ok(asked, 'Create is lit: the form waits for nothing');
-  const S0 = { form: { projectName: 'n'.repeat(81) } }, fk = { D: D0(), S: S0 };
-  /** @type {string[]} */ const went = [], drew = /** @type {any[]} */ ([]);
-  const p = page(), run = ofPage(['createProject'], { fk, holder: p.holder, ...H, drawFrontend: () => drew.push(fk.D.making), importGithub: () => went.push('github'), createEstate: () => went.push('estate'), makeProject: () => went.push('made') });
-  await run.createProject(asked);
-  assert.deepEqual(went, []);
-  assert.deepEqual(drew, [true, `${REQUEST_DEPARTS} · name: longer than 80`]);
-  assert.equal(fk.S, S0);
-  // The words stand where a project that couldn't be made says why, with Make it again.
-  assert.match(W.frontendIde.projects.refused, /\{code\}/);
-  assert.deepEqual(p.told, []);
-});
-
-test('Create admits once: a second press while the first is held does nothing, and each start goes where it went', async () => {
-  for (const [f, way] of /** @type {[any, string][]} */ ([[{ start: 'software', projectName: 'orders', sejReach: 'ui' }, 'made'], [{ start: 'empty', projectName: 'orders' }, 'made'],
-    [{ start: 'repository', repoUrl: 'https://github.com/a/b' }, 'github'], [{ start: 'run', projectName: 'orders', runId: '321bffd5-0000-4000-8000-000000000000' }, 'estate']])) {
-    const asked = form(f), fk = { D: D0(), S: {} };
-    assert.ok(asked, f.start);
-    /** @type {string[]} */ const went = [];
-    const run = ofPage(['createProject'], { fk, holder, ...H, drawFrontend() {}, importGithub: () => went.push('github'), createEstate: (/** @type {any} */ a) => { assert.equal(a, asked); went.push('estate'); }, makeProject: () => went.push('made') });
-    await Promise.all([run.createProject(asked), run.createProject(asked)]);
-    assert.deepEqual(went, [way]);
-    assert.equal(fk.D.making, false, 'the press that makes it finds the form free');
-  }
-  // The person left while the request was held: nothing is made on another page.
-  const asked = form({ start: 'empty', projectName: 'orders' }), went = /** @type {string[]} */ ([]);
-  const run = ofPage(['createProject'], { fk: { D: D0(), S: {} }, holder: page().holder, ...H, drawFrontend() {}, importGithub() {}, createEstate() {}, makeProject: () => went.push('made') });
-  const pressed = run.createProject(asked);
-  run.fk = { D: D0(), S: {} };
-  await pressed;
-  assert.deepEqual(went, []);
-});
-
-test('the request of every start holds, and so does every way a start ends', async () => {
-  const digest = `sha256:${'a'.repeat(64)}`, pin = { namespaceId: 'n', capabilityId: 'c', definitionDigest: digest, rootScenarioId: null };
-  for (const asked of [form({ start: 'software', projectName: 'orders', sejReach: 'cli' }), form({ start: 'empty', projectName: 'orders' }), form({ start: 'repository', repoUrl: 'https://github.com/a/b' }),
-    { ...form({ start: 'empty', projectName: 'orders' }), start: 'estate', capabilities: [pin] }, form({ start: 'run', projectName: 'orders', runId: '321bffd5-0000-4000-8000-000000000000' })])
-    assert.deepEqual(await holder.request(H.startAsked(asked)), { ok: true, held: true, code: null, says: null }, asked.start);
-  const opens = [[{ start: 'software', interface: 'ui' }, 'build'], [{ start: 'run', interface: 'ui' }, 'build'], [{ start: 'run', interface: null }, 'debugger'], [{ start: 'estate', interface: null }, 'debugger'], [{ start: 'repository' }, 'transform'], [{ start: 'empty', interface: null }, 'transform']];
-  for (const [asked, place] of opens) { const d = H.startEnded(asked, 'p-1'); assert.equal(d.opens, place); assert.deepEqual(await departs(d), []); }
-  for (const code of ['NOT_CONVERTED', '', null, Error('LEFT')]) { const d = H.startEnded({ start: 'empty' }, null, code); assert.equal(d.status, 'REFUSED'); assert.deepEqual(await departs(d), []); }
-});
-
-test('a project whose making can’t be told is never offered to be made twice; one refused is', () => {
-  assert.equal(H.notMade({ runId: 'r', output: occurrence('arrange-agent-conversation') }), null);
-  assert.equal(H.notMade({ code: 'RUN_UNFINISHED' }), null);
-  assert.equal(H.notMade({ runId: 'r', code: ANSWER_DEPARTS }), null);
-  assert.equal(H.notMade({ code: 'FORBIDDEN' }), 'FORBIDDEN');
-  assert.equal(H.notMade({ runId: 'r', output: { contractId: 'agent-occurrence.v1', status: 'REFUSED', code: 'PROJECT_NAME_TAKEN' } }), 'PROJECT_NAME_TAKEN');
-  assert.equal(H.notMade({ runId: 'r', output: { status: 'REFUSED' } }), 'NOT_NAMED');
-});
-
-test('makeProject: a refusal the answer carries is said as one, and an answer that can’t be read leaves the project standing', async () => {
-  for (const [output, made, code] of /** @type {[any, boolean, string | null][]} */ ([
-    [occurrence('arrange-agent-conversation', { projectId: 'run-1' }), true, null], [occurrence('arrange-agent-conversation', { projectId: 7 }), true, null],
-    [{ contractId: 'agent-occurrence.v1', command: 'arrange-agent-conversation', status: 'DONE' }, true, null],
-    [{ contractId: 'agent-occurrence.v1', command: 'arrange-agent-conversation', status: 'REFUSED', code: 'PROJECT_NAME_TAKEN' }, false, 'PROJECT_NAME_TAKEN']])) {
-    const net = api(() => output), born = new Map(), fk = { D: D0(), S: { form: { projectName: 'orders' }, conversation: null } };
-    const run = ofPage(['makeProject'], { fk, S: { list: { projects: [] } }, holder, ...H, born, W, C: W.commands, call: net.call, keptStream: net.stream, started, hostAdmissionOf, drawFrontend() {}, setUnkept() {}, unkeptOf: () => ({}), newBuildFiles: () => ({}),
-      frontend: { addressOf: () => '/' }, history: { pushState() {}, replaceState() {} }, localStorage: { getItem: () => null }, frontendRead: async () => { run.fk = { D: {}, S: { ide: { project: 'run-1' } } }; }, readList() {}, keepWritten() {}, keepingOf: () => null });
-    await run.makeProject(null, null);
-    assert.equal(net.admitted.length, 1);
-    assert.deepEqual([born.get('run-1').made, born.get('run-1').code], [made, code], JSON.stringify(output));
-  }
-});
-
 // ------------------------------------------------------------------ the conversation
 
 const conversation = () => { const S = initial(null, null, 1000, null); return { ...S, list: { ...S.list, state: 'read' } }; };
@@ -360,8 +293,8 @@ test('answers kept from the live estate are taken as they came, by the page’s 
 test('the estate’s list that doesn’t hold is refused where the choices would stand, and named', async () => {
   const catalogue = { contractId: 'circuit-catalog.v1', capabilities: [{ capabilityId: 'a', namespaceId: 'n', definitionDigest: 'none' }] };
   const fk = { D: /** @type {any} */ ({}), S: {} };
-  const run = ofPage(['chooseEstate', 'estateRead', 'fetched', 'readFrom'], { fk, holder, estateChoices, cameBack: readAnswer, call: async () => ({ status: 200, body: catalogue }), codeOf: (/** @type {any} */ e) => e.message, drawFrontend() {} });
-  await run.chooseEstate();
+  const { chooseEstate } = projectStarts({ now: () => fk, holder, draw() {}, estateRead: async () => (await holder.read({ status: 200, body: catalogue })).body });
+  await chooseEstate();
   assert.equal(fk.D.estateChoices, undefined);
   assert.equal(fk.D.estateError, `Could not read the estate (${ANSWER_DEPARTS}). Choose Estate capabilities to retry.`);
   assert.equal(fk.D.readingEstate, false);
@@ -372,7 +305,7 @@ test('a conversion or a save whose answer doesn’t hold stops the project by na
   await assert.rejects(convertEstate([{ namespaceId: 'n', capabilityId: 'c', definitionDigest: `sha256:${'a'.repeat(64)}`, rootScenarioId: null }], { run, current() {} }), new RegExp(ANSWER_DEPARTS));
   assert.equal(net.admitted.length, 1);
   const saves = api(() => ({ contractId: 'agent-occurrence.v1', status: 'DONE' }));
-  await assert.rejects(saveSnapshot(/** @type {any} */ ({ name: 'orders', filesForProject: () => ({}), count: 0 }), { color: 'blue', current() {}, progress() {}, run: (/** @type {any} */ request) => started(saves.call, saves.stream, request).then((r) => holder.command(request.subject, r)) }), new RegExp(ANSWER_DEPARTS));
+  await assert.rejects(keepSnapshot(/** @type {any} */ ({ name: 'orders', message: 'Keep', files: { 'a.txt': 'a\n' } }), 'id', { current() {}, run: (/** @type {any} */ request) => started(saves.call, saves.stream, request).then((r) => holder.command(request.subject, r)) }), new RegExp(ANSWER_DEPARTS));
   assert.equal(saves.admitted.length, 1);
 });
 
@@ -424,8 +357,7 @@ test('every run record and capability id kept from the live estate holds, a reco
 test('a run whose record or events don’t hold starts no project, and the estate’s own reads are held as they are read', async () => {
   const run = kept('analysis/retention-delivery-2026-10-29/direct-observed-runs.json').calls[0].state;
   for (const broken of [H.runLeft({ ...run, capability: null }, []), H.runLeft(null, []), H.runLeft(run, [{ kind: 'run.exited' }])]) await assert.rejects(holder.answer('run-evidence.v1', broken), new RegExp(ANSWER_DEPARTS));
-  const source = text('../retirement/agent/js/page.js'), create = source.slice(source.indexOf('async function createEstate('), source.indexOf('async function createProject('));
-  assert.ok(create.indexOf("holder.answer('run-evidence.v1'") > 0 && create.indexOf("holder.answer('run-evidence.v1'") < create.indexOf('convertEstate('), 'the run is held before anything is converted');
+  const source = text('../retirement/agent/js/page.js');
   assert.match(source, /async function estateRead\(path\) \{\n  return \(await holder\.read\(\{ status: 200, body: await fetched\(path\) \}\)\)\.body;/);
 });
 

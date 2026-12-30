@@ -2,7 +2,7 @@
 
 **Audit record · December 28, 2026, brought up to date December 29.** The counts are of the page after the repairs of December 29. What the rule reader makes of it was read at commit `0a231893`.
 
-[`page.js`](../../live-circuit/circuit/retirement/agent/js/page.js) is 4,190 lines, 543 of them the [headers](#how-to-read-the-links-in-the-code) that say what each part is bound to. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which canonical scenario and contract each line is bound to. It was the groundwork for deciding whether to convert it to SEJ, and [all of it now stands as SEJ](#converting-it).
+[`page.js`](../../live-circuit/circuit/retirement/agent/js/page.js) is 3,943 lines, 516 of them the [headers](#how-to-read-the-links-in-the-code) that say what each part is bound to. It was 624 on December 11. This record says who depends on it, what it depends on, which parts are really backend work, and which canonical scenario and contract each line is bound to. It was the groundwork for deciding whether to convert it to SEJ, and [all of it now stands as SEJ](#converting-it).
 
 ## What it found
 
@@ -10,7 +10,7 @@
 - **Every line is bound to JSON contracts, and all 21 features behind the page are covered by them.** [How the contracts bind the page](#how-the-contracts-bind-the-page) says what that holds and what it doesn't.
 - **A scenario says what should happen, not that it does.** The two that failed in Build are [repaired](#what-was-repaired-on-december-29).
 - **It is two pages in one file.** Lines 1–819 are the conversation. The rest is Frontend kernel and Project code. One address parameter, `frontend`, chooses between them.
-- **All of it runs in the browser, and 32% of it does work that has to hold after the tab closes.** Saving a project is the main case.
+- **All of it runs in the browser, and 29% of it does work that has to hold after the tab closes.** Saving a project is the main case.
 - **The project editor used before December 22 is gone.** A project whose workspace can't be drawn now [says so](#the-earlier-project-editor).
 - **All of it stands as SEJ, with nothing left as code.** This record said on December 28 that it couldn't be converted as it stood. [That was wrong](#converting-it).
 
@@ -38,11 +38,11 @@ To follow a link, search the repository for the tag. It finds the scenario in it
 
 In a review, read the scenario's Given, When and Then beside the code under its header. A header says which scenario the code is for. It doesn't say the scenario holds.
 
-Of the 273 parts, 241 serve three scenarios or fewer. One serves 56: every press that needs a published command is sent by the same few lines, and [`needs.json`](../../live-circuit/circuit/agent/frontend/data/resolution/needs.json) says which press needs which command.
+Of the 258 parts, 228 serve three scenarios or fewer. One serves 56: every press that needs a published command is sent by the same few lines, and [`needs.json`](../../live-circuit/circuit/agent/frontend/data/resolution/needs.json) says which press needs which command.
 
 ## How the lines are linked
 
-The [page binding](../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json) puts each line in exactly one of 273 ranges. Each range names:
+The [page binding](../../live-circuit/circuit/agent/frontend/data/interface/page.binding.json) puts each line in exactly one of 258 ranges. Each range names:
 
 - the scenarios it serves, in features Project code registers;
 - the providers it calls;
@@ -194,11 +194,11 @@ The counts leave out the headers.
 
 | Side | Lines | Share |
 | --- | ---: | ---: |
-| Screen: draws, or turns a press into what is shown | 1,026 | 28.1% |
-| Browser: storage, frames, files, the address, timers | 346 | 9.5% |
-| Calls: asks a capability and shows its answer | 985 | 27.0% |
-| Process: decides something that must outlast the tab | 1,180 | 32.4% |
-| Shared | 110 | 3.0% |
+| Screen: draws, or turns a press into what is shown | 1,025 | 29.9% |
+| Browser: storage, frames, files, the address, timers | 346 | 10.1% |
+| Calls: asks a capability and shows its answer | 961 | 28.0% |
+| Process: decides something that must outlast the tab | 987 | 28.8% |
+| Shared | 108 | 3.2% |
 
 The process lines are where backend work sits in the page:
 
@@ -206,7 +206,7 @@ The process lines are where backend work sits in the page:
 | --- | --- | --- |
 | Saving a project | `keepWritten`, `keepVerified`, `saveRepair`, `saveComponent`, and more in `editBinding` | Each follows its own rules. None sends the revision it expects, so two windows can save over each other. The page checks before and after, and can only report it. |
 | Running Transform, Build, Verify, Publish and Execute | `projectVerb`, `compileProjectFeature`, `bindBuildPorts` | The tab holds the sequence. A closed tab relies on the next one to resume from the checkpoint. |
-| Making a project | `makeProject`, `createEstate`, `importGithub` | Several commands in order. If the tab closes, the project can be left half made. |
+| Making a project | `createProject`, in `project-start.js` | Several commands in order. If the tab closes, the project can be left half made. |
 | Converting the console's files | `convertRemaining`, `convertCode` | The queue lives in the tab, which has to stay open. |
 
 These need capabilities declared in the catalogue. None needs a change to the API host or the SDA kernel. The first is a save that names the revision it expects and is refused when the project has moved on.
@@ -229,7 +229,7 @@ These went with it, and nothing replaces them:
 
 ## Converting it
 
-The page runs from SEJ: 534 circuits, written by the rule reader from `page.js`, with nothing left as code. Two features have their own circuit in place of 44 more: [Arrange workspace](#arrange-workspace-from-its-scenarios) and [Run page](#run-page-from-its-scenarios). Its code is out of the page and kept in `retirement/`, where it changes only when a feature's own circuit takes its place. The browser asks for `page.js` at the same address and gets three lines that open [`page.sej.json`](../../live-circuit/circuit/agent/js/page.sej.json) on the frontend kernel. No caller changed.
+The page runs from SEJ: 503 circuits, written by the rule reader from `page.js`, with nothing left as code. Three features have their own circuit in place of 75 more: [Arrange workspace](#arrange-workspace-from-its-scenarios), [Run page](#run-page-from-its-scenarios) and [Start a project](#start-a-project-from-its-scenarios). Its code is out of the page and kept in `retirement/`, where it changes only when a feature's own circuit takes its place. The browser asks for `page.js` at the same address and gets three lines that open [`page.sej.json`](../../live-circuit/circuit/agent/js/page.sej.json) on the frontend kernel. No caller changed.
 
 An earlier version of this record said the reader left 439 places as code and 47 dependencies unresolved. That was wrong. Three browser names stopped the reader (`KeyboardEvent`, `HTMLDetailsElement` and `WheelEvent`), it fell back to a form meant for libraries, and that form's gaps were counted as the page's. The files a page imports don't have to be SEJ first.
 
@@ -267,12 +267,12 @@ The page document names what the page may reach, and the kernel refuses the rest
 
 ### What it doesn't do yet
 
-- **The circuits follow the code, not a design.** Each is a function of `page.js` step by step, about 253,000 lines of SEJ for 4,190 of code. 340 of the 534 serve one feature. 194 serve several, and the largest, `frontendRead`, serves eight.
+- **The circuits follow the code, not a design.** Each is a function of `page.js` step by step, about 237,000 lines of SEJ for 3,943 of code. 306 of the 503 serve one feature. 197 serve several, and the largest, `frontendRead`, serves eight.
 - **The features share one state.** Of the 89 names the circuits keep, 66 are used by more than one group of features.
-- **No approval is recorded**, for this or for the six pieces below.
+- **No approval is recorded**, for this or for the seven pieces below.
 - **The step that splits the reader's answer into documents is now a tool.** Arrange workspace and Run page were placed by a script outside the repository. [Replace a feature's circuits](../../tools/page-circuits/features/replace-page-circuits.v1.feature) does it by rule. Given the page as it stood before each, it wrote 21 of the 22 files byte for byte. The other, `page.sej.json`, differs only in the digests of files that have changed since. [How to use it](../implementation-skills/coding-agent/README.md#replace-the-pages-circuits-one-feature-at-a-time).
 
-Six pieces stand on their own:
+Seven pieces stand on their own:
 
 | Piece | SEJ | Written from |
 | --- | --- | --- |
@@ -282,8 +282,9 @@ Six pieces stand on their own:
 | Whether a document holds to its contract | [`held-document.sej.json`](../../live-circuit/circuit/agent/js/held-document.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/hold-document.v1.feature), the same way |
 | What an engineer's move does to the windows | [`arrange-workspace.sej.json`](../../live-circuit/circuit/agent/js/arrange-workspace.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/resolution/features/arrange-workspace.v1.feature), the same way |
 | Whether a run starts, and what it came to | [`run-page.sej.json`](../../live-circuit/circuit/agent/js/run-page.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature), the same way |
+| What a project is made from, and why there is none | [`start-project.sej.json`](../../live-circuit/circuit/agent/js/start-project.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature), the same way |
 
-Five of the six are written from a feature, with no code. That is how to redesign the rest: take one responsibility at a time, give it its own feature and state, and take its circuits out of the page. [The objects the page can share](agent-page-shared-objects-2026-12-29.md) names the decisions to take first.
+Six of the seven are written from a feature, with no code. That is how to redesign the rest: take one responsibility at a time, give it its own feature and state, and take its circuits out of the page. [The objects the page can share](agent-page-shared-objects-2026-12-29.md) names the decisions to take first.
 
 ### Arrange workspace, from its scenarios
 
@@ -331,3 +332,12 @@ These were counted before the headers were added:
 1. Declare the project save that names its revision, then move the page's several saves onto it.
 2. Take `frontendRead`, `projectPress` and the other circuits that serve several features apart, by the responsibilities above.
 3. Give each feature the state only it uses, then what several share as its own object.
+
+### Start a project, from its scenarios
+
+On December 29, one circuit written from [the Start a project feature](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature) replaced 31 of the 38 circuits that followed the code. It is the first placed with [the page tools](../implementation-skills/coding-agent/README.md#replace-the-pages-circuits-one-feature-at-a-time). It is asked once for each press of Create, whatever the project starts from. It decides what is read, which capabilities are converted, whether a project is made, when it opens and why there is none.
+
+- **Every start takes one route.** Software, a repository, the estate and a run each had their own function. A repository's project now opens only once every file reads back as it was sent, as the estate's already did.
+- **The browser's part is code.** [`project-start.js`](../../live-circuit/circuit/agent/js/project-start.js) answers the circuit's providers for the signed-in engineer and decides nothing. It is 188 lines. With `page.js` and three other files shorter, the client has 118 fewer lines of JavaScript in all.
+- **The cases are recorded runs.** They were made in the signed-in app on staging: new software, one estate capability, a public repository, a run with its user interface, a run that isn't there, and an address with no repository.
+- **Five of the 19 scenarios have a case.** A name longer than 80 characters was refused live, but a case can't hold an input that breaks its own contract. An empty project, a run without a user interface, a saved page reused, a refusal by identity and a capability the estate lists twice weren't tried live. Six older tests of the functions this replaced are gone.
