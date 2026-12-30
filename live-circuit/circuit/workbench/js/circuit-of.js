@@ -11,7 +11,7 @@ import { scenarioReads } from '../../sej/js/inspect.js';
  *
  *   circuitOf(doc, { catalogue, emblems, checks }) → circuit
  *     doc        the capability document (capabilityDocument(...).document)
- *     catalogue  the capability IDs GET /sfx/v1/circuits lists, or null where it was not read
+ *     catalogue  the rows GET /sfx/v1/circuits lists, IDs alone for older callers, or null where it was not read
  *     emblems    the console's emblems, by subject ID (console/registry.json emblems: id → assets/emblems/<id>.png)
  *     checks     the ontology review's checks (data/review-checks.json): its domains and the names it reads as a fixture's
  *
@@ -44,7 +44,7 @@ export function emblemsDrawn(c, emblems) {
   return out;
 }
 
-/** @param {any} doc @param {{ catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any }} [o] */
+/** @param {any} doc @param {{ catalogue?: (string | {capabilityId?: string, id?: string, namespaceId?: string})[] | null, emblems?: Record<string, string>, checks?: any }} [o] */
 export function circuitOf(doc, { catalogue = null, emblems = {}, checks = null } = {}) {
   const id = doc.id, ops = doc.authority?.operations ?? [];
   /** @type {Record<string, string>} */
@@ -52,7 +52,14 @@ export function circuitOf(doc, { catalogue = null, emblems = {}, checks = null }
   const not = (/** @type {string} */ at, /** @type {string} */ why) => { unread[at] = why; return null; };
   const was = (/** @type {string} */ at) => doc.unread?.[at];
   const emblem = (/** @type {string | null | undefined} */ k) => (k && emblems[k] ? { id: k, href: emblems[k] } : null);
-  const held = catalogue ? new Set(catalogue) : null;
+  const held = catalogue ? new Set(/** @type {string[]} */ ([])) : null;
+  const platforms = new Set();
+  for (const row of catalogue ?? []) {
+    const key = typeof row === 'string' ? row : row.capabilityId ?? row.id;
+    if (!key) continue;
+    held?.add(key);
+    if (typeof row !== 'string' && row.namespaceId === 'sidefx:platform-capabilities') platforms.add(key);
+  }
   const fixture = checks?.fixtures ? new RegExp(checks.fixtures) : null;
   const domains = (checks?.domains ?? []).map((/** @type {any} */ d) => ({ id: d.id, re: new RegExp(d.matches) }));
   const product = doc.namespace === 'sidefx:capabilities';
@@ -96,10 +103,14 @@ export function circuitOf(doc, { catalogue = null, emblems = {}, checks = null }
     experience: doc.words?.experience?.id ? { id: doc.words.experience.id, source: 'declared' } : null,
     given: { contract: doc.given?.contract ?? null, fields: (doc.given?.fields ?? []).filter((/** @type {any} */ f) => FIELD.test(f.name)).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? null, required: f.required ?? null })) },
     event: { id: doc.scenario?.event?.id ?? null, state: doc.scenario?.event?.state ?? null },
-    providers: (doc.providers ?? []).map((/** @type {any} */ p) => ({
-      id: p.id, name: p.name ?? null, role: held?.has(p.id) ? 'capability' : p.role ?? null, declared: p.declared !== false,
-      fixture: !!fixture?.test(p.id), via: null, emblem: emblem(p.emblem ?? p.id),
-    })),
+    providers: (doc.providers ?? []).map((/** @type {any} */ p) => {
+      const platformPort = p.usesPlatformId === true && platforms.has(p.id);
+      return {
+        id: p.id, name: p.name ?? null, role: platformPort ? 'platform' : held?.has(p.id) ? 'capability' : p.role ?? null,
+        declared: platformPort || p.declared !== false, ...(platformPort ? { platformPort: true } : {}),
+        fixture: !!fixture?.test(p.id), via: null, emblem: emblem(p.emblem ?? p.id),
+      };
+    }),
     slots,
     // An operation that runs another scenario (invoke-scenario, its target as the scenario read publishes it) calls that scenario, on no port.
     operations: ops.map((/** @type {any} */ o) => ({

@@ -91,11 +91,18 @@ export function capabilityDocument(decks,details=null) {
     const target=route?.literal_target ?? b.calls ?? null;
     // An operation is served by the capability its request names, else the provider its port binds, else its platform.
     const id=target ?? providerNode?.id.replace(/^provider:/,'') ?? b.providerId ?? b.platformId ?? null;
+    const usesPlatformId=target==null && !providerNode && b.providerId==null && b.platformId!=null;
     if(id && !providers.has(id)) {
       providers.set(id,{p:{id,role:target ? 'capability' : 'platform',operations:0,emblem:mark(target ?? b.providerId ?? providerNode?.semanticId ?? id),
+        ...(usesPlatformId ? {usesPlatformId:true} : {}),
         declared:Boolean(providerNode || providerRows.has(id)),name:target ? null : providerNode?.label ?? providerRows.get(id)?.provider_label ?? null},scene:providerNode?.id ?? null});
     }
-    if(id) providers.get(id).p.operations++;
+    if(id) {
+      const p=providers.get(id).p;
+      // A shared chip must never hide a separate provider reference under the same ID.
+      if(!usesPlatformId) delete p.usesPlatformId;
+      p.operations++;
+    }
     scenes.set('operation-'+(i+1),node.id);
     return {ordinal:i+1,id:node.semanticId ?? node.id,name:node.label ?? node.id,port:b.portId ?? node.portId ?? null,platform:b.platformId ?? null,
       kind:b.kind ?? kindOf(b.platformId),provider:id,calls:target,dispatch:route?.target_state==='RUNTIME_DATA' ? route.capability_id_path ?? null : null,

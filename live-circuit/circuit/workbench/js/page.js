@@ -115,7 +115,7 @@ const emblems = consoleRegistry.emblems ?? {};
 
 /** The circuit a capability document makes, or an unread one where its reads were refused (drawn empty, every check held back). @param {string} id @param {any} doc */
 function circuitFrom(id, doc) {
-  if (doc) return circuitOf(doc, { catalogue: held.catalogueIds, emblems, checks: W['review-checks'] });
+  if (doc) return circuitOf(doc, { catalogue: held.catalogue, emblems, checks: W['review-checks'] });
   return { $schema: 'contracts/circuit.schema.json', id, name: id, namespace: RUNS.namespace, source: { file: `GET /sfx/v1/circuits/${id}/details`, read: new Date().toISOString(), model: null, definition: null, authority: { id: null, version: null, digest: null } },
     emblem: null, words: { actor: null, intent: null, outcome: null, promise: null, columns: 'definition-only' }, label: null,
     identity: { family: id, siblings: null, callers: null, product: true, domain: null, proposed: null, disposition: null }, experience: null,

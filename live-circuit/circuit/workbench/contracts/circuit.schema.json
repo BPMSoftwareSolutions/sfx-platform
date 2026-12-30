@@ -968,6 +968,10 @@
             "type": "boolean",
             "description": "false where the estate refuses its identity (TOPOLOGY_PROVIDER_NOT_DECLARED)."
           },
+          "platformPort": {
+            "const": true,
+            "description": "The steps use this platform port directly and the estate lists it in sidefx:platform-capabilities."
+          },
           "fixture": {
             "type": "boolean",
             "description": "Its ID reads as a fixture's or a simulator's (data/review/checks.json fixtures)."

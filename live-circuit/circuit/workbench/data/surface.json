@@ -87,6 +87,7 @@
   "experience": "UI/UX contract",
   "none": "none",
   "declaredProvider": "DECLARED PROVIDER",
+  "platformPort": "PLATFORM PORT",
   "capabilityProvider": "CAPABILITY PROVIDER",
   "opens": "opens its circuit ↗",
   "noRole": "no role",

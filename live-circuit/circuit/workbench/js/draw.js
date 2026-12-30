@@ -132,17 +132,21 @@ function partOf(p, x, o) {
     }
     case 'provider': {
       const pr = p.item, capProv = pr.role === 'capability';
+      const heading = pr.declared === false ? W.undeclaredProvider : pr.platformPort ? W.platformPort
+        : pr.via ? W.listedProvider : capProv ? W.capabilityProvider : W.declaredProvider;
       box(8, pr.declared === false ? ' dashed' : '');
-      text(esc(pr.declared === false ? W.undeclaredProvider : pr.via ? W.listedProvider : capProv ? W.capabilityProvider : W.declaredProvider), X + 10, Y + 13, 7.5, `cap-h${pr.declared === false ? ' danger' : ''}`);
+      text(esc(heading), X + 10, Y + 13, 7.5, `cap-h${pr.declared === false ? ' danger' : ''}`);
       text(esc(`×${p.count}`), X + w - 10, Y + 13, 9, 'count', 'end');
       if (pr.emblem) g.push(`<image href="${esc(fill(D.look.art, pr.emblem))}" x="${X + 9}" y="${Y + 20}" width="22" height="22"/>`);
       else g.push(glyph(capProv ? K.kinds.capability.glyph : K.kinds.provider.glyph, X + 12, Y + 22, 18));
       text(esc(cut(pr.name ?? pr.id, w - 50, 10.5)), X + 38, Y + 31, 10.5, 'name');
-      text(esc(cut(capProv ? fill(W.opens, { id: pr.id }) : pr.via ? fill(W.through, { id: pr.via }) : pr.id, w - 50, 8.5)), X + 38, Y + 43, 8.5, 'muted');
+      const detail = pr.platformPort ? D.surface.lens.values.roles.platform
+        : capProv ? fill(W.opens, { id: pr.id }) : pr.via ? fill(W.through, { id: pr.via }) : pr.id;
+      text(esc(cut(detail, w - 50, 8.5)), X + 38, Y + 43, 8.5, 'muted');
       // The mark of the kernel that runs it, as the layout assigned it (sej/js/kernels.js kernelOfProvider).
       { const kern = p.kernel && (x.kernels ?? KERNELS).kernels.find((/** @type {any} */ k) => k.id === p.kernel); if (kern) g.push(kernelPicSvg(kern, X + w - 26, Y + h - 24, 15) || glyph(kern.glyph, X + w - 26, Y + h - 24, 15, `tone-${kern.tone}`)); }
       if (!pr.role) text(esc(W.noRole), X + 10, Y + h - 8, 8, 'warn');
-      label = `${capProv ? W.capabilityProvider : W.declaredProvider} ${pr.name ?? pr.id}`;
+      label = `${heading} ${pr.name ?? pr.id}`;
       break;
     }
     case 'kernel': {

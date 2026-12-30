@@ -651,6 +651,10 @@
      "declared": {
       "type": "boolean"
      },
+     "usesPlatformId": {
+      "const": true,
+      "description": "All grouped steps use the platform ID directly. None names a separate provider or call target."
+     },
      "name": {
       "type": [
        "string",
