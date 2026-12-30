@@ -425,7 +425,7 @@ export function projectFilePresses(on) {
     if (live.pending || row?.type !== 'Step' || trace.opening) return;
     if (live.draft?.index === index) return show(live.draft.data, live.draft.state);
     const current = () => shown(D) && D.verbRun === live && trace.index === index && trace.visible, told = (/** @type {string} */ says) => { trace.notice = says; draw(); };
-    /** @type {any} */ let opened, proposal = live.proposal, input = null;
+    /** @type {any} */ let opened, proposal = live.proposal ? { request: live.proposal } : null, input = null;
     const verified = (/** @type {any} */ given) => { input = recordedDebugInput(opened.file, given); return yes(input); }, own = () => (!row.parent && row.name === live.provider ? live.input : null);
     trace.opening = true;
     told('Reading the current provider revision…');
@@ -433,12 +433,12 @@ export function projectFilePresses(on) {
       ports: async () => {
         opened = await repairWorkspace(D, row, estateRead, current);
         const { source, inputSchema } = opened.file.program;
-        return { recorded: yes(live.recorded), run: live.id ?? '', verified: verified(live.recorded && proposal ? { request: proposal } : own()), documents: yes(live.recorded && live.recover && inputSchema?.properties?.request && source.steps[0]?.name === opened.step) };
+        return { recorded: yes(live.recorded), run: live.id ?? '', verified: verified(live.recorded && proposal ? proposal : own()), documents: yes(live.recorded && live.recover && inputSchema?.properties?.request && source.steps[0]?.name === opened.step) };
       },
       documents: async () => {
         told('Checking the project documents against the recorded input…');
         proposal = await live.recover(row);
-        if (proposal) verified({ request: proposal });
+        if (proposal) verified(proposal);
         return { verified: yes(proposal) };
       },
       draw: ({ stopped, says }) => {

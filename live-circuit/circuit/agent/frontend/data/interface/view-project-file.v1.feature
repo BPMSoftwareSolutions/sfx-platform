@@ -93,7 +93,7 @@ Feature: Read a project file as SEJ JSON or as a circuit
   @scenario:review-provider-change @providers:sej-editor,ide-js
   Scenario: Change the provider without losing the operation
     Given my saved feature calls a provider that the estate cannot resolve
-    When I change its name in the provider table
+    When I change its name in the provider table and in the scenarios that name it
     Then the circuit calls the new provider at once
     And I see each affected operation with the old and new provider names
     And the operation names, compatible edits and fixture inputs stay as I wrote them

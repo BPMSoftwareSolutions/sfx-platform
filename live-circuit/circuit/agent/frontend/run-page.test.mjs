@@ -7,6 +7,7 @@ import { buildPort, providerOf, pageResult, pageAnswer, pageAdmission, runReques
 import { started } from '../../workbench/js/runs.js';
 import { initial, namedBuild, apply, shellHtml, previewFrames, drawnOf, arrangedOf, editorShortcuts } from '../js/resolution-view.js';
 import { reopenBuild, reopenProject, buildProject } from '../js/build.js';
+import { explorerHtml } from '../js/editor.js';
 import { buildType, buildPress, buildFeaturePath, buildFiles, buildKeptFiles, buildData, workOf, worldOf, generationOf } from '../js/build.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { featureOfGherkin } from '../../sej/js/feature.js';
@@ -223,6 +224,12 @@ test('open-source: empty and source-only projects report what is available', () 
     assert.equal(html.includes(W.pending), !!code['src/main.ts']);
     assert.doesNotMatch(html, /data-t="ide:circuit"|data-drawing="editor-/);
   }
+  // A new project holds its manifest alone until its first file.
+  const { D, s } = reopen(), all = buildFiles(D, s), manifest = Object.keys(all).find((p) => !p.includes('/')), empty = D.surface.workspace.words.emptyProject;
+  const { project: doc, edits } = D.surface.workspace.paths, own = (/** @type {string} */ path) => ({ ...all[manifest], path });
+  for (const paths of [[], [doc, `${edits}/bind.json`]])
+    assert.ok(explorerHtml(D, s.ide, Object.fromEntries([[manifest, all[manifest]], ...paths.map((p) => [p, own(p)])])).includes(empty));
+  assert.ok(!explorerHtml(D, s.ide, all).includes(empty));
 });
 
 test('inspect-declaration: a rule opens in place and unreadable SEJ keeps its original text', () => {

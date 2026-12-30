@@ -38,28 +38,38 @@ export async function recordedRun(scope, id, read, request = false) {
   for (const event of events) observeProvider(live,event);
   if (!live.trace.rows.length) throw Error('No provider operations were recorded for this run');
   stepTrace(live.trace, live.failed ? String(live.failed.index) : 'start');
-  const input = matches(cap.probeInput, cap.inputDigest) ? cap.probeInput : null;
+  // @capability:view-project-file.v1 @scenario:rerun-repair @scenario:debug-prior-run
+  // The estate may keep only the input's digest. Its value stands where the first operation read it, and only the admitted digest admits it.
+  const first = events.find((/** @type {any} */ e) => e.payload?.inputShape && e.payload.cellId?.startsWith('cell:mechanic:'));
+  const input = [cap.probeInput, first?.payload.inputShape.payload].find(x => matches(x, cap.inputDigest)) ?? null;
   return { live, events, input, output:row.output, admission:cap.inputDigest };
 }
 
-/** Rehydrate a proposal from the project's digest-checked documents and a recorded request ID.
- * Only the admission digest AND the selected operation's input can confirm an exact reproduction.
+/** The digests one call of an operation recorded as its input. A finished rule's own testimony carries its answer, so what the rule was given is
+ * read from the first part inside it to run: a later part can hold a value the rule had made. @param {any[]} events @param {any} row */
+const inputsOf = (events, row) => [events[row.cursor - 1], events.slice(0,row.cursor).find(e => e.payload?.rootExecutionId === row.root &&
+  e.payload?.cellId?.startsWith('cell:mechanic:' + row.operation + ':'))].map(e => e?.payload?.inputShape?.payloadRef?.digest);
+
+// @capability:view-project-file.v1 @scenario:debug-prior-run
+/** Rehydrate what an operation was given, from the project's digest-checked documents and a recorded request ID.
+ * Only the admission digest AND the selected operation's input can confirm an exact reproduction. A provider takes the request alone, or the
+ * evidence plan beside it: the recorded digest says which.
  * @param {any[]} events @param {any} row @param {any} binding @param {any} payload */
 export function recordedProposal(events, row, binding, payload) {
-  const reading = JSON.parse(payload.reading), proposal = reading.request;
-  const digest = events[0].payload.capability.inputDigest;
-  const step = events[row.cursor - 1]?.payload?.inputShape;
-  const ids = new Set(events.slice(0,row.cursor).map(e => e.payload?.outcomeShape?.payload)
-    .filter(x => typeof x === 'string' && x !== proposal.project && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(x)));
-  if (binding.candidate && ids.size === 1) {
-    const requestId = [...ids][0];
-    const evidence = JSON.parse(payload.evidence);
-    reading.request.requestId = evidence.request.requestId = requestId;
-    payload = { ...payload, reading:JSON.stringify(reading), evidence:JSON.stringify(evidence) };
-  }
-  if (!matches({ contractId:binding.inputContract, payload },digest) ||
-      !matches({ request:proposal },step?.payloadRef?.digest)) return null;
-  return proposal;
+  const { project } = JSON.parse(payload.reading).request, digest = events[0].payload.capability.inputDigest;
+  // The ID may be recorded after this call. It is only a hint: the admission digest decides.
+  const ids = binding.candidate ? new Set(events.map(e => e.payload?.outcomeShape?.payload)
+    .filter(x => typeof x === 'string' && x !== project && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(x))) : new Set();
+  const withId = (/** @type {string} */ id) => {
+    const reading = JSON.parse(payload.reading), evidence = JSON.parse(payload.evidence);
+    reading.request.requestId = evidence.request.requestId = id;
+    return { ...payload, reading:JSON.stringify(reading), evidence:JSON.stringify(evidence) };
+  };
+  if (ids.size > 32) return null;
+  const sent = [payload, ...[...ids].map(withId)].find(p => matches({ contractId:binding.inputContract, payload:p },digest));
+  if (!sent) return null;
+  const { request } = JSON.parse(sent.reading), inputs = inputsOf(events,row);
+  return [{ request }, { request, evidence:sent.evidence }].find(given => inputs.some(d => matches(given,d))) ?? null;
 }
 
 /** @returns {any} */

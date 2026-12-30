@@ -122,6 +122,18 @@ test('a run that ended is drawn with every capability it reached, each lit by it
   assert.deepEqual(all.at(-1).pending, []);
 });
 
+// provider-receipt (view-project-file.v1): the drawing, Explorer and a request's receipt read one outcome from one return.
+test('a return that names only its transport is lit by the declared outcome its retained response names', async () => {
+  const returns = [...built.run.cells.values()].filter((p) => p.cellAltitude === 'scenario' && p.outcomeVariant === 'completed'), cache = circuitCache();
+  for (const p of returns) {
+    const d = await runCircuits(kept, R.id, W, { events, working: false, cache, focusRoot: p.rootExecutionId });
+    const chip = chipsOf(d.svg).find((c) => p.semanticAddress.startsWith(c.cap + '/')), said = p.outcomeShape?.payload;
+    // Its digest alone names nothing: the response itself has to be held.
+    assert.equal(chip.end, said ? 'success' : 'unmatched', p.rootExecutionId);
+  }
+  assert.ok(returns.some((p) => p.outcomeShape?.payload?.status === 'EXCHANGED') && returns.some((p) => p.outcomeShape?.payloadRef));
+});
+
 test('a run that still works is drawn from the events its stream sent: nothing before it reached a capability, then each it reached', async () => {
   const { read } = counted();
   const reachedBy = (/** @type {number} */ k) => {

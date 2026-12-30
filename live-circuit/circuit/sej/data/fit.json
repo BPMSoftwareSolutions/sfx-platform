@@ -452,6 +452,18 @@
       "about": "The step number stays on one line and expands the badge as needed."
     },
     {
+      "box": ".sr-live-provider",
+      "holds": "frame",
+      "as": "block",
+      "about": "The provider's circuit beside the step that called it: the drawing fits inside, and its lower edge drags to resize it."
+    },
+    {
+      "box": ".sr-run-experience",
+      "holds": "frame",
+      "as": "block",
+      "about": "The run's experience in the project's report: it scrolls inside, and its lower edge drags to resize it."
+    },
+    {
       "box": ".si-ask-leaders",
       "holds": "none",
       "about": "The lines between a question and its parts contain no text."

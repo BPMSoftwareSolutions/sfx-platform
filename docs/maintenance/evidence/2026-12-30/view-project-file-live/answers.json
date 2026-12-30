@@ -1,0 +1,1719 @@
+{
+ "feature": "view-project-file.v1",
+ "app": "https://sidefx-web-staging.azurewebsites.net",
+ "release": "1b101bbf, with the local fixes of 2026-12-30 served to the checking tab only",
+ "date": "2026-12-30",
+ "scenarios": 65,
+ "proven": 61,
+ "lines": 263,
+ "shown": 253,
+ "answers": [
+  {
+   "scenario": "open-project",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Explorer offers every SEJ file in the project",
+     "shown": true,
+     "saw": "11 files: project.json, build-project.json, fixtures/map-feature-code.v1.json, edits/bind.json, edits/complete.json, edits/conditions.json, edits/fixtures.json, edits/repair.json"
+    },
+    {
+     "line": "a saved build opens its SEJ JSON beside the circuit with its feature in another tab",
+     "shown": true,
+     "saw": "tabs: Explorer | Circuit view | map-feature-code.v1.feature86f25cd01f | map-feature-code.v1.sej.json625fbb300c | SEJ changes | Scenario run"
+    },
+    {
+     "line": "the saved operations are present in the compiled circuit",
+     "shown": true,
+     "saw": "saved open,joined,ended; drawn open,joined,ended"
+    },
+    {
+     "line": "the first circuit supports the same source navigation as Circuit",
+     "shown": true,
+     "saw": "joined on the first circuit → circuits/map-feature-code.v1.sej.json 34 \"name\": \"joined\","
+    },
+    {
+     "line": "a field with more than one allowed type keeps its declared types",
+     "shown": true,
+     "saw": "given.3.schema.properties.outcome string|null; given.3.schema.properties.result object|null"
+    },
+    {
+     "line": "opening the project runs no fixture",
+     "shown": true,
+     "saw": "requests sent 0; presses run open the file,open the file,open the file,open the file; “No step has run yet.”"
+    }
+   ]
+  },
+  {
+   "scenario": "reopen-saved-files",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Explorer opens fixtures/transform-derive-project-events.json with both fixtures unchanged",
+     "shown": true,
+     "saw": "fixtures/transform-derive-project-events.json: saved as one line of 201872 characters; the editor shows 2 fixtures, every value the same: true"
+    },
+    {
+     "line": "every other saved file is still available",
+     "shown": true,
+     "saw": "31 saved files; 31 open with their text, 31 of them exactly as saved"
+    },
+    {
+     "line": "opening the project runs no fixture",
+     "shown": true,
+     "saw": "requests that start or write anything while opening and reading: 0"
+    }
+   ]
+  },
+  {
+   "scenario": "isolate-file",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I can still open the other files in Explorer",
+     "shown": true,
+     "saw": "project.json opens; build-project.json opens; features/read-one-capability.feature opens; features/read-public-source-repository.feature opens; circuits/read-one-capability.sej.json opens; bindings/read-capability-details.json opens; circuits/read-public-sourc"
+    },
+    {
+     "line": "Project code keeps the unreadable file out of the working copy",
+     "shown": true,
+     "saw": "edits/repair.json is left out; listed: project.json build-project.json features/read-one-capability.feature features/read-public-source-repository.feature circuits/read-one-capability.sej.json bindings/read-capability-details.json circuits/read-public-source-r"
+    },
+    {
+     "line": "the project list remains available",
+     "shown": true,
+     "saw": "105 projects listed"
+    }
+   ]
+  },
+  {
+   "scenario": "explain-file-error",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Project code names the affected file",
+     "shown": true,
+     "saw": "re Compile stopped Bind assembler Read One Capability / API edits/repair.json has an invalid edit. Save a whole file, one find and replace pair, or a deletion without extra fields. Explorer Inspector Circuit view Generate fixtures Check coverage JavaScript Jav"
+    },
+    {
+     "line": "I see the rule that failed and how to correct the edit",
+     "shown": true,
+     "saw": "re Compile stopped Bind assembler Read One Capability / API edits/repair.json has an invalid edit. Save a whole file, one find and replace pair, or a deletion without extra fields. Explorer Inspector Circuit view Generate fixtures Check coverage JavaScript Jav"
+    },
+    {
+     "line": "the message does not disclose the file contents",
+     "shown": true,
+     "saw": "the text of the edit is not on the screen"
+    }
+   ]
+  },
+  {
+   "scenario": "recompile-project",
+   "proven": true,
+   "lines": [
+    {
+     "line": "each operation keeps its name, expression and place among the calls",
+     "shown": true,
+     "saw": "revision, tree, inventory: the same after the title changed and after opening the project again"
+    },
+    {
+     "line": "a provider row I remove takes its operation out of the circuit at once",
+     "shown": true,
+     "saw": "the tree row deleted with one key: the circuit has revision, inventory; “tree removed. Put its row back to bring back what you wrote for it. catalogue removed. Put its row back to bring back what you wrote for it. missing removed. Put its row back to bring bac"
+    },
+    {
+     "line": "a provider row I put back brings back what I wrote for its operation",
+     "shown": true,
+     "saw": "the row put back: revision, tree, inventory, every expression the same"
+    },
+    {
+     "line": "a provider row I rename keeps what I wrote for its operation under the new name",
+     "shown": true,
+     "saw": "tree renamed listing: revision, listing, inventory; “tree is now listing catalogue removed. Put its row back to bring back what you wrote for it. missing removed. Put its row back to bring back what you wrote for it.”"
+    },
+    {
+     "line": "a feature that does not compile names the line and keeps the last compiled circuit",
+     "shown": true,
+     "saw": "“Not a feature yet, line 21 This table row isn’t closed with | No step has run yet.”; the circuit keeps revision, listing, inventory"
+    },
+    {
+     "line": "the editor shows the same circuit that Build uses",
+     "shown": true,
+     "saw": "editor revision, tree, inventory; Build draws revision,tree,inventory"
+    }
+   ]
+  },
+  {
+   "scenario": "review-provider-change",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the circuit calls the new provider at once",
+     "shown": true,
+     "saw": "typed “-v2” after each name and pressed nothing: revision and tree call http-exchange-public-v2; alerts No expression changed in this step. It changed only its provider of tree."
+    },
+    {
+     "line": "I see each affected operation with the old and new provider names",
+     "shown": true,
+     "saw": "“revision · http-exchange-public → http-exchange-public-v2 tree · http-exchange-public → http-exchange-public-v2”"
+    },
+    {
+     "line": "the operation names, compatible edits and fixture inputs stay as I wrote them",
+     "shown": true,
+     "saw": "revision, tree, inventory: every expression the same; the fixtures file the same (16 characters)"
+    },
+    {
+     "line": "the new providers need fresh bindings and evidence",
+     "shown": true,
+     "saw": "before: Bindings Ready http-exchange-public Bound to revision 276d0c4c97. Open; opened again after: Bindings Blocked http-exchange-public-v2 It is not bound yet. Open; Runs: Runs Earlier revision Bind providers · 2026-12-30 04:05 UTC Project · bind · revision "
+    }
+   ]
+  },
+  {
+   "scenario": "map-each-request",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the circuit sends one request per item in order within the limit",
+     "shown": true,
+     "saw": "each revision.files, limit 3; paused on the first request Input {method: \"GET\", url: \"https://example.org/1\"}; the fixture that expects answers 1, 2, 3 in order: Fixture run 1 · Exact public commit Passed · RETURNED node-page · f806dcf24923 ¦ Exact pub · four items: “Invalid SEJ · tree · 4 > 3”"
+    },
+    {
+     "line": "while I debug, that step shows every answer in the order of the list",
+     "shown": true,
+     "saw": "after the tree step the debugger shows the answers 1,2,3"
+    },
+    {
+     "line": "an empty list sends no request",
+     "shown": true,
+     "saw": "the empty list: Commit mismatch Passed · RETURNED node-page · f806dcf24923 ¦ Commit mismatch · node-page · RETURNED"
+    },
+    {
+     "line": "I see a line error for conflicting lists, invalid bounds or an unknown source",
+     "shown": true,
+     "saw": "conflicting lists, line 49: “line 49 Use the same list and limit for every field of tree SEJ changes Compi”; invalid bound, line 48: “line 48 Use each(list, \"field\", limit) with a source path and a limit from 1 ”; unknown source, line 48: “line 48 Unknown or l"
+    },
+    {
+     "line": "I can derive fields from fixed text patterns and slices in my rule rows",
+     "shown": true,
+     "saw": "{\"name\":\"inventory\",\"expression\":{\"op\":\"let\",\"bindings\":{\"parts\":{\"op\":\"matches-all\",\"value\":{\"op\":\"path\",\"path\":\"repository\"},\"pattern\":\"^([^/]+)$\"}},\"value\":{\"op\":\"object\",\"fields\":{\"status\":{\"op\":\"literal\",\"value\":\"RE"
+    },
+    {
+     "line": "opening the generated circuit sends no request",
+     "shown": true,
+     "saw": "opening it: “No step has run yet.”"
+    }
+   ]
+  },
+  {
+   "scenario": "revise-fixture",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the failed fixture stays in the project",
+     "shown": true,
+     "saw": "Fixtures Failed Exact public commit It expects RETURNED and reached REFUSED. Open · still in the file"
+    },
+    {
+     "line": "Debug shows the expected and reached outcomes",
+     "shown": true,
+     "saw": "op\": \"path\", \"path\": \"inventory.status\" }, \"right\": { \"op\": \"literal\", \"value\": \"REFUSED\" } } } ] } Exact public commit Expected RETURNED · Reached REFUSED Edit fixture · Exact public commit SEJ changes What each step changes in the SEJ shows here, before a"
+    },
+    {
+     "line": "I can choose Edit fixture to update its input, answers or expected outcome",
+     "shown": true,
+     "saw": "Edit fixture opens label,given,answers,expect"
+    },
+    {
+     "line": "Keep checks the revised fixture with the other cases before assembly",
+     "shown": true,
+     "saw": "kept: Fixtures Refusal only Exact public commit It reached REFUSED, a refusal, as it expects. Open · checked with it: Fixtures Failed Large public commit It expects RETURNED and reached REFUSED. Open · build:run"
+    }
+   ]
+  },
+  {
+   "scenario": "debug-file",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the editor pauses at the breakpoint and Circuit shows my progress",
+     "shown": true,
+     "saw": "Paused · joined, line \"name\": \"joined\",; Circuit marks ide:source:given is-lit, ide:source:field:feature is-lit, ide:source:provider:files is-lit, ide:source:slot:map-feature-code.v1-open is-lit, ide:source:kernel:node-page is-lit, ide:source:event is-lit, ide"
+    },
+    {
+     "line": "I can step through the file or continue to the outcome",
+     "shown": true,
+     "saw": "Step over → Paused · ended; Continue → What Execute has to itself · node-page · MAPPED"
+    },
+    {
+     "line": "Run fixture and Debug every fixture use the same recorded data",
+     "shown": true,
+     "saw": "A feature the page has no : Passed · UNMAPPED, same input true; What Execute has to itself: Passed · MAPPED, same input true; The page's address is read: Passed · MAPPED, same input true; What Edit asks for: Passed · MAPPED, same input true; What Arrange still"
+    },
+    {
+     "line": "missing fixture data tells me to press Verify",
+     "shown": true,
+     "saw": "Debug file: “Press Verify to load the fixture input and provider answers for this revision.”; Run: “Press Verify to load the fixture input and provider answers for this revision.”"
+    }
+   ]
+  },
+  {
+   "scenario": "editor-shortcuts",
+   "proven": true,
+   "lines": [
+    {
+     "line": "a menu beside my pointer names the component and shows its shortcuts",
+     "shown": true,
+     "saw": "a name: “propose · generic-capability-invocation.v1” Go to definitionF12, Go to referencesShift+F12, Go to circuit component, Set breakpointF9, Edit condition, Run fixture, Debug fileF5 · click 302,521 menu 301,520 · its line number: “propose · generic-capability-invocation.v1” · an expression: “read”"
+    },
+    {
+     "line": "Shift+F10 opens the same menu at the caret",
+     "shown": true,
+     "saw": "“propose” at 352,543: Go to definitionF12, No referencesShift+F12 (off), Go to circuit component, Set breakpointF9, Edit condition, Run fixture, Debug fileF5"
+    },
+    {
+     "line": "Escape closes it without changing my text, selection, breakpoint or run",
+     "shown": true,
+     "saw": "closed; text same true; selection 3931; breakpoints 0→0; presses run 0"
+    },
+    {
+     "line": "my caret and scroll position stay where they were before the right-click",
+     "shown": true,
+     "saw": "caret 3931,3931,3931,3931,3931; scroll 2202,2202,2202,2202,1850"
+    }
+   ]
+  },
+  {
+   "scenario": "toggle-breakpoint",
+   "proven": true,
+   "lines": [
+    {
+     "line": "a red dot appears beside the operation name",
+     "shown": true,
+     "saw": "ide:point:joined on line 34 \"name\": \"joined\",, rgb(255, 107, 107) / rgba(0, 0, 0, 0) / rgb(111, 127, 159)"
+    },
+    {
+     "line": "I can click the dot or choose Remove breakpoint to clear it",
+     "shown": true,
+     "saw": "dot clicked 1→0; Remove breakpoint 1→0"
+    },
+    {
+     "line": "F9 toggles the same breakpoint",
+     "shown": true,
+     "saw": "F9 0→ide:point:joined→0"
+    },
+    {
+     "line": "setting a breakpoint leaves my file unchanged and starts no run",
+     "shown": true,
+     "saw": "text same, presses run 0, requests sent 0"
+    },
+    {
+     "line": "a line outside an operation offers no breakpoint",
+     "shown": true,
+     "saw": "“map-feature-code.v1”: Go to definitionF12, No referencesShift+F12 (off), Go to circuit component, Run fixture, Debug fileF5, Debug every fixture"
+    }
+   ]
+  },
+  {
+   "scenario": "find-definition",
+   "proven": true,
+   "lines": [
+    {
+     "line": "SEJ JSON highlights the declaration that supplies the value",
+     "shown": true,
+     "saw": "open.functions → 17 \"name\": \"open\",; feature → 6 \"name\": \"feature\","
+    },
+    {
+     "line": "I can open the called circuit when the operation has a local binding",
+     "shown": true,
+     "saw": "save-drawing · write: Open called circuit → circuits/write-project-file.sej.json"
+    }
+   ]
+  },
+  {
+   "scenario": "find-references",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the lines that refer to it in the current file",
+     "shown": true,
+     "saw": "10 lines listed 42, 81, 183, 222, 380, 433, 451, 458, 719, 763; the file reads it on 42, 81, 183, 222, 380, 433, 451, 458, 719, 763"
+    },
+    {
+     "line": "I can visit each reference with Next use and Previous use",
+     "shown": true,
+     "saw": "42 \"path\": \"open.functions\" (1 / 1) → 81 \"path\": \"open.ranges\" (1 / 1) → 42 \"path\": \"open.functions\""
+    },
+    {
+     "line": "matching words in descriptions and literal data are excluded",
+     "shown": true,
+     "saw": "“feature”: listed 94,450,495,732,995,1041; left out 92 \"feature\": { ¦ 446 \"value\": \"No feature is called \" ¦ 543 \"value\": \"The run reached none of the feature’s outcomes, so ¦ 569 \"value\": \"The feature has no step \""
+    },
+    {
+     "line": "I see No references when nothing reads it",
+     "shown": true,
+     "saw": "“UNMAPPED”: No referencesShift+F12 (off)"
+    }
+   ]
+  },
+  {
+   "scenario": "highlight-component",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Circuit opens in the same tab with that component highlighted",
+     "shown": true,
+     "saw": "field:feature → highlighted ide:source:field:feature; operation:joined → highlighted ide:source:operation:joined; provider:files → highlighted ide:source:provider:files; variant:MAPPED → highlighted ide:source:variant:MAPPED"
+    },
+    {
+     "line": "the running preview and any paused step stay where they are",
+     "shown": true,
+     "saw": "Paused · joined at \"name\": \"joined\",; in Circuit Paused · joined; back \"name\": \"joined\","
+    },
+    {
+     "line": "selecting the component takes me back to its declaration",
+     "shown": true,
+     "saw": "circuits/map-feature-code.v1.sej.json 505 \"name\": \"ended\","
+    }
+   ]
+  },
+  {
+   "scenario": "debug-shortcuts",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the paused step and the values available there",
+     "shown": true,
+     "saw": "Paused · row; Variables feature \"map-feature-code.v1\" scenario \"not-on-page\" label \"The same feature again\" ran {\"given\":{\"feature\":\"map-feature-code.v1\"},\"answers\":[{\"step\":\"open\",\"answer\":{\"scenarios\":[],\"functions\":[],\"v"
+    },
+    {
+     "line": "I can right-click a later operation and choose Run to cursor",
+     "shown": true,
+     "saw": "Run to cursor → Paused · agreed"
+    },
+    {
+     "line": "I can step, continue or stop from the same menu",
+     "shown": true,
+     "saw": "menu ContinueF5,Step overF10,Step intoF11,StopShift+F5; Step over → Paused · ended; Continue → NOT_KEPT Capability boundary keep-run-as-case.v1 Input Execution pro; Stop → not paused"
+    },
+    {
+     "line": "an earlier breakpoint still stops the run",
+     "shown": true,
+     "saw": "Paused · row → Run to cursor on ended → Paused · agreed"
+    },
+    {
+     "line": "Circuit view and Scenario run show the same pause and final outcome as the file",
+     "shown": true,
+     "saw": "Scenario run paused: The same run under another name · Paused · agreed; ended: un under another name · node-page · NOT_KEPT"
+    }
+   ]
+  },
+  {
+   "scenario": "open-source",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Explorer shows the original files when available",
+     "shown": true,
+     "saw": "repository/index.js,repository/test.js: /*! * is-odd <https://github.com/jonschlinkert/is-odd> * * Copyright (c) 2015-2017, Jon Schlinkert. * Released"
+    },
+    {
+     "line": "an empty project says it has no files",
+     "shown": true,
+     "saw": "a new project of mine, opened again; Explorer says “TRANSFORMED PROJECT project.json build-project.json features 0 circuits 0 fixtures 0 bindings 0 This project has no files yet.”"
+    }
+   ]
+  },
+  {
+   "scenario": "inspect-declaration",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the editor shows the declared operations and their provider bindings",
+     "shown": true,
+     "saw": "declares prepare,store→sda-node-consumer-runtime.v1,return; drawn prepare,store,return with sda-node-consumer-runtime.v1"
+    },
+    {
+     "line": "each selection opens the owning declaration in SEJ JSON",
+     "shown": true,
+     "saw": "operation:prepare → 23 \"name\": \"prepare\",; operation:store → 47 \"name\": \"store\",; operation:return → 58 \"name\": \"return\",; provider:sda-node-consumer-runtime.v1 → 48 \"provider\": \"sda-node-consumer-runtime.v1\","
+    },
+    {
+     "line": "the file stays outside the build",
+     "shown": true,
+     "saw": "the estate project offers no Assemble or Compile for it; requests sent 0"
+    }
+   ]
+  },
+  {
+   "scenario": "scroll-file",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the colored text and line numbers follow the input",
+     "shown": true,
+     "saw": "text scrolled 180, colours 180, numbers 180"
+    },
+    {
+     "line": "the line numbers stay on the left as the text scrolls sideways",
+     "shown": true,
+     "saw": "room to scroll 374; text 175→55, numbers 123→123"
+    }
+   ]
+  },
+  {
+   "scenario": "view-circuit",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the same tab shows the circuit from the working file",
+     "shown": true,
+     "saw": "open,joined,ended in the file; 3 operations drawn in the same tab; ended SHOWN"
+    },
+    {
+     "line": "no fixture runs",
+     "shown": true,
+     "saw": "requests sent 0; “No step has run yet.”"
+    }
+   ]
+  },
+  {
+   "scenario": "return-json",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the editor keeps the edits, selection and scroll position",
+     "shown": true,
+     "saw": "edit kept true; selection 700–712 → 700–712; scroll 420 → 420"
+    }
+   ]
+  },
+  {
+   "scenario": "locate-operation",
+   "proven": true,
+   "lines": [
+    {
+     "line": "SEJ JSON opens at that step",
+     "shown": true,
+     "saw": "circuits/map-feature-code.v1.sej.json at 34 \"name\": \"joined\","
+    }
+   ]
+  },
+  {
+   "scenario": "locate-component",
+   "proven": true,
+   "lines": [
+    {
+     "line": "SEJ JSON highlights its declaration in the current file",
+     "shown": true,
+     "saw": "field:feature → 6 \"name\": \"feature\",; operation:row → 100 \"name\": \"row\",; provider:files → 84 \"provider\": \"files\",; variant:KEPT → 1105 \"id\": \"KEPT\",; kernel:node-page → 84 \"provider\": \"files\",; event → 3 \"intent\": \"A case is a run's own input, what each provi"
+    },
+    {
+     "line": "a derived component shows the path to the declaration it comes from",
+     "shown": true,
+     "saw": "kernel:node-page: Node · page runtime kernel · Node kernel law, in the page steps[0].provider; event: keep-run-as-case.v1-requested intent; slot:keep-run-as-case.v1-open: keep-run-as-case.v1-open steps[0].provider"
+    },
+    {
+     "line": "Circuit keeps the component selected",
+     "shown": true,
+     "saw": "field:feature field:feature; operation:row operation:row; provider:files provider:files; variant:KEPT variant:KEPT; kernel:node-page kernel:node-page; event event; slot:keep-run-as-case.v1-open slot:keep-run-as-case.v1-open"
+    },
+    {
+     "line": "the whole circuit stays in view until the engineer pans or zooms",
+     "shown": true,
+     "saw": "after each of 6 selections all 47 parts stand inside the window at 605px (605,605,605,605,605,605); only Zoom in changed it: 775px, some parts outside"
+    }
+   ]
+  },
+  {
+   "scenario": "follow-uses",
+   "proven": true,
+   "lines": [
+    {
+     "line": "SEJ JSON highlights that use and shows its position among the uses",
+     "shown": true,
+     "saw": "1 / 2 84 \"provider\": \"files\", → 2 / 2 974 \"provider\": \"files\", → back 1 / 2"
+    },
+    {
+     "line": "the selected fixture and the paused run stay in place",
+     "shown": true,
+     "saw": "The same run under another name · Paused · row → The same run under another name · Paused · row"
+    }
+   ]
+  },
+  {
+   "scenario": "explore-sej",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Explorer shows its Input, Event, Providers and Outcomes",
+     "shown": true,
+     "saw": "Input 3 Event 3 Providers 1 Outcomes 2"
+    },
+    {
+     "line": "each selection opens its declaration in the file",
+     "shown": true,
+     "saw": "given → 4 \"given\": [; field:ledger → 6 \"name\": \"ledger\",; field:entryStatus → 11 \"name\": \"entryStatus\",; field:violationId → 16 \"name\": \"violationId\",; event → 2 \"id\": \"read-violation-ledger\",; operation:prepare → 23 \"name\": \"prepare\",; operation:store → 47 \"n"
+    },
+    {
+     "line": "each local provider file opens by its project path",
+     "shown": true,
+     "saw": "circuits/capture-drawing.sej.json → circuits/capture-drawing.sej.json; circuits/read-project-file.sej.json → circuits/read-project-file.sej.json; circuits/write-project-file.sej.json → circuits/write-project-file.sej.json"
+    }
+   ]
+  },
+  {
+   "scenario": "gherkin-source",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the matching circuit opens at the input, event, operation or outcome for that line",
+     "shown": true,
+     "saw": "| feature | string | The featu: Go to SEJ · featureF12 → circuits/map-feature-code.v1.sej.json 6 \"name\": \"feature\",; When the engineer asks for the: Go to SEJ · EventF12 → circuits/map-feature-code.v1.sej.json 3 \"intent\": \"The page's line map says which scenar"
+    },
+    {
+     "line": "F12 reaches the same declaration without starting a run",
+     "shown": true,
+     "saw": "F12 → circuits/map-feature-code.v1.sej.json 17 \"name\": \"open\",; requests sent 0"
+    },
+    {
+     "line": "a stale feature offers the pinned circuit with a warning instead of an unproven line",
+     "shown": true,
+     "saw": "after a second “open” row: “Feature does not compile” Go to SEJ · circuit onlyF12 → circuits/map-feature-code.v1.sej.json 2 \"id\": \"map-feature-code.v1\","
+    }
+   ]
+  },
+  {
+   "scenario": "canonical-feature",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the original Gherkin and the revision it describes",
+     "shown": true,
+     "saw": "Feature revision 82d78f25148a: Feature: Derive events from a project proposal As an engineer I want Transform to follow bound callbacks through my project So that I can see which operations"
+    },
+    {
+     "line": "a missing, invalid or conflicting feature prevents Build from replacing the last assembly",
+     "shown": true,
+     "saw": "a valid change: Assemble offered true; a Then line removed: not offered, project.json as assembled; a case that conflicts with the saved fixture: not offered, project.json as assembled; the feature missing: not offered, project.json as assembled"
+    },
+    {
+     "line": "I can still inspect the running declaration",
+     "shown": true,
+     "saw": "a Then line removed: its circuit opens, 1477 characters; a case that conflicts with the saved fixture: its circuit opens, 1477 characters; the feature missing: its circuit opens, 1477 characters"
+    }
+   ]
+  },
+  {
+   "scenario": "keep-provider-binding",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the saved binding in Explorer",
+     "shown": true,
+     "saw": "SHOWN ; ide:open:bindings/http-exchange-public.json"
+    },
+    {
+     "line": "the project identifies its own feature and binding edits by their paths in Explorer",
+     "shown": true,
+     "saw": "ide:open:bindings/http-exchange-public.json ide:open:edits/bind.json ide:open:edits/complete.json ide:open:edits/conditions.json ide:open:edits/fixtures.json ide:open:edits/repair.json"
+    },
+    {
+     "line": "the binding names the provider revision and its input and result contracts",
+     "shown": true,
+     "saw": "{ \"id\": \"http-exchange-public\", \"definitionDigest\": \"276d0c4c97603155fbfc71bad3d79128156f16e98a391642976992ff565b2796\", \"inputContract\": \"http-exchange-public-request.v1\", \"resultContract\": \"http-exchange-public-result.v1\", \"request\": { \"ty"
+    },
+    {
+     "line": "I can reopen the project and send a request without binding again",
+     "shown": true,
+     "saw": "opened: Bindings Ready http-exchange-public Bound to revision 276d0c4c97. Open; pressed nothing but Run and Send; Runs Passed Request · 2026-12-30 03:02 UTC Scenario · outcome · revision 0ee965f784 Reached RETURNED. http-exchange-public · 5f47b831Reached EXCHA"
+    },
+    {
+     "line": "a failed save keeps my previous bindings and tells me what failed",
+     "shown": true,
+     "saw": "before 0000000000, after 0000000000; NEEDS_EDIT RUN_UNFINISHED; it says: Not kept yet (evidence/attempts.json was not saved. Check the edit and retry. (RUN_UNFINISHED)) 1 not kept yet. Keep now | What each step changes in the SEJ shows here, before and after |"
+    },
+    {
+     "line": "a failed bind names each provider it could not bind and why",
+     "shown": true,
+     "saw": "Bindings Ready http-exchange-public Bound to revision 276d0c4c97. Open Ready sfx-estate-data-source-port.v1 Bound to revision 12a910e3c3. The estate declares no input or result contract for it. Open Blocked no-such-provider-here It is not declared in the estat"
+    },
+    {
+     "line": "a changed declaration stops the request before it runs",
+     "shown": true,
+     "saw": "the declaration's digest is not the one bound; requests sent 0; Runs Failed Request · 2026-12-30 03:04 UTC Scenario · declaration · revision 5811462819 Stopped before a run started. http-exchange-public · The declaration of http-exchange-public is missing or h · the declaration's digest is not the one bound; requests sent 0; Runs Failed Request · 2026-12-30 03:16 UTC Scenario · declaration · revision 0ee92afb9c Stopped before a run started. http-exchange-public · The declaration of http-exchange-public is missing or h"
+    }
+   ]
+  },
+  {
+   "scenario": "bind-estate-ports",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the capability and the port are each bound to their current estate revision",
+     "shown": true,
+     "saw": "Bindings Ready http-exchange-public Bound to revision 276d0c4c97. Open Ready sfx-estate-data-source-port.v1 Bound to revision 12a910e3c3. The estate declares no input or result contract for it. Open Blocked no-such-provider-here It is not declared in the estat"
+    },
+    {
+     "line": "the port's binding says the estate declares no input or result contract for it",
+     "shown": true,
+     "saw": "{ \"id\": \"sfx-estate-data-source-port.v1\", \"namespace\": \"sidefx:platform-capabilities\", \"definitionDigest\": \"12a910e3c308d212854189b720087c0266ff75b2d7a82ce055dee1c35d935bed\", \"inputContract\": null, \"r"
+    },
+    {
+     "line": "the provider the estate does not declare stays unbound and is named with the reason",
+     "shown": true,
+     "saw": "Blocked no-such-provider-here It is not declared in the estate. (CAPABILITY_NOT_FOUND) Open"
+    },
+    {
+     "line": "I can press Bind providers again until every provider is bound",
+     "shown": true,
+     "saw": "first Blocked http-exchange-missing It is not declared in the estate. (CAPABILITY_NOT_FOUND) Open; its provider replaced and pressed again: Bindings Ready http-exchange-public Bound to revision 276d0c4c97. Open Ready sfx-estate-data-source-port.v1 Bound to rev"
+    },
+    {
+     "line": "an estate read that fails saves no binding",
+     "shown": true,
+     "saw": "NEEDS_EDIT http-exchange-public · CIRCUIT_READER_UNAVAILABLE · sfx-estate-data-source-port.v1 · CIRCUIT_READER_UNAVAILABLE · no-such-provider-here · CIRCUIT_READER_UNAVAILABLE; Binding not saved · http-exchange-public · CIRCUIT_READER_UNAVAILABLE · sfx-estate-"
+    },
+    {
+     "line": "a request to a port stops before it runs and says to publish the circuit first",
+     "shown": true,
+     "saw": "runs sent 0; Runs Failed Request · 2026-12-30 03:35 UTC Scenario · binding · revision c6054c5d27 Stopped before a run started. sfx-estate-data-source-port.v1 · sfx-estate-data-source-port.v1 is an estate port, and a port runs only inside a published capability"
+    }
+   ]
+  },
+  {
+   "scenario": "rebind-providers",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the current provider revision and contracts in the saved binding",
+     "shown": true,
+     "saw": "pressed “Rebind providers”; bindings/http-exchange-public.json holds revision 276d0c4c97, takes http-exchange-public-request.v1, answers http-exchange-public-result.v1"
+    },
+    {
+     "line": "I can reopen the project and run it against that revision",
+     "shown": true,
+     "saw": "opened again: Bindings Ready http-exchange-public Bound to revision 276d0c4c97. Open; request: Runs Passed Request · 2026-12-30 04:09 UTC Scenario · outcome · revision 5cfe84c3fc Reached RETURNED. http-exchange-public · 137c74b5Reached EXCHANGED. http-exchange · opened again: Bindings Ready http-exchange-public Bound to revision 276d0c4c97. Open; request: Runs Passed Request · 2026-12-30 04:17 UTC Scenario · outcome · revision 5cfe84c3fc Reached RETURNED. http-exchange-public · 21771a4cReached EXCHANGED. http-exchange"
+    },
+    {
+     "line": "a failed rebind keeps the previous bindings and shows the reason",
+     "shown": true,
+     "saw": "the estate read refused: the binding file is unchanged; “84c3fc Stopped before a run started. http-exchange-public · CIRCUIT_READER_UNAVAILABLE Open Ready Bind providers · 2026-12-30 04:08 UTC Project · ”"
+    },
+    {
+     "line": "a local calculation offers no provider to rebind",
+     "shown": true,
+     "saw": "a project of inventory (worked out) only: Bind or Rebind providers offered 0 times · a project of inventory (worked out) only: Bind or Rebind providers offered 0 times"
+    }
+   ]
+  },
+  {
+   "scenario": "large-fixture",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I can read and edit the full request and its answers as plain text",
+     "shown": true,
+     "saw": "plain text field of 2464349 characters, given and revision,tree; edited in 15784 ms"
+    },
+    {
+     "line": "Keep saves every value I reviewed",
+     "shown": true,
+     "saw": "reopened: 2480541 characters; every value the same; keys label,given,answers,expect"
+    },
+    {
+     "line": "I can reopen the fixture file and run its checks",
+     "shown": true,
+     "saw": "Fixtures Passed Large public commit It reached RETURNED. Open"
+    },
+    {
+     "line": "smaller files keep their syntax colours and line controls",
+     "shown": true,
+     "saw": "the circuit file keeps 434 coloured words and 3 line controls"
+    }
+   ]
+  },
+  {
+   "scenario": "worked-out-step",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the step has no provider to bind and its rule is marked open",
+     "shown": true,
+     "saw": "inventory {\"name\":\"inventory\",\"expression\":{\"op\":\"literal\",\"value\":null}}; evidence: inventory · Its rule is not written. 1 more. Gherkin Ready Line 24 Open the selected mp3-editor rev"
+    },
+    {
+     "line": "Bind providers asks only for the providers the feature calls",
+     "shown": true,
+     "saw": "asked for /workspace/circuits/http-exchange-public/operations"
+    },
+    {
+     "line": "a project saved with a call to that port reopens with the step corrected",
+     "shown": true,
+     "saw": "saved as a call to sda-authority-transformation-port.v1; reopened as {\"name\":\"inventory\",\"expression\":{\"op\":\"literal\",\"value\":null}}"
+    }
+   ]
+  },
+  {
+   "scenario": "request-address",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the method and url are written from the inputs and earlier answers the address names",
+     "shown": true,
+     "saw": "revision GET https://api.github.com/repos/{organization}/{repository}/git/commits/{commit}; tree reads organization,repository,revision.rootTreeSha"
+    },
+    {
+     "line": "a name nothing supplies leaves the url open and is shown as the reason",
+     "shown": true,
+     "saw": "tree.url {\"op\":\"literal\",\"value\":null}; “url · The address reads {rootTreeSha}, which is no input and no earlier step’s answer. Name an e”"
+    },
+    {
+     "line": "an input that could change the address leaves the url open",
+     "shown": true,
+     "saw": "commit with no pattern: revision.url {\"op\":\"literal\",\"value\":null}; “url · The address would take commit, whose contract does not keep it to one part of the address”"
+    }
+   ]
+  },
+  {
+   "scenario": "request-condition",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the request is sent only when that answer has that value",
+     "shown": true,
+     "saw": "tree when {\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"checked.status\"},\"right\":{\"op\":\"literal\",\"value\":\"MATCHED\"}}"
+    },
+    {
+     "line": "a condition on a step that does not come earlier is shown as the reason",
+     "shown": true,
+     "saw": "“tree.when It runs only when inventory.status is \"MATCHED\", and inventory is no earlier step. Write in SEJ Open Blocked inventory Its rule is not written. Write in SEJ ”"
+    },
+    {
+     "line": "a project saved without the condition reopens with it",
+     "shown": true,
+     "saw": "saved without it; reopened with {\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"checked.status\"},\"right\":{\"op\":\"literal\",\"value\":\"MATCHED\"}}"
+    }
+   ]
+  },
+  {
+   "scenario": "write-step",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I can edit the step and keep it in the project",
+     "shown": true,
+     "saw": "opened { \"name\": \"inventory\", \"expression\": { \"op\": \"literal\", \"value\": null } }; kept {\"name\":\"inventory\",\"expression\":{\"op\":\"object\",\"fields\":{\"status\":{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\","
+    },
+    {
+     "line": "the step keeps the name and provider its feature gives it",
+     "shown": true,
+     "saw": "typed another name and provider: refused; inventory still has no provider"
+    },
+    {
+     "line": "I can open a step I already wrote and change it the same way",
+     "shown": true,
+     "saw": "changed again: status,files"
+    }
+   ]
+  },
+  {
+   "scenario": "scenario-evidence",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see its Gherkin, compiled SEJ, bindings, fixtures and runs in that order",
+     "shown": true,
+     "saw": "Gherkin, Compiled SEJ, Bindings, Fixtures, Runs at 114,207,473,544,606"
+    },
+    {
+     "line": "I can open the same evidence beside the scenario title in the feature editor",
+     "shown": true,
+     "saw": "“Show evidence · Open the selected mp3-editor revision without preparing a reading” beside the title opens the same evidence, 2991 characters"
+    },
+    {
+     "line": "I see Passed, Failed, Blocked, Untested or Refusal only with the reason",
+     "shown": true,
+     "saw": "Passed Exact public commit It reached RETURNED. Open ¦ Untested Commit mismatch This fixture is not saved in the pr ¦ Passed Large public commit It reached RETURNED. Open ¦ Refusal only No confirmed response Stopped at revision · RUN"
+    },
+    {
+     "line": "each finding opens the file or the run it comes from",
+     "shown": true,
+     "saw": "opens ide:open:features/read-public-source-repository.feature ide:open:circuits/read-public-source-repository.sej.json ide:open:circuits/read-public-source-repository.sej.json ide:open:circuits/read-public-source-repository.sej.json ide:open:circuits/read-publ"
+    },
+    {
+     "line": "a fixture that ends in a refusal never counts as a pass",
+     "shown": true,
+     "saw": "Refusal only"
+    },
+    {
+     "line": "selecting a scenario runs nothing",
+     "shown": true,
+     "saw": "requests sent 0"
+    }
+   ]
+  },
+  {
+   "scenario": "write-scenario-fixture",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I can enter its input, provider answers and expected outcome",
+     "shown": true,
+     "saw": "the form holds label,given,answers,expect"
+    },
+    {
+     "line": "it starts from the input and answers of my last request when I have one",
+     "shown": true,
+     "saw": "it starts from {\"organization\":\"BPMSoftwareSolutions\",\"repository\":\"mp3-editor\",\"commit\":\"a00e534fbd32b85fb55c9924b683a055f01d5103\"}; answers revision EXCHANGED 3351,tree EXCHANGED 12167"
+    },
+    {
+     "line": "I can run the saved fixtures from the scenario and see each result there",
+     "shown": true,
+     "saw": "Fixtures Passed Exact public commit It reached RETURNED. Open"
+    },
+    {
+     "line": "each result is still there after I reopen the project",
+     "shown": true,
+     "saw": "reopened: Fixtures Passed Exact public commit It reached RETURNED. Open"
+    }
+   ]
+  },
+  {
+   "scenario": "retain-attempt",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the scenario still shows the attempt with its provider, reason and project revision",
+     "shown": true,
+     "saw": "Failed Open the selected mp3-editor revision without prepari … Runs Failed Request · 2026-12-30 03:17 UTC Scenario · admission · revision e4ce5805f7 Stopped before a run started. http-exchange-public · Failed to fetch Open Earlier revision Request · 2026-12-30"
+    },
+    {
+     "line": "the attempt keeps a digest of my input and never its values",
+     "shown": true,
+     "saw": "the attempts file, 9358 characters: \"input\": \"sha256:c942e38b83021830e03db2c7c2a1cb59ef2c740e2dfc35aa4…; input values in it: 0"
+    },
+    {
+     "line": "an attempt on an earlier revision does not count for the current one",
+     "shown": true,
+     "saw": "Runs Earlier revision Bind providers · 2026-12-30 03:19 UTC Project · save · revision a9dd48aa96 Stopped before a run started. RUN_UNFINISHED Made on another revision, so it does not count here. Open Earlier revision Request · 2026-12-30 03:17 UTC Scenario · a · Runs Earlier revision Bind providers · 2026-12-30 03:25 UTC Project · bind · revision 01e86c31d6 Stopped before a run started. There is no change to save. Made on another revision, so it does not count here. Open Earlier revision Bind providers · 2026-12-30 03"
+    },
+    {
+     "line": "Bindings shows only failures on this revision",
+     "shown": true,
+     "saw": "on the revision it failed on: Blocked no-such-provider-here It is not declared in the estate. (CAPABILITY_NOT_FOUND) Open · after an edit: Blocked no-such-provider-here It is not bound yet. Open; Runs Earlier revision Bind providers · 2026-12-30 03:29 UTC Proj"
+    },
+    {
+     "line": "Runs shows the stage and revision of each attempt",
+     "shown": true,
+     "saw": "9 attempts: Scenario · admission · revision e4ce5805f7, Project · receipt · revision 0ee965f784, Scenario · outcome · revision 0ee965f784, Scenario · outcome · revision 0ee965f784"
+    },
+    {
+     "line": "a request for another scenario cannot change this verdict",
+     "shown": true,
+     "saw": "the other scenario still says “Untested Stop before reading an unrelated tree Rebind provid”; its Runs: Runs Earlier revision Request · 2026-12-30 03:03 UTC Project · receipt · revision 0ee965f784 Failed. http-exchange-public · Its receipt names no outcome it "
+    }
+   ]
+  },
+  {
+   "scenario": "run-preflight",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Runs shows which steps and providers stopped me at preflight",
+     "shown": true,
+     "saw": "Runs Failed Request · 2026-12-30 02:49 UTC Project · preflight · revision d036cec0d0 Stopped before a run started. inventory · Its rule is not written. http-exchange-public · It is not bound yet. Open"
+    },
+    {
+     "line": "the attempt survives reopening without a request or a run identifier",
+     "shown": true,
+     "saw": "after reopening: Runs Failed Request · 2026-12-30 02:49 UTC Project · preflight · revision d036cec0d0 Stopped before a run started. inventory · Its rule is not written. http-exchange-public · It is not bound yet. Open"
+    },
+    {
+     "line": "a later successful request on this revision clears the failure and keeps its history",
+     "shown": true,
+     "saw": "Passed Open the selected mp3-editor revision without prepari … Runs Passed Request · 2026-12-30 03:01 UTC Scenario · outcome · revision 0ee965f784 Reached RETURNED. http-exchange-public · d461525dReached EXCHANGED. http-exchange-public · 3d23a64aReached EXCHAN"
+    }
+   ]
+  },
+  {
+   "scenario": "keep-project-evidence",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I get a warning before closing the page",
+     "shown": true,
+     "saw": "closing the page while it says “Keeping 2…”: the browser asked (beforeunload); the page is still open true"
+    },
+    {
+     "line": "I see Saved only after the project returns the changes",
+     "shown": true,
+     "saw": "“Keeping 2…” until the project answered; “Saved” 14 s after its answer was let through"
+    },
+    {
+     "line": "I can retry a failed save without losing the change",
+     "shown": true,
+     "saw": "the save failed: “2 not kept yet. Keep now”, the text still there; pressed: Saved; opened again, the change is there true"
+    }
+   ]
+  },
+  {
+   "scenario": "verify-provider-stop",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the same check as a live request stops at the named call",
+     "shown": true,
+     "saw": "Fixtures Refusal only No confirmed response Stopped at revision · RUN_NOT_CONFIRMED. No successful outcome. Write fixture Run fixtures Open"
+    },
+    {
+     "line": "no later call runs",
+     "shown": true,
+     "saw": "Scenario run: Refusal only Stop where GitHub sends no confirmed answer Rebind providers Close Its fixture holds, and it ends in a refusal. Gherkin Ready Line 57 Stop where Gi"
+    },
+    {
+     "line": "a different step or reason fails the fixture",
+     "shown": true,
+     "saw": "another step: Fixtures Failed No confirmed response Expected tree · RUN_NOT_CONFIRMED. Observed revision · RUN_NOT_CONFIRMED. Write fixture Run fixtures Open · another reason: Fixtures Failed No confirmed response Expected revision · OUTCOME_CONTRACT_MISMATCH."
+    },
+    {
+     "line": "a verified stop shows as Refusal only without a successful outcome",
+     "shown": true,
+     "saw": "Refusal only Stop where GitHub sends no confirmed answer Rebind providers Close Its fixture holds, and it ends in a refu"
+    },
+    {
+     "line": "I can reopen the fixture and see the exact step and reason",
+     "shown": true,
+     "saw": "Fixtures Refusal only No confirmed response Stopped at revision · RUN_NOT_CONFIRMED. No successful outcome. Write fixture Run fixtures Open · file: [ { \"label\": \"No confirmed response\", \"given\": { \"organization\": \"BPMSoftwareSolutions\", \"repository\": \"mp3-edit"
+    }
+   ]
+  },
+  {
+   "scenario": "provider-receipt",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the declared outcome the receipt and the retained response agree on",
+     "shown": true,
+     "saw": "Runs Passed Request · 2026-12-30 03:03 UTC Scenario · outcome · revision 0ee965f784 Reached RETURNED. http-exchange-public · a5448472Reached EXCHANGED. http-exchange-public · a034d898Reached EXCHANGED. Open Passed Request · 2026-12-30 03:02"
+    },
+    {
+     "line": "a missing or undeclared outcome shows as a failed check beside the response",
+     "shown": true,
+     "saw": "the declaration read without EXCHANGED: Runs Failed Request · 2026-12-30 03:04 UTC Scenario · receipt · revision 0ee965f784 Failed. http-exchange-public · Its receipt names no outcome it declares. (OUTCOME_VARIANT_NOT_DECLARED) http-exchang · with none: Runs F"
+    },
+    {
+     "line": "Explorer shows the same outcome for the same run",
+     "shown": true,
+     "saw": "Runs: Runs Passed Request · 2026-12-30 03:57 UTC Scenario · outcome · revision 89659caf7b Reached RETURNED. http-exchange-public · 561ebdeeReached EXCHANGED. http-exc; the drawing says EXCHANGED"
+    }
+   ]
+  },
+  {
+   "scenario": "bind-transform-provider",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see its revision, contracts and the project revision",
+     "shown": true,
+     "saw": "Source revision sha256:fb942c58e51e86123c0328020158b0ef4c6189af2e2c1f7d1b4295aa6ae916ea Declaration sha256:84ee2cf30455a5c05c4a8ce23b36544fab0a470c21e233ed7b485c9ecc7e1059 Input transform-agent-request.v1 Result transform-agent-result.v1 Evidence Repository an"
+    },
+    {
+     "line": "Bind keeps my choice for this revision without starting Transform",
+     "shown": true,
+     "saw": "“transform-agent Bound · 84ee2cf30455”; requests sent: send-agent-message; opened again, the choice is transform-agent; no Transform started"
+    }
+   ]
+  },
+  {
+   "scenario": "transform-feature-first",
+   "proven": false,
+   "lines": [
+    {
+     "line": "I see the canonical Gherkin in the editor for this project",
+     "shown": true,
+     "saw": "after Transform the editor shows features/mp3-editor.feature: “@capability:mp3-editor Feature: Prepare a performance cut As”"
+    },
+    {
+     "line": "Explorer keeps the feature beside the original repository after I reopen the project",
+     "shown": true,
+     "saw": "opened again, Explorer lists: “Original repository 11 JS js/audio.js JS js/elements.js JS js/helpers.js JS js/main.js JS js/measures.js JS js/metadata.js JS js/project.js JS js/segments.js JS js/state.js JS js/timeline.js JS js/waveform.js TRANSFORM D”"
+    },
+    {
+     "line": "the Gherkin compiler reads the saved feature before any provider binding",
+     "shown": true,
+     "saw": "the compiler read the saved feature and said “Compile blocked · Line 110 · It names no input yet”; provider requests before that: 0"
+    },
+    {
+     "line": "Go to SEJ opens the scaffold for that feature revision",
+     "shown": false,
+     "saw": "NOT SHOWN: the only project with a conversion candidate has a feature that names no input, so there is no scaffold to open"
+    },
+    {
+     "line": "a scaffold alone gives no credit for transformed steps",
+     "shown": false,
+     "saw": "NOT SHOWN with a scaffold. Without one, Transform still says 6894 of 6894 steps are unassigned"
+    }
+   ]
+  },
+  {
+   "scenario": "resume-feature-first",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the editor opens the feature for the imported revision",
+     "shown": true,
+     "saw": "“Resume Transform 7ace4796 · 8 saved · SCENARIO_EVIDENCE_REQUIRED” → pressed: the editor shows features/mp3-editor.feature for mp3-editor · a00e534f"
+    },
+    {
+     "line": "a missing or changed source stops compilation and names the file",
+     "shown": true,
+     "saw": "the feature missing: “Changed feature · features/mp3-editor.feature Inspect failure mp3-editor · a00e534f / a00e534f ”; the feature changed: “Changed feature · features/mp3-editor.feature Inspect failure mp3-editor · a00e534f / a00e534f ”"
+    },
+    {
+     "line": "a compiler error leaves the saved Gherkin visible with the failing line",
+     "shown": true,
+     "saw": "“features/mp3-editor.feature · Line 110 · It names no input yet” and the saved Gherkin stays in the editor (3848 characters); transform-agent features/mp3-editor.feature · Line 110 · It names no input yet Inspect failure Live circuit · 7ace4796"
+    },
+    {
+     "line": "I keep the last verified checkpoint and the previous Assembly",
+     "shown": true,
+     "saw": "still “7ace4796 · 8 saved · SCENARIO_EVIDENCE_REQUIRED”; saves tried: 0; the project's own files the same: true; Explorer’s files the same before and after: true, “state.js JS js/timeline.js JS js/waveform.js TRANSFORM DRAFT features 1 mp3-editor.feature”"
+    }
+   ]
+  },
+  {
+   "scenario": "recover-transform",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Project code checks the original request and each retained result against the run",
+     "shown": true,
+     "saw": "run 7ace4796: “Recovered derive, observe, bind, resolve, infer, account, word, answer · Next SCENARIO_EVIDENCE_REQUIRED · 6894 of 6894 unassigned”; a run of an earlier request: “Original Transform admission does not match · dd66acf7fd36 · 2 request identities "
+    },
+    {
+     "line": "I see the verified checkpoint only after the project reads it back",
+     "shown": true,
+     "saw": "the page said “Checking checkpoint readback”; with the save stopped no checkpoint was shown (“”); with the same file 9aa2068f2165 read back from the project: “7ace4796 · 8 saved · SCENARIO_EVIDENCE_REQUIRED mp3”"
+    },
+    {
+     "line": "recovery starts no Transform provider",
+     "shown": true,
+     "saw": "requests sent by three recoveries: [[\"send-agent-message\"],[],[]] (the one is the save itself)"
+    },
+    {
+     "line": "a plan without a saved result cannot advance the checkpoint",
+     "shown": true,
+     "saw": "run 5e6f372f: “Missing verified result · transform-propose-project-scenarios.observe · event 646”; saves tried: 0"
+    },
+    {
+     "line": "a partial response keeps the original request envelope and every operation receipt",
+     "shown": true,
+     "saw": "the file recovery writes, 9aa2068f2165, keeps request 6828d966-8eba-40f4-b100-0bf87867d1fc, admission cdc2c8987e13, the answer f19447f0eb61 and 8 receipts: derive, observe, bind, resolve, infer, account, word, answer"
+    }
+   ]
+  },
+  {
+   "scenario": "resume-transform",
+   "proven": false,
+   "lines": [
+    {
+     "line": "I see the last verified checkpoint without starting a run",
+     "shown": true,
+     "saw": "on opening mp3-editor: “Resume Transform 7ace4796 · 8 saved · SCENARIO_EVIDENCE_REQUIRED m”; requests sent: 0"
+    },
+    {
+     "line": "Resume Transform checks the saved inputs and provider revisions",
+     "shown": true,
+     "saw": "“Checking retained run and inputs”; it read the run, its events and the published declaration of 5 providers"
+    },
+    {
+     "line": "I see which results it reuses and which operation runs next",
+     "shown": true,
+     "saw": "“Reused derive, observe, bind, resolve, infer, account, word, answer · Next SCENARIO_EVIDENCE_REQUIRED · 6894 of 6894 unassigned”"
+    },
+    {
+     "line": "I see the live circuit for each new provider call",
+     "shown": false,
+     "saw": "NOT SHOWN: no project could reach a new provider call. It needs a conversion candidate whose feature compiles."
+    },
+    {
+     "line": "an unconfirmed call requires reconciliation before retry",
+     "shown": true,
+     "saw": "is-odd: “0 saved · Confirm admission transform-agent Unconfirmed Transform admission · reconcile in Run history”; requests sent: 0"
+    },
+    {
+     "line": "missing evidence identifies the blocked operation without restarting Transform",
+     "shown": true,
+     "saw": "one provider's declaration withheld from this tab: “· Declaration unavailable · transform-propose-project-scenarios.resolve · transform-b”; requests sent: 0; Recover on run 5e6f372f said “Missing verified result · transform-propose-project-scenarios.observe · "
+    },
+    {
+     "line": "a failed save keeps the previous checkpoint and Assembly",
+     "shown": true,
+     "saw": "the save was stopped: checkpoint before “7ace4796 · 0 saved · Check retained evidence”, after “7ace4796 · 0 saved · Check retained evidence”, reopened “7ace4796 · 0 saved · Check retained evidence”; Explorer's files the same: true"
+    },
+    {
+     "line": "a completed proposal waiting for evidence shows the remaining work without repeating the calls",
+     "shown": true,
+     "saw": "“6894 of 6894 unassigned”; requests sent by Resume: 0"
+    }
+   ]
+  },
+  {
+   "scenario": "resume-admitted-call",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the checkpoint identifies the provider run",
+     "shown": true,
+     "saw": "reopened: “fea78c32 · 0 saved · Check retained evidence Start ch”"
+    },
+    {
+     "line": "Resume Transform checks the original call before using its response",
+     "shown": true,
+     "saw": "Resume read run fea78c32 first (3 reads) and then said “transform-agent transform-agent.read · OPERAND_NOT_PRIMITIVE”"
+    },
+    {
+     "line": "a missing response leaves the call pending",
+     "shown": true,
+     "saw": "with no answer: “fea78c32 · 0 saved · Check retained evidence transform-agent RUN_NOT_READY Inspect failure Start check · transform / a80ee0d8 Explorer Project code agent index.js 0f9e8227a22e reposit”"
+    },
+    {
+     "line": "Project code never sends the same request twice",
+     "shown": true,
+     "saw": "three presses sent 0 requests"
+    }
+   ],
+   "note": "Shown for the first provider call of a Transform on a new import, with the run's answer withheld from the checking tab. A resumed Transform's next call was not reached."
+  },
+  {
+   "scenario": "watch-transform",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the integrated circuit opens automatically in Project code",
+     "shown": true,
+     "saw": "no press but Transform: “Integrated circuit” opened when the run was admitted (29052 ms) and the drawing was in view at 31187 ms"
+    },
+    {
+     "line": "I see the run ID and the active call beside the circuit",
+     "shown": true,
+     "saw": "beside the drawing: “Run fea78c32-6a5f-55e6-b280-7ffbcf04bdb6 · Running transform-agent Step · transform-agent.propose · failed · CELL_EXECUTION_FAILED · 0.6 ms”"
+    },
+    {
+     "line": "each provider lights up as it runs",
+     "shown": true,
+     "saw": "while it said Running, the providers this run used lit in its drawing: part k-provider lt-via\" data-kernel=\"node\" data-through=\"gen; unlit in the frame before"
+    },
+    {
+     "line": "I can tell repeated calls to the same provider apart",
+     "shown": true,
+     "saw": "run 8e7ad846 called transform-resolve-scenario-obligation 8 times: rows “16 · Call · transform-resolve-scenario-obligation transform-propose-project-scenarios.resolve” and “19 · Call · transform-resolve-scenario-obligation transform-propose-project-scenarios.r"
+    },
+    {
+     "line": "the list of calls scrolls without pushing the circuit out of view",
+     "shown": true,
+     "saw": "44 calls: the list is 2494 px in a 503 px pane; scrolled to 1500, the circuit stayed at 509,329,959,503"
+    },
+    {
+     "line": "a long checkpoint summary scrolls inside its own area",
+     "shown": true,
+     "saw": "at 900 × 520 the summary is 116 px in 47 px; scrolled to 70, the circuit stayed at 297 and 192 px high"
+    },
+    {
+     "line": "the circuit stays visible with the outcome or failure when the run ends",
+     "shown": true,
+     "saw": "after it ended: circuit in view true, “Run fea78c32-6a5f-55e6-b280-7ffbcf04bdb6 · transform-agent.read · OPERAND_NOT_PRIMITIVE transform-agent Step · transform-agent.propose · failed · CELL_EXECUTION_FAILED · 0.6 ms transform-agent.read · ”"
+    }
+   ]
+  },
+  {
+   "scenario": "step-live-provider",
+   "proven": false,
+   "lines": [
+    {
+     "line": "I see the called provider and the operation that called it",
+     "shown": false,
+     "saw": "NOT LIVE: my live run failed before its call reached a provider. On recorded run 8e7ad846, Step into shows “transform-agent → transform-propose-project-scenarios Call · transform-agent.propose · Admitted”"
+    },
+    {
+     "line": "I can step over a call or step out to the caller",
+     "shown": false,
+     "saw": "NOT LIVE, for the same reason. On that recorded run: Step over → “transform-agent → transform-propose-project-scenarios → transform-derive-project-events Step · transform-derive-project-events.derive · completed · 301.8 ms”; Step out → “transform-agent → trans"
+    },
+    {
+     "line": "holding my place lets the estate continue running",
+     "shown": true,
+     "saw": "run bf64a5a3, held at “Held · estate continues · 1 / 3” while the estate went from 0 to 3 calls"
+    },
+    {
+     "line": "the circuit follows the call I select until I choose Follow live",
+     "shown": true,
+     "saw": "run bf64a5a3: call 1 selected → “1 / 3”, only read and its provider lit; Follow live → “Live · 3 / 3” at the Return"
+    },
+    {
+     "line": "I can inspect the same trace after the command stops",
+     "shown": true,
+     "saw": "after it stopped: “Ended · 1 / 3”, call 1 “transform-agent.read · completed · 4.8 ms” with its circuit"
+    },
+    {
+     "line": "First failure selects the failed operation and shows its failure code",
+     "shown": true,
+     "saw": "First failure → call 2, “transform-agent.propose · failed · CELL_EXECUTION_FAILED”"
+    }
+   ]
+  },
+  {
+   "scenario": "debug-prior-run",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see its run ID, recorded result and calls in order",
+     "shown": true,
+     "saw": "“Run 717b9fb9-d1b2-933e-3626-c2d37b68f1de · failed transform-agent Step · transform-agent.p”; calls 1 · Step · transform-agent transform-agent.read ¦ 2 · Step · transform-agent transform-agent.propose CELL_EXECUTION_FAILED ¦ 3 · Return · transform-agent FAILUR"
+    },
+    {
+     "line": "the integrated circuit stays visible as I step through the recorded calls",
+     "shown": true,
+     "saw": "the circuit was in view after opening, First and two Step over: true,true,true,true"
+    },
+    {
+     "line": "the trace selects the first failed operation even when the command completed",
+     "shown": true,
+     "saw": "run 9425506f: “Run 9425506f-6050-f19c-d87f-d5b528670d91 · completed · UNTRANSFORMED transform-agent → transform-propose-project-scenarios → transform-derive-project-events Step · transform-derive-project-events.derive · failed · PROPOS”, call 5 of 23"
+    },
+    {
+     "line": "I can step through the calls and choose Repair provider",
+     "shown": true,
+     "saw": "Step into → “NSFORMED transform-agent → transform-propose-project-scenarios Call · transform-agent.propose · Admitted”; Repair provider offered on a step: true"
+    },
+    {
+     "line": "Compare proposal uses recorded input only when the run and operation digests both match",
+     "shown": true,
+     "saw": "run 7ace4796 of this revision: “Recorded input verified · Run 7ace4796 Use recorded input”; “Local expression · 975647 characters · Published Returned object → Draft Returned object derive observe bind ”"
+    },
+    {
+     "line": "Use recorded input loads verified data into My debug input for local stepping",
+     "shown": true,
+     "saw": "My debug input: 0 characters before, 1522641 after Use recorded input: { \"given\": { \"request\": { \"requestId\": \"6828d966-8eba-40f4-b100-0bf87867d1fc\", \"project\": "
+    },
+    {
+     "line": "the editor explains when it cannot verify the recorded input",
+     "shown": true,
+     "saw": "the same run opened from another project: “open-entry-without-review My debug input Run fixture Debug file F5 Local repair draft Canonical feature Feature revision 114745 | Recorded calls only · Input unavailable for this operation”"
+    },
+    {
+     "line": "a mismatched or incomplete trace explains why I cannot use it",
+     "shown": true,
+     "saw": "a run of another capability: “This run does not belong to the selected provider”"
+    },
+    {
+     "line": "opening evidence starts no provider run",
+     "shown": true,
+     "saw": "runs started while opening evidence: 0"
+    }
+   ]
+  },
+  {
+   "scenario": "repair-provider",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the current declaration at that operation with its feature and fixtures",
+     "shown": true,
+     "saw": "circuits/transform-derive-project-events.sej.json at 7 \"name\": \"derive\",; Canonical feature Feature revision 114726; fixtures: bound-callback-with-guard,proposal-over-200000,My debug input"
+    },
+    {
+     "line": "I can edit the expression and debug the draft without repeating the original command",
+     "shown": true,
+     "saw": "the expression changed; Debug file → “Paused” at \"name\": \"derive\",; runs started: 0"
+    },
+    {
+     "line": "Compare proposal checks both expressions on the same project input",
+     "shown": true,
+     "saw": "“Local expression · 451532 characters · Published 57 items → Draft 11 items”"
+    },
+    {
+     "line": "Back to trace takes me to the same call",
+     "shown": true,
+     "saw": "Back to trace: Recorded · 5 / 24 Firs, the call I left"
+    },
+    {
+     "line": "no shared revision changes until I explicitly publish a qualified repair",
+     "shown": true,
+     "saw": "the shared revision is 119bc56ad05a before and after; saves or publications tried: 0"
+    }
+   ]
+  },
+  {
+   "scenario": "save-repair",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see Draft saved in project after Project code reads back my changes",
+     "shown": true,
+     "saw": "“Draft saved in project” "
+    },
+    {
+     "line": "reopening the same failure restores my saved SEJ at that operation",
+     "shown": true,
+     "saw": "opened again from the same failure: my 402 is there (it was 401), at 7 \"name\": \"derive\",; ve-project-events.derive · failed · PROPOSAL_REQUEST_INVALID · 25.5 ms"
+    },
+    {
+     "line": "the original run and the shared capability are unchanged",
+     "shown": true,
+     "saw": "the run reads the same: true; the shared capability is 119bc56ad05a before and after"
+    },
+    {
+     "line": "if the provider changed I keep my edits and see why the save stopped",
+     "shown": true,
+     "saw": "the provider's revision changed on the way: “Provider changed. Reopen the current declaration before saving.”; my edit is still in the editor: true"
+    }
+   ]
+  },
+  {
+   "scenario": "rerun-repair",
+   "proven": true,
+   "lines": [
+    {
+     "line": "Project code runs the entire repaired scenario locally on that input",
+     "shown": true,
+     "saw": "the whole scenario ran on this page: “Local repair · Passed completed → DERIVED · Expected DERIVED derive → events · node · 04a41c963b6d”; runs sent to the estate: 0"
+    },
+    {
+     "line": "I see the original failure beside the new outcome and the saved revision",
+     "shown": true,
+     "saw": "“Local repair · Failed CELL_EXECUTION_FAILED → OPERAND_NOT_PRIMITIVE · Expected TRANSFORMED read · node · 5b3e9c64e62a”"
+    },
+    {
+     "line": "I see Passed only when the repaired capability reaches the expected success",
+     "shown": true,
+     "saw": "put right it says “Local repair · Passed completed → DERIVED · Expected DERIVED derive → events · node · 04a41c963b6d”; broken it said “Local repair · Failed completed → PROPOSAL_REQUEST_INVALID · Expected DERIVED derive · nod”"
+    },
+    {
+     "line": "a missing input, unanswered call or unexpected result cannot pass",
+     "shown": true,
+     "saw": "the recorded run answered no provider call for it: “Local repair · Failed completed → incomplete · Expected PROPOSED derive → observe · node · bb02c4c74cbf”; blocked: 0"
+    },
+    {
+     "line": "I can step from a new failure into the operation that caused it",
+     "shown": true,
+     "saw": "Debug file on that input: Paused at \"name\": \"derive\",; Step over → PROPOSAL_REQUEST_INVALID at \"name\": \"derive\","
+    },
+    {
+     "line": "changing the draft clears the result",
+     "shown": true,
+     "saw": "after \"right\": {\"op\": \"literal\", \"value\": 1} → \"right\": {\"op\": \"literal\", \"value\": null} the result row is gone"
+    }
+   ]
+  },
+  {
+   "scenario": "confirm-estate-repair",
+   "proven": false,
+   "why": "It needs a repair published in the estate. Nothing was published.",
+   "lines": [
+    {
+     "line": "I see a new run ID and the revision that actually ran",
+     "shown": false,
+     "saw": "It needs a repair published in the estate. Nothing was published."
+    },
+    {
+     "line": "the original failure stays beside the new result",
+     "shown": false,
+     "saw": "It needs a repair published in the estate. Nothing was published."
+    },
+    {
+     "line": "I see Passed only for the repaired revision and the expected successful outcome",
+     "shown": false,
+     "saw": "It needs a repair published in the estate. Nothing was published."
+    },
+    {
+     "line": "I can rerun the original caller to check the whole workflow separately",
+     "shown": false,
+     "saw": "It needs a repair published in the estate. Nothing was published."
+    },
+    {
+     "line": "I stay in Project code throughout",
+     "shown": false,
+     "saw": "It needs a repair published in the estate. Nothing was published."
+    }
+   ]
+  },
+  {
+   "scenario": "debug-estate",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I can step through its operations and inspect the values",
+     "shown": true,
+     "saw": "saved fixture bound-callback-with-guard: Paused at \"name\": \"derive\",; Variables contractId \"transform-derive-project-events-request.v1\" request {\"requestId\":\"00; Step over → Paused derive\", \"expression\": { \"op\": \"if\", \"when\": { \"op\": \"if\", \"when\": { \"op\": \"if\" · my own input: {\"name\": \"test\", \"provider\": \"validator-is-email-port.v1\", \"bound\": {}}, → \"name\": \"return\", → My debug input VALID node · 699f2c4b0d09 "
+    },
+    {
+     "line": "a missing provider answer stops at the operation that needs it",
+     "shown": true,
+     "saw": "no provider answer: stops at {\"name\": \"test\", \"provider\": \"validator-is-email-port.v1\", \"bound\": {}},: “test · Missing provider answer”"
+    },
+    {
+     "line": "my input and provider answers stay in this session",
+     "shown": true,
+     "saw": "requests carrying it: 0 of 0; kept on this device: 0; opened again, My debug input is { \"given\": { \"email\": null }, \"answers\": {} }"
+    }
+   ]
+  },
+  {
+   "scenario": "inspect-platform-provider",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see its pinned declaration and the operations in this project that call it",
+     "shown": true,
+     "saw": "bindings/sidefx%3Aplatform-capabilities/validator-is-email-port.v1.json pins sha256:4bd5204561e70eb35cc7; “Debug through a caller”: circuits/validate-email-address.sej.json → test"
+    },
+    {
+     "line": "I can open a caller to set a breakpoint on that operation",
+     "shown": true,
+     "saw": "circuits/validate-email-address.sej.json → test → circuits/validate-email-address.sej.json 12 {\"name\": \"test\", \"provider\": \"validator-is-email-port.v1\", \"bound\": {}},; breakpoint ide:point:test"
+    }
+   ]
+  },
+  {
+   "scenario": "inspect-failure",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the failed check, the project revision and the provider binding it requires",
+     "shown": true,
+     "saw": "not started: “Close Transform · Unconfirmed Transform admission · reconcile in Run history Check Checking retained run and inputs Admission Stopped before provider admission Project 08caad08-4ea2-7aec-b0e3-b64003d41a10 Source revision sha256:fb942c58e51e86123c"
+    },
+    {
+     "line": "I can tell whether the provider started and open its live circuit if it did",
+     "shown": true,
+     "saw": "is-odd: “Admission Stopped before provider admission”, no live circuit; mp3-editor: “Admission Provider run 7ace4796-e8ba-b2cb-f856-7118eed4e197”, its live circuit opens: “transform-agent 0 Reading the circuit… Ctrl + scroll or pinch to zoom · drag to ”"
+    }
+   ]
+  },
+  {
+   "scenario": "estate-compiler",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see the compile-gherkin revision selected for this feature",
+     "shown": true,
+     "saw": "“Compiled · d766acdb4a”"
+    },
+    {
+     "line": "I can follow the provider run and open its evidence",
+     "shown": true,
+     "saw": "“Run evidence” opens /circuit/explorer?run=fd96f765-2afe-680c-f388-f571a48f2471&c…: “e execution circuit compiled-feature.v1 COMPILED DOES_NOT_COMPILE NOT_THAT_REVISION Unma”"
+    },
+    {
+     "line": "the editor uses the returned specification and scaffold for the saved text",
+     "shown": true,
+     "saw": "the circuit in the editor is the one the compiler returned for the saved text, with my edits over it"
+    },
+    {
+     "line": "my compatible edits, bindings and fixtures survive reopening",
+     "shown": true,
+     "saw": "opened again: circuit the same true, 6930 characters of fixtures the same true"
+    },
+    {
+     "line": "the saved SEJ keeps its revision when only the order of object fields differs",
+     "shown": true,
+     "saw": "the compiler's fields given in the other order: “Compiled · d766acdb4a Run evidence · 63e0e899 Bind assembler Start chec”; read-public-source-repository.sej.json a29dd881c3 before, read-public-source-repository.sej.json a29dd881c3 after"
+    },
+    {
+     "line": "after reopening I see Ready for that run in the scenario evidence",
+     "shown": true,
+     "saw": "opened again, Runs: “Runs Ready Compile feature · 2026-12-30 04:42 UTC Project · outcome · revision d3321d4c3f Reached COMPILED. compile-gherkin · d766acdb4a compile-gherkin · 84d703b4Reached COMPILED. Open Failed Compile feature · 2026-12-3”"
+    },
+    {
+     "line": "a change to the order of steps or to a guard stops compilation",
+     "shown": true,
+     "saw": "the first two steps swapped: “Compile stopped · answer · The unbound scaffold disagrees with the saved feature”; a guard added to tree: “Compile stopped · answer · The unbound scaffold disagrees with the saved feature”"
+    },
+    {
+     "line": "opening a feature starts no provider run",
+     "shown": true,
+     "saw": "opening the project and its feature started 0 runs"
+    }
+   ]
+  },
+  {
+   "scenario": "compile-with-cases",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see Compiled beside the compiler's revision",
+     "shown": true,
+     "saw": "e Start check · compile Assembly Window Run Compile feature Compiled · d766acdb4a Run evidence · 925f20a2 Bind assembler Saved Start check · compile / API Saves Explorer Inspector Explorer"
+    },
+    {
+     "line": "the circuit still shows 12 fixtures with the inputs, provider answers and expected results of those rows",
+     "shown": true,
+     "saw": "12 fixtures, each with its row's input, answers and result: true"
+    },
+    {
+     "line": "I see the same 12 fixtures when I reopen the project",
+     "shown": true,
+     "saw": "reopened: 12 fixtures, the same: true"
+    },
+    {
+     "line": "a compilation that would change or drop a saved fixture still stops",
+     "shown": true,
+     "saw": "the compiler's answer given without the 12 fixtures: “Compile stopped · d766acdb4a Run evidence · 7b8ac857 Bind assembler Keeping 1… Compile stopped · answer · The unbound scaffold disagrees with the saved feature. Check operations, guards, inputs and outcomes"
+    }
+   ]
+  },
+  {
+   "scenario": "compiler-stopped",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see where compilation stopped and why",
+     "shown": true,
+     "saw": "the compiler unreachable: “Compile stopped · admission · Failed to fetch Explorer Inspector Explorer TRANSFORMED PROJECT project”"
+    },
+    {
+     "line": "I see the line to correct when the compiler names one",
+     "shown": true,
+     "saw": "“Compile stopped · answer · DO”"
+    },
+    {
+     "line": "the editor keeps my previous circuit and my feature text",
+     "shown": true,
+     "saw": "after both stops the circuit and the feature text are the same"
+    },
+    {
+     "line": "a late answer for different text or a changed compiler cannot replace my circuit",
+     "shown": true,
+     "saw": "the answer came after I had typed on: “Compile feature Local draft Bind assembler Keeping 2… Project changed. Compile the saved feature again. Explorer Inspector Explorer TRANSFORMED PROJECT project.json build”; the circuit is the same"
+    },
+    {
+     "line": "a local preview is never evidence of estate compilation",
+     "shown": true,
+     "saw": "with text the compiler hasn't seen: “Compiled SEJ Ready read-public-source-repository 3 steps and 2 outcomes, nothing left to write. Open Ready revision Its request is written. Write in SEJ Open Ready tree Its request is written. Write i”"
+    }
+   ]
+  },
+  {
+   "scenario": "feature-rule",
+   "proven": true,
+   "lines": [
+    {
+     "line": "the editor generates its expression and shows it in SEJ JSON",
+     "shown": true,
+     "saw": "tree.url join; inventory let with paths,ok"
+    },
+    {
+     "line": "the rule can use inputs, earlier results, constants, objects and lists",
+     "shown": true,
+     "saw": "input commit, earlier revision and tree, constant \"RETURNED\", an object, a list"
+    },
+    {
+     "line": "a duplicate, unknown or forward source points to its line and leaves the last good circuit intact",
+     "shown": true,
+     "saw": "duplicate line 53: “\",\"REFUSED\"),codes:paths,commit:commit} #@rule inventory = 1 Not a feature yet, line 53 Unknown or repeated ta”, circuit kept true; unknown line 53: “,\"REFUSED\"),codes:paths,commit:commit} #@rule inventory2 = 1 Not a feature yet, line 53 Un"
+    },
+    {
+     "line": "a rule cannot run code, call a provider or change a binding",
+     "shown": true,
+     "saw": "#@rule inventory = call(\"http-exchange-publi → n it says so #@rule inventory = call(\"http-exchange-public\") Not a feature yet, line 48 Un, kept true; #@rule inventory = {status:1} window() → ad it Then it says so #@rule inventory = {status:1} window() Not a fe"
+    },
+    {
+     "line": "reopening the feature restores its rules without starting a run",
+     "shown": true,
+     "saw": "steps the same after reopening true; presses open the file"
+    }
+   ]
+  },
+  {
+   "scenario": "feature-case",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I can run the generated fixture in Project code",
+     "shown": true,
+     "saw": "Fixtures Passed Exact public commit It reached RETURNED. Open Runs Earlier revision Request · 2026-12-30 04:09 UTC Scenario · outcome · revision 5cfe84c3fc Reached RETURNED. Made on another revision, so it does not count here. http-exchange-public · 137c74b5Re"
+    },
+    {
+     "line": "the saved fixture follows its row when I edit it",
+     "shown": true,
+     "saw": "the row's repository changed to another: the saved fixture says another"
+    },
+    {
+     "line": "a fixture I changed apart from its row is reported as a conflict",
+     "shown": true,
+     "saw": "the fixture changed by hand, then its row: “Not kept yet (features/read-public-source-repository.feature was not saved. Check the edit and retry. (RUN_UNFINISHED)) 5 not kept yet. Keep now Not a feature yet, line 50 Saved fixture differs from #”"
+    },
+    {
+     "line": "the expected result is checked independently of the outcome name",
+     "shown": true,
+     "saw": "RETURNED was reached but check.commit was wrong: Exact public commit · It expects RETURNED and reached RETURNED. Gherkin Ready Line 24 Open the selected mp3-editor revision without preparing a reading Open Compiled SEJ Ready read-public-source-repo"
+    },
+    {
+     "line": "a refusal is never counted as a success",
+     "shown": true,
+     "saw": "Refusal only Stop before reading an unrelated tree Rebind providers Close Its fixture holds, and it ends in a refusal. Gherkin Ready Line 33 Stop before reading an unrelated tree Open Compiled SEJ Rea"
+    }
+   ]
+  },
+  {
+   "scenario": "saved-project-input",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see its feature, circuit, port files, examples and fixture evidence at the saved revision in the fields this request accepts",
+     "shown": true,
+     "saw": "the six fields hold feature 6d63fc92c0, circuit read-public-source-repository, port file bindings/http-exchange-public.json bound to 276d0c4c9760, 2 examples and 2 fixture results, all at revision 5cfe84c3fc"
+    },
+    {
+     "line": "I see the revision and can check the request before sending it",
+     "shown": true,
+     "saw": "“Start check · software · sha256:5cfe84c3fc661bc5b68c27e966a82557099b45a4fc0120226d990b5e5bd86f88 · Review before sending”; the request can be read and edited before Send request: true"
+    },
+    {
+     "line": "a changed or incomplete project cannot supply evidence for a different revision",
+     "shown": true,
+     "saw": "Start check · ports changed since its fixtures ran, Start check · bindings never ran them: both say “Input unchanged. Run the fixtures on this saved revision and resolve any failed checks first.” and the request kept is the same: true"
+    },
+    {
+     "line": "loading the input never edits the source project or sends the request",
+     "shown": true,
+     "saw": "the source project reads the same before and after: true; requests sent: 0"
+    }
+   ]
+  },
+  {
+   "scenario": "quote-rule",
+   "proven": true,
+   "lines": [
+    {
+     "line": "I see its template and each named value in the generated circuit",
+     "shown": true,
+     "saw": "\"name\": \"tree\", \"value\": \"https://api.github.com/repos/{owner}/{tree}\" \"owner\": { \"tree\": {"
+    },
+    {
+     "line": "a rule can name the input, local values and condition of a generated calculation",
+     "shown": true,
+     "saw": "the generated calculation names organization, the local value url and the condition matched"
+    },
+    {
+     "line": "generating the expression never evaluates it or sends a request",
+     "shown": true,
+     "saw": "presses open the file,keep my changes; “No step has run yet.”"
+    }
+   ]
+  },
+  {
+   "scenario": "invalid-file",
+   "proven": true,
+   "lines": [
+    {
+     "line": "SEJ JSON stays open with the error and Circuit is unavailable",
+     "shown": true,
+     "saw": "one quote deleted: SEJ JSON stays open (43187 of 43188 characters), “SyntaxError: Expected property name or '}' in JSON at position 66 (line 5 column 6) SEJ JSON Circuit circuits / transform-agent.sej”; Circuit before: on, now: off"
+    }
+   ]
+  }
+ ]
+}

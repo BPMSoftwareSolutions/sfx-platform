@@ -222,14 +222,15 @@ function writtenOf(D, w) {
       : w.spec ? applySejEdits({}, [{ source: id, feature: w.spec }]) : {};
     for (const st of D.build.stages) {
       if (!x[id]) break;
-      const edits = st.how === 'press' ? (w.done.includes(st.id) ? bindingsOf(D, x[id]) : []) : writtenIn(w, st, id).filter((e) => fits(x[id], e));
+      const edits = st.how === 'press' ? (w.done.includes(st.id) ? bindingsOf(D, x[id]) : []) : writtenIn(w, st, id).filter((e) => fits(x[id], e)).flatMap((e) => underRows(x[id], e) ?? []);
       if (edits.length) { x = applySejEdits(x, edits); stages[st.id] = edits; }
     }
     // A later expression edit may target a local operation restored by an
     // earlier edit. Check it against the circuit that exists at that point.
     const extra = [];
-    for (const own of w.extra ?? []) {
-      if (!fits(x[own.source], own)) continue;
+    for (const whole of w.extra ?? []) {
+      const own = fits(x[whole.source], whole) ? underRows(x[whole.source], whole) : null;
+      if (!own) continue;
       const { before, ...edit } = own, at = [before ?? []].flat().find((n) => x[own.source].steps.some((/** @type {any} */ st) => st.name === n));
       const e = at ? { ...edit, before: at } : edit;
       x = applySejEdits(x, [e]);
@@ -320,6 +321,19 @@ const editRenamed = (e, from, to) => {
   return { ...next, ...(e.step?.name === from ? { step: { ...next.step, name: to } } : {}), ...(e.before ? { before: Array.isArray(e.before) ? e.before.map(name) : name(e.before) } : {}),
     ...(e.change && stepOfEdit(e) === from ? { change: e.change.replace(`/steps/${tok(from)}`, `/steps/${tok(to)}`) } : {}) };
 };
+/** An edit with what a rule row has written since left to the row: none where that is all it wrote. @param {any} src @param {any} e @returns {any} */
+const underRows = (src, e) => {
+  if (!e.ruled) return e;
+  const { ruled, ...edit } = e, now = src.steps.find((/** @type {any} */ x) => x.name === stepOfEdit(e));
+  if (!now) return edit;
+  if (!edit.step) {
+    const [, , , part, , field] = edit.change.split('/');
+    return part === 'expression' && (ruled.whole || !field || ruled.fields.includes(untok(field))) ? null : edit;
+  }
+  const st = edit.step, fields = st.expression?.op === 'object' && !ruled.whole;
+  return { ...edit, step: { ...st, ...(ruled.loop ?? {}), expression: !ruled.whole && !ruled.fields.length ? st.expression : fields ? { ...st.expression, fields: { ...st.expression.fields,
+    ...Object.fromEntries(ruled.fields.map((/** @type {string} */ f) => [f, now.expression.fields[f]])) } } : now.expression } };
+};
 /**
  * What the engineer wrote, following the provider table as they type it, so no press confirms what a row already says. A row given a new
  * name takes along what was written for its step. A row taken away, or a step a row now works out another way, sets that aside, and it comes
@@ -346,7 +360,13 @@ function followRows(D, b, spec) {
     const above = rows[rows.indexOf(name) - 1];
     if (above) each((e) => (Array.isArray(e.before) && e.before.includes(above) && !e.before.includes(name) ? { ...e, before: e.before.flatMap((/** @type {string} */ n) => (n === above ? [n, name] : [n])) } : e));
   }
-  const draft = worldOf(D, { spec, done: [], typed: {} })[spec.id], { steps: rules } = featureRules(spec, WORKED_OUT, spec.ruleRows ?? []);
+  const draft = worldOf(D, { spec, done: [], typed: {} })[spec.id], { steps: rules } = featureRules(spec, WORKED_OUT, spec.ruleRows ?? []), earlier = featureRules(b.spec, WORKED_OUT, b.spec?.ruleRows ?? []).steps;
+  // A #@rule or #@map row I write or change is the last word on what it writes, over what the circuit held for that step before it.
+  const said = (/** @type {any} */ r) => (r && (r.result || r.loop || Object.keys(r.fields).length) ? { whole: !!r.result, loop: r.loop ?? null, fields: Object.keys(r.fields) } : null);
+  for (const name of now.keys()) {
+    const r = rules?.get(name), o = earlier?.get(was.has(name) && name === to ? from : name), written = (/** @type {any} */ x) => canonical(said(x) && [x.result ?? null, x.bindings, x.fields, x.loop ?? null]);
+    if (written(r) !== written(o)) each((e) => { if (stepOfEdit(e) !== name) return e; const { ruled, ...edit } = e; return said(r) ? { ...edit, ruled: said(r) } : edit; });
+  }
   let switched = false;
   for (const name of new Set([...was.keys(), ...now.keys()])) {
     const id = now.get(name), before = kindOfRow(was.get(name)), after = kindOfRow(id);
@@ -1231,11 +1251,13 @@ export function buildPress(D, s, id) {
       return applied({ done: [...b.done, st.id], rows: rowsNow(b.spec) }, st.id, '', `build|edits|${st.id}|0|${bindingsOf(D, src).length}`, '');
     }
     case 'revise-fixture': {
+      // One a #@case row wrote opens as the row gave it: kept, it is the engineer's own.
       const stage = stageFor(D, 'fixture')?.id;
       const key = b.done.find((/** @type {string} */ k) => k.startsWith(stage + ':') && b.typed[k]?.example?.label === arg);
-      if (!stage || !src || !key) return s;
-      const text = JSON.stringify(b.typed[key].example, null, 2);
-      const writing = { stage, group: arg, kind: 'fixture', revising: key, text, error: '' };
+      const example = key ? b.typed[key].example : src?.examples?.find((/** @type {any} */ x) => x.label === arg);
+      if (!stage || !src || !example) return s;
+      const text = JSON.stringify(example, null, 2);
+      const writing = { stage, group: arg, kind: 'fixture', revising: key ?? groupKey(stage, stageFor(D, 'fixture').how === 'generate' ? arg : groupOf({ example })), text, error: '' };
       return set({ writing, sel: null, debug: null, pauses: null, focus: null },
         { ...open(`${P.fixtures}/${src.id}${extOf(D, valuesOf(D.languages))}`), form: { ...s.form, 'build-sej': text } });
     }
@@ -1334,7 +1356,7 @@ export function buildPress(D, s, id) {
           const k = groupKey(wr.stage, wr.group);
           return applied({ done: [...b.done.filter((/** @type {string} */ x) => x !== k), k], typed: { ...b.typed, [k]: { example: f } } }, wr.stage, wr.group, `build|edits|${k}|1|0`, '');
         }
-        return applied({ typed: { ...b.typed, [wr.revising]: { ...b.typed[wr.revising], example: f } } },
+        return applied({ done: b.done.includes(wr.revising) ? b.done : [...b.done, wr.revising], typed: { ...b.typed, [wr.revising]: { ...b.typed[wr.revising], example: f } } },
           wr.stage, wr.group, `build|edits|${wr.revising}|1|0`, '');
       }
       const edit = wr.kind === 'fixture' ? { example: v.value } : { change: whenAt(wr.group), to: v.value };

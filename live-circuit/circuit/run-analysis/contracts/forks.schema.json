@@ -83,6 +83,10 @@
           ],
           "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
           "properties": {
+            "check": {
+              "type": "object",
+              "description": "Independently expected values keyed by a path into the result."
+            },
             "outcome": {
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"

@@ -151,6 +151,9 @@ test('a returned partial proposal reopens at the evidence boundary with no dupli
   assert.equal(saved.stages[0].outcome,'UNASSIGNED');
   const opened = await continueTransform(structuredClone(session),saved,{...io,execute:true,save:()=>assert.fail('repeated save')});
   assert.deepEqual(opened.output,output);
+  // resume-transform: missing evidence names the operation it blocks, never the read's code alone.
+  await assert.rejects(partialAnswer(session,saved,{...io,read:async () => { throw Error('CAPABILITY_NOT_FOUND'); }}),
+    /^Error: Declaration unavailable · plan\.account · account · CAPABILITY_NOT_FOUND$/);
   ops.digest = 'a'.repeat(64);
   await assert.rejects(partialAnswer(session,saved,io),/dependencies changed/);
   checkpoint.coverage.unassigned = 0;
@@ -256,6 +259,24 @@ test('debug-prior-run opens only scoped, contiguous evidence and selects a faile
   await assert.rejects(recordedRun(scope,runId,read),/incomplete/);
 });
 
+test('rerun-repair · a run that kept only its input digest is given that input from what its first operation read', async () => {
+  // Run 36edf498: the estate returns probeInput null. The value stands at the first operation's reading, and only the admitted digest admits it.
+  const scope = { capabilityId:'parent',namespaceId:'sidefx:capabilities' }, given = { request:{ project:'mp3-editor' } };
+  const capability = { subject:'parent',namespace:scope.namespaceId,probeInput:null,inputDigest:sha256(JSON.stringify(given)) };
+  const row = { ...scope,runId,status:'READ',captureStatus:'complete',traceComplete:true,latestCursor:4,
+    run:{ runId,capability,state:'failed',partial:false },output:null };
+  const event = (cursor,kind,payload) => ({ cursor,kind,payload,eventId:`urn:sfx-api:run-event:${runId}:${cursor}` });
+  const opened = async first => {
+    const events = [event(1,'run.admitted',{capability}),
+      event(2,'observation',{rootExecutionId:'root',cellId:'cell:mechanic:parent.derive:expression.when.left',inputShape:{payload:first}}),
+      event(3,'observation',{rootExecutionId:'root',cellId:'cell:mechanic:parent.derive',disposition:'failed',outcomeShape:{payload:{message:'PROPOSAL_REQUEST_INVALID'}}}),
+      event(4,'run.exited',{state:'failed'})];
+    return recordedRun(scope,runId,async path => path.startsWith('/workspace/retained-runs/') ? row : {runId,events,hasMore:false,nextCursor:4,latestCursor:4});
+  };
+  assert.deepEqual((await opened(given)).input,given);
+  assert.equal((await opened({...given,extra:1})).input,null,'a value the admission does not name is never used');
+});
+
 test('a recovered proposal requires both the verified root admission and the selected operation input', () => {
   const request = { requestId:runId,project,revision }, binding = { candidate:revision,inputContract:'request.v1' };
   const payload = req => ({ reading:JSON.stringify({request:req}), evidence:JSON.stringify({request:req}) });
@@ -264,10 +285,27 @@ test('a recovered proposal requires both the verified root admission and the sel
   const events = [{payload:{capability:{inputDigest}}},{payload:{outcomeShape:{payload:runId}}},
     {payload:{inputShape:{payloadRef:{digest}}}}];
   const recover = req => recordedProposal(events,{cursor:3},binding,payload(req));
-  assert.deepEqual(recover({...request,requestId:'new'}),request);
+  assert.deepEqual(recover({...request,requestId:'new'}),{request});
   assert.equal(recover({...request,project:'other'}),null);
   events[2].payload.inputShape.payloadRef.digest = revision;
   assert.equal(recover(request),null);
+});
+
+test('debug-prior-run · recorded input is the whole request the operation was given, read from the parts inside it', () => {
+  // A finished rule's own testimony carries its answer in both places. What it was given stays on the parts inside it, and its provider
+  // takes the evidence plan beside the request. The request's ID is recorded after the call (run 7ace4796, transform-propose-project-scenarios.derive).
+  const request = { requestId:runId,project,revision }, binding = { candidate:revision,inputContract:'request.v1' }, operation = 'child.derive', root = 'root-2';
+  const payload = req => ({ reading:JSON.stringify({request:req}), evidence:JSON.stringify({request:req,admitted:false}) });
+  const given = { request, evidence:payload(request).evidence }, answer = {payloadRef:{digest:sha256('its answer')}};
+  const part = { cellId:'cell:mechanic:' + operation + ':expression.value', rootExecutionId:root, inputShape:{payloadRef:{digest:sha256(JSON.stringify(given))}} };
+  const events = [{payload:{capability:{inputDigest:sha256(JSON.stringify({contractId:binding.inputContract,payload:payload(request)}))}}},
+    {payload:part}, {payload:{...part,inputShape:{payloadRef:{digest:sha256(JSON.stringify({request}))}}}},
+    {payload:{cellId:'cell:mechanic:' + operation,rootExecutionId:root,inputShape:answer,outcomeShape:answer}}, {payload:{outcomeShape:{payload:runId}}}];
+  const recover = (req,row = {}) => recordedProposal(events,{cursor:4,root,operation,...row},binding,payload(req));
+  assert.deepEqual(recover({...request,requestId:'new'}),given);
+  assert.equal(recover(request,{operation:'child.other'}),null,'another operation is never verified by this one');
+  assert.equal(recover(request,{root:'root-3'}),null,'nor another call of it');
+  assert.equal(recover({...request,project:'other'}),null);
 });
 
 function fixture(verb, provider = 'alternate-' + verb, answer = null) {

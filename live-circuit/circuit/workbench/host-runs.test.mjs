@@ -119,6 +119,18 @@ for (const page of RUNS) {
     assert.equal(circuit.source.file, `GET /sfx/v1/runs/${host.runId}/events`);
   });
 
+  test(`${short}: watch-transform keeps the circuit in view when a step calls one provider again and again`, async () => {
+    const calls = page.events.filter((/** @type {any} */ e) => e.kind === 'nested-capability-invocation.v1'), roots = calls.map((/** @type {any} */ e) => e.payload.rootExecutionId);
+    const again = calls.find((/** @type {any} */ e, /** @type {number} */ i) => roots.indexOf(e.payload.rootExecutionId) < i) ?? page.events.at(-1);
+    // Followed as it runs, or stepped through afterwards, the run is drawn from the events up to the call in view.
+    for (const cursor of [again.cursor, page.events.at(-1).cursor]) {
+      const host = hostOf(page), events = page.events.filter((/** @type {any} */ e) => e.cursor <= cursor);
+      const out = await runCircuits(host.read, host.runId, W, { events, working: cursor !== page.events.at(-1).cursor });
+      assert.ok(out?.svg, 'the drawing stays at event ' + cursor);
+      assert.equal(out.reached[0], own.admitted.subject);
+    }
+  });
+
   test(`${short}: Run analysis draws each execution on the circuit the run carries, once the estate confirms it does not list it`, () => {
     const id = page.runId, caps = [own.admitted.subject, ...new Set(own.children.map((p) => p.capabilityId))];
     let S = initial(RD, { tabs: [{ kind: 'run', run: id }] });

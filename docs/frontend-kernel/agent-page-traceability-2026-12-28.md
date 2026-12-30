@@ -350,5 +350,40 @@ On December 29, one circuit written from [the View a project file feature](../..
 - **Sixteen presses take one route.** They were separate functions, each with its own checks and its own way to stop. One circuit now holds every check, and a press that stops says why.
 - **The browser's part is code.** [`project-file-presses.js`](../../live-circuit/circuit/agent/js/project-file-presses.js) answers the circuit's providers for the signed-in engineer. It is 536 lines, and `page.js` is 571 shorter, so the client has 41 fewer lines of JavaScript in all.
 - **The cases are recorded runs.** They were made in the signed-in app on staging. 14 of the 65 scenarios have one, 17 cases in all. Keeping a provider's binding has only a refusal, so its success isn't proven by a case.
-- **What wasn't tried live:** running my repair again, finding the last run, binding several providers through an estate port, and a Transform run.
+- **Every scenario was then tried live.** The results are below.
 - **Three circuits stay with other features.** `frontendRead`, `projectPress` and `projectVerb` also open, press and run whole projects. They go with [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature). The editor's menus, caret and scrolling still follow the code.
+
+#### Every scenario in the signed-in app, December 30
+
+Each Then and And line of the 65 scenarios was checked in the signed-in app on staging, at release `1b101bbf`. The repairs below were served to the checking tab only. 61 scenarios hold on every line, and 253 of the 263 lines were shown. [What each line showed](../maintenance/evidence/2026-12-30/view-project-file-live/answers.json) is kept with the run and revision it came from.
+
+Four scenarios are still open:
+
+| Scenario | Lines not shown | What it needs |
+|---|---|---|
+| `transform-feature-first` | The scaffold opens from the feature, and gives no credit for steps | A conversion candidate whose feature compiles |
+| `resume-transform` | The live circuit for each new provider call | The same |
+| `step-live-provider` | The called provider, and stepping over or out of its call, while it runs. Recorded runs show both | The same |
+| `confirm-estate-repair` | All five | A repair published in the estate |
+
+- **Nothing in the product makes a conversion candidate.** Transform's first step needs one, so a newly imported repository always stops at `transform-agent.propose` with `CELL_EXECUTION_FAILED`. Only one project holds a candidate, and its feature names no input contract, so it doesn't compile. This is the gap to close next.
+- **`resume-admitted-call` was shown for a Transform's first provider call.** A resumed Transform's next call was never reached, for the same reason.
+
+Twelve lines failed because of a defect. Each one has a failing case beside its scenario, and is repaired:
+
+| What I saw | What was wrong |
+|---|---|
+| The debugger showed one answer of a step that asks several times | Its Returned line read the first answer only |
+| A successful run ended with "No declared outcome matched" | A return that names only how it ended is now read from its retained response |
+| An empty project said nothing about being empty | Explorer now says "This project has no files yet." |
+| A rule row I typed was ignored | The row is now the last word over the rule beneath it |
+| Edit fixture did nothing for a case written in the feature | It now opens that case |
+| A recorded input never matched a provider that also takes an evidence plan | The recorded digest now decides which of the two it was given |
+| A run's own input was reported missing | It is now read from the run's first operation, and only its admitted digest accepts it |
+| A platform provider had no declaration or callers | New projects now show both |
+| A saved estate fixture was refused with "No expected outcome" | Its own assertions now say which outcome it expects |
+| A review line named a press that no longer exists | The scenario now says to change the name in the provider table |
+| The circuit vanished once a step called one provider several times | The run is now read as its admission names it, as a kept run already was |
+| Resume said only `CAPABILITY_NOT_FOUND` | It now names the operation and the provider it blocks |
+
+The platform provider and saved fixture cases use [the project as staging kept it](../maintenance/evidence/2026-12-30/estate-conversion/provider-port.json.gz).

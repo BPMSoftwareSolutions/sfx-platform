@@ -21,7 +21,8 @@
  *   that carries it (api-catalogue/js/run-circuit-of.js carriedCircuitOf) once the estate confirms the miss (reads.js unlistedRead), as
  *   the API catalogue draws its own: never another refusal.
  */
-import { runRead, circuitRead, unlistedRead } from './reads.js';
+import { runRead, circuitRead, unlistedRead, outputRead } from './reads.js';
+import { outcomeReceipt } from '../../sej/js/estate-fixtures.js';
 import { runExecutions } from '../../nested-execution.js';
 import { capabilitiesOf, recordsOf, timelineOf } from '../../experience-timeline.js';
 import { inlineGraph, graphsRead } from '../../observe-panel.js';
@@ -94,6 +95,8 @@ const unreadOf = (id, namespace) => ({
 /** What one run's drawings share: each circuit read (a promise, then the circuit), each graph read. */
 export const circuitCache = () => ({
   version: /** @type {Promise<string | null> | null} */ (null), refresh: () => {}, timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), pending: new Set(), refused: new Map(), selections: new Map(), bodies: new Map(),
+  /** The outcome each return established, by its execution, and the run's answer where one is needed to tell. */
+  reached: /** @type {Map<string, string>} */ (new Map()), answer: /** @type {Promise<any> | undefined} */ (undefined), answered: /** @type {any} */ (undefined),
   asked: /** @type {Map<string, Promise<void>>} */ (new Map()), circuits: /** @type {Record<string, any>} */ ({}),
   unread: /** @type {string[]} */ ([]), graphs: /** @type {Map<string, any>} */ (new Map()), graphAsked: /** @type {Set<string>} */ (new Set()),
   /** The capabilities the estate's reads do not list (they answered 404): each drawn from the run that carries it. */
@@ -117,7 +120,12 @@ async function liveRead(read, runId, events, cache, working, captured, admission
   const capability = events[0]?.payload?.capability?.subject;
   const entry = admission ? { capability:admission.capabilityId, key:admission.rootExecutionId } :
     captured?.get(capability) ? { capability, key: 'execution:graph:' + capability } : null;
-  return { run: { state: working ? 'running' : 'completed' }, built: timelineOf(recordsOf(events.filter((e) => e && typeof e === 'object' && Number.isFinite(e.cursor)), cache.graphs), { entry }) };
+  // @capability:view-project-file.v1 @scenario:watch-transform @scenario:debug-prior-run
+  // A step can call one provider again and again under one root. Once the run has captured a graph, it is then read as its admission names it,
+  // as a kept run is (reads.js runRead).
+  const begun = events.some((e) => e?.kind === 'execution-graph-captured.v1' || e?.kind === 'graph.captured');
+  return { run: { state: working ? 'running' : 'completed' }, built: timelineOf(recordsOf(events.filter((e) => e && typeof e === 'object' && Number.isFinite(e.cursor)), cache.graphs),
+    { entry, admitted: begun ? capability : null }) };
 }
 
 /**
@@ -169,6 +177,20 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
       { runId, emblems, catalogue, checks: W['review-checks'] }));
     return carried.get(id);
   };
+  // A return that names only how its transport ended reached the declared outcome its retained response names, as Explorer and a request's
+  // receipt read it (outcomeReceipt). The run's own answer is read once, and only where a return can't be told without it.
+  const ends = new Map([...built.run.cells.values()].filter((/** @type {any} */ p) => p.cellAltitude === 'scenario').map((/** @type {any} */ p) => [p.rootExecutionId, p]));
+  const whole = !working || evidence.some((e) => e?.kind === 'run.exited');
+  const told = (/** @type {Record<string, any>} */ circuits) => ({ ...T, executions: T.executions.map((/** @type {any} */ x) => {
+    const variants = circuits[x.capability]?.then?.variants ?? [], root = built.roots.get(x.key), end = ends.get(root);
+    if (x.variant == null || end?.outcomeVariant !== x.variant || !variants.length || variants.some((/** @type {any} */ v) => v.id === x.variant)) return x;
+    if (!cache.reached.has(root)) {
+      const { outcome } = outcomeReceipt(end, variants, { answer: cache.answered });
+      if (outcome) cache.reached.set(root, outcome);
+      else if (whole && x.parent == null && !admission && end.outcomeShape?.payloadRef) cache.answer ??= outputRead(read, runId).then((answer) => { cache.answered = answer; cache.refresh(); }, () => {});
+    }
+    return cache.reached.has(root) ? { ...x, variant: cache.reached.get(root) } : x;
+  }) });
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
     // A catalogue command can have no estate scenario read. Its own run
@@ -177,7 +199,7 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
       (individual && provisional?.id === id && !cache.refused.has(id) ? provisional.circuit : null);
     const unreadable = (/** @type {string} */ id) => !captured?.get(id) && !carriedOf(id);
     const circuits = Object.fromEntries(reached.filter(c => circuit(c.capability)).map(c => [c.capability, circuit(c.capability)]));
-    const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });
+    const result = resultOf(told(circuits), Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });
     const focusKey = focusRoot ? T.executions.find((/** @type {any} */ x) => built.roots.get(x.key) === focusRoot)?.key : null;
     const D = { ...W, focusKey, individual, invocationRoots:built.roots, explorerLink: explore ? explorerLink : null, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
     const d = drawEstate({ E: { circuits, roles: [] }, history: { estate: result } }, D);
@@ -294,6 +316,8 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   });
   if (!wait) return first;
   await Promise.all(asks);
+  if (cache.timer !== null) draw();
+  await cache.answer;
   if (cache.refresh !== refresh) return first;
   if (cache.timer !== null) clearTimeout(cache.timer);
   cache.timer = null;

@@ -199,6 +199,15 @@ test('map-each-request: one list drives both item fields and text rules round-tr
     'if(true,each(revision.files,"url",100),null)','matches(commit,repository)','matches(commit,"[")']) {
     assert.ok(compileOf(D,feature.replace('each(revision.files,"url",100)',bad)).refused,bad);
   }
+  // A row I write is the last word on its step, over the rule and the request the saved circuit already holds; without it, they are back.
+  const saved = JSON.parse(files(reader)[Object.keys(files(reader)).find(x => x.startsWith('circuits/'))] ?? 'null') ?? sourceOf(open(files(reader)).D,open(files(reader)).s);
+  const held = { op:'object', fields:{ status:{ op:'literal', value:'HELD' } } }, own = { ...saved, steps:saved.steps.map(x => x.name === 'inventory' ? { ...x, expression:held } : x) };
+  delete own.examples; delete own.providers; delete own.feature;
+  const q = open({ ...files(reader), 'circuits/read-public-source-repository.sej.json':JSON.stringify(own,null,2) });
+  assert.deepEqual(stepOf(sourceOf(q.D,q.s),'inventory').expression,held);
+  const ruled = buildType(q.D,q.s,'build-feature',feature);
+  assert.deepEqual(sourceOf(q.D,ruled).steps,src.steps);
+  assert.deepEqual(stepOf(sourceOf(q.D,buildType(q.D,ruled,'build-feature',reader)),'inventory').expression,held);
   // While I debug, the step after the list reads every answer in order, and so does a breakpoint's condition.
   const listed = ['one','two'].map(url => ({ url:'https://example.org/'+url, method:'GET' })), each = listed.map((x,i) => ({ ...answers(200).tree, body:String(i + 1) }));
   const row = '\n#@case ' + JSON.stringify({ label:'Exact public commit', given, answers:{ revision:{ ...answers(200).revision, files:listed }, tree:each }, outcome:'RETURNED', check:{ status:'RETURNED' } });
@@ -209,6 +218,7 @@ test('map-each-request: one list drives both item fields and text rules round-tr
   const frame = at.ide.frames.at(-1), now = frame.events[frame.index];
   assert.equal(now.name,'inventory');
   assert.deepEqual(now.scope.tree,each);
+  assert.deepEqual(JSON.parse(frame.events.find(e => e.name === 'tree').value),each);
 });
 
 test('feature-rule: declarative mappings, objects, collections and checked cases survive a Build round trip', () => {
@@ -268,6 +278,10 @@ test('feature-rule: bad rows refuse at the source and preserve the previous circ
   assert.equal(followed.build.conflict,null);
   assert.deepEqual(sourceOf(back.D,followed).examples.map(x => x.given),[moved]);
   assert.deepEqual(sourceOf(back.D,buildType(back.D,followed,'build-feature',reader)).examples ?? [],[]);
+  const opened = buildPress(back.D,followed,'revise-fixture:Exact public commit'), byHand = { ...JSON.parse(opened.build.writing.text), given:{ ...given, repository:'by-hand' } };
+  const changed = buildPress(back.D,buildType(back.D,opened,'input:build-sej',JSON.stringify(byHand)),'keep');
+  assert.deepEqual(sourceOf(back.D,changed).examples.map(x => x.given.repository),['by-hand']);
+  assert.match(buildType(back.D,changed,'build-feature',rowOf({ ...given, repository:'third' })).build.conflict.refused,/fixture differs/);
   const clash = reader + '#@case ' + JSON.stringify({label:'Exact public commit',given,answers:answers(404),outcome:'REFUSED',check:{status:'REFUSED'}});
   const typed = buildType(D,s,'input:build-feature',clash);
   assert.match(typed.build.conflict.refused,/fixture differs/);

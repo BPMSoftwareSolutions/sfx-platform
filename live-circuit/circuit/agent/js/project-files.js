@@ -549,7 +549,7 @@ function frameFor(D, api, ide, file, id, visit = null, before = undefined) {
     const linked = file.estate && fixture.example?.circuit?.phases[0]?.children[step.name];
     const runs = linked && step.runs?.length ? step.runs : [null];
     if (!step.skipped) for (const [i,inner] of runs.entries()) {
-      const call = step.calls?.[i], answer = call?.answer ?? step.value;
+      const call = step.calls?.[i], answer = step.each && !linked?.[i] ? stepAnswer(step) : call?.answer ?? step.value;
       let child = nested.get(step.name);
       if (inner && inner.steps[0]?.run) {
         const circuit = linked[i];

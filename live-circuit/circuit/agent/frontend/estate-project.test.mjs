@@ -114,9 +114,9 @@ test('repair-provider preserves the published file, bars structural edits and co
   assert.deepEqual(JSON.parse(foldEdits({},[edit])[edit.file]),draft);
   const probe = { ...f, value:{steps:[draft.steps.find(s=>s.name===step.name)]},
     program:{source:{steps:[{...step,expression:{op:'refuse',code:'INVALID'}}]}, inputSchema:{type:'object',properties:{request:{type:'object'}}}} };
-  const result = compareProposal(probe,step.name,{sej:{sources:[1,2]}});
+  const given = {request:{sej:{sources:[1,2]}}}, result = compareProposal(probe,step.name,given);
   assert.equal(result.draft,'2 items');
-  const given = {request:{sej:{sources:[1,2]}}};
+  assert.throws(()=>compareProposal(probe,step.name,{request:'wrong'}),/Use My debug input/);
   assert.deepEqual(JSON.parse(recordedDebugInput(probe,given)),{given,answers:{}});
   assert.equal(recordedDebugInput(probe,{request:'wrong'}),null);
   assert.equal(result.original,'INVALID');

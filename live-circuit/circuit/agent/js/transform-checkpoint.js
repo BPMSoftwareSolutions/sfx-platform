@@ -85,13 +85,16 @@ export function restoreAdmission(evidence,binding,payload) {
   throw Error('Original Transform admission does not match · ' + admission.slice(7,19) + ' · ' + ids.size + ' request identities checked');
 }
 
+// @capability:view-project-file.v1 @scenario:resume-transform
 /** Read exactly the operations the estate published. No embedded copy of the provider's rules.
- * @param {string} provider @param {string|undefined} scenarioId @param {any} io */
-async function declaration(provider,scenarioId,io) {
+ * A declaration that can't be read names the operation it blocks.
+ * @param {string} provider @param {string|undefined} scenarioId @param {any} io @param {string} [operation] */
+async function declaration(provider,scenarioId,io,operation) {
+  const unavailable = (/** @type {string} */ why = '') => Error(['Declaration unavailable',operation,provider,why].filter(Boolean).join(' · '));
   if (!/^[a-z][a-z0-9-]{0,199}$/.test(provider)) throw Error('Invalid provider identity');
-  const ops = await io.read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
+  const ops = await io.read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations').catch((/** @type {any} */ e) => { throw unavailable(String(e?.message ?? e)); });
   if (ops?.contractId !== 'capability-operations.v1' || ops.capabilityId !== provider || !/^[a-f0-9]{64}$/.test(ops.digest))
-    throw Error('Declaration unavailable · ' + provider);
+    throw unavailable();
   const resolved = await resolveTransformations({capabilityId:provider,namespaceId:RUNS.namespace,
     definitionDigest:ops.digest,capabilityVersionPk:ops.versionPk,estateModelId:ops.model},ops,io.read);
   const choices = resolved.scenarios.filter((/** @type {any} */ s) => s.authority?.state === 'RESOLVED' &&
@@ -186,7 +189,7 @@ export async function recoverTransform(D,request,record,io) {
   if (!rootId || at < 0) throw Error('Transform provider handoff unavailable');
   for (const step of agent.steps.slice(0,at)) carrier = compute(step,envelope,carrier);
   const dispatch = agent.steps[at], call = callOf(dispatch,carrier);
-  const plan = await declaration(call.provider,call.scenario,io);
+  const plan = await declaration(call.provider,call.scenario,io,dispatch.name);
   const invocation = prior.filter((/** @type {any} */ r) => r.parent === rootId && r.type === 'Call' &&
     r.operation === dispatch.name && r.name === call.provider && r.scenario === call.scenario);
   if (invocation.length !== 1) throw Error('Unverified handoff · ' + dispatch.name);
@@ -230,7 +233,7 @@ export async function partialAnswer(session,prior,io) {
     const [call] = calls, end = rows.find((/** @type {any} */ r) => r.root === call?.root && r.type === 'Return');
     if (calls.length !== 1 || call.namespace !== RUNS.namespace || !end || end.status === 'failed' ||
         call.cursor >= end.cursor || end.cursor >= row.cursor) throw Error('Reconcile the recorded call · ' + step.name);
-    const child = await declaration(call.name,call.scenario,io);
+    const child = await declaration(call.name,call.scenario,io,step.name);
     return {...receipt,provider:child.provider,definition:child.digest,call:call.cursor,returned:end.cursor,outcome:end.operation};
   }));
   if (prior.partial && (prior.plan !== plan.digest || prior.partial !== hash(result) || hash(prior.stages) !== hash(pins)))
@@ -289,7 +292,7 @@ export async function continueTransform(session,prior,io) {
       } else if (!io.execute) break;
       else value = result;
     } else {
-      const call = callOf(step,value), port = await declaration(call.provider,call.scenario,io);
+      const call = callOf(step,value), port = await declaration(call.provider,call.scenario,io,name);
       const admission = checkedCall(port,call.request);
       Object.assign(stage,{provider:call.provider,definition:port.digest,request:hash(admission.input)});
       if (was && (was.definition !== stage.definition || was.request !== stage.request))

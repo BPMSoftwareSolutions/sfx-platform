@@ -224,6 +224,42 @@ test('name-estate-gaps: a scenario nothing runs and a port with no scenario are 
   assert.ok(shown['circuits/' + id + '.graph.json'] && shown['circuits/' + port + '.graph.json']);
 });
 
+test('inspect-platform-provider: a project that keeps a provider port shows its pinned declaration and each operation that calls it', async () => {
+  // The project as staging kept it on 2026-12-30: two capabilities, one of which calls a provider port.
+  const kept = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-30/estate-conversion/provider-port.json.gz', import.meta.url))).toString('utf8'));
+  const D = open(foldEdits({}, kept.changes)), shown = Object.values(D.estateProject.files), ports = shown.filter((/** @type {any} */ f) => f.port), id = 'validator-is-email-port.v1';
+  const pin = D.estateProject.pins.find((/** @type {any} */ p) => p.capabilityId === id), caller = 'circuits/validate-email-address.sej.json';
+  assert.deepEqual(ports.map((/** @type {any} */ f) => f.path), ['bindings/' + encodeURIComponent(pin.namespaceId) + '/' + id + '.json']);
+  const [port] = ports;
+  assert.deepEqual([port.value.id, port.value.namespace, port.value.definitionDigest], [id, pin.namespaceId, pin.definitionDigest]);
+  assert.equal(port.program, undefined);
+  assert.deepEqual(port.callers, [{ path: caller, step: 'test' }]);
+  const s = { ...initial(D, D.start), ide: openWorkspace(D, port.path) }, link = 'ide:locate:' + encodeURIComponent(caller) + ':operation:test';
+  assert.ok(targets(D, s).has(link));
+  const next = apply(D, s, link);
+  assert.deepEqual([next.ide.file, next.ide.focus], [caller, 'test']);
+});
+
+test('debug-estate: a saved fixture steps to the outcome its own assertions name, whatever the declaration calls it', async () => {
+  const kept = JSON.parse(gunzipSync(readFileSync(new URL('../../../../docs/maintenance/evidence/2026-12-30/estate-conversion/provider-port.json.gz', import.meta.url))).toString('utf8'));
+  const D = open(foldEdits({}, kept.changes)), file = D.estateProject.files['circuits/transform-derive-project-events.sej.json'], fixtures = file.cases.filter((/** @type {any} */ c) => c.example);
+  assert.equal(fixtures.length, 2);
+  for (const { example } of fixtures) {
+    const run = debugEstate(file, example);
+    assert.deepEqual([run.outcome, run.holds, run.steps.map((/** @type {any} */ x) => x.name)], ['DERIVED', true, file.value.steps.map((/** @type {any} */ x) => x.name)], example.label);
+    // An answer other than the one the fixture asserts never holds, and an outcome no declaration names is still refused.
+    const other = { ...example, expect: { ...example.expect, assertions: [{ path: 'status', operator: 'equals', value: 'OTHER' }] } };
+    assert.equal(debugEstate(file, other).holds, false);
+  }
+  const wrong = foldEdits({}, kept.changes), at = 'fixtures/transform-derive-project-events.json', manifest = JSON.parse(wrong[ESTATE_FILE]);
+  wrong[at] = wrong[at].replaceAll('"DERIVED"', '"ELSEWHERE"');
+  manifest.capabilities.find((/** @type {any} */ c) => c.fixtures === at).fixturesDigest = sha256(wrong[at].replace(/\n$/, ''));
+  wrong[ESTATE_FILE] = JSON.stringify(manifest);
+  const again = open(wrong).estateProject, refused = again.files[file.path];
+  for (const c of refused.cases.filter((/** @type {any} */ x) => x.example)) assert.throws(() => debugEstate(refused, c.example), /No expected outcome/);
+  assert.equal(refused.cases.filter((/** @type {any} */ x) => x.example).length, 2, again.notes.join(' '));
+});
+
 test('incomplete-run and assemble-page: missing evidence cannot pass or assemble, and live-input stays separate', async () => {
   const origin = { runId: '47acf817-a698-445a-af1c-21ec42108ed4', capabilityId: pins[0].capabilityId, namespaceId: pins[0].namespaceId };
   const snapshot = convertedSnapshot('Run project', await convertEstate(pins, io()), origin);

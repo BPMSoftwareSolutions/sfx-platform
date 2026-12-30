@@ -6,7 +6,7 @@ import { KERNELS } from './kernels.js';
 import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { circuitSteps } from './circuit-fixture.js';
 import { traceFrames, traceSurface } from './fixture-trace.js';
-import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
+import { endReached, publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
 import { canonical, configurationOf, sha256 } from './declaration.js';
 import { declarationsOf } from './fixture-circuits.js';
 import { authorFixtures, boardContext, boardDrafts, boardSelection } from './fixture-controls.js';
@@ -51,16 +51,23 @@ export function estateExamples(context, pin, fixtures, operations) {
   }
   const variants = doc.then.variants;
   const end = variants.length === 1 && variants[0].id === 'RETURNED' && variants[0].classification === 'success' ? variants[0] : null;
+  // @capability:view-project-file.v1 @scenario:debug-estate
+  // Any other end a fixture expects is the declared one its own assertions name, read as a run's answer is (endReached).
+  const expectedEnd = (/** @type {any} */ assertions) => {
+    if (end || !Array.isArray(assertions)) return end;
+    const said = endReached(Object.fromEntries(assertions.map((/** @type {any} */ a) => [a?.path, a?.value])), variants);
+    return variants.find((/** @type {any} */ v) => v.id === said) ?? null;
+  };
   const examples = [];
   for (const fixture of fixtures.fixtures) {
     for (const c of fixture.cases ?? []) {
       if (!(c.scenarios?.length ? c.scenarios.includes(version.id) : (c.terminalScenario ?? identity.rootScenarioId) === version.id)) continue;
       const expected = fixture.fixture?.expected;
-      const assertions = expected?.outcomeAssertions;
+      const assertions = expected?.outcomeAssertions, expects = expectedEnd(assertions);
       const label = fixture.id + (fixture.cases.length > 1 ? ' · ' + (c.id ?? c.ordinal) : '');
       const answers = Object.create(null);
       let reason = missing;
-      if (!end || c.terminalScenario !== version.id || c.scenarios?.length !== 1 || c.expectedDisposition !== 'terminated' ||
+      if (!expects || c.terminalScenario !== version.id || c.scenarios?.length !== 1 || c.expectedDisposition !== 'terminated' ||
           expected?.disposition !== c.expectedDisposition || expected?.terminalScenarioId !== version.id ||
           !Array.isArray(assertions) || !assertions.length || !assertions.every((/** @type {any} */ a) =>
             a.operator === 'equals' && typeof a.path === 'string' && Object.hasOwn(a, 'value'))) reason ||= W.unmatched;
@@ -70,7 +77,7 @@ export function estateExamples(context, pin, fixtures, operations) {
         if (on.length !== 1 || Object.hasOwn(answers, on[0].name) || mock.answer == null) reason ||= W.unread;
         else answers[on[0].name] = mock.answer;
       }
-      examples.push({ label, given: c.input, answers, expect: { outcome: end?.id, assertions }, reason });
+      examples.push({ label, given: c.input, answers, expect: { outcome: expects?.id, assertions }, reason });
     }
   }
   // An intermediate scenario can have its own single, unconditional exit.

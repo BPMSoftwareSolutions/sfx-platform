@@ -101,6 +101,16 @@ export function estateWorkspace(D, text, kept = {}) {
   return state;
 }
 
+/** The operations of this project that call a provider port: a port has no scenario, so a caller is where it is stepped (inspect-platform-provider).
+ * @param {any[]} files @param {any} port */
+const callersOf = (files, port) => files.filter(f => f.estate).flatMap(f =>
+  f.value.steps.filter((/** @type {any} */ step) => step.provider === port.value.id)
+    .map((/** @type {any} */ step) => ({ path: f.path, step: step.name })));
+
+/** Where a provider port's pinned declaration opens. @param {any} D @param {string} namespace @param {string} capability */
+const bindingPath = (D, namespace, capability) => D.surface.workspace.paths.bindings + '/' + encodeURIComponent(namespace) + '/' + capability +
+  D.languages[valuesOf(D.languages)].extensions[0];
+
 /** @param {any} D @param {any} state @param {(path:string)=>Promise<any>} read @param {()=>boolean} current */
 export async function loadEstate(D, state, read, current) {
   const batch = fixtureCircuits(read), paths = D.surface.workspace.paths;
@@ -116,7 +126,7 @@ export async function loadEstate(D, state, read, current) {
       // A platform port has no SEJ body. Its stepping boundary is the operation that calls it.
       const result = await portDeclaration(pin, read);
       const { authority, status, projectionTarget } = result.declaration.semantics;
-      add(D, state, paths.bindings + '/' + encodeURIComponent(namespace) + '/' + capability + json,
+      add(D, state, bindingPath(D, namespace, capability),
         { kind: 'binding', port: true, value: { id: capability, namespace, definitionDigest: result.digest,
           revision: result.revision, name: authority?.name, userStory: authority?.userStory, status, projectionTarget } });
       return;
@@ -197,9 +207,7 @@ export async function loadEstate(D, state, read, current) {
   const files = Object.values(state.files);
   for (const file of files) {
     for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
-    if (file.port) file.callers = files.filter(f => f.estate).flatMap(f =>
-      f.value.steps.filter((/** @type {any} */ step) => step.provider === file.value.id)
-        .map((/** @type {any} */ step) => ({ path: f.path, step: step.name })));
+    if (file.port) file.callers = callersOf(files, file);
   }
   const manifest = state.files[paths.manifest];
   manifest.value.files = Object.values(state.files).filter(f => f !== manifest).sort((a,b) => a.path.localeCompare(b.path))
@@ -349,6 +357,8 @@ function convertedWorkspace(D, state, data, text, kept) {
       try {
         const graph = JSON.parse(sej);
         add(D, state, pin.sej, { kind: 'declaration', text: kept[pin.sej] });
+        if (!graph.scenarios?.length) add(D, state, bindingPath(D, namespace, capability),
+          { kind: 'binding', port: true, value: { id: capability, namespace, definitionDigest: pin.definitionDigest, declaration: pin.sej } });
         // A provider port has SEJ and no scenario, and some scenarios declare no event or contract: nothing runs those, so each is named.
         const runs = (graph.scenarios ?? []).filter((/** @type {any} */ s) => s.event?.executionAuthorityId && s.input?.contract && s.outcome?.contract);
         for (const s of graph.scenarios ?? []) if (!runs.includes(s)) say(s.scenarioId + ' · It declares no event or no contract, so nothing runs it.');
@@ -371,7 +381,10 @@ function convertedWorkspace(D, state, data, text, kept) {
     }
   }
   const files = Object.values(state.files);
-  for (const file of files) for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
+  for (const file of files) {
+    for (const edge of file.calls ?? []) if (!state.files[edge.target]) edge.target = null;
+    if (file.port) file.callers = callersOf(files, file);
+  }
   add(D, state, paths.manifest, { kind: 'manifest', text, value: { capabilities: state.pins, ...(!wrong.length && data.origin ? { origin: data.origin } : {}),
     files: files.map(({ path, digest }) => ({ path, digest })).sort((a, b) => a.path.localeCompare(b.path)) } });
   return state;
@@ -554,17 +567,17 @@ export function rerunRepair(file, saved, input, expected) {
     kernel:run.kernel, operations:run.steps.filter((/** @type {any} */ s) => !s.skipped).map((/** @type {any} */ s) => s.name) };
 }
 
-/** Compare only a standalone root expression, using the local project input that supplied the proposal.
+/** Compare only a standalone root expression, on what the recorded run gave this operation.
  * Never invoke a provider, count a fixture, expose a result body or apply an edit here.
- * @param {any} file @param {string} operation @param {any} proposal */
-export function compareProposal(file, operation, proposal) {
+ * @param {any} file @param {string} operation @param {any} given */
+export function compareProposal(file, operation, given) {
   const base = file.program.source.steps[0], draft = file.value?.steps?.[0];
-  if (!proposal || file.error || !base?.expression || base.provider || base.name !== operation || draft?.name !== operation ||
-      !file.program.inputSchema?.properties?.request || validate(file.program.inputSchema, { request: proposal }).length)
+  if (!given || file.error || !base?.expression || base.provider || base.name !== operation || draft?.name !== operation ||
+      !file.program.inputSchema?.properties?.request || validate(file.program.inputSchema, given).length)
     throw Error('Use My debug input to test this operation in its circuit.');
   const inspect = (/** @type {any} */ expression) => {
     try {
-      const root = { request: proposal }, value = evaluate(expression, { root, input: root });
+      const value = evaluate(expression, { root: given, input: given });
       return Array.isArray(value) ? value.length + ' items' : value == null ? 'No value' : 'Returned ' + typeof value;
     } catch (e) {
       const code = /** @type {any} */ (e)?.code;
@@ -572,5 +585,5 @@ export function compareProposal(file, operation, proposal) {
     }
   };
   const original = inspect(base.expression);
-  return { digest:file.digest, original, draft:inspect(draft.expression), size:JSON.stringify(proposal).length };
+  return { digest:file.digest, original, draft:inspect(draft.expression), size:JSON.stringify(given).length };
 }
