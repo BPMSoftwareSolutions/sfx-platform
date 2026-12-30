@@ -53,7 +53,8 @@ import { readConversion, repairGroups, runBatch, statusOf } from './remaining.js
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, DECLARED } from './project.js';
-import { linkedPage, PAGE_LINKS } from './page-project.js';
+import { PAGE_LINKS } from './page-project.js';
+import { pageRuns } from './page-runs.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
@@ -63,7 +64,7 @@ import { transformRequestOf, savedProjectInput, projectInputShape } from './proj
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { CONVERTER, ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runConverted, runsOnKernel, debugInput, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { CONVERTER, ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, convertEstate, convertedSnapshot, runProjectPins, runsOnKernel, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
 import { experience, experienceView, readApplicationSource, componentChange } from './run-experience.js';
 import { applicationSource, sourceArchive } from './application-source.js';
@@ -71,7 +72,7 @@ import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocu
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf, projectFiles } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { providerOf, pageAdmission, pageAnswer, pageResult, runRequest, bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
+import { bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
 import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
 import { arranging } from '../../sej/js/arranging.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, newBuildFiles, runProjectSnapshot, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
@@ -940,12 +941,12 @@ async function frontendRead() {
             X.transformFeatures = readTransformFeatures(X,binding);
         } catch (error) { X.featureError = codeOf(error); }
       }
-      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
+      // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-interactions
       if (data.pageText) Object.assign(X, { pageText: data.pageText, pageKernel: data.kernel });
       // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
       let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
-      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:reopen-beside-estate @scenario:reopen-page
+      // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:reopen-beside-estate @scenario:reopen-page
       // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:reopen-estate
       // A project of converted estate capabilities keeps its estate workspace whatever else it holds.
       const estate = data.estateText !== undefined ? (X.estateProject = estateWorkspace(X, data.estateText, data.snapshot.files)) : null;
@@ -961,7 +962,7 @@ async function frontendRead() {
       // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
       const lay = keptLayout();
       if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
-      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:build-beside-estate @scenario:reopen-beside-estate
+      // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:build-beside-estate @scenario:reopen-beside-estate
       if (estate) {
         const wp = X.surface.workspace.paths;
         const estateIde = { ...openWorkspace(X, wp.manifest), expanded: [wp.features, wp.circuits] };
@@ -1114,11 +1115,11 @@ async function projectRead(data, id, kernels, code) {
   data.transformIndexes = edits.map((/** @type {any} */ e) => e.file).filter((/** @type {string} */ f) => f.startsWith('scenarios/transform-features/'));
   if (edits.some((/** @type {any} */ e) => e.file === CHECKPOINT)) data.checkpointText = draft[CHECKPOINT] ?? '';
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:reopen-estate
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:reopen-beside-estate
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:reopen-beside-estate
   // Only an identity-kept project edit can select estate reads. A repository file cannot. Build's manifest is never read as the frontend
   // kernel's declaration, so a converted project that keeps Build content keeps its estate workspace too.
   if (!record.repository?.repo && (!draft[DECLARED] || !!projectFilesOf(draft).build) && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-interactions
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project
   data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
   data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
@@ -1247,7 +1248,6 @@ window.addEventListener('beforeunload', event => {
   if (!onWay.size && ![...pendingInMemory.values()].some(files => Object.keys(files).length)
     && !(id && fk?.D.resolution?.keeping?.state === 'failed' && Object.keys(unkeptOf(id)).length)) return;
   event.preventDefault();
-  event.returnValue = true;
 });
 /** What is said of a project's changes: on their way, not kept (a press keeps them), or kept; with how many files hold one, and whether only
  * this page keeps them. @param {string} id */
@@ -1664,7 +1664,7 @@ function drawFrontend(state = fk?.S) {
     }
   }
   placeLive();
-  placePreview();
+  runs.place();
 }
 // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:try-live
 // Try it: the kernel's live page (kernel/live.html) in a frame of its own, standing over the file page's live pane and clipped to the part
@@ -1719,22 +1719,16 @@ function placeLive() {
   if (src !== liveSrc || livePosted.length > lives.length || livePosted.some((x, i) => x !== lives[i])) { liveSrc = src; livePosted = []; liveFrame.src = src; }
   void postLives();
 }
-// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:preview-page
-// A project's running page: the kernel's project page (kernel/project.html) in a sandboxed frame of its own, standing over the workspace's
-// application window and clipped to what the page shows of it, so a redraw never reloads it.
-/** @type {HTMLIFrameElement | null} */
-let previewFrame = null;
-/** @type {string | object} A Build press owns a fresh page object even when the revision is unchanged. */
-let previewPosted = '';
-/** @type {MessagePort | null} */
-let pageChannel = null;
-function removePreview() {
-  pageChannel?.close();
-  pageChannel = null;
-  previewFrame?.remove();
-  previewFrame = null;
-  previewPosted = '';
-}
+// @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:preview-page @scenario:ask-input @scenario:show-result @scenario:clear-result
+//   @scenario:stale-binding @scenario:unsupported-page @scenario:watch-page @scenario:watch-interactions @scenario:arrange-live
+//   @scenario:run-converted @scenario:converted-moved-on @scenario:watch-request
+//   calls convert-estate-capabilities → convert-estate-capabilities-result.v1
+//   calls estate-circuits → capability-operations.v1
+//   calls run-scenario-circuit → run-output.v1
+// A run of the project: agent/js/run-page.sej.json decides whether it starts and what it came to, and agent/js/page-runs.js answers what it asks
+// for. Here it is handed the page: what is on the screen, the signed-in transport, and what draws.
+const runs = pageRuns({ now: () => fk, root, call, stream: keptStream, holder, servedText, wait: W.frontendLook.live.frameLoad,
+  draw: drawFrontend, showProject, watchPane, follows: projectStream, fitCircuit: () => projectCam?.frame() });
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:recover-transform
 //   calls run-reads → run-evidence.v1
 /** Derive the run link from the actual admission, even after rebinding.
@@ -2578,169 +2572,6 @@ function keepBuild(D, s) {
   void keepWritten(id);
   D.keeping = keepingOf(id);
 }
-// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:preview-page @scenario:ask-input
-/** @param {HTMLIFrameElement} frame @param {any} run */
-function startPage(frame, run) {
-  previewPosted = run.key;
-  const channel = new MessageChannel();
-  pageChannel = channel.port1;
-  // The page object belongs to one Run press. A replacement, edit, close or
-  // navigation retires its private port, including any pending acknowledgement.
-  const watching = () => frame === previewFrame && fk?.S.resolution?.build?.preview?.page === run.key;
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:stale-binding
-  //   calls estate-circuits → capability-operations.v1
-  /** @type {any} */
-  let answer;
-  const invoke = async (/** @type {any} */ request) => {
-    if (!watching() || !fk?.S.resolution.build.preview.pending) return;
-    const page = run.page.build;
-    clearTimeout(timeout);
-    timeout = setTimeout(fail, 30000);
-    let input;
-    try { input = await providerOf(page, (/** @type {string} */ path) => call(path).then(holder.read)); }
-    catch { return complete({ unavailable: true }); }
-    if (!watching()) return;
-    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:show-result
-    //   calls run-scenario-circuit → run-output.v1
-    const admission = pageAdmission(page, request, input);
-    clearTimeout(timeout);
-    // Only the parent owns the signed-in transport. Keep the circuit on its
-    // call until the run stream exits and the matching output is available.
-    timeout = setTimeout(fail, 90000);
-    const receipt = await started(call, keptStream, admission, runId => {
-      if (!fk || !watching()) return;
-      const s = fk.S.resolution;
-      fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...s.build.preview, runId } } } };
-      drawFrontend();
-    });
-    if (!watching()) return;
-    answer = pageAnswer(page, receipt.output);
-    clearTimeout(timeout);
-    timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
-    channel.port1.postMessage({ answer });
-  };
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-page
-  const advance = async (/** @type {any} */ progress) => {
-    if (!fk || !watching()) return;
-    clearTimeout(timeout);
-    const D = fk.D.resolution, frames = resolution.previewFrames(D, fk.S.resolution, progress);
-    for (const trace of frames) {
-      if (!watching()) return;
-      const s = fk.S.resolution;
-      fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...s.build.preview, trace } } } };
-      drawFrontend();
-      // Let even a synchronous drawing appear as a call and a return.
-      await new Promise(next => setTimeout(next, D.look.player.gap));
-    }
-    if (!watching()) return;
-    timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
-    channel.port1.postMessage({ observed: true });
-  };
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:show-result @scenario:preview-page
-  const complete = (/** @type {any} */ message) => {
-    const s = fk?.S.resolution, preview = s?.build?.preview;
-    if (!fk || frame !== previewFrame || preview?.page !== run.key) return;
-    clearTimeout(timeout);
-    channel.port1.close();
-    const { page } = preview;
-    const outcome = s.build.spec.outcomes.find((/** @type {any} */ o) => o.id === message?.outcome);
-    let result = null;
-    if (outcome) {
-      try {
-        const view = page.form ? pageResult(page, outcome, answer) : {};
-        result = { ...message, given: page.given, ...view };
-      } catch { /* An unverified return cannot light the circuit's outcome. */ }
-    }
-    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:clear-result @scenario:stale-binding @scenario:unsupported-page
-    const error = result ? null : message?.unavailable ? 'pageUnavailable' : page.form ? 'pageFailed' : message?.unsupported ? 'unsupportedPreview' : 'failedPreview';
-    fk.S = { ...fk.S, resolution: { ...s, build: { ...s.build, preview: { ...preview, result, error, trace: null, pending: false } } } };
-    drawFrontend();
-    const D = fk.D.resolution;
-    void holder.outcome(pageEnded(D.project.id, preview.runId, { outcome: result?.outcome, says: error && (D.surface.workspace.words[error] ?? error) }));
-  };
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:clear-result
-  const fail = () => {
-    if (run.page.build) return complete(null);
-    if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
-    run.live.error = 'failedPreview';
-    drawFrontend();
-  };
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
-  let timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
-  let repaint = false, drawn = -1;
-  channel.port1.onmessage = ({ data }) => {
-    if (run.live) {
-      if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live || run.live.error) return;
-      if (data?.failed) return fail();
-      if (data?.opened) clearTimeout(timeout);
-      if (!Array.isArray(data?.visits)) return;
-      resolution.observePreview(run.live, data.visits);
-      // Drain every event but paint only the monitor, at most once per frame.
-      // Never detach the page holding pointer capture during a gesture.
-      if (!repaint) requestAnimationFrame(() => {
-        repaint = false;
-        if (frame !== previewFrame || fk?.S.resolution?.livePage !== run.live) return;
-        const monitor = root.querySelector('.sr-page-monitor');
-        if (monitor) {
-          const summary = monitor.querySelector('.sr-page-summary');
-          if (drawn === run.live.drawing && summary) {
-            morph(summary, resolution.pageSummary(fk.D.resolution, fk.S.resolution));
-          } else {
-            morph(monitor, resolution.pageMonitor(fk.D.resolution, fk.S.resolution, true));
-            drawn = run.live.drawing;
-            projectCam?.frame();
-          }
-        }
-      });
-      repaint = true;
-      return;
-    }
-    if (run.page.build?.form && data?.call) return void invoke(data.call).catch(fail);
-    if (run.page.build && data?.progress) return void advance(data.progress).catch(fail);
-    complete(data);
-  };
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:preview-page @scenario:arrange-live
-  // This frame has an opaque origin. Transfer a private port only to the new platform frame.
-  frame.addEventListener('load', () => {
-    if (frame === previewFrame) frame.contentWindow?.postMessage(run.page, '*', [channel.port2]);
-  }, { once: true });
-  frame.src = run.page.build ? '/circuit/kernel/project.html?build' : '/circuit/kernel/project.html';
-}
-function placePreview() {
-  const D = fk?.D.resolution, live = fk?.S.resolution?.livePage, preview = live ?? (D && buildPreview(D, fk?.S.resolution));
-  if (live && !live.page) return removePreview();
-  if (preview?.page.request || (preview?.page.form && !preview.pending)) return removePreview();
-  const box = /** @type {HTMLElement | null} */ (D ? root.querySelector('.sr-preview') : null);
-  // Switching tabs or maximizing another window hides the same frame. A layout change never admits a new run.
-  if (preview && !preview.error && !box && previewFrame && previewPosted === preview.page) {
-    previewFrame.hidden = true;
-    watchPane('preview', null);
-    return;
-  }
-  const run = live && !live.error ? { page: { ...live.page, tracePage: true }, key: live.page, live }
-    : preview && !preview.error ? { page: { build: preview.page }, key: preview.page } : null;
-  watchPane('preview', run ? box : null);
-  if (!box || !run) return removePreview();
-  if (!pageChannel || previewPosted !== run.key) removePreview();
-  if (previewFrame && !previewFrame.isConnected) root.querySelector('.fk-framehost')?.append(previewFrame);
-  if (!previewFrame) {
-    previewFrame = document.createElement('iframe');
-    previewFrame.className = 'sr-preview-frame';
-    previewFrame.title = D.surface.workspace.words.preview;
-    // Its own scripts only, on this origin: no form, no popup, no navigation of the page.
-    previewFrame.setAttribute('sandbox', 'allow-scripts');
-    startPage(previewFrame, run);
-    root.querySelector('.fk-framehost')?.append(previewFrame);
-  }
-  const r = box.getBoundingClientRect();
-  let top = r.top, bottom = r.bottom, left = r.left, right = r.right;
-  for (let p = box.parentElement; p && p !== document.body; p = p.parentElement) {
-    const o = getComputedStyle(p).overflowY;
-    if (o === 'auto' || o === 'scroll' || o === 'hidden') { const c = p.getBoundingClientRect(); top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom); left = Math.max(left, c.left); right = Math.min(right, c.right); }
-  }
-  Object.assign(previewFrame.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, clipPath: `inset(${Math.max(0, top - r.top)}px ${Math.max(0, r.right - right)}px ${Math.max(0, r.bottom - bottom)}px ${Math.max(0, left - r.left)}px)` });
-  previewFrame.hidden = bottom <= top || right <= left || !!box.closest('[inert]');
-}
 // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:try-live
 let posting = 0;
 async function postLives() {
@@ -2753,11 +2584,11 @@ async function postLives() {
     livePosted.push(c);
   }
 }
-// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:arrange-live
+// @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:arrange-live
 if (FRONTEND) {
   // Each frame stands over its pane wherever that pane is now. A splitter sets only its panel's size variable, so a panel resized moves
   // no part of the page but the panes themselves: those are watched too, as are the window and every scroll.
-  const place = () => { placeLive(); placePreview(); };
+  const place = () => { placeLive(); runs.place(); };
   framesWatch = new ResizeObserver(place);
   framesWatch.observe(root);
   root.addEventListener('scroll', place, true);
@@ -3295,7 +3126,7 @@ if (FRONTEND) {
       el.value = '';
       return;
     }
-    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-request
+    // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:run-request
     // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:live-input
     if (el instanceof HTMLTextAreaElement && el.hasAttribute('data-project-request')) {
       const p = fk?.S.resolution?.build?.preview;
@@ -3488,7 +3319,7 @@ function drawProject(D, state) {
     syncEditorScroll(/** @type {HTMLTextAreaElement} */ (input));
   }
   updateEditorLine();
-  placePreview();
+  runs.place();
   // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:track-circuit
   const tracked = root.querySelector('#project-explorer .ed-symbol.on') ?? root.querySelector('#project-explorer .ed-file.on');
   if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
@@ -3520,21 +3351,6 @@ function keptLayout() {
 }
 /** @param {any} lay */
 function keepLayout(lay) { try { localStorage.setItem(LAYOUT, JSON.stringify({ modes: lay.modes, saved: lay.saved })); } catch { /* the device keeps nothing more */ } }
-// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
-/** @param {any} D @param {any} s */
-async function openLinkedPage(D, s) {
-  if (!resolution.canPreview(D, s)) return;
-  let live;
-  try { live = resolution.startPreview(D, s); }
-  catch { return showProject(D, { ...s, livePage: { error: 'pageMismatch' } }); }
-  showProject(D, { ...s, livePage: live });
-  try {
-    const digest = await shaOf(await servedText('/circuit/kernel/js/controller.js'));
-    if (fk?.S.resolution?.livePage !== live) return;
-    live.page = linkedPage(D, digest);
-  } catch { live.error = 'pageMismatch'; }
-  if (fk?.S.resolution?.livePage === live) drawFrontend();
-}
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:save-repair
 //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
 //   calls read-agent-project → agent-project-code.v1
@@ -3618,58 +3434,7 @@ async function openRepair(D, s) {
   finally { trace.opening = false; }
 }
 
-// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-converted @scenario:converted-moved-on @scenario:watch-request
-//   calls convert-estate-capabilities → convert-estate-capabilities-result.v1
-//   calls run-scenario-circuit → run-output.v1
-/** Run the converted capability on the kernel, once at a time, with the input written for it. Its run is watched here as it
- * executes: admitted, its trace opens over the circuit and the shared engine draws it live from the run's own events, as a
- * recorded run from Run history is drawn, ending with the outcome it reached and its answer. @param {any} D @param {any} s
- * @param {string} [at] */
-async function runOnKernel(D, s, at) {
-  if (D.kernelRun?.pending || D.verbRun?.pending) return;
-  const path = at ?? s.ide.file, file = bufferOf(D, D.estateProject.files, s.ide, path);
-  const live = D.verbRun = /** @type {any} */ ({ verb: 'debug', pending: true, phase: 'Checking the estate’s SEJ',
-    provider: file?.estate?.capabilityId, namespace: file?.estate?.namespaceId });
-  const current = () => fk?.D.resolution === D && D.verbRun === live;
-  const stream = projectStream(live, current);
-  const show = (/** @type {any} */ run) => { D.kernelRun = { path, ...run }; if (fk?.D.resolution === D) drawFrontend(); };
-  const origin = D.estateProject.origin;
-  const ended = (/** @type {any} */ run, /** @type {string | null | undefined} */ outcome, /** @type {any} */ says) => {
-    void holder.outcome(pageEnded(D.project.id, run, { outcome, says }));
-    if (origin) void holder.outcome(runWorkEnded(origin, 'live', outcome ? null : says ?? 'No confirmed response'));
-  };
-  show({ pending:true });
-  try {
-    const r = await runConverted(D.estateProject, file, s.ide.estateInputs?.[path] ?? debugInput(file), {
-      // Only the converter's answer is held here. The run's own answer is the capability's, shown whatever it is.
-      run: (admission, admitted) => started(call, admitted ? stream : keptStream, admission, admitted).then((r) => admitted ? r : holder.command(admission.subject, r)),
-      admitted: run => {
-        live.id = run;
-        live.trace = traceOf();
-        live.phase = 'Running';
-        if (current()) fk.S.resolution = resolution.openProviderTrace(D, fk.S.resolution);
-        show({ pending:true, run });
-      } });
-    if (r.outcome) live.outcome = r.outcome; else live.phase = r.says ?? 'No confirmed response';
-    if (Object.hasOwn(r, 'answer')) live.answer = r.answer;
-    show(r);
-    ended(r.run, r.outcome, live.phase);
-  } catch (err) {
-    live.error = codeOf(err);
-    show({ failure:codeOf(err), run:D.kernelRun?.run });
-    ended(D.kernelRun?.run, null, live.error);
-  } finally {
-    live.pending = false;
-    if (live.trace) {
-      live.trace.ended = true;
-      live.trace.wait = '';
-      if (live.trace.follow && live.failed) stepTrace(live.trace, String(live.failed.index));
-      void live.render?.();
-    }
-    if (fk?.D.resolution === D) drawFrontend();
-  }
-}
-// @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
+// @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-request
 // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-live @scenario:report-replay
 /** One Send owns one session. A repaint, tab switch or layout change cannot
  * submit it twice. Closing or editing the circuit retires outstanding replies.
@@ -3687,19 +3452,14 @@ async function sendProjectRequest(D, s) {
       changeReport(p,ticker,p.mode);
     } catch (err) { p.failure = codeOf(err); drawFrontend(); return; }
   }
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
-  const token = {};
-  Object.assign(p, { token, pending:true, calls:[], result:null, trace:null, failure:'' });
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-request
+  const on = runs.follow(D, p), { current, show: update } = on;
+  Object.assign(p, { pending:true, calls:[], result:null, trace:null, failure:'' });
   drawFrontend();
-  const current = () => fk?.D.resolution === D && fk.S.resolution?.build?.preview?.token === token;
-  const update = (/** @type {any} */ fields) => {
-    if (!current()) throw Error('Request closed');
-    Object.assign(fk.S.resolution.build.preview, fields);
-    drawFrontend();
-  };
-  const close = (/** @type {{ outcome?: string, says?: any, run?: string, document?: any }} */ end) => {
-    void holder.outcome(pageEnded(D.project.id, end.run, end));
-    if (p.report) void holder.outcome(reportEnded(p.ticker, end.document, end.says));
+  // A replay makes no provider run, so only the report says what it came to.
+  const close = (/** @type {{ outcome?: string, says?: any, document?: any }} */ end) => {
+    void holder.outcome(pageEnded(D.project.id, undefined, end));
+    void holder.outcome(reportEnded(p.ticker, end.document, end.says));
   };
   // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:invalid-ticker
   if (p.report) {
@@ -3738,60 +3498,29 @@ async function sendProjectRequest(D, s) {
   const log = /** @type {any} */ ({}), from = { at:new Date().toISOString(), input:sha256(p.text), ...(s.build.scenario ? { scenario:s.build.scenario } : {}) };
   const ended = (/** @type {{ outcome?: string, error?: string }} */ end) =>
     showProject(D, attempted(D, fk.S.resolution, { ...from, ...requestEnded({ log, outcomes:p.page.source.outcomes, ...end }) }));
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
-  const observe = async (/** @type {any} */ progress) => {
-    if (!current()) throw Error('Request closed');
-    for (const trace of resolution.previewFrames(D, fk.S.resolution, progress)) {
-      update({ trace });
-      await new Promise(next => setTimeout(next, D.look.player.gap));
-    }
-  };
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request @scenario:provider-input @scenario:provider-answer
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-request @scenario:provider-input @scenario:provider-answer
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:provider-receipt
   // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-live
   // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:live-report @scenario:watch-children
-  //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
-  //   calls run-scenario-circuit → run-output.v1, scenario-run.v1
   try {
-    const result = await runRequest(p.page, p.text, {
-      read: (/** @type {string} */ path) => call(path).then(holder.read), observe, log,
-      invoke: async (/** @type {any} */ admission, /** @type {any} */ event, /** @type {(id:string)=>void} */ admitted) => {
-        if (!current()) throw Error('Request closed');
-        const live = /** @type {any} */ ({ ...event, request:true, pending:true, phase:'Running', trace:traceOf() });
-        const stream = projectStream(live, current);
-        try {
-          const receipt = await started(call, stream, admission, id => {
-            admitted(id);
-            live.id = id;
-            if (current()) update({ calls:[...fk.S.resolution.build.preview.calls, live] });
-          });
-          live.phase = receipt.code ?? 'Ended';
-          return receipt;
-        } finally {
-          live.pending = false;
-          live.trace.ended = true;
-          live.trace.wait = '';
-          if (current()) { drawFrontend(); void live.render(); }
-        }
-      }
-    });
-    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
+    const result = await runs.request(on, p, log);
+    // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-request
     // @capability:executive-report-ui (executive-report-page-request.v1 → executive-report-page-result.v1) @scenario:generated @scenario:partial
     //   @scenario:not-retained
-    await observe({ phase:'finish', steps:result.steps });
+    await on.observe({ phase:'finish', steps:result.steps });
     const document = p.report ? reportDocument(p,result) : null;
     update({ result, trace:null, pending:false, ...(document ? { document } : {}) });
-    close({ outcome:result.outcome, run:log.runs.at(-1)?.run, document });
+    if (p.report) void holder.outcome(reportEnded(p.ticker, document));
     // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-scenario-fixture @scenario:retain-attempt
     // A fixture can be written from this input and these answers, by the engineer's own press. Nothing of them is kept until then.
     D.build = { ...D.build, run:{ given:result.given, answers:log.answers } };
     ended({ outcome:result.outcome });
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:explain-run
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:explain-run
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:retain-attempt
   } catch (err) {
     if (!current()) return;
     update({ pending:false, failure:codeOf(err), trace:null });
-    close({ says:codeOf(err), run:log.runs?.at(-1)?.run });
+    if (p.report) void holder.outcome(reportEnded(p.ticker, null, codeOf(err)));
     ended({ error:codeOf(err) });
   }
 }
@@ -3996,7 +3725,7 @@ function projectPress(t) {
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-provider-binding @scenario:bind-estate-ports
   if (t === 'build:stage:bind' && D.takes && estateProviders(s.build?.spec?.providers ?? []).length)
     return void bindBuildPorts(D,s);
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-request
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-request
   if (t === 'build:send-request') return void sendProjectRequest(D,s);
   // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:request-experience
   if (t.startsWith('report:')) {
@@ -4026,7 +3755,7 @@ function projectPress(t) {
   if (t === 'build:load-project') return void loadProjectInput(D,s);
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-prior-run
   if (t.startsWith('history:')) return void openHistory(D,s,t.slice(8));
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-request @scenario:watch-request @scenario:run-converted
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:run-request @scenario:watch-request @scenario:run-converted
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-estate
   // Send the request the engineer edited beside a converted circuit (run-page.v1 run-request, watch-request): the root scenario runs
   // on the estate's kernel and is watched live on its circuit; any other runs in the local debugger. Nothing runs before this press.
@@ -4039,7 +3768,7 @@ function projectPress(t) {
     try { answers = JSON.parse(s.ide.estateInputs?.[file.path] ?? '{}').answers ?? {}; } catch { /* The kept debug input is not JSON: the request starts with no answers. */ }
     const input = JSON.stringify({ given, answers }, null, 2);
     fk.S.resolution = { ...s, ide: { ...s.ide, estateInputs: { ...s.ide.estateInputs, [file.path]: input } } };
-    if (runsOnKernel(D.estateProject, file)) return void runOnKernel(D, fk.S.resolution, file.path);
+    if (runsOnKernel(D.estateProject, file)) return void runs.converted(D, fk.S.resolution, file.path);
     fk.S.resolution = resolution.apply(D, fk.S.resolution, 'ide:open:' + file.path);
     return projectPress('ide:run');
   }
@@ -4070,9 +3799,9 @@ function projectPress(t) {
     const ide = { ...next.ide, estateInputs:{ ...next.ide.estateInputs, [s.ide.file]:D.repair.input } };
     return showProject(D,{ ...next, ide });
   }
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-converted
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:run-converted
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:confirm-estate-repair
-  if (t === 'ide:run-kernel' && D.estateProject?.converted) return void runOnKernel(D, s);
+  if (t === 'ide:run-kernel' && D.estateProject?.converted) return void runs.converted(D, s);
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:repair-provider
   if (D.repair && t === 'ide:compare-proposal') {
     const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
@@ -4129,8 +3858,8 @@ function projectPress(t) {
     void D.verbRun.render?.();
     return;
   }
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:watch-interactions
-  if (t === 'page:run') return void openLinkedPage(D, s);
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-interactions
+  if (t === 'page:run') return void runs.linked(D, s);
   // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-source
   if (t === 'experience:file' && D.componentEditor && !D.componentEditor.saving) {
     const path = /** @type {HTMLSelectElement} */ (root.querySelector('[data-component-source]')).value;
@@ -4147,7 +3876,7 @@ function projectPress(t) {
     if (!workspace.build) showProject(D,resolution.apply(D,workspace,'ide:visit:'+t.split(':')[2]));
     return;
   }
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:build-page-files
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:build-page-files
   // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:import-page
   //   calls estate-circuits → capability-operations.v1
   if (t === 'page-files' && D.takes && s.build?.iface === 'ui' && !s.build.created) {
@@ -4196,7 +3925,7 @@ function projectPress(t) {
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-step @scenario:write-scenario-fixture
   showProject(D, x, x.view !== s.view);
   if (/^build:(write|fixture-for):/.test(t) && x.build?.writing && x.build.writing !== s.build?.writing) revealWriting();
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:inspect-live @scenario:step-live
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:inspect-live @scenario:step-live
   if (x.inspection && x.inspection !== s.inspection) {
     const body = root.querySelector('.sr-hit-body');
     if (body) body.scrollTop = 0;
@@ -4368,7 +4097,7 @@ if (FRONTEND) {
   root.addEventListener('keydown', editorShortcut, true);
   // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:edit-sej @scenario:condition-breakpoint
   // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:write-feature
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:run-converted
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:run-converted
   for (const node of [root, dockSurface]) {
     node.addEventListener('input', e => {
       const el = /** @type {HTMLInputElement} */ (e.target);
@@ -4376,7 +4105,7 @@ if (FRONTEND) {
       if (el.dataset.t.startsWith('input:ask-field:') && !fk.D.resolution.kernelRun?.pending) delete fk.D.resolution.kernelRun;
       showProject(fk.D.resolution, resolution.typeIn(fk.S.resolution, el.dataset.t, el.value, fk.D.resolution));
     });
-    // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:inspect-live
+    // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:inspect-live
     node.addEventListener('keydown', e => {
       const el = /** @type {HTMLElement} */ (e.target);
       if (!fk?.D.resolution) return;
@@ -4385,7 +4114,7 @@ if (FRONTEND) {
         projectPress('page:back');
         return;
       }
-      // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:show-result
+      // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:show-result
       if (el.dataset.form?.startsWith('build-field:') && e.key === 'Enter' && !e.isComposing) {
         e.preventDefault();
         if (!e.repeat) projectPress('build:submit-page');
@@ -4436,7 +4165,7 @@ if (FRONTEND) {
     input.scrollBy(e.deltaX * unit, e.deltaY * unit);
   }, { passive: false });
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-file @scenario:rerun-repair
-  // @capability:run-page.v1 (software-manifest.v1 → page-run.v1) @scenario:step-live
+  // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:step-live
   root.addEventListener('change', e => {
     const el = /** @type {HTMLSelectElement} */ (e.target);
     if (fk?.D.resolution && el.hasAttribute('data-editor-fixture')) projectPress('ide:fixture:' + el.value);

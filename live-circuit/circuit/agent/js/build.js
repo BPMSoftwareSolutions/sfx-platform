@@ -1724,7 +1724,7 @@ export function buildWindows(D, s, ui) {
   const lights = src ? ui.lights(src, K, lit) : new Map(), runs = d.ran && src ? (src.examples ?? []).map((/** @type {any} */ f) => ({ f, r: runOf(D, src, f) })) : [];
   for (const { f, r } of runs) lights.set(`fixture:${f.label}`, `${r.holds ? 'lt-ok' : 'lt-fail'}${f.label === (b.debug ?? b.fixture) ? ' sr-drive' : ''}`);
   if (runs.length) lights.set('fixtures', runs.every(({ r }) => r.holds) ? 'lt-ok' : 'lt-fail');
-  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview?.page.request ? preview.failure || preview.problem || D.surface.workspace.words.pageReady : preview ? (preview.error ? D.surface.workspace.words[preview.error] : preview.page.form && !preview.pending ? D.surface.workspace.words.pageReady : D.surface.workspace.words.starting) : null);
+  const outcome = preview?.result?.outcome ?? preview?.trace?.text ?? (preview?.page.request ? preview.failure || preview.problem || D.surface.workspace.words.pageReady : preview ? (preview.error ? D.surface.workspace.words[preview.error] ?? preview.error : preview.page.form && !preview.pending ? D.surface.workspace.words.pageReady : D.surface.workspace.words.starting) : null);
   // Both views read the same observation. A different file, even a copy of
   // the same SEJ in the project, has no claim on this run.
   const activity = { lights, outcome: outcome ?? lit?.outcome, cursor: preview?.trace };

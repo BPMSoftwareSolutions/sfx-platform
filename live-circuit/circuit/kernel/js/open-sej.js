@@ -16,14 +16,17 @@ export async function openSej(file) {
     return controllerFactory(doc.module, { ...doc, modules, window, url: root + file })();
   }
   // A circuit compiled from its feature works its answer out by its own rules. It is asked with its input, in the order the feature gives it. One
-  // that calls providers is given what answers each, by name, after its input: they answer for the page as it stands at that call.
-  const kernelOf = (/** @type {Record<string, any>} */ hosts) => createKernel({ app, sources, profiles: hosts, hosts, synchronous: true, retainRuns: false });
+  // that calls providers is given what answers each, by name, after its input: they answer for the page as it stands at that call. A circuit
+  // written as async waits for each answer. Any other answers at once.
+  const kernelOf = (/** @type {Record<string, any>} */ hosts) => createKernel({ app, sources, profiles: hosts, hosts, synchronous: !original.async, retainRuns: false });
   const calls = Object.values(sources).some((/** @type {any} */ s) => s.steps.some((/** @type {any} */ x) => x.provider)), alone = kernelOf({});
-  return Object.fromEntries(Object.entries(original.out).map(([name, port]) => [name, (/** @type {any[]} */ ...args) => {
+  return Object.fromEntries(Object.entries(original.out).map(([name, port]) => {
     const { params } = original.construct.find((/** @type {any} */ c) => c.port === port);
-    const { run } = (calls ? kernelOf(args[params.length] ?? {}) : alone).raiseSync(port, Object.fromEntries(params.map((/** @type {any} */ p, /** @type {number} */ i) => [p.name, args[i]])));
     // An outcome the feature calls a failure is still its answer. Only a run that reached none has failed.
-    if (run.caught || !run.outcome) throw Error(`${name}: ${JSON.stringify(run.caught ?? run.outcome)}`);
-    return run.result;
-  }]));
+    const answered = (/** @type {any} */ { run }) => { if (run.caught || !run.outcome) throw Error(`${name}: ${JSON.stringify(run.caught ?? run.outcome)}`); return run.result; };
+    return [name, (/** @type {any[]} */ ...args) => {
+      const kernel = calls ? kernelOf(args[params.length] ?? {}) : alone, asked = Object.fromEntries(params.map((/** @type {any} */ p, /** @type {number} */ i) => [p.name, args[i]]));
+      return original.async ? kernel.raise(port, asked).then(answered) : answered(kernel.raiseSync(port, asked));
+    }];
+  }));
 }

@@ -353,6 +353,7 @@
   "held-document.v1": "frontend/contracts/interface/held-document.v1.schema.json",
   "read-answer-request.v1": "frontend/contracts/interface/read-answer-request.v1.schema.json",
   "read-answer.v1": "frontend/contracts/interface/read-answer.v1.schema.json",
+  "page-run-request.v1": "frontend/contracts/interface/page-run-request.v1.schema.json",
   "page-run.v1": "frontend/contracts/interface/page-run.v1.schema.json",
   "project-file-view.v1": "frontend/contracts/interface/project-file-view.v1.schema.json",
   "project-file.v1": "frontend/contracts/interface/project-file.v1.schema.json",

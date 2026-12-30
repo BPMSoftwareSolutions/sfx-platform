@@ -15,7 +15,7 @@ import { contracts, W as agentWords } from './data.js';
 import { sourceText } from './project-files.js';
 import { valuesOf, specificationOf } from './syntax.js';
 import { compileOf } from './build.js';
-import { portDeclaration } from './page-provider.js';
+import { pageRun, portDeclaration } from './page-provider.js';
 import { evaluate } from '../../sej/js/sej.js';
 
 export const ESTATE_FILE = 'scenarios/estate.json';
@@ -404,30 +404,43 @@ export const runsOnKernel = (project, file) => !!project?.converted && !!file?.e
 
 /**
  * Run a converted capability through the kernel, by name. The estate's converter says first which SEJ the estate holds now, for it and for
- * all it calls: where any differs from the project's, each is named and no run starts.
+ * all it calls: where any differs from the project's, each is named and no run starts (run-page.v1 run-converted, converted-moved-on).
  * @param {any} project @param {any} file @param {string} input
- * @param {{ run: (admission: any, admitted?: (id: string) => void) => Promise<any>, admitted?: (id: string) => void }} io
+ * @param {{ run: (admission: any, admitted?: (id: string) => void) => Promise<any>, admitted?: (id: string) => void, project?: string, inspect?: () => void,
+ *   shown?: (end: any) => any, ended?: (doc: any) => void }} io
  */
-export async function runConverted(project, file, input, { run, admitted = () => {} }) {
+export async function runConverted(project, file, input, { run, admitted = () => {}, ...io }) {
+  const { capabilityId, namespaceId } = file?.estate ?? {}, variants = file?.program?.doc?.then?.variants ?? [];
+  /** @type {any} */ let given = null, answer;
+  const lacks = /** @type {string[]} */ ([]);
+  try { given = convertedGiven(project, file, input); } catch (e) { lacks.push(/** @type {Error} */ (e).message); }
+  const end = await pageRun({ project: io.project ?? '', runs: 'converted capability', circuit: capabilityId ?? '', given, lacks, outcomes: variants,
+    keeps: (project?.pins ?? []).map((/** @type {any} */ p) => ({ namespaceId: p.namespaceId, capabilityId: p.capabilityId, sejDigest: p.sejDigest ?? null })) }, { ...io,
+    async compare({ capabilities }) {
+      const now = await run(hostAdmissionOf(CONVERTER, RUNS.namespace, { capabilities })), held = now.output?.contractId === CONVERTER + '-result.v1' && Array.isArray(now.output.capabilities);
+      return { code: now.code ?? null, capabilities: held ? now.output.capabilities.map((/** @type {any} */ c) => ({ namespaceId: c.namespaceId, capabilityId: c.capabilityId, sejDigest: c.sejDigest ?? null })) : null };
+    },
+    async run() {
+      const receipt = await run(inputAdmissionOf(capabilityId, namespaceId, { contract: file.program.doc.given.contract, schema: file.program.inputSchema }, given), admitted), at = { run: receipt.runId ?? null, provider: capabilityId };
+      if (!receipt.runId) return { ...at, stage: 'admission', says: receipt.code ?? 'The run was not admitted' };
+      if (!Object.hasOwn(receipt, 'output')) return { ...at, stage: 'receipt', says: receipt.code ?? 'No confirmed response' };
+      answer = { answer: receipt.output };
+      return { ...at, outcome: endReached(receipt.output, variants) };
+    } });
+  if (!end.run) throw Error(end.says);
+  return { run: end.run, outcome: end.outcome, classification: variants.find((/** @type {any} */ v) => v.id === end.outcome)?.classification ?? null, ...(end.says ? { says: end.says } : {}), ...answer };
+}
+/** The input as the capability's own contract takes it. @param {any} project @param {any} file @param {string} input */
+function convertedGiven(project, file, input) {
   if (!runsOnKernel(project, file)) throw Error('Open a converted circuit to run it.');
   if (file.error || canonical(file.value) !== canonical(file.program.source)) throw Error('The kernel runs the published SEJ. Revert this draft to run it.');
   let given;
   try { given = JSON.parse(input).given; } catch { throw Error('Check the JSON in My debug input'); }
-  const { inputSchema: schema, doc } = file.program, { capabilityId, namespaceId } = file.estate;
+  const { inputSchema: schema, doc } = file.program;
   if (!schema) throw Error('No input schema for this revision');
-  const wrong = validate(schema, given);
-  if (wrong.length) throw Error([doc.given.contract, wrong[0].at, wrong[0].message].filter(Boolean).join(' · '));
-  const now = (await run(hostAdmissionOf(CONVERTER, RUNS.namespace, { capabilities: [{ namespaceId, capabilityId }] })));
-  if (now.output?.contractId !== CONVERTER + '-result.v1' || !Array.isArray(now.output.capabilities)) throw Error('The estate’s SEJ could not be read, so nothing was run. ' + (now.code ?? ''));
-  const root = now.output.capabilities.filter((/** @type {any} */ c) => estatePinKey(c) === estatePinKey(file.estate));
-  const moved = now.output.capabilities.filter((/** @type {any} */ c) => !c.sejDigest || c.sejDigest !== project.pins.find((/** @type {any} */ p) => estatePinKey(p) === estatePinKey(c))?.sejDigest);
-  if (root.length !== 1 || root[0].sejDigest !== file.program.kept || moved.length)
-    throw Error('Nothing was run. The estate’s SEJ has changed since this project was made · ' + (moved.map((/** @type {any} */ c) => c.capabilityId).join(', ') || capabilityId));
-  const receipt = await run(inputAdmissionOf(capabilityId, namespaceId, { contract: doc.given.contract, schema }, given), admitted);
-  if (!receipt.runId) throw Error(receipt.code ?? 'The run was not admitted');
-  if (!Object.hasOwn(receipt, 'output')) return { run: receipt.runId, outcome: null, classification: null, says: receipt.code ?? 'No confirmed response' };
-  const outcome = endReached(receipt.output, doc.then.variants);
-  return { run: receipt.runId, outcome, classification: doc.then.variants.find((/** @type {any} */ v) => v.id === outcome)?.classification ?? null, answer: receipt.output };
+  const [wrong] = validate(schema, given);
+  if (wrong) throw Error([doc.given.contract, wrong.at, wrong.message].filter(Boolean).join(' · '));
+  return given;
 }
 
 /**

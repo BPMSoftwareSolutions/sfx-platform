@@ -844,6 +844,9 @@ With the staging CLI signed in, run
 It reads the visible project list and edit history, checks the saved Build files in memory and follows
 source links without admitting runs or writes. Also open each project in the signed-in client.
 Check the imported files and retained transformations there. An empty project explains its state.
+Whether a run starts and what it came to is decided by Run page's own circuit, `agent/js/run-page.sej.json`, written
+from its feature: change the rules or the cases there, never in the page. `pageRun` in `agent/js/page-provider.js` asks
+it, and `agent/js/page-runs.js` answers its providers in the page. Record a case from a run in the signed-in client.
 For [run-page.v1](../../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature),
 start a page and keep Live preview open. While a provider call is pending and after it returns, check
 Circuit and Circuit view against Scenario run. Float, resize, dock and select each tab. Check that the

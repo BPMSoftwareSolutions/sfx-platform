@@ -2525,7 +2525,7 @@ function formPage(W, preview) {
   const { pending, values, invalid, runId, error, result, page } = preview;
   const { form } = page, provider = page.bindings[0].provider;
   let body = '';
-  if (error || result?.failure) body = `<p role="alert">${esc(error ? W[error] : result.failure)}</p>`;
+  if (error || result?.failure) body = `<p role="alert">${esc(error ? W[error] ?? error : result.failure)}</p>`;
   else if (pending) body = `<p role="status">${esc(preview.trace?.text ?? W.pageWait)}</p><div class="sr-preview" hidden></div>`;
   else if (result) {
     const rows = result.rows.map((/** @type {any} */ row) => {
@@ -2593,7 +2593,7 @@ function scenarioRun(D, s) {
       const state = preview.failure || preview.problem || (r ? [...r.steps.filter((/** @type {any} */ x) => !x.skipped).map((/** @type {any} */ x) => x.name), r.outcome].join(' → ') : preview.trace?.text ?? 'Enter a request in Live preview.');
       return `<div class="sr-scen"><p class="ed-note" role="status">${esc(state)}</p></div>`;
     }
-    const status = preview.error ? W[preview.error] : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : preview.trace?.text ?? (preview.page.form && !preview.pending ? W.pageReady : W.starting);
+    const status = preview.error ? W[preview.error] ?? preview.error : r ? [r.kernel, ...r.steps.filter((/** @type {any} */ st) => !st.skipped).map((/** @type {any} */ st) => st.name), r.outcome].join(' · ') : preview.trace?.text ?? (preview.page.form && !preview.pending ? W.pageReady : W.starting);
     return `<div class="sr-scen"><p class="ed-note" role="status">${esc(status)}</p></div>`;
   }
   if (D.takes && s.build?.ran) {
@@ -3063,7 +3063,7 @@ export function resolutionPage(D, s) {
     const live = s.livePage;
     if (!s.ide.hidden) add('explorer', { html: explorerHtml(D, s.ide, projectFiles(D, workspaceApi(D, s)), { framed: true }) });
     add('application', { title: W.preview, sub: D.project.from.entry, close: 'page:stop',
-      html: live.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[live.error])}</p>` :
+      html: live.error ? `<p class="ed-note sr-win-note" role="alert">${esc(live.error)}</p>` :
         live.page ? '<div class="sr-preview"></div>' : `<p role="status">${esc(W.pageWait)}</p>` });
     add('page', { title: W.liveCircuit, sub: live.page?.profiles.embody.kernel,
       html: `<div class="sr-page-monitor">${pageMonitor(D, s)}</div>` });
@@ -3096,7 +3096,7 @@ export function resolutionPage(D, s) {
       add('application',{title:s.sourceOpen ? experience.source.label : experience.label,sub:D.estateProject.origin.runId,
         press:'experience:open',close:'experience:close',html:s.sourceOpen ? sourcePanel(D.estateProject,D.componentEditor ?? {},esc) : experienceHost('source',esc)});
     } else if (preview) {
-      const body = preview.page.request ? requestPanel(preview,D,s.build) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error])}</p>` : '<div class="sr-preview"></div>';
+      const body = preview.page.request ? requestPanel(preview,D,s.build) : preview.page.form ? formPage(W, preview) : preview.error ? `<p class="ed-note sr-win-note" role="alert">${esc(W[preview.error] ?? preview.error)}</p>` : '<div class="sr-preview"></div>';
       add('application', { title: W.preview, sub: preview.result?.outcome ?? (preview.page.request ? preview.page.title : preview.page.form && !preview.pending ? preview.page.form.title : preview.error ? '' : W.pageWait), press: 'build:preview', close: 'build:close-preview', html: body });
     }
     add('changes', { html: bw.changes });

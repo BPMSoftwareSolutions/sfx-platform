@@ -31,8 +31,8 @@ export function featuresOf() {
   const own = new Map(registry.interfaceBindings.map((/** @type {string} */ f) => [f, json(f)]).filter((/** @type {any} */ [, d]) => d.feature).map((/** @type {any} */ [f, d]) => [d.feature, { file: f, doc: d }]));
   return new Map([...registry.features, ...registry.interface].map((/** @type {string} */ file) => {
     const text = read(file), spec = featureOfGherkin(text).spec, mine = own.get(file);
-    // A scene's feature may hold the rules that work its circuit out: what it asks of each provider is then read from those rules.
-    if (registry.features.includes(file) && /^\s*#@/m.test(text)) spec.providers = [...spec.providers.filter((/** @type {any} */ p) => p.id === WORKED_OUT), ...providersAsked(spec, text)];
+    // A feature may hold the rules that work its circuit out: what it asks of each provider is then read from those rules.
+    if (/^\s*#@/m.test(text)) spec.providers = [...spec.providers.filter((/** @type {any} */ p) => p.id === WORKED_OUT), ...providersAsked(spec, text)];
     // A step the feature's own rules work out is the circuit's: it holds its consumer contract under the capability's name.
     const itself = (/** @type {string} */ id) => (id === WORKED_OUT ? spec.id.replace(/\.v\d+$/, '') : id);
     for (const p of spec.providers) p.id = itself(p.id);
@@ -182,7 +182,7 @@ const namesIn = (text) => [...new Set([...text.replace(/'[\w./-]+\.js#\w+'/g, "'
 const HELD = [
   [/\bfetched\(INDEX\)/, ['host-catalog-index']], [/\bfetched\(ACTIVE\)/, ['host-catalog-active']],
   [/\bprojectCommands\([^)]*\)\.keep\(/, ['send-agent-message']], [/\bprojectCommands\([^)]*\)\.start\(/, servedBy().map((/** @type {any} */ s) => s.id)],
-  [/\bOUTPUT_PATH\(/, ['run-reads']], [/\bpageAdmission\(/, ['run-scenario-circuit']], [/\bm\.runCircuits\b/, ['run-reads', 'estate-circuits']],
+  [/\bOUTPUT_PATH\(/, ['run-reads']], [/\brunBuilt\(/, ['run-scenario-circuit']], [/\bm\.runCircuits\b/, ['run-reads', 'estate-circuits']],
 ];
 /**
  * The providers a range of the page calls: by a path or a command its own code names, or through a function of a module it hands its

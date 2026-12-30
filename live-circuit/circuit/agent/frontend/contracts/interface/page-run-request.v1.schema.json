@@ -1,0 +1,49 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/page-run-request.v1.json",
+ "title": "Run a page: what Run is pressed on",
+ "description": "One press of Run in Project code: what it runs, and the input the engineer entered for it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "runs",
+  "circuit",
+  "given"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "page-run-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project the engineer opened."
+  },
+  "runs": {
+   "type": "string",
+   "enum": [
+    "built page",
+    "request",
+    "converted capability",
+    "linked page"
+   ],
+   "description": "What Run is pressed on."
+  },
+  "circuit": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The circuit it runs, by its name."
+  },
+  "given": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The input the engineer entered; null where the page takes none."
+  }
+ }
+}

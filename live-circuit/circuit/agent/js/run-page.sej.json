@@ -1,0 +1,2387 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/run-page.sej.json",
+  "feature": "agent/frontend/data/interface/run-page.v1.feature",
+  "module": {
+    "sources": {
+      "run-page": {
+        "id": "run-page",
+        "intent": "Run opens the saved page entry in Live preview. Opening a project checks the manifest without starting the application. A built page can draw a view or ask for input to its bound estate capability. A transformed page links its current SEJ to the saved module boundaries and runs on the frontend kerne",
+        "given": [
+          {
+            "name": "project",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "runs",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "built page",
+                "request",
+                "converted capability",
+                "linked page"
+              ]
+            }
+          },
+          {
+            "name": "circuit",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "given",
+            "type": "object",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "open",
+            "provider": "ide-js",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "runs": {
+                  "op": "path",
+                  "path": "runs"
+                },
+                "circuit": {
+                  "op": "path",
+                  "path": "circuit"
+                },
+                "given": {
+                  "op": "path",
+                  "path": "given"
+                }
+              }
+            }
+          },
+          {
+            "name": "ready",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "barred": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "path": "open.calls"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "kind"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "capability"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "stopped": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "open.lacks"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "object",
+                    "fields": {
+                      "stage": {
+                        "op": "literal",
+                        "value": "input"
+                      },
+                      "step": {
+                        "op": "literal",
+                        "value": null
+                      },
+                      "provider": {
+                        "op": "literal",
+                        "value": null
+                      },
+                      "says": {
+                        "op": "path",
+                        "path": "open.lacks.0"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "barred",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "stage": {
+                          "op": "literal",
+                          "value": "binding"
+                        },
+                        "step": {
+                          "op": "path",
+                          "from": "barred",
+                          "path": "step"
+                        },
+                        "provider": {
+                          "op": "path",
+                          "from": "barred",
+                          "path": "provider"
+                        },
+                        "says": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "barred",
+                              "path": "kind"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "platform"
+                            }
+                          },
+                          "then": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "path",
+                                  "from": "barred",
+                                  "path": "provider"
+                                },
+                                {
+                                  "op": "literal",
+                                  "value": " is an estate port, and a port runs only inside a published capability. Publish this circuit, then send it the request."
+                                }
+                              ]
+                            }
+                          },
+                          "else": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "literal",
+                                  "value": "Bind this provider in Project code · "
+                                },
+                                {
+                                  "op": "path",
+                                  "from": "barred",
+                                  "path": "provider"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "asks": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "stopped",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "nobody"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "runs"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "converted capability"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "the converter"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "length",
+                            "value": {
+                              "op": "path",
+                              "path": "open.calls"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "the estate"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "nobody"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "compare",
+            "provider": "convert-estate-capabilities",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ready.asks"
+              },
+              "right": {
+                "op": "literal",
+                "value": "the converter"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "request": {
+                  "op": "object",
+                  "fields": {
+                    "contractId": {
+                      "op": "literal",
+                      "value": "convert-estate-capabilities-request.v1"
+                    },
+                    "capabilities": {
+                      "op": "map",
+                      "from": {
+                        "op": "filter",
+                        "from": {
+                          "op": "path",
+                          "path": "open.keeps"
+                        },
+                        "as": "k",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "k",
+                            "path": "capabilityId"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "circuit"
+                          }
+                        }
+                      },
+                      "as": "k",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "namespaceId": {
+                            "op": "path",
+                            "from": "k",
+                            "path": "namespaceId"
+                          },
+                          "capabilityId": {
+                            "op": "path",
+                            "from": "k",
+                            "path": "capabilityId"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "port",
+            "provider": "estate-circuits",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ready.asks"
+              },
+              "right": {
+                "op": "literal",
+                "value": "the estate"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "calls": {
+                  "op": "path",
+                  "path": "open.calls"
+                }
+              }
+            }
+          },
+          {
+            "name": "bound",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "now": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "compare.capabilities"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "compare.capabilities"
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "moved": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "now",
+                    "path": ""
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "some",
+                      "from": {
+                        "op": "path",
+                        "path": "open.keeps"
+                      },
+                      "as": "k",
+                      "where": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "k",
+                            "path": "namespaceId"
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "namespaceId"
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "k",
+                              "path": "capabilityId"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "c",
+                              "path": "capabilityId"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "c",
+                                  "path": "sejDigest"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "string"
+                              }
+                            },
+                            "then": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "k",
+                                "path": "sejDigest"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "sejDigest"
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "held": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "moved",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "some",
+                    "from": {
+                      "op": "path",
+                      "from": "now",
+                      "path": ""
+                    },
+                    "as": "c",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "capabilityId"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "circuit"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "names": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "moved",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "join",
+                    "value": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "path",
+                        "from": "moved",
+                        "path": ""
+                      },
+                      "as": "m",
+                      "value": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "mIndex",
+                                "path": ""
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 0
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": ""
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": ", "
+                            }
+                          },
+                          {
+                            "op": "path",
+                            "from": "m",
+                            "path": "capabilityId"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "circuit"
+                  }
+                },
+                "changed": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "ready.asks"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "the converter"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": true
+                    },
+                    "else": {
+                      "op": "path",
+                      "from": "held",
+                      "path": ""
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "else": {
+                    "op": "object",
+                    "fields": {
+                      "stage": {
+                        "op": "literal",
+                        "value": "declaration"
+                      },
+                      "step": {
+                        "op": "literal",
+                        "value": null
+                      },
+                      "provider": {
+                        "op": "path",
+                        "path": "circuit"
+                      },
+                      "says": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "compare.capabilities"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "array"
+                          }
+                        },
+                        "then": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "literal",
+                                "value": "Nothing was run. The estate’s SEJ has changed since this project was made · "
+                              },
+                              {
+                                "op": "path",
+                                "from": "names",
+                                "path": ""
+                              }
+                            ]
+                          }
+                        },
+                        "else": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "literal",
+                                "value": "The estate’s SEJ could not be read, so nothing was run. "
+                              },
+                              {
+                                "op": "path",
+                                "path": "compare.code"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "reads": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "port.reads"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "port.reads"
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "chosen": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "open.calls"
+                  },
+                  "as": "c",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "step": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "step"
+                      },
+                      "provider": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "provider"
+                      },
+                      "inputs": {
+                        "op": "flat-map",
+                        "from": {
+                          "op": "filter",
+                          "from": {
+                            "op": "path",
+                            "from": "reads",
+                            "path": ""
+                          },
+                          "as": "r",
+                          "where": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "provider"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "provider"
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "r",
+                                  "path": "answers"
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "from": "c",
+                                  "path": "provider"
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "r",
+                                    "path": "contract"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "capability-operations.v1"
+                                  }
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "from": "r",
+                                        "path": "digest"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": "string"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "c",
+                                          "path": "digest"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": "null"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": true
+                                    },
+                                    "else": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "equals",
+                                        "left": {
+                                          "op": "path",
+                                          "from": "c",
+                                          "path": "digest"
+                                        },
+                                        "right": {
+                                          "op": "path",
+                                          "from": "r",
+                                          "path": "digest"
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "literal",
+                                        "value": true
+                                      },
+                                      "else": {
+                                        "op": "equals",
+                                        "left": {
+                                          "op": "path",
+                                          "from": "c",
+                                          "path": "digest"
+                                        },
+                                        "right": {
+                                          "op": "join",
+                                          "value": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "literal",
+                                                "value": "sha256:"
+                                              },
+                                              {
+                                                "op": "path",
+                                                "from": "r",
+                                                "path": "digest"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          }
+                        },
+                        "as": "r",
+                        "value": {
+                          "op": "filter",
+                          "from": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "inputs"
+                          },
+                          "as": "i",
+                          "where": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "i",
+                                "path": "authority"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "RESOLVED"
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "i",
+                                  "path": "state"
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": "RESOLVED"
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "path",
+                                  "from": "i",
+                                  "path": "schema"
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "c",
+                                          "path": "input"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": "null"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": true
+                                    },
+                                    "else": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "path",
+                                        "from": "c",
+                                        "path": "input"
+                                      },
+                                      "right": {
+                                        "op": "path",
+                                        "from": "i",
+                                        "path": "contract"
+                                      }
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "c",
+                                          "path": "result"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": "null"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": true
+                                    },
+                                    "else": {
+                                      "op": "includes",
+                                      "in": {
+                                        "op": "path",
+                                        "from": "i",
+                                        "path": "results"
+                                      },
+                                      "value": {
+                                        "op": "path",
+                                        "from": "c",
+                                        "path": "result"
+                                      }
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "unsure": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "from": "chosen",
+                    "path": ""
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "ready.asks"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "the estate"
+                      }
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "inputs"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "said": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "find",
+                    "from": {
+                      "op": "path",
+                      "from": "reads",
+                      "path": ""
+                    },
+                    "as": "r",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "provider"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "unsure",
+                        "path": "provider"
+                      }
+                    }
+                  },
+                  "path": {
+                    "op": "literal",
+                    "value": "code"
+                  }
+                },
+                "stopped": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "ready.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "from": "changed",
+                        "path": ""
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "unsure",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "object"
+                          }
+                        },
+                        "then": {
+                          "op": "object",
+                          "fields": {
+                            "stage": {
+                              "op": "literal",
+                              "value": "declaration"
+                            },
+                            "step": {
+                              "op": "path",
+                              "from": "unsure",
+                              "path": "step"
+                            },
+                            "provider": {
+                              "op": "path",
+                              "from": "unsure",
+                              "path": "provider"
+                            },
+                            "says": {
+                              "op": "join",
+                              "value": {
+                                "op": "array",
+                                "items": [
+                                  {
+                                    "op": "literal",
+                                    "value": "The declaration of "
+                                  },
+                                  {
+                                    "op": "path",
+                                    "from": "unsure",
+                                    "path": "provider"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "value": " is missing or has changed. Check its binding before running again."
+                                  },
+                                  {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "said",
+                                          "path": ""
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": "string"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "join",
+                                      "value": {
+                                        "op": "array",
+                                        "items": [
+                                          {
+                                            "op": "literal",
+                                            "value": " · "
+                                          },
+                                          {
+                                            "op": "path",
+                                            "from": "said",
+                                            "path": ""
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": ""
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "starts": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "stopped",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "NO"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "YES"
+                    }
+                  },
+                  "calls": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "chosen",
+                      "path": ""
+                    },
+                    "as": "c",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "step": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "step"
+                        },
+                        "provider": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "provider"
+                        },
+                        "scenario": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "inputs.0.scenario"
+                        },
+                        "contract": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "inputs.0.contract"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "run",
+            "provider": "run-scenario-circuit",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "bound.starts"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "runs": {
+                  "op": "path",
+                  "path": "runs"
+                },
+                "circuit": {
+                  "op": "path",
+                  "path": "circuit"
+                },
+                "given": {
+                  "op": "path",
+                  "path": "given"
+                },
+                "calls": {
+                  "op": "path",
+                  "path": "bound.calls"
+                }
+              }
+            }
+          },
+          {
+            "name": "came",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "reached": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "run.outcome"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "find",
+                    "from": {
+                      "op": "path",
+                      "path": "open.outcomes"
+                    },
+                    "as": "o",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "o",
+                        "path": "id"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "run.outcome"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                },
+                "stopped": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "bound.stopped"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "bound.stopped"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "run.says"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "stage": {
+                          "op": "path",
+                          "path": "run.stage"
+                        },
+                        "step": {
+                          "op": "path",
+                          "path": "run.step"
+                        },
+                        "provider": {
+                          "op": "path",
+                          "path": "run.provider"
+                        },
+                        "says": {
+                          "op": "path",
+                          "path": "run.says"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "reached",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "object",
+                        "fields": {
+                          "stage": {
+                            "op": "literal",
+                            "value": "outcome"
+                          },
+                          "step": {
+                            "op": "literal",
+                            "value": null
+                          },
+                          "provider": {
+                            "op": "literal",
+                            "value": null
+                          },
+                          "says": {
+                            "op": "literal",
+                            "value": "No outcome matched. Check the outcome conditions."
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "classification": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "stopped",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": null
+                    },
+                    "else": {
+                      "op": "path",
+                      "from": "reached",
+                      "path": "classification"
+                    }
+                  },
+                  "shows": {
+                    "op": "object",
+                    "fields": {
+                      "status": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "stopped",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "object"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "UNAVAILABLE"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "SHOWN"
+                        }
+                      },
+                      "project": {
+                        "op": "path",
+                        "path": "project"
+                      },
+                      "run": {
+                        "op": "path",
+                        "path": "run.run"
+                      },
+                      "outcome": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "stopped",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "object"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": null
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "reached",
+                          "path": "id"
+                        }
+                      },
+                      "says": {
+                        "op": "path",
+                        "from": "stopped",
+                        "path": "says"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "display",
+            "provider": "invocation-join",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "shows": {
+                  "op": "merge",
+                  "values": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "page-run.v1"
+                        }
+                      }
+                    },
+                    {
+                      "op": "path",
+                      "path": "came.shows"
+                    }
+                  ]
+                },
+                "classification": {
+                  "op": "path",
+                  "path": "came.classification"
+                },
+                "stopped": {
+                  "op": "path",
+                  "path": "came.stopped"
+                }
+              }
+            }
+          },
+          {
+            "name": "inspect",
+            "provider": "sej-editor",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "display.opens"
+              },
+              "right": {
+                "op": "literal",
+                "value": "the step it stopped at"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "shows": {
+                  "op": "merge",
+                  "values": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "page-run.v1"
+                        }
+                      }
+                    },
+                    {
+                      "op": "path",
+                      "path": "came.shows"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "merge",
+              "values": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "contractId": {
+                      "op": "literal",
+                      "value": "page-run.v1"
+                    }
+                  }
+                },
+                {
+                  "op": "path",
+                  "path": "came.shows"
+                }
+              ]
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "SHOWN",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "SHOWN"
+              }
+            }
+          },
+          {
+            "id": "UNAVAILABLE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNAVAILABLE"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "A heading is drawn",
+            "given": {
+              "project": "5e967f92-b2a9-1806-dead-eb94250f7e9c",
+              "runs": "built page",
+              "circuit": "hello-world",
+              "given": {
+                "region": "greeting",
+                "view": [
+                  {
+                    "tag": "h1",
+                    "text": "Hello, World!"
+                  }
+                ]
+              }
+            },
+            "answers": {
+              "open": {
+                "lacks": [],
+                "calls": [],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "GREETED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NO_REGION",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "run": {
+                "run": null,
+                "outcome": "GREETED",
+                "says": null,
+                "stage": "run",
+                "step": null,
+                "provider": null
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "run": null,
+                "outcome": "GREETED",
+                "says": null
+              }
+            }
+          },
+          {
+            "label": "The capability asked for is found",
+            "given": {
+              "project": "230354ec-ef78-e4e5-a0ff-8fff3ffe91dc",
+              "runs": "built page",
+              "circuit": "inspect-provider-revision",
+              "given": {
+                "capabilityId": "read-declared-identities"
+              }
+            },
+            "answers": {
+              "open": {
+                "lacks": [],
+                "calls": [
+                  {
+                    "step": "inspect",
+                    "provider": "read-capability-details",
+                    "kind": "capability",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "input": "capability-details-request.v1",
+                    "result": null
+                  }
+                ],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "INSPECTED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_FOUND",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "port": {
+                "reads": [
+                  {
+                    "provider": "read-capability-details",
+                    "answers": "read-capability-details",
+                    "contract": "capability-operations.v1",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "code": null,
+                    "inputs": [
+                      {
+                        "scenario": "read-capability-details",
+                        "authority": "RESOLVED",
+                        "state": "RESOLVED",
+                        "contract": "capability-details-request.v1",
+                        "schema": true,
+                        "results": [
+                          "capability-details.v1"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "run": {
+                "run": "2307861a-ea1e-c5b4-47b2-708290aeebe1",
+                "outcome": "INSPECTED",
+                "says": null,
+                "stage": "run",
+                "step": null,
+                "provider": null
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "run": "2307861a-ea1e-c5b4-47b2-708290aeebe1",
+                "outcome": "INSPECTED",
+                "says": null
+              }
+            }
+          },
+          {
+            "label": "The capability asked for is not in the estate",
+            "given": {
+              "project": "230354ec-ef78-e4e5-a0ff-8fff3ffe91dc",
+              "runs": "built page",
+              "circuit": "inspect-provider-revision",
+              "given": {
+                "capabilityId": "no-such-capability"
+              }
+            },
+            "answers": {
+              "open": {
+                "lacks": [],
+                "calls": [
+                  {
+                    "step": "inspect",
+                    "provider": "read-capability-details",
+                    "kind": "capability",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "input": "capability-details-request.v1",
+                    "result": null
+                  }
+                ],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "INSPECTED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_FOUND",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "port": {
+                "reads": [
+                  {
+                    "provider": "read-capability-details",
+                    "answers": "read-capability-details",
+                    "contract": "capability-operations.v1",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "code": null,
+                    "inputs": [
+                      {
+                        "scenario": "read-capability-details",
+                        "authority": "RESOLVED",
+                        "state": "RESOLVED",
+                        "contract": "capability-details-request.v1",
+                        "schema": true,
+                        "results": [
+                          "capability-details.v1"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "run": {
+                "run": "dd72260e-537c-12ab-28b0-650ceca7dc42",
+                "outcome": "NOT_FOUND",
+                "says": null,
+                "stage": "run",
+                "step": null,
+                "provider": null
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "run": "dd72260e-537c-12ab-28b0-650ceca7dc42",
+                "outcome": "NOT_FOUND",
+                "says": null
+              }
+            }
+          },
+          {
+            "label": "The declared identities are read",
+            "given": {
+              "project": "9aeb14bd-4933-d1ac-a3ee-fcf7a4aab1fd",
+              "runs": "converted capability",
+              "circuit": "read-declared-identities",
+              "given": {}
+            },
+            "answers": {
+              "open": {
+                "lacks": [],
+                "calls": [],
+                "keeps": [
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "accept-worker-handoff",
+                    "sejDigest": "sha256:96907929d45a2fdf2800840f2f9142dd15459eb0685b0dbdcdb61150c34c6063"
+                  },
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "admit-schema-family",
+                    "sejDigest": "sha256:71f86b48a1bcbc11ccffb432765054cfcdb0ee4381ad1f6e04c34c9135857d07"
+                  },
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "convert-estate-capabilities",
+                    "sejDigest": "sha256:10e5aadc6331d495057d98127248871d8b8e0d5c61bb1387548434bfe5b69cd6"
+                  },
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "diagnose-run-failure",
+                    "sejDigest": "sha256:43c82f217644f03d52b1ccae7063ea924324659c736e64a7ce02f93832f7c795"
+                  },
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "read-declared-identities",
+                    "sejDigest": "sha256:45875340cb2db97efe00f0ce2510559d48fa2d2636e29858eb13d34c0f9bf977"
+                  },
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "sql-database-reader",
+                    "sejDigest": "sha256:47675c08bca2eaf68efad1220574075acae7deb317aac7c20e68334afe44cde1"
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "NO_MATCH",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "READ",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "STALE_CATALOG",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "compare": {
+                "code": null,
+                "capabilities": [
+                  {
+                    "namespaceId": "sidefx:capabilities",
+                    "capabilityId": "read-declared-identities",
+                    "sejDigest": "sha256:45875340cb2db97efe00f0ce2510559d48fa2d2636e29858eb13d34c0f9bf977"
+                  }
+                ]
+              },
+              "run": {
+                "run": "6800d801-7e3a-6ced-6d13-fa162546c1a5",
+                "outcome": "READ",
+                "says": null,
+                "stage": "run",
+                "step": null,
+                "provider": "read-declared-identities"
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "run": "6800d801-7e3a-6ced-6d13-fa162546c1a5",
+                "outcome": "READ",
+                "says": null
+              }
+            }
+          },
+          {
+            "label": "A request is answered",
+            "given": {
+              "project": "4aea7bb9-84bd-459a-cefc-8c2f8be6e548",
+              "runs": "request",
+              "circuit": "read-one-capability",
+              "given": {
+                "capabilityId": "read-declared-identities"
+              }
+            },
+            "answers": {
+              "open": {
+                "lacks": [],
+                "calls": [
+                  {
+                    "step": "inspect",
+                    "provider": "read-capability-details",
+                    "kind": "capability",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "input": "capability-details-request.v1",
+                    "result": "capability-details.v1"
+                  }
+                ],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "READ",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_FOUND",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "port": {
+                "reads": [
+                  {
+                    "provider": "read-capability-details",
+                    "answers": "read-capability-details",
+                    "contract": "capability-operations.v1",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "code": null,
+                    "inputs": [
+                      {
+                        "scenario": "read-capability-details",
+                        "authority": "RESOLVED",
+                        "state": "RESOLVED",
+                        "contract": "capability-details-request.v1",
+                        "schema": true,
+                        "results": [
+                          "capability-details.v1"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "run": {
+                "run": "d0392655-adcf-d0f3-b91f-50357d2e6b1c",
+                "outcome": "READ",
+                "says": null,
+                "stage": "outcome",
+                "step": "inspect",
+                "provider": "read-capability-details"
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "run": "d0392655-adcf-d0f3-b91f-50357d2e6b1c",
+                "outcome": "READ",
+                "says": null
+              }
+            }
+          },
+          {
+            "label": "A request that is not JSON",
+            "given": {
+              "project": "4aea7bb9-84bd-459a-cefc-8c2f8be6e548",
+              "runs": "request",
+              "circuit": "read-one-capability",
+              "given": null
+            },
+            "answers": {
+              "open": {
+                "lacks": [
+                  "Enter a valid JSON request."
+                ],
+                "calls": [
+                  {
+                    "step": "inspect",
+                    "provider": "read-capability-details",
+                    "kind": "capability",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "input": "capability-details-request.v1",
+                    "result": "capability-details.v1"
+                  }
+                ],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "READ",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_FOUND",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "UNAVAILABLE",
+              "check": {
+                "status": "UNAVAILABLE",
+                "run": null,
+                "outcome": null,
+                "says": "Enter a valid JSON request."
+              }
+            }
+          },
+          {
+            "label": "A request with the wrong kind of value",
+            "given": {
+              "project": "4aea7bb9-84bd-459a-cefc-8c2f8be6e548",
+              "runs": "request",
+              "circuit": "read-one-capability",
+              "given": null
+            },
+            "answers": {
+              "open": {
+                "lacks": [
+                  "Check capabilityId · is not string"
+                ],
+                "calls": [
+                  {
+                    "step": "inspect",
+                    "provider": "read-capability-details",
+                    "kind": "capability",
+                    "digest": "053aa395281b41ad13aa1df7d8556dcfe7270661c4cb700c340872a9636d33e1",
+                    "input": "capability-details-request.v1",
+                    "result": "capability-details.v1"
+                  }
+                ],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "READ",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_FOUND",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "UNAVAILABLE",
+              "check": {
+                "status": "UNAVAILABLE",
+                "run": null,
+                "outcome": null,
+                "says": "Check capabilityId · is not string"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "project",
+            "run",
+            "outcome",
+            "says"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "page-run.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "SHOWN",
+                "UNAVAILABLE"
+              ]
+            },
+            "project": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$",
+              "maxLength": 80
+            },
+            "run": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "outcome": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "says": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "run-page": {
+          "says": "runPage",
+          "source": "run-page",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "runPage",
+      "async": true,
+      "out": {
+        "runPage": "run-page"
+      },
+      "construct": [
+        {
+          "port": "run-page",
+          "type": "function",
+          "params": [
+            {
+              "name": "project",
+              "mode": "value"
+            },
+            {
+              "name": "runs",
+              "mode": "value"
+            },
+            {
+              "name": "circuit",
+              "mode": "value"
+            },
+            {
+              "name": "given",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

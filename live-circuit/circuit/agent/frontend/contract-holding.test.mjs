@@ -20,6 +20,7 @@ import { runBatch } from '../js/remaining.js';
 import { saveSnapshot } from '../js/github-project.js';
 import { CONVERTER, convertEstate, estateChoices } from '../js/estate-project.js';
 import { estatePort } from '../js/page-provider.js';
+import { pageRuns } from '../js/page-runs.js';
 import * as H from '../js/contract-holding.js';
 import { readAnswer } from '../js/read-answer.js';
 
@@ -516,13 +517,14 @@ test('a press in a project is held before anything is admitted, and the reason s
 test('a request sent twice while its ticker is held is run once, and its report comes back as it was', async () => {
   const answer = { status: 'GENERATED', delivery: { content: '# Report' } };
   const preview = /** @type {any} */ ({ page: { request: true, source: { outcomes: [] } }, report: {}, mode: 'live', ticker: 'NVDA', text: '{}' });
-  const state = { build: { preview } }, D = { project: { id: 'p-1' }, look: { player: { gap: 0 } } }, fk = { D: { resolution: D }, S: { resolution: state } }, p = page();
-  let runs = 0;
-  const run = ofPage(['sendProjectRequest'], { fk, holder: p.holder, ...H, call: async () => ({ status: 200, body: {} }), buildPreview: () => preview, reportSource: () => ({ handler: 'page-provider.js#runRequest' }), reportInput: () => ({ ticker: 'NVDA' }), changeReport() {}, drawFrontend() {},
-    runRequest: async (/** @type {any} */ _, /** @type {any} */ __, /** @type {any} */ io) => { runs++; Object.assign(io.log, { runs: [{ run: 'run-1' }], answers: {} }); return { outcome: 'GENERATED', steps: [], given: {} }; },
-    reportDocument: () => ({ answer, issue: '' }), sha256, showProject() {}, attempted() {}, requestEnded() {}, resolution: { previewFrames: () => [] }, codeOf: (/** @type {any} */ e) => e.message });
+  const state = { build: { preview } }, D = { project: { id: 'p-1' }, look: { player: { gap: 0 } }, surface: { workspace: { words: {} } } }, fk = { D: { resolution: D }, S: { resolution: state } }, p = page();
+  let sent = 0;
+  const runs = pageRuns({ now: () => fk, root: {}, call: async () => ({ status: 200, body: {} }), holder: p.holder, draw() {} });
+  const run = ofPage(['sendProjectRequest'], { fk, holder: p.holder, ...H, buildPreview: () => preview, reportSource: () => ({ handler: 'page-provider.js#runRequest' }), reportInput: () => ({ ticker: 'NVDA' }), changeReport() {}, drawFrontend() {},
+    runs: { follow: (/** @type {any} */ D, /** @type {any} */ p) => ({ ...runs.follow(D, p), observe: async () => {} }), request: async (/** @type {any} */ _, /** @type {any} */ __, /** @type {any} */ log) => { sent++; Object.assign(log, { runs: [{ run: 'run-1' }], answers: {} }); return { outcome: 'GENERATED', steps: [], given: {} }; } },
+    reportDocument: () => ({ answer, issue: '' }), sha256, showProject() {}, attempted() {}, requestEnded() {}, codeOf: (/** @type {any} */ e) => e.message });
   await Promise.all([run.sendProjectRequest(D, state), run.sendProjectRequest(D, state)]);
-  assert.equal(runs, 1);
+  assert.equal(sent, 1);
   assert.equal(preview.pending, false);
   assert.equal(preview.failure, '');
   assert.equal(preview.document.answer, answer);
@@ -560,8 +562,8 @@ test('an outcome that doesn’t hold is told and nothing else: the work, its res
 });
 
 test('each command whose answer is held is one the page admits, and the page holds a run’s own answer nowhere', () => {
-  const source = text('../retirement/agent/js/page.js');
+  const source = text('js/page-runs.js');
   assert.deepEqual(Object.keys(answers).sort(), ['arrange-agent-conversation', 'ask-system-one', 'convert-estate-capabilities', 'keep-agent-attachment', 'read-code-into-circuit', 'resume-agent-turn', 'send-agent-message', 'stop-agent-turn', 'withdraw-agent-message']);
   // The run an engineer asks of a converted capability shows its answer whatever it is, the held commands run as capabilities included.
-  assert.match(source, /\.then\(\(r\) => admitted \? r : holder\.command\(admission\.subject, r\)\)/);
+  assert.match(source, /\.then\(\(r\) => \(admitted \? r : holder\.command\(admission\.subject, r\)\)\)/);
 });

@@ -434,7 +434,7 @@ export function editorData(D, s, api) {
     circuits: all.filter(f => f.sc).length, features: all.filter(f => f.kind === 'feature').length,
     count: files[P.manifest]?.value.files.length, verified: s.verified.includes(s.rev) && !Object.keys(ide.edits).length,
     digest: file.digest.slice(7,19), feature: file.feature && basename(file.feature), steps: file.value?.steps?.length,
-    calls: file.calls?.length, via: ide.via, caller: ide.frames.length > 1 ? basename(ide.frames.at(-2).path) : ide.caller && basename(ide.caller),
+    calls: file.calls?.length, via: ide.via, caller: ide.frames.length > 1 ? basename(ide.frames.at(-2).path) : ide.calledFrom && basename(ide.calledFrom),
     compare: ide.compare, source: span?.path, range: span?.lines.join('–'), commit: span?.commit?.slice(0,10), operation: span?.operation,
     value: spec && step ? fact(step, spec.value) : null, focus: ide.focus, dirty: ide.edits[file.path] != null,
     problems: file.error ? 1 : 0, suggestion: ide.suggestions[0]?.value, suggestionSource: ide.suggestions[0]?.from,
@@ -461,12 +461,13 @@ function debugData(D, ide, files) {
     ...screenFacts('screen', screen?.facts), ...screenFacts('prior', screenAt(ide, 1)?.facts) };
 }
 
-/** Keep tab history and files independent of which circuit is on the canvas.
+/** Keep tab history and files independent of which circuit is on the canvas. The page copies this state on its kernel, which refuses a field
+ * named `caller` (page-sej.test.mjs), so where a file was opened from is `calledFrom`.
  * @param {any} ide @param {any} f @param {string} [focus] */
 export function selectFile(ide, f, focus = '') {
   const dir = f.path.split('/')[0];
   return { ...ide, enabled: true, file: f.path, tabs: [...new Set([...ide.tabs, f.path])],
-    expanded: [...new Set([...ide.expanded, dir])], focus, compare: false, span: null, caller: null, via: null,
+    expanded: [...new Set([...ide.expanded, dir])], focus, compare: false, span: null, calledFrom: null, via: null,
     highlight:null, suggestions: [], message: '', fixture: null, result: null, frames: [], last: null, ...SESSION, editing: null };
 }
 
@@ -725,7 +726,7 @@ export function workspaceAction(D, s, api, target) {
     }
     case 'follow': {
       const edge = file.calls.find((/** @type {any} */ c) => c.operation === arg);
-      return change({ ...selectFile(ide,files[edge.target]), caller:file.path, via:arg });
+      return change({ ...selectFile(ide,files[edge.target]), calledFrom:file.path, via:arg });
     }
     case 'compare': {
       const span = api.span(file.sc, ide.focus);

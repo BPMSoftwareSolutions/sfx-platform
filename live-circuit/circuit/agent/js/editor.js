@@ -342,7 +342,7 @@ export function editorHtml(D,s,api,diagnostic,o={}) {
       ${passive?'':pointsHtml(D,ide,files)}
       ${passive?'':consoleHtml(D,ide,f)}
       <footer><span>${esc(frame?W.paused:dirty?W.working:f.editable||ide.repairPath===f.path?W.editable:W.readOnly)}</span>
-       ${ide.caller?'<span>'+esc(W.caller)+' '+esc(basename(ide.caller))+' · '+esc(ide.via)+'</span>':''}
+       ${ide.calledFrom?'<span>'+esc(W.caller)+' '+esc(basename(ide.calledFrom))+' · '+esc(ide.via)+'</span>':''}
        <span>${esc(api.world.label)} · ${esc(f.digest.slice(7,19))}</span>
        ${manifest||passive||ide.diagram===f.path?'':'<span data-editor-line>'+esc(W.line)+' 1</span>'}<span>${esc(ide.diagram===f.path&&!passive?W.circuitView:f.language.toUpperCase())}</span></footer>
     </div></div>`;

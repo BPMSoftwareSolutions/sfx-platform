@@ -15,6 +15,7 @@ import { sha256 } from '../sej/js/declaration.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 import { featuresOf, json, servesOf } from './frontend/interface-binding.mjs';
 import { closureOf } from './js/converted.js';
+import { selectFile } from './js/project-files.js';
 
 const FILE = 'agent/js/page.js';
 const read = (/** @type {string} */ f) => fs.readFileSync(path.join(CIRCUIT, f), 'utf8').replaceAll('\r\n', '\n');
@@ -72,6 +73,14 @@ test('a page whose parts do not join is refused: a circuit in two of them, a por
   assert.notDeepEqual(holds({ ...first, module: { ...first.module, trace } }), []);
   const { feature, ...unnamed } = first;
   assert.notDeepEqual(holds(unnamed), []);
+});
+
+test('what the workspace holds of an open file has no field the page\'s kernel refuses to copy', () => {
+  // The page copies this state at every press that changes it. A refused name stops the press with nothing said on the screen.
+  const refused = /const blocked = new Set\((\[[^\]]*\])\)/.exec(read('kernel/js/controller.js'))?.[1] ?? '';
+  assert.match(refused, /'caller'/);
+  const open = selectFile({ tabs: [], expanded: [] }, { path: 'circuits/a.sej.json' });
+  assert.deepEqual(Object.keys(open).filter((name) => refused.includes(`'${name}'`)), []);
 });
 
 test('the page names each file it opens later, and the kernel it was held to', () => {

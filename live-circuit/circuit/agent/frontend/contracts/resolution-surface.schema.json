@@ -1004,7 +1004,6 @@
       "pageReady",
       "pageInvalid",
       "pageInvalidBinding",
-      "pageUnavailable",
       "pageFailed",
       "pageRun",
       "pageTarget",
@@ -1507,10 +1506,6 @@
        "minLength": 1
       },
       "pageInvalidBinding": {
-       "type": "string",
-       "minLength": 1
-      },
-      "pageUnavailable": {
        "type": "string",
        "minLength": 1
       },

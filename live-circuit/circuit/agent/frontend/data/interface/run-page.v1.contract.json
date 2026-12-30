@@ -37,7 +37,7 @@
    "kind": "module",
    "side": "micro-frontend",
    "consumes": [
-    "software-manifest.v1",
+    "page-run-request.v1",
     "capability-operations.v1",
     "convert-estate-capabilities-result.v1",
     "component-source.v1"
@@ -80,7 +80,7 @@
    ],
    "proven": {
     "by": "render",
-    "says": "run-page.test.mjs holds the build, its request and its stale bindings; converted-project.test.mjs holds a converted capability’s run."
+    "says": "circuits.test.mjs holds each run the feature’s circuit starts or refuses; run-page.test.mjs holds the build, its request and its stale bindings; converted-project.test.mjs holds a converted capability’s run."
    }
   },
   {
@@ -89,7 +89,7 @@
    "kind": "platform",
    "side": "backend",
    "consumes": [
-    "software-manifest.v1",
+    "page-run-request.v1",
     "scenario-run-request.v1"
    ],
    "produces": [
@@ -182,7 +182,8 @@
    "side": "micro-frontend",
    "consumes": [
     "run-output.v1",
-    "circuit-selection.v1"
+    "circuit-selection.v1",
+    "page-run.v1"
    ],
    "produces": [
     "component-source.v1"
@@ -249,7 +250,7 @@
    "kind": "platform",
    "side": "backend",
    "consumes": [
-    "software-manifest.v1"
+    "page-run-request.v1"
    ],
    "produces": [
     "capability-operations.v1"
