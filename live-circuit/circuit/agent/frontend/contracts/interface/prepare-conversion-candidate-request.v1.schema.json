@@ -1,0 +1,90 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/prepare-conversion-candidate-request.v1.json",
+ "title": "Prepare a conversion candidate: what is asked",
+ "description": "One import at its exact commit, every file of it, and what the reader has answered so far.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "repository",
+  "commit",
+  "entry",
+  "files",
+  "read"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "prepare-conversion-candidate-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][-A-Za-z0-9]{0,63}$",
+   "description": "The project that holds the import."
+  },
+  "repository": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+   "description": "The repository it was imported from, as its owner and name."
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$",
+   "description": "The exact commit it was imported at."
+  },
+  "entry": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The file the project opens first."
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "Every file of the import, as its path and its text."
+  },
+  "read": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "digest",
+     "status",
+     "left"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "left": {
+      "type": "array"
+     }
+    }
+   },
+   "description": "What the reader has answered so far for each file. It is empty at the start."
+  }
+ }
+}

@@ -16,6 +16,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Build and run the software from a source run](../live-circuit/circuit/agent/frontend/data/interface/run-project.v1.feature)
 - [Start a project in Project code](../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature)
 - [Read a project file as SEJ JSON or as a circuit](../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature)
+- [Prepare what Transform starts from, from code alone](../live-circuit/circuit/agent/frontend/data/interface/prepare-conversion-candidate.v1.feature)
 - [Arrange the windows of the workspace](../live-circuit/circuit/agent/frontend/data/resolution/features/arrange-workspace.v1.feature)
 - [Build software from a new SEJ project](../live-circuit/circuit/agent/frontend/data/resolution/features/build-software.v1.feature)
 - [Transform a repository into canonical features and monotonic scenario circuits](../live-circuit/circuit/agent/frontend/data/resolution/features/transform-repository.v1.feature)

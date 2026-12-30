@@ -113,7 +113,7 @@ export async function buildPort(provider, read) {
 }
 
 /** @param {string} provider @param {(url:string)=>Promise<any>} read */
-async function resolvedPort(provider, read) {
+export async function resolvedPort(provider, read) {
   if (!/^[a-z][a-z0-9-]{0,199}$/.test(provider)) throw Error('Invalid capability name');
   const d = await read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations');
   const options = d?.scenarios?.flatMap((/** @type {any} */ s) => s.authority?.state === 'RESOLVED'

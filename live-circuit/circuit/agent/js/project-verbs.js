@@ -94,8 +94,10 @@ async function documentText(io, project, ref) {
   return doc.text;
 }
 
+/** Where the index of an import's candidate is kept: with the project, under the commit it was read at. @param {any} D */
+export const candidateFile = D => 'scenarios/candidates/' + D.project.from.commit + '/index.json';
 /** @param {any} D */
-const candidateIndex = D => D.snapshot?.files?.['scenarios/candidates/' + D.project.from.commit + '/index.json'];
+const candidateIndex = D => D.snapshot?.files?.[candidateFile(D)];
 
 /** Bind only the chosen root's resolved request and terminal result. Keep the other roles intact.
  * @param {any} D @param {any} pin @param {any} ops */
@@ -190,9 +192,11 @@ async function candidateInput(D, binding, request, io) {
     if (typeof text !== 'string' || sha256(text) !== ref.digest) throw stale();
     return text;
   };
-  if (!a.feature?.path || typeof files[a.feature.path] !== 'string' || sha256(files[a.feature.path]) !== a.feature.digest)
-    throw Error('Missing or changed feature · ' + (a.feature?.path ?? 'candidate.json'));
-  const text = files[a.feature.path];
+  // An import may hold several features. The first is the one a run made before that carries.
+  const features = (a.features ?? [a.feature]).map((/** @type {any} */ f) => {
+    if (!f?.path || typeof files[f.path] !== 'string' || sha256(files[f.path]) !== f.digest) throw Error('Missing or changed feature · ' + (f?.path ?? 'candidate.json'));
+    return { path: f.path, digest: f.digest, text: files[f.path] };
+  });
   const sources = Object.create(null), paths = new Set();
   let app, steps = 0;
   for (const m of a.modules) {
@@ -213,7 +217,7 @@ async function candidateInput(D, binding, request, io) {
   if (problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), proposal).length) throw Error('INVALID_PROPOSAL');
   // This is the only place where the complete, verified archive is in hand.
   // Keep the text available to the IDE without changing a retained admission.
-  io.feature?.({path:a.feature.path, digest:a.feature.digest, text});
+  for (const f of features) io.feature?.(f);
   io.proposal?.(proposal);
   const reading = { ...request, request: proposal, inputRevision, inventory: proposal.files.length,
     unread: proposal.files.filter(f => !paths.has(f.path)).map(f => f.path), feature: a.feature, candidate: refs.compiled };

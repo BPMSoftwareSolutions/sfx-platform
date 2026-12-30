@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/extract-file-mechanics-result.v1.json",
+ "title": "Extract a file’s mechanics: the answer",
+ "description": "A file as SEJ circuits, or the next range set aside, or why it can’t be read. The estate owns this contract. This says what this tool reads of it.",
+ "type": "object",
+ "required": [
+  "contractId",
+  "status",
+  "path",
+  "digest",
+  "left",
+  "file"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "extract-file-mechanics-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "minLength": 1
+  },
+  "why": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "path": {
+   "type": "string",
+   "minLength": 1
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "left": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "object",
+    "required": [
+     "line",
+     "end"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer"
+     },
+     "end": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "file": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "Its circuits, its ports, its exports and its imports."
+  }
+ }
+}

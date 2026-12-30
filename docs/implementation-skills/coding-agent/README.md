@@ -869,6 +869,14 @@ What a project is made from, when it opens and why there is none is decided by S
 What a press on a project's file comes to, and why it stops, is decided by View a project file's own circuit,
 `agent/js/view-project-file.sej.json`, the same way. `agent/js/project-file-presses.js` answers its providers in the page.
 
+What Transform starts from is decided by [Prepare a conversion candidate](../../../live-circuit/circuit/agent/frontend/data/interface/prepare-conversion-candidate.v1.feature)'s
+own circuit, `agent/js/prepare-conversion-candidate.sej.json`, the same way. Transform asks it when the project keeps no
+candidate yet. It reads each imported file by rule through the estate, writes a feature for each action it finds, and
+names every range no rule covers. `agent/js/conversion-candidate.js` answers its providers in the page. It saves the
+candidate's index and the provider binding in one edit, so a project never holds one without the other. The next press
+uses what was saved. To change what counts as an action, or the words of a written feature, change the rules in that
+feature, never the page.
+
 ## Replace the page's circuits, one feature at a time
 
 Most of the page's circuits follow the code function by function. Three tools help one designed circuit take over a

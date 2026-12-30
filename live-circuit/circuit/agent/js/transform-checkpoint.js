@@ -22,6 +22,14 @@ const transformScopeOf = (D,binding) => ({
   sourceRevision:D.project.revisions[0].id, binding:hash(binding)
 });
 
+// @capability:view-project-file.v1 @scenario:transform-from-code
+/** Whether the last run was asked before the imported code was read. It then holds nothing a run on the candidate can reuse.
+ * @param {any} D @param {any} binding */
+export function askedBeforeReading(D,binding) {
+  const { candidate, ...asked } = binding;
+  return !!candidate && D.checkpoint?.scope?.binding === hash(asked);
+}
+
 /** Read the project-owned pointer and the immutable, digest-addressed revision it selected.
  * @param {any} D @param {string|undefined} text */
 export function checkpointOf(D,text) {

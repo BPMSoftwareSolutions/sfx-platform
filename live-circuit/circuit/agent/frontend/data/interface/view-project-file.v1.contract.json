@@ -173,6 +173,7 @@
     "provider-receipt",
     "bind-transform-provider",
     "transform-feature-first",
+    "transform-from-code",
     "resume-feature-first",
     "recover-transform",
     "resume-transform",
@@ -431,7 +432,8 @@
     "save-repair",
     "estate-compiler",
     "compile-with-cases",
-    "compiler-stopped"
+    "compiler-stopped",
+    "transform-from-code"
    ],
    "given": [
     "the estate’s current model"

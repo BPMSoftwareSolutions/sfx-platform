@@ -19,6 +19,39 @@ copy of each can serve both roles. For a changed module such as `js/audio.js`,
 retain both versions and the mapping between them. A missing prepared version
 requires targeted recovery. Keep every unrelated verified operation.
 
+## What a press does now
+
+Since December 30, Transform starts on a repository that holds only code. Its first press works through six stages:
+
+1. **Reads the code by rule.** The page names each file while the estate's reader works on it. No model is asked.
+2. **Names what no rule covers.** Each range is listed with its file, its lines and the reason.
+3. **Writes the features.** There is one for each function that an event or an outside caller starts. Each says the code doesn't show who uses it or why.
+4. **Keeps the candidate.** Its two documents are kept by digest and read back. The project then saves the index and the provider binding in one edit.
+5. **Compiles each feature** into an unbound scaffold. A scaffold gives no credit for any step.
+6. **Runs Transform.** No second press is needed, and the next press uses what was saved.
+
+The [Prepare a conversion candidate feature](../../live-circuit/circuit/agent/frontend/data/interface/prepare-conversion-candidate.v1.feature)
+decides stages 1 to 4. Its circuit is a project of its own in Project code and isn't declared in the estate.
+
+These presses were made in the signed-in app on staging:
+
+| Repository | Files | Features written | Ranges no rule covers | Reading took | Transform's run |
+| --- | --- | --- | --- | --- | --- |
+| tiny-svg-editor at `fe49bb40` | 2 | 2 | 0 | 1 minute | [`f57104ca`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=f57104ca-b3ba-6a64-3b6c-378a4d4475a1&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `SCENARIO_EVIDENCE_REQUIRED`, 104 steps unassigned |
+| fpa-score at `ab81f4d5` | 1 | 4 | 4 | 2 minutes | [`6dc02775`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=6dc02775-fc61-6ea7-a74e-6c376fcc0171&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `SCENARIO_EVIDENCE_REQUIRED`, 76 steps unassigned |
+| mp3-editor at `a00e534f`, opened at `js/helpers.js` | 11 | 63 | listed by file and line | 12 minutes | [`9b7cea15`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=9b7cea15-9191-3c31-c1ba-6e23cad658bf&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `BINDING_EVIDENCE_REQUIRED`, 6,688 steps unassigned |
+
+**What stays open:**
+
+- **No step is placed yet.** `SCENARIO_EVIDENCE_REQUIRED` is the published agent's own answer. It needs a decision that
+  places the steps, and nothing makes one.
+- **The opening file has to do something.** The agent binds a repository only when its opening file runs code as it opens.
+  `js/helpers.js` only shares functions, so the agent answered `BINDING_EVIDENCE_REQUIRED`.
+- **A large repository is slow to read.** The published reader sets aside one uncovered range for each read, so a file with
+  many of them is read many times. If the press is interrupted while it reads, the next one starts again.
+- **Two reasons stop a press before anything is kept.** Either the reader can't read the file the project opens, or
+  nothing starts the code. The page says which.
+
 ## Why mp3-editor stopped
 
 **Start with [where Transform stops](mp3-editor/where-transform-stops/README.md), 2026-12-26.** It names the deciding step in

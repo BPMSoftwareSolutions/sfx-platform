@@ -209,7 +209,7 @@ export function tracePanel(live, esc, scope, checkpoint,project,camera) {
       ${live.request ? esc(t.rows.filter((/** @type {any} */ r) => r.type === 'Scenario').length + ' scenario visits') : ''}
       ${btn('hide','Close trace')}</header>
     <div class="sr-trace-summary" role="status"><div>Run ${esc(live.id)} · ${esc(live.outcome || live.error || live.phase)}</div>
-      ${live.progress ? `<div>${esc(live.progress)}</div>` : ''}
+      ${live.progress ? live.progress.split('\n').map((/** @type {string} */ l) => `<div>${esc(l)}</div>`).join('') : ''}
       ${t.notice ? `<p role="status">${esc(t.notice)}</p>` : ''}${selected ? `<strong>${esc(selected.stack.join(' → '))}</strong>
       <div>${esc([selected.type,selected.operation,selected.status,selected.reason,Number.isFinite(selected.duration) ? selected.duration.toFixed(1) + ' ms' : ''].filter(Boolean).join(' · '))}</div>` : 'Waiting for operation evidence'}
       ${live.error ? `<p role="alert">${esc([live.error,live.failed?.operation,live.failed?.reason].filter(Boolean).join(' · '))}</p>` : ''}</div>

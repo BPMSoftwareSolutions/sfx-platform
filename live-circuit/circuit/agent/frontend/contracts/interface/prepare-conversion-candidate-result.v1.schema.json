@@ -1,0 +1,199 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/prepare-conversion-candidate-result.v1.json",
+ "title": "Prepare a conversion candidate: the answer",
+ "description": "The index of a candidate kept under the project, or what is left to read, or why there is none. What no rule could read is named each time.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "why",
+  "project",
+  "commit",
+  "sourceRevision",
+  "read",
+  "index",
+  "features",
+  "open",
+  "counts"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "prepare-conversion-candidate-result.v1"
+  },
+  "status": {
+   "enum": [
+    "PREPARED",
+    "MORE_TO_READ",
+    "NOT_PREPARED"
+   ]
+  },
+  "why": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The file or the step that stopped it, where none was made."
+  },
+  "project": {
+   "type": "string"
+  },
+  "commit": {
+   "type": "string"
+  },
+  "sourceRevision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The digest of every file of the import together."
+  },
+  "read": {
+   "type": "array",
+   "description": "What the reader has answered for each file, passed on to the next pass.",
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "digest",
+     "status",
+     "left"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "status": {
+      "enum": [
+       "EXTRACTED",
+       "LEFT",
+       "WAITING",
+       "NOT_READ"
+      ]
+     },
+     "why": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "left": {
+      "type": "array"
+     }
+    }
+   }
+  },
+  "index": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The index that names both documents by digest, as the project keeps it."
+  },
+  "features": {
+   "type": "array",
+   "description": "One feature for each action, written from the lines that carry it out.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "of",
+     "path",
+     "starts",
+     "text"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "of": {
+      "type": "string",
+      "description": "The file its code is in."
+     },
+     "path": {
+      "type": "string"
+     },
+     "starts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "open": {
+   "type": "array",
+   "description": "What no rule could read, and each function nothing named starts.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "line",
+     "end",
+     "reason"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "line": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 1
+     },
+     "end": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "counts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "files",
+    "read",
+    "circuits",
+    "steps"
+   ],
+   "properties": {
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "read": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "circuits": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "steps": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}

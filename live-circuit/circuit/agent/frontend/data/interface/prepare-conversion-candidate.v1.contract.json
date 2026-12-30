@@ -1,0 +1,177 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Transform starts from a candidate: the imported code as SEJ, with a feature for each action in it. This contract holds its preparation to the code alone.",
+ "feature": "frontend/data/interface/prepare-conversion-candidate.v1.feature",
+ "service": {
+  "id": "prepare-conversion-candidate",
+  "title": "Prepare a conversion candidate",
+  "consumer": "An engineer",
+  "goal": "I press Transform on a repository that holds only code. I see what was read, what no rule could read, and a feature for each action.",
+  "surface": "Transform in Project code, on an imported repository.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page runs the circuit compiled from this feature. Its rules decide what is read next, what each feature says and why it stops.",
+    "by": [
+     "prepare-conversion-candidate"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The estate encodes the text, reads each file into circuits by rule and keeps both documents under the project.",
+    "by": [
+     "sql-database-reader",
+     "extract-file-mechanics",
+     "project-store-v2"
+    ]
+   }
+  ],
+  "boundaries": "One circuit, compiled from its feature. It asks no model, and it admits nothing: the evidence says so."
+ },
+ "consumers": [
+  {
+   "id": "prepare-conversion-candidate",
+   "word": "Conversion candidate",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "prepare-conversion-candidate-request.v1",
+    "sql-database-reader-result.v1",
+    "extract-file-mechanics-result.v1",
+    "project-store-v2-result.v1"
+   ],
+   "produces": [
+    "prepare-conversion-candidate-result.v1"
+   ],
+   "serves": [
+    "prepare",
+    "write-features",
+    "read-on",
+    "name-gaps",
+    "not-read",
+    "entry-not-read",
+    "nothing-starts",
+    "not-kept"
+   ],
+   "given": [
+    "every file of one import, and what the reader has answered so far"
+   ],
+   "when": [
+    "Transform asks for the candidate of an import"
+   ],
+   "then": [
+    "each action has a feature, each clause of it names its line, and both documents read back as they were saved"
+   ],
+   "never": [
+    "say what the code does not say",
+    "leave out a range no rule could read",
+    "call a candidate admitted"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the estate answered in a run."
+   }
+  },
+  {
+   "id": "sql-database-reader",
+   "word": "Database reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "prepare-conversion-candidate-request.v1"
+   ],
+   "produces": [
+    "sql-database-reader-result.v1"
+   ],
+   "serves": [
+    "prepare",
+    "read-on"
+   ],
+   "given": [
+    "the text of the files, or the archive, as one value"
+   ],
+   "when": [
+    "the circuit asks for it encoded or compressed"
+   ],
+   "then": [
+    "the bytes come back with the digest the database worked out from them"
+   ],
+   "never": [
+    "read or write a table"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the estate answered in a run."
+   }
+  },
+  {
+   "id": "extract-file-mechanics",
+   "word": "File reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "prepare-conversion-candidate-request.v1"
+   ],
+   "produces": [
+    "extract-file-mechanics-result.v1"
+   ],
+   "serves": [
+    "prepare",
+    "write-features",
+    "read-on",
+    "name-gaps",
+    "not-read",
+    "entry-not-read",
+    "nothing-starts"
+   ],
+   "given": [
+    "one file, the files it may import, and the ranges already set aside"
+   ],
+   "when": [
+    "the circuit asks for the file as circuits"
+   ],
+   "then": [
+    "the file’s circuits come back, or the next range no rule covers, or why it can’t be read"
+   ],
+   "never": [
+    "write a circuit no rule produced"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the estate answered in a run."
+   }
+  },
+  {
+   "id": "project-store-v2",
+   "word": "Project documents",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "prepare-conversion-candidate-request.v1"
+   ],
+   "produces": [
+    "project-store-v2-result.v1"
+   ],
+   "serves": [
+    "prepare",
+    "not-kept"
+   ],
+   "given": [
+    "a document’s text, kind and digest, under a project the engineer owns"
+   ],
+   "when": [
+    "the circuit keeps it or reads it back"
+   ],
+   "then": [
+    "the exact text kept under that digest comes back"
+   ],
+   "never": [
+    "keep text whose digest is not the one named"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel. Each case holds what the estate answered in a run."
+   }
+  }
+ ]
+}

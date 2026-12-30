@@ -7,6 +7,10 @@ Dated record, December 26, 2026, staging, source `a00e534f`. Subordinate to [`do
 **Transform expects a feature it should be writing.** It then checks for decisions that nothing in it makes.
 Today it can't turn legacy code into an SEJ project.
 
+**What changed on December 30.** Transform now reads the code and writes the features itself, so items 1 and 2 of
+[what has to change](#what-has-to-change) are done. [What a press does now](../../README.md#what-a-press-does-now) has the
+runs. Item 4 is still open: Transform answers `SCENARIO_EVIDENCE_REQUIRED` with no step placed.
+
 ## What the platform recorded
 
 These values were read back from staging with the estate's own reads (`read-run-trace-chunks`, `read-run-output`,
@@ -66,8 +70,8 @@ Use these to plan. Never report them as run evidence.
 
 ## What has to change
 
-1. **Read the code first.** Transform starts from the code alone and never asks for a feature.
-2. **Write the features.** It works out each action a person can take and writes one canonical feature for it. What it
+1. **Read the code first.** Done December 30. Transform starts from the code alone and never asks for a feature.
+2. **Write the features.** Done December 30. It works out each action a person can take and writes one canonical feature for it. What it
    can't work out stays listed, with the reason.
 3. **Compile and scaffold.** The Gherkin compiler turns each feature into its circuit by rule.
 4. **Bind and account.** The deterministic tools bind the providers. The accounting counts what is placed and names what is open.

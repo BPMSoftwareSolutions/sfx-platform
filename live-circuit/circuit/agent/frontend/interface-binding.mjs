@@ -56,7 +56,7 @@ export function lawOf(F, consumers, all = [F]) {
   say(by.size === consumers.length, 'a consumer is named twice');
   // A step the feature's own rules work out is the circuit itself. Where no consumer holds a contract under its name, it is nobody's to declare.
   const own = new Set(F.providers.filter((/** @type {any} */ p) => p.spec === WORKED_OUT && !by.has(p.id)).map((/** @type {any} */ p) => p.step)), asked = F.providers.filter((/** @type {any} */ p) => !own.has(p.step));
-  const table = asked.map((/** @type {any} */ p) => p.id), tagged = new Set(F.scenarios.flatMap((/** @type {any} */ x) => x.providers));
+  const table = [...new Set(asked.map((/** @type {any} */ p) => p.id))], tagged = new Set(F.scenarios.flatMap((/** @type {any} */ x) => x.providers));
   say(JSON.stringify([...tagged].sort()) === JSON.stringify([...table].sort()), `its table declares ${table.filter((/** @type {string} */ p) => !tagged.has(p)).join(', ') || 'nothing'} unused and leaves ${[...tagged].filter((p) => !table.includes(p)).join(', ') || 'nothing'} undeclared`);
   for (const p of asked) {
     const c = by.get(p.id);
@@ -85,8 +85,8 @@ export function lawOf(F, consumers, all = [F]) {
   const decides = consumers.filter((c) => c.produces.includes(OUT));
   // Where the consumer that decides the outcome is a step of the feature, each outcome's condition reads that step, or one the feature's own
   // rules work out from it, and no other.
-  const step = F.providers.find((/** @type {any} */ p) => p.id === decides[0]?.id)?.step;
-  if (step) for (const o of F.outcomes) if (o.decidedBy) say(o.decidedBy.step === step || own.has(o.decidedBy.step), `${o.id} is decided by ${o.decidedBy.step}, and ${decides[0].id} (${step}) decides ${OUT}`);
+  const steps = F.providers.filter((/** @type {any} */ p) => p.id === decides[0]?.id).map((/** @type {any} */ p) => p.step);
+  if (steps.length) for (const o of F.outcomes) if (o.decidedBy) say(steps.includes(o.decidedBy.step) || own.has(o.decidedBy.step), `${o.id} is decided by ${o.decidedBy.step}, and ${decides[0].id} (${steps.join(', ')}) decides ${OUT}`);
   say(decides.length === 1, `${OUT} is decided by ${decides.map((c) => c.id).join(', ') || 'nothing'}, and one consumer decides an outcome`);
   say(S.some((c) => c.side === 'micro-frontend' && (c.consumes.includes(OUT) || c.produces.includes(OUT))), `${OUT} reaches the engineer through no module of the page`);
   return off;
@@ -112,6 +112,7 @@ const ADMITS = {
   'page-provider.js#compileSavedFeature provider': ['compile-gherkin'], 'page-provider.js#runRequest provider': ['run-scenario-circuit'],
   'sources.js#requestOf command[action]': ['read-public-source-repository'], 'sources.js#requestOf command.public': [],
   'page-provider.js#checkRequest b.provider': [],
+  'conversion-candidate.js#prepareCandidate provider': ['sql-database-reader', 'extract-file-mechanics', 'project-store-v2'],
   'project-verbs.js#runProjectVerb b.provider': ['transformation-agent', 'assemble-software', 'verify-scenario', 'publish-project-scenarios', 'run-scenario-circuit'],
   'transform-checkpoint.js#recoverTransform b.provider': ['transformation-agent'], 'transform-checkpoint.js#checkedCall port.provider': ['transformation-agent'],
   // The input a declaration takes, put in its envelope: what is admitted is said where it is called.

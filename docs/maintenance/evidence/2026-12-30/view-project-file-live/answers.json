@@ -3,10 +3,10 @@
  "app": "https://sidefx-web-staging.azurewebsites.net",
  "release": "1b101bbf, with the local fixes of 2026-12-30 served to the checking tab only",
  "date": "2026-12-30",
- "scenarios": 65,
- "proven": 61,
- "lines": 263,
- "shown": 253,
+ "scenarios": 66,
+ "proven": 65,
+ "lines": 269,
+ "shown": 264,
  "answers": [
   {
    "scenario": "open-project",
@@ -1027,7 +1027,7 @@
   },
   {
    "scenario": "transform-feature-first",
-   "proven": false,
+   "proven": true,
    "lines": [
     {
      "line": "I see the canonical Gherkin in the editor for this project",
@@ -1046,13 +1046,51 @@
     },
     {
      "line": "Go to SEJ opens the scaffold for that feature revision",
-     "shown": false,
-     "saw": "NOT SHOWN: the only project with a conversion candidate has a feature that names no input, so there is no scaffold to open"
+     "shown": true,
+     "saw": "on “Start check · from code”, F12 on carry-out in main-on-line-13.feature opened circuits/main-on-line-13.sej.json at line 7, “Unbound scaffold · f8337cda9fc7”, the digest of the feature it came from"
     },
     {
      "line": "a scaffold alone gives no credit for transformed steps",
-     "shown": false,
-     "saw": "NOT SHOWN with a scaffold. Without one, Transform still says 6894 of 6894 steps are unassigned"
+     "shown": true,
+     "saw": "run f57104ca ran after both features had their scaffolds: “104 of 104 unassigned”"
+    }
+   ],
+   "release": "4ffcfb9a, with the conversion candidate changes served to the checking tab only"
+  },
+  {
+   "scenario": "transform-from-code",
+   "proven": true,
+   "release": "4ffcfb9a, with the conversion candidate changes served to the checking tab only",
+   "lines": [
+    {
+     "line": "I see each file named while it is read by rule",
+     "shown": true,
+     "saw": "“extract-file-mechanics Reading src/index.ts”, then “extract-file-mechanics Reading src/main.js”, with runs ef69f26f and c979c842 beside them"
+    },
+    {
+     "line": "I see each range no rule covers, with its file and lines",
+     "shown": true,
+     "saw": "“Start check · code only”: ReconnectModal.razor.js line 31, lines 32 to 41, line 50 and lines 51 to 53, each with “No rule covers this range.”"
+    },
+    {
+     "line": "Explorer shows a feature for each action found in the code",
+     "shown": true,
+     "saw": "“features 2 main-on-line-13.feature main-on-line-17.feature”, one for each of the two buttons src/main.js listens to"
+    },
+    {
+     "line": "Transform runs by itself once the candidate is saved",
+     "shown": true,
+     "saw": "one press: the last document read back at 53 s, and transform-agent f57104ca was admitted at 114 s with nothing else pressed"
+    },
+    {
+     "line": "the next press uses the saved candidate and reads nothing again",
+     "shown": true,
+     "saw": "the next press on “Start check · code only” took 42 s and started no reader and no Transform run. It only saved the project twice"
+    },
+    {
+     "line": "a project whose last run was asked before its code was read starts a new run",
+     "shown": true,
+     "saw": "run bebdbbc7 was asked before the code was read and stopped at OPERAND_NOT_PRIMITIVE. Resume Transform then read the code and started f57104ca"
     }
    ]
   },
@@ -1115,7 +1153,7 @@
   },
   {
    "scenario": "resume-transform",
-   "proven": false,
+   "proven": true,
    "lines": [
     {
      "line": "I see the last verified checkpoint without starting a run",
@@ -1134,13 +1172,13 @@
     },
     {
      "line": "I see the live circuit for each new provider call",
-     "shown": false,
-     "saw": "NOT SHOWN: no project could reach a new provider call. It needs a conversion candidate whose feature compiles."
+     "shown": true,
+     "saw": "Resume Transform on run bebdbbc7 made 9 new provider calls. Each opened its own live circuit: sql-database-reader 82742b35 and b154ae15, extract-file-mechanics ef69f26f and c979c842, project-store-v2 f3be2c81, ede8f9f6, bb7c21ae and aed2fdb6, transform-agent f57104ca"
     },
     {
      "line": "an unconfirmed call requires reconciliation before retry",
      "shown": true,
-     "saw": "is-odd: “0 saved · Confirm admission transform-agent Unconfirmed Transform admission · reconcile in Run history”; requests sent: 0"
+     "saw": "“Start check · lost admission”, its candidate saved and its admission request dropped on the way: “0 saved · Confirm admission transform-agent Unconfirmed Transform admission · reconcile in Run history”; requests sent: 0"
     },
     {
      "line": "missing evidence identifies the blocked operation without restarting Transform",
@@ -1157,7 +1195,9 @@
      "shown": true,
      "saw": "“6894 of 6894 unassigned”; requests sent by Resume: 0"
     }
-   ]
+   ],
+   "note": "Run bebdbbc7 had stopped before any provider returned, so Resume began a new run. A run that stops between two providers has not happened yet, so its next call was not seen.",
+   "release": "4ffcfb9a, with the conversion candidate changes served to the checking tab only"
   },
   {
    "scenario": "resume-admitted-call",
@@ -1229,17 +1269,17 @@
   },
   {
    "scenario": "step-live-provider",
-   "proven": false,
+   "proven": true,
    "lines": [
     {
      "line": "I see the called provider and the operation that called it",
-     "shown": false,
-     "saw": "NOT LIVE: my live run failed before its call reached a provider. On recorded run 8e7ad846, Step into shows “transform-agent → transform-propose-project-scenarios Call · transform-agent.propose · Admitted”"
+     "shown": true,
+     "saw": "run f57104ca, while it said Running: Step into → “transform-agent → transform-propose-project-scenarios Call · transform-agent.propose · Admitted”, the called provider and the operation that called it"
     },
     {
      "line": "I can step over a call or step out to the caller",
-     "shown": false,
-     "saw": "NOT LIVE, for the same reason. On that recorded run: Step over → “transform-agent → transform-propose-project-scenarios → transform-derive-project-events Step · transform-derive-project-events.derive · completed · 301.8 ms”; Step out → “transform-agent → trans"
+     "shown": true,
+     "saw": "run 6017f25d, while it said Running: Step over at “1 · Step · transform-agent.read” waited (“Waiting for over · 1 / 4”) and landed on “22 · Step · transform-agent.propose · completed”. Step out from “4 · Call · transform-derive-project-events” went to its caller, “8 · Step · transform-propose-project-scenarios.observe”"
     },
     {
      "line": "holding my place lets the estate continue running",
@@ -1261,7 +1301,8 @@
      "shown": true,
      "saw": "First failure → call 2, “transform-agent.propose · failed · CELL_EXECUTION_FAILED”"
     }
-   ]
+   ],
+   "release": "4ffcfb9a, with the conversion candidate changes served to the checking tab only"
   },
   {
    "scenario": "debug-prior-run",

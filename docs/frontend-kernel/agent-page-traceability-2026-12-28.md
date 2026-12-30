@@ -355,19 +355,11 @@ On December 29, one circuit written from [the View a project file feature](../..
 
 #### Every scenario in the signed-in app, December 30
 
-Each Then and And line of the 65 scenarios was checked in the signed-in app on staging, at release `1b101bbf`. The repairs below were served to the checking tab only. 61 scenarios hold on every line, and 253 of the 263 lines were shown. [What each line showed](../maintenance/evidence/2026-12-30/view-project-file-live/answers.json) is kept with the run and revision it came from.
+Each Then and And line was checked in the signed-in app on staging, at release `1b101bbf`. Four scenarios were still open. The [conversion candidate](#prepare-what-transform-starts-from-december-30) then closed three of them, checked at release `4ffcfb9a`. It also added a scenario, `transform-from-code`. The repairs below were served to the checking tab only. 65 of the 66 scenarios now hold on every line, and 264 of the 269 lines were shown. [What each line showed](../maintenance/evidence/2026-12-30/view-project-file-live/answers.json) is kept with the run and revision it came from.
 
-Four scenarios are still open:
+One scenario is still open. `confirm-estate-repair` needs a repair published in the estate, and none of its five lines was shown.
 
-| Scenario | Lines not shown | What it needs |
-|---|---|---|
-| `transform-feature-first` | The scaffold opens from the feature, and gives no credit for steps | A conversion candidate whose feature compiles |
-| `resume-transform` | The live circuit for each new provider call | The same |
-| `step-live-provider` | The called provider, and stepping over or out of its call, while it runs. Recorded runs show both | The same |
-| `confirm-estate-repair` | All five | A repair published in the estate |
-
-- **Nothing in the product makes a conversion candidate.** Transform's first step needs one, so a newly imported repository always stops at `transform-agent.propose` with `CELL_EXECUTION_FAILED`. Only one project holds a candidate, and its feature names no input contract, so it doesn't compile. This is the gap to close next.
-- **`resume-admitted-call` was shown for a Transform's first provider call.** A resumed Transform's next call was never reached, for the same reason.
+**A run that stops between two providers was never seen.** Resume Transform's new calls were shown after a run that stopped before any provider returned. `resume-admitted-call` was shown for a Transform's first provider call.
 
 Twelve lines failed because of a defect. Each one has a failing case beside its scenario, and is repaired:
 
@@ -387,3 +379,14 @@ Twelve lines failed because of a defect. Each one has a failing case beside its 
 | Resume said only `CAPABILITY_NOT_FOUND` | It now names the operation and the provider it blocks |
 
 The platform provider and saved fixture cases use [the project as staging kept it](../maintenance/evidence/2026-12-30/estate-conversion/provider-port.json.gz).
+
+### Prepare what Transform starts from, December 30
+
+Transform's first step needs a conversion candidate: the code as SEJ, a feature for each action, and both kept by digest. Nothing in the product made one, so every newly imported repository stopped there. [Prepare a conversion candidate](../../live-circuit/circuit/agent/frontend/data/interface/prepare-conversion-candidate.v1.feature) now does.
+
+- **One circuit decides.** It is written from the feature's rules. It says what is read, what counts as an action, how each feature is worded and why a press stops. No model writes any of it.
+- **The browser's part is code.** [`conversion-candidate.js`](../../live-circuit/circuit/agent/js/conversion-candidate.js) answers the circuit's three providers for the signed-in engineer and saves its answer. It is 60 lines.
+- **The cases are recorded runs.** Seven of the 8 scenarios have one. `not-kept` has none, because no document has failed to read back.
+- **It is a project of its own** in Project code, and isn't declared in the estate.
+
+[What a Transform press does now](../transform-agent/README.md#what-a-press-does-now) has the repositories it was tried on and what is still open.

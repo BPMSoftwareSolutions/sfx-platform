@@ -63,7 +63,8 @@ import * as resolution from './resolution-view.js';
 import { buildPreview, buildRequest, assembleRequest, buildPress, canonicalBuild } from './build.js';
 import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
 import { transformRequestOf, projectInputShape } from './project-experience.js';
-import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
+import { CHECKPOINT, askedBeforeReading, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
+import { prepareCandidate } from './conversion-candidate.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
 import { observeProvider, stepTrace, traceOf, recordedRun } from './transform-debug.js';
 import { CONVERTER, ESTATE_FILE, askGiven, estateWorkspace, loadEstate, runsOnKernel, compareProposal } from './estate-project.js';
@@ -1543,6 +1544,39 @@ async function projectVerb(D, verb, recover = false) {
     projectStream(live,current,events);
     void live.render();
   };
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-from-code @scenario:resume-transform
+  //   @scenario:step-live-provider
+  // @capability:prepare-conversion-candidate.v1 (prepare-conversion-candidate-request.v1 → prepare-conversion-candidate-result.v1) @scenario:prepare
+  //   @scenario:read-on @scenario:name-gaps @scenario:not-read @scenario:entry-not-read @scenario:nothing-starts @scenario:not-kept
+  //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+  //   calls extract-file-mechanics → extract-file-mechanics-result.v1
+  //   calls project-store-v2 → project-store-v2-result.v1
+  //   calls sql-database-reader → sql-database-reader-result.v1
+  const admit = async (/** @type {any} */ admission, /** @type {string} */ operation, /** @type {(id:string)=>Promise<void>} */ admitted = async () => {}) => {
+    if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
+    live.provider = admission.subject;
+    live.recorded = false;
+    show(operation);
+    let kept = Promise.resolve();
+    try {
+      return await started(call,projectStream(live,current),admission,id => {
+        live.id = id;
+        live.trace = traceOf();
+        if (current()) fk.S.resolution = resolution.openProviderTrace(D,state());
+        show(operation);
+        kept = admitted(id);
+        void kept.catch(() => {});
+      });
+    } finally { await kept; }
+  };
+  const readCode = async () => {
+    const providerText = await prepareCandidate(base, {
+      read:estateRead, invoke:admit, keep:(/** @type {any[]} */ edits) => keepVerified(base,edits,current),
+      passed:(/** @type {string} */ says) => { live.progress = says; show('Reading the code'); }
+    });
+    for (const target of [base,D]) Object.assign(target,{ providerText,editsIn:base.editsIn });
+    Object.assign(live,{ provider:bindingOf(base,'transform').provider,id:undefined,trace:undefined,operation:undefined });
+  };
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:resume-transform @scenario:resume-admitted-call
   //   @scenario:recover-transform
   // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
@@ -1574,21 +1608,7 @@ async function projectVerb(D, verb, recover = false) {
       },
       async invoke(/** @type {any} */ admission, /** @type {string} */ operation, /** @type {(id:string)=>Promise<void>} */ admitted) {
         await checkSnapshot(base);
-        if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
-        live.provider = admission.subject;
-        live.recorded = false;
-        live.trace = traceOf();
-        show(operation);
-        let kept = Promise.resolve();
-        try {
-          return await started(call,projectStream(live,current),admission,id => {
-            live.id = id;
-            if (current()) fk.S.resolution = resolution.openProviderTrace(D,state());
-            show(operation);
-            kept = admitted(id);
-            void kept.catch(() => {});
-          });
-        } finally { await kept; }
+        return admit(admission,operation,admitted);
       }
     });
     if (execute && session.evidence.output?.output?.checkpoint?.partial) await prepare();
@@ -1610,7 +1630,7 @@ async function projectVerb(D, verb, recover = false) {
   //   calls transformation-agent → repository-transformation-result.v1, scenario-repair.v1
   //   calls verify-scenario → observation-request.v1, scenario-debug-result.v1, scenario-verification.v1
   const invoke = async (/** @type {any} */ request) => {
-    if (verb === 'transform' && base.checkpoint && !base.checkpoint.complete) return resume(request,base.checkpoint,true);
+    if (verb === 'transform' && base.checkpoint && !base.checkpoint.complete && !askedBeforeReading(base,bindingOf(base,'transform'))) return resume(request,base.checkpoint,true);
     const run = await runProjectVerb(verb === 'transform' ? base : D, verb, request, {
       call: (/** @type {string} */ path, /** @type {any} */ init) => call(path, init).then(holder.read),
       current, feature, stream: projectStream(live, () => fk?.D.resolution?.verbRun === live),
@@ -1670,6 +1690,9 @@ async function projectVerb(D, verb, recover = false) {
         await resume(transformRequestOf(base),{ ...base.checkpoint,run:history.id },false);
         return;
       }
+      // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:transform-from-code
+      const { candidate, documents } = bindingOf(base,'transform');
+      if (!candidate && !documents) await readCode();
       // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:transform
       // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:watch-transform
       const result = await transformTurn(base, {

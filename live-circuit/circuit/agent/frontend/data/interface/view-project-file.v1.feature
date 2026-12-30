@@ -443,6 +443,17 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And Go to SEJ opens the scaffold for that feature revision
     And a scaffold alone gives no credit for transformed steps
 
+  @scenario:transform-from-code @providers:ide-js,estate-circuits
+  Scenario: Transform a repository that holds only code
+    Given I imported a repository that holds only code
+    When I press Transform
+    Then I see each file named while it is read by rule
+    And I see each range no rule covers, with its file and lines
+    And Explorer shows a feature for each action found in the code
+    And Transform runs by itself once the candidate is saved
+    And the next press uses the saved candidate and reads nothing again
+    And a project whose last run was asked before its code was read starts a new run
+
   @scenario:resume-feature-first @providers:ide-js,sej-editor
   Scenario: Reach the feature when a proposal still needs scenario evidence
     Given the last verified checkpoint ended with SCENARIO_EVIDENCE_REQUIRED

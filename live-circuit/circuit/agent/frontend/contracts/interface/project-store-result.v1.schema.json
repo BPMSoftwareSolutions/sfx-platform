@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-store-v2-result.v1.json",
+ "title": "Keep a project document: the answer",
+ "description": "The document the project holds under a kind and a digest, or why there is none. The estate owns this contract. This says what this tool reads of it.",
+ "type": "object",
+ "required": [
+  "contractId",
+  "status",
+  "kind",
+  "digest",
+  "text"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-store-v2-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "type": "string"
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "text": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}
