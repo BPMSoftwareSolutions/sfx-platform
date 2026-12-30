@@ -395,8 +395,26 @@
             "description": "The JSON Schema of what it answers."
           },
           "definitionDigest": { "type": "string", "pattern": "^(sha256:)?[a-f0-9]{64}$" },
-          "inputContract": { "type": "string", "minLength": 1 },
-          "resultContract": { "type": "string", "minLength": 1 }
+          "namespace": { "const": "sidefx:platform-capabilities" },
+          "inputContract": { "type": ["string", "null"], "minLength": 1 },
+          "resultContract": { "type": ["string", "null"], "minLength": 1 }
+        },
+        "if": { "required": ["namespace"] },
+        "then": {
+          "description": "The estate pins platform ports by revision and declares no named contracts for them.",
+          "required": ["definitionDigest", "inputContract", "resultContract", "request", "answer"],
+          "properties": {
+            "inputContract": { "type": "null" },
+            "resultContract": { "type": "null" },
+            "request": { "const": { "type": "object" } },
+            "answer": { "const": { "type": "object" } }
+          }
+        },
+        "else": {
+          "properties": {
+            "inputContract": { "type": "string" },
+            "resultContract": { "type": "string" }
+          }
         },
         "dependentRequired": {
           "definitionDigest": ["inputContract", "resultContract"],

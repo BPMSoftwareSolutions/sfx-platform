@@ -71,6 +71,15 @@ This form covers a single direct estate call with scalar inputs and a structured
 
 ## Check a project revision
 
+For an API project with a bound assembler, set `SFX_CHECK_BUILD_PORTS` to its staging project ID.
+Run the [saved project check](../../../live-circuit/circuit/agent/frontend/build-ports.staging.test.mjs)
+with `node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/build-ports.staging.test.mjs`.
+It reads the revision through the signed-in client, replays its saved cases in memory and checks
+the assembly request against the provider revisions, contract names and outcome bounds.
+Platform ports retain their namespace and null contract names. Only a required field of the
+last unconditional local result can take its bounds from the circuit's answer schema.
+Verify assembly and live calls separately in Project code.
+
 Check [Run in every SEJ project](../../sla/product-contract.md#run-in-every-sej-project)
 against the [canonical Run scenarios](../../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature).
 For an API, open the feature, SEJ JSON and Circuit view in turn. **Run** belongs

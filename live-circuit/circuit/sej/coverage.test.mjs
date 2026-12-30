@@ -122,6 +122,25 @@ const circuit = (answer, outcomes, given = /** @type {any[]} */ ([])) => ({
 });
 const valuesOf = (/** @type {any} */ src, /** @type {string} */ p) => coverageOf(src).reads.find((r) => r.path === p)?.values;
 
+test('cover-outcomes: only the last local result takes its bounds from the declared answer', () => {
+  const answer = { type:'object', required:['status'], properties:{ status:{ enum:['HELD','REFUSED'] } } };
+  const local = { name:'decision', expression:{ op:'object', fields:{ status:path('requested') } } };
+  const src = { ...circuit({}, [['HELD',eq(path('decision.status'),lit('HELD'))]]), steps:[local], answer };
+  const c = coverageOf(src);
+  assert.deepEqual(c.reads, [{ path:'decision.status', values:['HELD','REFUSED'] }]);
+  assert.equal(c.tried,2);
+  assert.deepEqual(c.gaps.map(g => g.input), [{'decision.status':'REFUSED'}]);
+  const complete = { ...src, outcomes:[...src.outcomes,{ id:'REFUSED', when:eq(path('decision.status'),lit('REFUSED')) }] };
+  assert.deepEqual(coverageOf(complete), { ...c, gaps:[] });
+  for (const change of [
+    { answer:undefined }, { answer:{ ...answer, required:[] } },
+    { steps:[local,{ name:'more', expression:lit(null) }] },
+    { steps:[{ ...local, provider:'unbound' }] }, { steps:[{ ...local, runs:'nested' }] },
+    { steps:[{ ...local, when:lit(false) }] }, { steps:[{ ...local, each:{} }] },
+    { steps:[{ ...local, carrier:{} }] }, { steps:[{ name:'decision' }] }
+  ]) assert.deepEqual(coverageOf({ ...complete, ...change }).unbounded, ['decision.status']);
+});
+
 test('each constant, each enumerated value and both values of a boolean are tried', () => {
   const src = circuit({ fixed: { const: 'x' }, kind: { enum: ['a', 'b', 'c'] }, ok: { type: 'boolean' } },
     [['DONE', iff(eq(path('check.fixed'), lit('x')), iff(path('check.ok'), eq(path('check.kind'), lit('a')), lit(false)), lit(false))], ['OTHER', iff(path('check.ok'), lit(false), lit(true))]]);

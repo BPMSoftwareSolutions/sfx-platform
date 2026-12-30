@@ -407,6 +407,33 @@ test('assemble-request carries every Build document inline and holds to its cont
   assert.ok(payload.circuits.every((c) => Array.isArray(c.providers) && Array.isArray(c.examples) && c.examples.length >= 1));
 });
 
+test('bind-estate-ports: assembly preserves the revision and absent contracts of a versioned platform port', () => {
+  const payload = structuredClone(designAssemble().payload);
+  const schema = inlined(contracts.get('frontend/contracts/flow/assemble-software-request.v1.schema.json'),contracts.values());
+  const port = { id:'sfx-estate-data-source-port.v1', namespace:'sidefx:platform-capabilities',
+    definitionDigest:'12a910e3c308d212854189b720087c0266ff75b2d7a82ce055dee1c35d935bed',
+    request:{ type:'object' }, answer:{ type:'object' }, inputContract:null, resultContract:null };
+  const kernel = { ...payload.candidate.kernels[0], provider:port.id };
+  payload.candidate.kernels.push(kernel);
+  payload.circuits[0].providers.push(port);
+  assert.deepEqual(problems(schema,payload),[]);
+  for (const provider of ['.v1','bad/path','a.v','a.v1.v2','a.1','a.V1']) {
+    kernel.provider = provider;
+    assert.ok(problems(schema,payload).some(x => x.includes('.provider:')),provider);
+  }
+  kernel.provider = port.id;
+  for (const key of ['namespace','inputContract','resultContract','definitionDigest','request','answer']) {
+    const copy = { ...port };
+    delete copy[key];
+    payload.circuits[0].providers[0] = copy;
+    assert.ok(problems(schema,payload).length,key);
+  }
+  for (const change of [{namespace:'sidefx:capabilities'}, {inputContract:'request.v1'}, {resultContract:'answer.v1'}]) {
+    payload.circuits[0].providers[0] = { ...port, ...change };
+    assert.ok(problems(schema,payload).length);
+  }
+});
+
 function buildFixture(answer, binding = {}) {
   const b = { provider: 'assemble-software', definitionDigest: 'd'.repeat(64),
     inputContract: 'assemble-software-request.v1', resultContract: 'software-build-result.v1', ...binding };

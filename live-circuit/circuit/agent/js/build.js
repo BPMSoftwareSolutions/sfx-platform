@@ -188,6 +188,7 @@ function bindingsOf(D, src) {
   return providersOf(src).filter((id) => !bound.has(id)).flatMap((id) => {
     const p = declaredOf(D, id);
     return p ? [{ source: src.id, provider: { id: p.id, request: p.request, answer: p.answer,
+      ...(p.namespace === 'sidefx:platform-capabilities' ? { namespace:p.namespace } : {}),
       ...(p.definitionDigest ? { definitionDigest:p.definitionDigest, inputContract:p.inputContract, resultContract:p.resultContract } : {}) } }] : [];
   });
 }

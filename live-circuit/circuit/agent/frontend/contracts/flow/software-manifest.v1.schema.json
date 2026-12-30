@@ -129,7 +129,7 @@
     "properties": {
      "provider": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
+      "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]+)?$"
      },
      "kernel": {
       "type": "string",

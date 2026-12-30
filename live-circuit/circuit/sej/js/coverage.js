@@ -38,13 +38,18 @@ function comparedWith(x, path) {
   });
   return out;
 }
-/** A path's contract: the bound port's answer field for a step's, the given's own schema for the input's. @param {any} src @param {string} path */
+/** A path takes its bounds from the provider, the circuit's final local answer or the given. @param {any} src @param {string} path */
 function schemaOf(src, path) {
   const [head, ...rest] = path.split('.');
   const step = (src.steps ?? []).find((/** @type {any} */ s) => s.name === head);
   if (step) {
-    let s = (src.providers ?? []).find((/** @type {any} */ p) => p.id === step.provider)?.answer ?? null;
-    for (const k of rest) s = s?.properties?.[k] ?? null;
+    const local = step === src.steps.at(-1) && step.expression && !step.provider && !step.runs && !step.statement
+      && !step.when && !step.each && !step.carrier;
+    let s = local ? src.answer : (src.providers ?? []).find((/** @type {any} */ p) => p.id === step.provider)?.answer;
+    for (const k of rest) {
+      if (local && (!Array.isArray(s?.required) || !s.required.includes(k))) return null;
+      s = s?.properties?.[k] ?? null;
+    }
     return s;
   }
   let s = (src.given ?? []).find((/** @type {any} */ g) => g.name === head)?.schema ?? null;
