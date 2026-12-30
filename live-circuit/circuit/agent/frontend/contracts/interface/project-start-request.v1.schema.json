@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-start-request.v1.json",
  "title": "Start a project: what Create asks",
- "description": "What New project asks once Create is lit: exactly start-project.v1’s input fields. Create stays unlit while any part of it is unsaid.",
+ "description": "What New project asks once Create is lit: exactly start-project.v1’s input fields, the last three when they are said. Create stays unlit while any part of it is unsaid.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -80,6 +80,30 @@
    ],
    "pattern": "^[A-Za-z0-9-]{8,80}$",
    "description": "The run ID entered or read from an Explorer link, or null for any other start."
+  },
+  "source": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 400,
+   "description": "What it would start from, as the project keeps it: a repository, a run, its capabilities, or null."
+  },
+  "purpose": {
+   "type": "string",
+   "enum": [
+    "work",
+    "test"
+   ],
+   "description": "Whether the project is my work or a test. Work when it isn’t said."
+  },
+  "maker": {
+   "type": "string",
+   "enum": [
+    "person",
+    "agent"
+   ],
+   "description": "Whether a person or an agent makes it. A person when it isn’t said."
   }
  }
 }

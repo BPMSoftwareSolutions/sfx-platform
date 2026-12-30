@@ -54,6 +54,8 @@ import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectPlace } from './project-place.js';
 import { pageRuns } from './page-runs.js';
+import { finds, projectLists } from './project-list.js';
+import { projectDrafts } from './project-draft.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
@@ -630,6 +632,7 @@ async function digestOf(buffer) {
 // @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
 //   @scenario:read-departs @scenario:read-unreachable
 // @capability:open-saved-project.v1 (open-saved-project-request.v1 → saved-project.v1) @scenario:list-projects
+// @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:list-beside-conversations
 //   calls list-agent-conversations → agent-conversation-list.v1
 //   calls read-agent-conversation → agent-conversation.v1
 //   backend sfx-api:features/coding-agent-conversations.feature#The caller's conversations, most recently changed first
@@ -641,7 +644,7 @@ async function digestOf(buffer) {
 let listing = Promise.resolve();
 const readList = () => (listing = readTheList());
 async function readTheList() {
-  const a = await readFrom('/workspace/conversations', 'agent-conversation-list.v1');
+  const [a] = await Promise.all([readFrom('/workspace/conversations', 'agent-conversation-list.v1'), finds()]);
   S = a.status === 'ANSWERED' ? listed(S, a.doc) : failed(S, 'list', a);
   draw();
   if (a.code) void holder.outcome(readEnded(null, a.code));
@@ -951,7 +954,7 @@ async function frontendRead() {
 // A project's files: agent/js/view-project-file.sej.json decides whether a press goes on, whether its change is kept and what is said when it isn't,
 // and agent/js/project-file-presses.js answers what it asks for. Here it is handed the page: what is on the screen, the signed-in transport and
 // what draws, follows and reveals.
-const { onWay, unkeptOf, setUnkept, keptDraft, keepingOf, keepWritten, keepAgain, keepBuild, checkSnapshot, keepVerified, attempted, fixturesKept, compileProjectFeature, bindBuildPorts, editBinding,
+const { onWay, savesDone, unkeptOf, setUnkept, keptDraft, keepingOf, keepWritten, keepAgain, keepBuild, checkSnapshot, keepVerified, attempted, fixturesKept, compileProjectFeature, bindBuildPorts, editBinding,
   restoreProvider, openHistory, openRepair, restoreRepair, saveRepair, runRepair, loadProjectInput, looked } = projectFilePresses({ now: () => fk, root: () => root, call, stream: keptStream, holder, draw: drawFrontend,
   show: showProject, fetched, estateRead, catalogueListed, readPorts, follow: projectStream, reveal: revealEditorStep, born: () => born, makeAgain: (/** @type {any} */ asked, /** @type {string} */ id) => createProject(asked, id) });
 let keptFiles = '';
@@ -975,6 +978,7 @@ function edits() {
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software @scenario:start-repository
 //   @scenario:reuse-saved-page @scenario:start-estate @scenario:name-estate-gaps @scenario:nothing-converted @scenario:start-run
 //   @scenario:start-run-ui @scenario:name-run-gaps @scenario:run-reads-nothing @scenario:start-empty @scenario:start-refused @scenario:start-departs
+//   @scenario:record-purpose @scenario:reopen-test
 // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:experience-controls
 //   calls arrange-agent-conversation → agent-occurrence.v1
 //   calls convert-estate-capabilities → convert-estate-capabilities-result.v1
@@ -989,6 +993,23 @@ function edits() {
 const { born, chooseEstate, createProject } = projectStarts({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, fetched, estateRead, catalogueListed, readList,
   keepWritten, keepingOf, unkept: { of: unkeptOf, set: setUnkept }, list: () => S.list, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; },
   open: (/** @type {string} */ at, /** @type {boolean} */ again = false) => { if (again) history.replaceState(null, '', at); else history.pushState(null, '', at); fk = null; return frontendRead(); } });
+// @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:group-by-kind @scenario:search-projects
+//   @scenario:keep-tests-apart @scenario:drafts-inside
+// @capability:arrange-projects.v1 (arrange-projects-request.v1 → arranged-projects.v1) @scenario:archive-projects @scenario:undo-change
+//   @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:nothing-to-change @scenario:arrange-unpublished
+//   @scenario:change-refused
+//   calls arrange-agent-conversation → agent-occurrence.v1
+// What is pressed in the list of projects: agent/js/arrange-projects.sej.json decides what is sent and what takes it back, and
+// agent/js/project-list.js draws the list and answers what the circuit asks for.
+const projectList = projectLists({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, root: () => root, readList, list: () => S.list,
+  lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; } });
+// @capability:try-draft.v1 (try-draft-request.v1 → tried-draft.v1) @scenario:try-draft @scenario:keep-draft @scenario:drop-draft
+//   @scenario:take-back-drop @scenario:project-moved-on @scenario:drafts-unpublished @scenario:draft-refused
+//   calls arrange-agent-conversation → agent-occurrence.v1
+//   calls read-agent-project → agent-project-code.v1
+// A change tried as a draft: agent/js/try-draft.sej.json decides what is made, written and put away, and agent/js/project-draft.js answers what it asks for.
+const pressDraft = projectDrafts({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, estateRead, keepWritten, keepingOf, savesDone, unkept: { of: unkeptOf, set: setUnkept },
+  list: () => S.list, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; }, open: (/** @type {string} */ at) => { history.pushState(null, '', at); fk = null; return frontendRead(); } });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
@@ -1113,7 +1134,7 @@ function drawFrontend(state = fk?.S) {
   // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
   const S1 = fk?.S, view = [W.frontendIde.view, ...W.frontend.shell.views].find((/** @type {any} */ v) => v.id === S1?.screen), opened = S1?.ide ? fk?.D.projects[S1.ide.project] : null;
   const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...((S1?.screen === 'file' || S1?.screen === 'inspect') && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf({ ...S1, ide: null }), label: view.label, glyph: view.glyph }, ...(opened ? [{ href: frontend.addressOf(S1), label: opened.name, glyph: opened.glyph }] : [])] : [])];
-  if (opened) steps.splice(0, steps.length, ...projectSteps(opened, S1.ide.view));
+  if (opened) steps.splice(0, steps.length, ...projectSteps(opened, S1.ide.view, S1.ide.project));
   const said = JSON.stringify(steps);
   if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: opened ? opened.name : H.label }); }
   const list = listOf(S, W, { code: S1?.ide?.project ?? null }), json = JSON.stringify(list);
@@ -2072,6 +2093,14 @@ function frontendAction(t, onBoard) {
   if (t === 'estate:shown') { fk.S = { ...fk.S, form: selectShown(fk.D, fk.S.form) }; return drawFrontend(); }
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-software
   if (t.startsWith('sej:reach:')) { fk.S = { ...fk.S, form: { ...fk.S.form, sejReach: t.slice(10) } }; return drawFrontend(); }
+  // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:record-purpose
+  if (t.startsWith('purpose:')) { fk.S = { ...fk.S, form: { ...fk.S.form, purpose: t.slice(8) } }; return drawFrontend(); }
+  // @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:group-by-kind @scenario:search-projects
+  //   @scenario:keep-tests-apart @scenario:drafts-inside @scenario:show-alike
+  // @capability:arrange-projects.v1 (arrange-projects-request.v1 → arranged-projects.v1) @scenario:archive-projects @scenario:undo-change
+  //   @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:nothing-to-change @scenario:arrange-unpublished
+  //   @scenario:change-refused
+  if (t.startsWith('projects:')) return projectList.press(t);
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:create-waits
   if (t === 'project:create') {
     const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);
@@ -2232,6 +2261,8 @@ if (FRONTEND) {
       return drawFrontend();
     }
     // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:select-shown @scenario:create-waits
+    // @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:search-projects @scenario:show-alike
+    // @capability:arrange-projects.v1 (arrange-projects-request.v1 → arranged-projects.v1) @scenario:rename-project
     if (fk && !fk.S.ide && el instanceof HTMLInputElement && (el.dataset.estateKey || el.dataset.form === 'estateSearch')) {
       const form = { ...fk.S.form };
       if (el.dataset.estateKey) {
@@ -2242,10 +2273,10 @@ if (FRONTEND) {
       fk.S = { ...fk.S, form };
       return drawFrontend();
     }
-    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['projectName','repoUrl','repoEntry','repoReuse','runId','runUi'].includes(el.dataset.form)) {
+    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['projectName','projectFind','projectRename','repoUrl','repoEntry','repoReuse','runId','runUi'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
-      // New project's Create lights, and says what it waits for, as its name, address or run is typed.
-      if (!fk.S.ide && fk.S.screen === 'ide' && ['projectName', 'repoUrl', 'runId', 'runUi'].includes(el.dataset.form)) drawFrontend();
+      // New project's Create lights, and says what it waits for, as its name, address or run is typed. The projects are found as their search is.
+      if (!fk.S.ide && fk.S.screen === 'ide' && ['projectName', 'projectFind', 'repoUrl', 'runId', 'runUi'].includes(el.dataset.form)) drawFrontend();
     }
   });
   // @capability:inspect-conversion.v1 (conversion-inspection-request.v1 → conversion-inspection.v1) @scenario:follow-steps
@@ -2276,10 +2307,12 @@ if (FRONTEND) {
     requestAnimationFrame(() => /** @type {HTMLElement | null} */ (root.querySelector(`[data-t="${CSS.escape(t ?? '')}"]`))?.focus({ preventScroll: true }));
   }, true);
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-repository @scenario:create-waits
+  // @capability:arrange-projects.v1 (arrange-projects-request.v1 → arranged-projects.v1) @scenario:rename-project
   root.addEventListener('keydown', (e) => {
     const el = e.target;
     if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
     if (el instanceof HTMLInputElement && ['projectName', 'runId'].includes(el.dataset.form ?? '') && e.key === 'Enter') { e.preventDefault(); frontendAction('project:create', false); }
+    if (el instanceof HTMLInputElement && el.dataset.form === 'projectRename' && ['Enter', 'Escape'].includes(e.key)) { e.preventDefault(); frontendAction(e.key === 'Enter' ? 'projects:name' : 'projects:keep', false); }
   });
   // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:open-document
   root.addEventListener('change', e => {
@@ -2290,7 +2323,7 @@ if (FRONTEND) {
   // A row or a tile that is a target answers Enter and Space as a press, as a button does.
   root.addEventListener('keydown', (e) => {
     const el = /** @type {HTMLElement} */ (e.target);
-    if (!fk?.D.resolution && (e.key === 'Enter' || e.key === ' ') && el.dataset?.t && el.tagName !== 'BUTTON' && el.tagName !== 'TEXTAREA') { e.preventDefault(); frontendClick(e); }
+    if (!fk?.D.resolution && (e.key === 'Enter' || e.key === ' ') && el.dataset?.t && !(e.key === ' ' && el.tagName === 'INPUT') && el.tagName !== 'BUTTON' && el.tagName !== 'TEXTAREA') { e.preventDefault(); frontendClick(e); }
   });
   // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:walk-history
   // Back and forward walk the view's addresses.
@@ -2315,11 +2348,11 @@ if (FRONTEND) {
 /** @type {ReturnType<typeof projectCamera> | undefined} */
 let projectCam;
 /** @param {any} project @param {string} view */
-function projectSteps(project, view) {
+function projectSteps(project, view, at = project.id, draft = '') {
   const chosen = projectView(view), home = frontend.addressOf({ screen: 'ide' });
   return [{ href: home, label: W.resolutionSurface.code, glyph: W.resolutionGlyphs.code },
-    { href: projectAddress(project.id, W.resolutionSurface.views[0].id), label: project.name, glyph: project.glyph },
-    { href: projectAddress(project.id, chosen.id), label: chosen.label, glyph: chosen.glyph }];
+    { href: projectAddress(at, W.resolutionSurface.views[0].id), label: project.name + draft, glyph: project.glyph },
+    { href: projectAddress(at, chosen.id), label: chosen.label, glyph: chosen.glyph }];
 }
 function frameProject() {
   // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:resize-panels
@@ -2335,7 +2368,7 @@ function frameProject() {
  * @param {any} data @param {any} state @param {boolean} push */
 export function showProject(data, state, push = false) {
   dismissShortcuts?.(false);
-  const ide = { project: data.project.id, view: state.view };
+  const ide = { project: data.savesTo ?? data.project.id, view: state.view };
   const S = { screen: 'ide', ide, conversation: null, dock: !!state.dock, resolution: state };
   ++frontendTurn;
   fk = { D: { resolution: data }, S };
@@ -2370,7 +2403,7 @@ function syncExperience(D,s) {
 /** @param {any} D @param {any} state */
 function drawProject(D, state) {
   const data = D.resolution, current = state.resolution, theme = surface.dataset.theme;
-  const steps = projectSteps(data.project, current.view);
+  const steps = projectSteps(data.project, current.view, data.savesTo, data.draft?.of ? ' · ' + data.draft.name : '');
   if (shownSteps !== JSON.stringify(steps)) {
     shownSteps = JSON.stringify(steps);
     shell.update({ steps, subject: data.project.name });
@@ -2629,7 +2662,7 @@ async function saveComponent(D) {
  * @param {any} D */
 async function downloadApplication(D) {
   if (D.downloading) return;
-  const id = D.project.id;
+  const id = D.savesTo ?? D.project.id;
   D.downloading = true;
   D.bindingNotice = 'Checking saved application…';
   drawFrontend();
@@ -2638,7 +2671,7 @@ async function downloadApplication(D) {
     if (!ready()) throw Error('Save the project before downloading.');
     const snapshot = D.snapshot.files;
     const [,library] = await Promise.all([checkSnapshot(D),fetched(experience.download.library)]);
-    const tree = await applicationSource(id,snapshot,D.estateProject,library);
+    const tree = await applicationSource(D.project.id,snapshot,D.estateProject,library);
     if (!ready() || snapshot !== D.snapshot.files) throw Error('PROJECT_CHANGED_RELOAD');
     const archive = sourceArchive(tree);
     downloadText(id+experience.download.suffix,archive,archive.type);
@@ -2902,6 +2935,11 @@ function pressProject(e) {
   if (!el || el.matches('input,textarea,:disabled')) return;
   const t = el.dataset.t;
   if (t === 'keep:again') return keepAgain();
+  // @capability:try-draft.v1 (try-draft-request.v1 → tried-draft.v1) @scenario:try-draft @scenario:keep-draft @scenario:drop-draft
+  //   @scenario:take-back-drop @scenario:project-moved-on @scenario:drafts-unpublished @scenario:draft-refused
+  if (t.startsWith('draft:')) return void pressDraft(t.slice(6));
+  // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:review-operation
+  // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);
   if (t && resolution.targets(fk.D.resolution, fk.S.resolution).has(t)) projectPress(t);
 }

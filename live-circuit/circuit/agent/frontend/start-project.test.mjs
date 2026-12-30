@@ -36,8 +36,8 @@ test('the feature is Project code\'s own interface decision: registered, served 
   assert.ok(registry.interface.includes(FILE) && registry.interface.includes(RUN));
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
-  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'bring-markup', 'reuse-saved-page', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused', 'start-departs']);
-  assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository', 'run']);
+  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'bring-markup', 'reuse-saved-page', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'record-purpose', 'reopen-test', 'create-waits', 'start-refused', 'start-departs']);
+  assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository', 'run', 'source', 'purpose', 'maker']);
 });
 
 test('generated report source is served, and every canonical page clause is bound', () => {
@@ -154,7 +154,7 @@ test('start-software: named, New software chosen and how its user reaches it, Cr
   assert.doesNotMatch(create(html)[0], /disabled/, 'Create is lit');
   assert.equal(startWaits(D, S), null);
   const r = startRequest(D, S);
-  assert.deepEqual(r, { name: 'orders', start: 'software', capabilities: [], interface: reach, repository: null, run: null });
+  assert.deepEqual(r, { name: 'orders', start: 'software', capabilities: [], interface: reach, repository: null, run: null, source: reach, purpose: 'work', maker: 'person' });
   assert.deepEqual(held(r), []);
   const out = new Set();
   ideTargets(D, S, out);
@@ -169,7 +169,7 @@ test('start-repository: A GitHub repository chosen and its address entered, Crea
   assert.ok(html.includes(`placeholder="${W.named}"`), 'the name field says it is named after the repository');
   assert.doesNotMatch(create(html)[0], /disabled/);
   const r = startRequest(D, S);
-  assert.deepEqual(r, { name: null, start: 'repository', capabilities: [], interface: null, repository: url, run: null });
+  assert.deepEqual(r, { name: null, start: 'repository', capabilities: [], interface: null, repository: url, run: null, source: 'owner/repo', purpose: 'work', maker: 'person' });
   assert.deepEqual(held(r), []);
   assert.deepEqual(startRequest(D, { ...S, form: { ...S.form, projectName: 'my-repo' } })?.name, 'my-repo', 'a name typed is the project\'s');
   // What the import says as it reads is said in New project.
@@ -182,7 +182,7 @@ test('start-empty: named and Empty chosen, Create asks for a project that opens 
   const { D, S } = at({ projectName: 'scratch', start: 'empty' }), html = ideChoose(D, S);
   assert.ok(html.includes(W.start.empty.about) && html.includes(W.start.empty.opens));
   const r = startRequest(D, S);
-  assert.deepEqual(r, { name: 'scratch', start: 'empty', capabilities: [], interface: null, repository: null, run: null });
+  assert.deepEqual(r, { name: 'scratch', start: 'empty', capabilities: [], interface: null, repository: null, run: null, source: null, purpose: 'work', maker: 'person' });
   assert.deepEqual(held(r), []);
 });
 
@@ -194,7 +194,7 @@ test('start-run: named, A run chosen and its id entered, Create asks for the run
   assert.doesNotMatch(create(html)[0], /disabled/, 'Create is lit');
   assert.equal(startWaits(D, S), null);
   const r = startRequest(D, S);
-  assert.deepEqual(r, { name: 'MSFT executive report', start: 'run', capabilities: [], interface: null, repository: null, run });
+  assert.deepEqual(r, { name: 'MSFT executive report', start: 'run', capabilities: [], interface: null, repository: null, run, source: '47acf817', purpose: 'work', maker: 'person' });
   assert.deepEqual(held(r), []);
   const out = new Set();
   ideTargets(D, S, out);
@@ -207,7 +207,7 @@ test('start-run-ui: an Explorer link and a bare ID select the same run, with an 
   for (const runId of [run, ' ' + link + ' ', '/circuit/explorer?run=' + run, '/circuit/experience?run='+run+'&agent=open']) {
     const { D, S } = at({ projectName: 'MSFT Executive Report UI', start: 'run', runId, runUi: true });
     const r = startRequest(D, S);
-    assert.deepEqual(r, { name: S.form.projectName, start: 'run', capabilities: [], interface: 'ui', repository: null, run });
+    assert.deepEqual(r, { name: S.form.projectName, start: 'run', capabilities: [], interface: 'ui', repository: null, run, source: '47acf817', purpose: 'work', maker: 'person' });
     assert.deepEqual(held(r), []);
     const html = ideChoose(D, S);
     assert.match(html, /data-form="runUi" checked/);

@@ -24,6 +24,8 @@ const words = W.frontendIde, codeOf = (/** @type {any} */ err) => String(err?.me
 const lines = (/** @type {string} */ text) => text.replace(/\n$/, '').split('\n');
 const linesOf = (/** @type {Record<string, string | null>} */ changed) => Object.entries(changed).map(([file, text]) => (text == null ? { file, drop: true } : { file, write: lines(text) }));
 const at = (/** @type {string} */ id) => '/workspace/agent-projects/' + encodeURIComponent(id), yes = (/** @type {any} */ is) => (is ? 'YES' : 'NO');
+/** Where a project's changes are kept: a draft's in the draft, apart from the project it is of. @param {any} D @returns {string} */
+const savesTo = (D) => D.savesTo ?? D.project.id;
 const OPEN = { wrong: null, view: null, saved: null, reads: null, chosen: null, pinned: null, calls: [] };
 
 /** @param {any} on the page: what is on its screen (`now`), and what it reads, runs, holds and draws with */
@@ -75,7 +77,7 @@ export function projectFilePresses(on) {
    * calls, the lines it writes and what it draws. @param {any} D the project, or null where the page has left it @param {string} asks
    * @param {string[]} files @param {any} [as] @returns {Promise<any>} */
   async function press(D, asks, files, as = {}) {
-    const id = as.id ?? D.project.id, { held = () => D, current = () => true, moved = CHANGED } = as;
+    const id = as.id ?? savesTo(D), { held = () => D, current = () => true, moved = CHANGED } = as;
     /** @type {any[]} */ let edits = [];
     /** The conversation the edits are kept in: the project's as it stands when it is asked, then the one the receipt names. @type {string | null} */
     let into = null;
@@ -129,14 +131,15 @@ export function projectFilePresses(on) {
 
   // @capability:view-project-file.v1 @scenario:keep-project-evidence
   /** What was written to a project and isn't kept yet, kept as lines of its conversation: one run for all of it, then one for what was written
-   * meanwhile, until nothing is left. Until it is kept it is on this device, so closing the page or a failure loses nothing. @param {string} id */
-  async function keepWritten(id) {
+   * meanwhile, until nothing is left. Until it is kept it is on this device, so closing the page or a failure loses nothing. @param {string} id @param {string | null} [conversation] where
+   * the project keeps its changes, for one that isn't open here */
+  async function keepWritten(id, conversation = null) {
     if (onWay.has(id)) return;
     onWay.add(id);
     notKept = '';
     const page = () => (on.now()?.S.ide?.project === id ? on.now() : null), held = () => page()?.D.resolution ?? page()?.D ?? null;
     const said = () => { const D = held(); if (D) { D.keeping = keepingOf(id); draw(); } };
-    let into = held()?.editsIn ?? null;
+    let into = held()?.editsIn ?? conversation;
     try {
       await on.born().get(id)?.answered;
       // A project that couldn't be made keeps nothing: it stays on this device until it is made again.
@@ -168,7 +171,7 @@ export function projectFilePresses(on) {
    * keeps nothing, and neither does the design's replay. @param {any} D @param {any} s */
   function keepBuild(D, s) {
     if (!s.build || !D.takes) return;
-    const { kept, changed } = buildChanges(D, s, D.keptBuild ?? null), id = D.project.id;
+    const { kept, changed } = buildChanges(D, s, D.keptBuild ?? null), id = savesTo(D);
     D.keptBuild = kept;
     if (!Object.keys(changed).length) return;
     setUnkept(id, { ...unkeptOf(id), ...changed });
@@ -182,7 +185,7 @@ export function projectFilePresses(on) {
   }
   /** An edit is acknowledged only after the project returns the complete expected revision. @param {any} D @param {any[]} edits @param {() => boolean} current */
   async function keepVerified(D, edits, current) {
-    const { error } = await press(D, 'keep the evidence', edits.map((e) => e.file), { current, open: () => ({ saved: yes(!onWay.has(D.project.id) && !left(D.project.id)) }), write: () => edits });
+    const { error } = await press(D, 'keep the evidence', edits.map((e) => e.file), { current, open: () => ({ saved: yes(!onWay.has(savesTo(D)) && !left(savesTo(D))) }), write: () => edits });
     if (error) throw Error(error);
     return { command: 'send-agent-message', status: 'KEPT', conversationId: D.editsIn, projectId: D.project.id };
   }
@@ -209,7 +212,7 @@ export function projectFilePresses(on) {
   /** Only the saved feature is sent, and only the project that asked can receive its answer. @param {any} D @param {any} s */
   async function compileProjectFeature(D, s) {
     if (D.bindingBusy || !s.build?.feature) return;
-    const id = D.project.id, path = buildFeaturePath(D, s.build), revision = workingRevision(D, s.build);
+    const id = savesTo(D), path = buildFeaturePath(D, s.build), revision = workingRevision(D, s.build);
     const current = () => shown(D) && !!state()?.build && state().build.feature === s.build.feature && workingRevision(D, state().build) === revision;
     const log = /** @type {any} */ ({ at: new Date().toISOString(), stage: 'preflight' });
     /** @type {any} */ let answer, build;
@@ -266,7 +269,7 @@ export function projectFilePresses(on) {
       await press(data, 'bind the providers', [buildFeaturePath(D, s.build)], { current, open: () => ({ calls }),
         ports: async () => {
           const { ports, ...rest } = await bindPorts(rows, bindRead, (D.ports ?? []).filter((/** @type {any} */ p) => p.definitionDigest).map((/** @type {any} */ p) => p.id));
-          await savesDone(D.project.id);
+          await savesDone(savesTo(D));
           Object.assign(data, { snapshot: D.snapshot, editsIn: D.editsIn, ports: portsWith(ports, D.ports ?? []), found: ports });
           return { ...rest, ...bound() };
         },
@@ -531,6 +534,6 @@ export function projectFilePresses(on) {
       return [];
     });
   }
-  return { onWay, unkeptOf, setUnkept, keptDraft, keepingOf, keepWritten, keepAgain, keepBuild, checkSnapshot, keepVerified, attempted, fixturesKept, compileProjectFeature, bindBuildPorts, editBinding,
+  return { onWay, unkeptOf, setUnkept, keptDraft, keepingOf, keepWritten, keepAgain, keepBuild, checkSnapshot, keepVerified, attempted, fixturesKept, savesDone, compileProjectFeature, bindBuildPorts, editBinding,
     restoreProvider, openHistory, openRepair, restoreRepair, saveRepair, runRepair, loadProjectInput, looked };
 }

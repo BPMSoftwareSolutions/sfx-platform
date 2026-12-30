@@ -1,0 +1,1995 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/try-draft.sej.json",
+  "feature": "agent/frontend/data/interface/try-draft.v1.feature",
+  "module": {
+    "sources": {
+      "try-draft": {
+        "id": "try-draft",
+        "intent": "A draft is its project with changes of its own. It opens with everything the project keeps, and stands inside it in the list. Keeping it writes its changes into the project. Dropping it leaves the project as it was. Either way the draft is archived, so what was tried can still be read.",
+        "given": [
+          {
+            "name": "press",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "try",
+                "keep",
+                "replace",
+                "drop",
+                "restore"
+              ]
+            }
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "stands",
+            "provider": "ide-js",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "asked": {
+                  "op": "object",
+                  "fields": {
+                    "contractId": {
+                      "op": "literal",
+                      "value": "try-draft-request.v1"
+                    },
+                    "press": {
+                      "op": "path",
+                      "path": "press"
+                    },
+                    "project": {
+                      "op": "path",
+                      "path": "project"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "begin",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "tries": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "press"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "try"
+                  }
+                },
+                "keeps": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "press"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "keep"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": true
+                  },
+                  "else": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "press"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "replace"
+                    }
+                  }
+                },
+                "stopped": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "stands.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "stands.says"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "stands.saved"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "NO"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "CHANGES_NOT_SAVED"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "tries",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "stands.of"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "null"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "NOT_A_DRAFT"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "tries",
+                            "path": ""
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "stands.of"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "ALREADY_A_DRAFT"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                },
+                "waits": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "stopped",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "stands.offered"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "goes": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "stopped",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "waits",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "waits": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "waits",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "goes": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "goes",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "files": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "keeps",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "stands.changed"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "array"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "stands.changed"
+                    },
+                    "else": {
+                      "op": "array",
+                      "items": []
+                    }
+                  },
+                  "reads": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "goes",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "keeps",
+                          "path": ""
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "stands.changed"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "array"
+                            }
+                          },
+                          "then": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "length",
+                              "value": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "stands.changed"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "array"
+                                  }
+                                },
+                                "then": {
+                                  "op": "path",
+                                  "path": "stands.changed"
+                                },
+                                "else": {
+                                  "op": "array",
+                                  "items": []
+                                }
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 0
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "provider": "read-agent-project",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "begin.reads"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "of": {
+                  "op": "path",
+                  "path": "stands.of"
+                }
+              }
+            }
+          },
+          {
+            "name": "settles",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "moved": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "press"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "keep"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "begin.reads"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "YES"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "parent.code"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "parent.moved"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "moved": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "moved",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "stopped": {
+                    "op": "find",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "path": "begin.stopped"
+                        },
+                        {
+                          "op": "path",
+                          "path": "parent.code"
+                        }
+                      ]
+                    },
+                    "as": "x",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "x",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    }
+                  },
+                  "writes": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "begin.reads"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "parent.code"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "moved",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "write",
+            "provider": "send-agent-message",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "settles.writes"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "into": {
+                  "op": "path",
+                  "path": "stands.of"
+                },
+                "files": {
+                  "op": "path",
+                  "path": "begin.files"
+                }
+              }
+            }
+          },
+          {
+            "name": "asks",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "stopped": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "settles.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "path": "write.code"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "settles.writes"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "YES"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "path": "write.kept"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "YES"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "NOT_KEPT"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "on": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "begin.goes"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "settles.moved"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "NO"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "stopped",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "arrangement": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "press"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "try"
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "project": {
+                          "op": "path",
+                          "path": "stands.draft"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "object",
+                      "fields": {
+                        "projects": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "path": "project"
+                            }
+                          ]
+                        },
+                        "archived": {
+                          "op": "equals",
+                          "left": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "press"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "restore"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "arranged",
+            "provider": "arrange-agent-conversation",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "asks.on"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "arrangement": {
+                  "op": "path",
+                  "path": "asks.arrangement"
+                }
+              }
+            }
+          },
+          {
+            "name": "came",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "done": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "asks.on"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "YES"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "arranged.code"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "null"
+                      }
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "arranged.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "KEPT"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "code": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "asks.stopped"
+                      },
+                      {
+                        "op": "path",
+                        "path": "arranged.code"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "asks.on"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "YES"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "done",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "NOT_KEPT"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "code",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "REFUSED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "begin.waits"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "YES"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "WAITING"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "settles.moved"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "MOVED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "press"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "try"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "press"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "restore"
+                            }
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "TRYING"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "press"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "drop"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "DROPPED"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "KEPT"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "code": {
+                    "op": "path",
+                    "from": "code",
+                    "path": ""
+                  },
+                  "opens": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "done",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "press"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "try"
+                        }
+                      },
+                      "then": {
+                        "op": "path",
+                        "path": "arranged.project"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "press"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "restore"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "project"
+                        },
+                        "else": {
+                          "op": "path",
+                          "path": "stands.of"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "undo": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "done",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "press"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "drop"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "press": {
+                          "op": "literal",
+                          "value": "restore"
+                        },
+                        "project": {
+                          "op": "path",
+                          "path": "project"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "shown",
+            "provider": "ide-js",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "opens": {
+                  "op": "path",
+                  "path": "came.opens"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "came.status"
+                },
+                "undo": {
+                  "op": "path",
+                  "path": "came.undo"
+                },
+                "code": {
+                  "op": "path",
+                  "path": "came.code"
+                },
+                "files": {
+                  "op": "path",
+                  "path": "begin.files"
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "tried-draft.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "came.status"
+                },
+                "press": {
+                  "op": "path",
+                  "path": "press"
+                },
+                "opens": {
+                  "op": "path",
+                  "path": "came.opens"
+                },
+                "files": {
+                  "op": "path",
+                  "path": "begin.files"
+                },
+                "undo": {
+                  "op": "path",
+                  "path": "came.undo"
+                },
+                "code": {
+                  "op": "path",
+                  "path": "came.code"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "TRYING",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "TRYING"
+              }
+            }
+          },
+          {
+            "id": "KEPT",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "KEPT"
+              }
+            }
+          },
+          {
+            "id": "DROPPED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "DROPPED"
+              }
+            }
+          },
+          {
+            "id": "MOVED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "MOVED"
+              }
+            }
+          },
+          {
+            "id": "WAITING",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "WAITING"
+              }
+            }
+          },
+          {
+            "id": "REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "REFUSED"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "A project’s draft is made and opens",
+            "given": {
+              "press": "try",
+              "project": "d216a021-544d-8359-2853-07957657de81"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": null,
+                "changed": [],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "gold",
+                  "start": null,
+                  "source": "sha256:f294551ae0d0f2b6cee3edcdd9ad9d5310ad3188494584e7d70c99bc5ed1327f",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "d216a021-544d-8359-2853-07957657de81"
+                }
+              },
+              "parent": null,
+              "write": null,
+              "arranged": {
+                "code": null,
+                "status": "KEPT",
+                "project": "3bd140b9-b641-4943-a9ac-ce058a6c1747"
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "TRYING",
+              "check": {
+                "code": null,
+                "opens": "3bd140b9-b641-4943-a9ac-ce058a6c1747",
+                "press": "try",
+                "status": "TRYING",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "Two changed files go into the project",
+            "given": {
+              "press": "keep",
+              "project": "3bd140b9-b641-4943-a9ac-ce058a6c1747"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "d216a021-544d-8359-2853-07957657de81",
+                "changed": [
+                  "features/check-saved-project.feature",
+                  "project.json"
+                ],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "gold",
+                  "start": null,
+                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "3bd140b9-b641-4943-a9ac-ce058a6c1747"
+                }
+              },
+              "parent": {
+                "code": null,
+                "moved": "NO"
+              },
+              "write": {
+                "code": null,
+                "kept": "YES"
+              },
+              "arranged": {
+                "code": null,
+                "status": "KEPT",
+                "project": null
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "KEPT",
+              "check": {
+                "code": null,
+                "opens": "d216a021-544d-8359-2853-07957657de81",
+                "press": "keep",
+                "status": "KEPT",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "A draft that changed nothing",
+            "given": {
+              "press": "keep",
+              "project": "433d2fca-1ba2-42aa-8349-bb26cd4b5452"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "b7316ad7-5f76-ef1d-ec28-af5bac55b870",
+                "changed": [],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "green",
+                  "start": null,
+                  "source": "sha256:c4b91f92374332e910cacc10207c6be8d50f7f87dfe6514148bb5c788accf749",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "433d2fca-1ba2-42aa-8349-bb26cd4b5452"
+                }
+              },
+              "parent": null,
+              "write": null,
+              "arranged": {
+                "code": null,
+                "status": "KEPT",
+                "project": null
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "KEPT",
+              "check": {
+                "code": null,
+                "opens": "b7316ad7-5f76-ef1d-ec28-af5bac55b870",
+                "press": "keep",
+                "status": "KEPT",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "A draft is archived with its changes",
+            "given": {
+              "press": "drop",
+              "project": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "d216a021-544d-8359-2853-07957657de81",
+                "changed": [],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "gold",
+                  "start": null,
+                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c"
+                }
+              },
+              "parent": null,
+              "write": null,
+              "arranged": {
+                "code": null,
+                "status": "KEPT",
+                "project": null
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "DROPPED",
+              "check": {
+                "code": null,
+                "opens": "d216a021-544d-8359-2853-07957657de81",
+                "press": "drop",
+                "status": "DROPPED"
+              }
+            }
+          },
+          {
+            "label": "A dropped draft opens again",
+            "given": {
+              "press": "restore",
+              "project": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "d216a021-544d-8359-2853-07957657de81",
+                "changed": [],
+                "draft": {
+                  "name": "Draft 3",
+                  "color": "gold",
+                  "start": null,
+                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "d216a021-544d-8359-2853-07957657de81"
+                }
+              },
+              "parent": null,
+              "write": null,
+              "arranged": {
+                "code": null,
+                "status": "KEPT",
+                "project": null
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "TRYING",
+              "check": {
+                "code": null,
+                "opens": "3f0196e0-83ad-4f9d-b9d3-898ef35d316c",
+                "press": "restore",
+                "status": "TRYING",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "The project was changed since",
+            "given": {
+              "press": "keep",
+              "project": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "d216a021-544d-8359-2853-07957657de81",
+                "changed": [
+                  "features/check-saved-project.feature",
+                  "project.json"
+                ],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "gold",
+                  "start": null,
+                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+                }
+              },
+              "parent": {
+                "code": null,
+                "moved": "YES"
+              },
+              "write": null,
+              "arranged": null,
+              "shown": null
+            },
+            "expect": {
+              "outcome": "MOVED",
+              "check": {
+                "code": null,
+                "opens": null,
+                "press": "keep",
+                "status": "MOVED",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "One press keeps the draft’s version",
+            "given": {
+              "press": "replace",
+              "project": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "d216a021-544d-8359-2853-07957657de81",
+                "changed": [
+                  "features/check-saved-project.feature",
+                  "project.json"
+                ],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "gold",
+                  "start": null,
+                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+                }
+              },
+              "parent": {
+                "code": null,
+                "moved": "YES"
+              },
+              "write": {
+                "code": null,
+                "kept": "YES"
+              },
+              "arranged": {
+                "code": null,
+                "status": "KEPT",
+                "project": null
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "KEPT",
+              "check": {
+                "code": null,
+                "opens": "d216a021-544d-8359-2853-07957657de81",
+                "press": "replace",
+                "status": "KEPT",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "Drafts aren’t published yet",
+            "given": {
+              "press": "try",
+              "project": "d216a021-544d-8359-2853-07957657de81"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "NO",
+                "saved": "YES",
+                "of": null,
+                "changed": [],
+                "draft": {
+                  "name": "Draft 1"
+                }
+              },
+              "parent": null,
+              "write": null,
+              "arranged": null,
+              "shown": null
+            },
+            "expect": {
+              "outcome": "WAITING",
+              "check": {
+                "code": null,
+                "opens": null,
+                "press": "try",
+                "status": "WAITING",
+                "undo": null
+              }
+            }
+          },
+          {
+            "label": "The command refuses to archive a draft",
+            "given": {
+              "press": "drop",
+              "project": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "says": null,
+                "offered": "YES",
+                "saved": "YES",
+                "of": "d216a021-544d-8359-2853-07957657de81",
+                "changed": [
+                  "features/check-saved-project.feature",
+                  "project.json"
+                ],
+                "draft": {
+                  "name": "Draft 1",
+                  "color": "gold",
+                  "start": null,
+                  "source": "sha256:5bd5fd03d98663260bac9fa820d0ff0521f48717e5e9291b83bea412dab20bee",
+                  "purpose": "work",
+                  "maker": "person",
+                  "draftOf": "d106e4da-10d3-45d8-bbf5-fb828a2e3743"
+                }
+              },
+              "parent": null,
+              "write": null,
+              "arranged": {
+                "code": "AGENT_ARRANGEMENT_REFUSED_HERE",
+                "status": "REFUSED",
+                "project": null
+              },
+              "shown": null
+            },
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "code": "AGENT_ARRANGEMENT_REFUSED_HERE",
+                "opens": null,
+                "press": "drop",
+                "status": "REFUSED",
+                "undo": null
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "press",
+            "opens",
+            "files",
+            "undo",
+            "code"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "tried-draft.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "TRYING",
+                "KEPT",
+                "DROPPED",
+                "MOVED",
+                "WAITING",
+                "REFUSED"
+              ]
+            },
+            "press": {
+              "type": "string",
+              "enum": [
+                "try",
+                "keep",
+                "replace",
+                "drop",
+                "restore"
+              ]
+            },
+            "opens": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "undo": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "try-draft": {
+          "says": "tryDraft",
+          "source": "try-draft",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "tryDraft",
+      "async": true,
+      "out": {
+        "tryDraft": "try-draft"
+      },
+      "construct": [
+        {
+          "port": "try-draft",
+          "type": "function",
+          "params": [
+            {
+              "name": "press",
+              "mode": "value"
+            },
+            {
+              "name": "project",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

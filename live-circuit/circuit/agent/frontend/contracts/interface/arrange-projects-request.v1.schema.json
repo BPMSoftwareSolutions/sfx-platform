@@ -1,0 +1,49 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/arrange-projects-request.v1.json",
+ "title": "Keep my projects in order: the change pressed",
+ "description": "The change the engineer pressed, and the projects it is for.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "change",
+  "projects",
+  "name"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "arrange-projects-request.v1"
+  },
+  "change": {
+   "type": "string",
+   "enum": [
+    "archive",
+    "restore",
+    "rename",
+    "test",
+    "work"
+   ],
+   "description": "What the engineer pressed."
+  },
+  "projects": {
+   "type": "array",
+   "maxItems": 200,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   },
+   "description": "The projects it is pressed for, each by its ID."
+  },
+  "name": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60,
+   "description": "The new name; null for any other change."
+  }
+ }
+}

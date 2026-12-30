@@ -50,6 +50,7 @@ import { REUSE_KINDS, reuseNode } from './reuse.js';
 import { groupSvg, revisionAt } from './group.js';
 import { inspectionNode } from './inspection.js';
 import { addressOf as frontendAddress } from './frontend.js';
+import { MAKER, placesOf } from './project-list.js';
 import { esc } from '../../sej/js/draw.js';
 
 export { esc, icon, fill };
@@ -251,7 +252,7 @@ export function apply(S, ev) {
   if (ev.event === 'live') return { ...next, recovered: next.recovering ?? next.recovered, recovering: null };
   if (ev.event === 'project') {
     const has = S.list.projects.some((/** @type {any} */ p) => p.projectId === d.projectId);
-    const projects = has ? S.list.projects.map((/** @type {any} */ p) => (p.projectId === d.projectId ? d : p)) : [...S.list.projects, d];
+    const projects = has ? S.list.projects.map((/** @type {any} */ p) => (p.projectId === d.projectId ? { ...p, ...d } : p)) : [d, ...S.list.projects];
     const made = { ...next, list: { ...S.list, projects } };
     return S.creating?.runId === d.projectId ? toProject(made, d.projectId) : made;
   }
@@ -381,7 +382,7 @@ export function step(S, c, W) {
     const name = String(S.naming ?? '').trim();
     if (!name || S.pending) return { S };
     const colors = W.look.projects.colors, color = colors[S.list.projects.length % colors.length];
-    return { S: { ...S, menu: null, naming: null, refused: null, creating: { runId: null }, pending: { command: ARRANGE } }, send: [{ command: ARRANGE, request: { project: { name, color } } }] };
+    return { S: { ...S, menu: null, naming: null, refused: null, creating: { runId: null }, pending: { command: ARRANGE } }, send: [{ command: ARRANGE, request: { project: { name, color, start: 'empty', purpose: MAKER === 'agent' ? 'test' : 'work', maker: MAKER } } }] };
   }
   if (c.move) {
     if (S.pending) return { S: { ...S, menu: null } };
@@ -558,8 +559,8 @@ const keepsCode = (W, i) => !!i.project && [W.frontendIde.tree.kept.wrote, W.fro
   const [before, after] = said.split('{file}'), t = String(i.title ?? '');
   return t.startsWith(before) && /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+…?$/.test(t.slice(before.length).replace(after || /$^/, ''));
 });
-/** A project's code, in Project. @param {string} id */
-const codeHref = (id) => frontendAddress({ screen: 'ide', ide: { project: id }, conversation: null });
+/** A project's code, in Project; with none named, the list of them. @param {string | null} id */
+const codeHref = (id) => frontendAddress({ screen: 'ide', ide: id ? { project: id } : null, conversation: null });
 /**
  * What the shell's list holds: the person's conversations in no project, their projects each with its code and its conversations, and what
  * the page says of its read. @param {any} S @param {any} W @param {{ code: string | null } | null} [inCode] in Frontend kernel, the project
@@ -567,11 +568,14 @@ const codeHref = (id) => frontendAddress({ screen: 'ide', ide: { project: id }, 
  */
 export function listOf(S, W, inCode = null) {
   const P = W.surface.page, Sd = W.surface.side, page = pageProjectOf(S), current = S.conv?.conversationId ?? S.at ?? null;
-  const projects = S.list.projects, has = new Set(projects.map((/** @type {any} */ p) => p.projectId));
+  // @capability:find-project.v1 @scenario:list-beside-conversations
+  // The engineer's work is listed, their tests stand together, and what is archived or a draft is found in Project code.
+  const placeOf = placesOf(S.list.projects), projects = S.list.projects.filter((/** @type {any} */ p) => placeOf(p) === 'work'), tests = S.list.projects.filter((/** @type {any} */ p) => placeOf(p) === 'tests');
+  const has = new Set(S.list.projects.map((/** @type {any} */ p) => p.projectId));
   /** A conversation's row, with its menu: moving it into each project, out of its own, or making a new project. @param {any} i */
   const row = (i) => {
     const r = rowView(W, i), project = has.has(i.project) ? i.project : null, key = `conv:${i.id}`;
-    const moves = projects.map((/** @type {any} */ p) => (p.projectId === project ? { label: p.name, color: p.color, here: Sd.current }
+    const moves = [...projects, ...tests].map((/** @type {any} */ p) => (p.projectId === project ? { label: p.name, color: p.color, here: Sd.current }
       : { label: p.name, color: p.color, t: `move:${i.id}:${p.projectId}`, do: { move: { conversation: i.id, project: p.projectId } } }));
     const archive = { label: fill(Sd.archiveOne, { title: r.title }), t: `archive:${i.id}`, do: { archive: { ids: [i.id], to: true } } };
     // While the person selects, a row is ticked where it would open.
@@ -590,6 +594,9 @@ export function listOf(S, W, inCode = null) {
       current: isPage, open: isPage || keptIn(S, current)?.projectId === p.projectId, t: `project:${p.projectId}`, items: rows, empty: Sd.emptyProject,
       ...(inCode ? { href: codeHref(p.projectId) } : {}), code: { id: `code-${p.projectId}`, label: Sd.code, glyph: W.frontendIde.view.glyph, href: codeHref(p.projectId), current: inCode?.code === p.projectId } };
   });
+  if (tests.length) groups.push({ id: 'tests', label: Sd.tests, color: 'indigo', count: tests.length, counted: fill(Sd.testsCount, { n: tests.length }), show: Sd.showTests, current: false,
+    open: tests.some((/** @type {any} */ p) => p.projectId === inCode?.code), t: 'project:tests', href: codeHref(null),
+    items: tests.map((/** @type {any} */ p) => ({ id: `code-${p.projectId}`, label: p.name, glyph: W.frontendIde.view.glyph, href: codeHref(p.projectId), current: inCode?.code === p.projectId })) });
   const name = S.naming ?? '';
   const naming = S.menu === 'project-new' ? { value: name, label: Sd.newProject, placeholder: Sd.namePlaceholder, t: 'input:project', form: 'project',
     cancel: { label: Sd.cancel, t: 'act:cancel-project', do: { menu: 'project-new' } }, create: { label: Sd.create, t: 'act:create-project', do: { create: 'project' }, ready: !!name.trim() } } : null;

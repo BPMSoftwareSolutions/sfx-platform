@@ -1,0 +1,90 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/tried-draft.v1.json",
+ "title": "Try a change as a draft: what it came to",
+ "description": "What the press came to: what opened, the files it wrote or would replace, what Undo would send, or why it couldn’t be done.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "press",
+  "opens",
+  "files",
+  "undo",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "tried-draft.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "TRYING",
+    "KEPT",
+    "DROPPED",
+    "MOVED",
+    "WAITING",
+    "REFUSED"
+   ],
+   "description": "TRYING: The draft stands open, with everything its project keeps. KEPT: The project holds what the draft changed, and the draft is archived. DROPPED: The project is as it was, and the draft is archived. MOVED: The project changed after the draft was started. Name the files that would be replaced, and write none of them. WAITING: The catalogue doesn’t publish drafts yet. Say so, and send nothing. REFUSED: It couldn’t be done. Say why, and leave the draft open."
+  },
+  "press": {
+   "type": "string",
+   "enum": [
+    "try",
+    "keep",
+    "replace",
+    "drop",
+    "restore"
+   ]
+  },
+  "opens": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "The draft or project that opened, by its ID; null when what was open stays."
+  },
+  "files": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "The files the draft changed, for a press that keeps it."
+  },
+  "undo": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "press",
+    "project"
+   ],
+   "properties": {
+    "press": {
+     "const": "restore"
+    },
+    "project": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "What Undo sends after a drop."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "description": "Why it couldn’t be done; null otherwise."
+  }
+ }
+}

@@ -681,7 +681,7 @@ export function projectCommands(D, call, stream) {
     async keep(/** @type {any[]} */ edit) {
       const into = D.editsIn ?? null;
       const message = { conversationId: into, messageId: crypto.randomUUID(), text: fill(A.frontendIde.tree.kept.many, { n: edit.length }),
-        attach: null, as: 'edit', about: null, ...(into ? {} : { project: D.project.id }), edit };
+        attach: null, as: 'edit', about: null, ...(into ? {} : { project: D.savesTo ?? D.project.id }), edit };
       const kept = await start('send-agent-message', message);
       if (!kept.runId || !kept.output) throw Error(kept.code ?? 'NOT_KEPT');
       return kept.output;
@@ -720,7 +720,7 @@ export async function transformTurn(D, io) {
     const receipt = await io.keep(changes);
     if (!current()) return null;
     if (receipt?.command !== 'send-agent-message' || receipt.status !== 'KEPT' || !receipt.conversationId ||
-        (receipt.projectId && receipt.projectId !== D.project.id) || (D.editsIn && receipt.conversationId !== D.editsIn)) throw Error('NOT_KEPT');
+        (receipt.projectId && ![D.savesTo, D.project.id].includes(receipt.projectId)) || (D.editsIn && receipt.conversationId !== D.editsIn)) throw Error('NOT_KEPT');
     result.data.editsIn = D.editsIn ?? receipt.conversationId;
     return result;
   } finally { D.transforming = false; }

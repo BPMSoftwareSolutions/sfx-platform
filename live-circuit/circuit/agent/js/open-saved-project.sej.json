@@ -382,6 +382,43 @@
                       "op": "literal",
                       "value": "NO"
                     }
+                  },
+                  "parent": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "known",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "found.draftOf"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
                   }
                 }
               }
@@ -436,6 +473,30 @@
             }
           },
           {
+            "name": "parent",
+            "provider": "read-agent-project",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "reads.parent"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "of": {
+                  "op": "path",
+                  "path": "found.draftOf"
+                }
+              }
+            }
+          },
+          {
             "name": "folds",
             "expression": {
               "op": "let",
@@ -460,6 +521,10 @@
                       {
                         "op": "path",
                         "path": "kept.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "parent.code"
                       }
                     ]
                   },
@@ -557,6 +622,10 @@
                 "changes": {
                   "op": "path",
                   "path": "reads.kept"
+                },
+                "of": {
+                  "op": "path",
+                  "path": "reads.parent"
                 }
               }
             }
@@ -2939,6 +3008,77 @@
                 "code": null,
                 "lacks": null,
                 "project": "5f8483d0-8ee8-715c-8c84-7f5fffed3857",
+                "status": "OPENED",
+                "then": "THE PUBLISHED COMMANDS"
+              }
+            }
+          },
+          {
+            "label": "A draft of a new software project",
+            "given": {
+              "project": "3bd140b9-b641-4943-a9ac-ce058a6c1747"
+            },
+            "answers": {
+              "stands": {
+                "code": null,
+                "made": "NO",
+                "listed": "YES"
+              },
+              "listed": null,
+              "found": {
+                "code": null,
+                "known": "YES",
+                "repository": null,
+                "draftOf": "d216a021-544d-8359-2853-07957657de81"
+              },
+              "source": null,
+              "kept": {
+                "code": null
+              },
+              "parent": {
+                "code": null
+              },
+              "folded": {
+                "code": null,
+                "changed": 11,
+                "unread": [],
+                "waiting": 0,
+                "manifest": "BUILD",
+                "estate": "NO",
+                "binding": "NO",
+                "checkpoint": "NO",
+                "page": "NO",
+                "feature": "NO"
+              },
+              "device": {
+                "code": null,
+                "manifest": "BUILD"
+              },
+              "laid": {
+                "code": null,
+                "interface": "api",
+                "wrote": "YES",
+                "assembled": null,
+                "featureRead": "NO",
+                "featureCode": null,
+                "run": "NO",
+                "converted": "NO",
+                "experience": "NO",
+                "component": "NO"
+              },
+              "restored": {
+                "code": null,
+                "found": "NO"
+              }
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "application": null,
+                "as": "BUILD",
+                "code": null,
+                "lacks": null,
+                "project": "3bd140b9-b641-4943-a9ac-ce058a6c1747",
                 "status": "OPENED",
                 "then": "THE PUBLISHED COMMANDS"
               }

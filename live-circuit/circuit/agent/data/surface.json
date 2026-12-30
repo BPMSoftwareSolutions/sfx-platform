@@ -339,7 +339,10 @@
   "remove": "Remove from {project}",
   "current": "This conversation is here",
   "options": "Options for {title}",
-  "working": "Still working"
+  "working": "Still working",
+  "tests": "Test projects",
+  "testsCount": "{n} test projects",
+  "showTests": "Show your test projects"
  },
  "projects": {
   "one": "1 conversation",

@@ -20,9 +20,10 @@
    "type": "string",
    "enum": [
     "OPENED",
+    "REOPENED",
     "REFUSED"
    ],
-   "description": "OPENED: Identity made the project and it opened in Build, Transform or the debugger. REFUSED: The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again."
+   "description": "OPENED: Identity made the project and it opened in Build, Transform or the debugger. REOPENED: An agent’s test project that starts the same way was already there. It opened, and none was made. REFUSED: The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again."
   },
   "project": {
    "type": [
@@ -30,7 +31,7 @@
     "null"
    ],
    "minLength": 1,
-   "description": "The project identity made, by its id; null when none was made."
+   "description": "The project identity made, or the test opened again, by its id; null when there is none."
   },
   "opens": {
    "enum": [
@@ -39,7 +40,7 @@
     "debugger",
     null
    ],
-   "description": "Where it opened: Build for new software and a run’s user interface, Transform for a repository or an empty project, the debugger for converted estate capabilities."
+   "description": "Where it opened: Build for new software and a run’s user interface, Transform for a repository or an empty project, the debugger for converted estate capabilities. Null for a test opened again: it opens where it stands."
   },
   "code": {
    "type": [
@@ -70,6 +71,28 @@
        "transform",
        "debugger"
       ]
+     },
+     "code": {
+      "type": "null"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "REOPENED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "project": {
+      "type": "string"
+     },
+     "opens": {
+      "type": "null"
      },
      "code": {
       "type": "null"

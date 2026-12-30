@@ -303,6 +303,9 @@
   "frontend/data/interface/read-answer.v1.feature",
   "frontend/data/interface/read-page-address.v1.feature",
   "frontend/data/interface/open-saved-project.v1.feature",
+  "frontend/data/interface/find-project.v1.feature",
+  "frontend/data/interface/arrange-projects.v1.feature",
+  "frontend/data/interface/try-draft.v1.feature",
   "frontend/data/interface/work-in-project.v1.feature"
  ],
  "interfaceBindings": [
@@ -318,6 +321,9 @@
   "frontend/data/interface/start-project.v1.contract.json",
   "frontend/data/interface/view-project-file.v1.contract.json",
   "frontend/data/interface/open-saved-project.v1.contract.json",
+  "frontend/data/interface/find-project.v1.contract.json",
+  "frontend/data/interface/arrange-projects.v1.contract.json",
+  "frontend/data/interface/try-draft.v1.contract.json",
   "frontend/data/interface/work-in-project.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
@@ -372,6 +378,12 @@
   "sql-database-reader-result.v1": "frontend/contracts/interface/sql-database-reader-result.v1.schema.json",
   "project-file-view.v1": "frontend/contracts/interface/project-file-view.v1.schema.json",
   "project-file.v1": "frontend/contracts/interface/project-file.v1.schema.json",
+  "find-project-request.v1": "frontend/contracts/interface/find-project-request.v1.schema.json",
+  "found-projects.v1": "frontend/contracts/interface/found-projects.v1.schema.json",
+  "arrange-projects-request.v1": "frontend/contracts/interface/arrange-projects-request.v1.schema.json",
+  "arranged-projects.v1": "frontend/contracts/interface/arranged-projects.v1.schema.json",
+  "try-draft-request.v1": "frontend/contracts/interface/try-draft-request.v1.schema.json",
+  "tried-draft.v1": "frontend/contracts/interface/tried-draft.v1.schema.json",
   "open-saved-project-request.v1": "frontend/contracts/interface/open-saved-project-request.v1.schema.json",
   "saved-project.v1": "frontend/contracts/interface/saved-project.v1.schema.json",
   "project-place-request.v1": "frontend/contracts/interface/project-place-request.v1.schema.json",

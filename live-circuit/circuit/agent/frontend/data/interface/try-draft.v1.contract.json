@@ -1,0 +1,173 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Trying a change never makes a second project to look after. This contract holds a draft to its project: it opens as the project, saves apart from it, and ends kept or dropped.",
+ "feature": "frontend/data/interface/try-draft.v1.feature",
+ "service": {
+  "id": "try-draft",
+  "title": "Try a change as a draft",
+  "consumer": "An engineer",
+  "goal": "I try a change beside my project, then keep it or drop it, and never copy the project to do so.",
+  "surface": "A project open in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The workspace opens the draft as its project, says what it changed, and offers Keep and Drop.",
+    "by": [
+     "ide-js"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The catalogue makes, archives and restores the draft, reads the project as it stands, and saves the files it takes.",
+    "by": [
+     "arrange-agent-conversation",
+     "read-agent-project",
+     "send-agent-message"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the published commands realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Draft",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-occurrence.v1",
+    "agent-project-code.v1"
+   ],
+   "produces": [
+    "try-draft-request.v1",
+    "tried-draft.v1"
+   ],
+   "serves": [
+    "try-draft",
+    "keep-draft",
+    "drop-draft",
+    "take-back-drop",
+    "project-moved-on",
+    "drafts-unpublished",
+    "draft-refused"
+   ],
+   "given": [
+    "a project the engineer has open"
+   ],
+   "when": [
+    "the engineer tries, keeps or drops a draft"
+   ],
+   "then": [
+    "the draft opens as its project, with its own changes over it",
+    "what a press came to is said where the engineer looks next"
+   ],
+   "never": [
+    "write to the project while a change is only tried",
+    "replace a file the project changed since without asking"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "arrange-agent-conversation",
+   "word": "Project arranger",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "try-draft-request.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "try-draft",
+    "keep-draft",
+    "drop-draft",
+    "take-back-drop",
+    "draft-refused"
+   ],
+   "given": [
+    "a draft to make, archive or restore"
+   ],
+   "when": [
+    "the engineer presses for it"
+   ],
+   "then": [
+    "one run keeps it, and a new draft is known by the ID of that run"
+   ],
+   "never": [
+    "delete a draft, its files or its runs"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Project files read",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "try-draft-request.v1"
+   ],
+   "produces": [
+    "agent-project-code.v1"
+   ],
+   "serves": [
+    "keep-draft",
+    "project-moved-on"
+   ],
+   "given": [
+    "the project a draft is of"
+   ],
+   "when": [
+    "the engineer keeps the draft"
+   ],
+   "then": [
+    "every change that stands is answered, so newer work is seen before anything is written"
+   ],
+   "never": [
+    "answer another person’s project"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The answer is held to contracts/project-code.schema.json before it is read."
+   }
+  },
+  {
+   "id": "send-agent-message",
+   "word": "Edit keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "try-draft-request.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "keep-draft"
+   ],
+   "given": [
+    "the files a draft changed"
+   ],
+   "when": [
+    "the engineer keeps the draft"
+   ],
+   "then": [
+    "each is saved whole in the project’s own history"
+   ],
+   "never": [
+    "start a turn",
+    "write a file the draft didn’t change"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each file is read back from the project before the draft is put away."
+   }
+  }
+ ]
+}

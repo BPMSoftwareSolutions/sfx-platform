@@ -1,0 +1,2459 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/find-project.sej.json",
+  "feature": "agent/frontend/data/interface/find-project.v1.feature",
+  "module": {
+    "sources": {
+      "find-project": {
+        "id": "find-project",
+        "intent": "A project says what it started from, what that was, and whether it is my work or a test. One made before this was kept says it in the words of its first save. The groups are worked out each time the list is read, so nothing runs on a schedule and nothing is deleted.",
+        "given": [
+          {
+            "name": "projects",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 5000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "projectId",
+                  "name",
+                  "start",
+                  "source",
+                  "purpose",
+                  "draftOf",
+                  "archived",
+                  "opening",
+                  "updated"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "start": {
+                    "enum": [
+                      "software",
+                      "repository",
+                      "estate",
+                      "run",
+                      "empty",
+                      null
+                    ]
+                  },
+                  "source": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "purpose": {
+                    "enum": [
+                      "work",
+                      "test",
+                      null
+                    ]
+                  },
+                  "draftOf": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "opening": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "updated": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "search",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 400
+            }
+          },
+          {
+            "name": "now",
+            "type": "number",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "placed",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "words": {
+                  "op": "map",
+                  "from": {
+                    "op": "matches-all",
+                    "value": {
+                      "op": "lower-case",
+                      "value": {
+                        "op": "path",
+                        "path": "search"
+                      }
+                    },
+                    "pattern": "[^ ]+"
+                  },
+                  "as": "m",
+                  "value": {
+                    "op": "path",
+                    "from": "m",
+                    "path": "match"
+                  }
+                },
+                "known": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "projects"
+                  },
+                  "as": "p",
+                  "value": {
+                    "op": "path",
+                    "from": "p",
+                    "path": "projectId"
+                  }
+                },
+                "said": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "projects"
+                  },
+                  "as": "p",
+                  "value": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "path",
+                        "from": "p",
+                        "path": ""
+                      },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "start": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "p",
+                                  "path": "start"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "string"
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "start"
+                            },
+                            "else": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "type",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "p",
+                                    "path": "updated"
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": "null"
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": null
+                              },
+                              "else": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "p",
+                                      "path": "opening"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "null"
+                                  }
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": "empty"
+                                },
+                                "else": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "matches",
+                                    "value": {
+                                      "op": "join",
+                                      "value": {
+                                        "op": "array",
+                                        "items": [
+                                          {
+                                            "op": "path",
+                                            "from": "p",
+                                            "path": "opening"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "pattern": "Import [^ ]+ at .*"
+                                  },
+                                  "then": {
+                                    "op": "literal",
+                                    "value": "repository"
+                                  },
+                                  "else": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "matches",
+                                      "value": {
+                                        "op": "join",
+                                        "value": {
+                                          "op": "array",
+                                          "items": [
+                                            {
+                                              "op": "path",
+                                              "from": "p",
+                                              "path": "opening"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "pattern": "Convert run .*"
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": "run"
+                                    },
+                                    "else": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "matches",
+                                        "value": {
+                                          "op": "join",
+                                          "value": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "path",
+                                                "from": "p",
+                                                "path": "opening"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "pattern": "(Convert|Open) estate capabilities.*"
+                                      },
+                                      "then": {
+                                        "op": "literal",
+                                        "value": "estate"
+                                      },
+                                      "else": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "matches",
+                                          "value": {
+                                            "op": "join",
+                                            "value": {
+                                              "op": "array",
+                                              "items": [
+                                                {
+                                                  "op": "path",
+                                                  "from": "p",
+                                                  "path": "opening"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "pattern": "(Wrote|Dropped) .*"
+                                        },
+                                        "then": {
+                                          "op": "literal",
+                                          "value": "software"
+                                        },
+                                        "else": {
+                                          "op": "literal",
+                                          "value": "empty"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "source": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "p",
+                                  "path": "source"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "string"
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "source"
+                            },
+                            "else": {
+                              "op": "if",
+                              "when": {
+                                "op": "matches",
+                                "value": {
+                                  "op": "join",
+                                  "value": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "path",
+                                        "from": "p",
+                                        "path": "opening"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "pattern": "Import [^ ]+ at .*"
+                              },
+                              "then": {
+                                "op": "lower-case",
+                                "value": {
+                                  "op": "join",
+                                  "value": {
+                                    "op": "map",
+                                    "from": {
+                                      "op": "matches-all",
+                                      "value": {
+                                        "op": "join",
+                                        "value": {
+                                          "op": "array",
+                                          "items": [
+                                            {
+                                              "op": "path",
+                                              "from": "p",
+                                              "path": "opening"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "pattern": "Import ([^ ]+) at .*"
+                                    },
+                                    "as": "m",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "m",
+                                      "path": "groups.0"
+                                    }
+                                  }
+                                }
+                              },
+                              "else": {
+                                "op": "if",
+                                "when": {
+                                  "op": "matches",
+                                  "value": {
+                                    "op": "join",
+                                    "value": {
+                                      "op": "array",
+                                      "items": [
+                                        {
+                                          "op": "path",
+                                          "from": "p",
+                                          "path": "opening"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "pattern": "Convert run [0-9a-f]{8} .*"
+                                },
+                                "then": {
+                                  "op": "slice",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "p",
+                                    "path": "opening"
+                                  },
+                                  "from": {
+                                    "op": "literal",
+                                    "value": 12
+                                  },
+                                  "to": {
+                                    "op": "literal",
+                                    "value": 20
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": null
+                                }
+                              }
+                            }
+                          },
+                          "old": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "p",
+                                "path": "purpose"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "test"
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "type",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "p",
+                                    "path": "updated"
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": "number"
+                                }
+                              },
+                              "then": {
+                                "op": "greater-than",
+                                "left": {
+                                  "op": "subtract",
+                                  "left": {
+                                    "op": "path",
+                                    "path": "now"
+                                  },
+                                  "right": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "p",
+                                          "path": "updated"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": "number"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "path",
+                                      "from": "p",
+                                      "path": "updated"
+                                    },
+                                    "else": {
+                                      "op": "path",
+                                      "path": "now"
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 604800000
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "from": "said",
+                  "path": ""
+                },
+                "as": "p",
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "projectId": {
+                      "op": "path",
+                      "from": "p",
+                      "path": "projectId"
+                    },
+                    "name": {
+                      "op": "path",
+                      "from": "p",
+                      "path": "name"
+                    },
+                    "start": {
+                      "op": "path",
+                      "from": "p",
+                      "path": "start"
+                    },
+                    "source": {
+                      "op": "path",
+                      "from": "p",
+                      "path": "source"
+                    },
+                    "draftOf": {
+                      "op": "path",
+                      "from": "p",
+                      "path": "draftOf"
+                    },
+                    "place": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "archived"
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "old"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "archived"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "p",
+                                "path": "draftOf"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "includes",
+                            "in": {
+                              "op": "path",
+                              "from": "known",
+                              "path": ""
+                            },
+                            "value": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "draftOf"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "draft"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "purpose"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "test"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "tests"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "work"
+                          }
+                        }
+                      }
+                    },
+                    "holds": {
+                      "op": "every",
+                      "from": {
+                        "op": "path",
+                        "from": "words",
+                        "path": ""
+                      },
+                      "as": "w",
+                      "where": {
+                        "op": "includes",
+                        "in": {
+                          "op": "lower-case",
+                          "value": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "path",
+                                  "from": "p",
+                                  "path": "name"
+                                },
+                                {
+                                  "op": "literal",
+                                  "value": " "
+                                },
+                                {
+                                  "op": "path",
+                                  "from": "p",
+                                  "path": "source"
+                                },
+                                {
+                                  "op": "literal",
+                                  "value": " "
+                                },
+                                {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "path",
+                                      "from": "p",
+                                      "path": "start"
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": "software"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "literal",
+                                    "value": "new software"
+                                  },
+                                  "else": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "path",
+                                        "from": "p",
+                                        "path": "start"
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": "repository"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": "github repository"
+                                    },
+                                    "else": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "equals",
+                                        "left": {
+                                          "op": "path",
+                                          "from": "p",
+                                          "path": "start"
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": "estate"
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "literal",
+                                        "value": "estate capabilities"
+                                      },
+                                      "else": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "equals",
+                                          "left": {
+                                            "op": "path",
+                                            "from": "p",
+                                            "path": "start"
+                                          },
+                                          "right": {
+                                            "op": "literal",
+                                            "value": "run"
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "literal",
+                                          "value": "run"
+                                        },
+                                        "else": {
+                                          "op": "path",
+                                          "from": "p",
+                                          "path": "start"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "w",
+                          "path": ""
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "found",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "drafts": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "placed"
+                  },
+                  "as": "p",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "p",
+                      "path": "place"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "draft"
+                    }
+                  }
+                },
+                "shown": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "placed"
+                    },
+                    "as": "p",
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "p",
+                            "path": "place"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "draft"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "holds"
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "some",
+                          "from": {
+                            "op": "path",
+                            "from": "drafts",
+                            "path": ""
+                          },
+                          "as": "d",
+                          "where": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "d",
+                                "path": "draftOf"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "p",
+                                "path": "projectId"
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "from": "d",
+                              "path": "holds"
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "as": "p",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "projectId": {
+                        "op": "path",
+                        "from": "p",
+                        "path": "projectId"
+                      },
+                      "start": {
+                        "op": "path",
+                        "from": "p",
+                        "path": "start"
+                      },
+                      "place": {
+                        "op": "path",
+                        "from": "p",
+                        "path": "place"
+                      },
+                      "drafts": {
+                        "op": "map",
+                        "from": {
+                          "op": "filter",
+                          "from": {
+                            "op": "path",
+                            "from": "drafts",
+                            "path": ""
+                          },
+                          "as": "d",
+                          "where": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "d",
+                              "path": "draftOf"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "projectId"
+                            }
+                          }
+                        },
+                        "as": "d",
+                        "value": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "projectId"
+                        }
+                      }
+                    }
+                  }
+                },
+                "kinds": {
+                  "op": "map",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "software"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "repository"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "estate"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "run"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "empty"
+                      },
+                      {
+                        "op": "literal",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "as": "k",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "id": {
+                        "op": "path",
+                        "from": "k",
+                        "path": ""
+                      },
+                      "projects": {
+                        "op": "map",
+                        "from": {
+                          "op": "filter",
+                          "from": {
+                            "op": "path",
+                            "from": "shown",
+                            "path": ""
+                          },
+                          "as": "s",
+                          "where": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "s",
+                                "path": "place"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "work"
+                              }
+                            },
+                            "then": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "s",
+                                "path": "start"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "k",
+                                "path": ""
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          }
+                        },
+                        "as": "s",
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "projectId": {
+                              "op": "path",
+                              "from": "s",
+                              "path": "projectId"
+                            },
+                            "drafts": {
+                              "op": "path",
+                              "from": "s",
+                              "path": "drafts"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "apart": {
+                  "op": "map",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "tests"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "archived"
+                      }
+                    ]
+                  },
+                  "as": "k",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "id": {
+                        "op": "path",
+                        "from": "k",
+                        "path": ""
+                      },
+                      "projects": {
+                        "op": "map",
+                        "from": {
+                          "op": "filter",
+                          "from": {
+                            "op": "path",
+                            "from": "shown",
+                            "path": ""
+                          },
+                          "as": "s",
+                          "where": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "s",
+                              "path": "place"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "k",
+                              "path": ""
+                            }
+                          }
+                        },
+                        "as": "s",
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "projectId": {
+                              "op": "path",
+                              "from": "s",
+                              "path": "projectId"
+                            },
+                            "drafts": {
+                              "op": "path",
+                              "from": "s",
+                              "path": "drafts"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "typed": {
+                  "op": "lower-case",
+                  "value": {
+                    "op": "trim",
+                    "value": {
+                      "op": "path",
+                      "path": "name"
+                    }
+                  }
+                },
+                "like": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "placed"
+                    },
+                    "as": "p",
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "p",
+                            "path": "place"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "draft"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "typed",
+                                "path": ""
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 2
+                            }
+                          },
+                          "then": {
+                            "op": "includes",
+                            "in": {
+                              "op": "lower-case",
+                              "value": {
+                                "op": "path",
+                                "from": "p",
+                                "path": "name"
+                              }
+                            },
+                            "value": {
+                              "op": "path",
+                              "from": "typed",
+                              "path": ""
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "source"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "source"
+                            },
+                            "right": {
+                              "op": "path",
+                              "path": "source"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "as": "p",
+                  "value": {
+                    "op": "path",
+                    "from": "p",
+                    "path": "projectId"
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "found-projects.v1"
+                  },
+                  "status": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "shown",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "LISTED"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "projects"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "NONE"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "NO_MATCH"
+                      }
+                    }
+                  },
+                  "places": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "placed"
+                    },
+                    "as": "p",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "projectId": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "projectId"
+                        },
+                        "start": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "start"
+                        },
+                        "source": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "source"
+                        },
+                        "place": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "place"
+                        }
+                      }
+                    }
+                  },
+                  "groups": {
+                    "op": "map",
+                    "from": {
+                      "op": "filter",
+                      "from": {
+                        "op": "flat-map",
+                        "from": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "from": "kinds",
+                              "path": ""
+                            },
+                            {
+                              "op": "path",
+                              "from": "apart",
+                              "path": ""
+                            }
+                          ]
+                        },
+                        "as": "l",
+                        "value": {
+                          "op": "path",
+                          "from": "l",
+                          "path": ""
+                        }
+                      },
+                      "as": "g",
+                      "where": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "g",
+                            "path": "projects"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      }
+                    },
+                    "as": "g",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "id": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "g",
+                                "path": "id"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "null"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "other"
+                          },
+                          "else": {
+                            "op": "path",
+                            "from": "g",
+                            "path": "id"
+                          }
+                        },
+                        "projects": {
+                          "op": "path",
+                          "from": "g",
+                          "path": "projects"
+                        }
+                      }
+                    }
+                  },
+                  "shown": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "shown",
+                      "path": ""
+                    }
+                  },
+                  "alike": {
+                    "op": "object",
+                    "fields": {
+                      "projects": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "from": "like",
+                          "path": ""
+                        },
+                        "from": {
+                          "op": "literal",
+                          "value": 0
+                        },
+                        "to": {
+                          "op": "literal",
+                          "value": 3
+                        }
+                      },
+                      "more": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "like",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "length",
+                          "value": {
+                            "op": "slice",
+                            "value": {
+                              "op": "path",
+                              "from": "like",
+                              "path": ""
+                            },
+                            "from": {
+                              "op": "literal",
+                              "value": 0
+                            },
+                            "to": {
+                              "op": "literal",
+                              "value": 3
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "LISTED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "found.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "LISTED"
+              }
+            }
+          },
+          {
+            "id": "NO_MATCH",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "found.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NO_MATCH"
+              }
+            }
+          },
+          {
+            "id": "NONE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "found.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NONE"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Projects of five kinds",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                }
+              ],
+              "search": "",
+              "name": "",
+              "source": null,
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "shown": 6,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "A search for two words",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                }
+              ],
+              "search": "fpa dialog",
+              "name": "",
+              "source": null,
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "shown": 1,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "A search nothing holds",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                }
+              ],
+              "search": "zzz",
+              "name": "",
+              "source": null,
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NO_MATCH",
+              "check": {
+                "shown": 0,
+                "status": "NO_MATCH"
+              }
+            }
+          },
+          {
+            "label": "A test beside my work",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": "software",
+                  "source": "cli",
+                  "purpose": "test",
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                }
+              ],
+              "search": "",
+              "name": "",
+              "source": null,
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "shown": 6,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "A test unchanged for eight days",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": "software",
+                  "source": "cli",
+                  "purpose": "test",
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                }
+              ],
+              "search": "",
+              "name": "",
+              "source": null,
+              "now": 1799355600000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "shown": 6,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "A repository I already started from",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                }
+              ],
+              "search": "",
+              "name": "",
+              "source": "jonschlinkert/is-odd",
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "shown": 6,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "A draft of one project",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                },
+                {
+                  "projectId": "7c05b4f6-0000-4000-8000-000000000001",
+                  "name": "Start check · input, a draft",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": "d216a021-544d-8359-2853-07957657de81",
+                  "archived": false,
+                  "opening": null,
+                  "updated": 1798613903791
+                }
+              ],
+              "search": "",
+              "name": "",
+              "source": null,
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "shown": 6,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "An archived project",
+            "given": {
+              "projects": [
+                {
+                  "projectId": "289df7ac-01a4-1ce5-99ae-e47bf7ef7563",
+                  "name": "Start check · dialog kept",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import BPMSoftwareSolutions/fpa-score at ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                  "updated": 1798647997238
+                },
+                {
+                  "projectId": "fa949193-f5b5-e06e-8509-1d3df6a6476d",
+                  "name": "Start check · transform",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Import jonschlinkert/is-odd at a80ee0d831a8ee69f1fad5b4673491847975eb26",
+                  "updated": 1798611699708
+                },
+                {
+                  "projectId": "d216a021-544d-8359-2853-07957657de81",
+                  "name": "Start check · input",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798613903791
+                },
+                {
+                  "projectId": "ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b",
+                  "name": "Start check · estate",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert estate capabilities into one project",
+                  "updated": 1798592609481
+                },
+                {
+                  "projectId": "0840ef40-0555-92d8-f457-428e88b25df1",
+                  "name": "Start check · run",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": false,
+                  "opening": "Convert run 2307861a into one project",
+                  "updated": 1798603157468
+                },
+                {
+                  "projectId": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                  "name": "Start check · empty",
+                  "start": null,
+                  "source": null,
+                  "purpose": null,
+                  "draftOf": null,
+                  "archived": true,
+                  "opening": "Wrote 7 files",
+                  "updated": 1798603397363
+                }
+              ],
+              "search": "",
+              "name": "",
+              "source": null,
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "shown": 6,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "No project yet",
+            "given": {
+              "projects": [],
+              "search": "",
+              "name": "",
+              "source": null,
+              "now": 1798664400000
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NONE",
+              "check": {
+                "shown": 0,
+                "status": "NONE"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "places",
+            "groups",
+            "shown",
+            "alike"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "found-projects.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "LISTED",
+                "NO_MATCH",
+                "NONE"
+              ]
+            },
+            "places": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "projectId",
+                  "start",
+                  "source",
+                  "place"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "enum": [
+                      "software",
+                      "repository",
+                      "estate",
+                      "run",
+                      "empty",
+                      null
+                    ]
+                  },
+                  "source": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "place": {
+                    "enum": [
+                      "work",
+                      "tests",
+                      "archived",
+                      "draft"
+                    ]
+                  }
+                }
+              }
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "projects"
+                ],
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "software",
+                      "repository",
+                      "estate",
+                      "run",
+                      "empty",
+                      "other",
+                      "tests",
+                      "archived"
+                    ]
+                  },
+                  "projects": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "projectId",
+                        "drafts"
+                      ],
+                      "properties": {
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "drafts": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "shown": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "alike": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "projects",
+                "more"
+              ],
+              "properties": {
+                "projects": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "more": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "find-project": {
+          "says": "findProject",
+          "source": "find-project",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "findProject",
+      "out": {
+        "findProject": "find-project"
+      },
+      "construct": [
+        {
+          "port": "find-project",
+          "type": "function",
+          "params": [
+            {
+              "name": "projects",
+              "mode": "value"
+            },
+            {
+              "name": "search",
+              "mode": "value"
+            },
+            {
+              "name": "name",
+              "mode": "value"
+            },
+            {
+              "name": "source",
+              "mode": "value"
+            },
+            {
+              "name": "now",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

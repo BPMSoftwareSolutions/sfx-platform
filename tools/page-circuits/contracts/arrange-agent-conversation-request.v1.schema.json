@@ -1,0 +1,51 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/arrange-agent-conversation-request.v1.json",
+ "title": "Arrange projects: what is asked",
+ "description": "A project to make, or a change to some of a person’s projects.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "arrange-agent-conversation-request.v1"
+  },
+  "project": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "A project to make: its name and colour, what it starts from, what that is, whether it is work or a test, who made it and the project it is a draft of."
+  },
+  "projects": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "description": "The projects a change is for, each by its ID."
+  },
+  "name": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The new name of the one project named."
+  },
+  "archived": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "Whether they are archived."
+  },
+  "purpose": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Whether they are work or tests."
+  }
+ }
+}

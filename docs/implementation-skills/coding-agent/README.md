@@ -15,6 +15,11 @@ and [test resumption](../../sla/authoring-sla.md#repair-and-resumption-evidence)
 The [Transform Agent guide](../../transform-agent/README.md) separates the observed
 mp3-editor failure from the proposed SEJ projects and acceptance cases.
 
+Don't make a project for each try. Open Project code at `/circuit/agent?frontend=project&by=agent`, keep one test project
+for each kind of check, and try a change with **Try in a draft**.
+[Keep the list of projects short](../../coding-agent/projects/README.md#keep-the-list-of-projects-short) says how, and what
+waits for the catalogue.
+
 Every line of its page, `js/page.js`, is bound to a canonical scenario and to JSON contracts. When you change it:
 
 1. Write the scenario first, and name every provider it calls.

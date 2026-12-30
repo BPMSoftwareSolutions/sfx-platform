@@ -1,0 +1,64 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A list grows with every project made. This contract holds it to groups an engineer can read, and to showing a project they already have before another is made.",
+ "feature": "frontend/data/interface/find-project.v1.feature",
+ "service": {
+  "id": "find-project",
+  "title": "Find a project",
+  "consumer": "An engineer",
+  "goal": "I find the project I have, and my list stays short.",
+  "surface": "Project code with no project chosen, New project, and the Coding agent’s list.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page groups the projects as they were read, by the feature’s own rules.",
+    "by": [
+     "find-project"
+    ]
+   }
+  ],
+  "boundaries": "One circuit, compiled from its feature and run on the frontend kernel. It calls no provider and reads nothing but the list it is given."
+ },
+ "consumers": [
+  {
+   "id": "find-project",
+   "word": "Project finder",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "find-project-request.v1"
+   ],
+   "produces": [
+    "found-projects.v1"
+   ],
+   "serves": [
+    "group-by-kind",
+    "place-older",
+    "search-projects",
+    "keep-tests-apart",
+    "show-alike",
+    "drafts-inside",
+    "list-beside-conversations"
+   ],
+   "given": [
+    "the engineer’s projects as the list was read"
+   ],
+   "when": [
+    "the list is read, searched, or a new project is named"
+   ],
+   "then": [
+    "each project stands in one group, the latest change first",
+    "a draft stands under its project",
+    "a project like the one being named is shown"
+   ],
+   "never": [
+    "hide a project the engineer’s search finds",
+    "stop a project from being made"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "circuits.test.mjs runs every case of the feature on the frontend kernel."
+   }
+  }
+ ]
+}

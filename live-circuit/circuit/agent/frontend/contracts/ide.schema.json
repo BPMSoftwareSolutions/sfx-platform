@@ -152,6 +152,9 @@
     "runUiAbout",
     "readingRun",
     "waits",
+    "purpose",
+    "draft",
+    "list",
     "unopened"
    ],
    "description": "Project with no project chosen: the coding agent's own list of projects, each opened in Project, and one New project (frontend/data/interface/start-project.v1.feature): its name, what it starts from, where each start opens, and one Create that says what it waits for.",
@@ -365,6 +368,373 @@
       },
       "run": {
        "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "purpose": {
+     "description": "Whether a new project is the engineer’s work or a test.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "work",
+      "test",
+      "testAbout"
+     ],
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/words"
+      },
+      "work": {
+       "$ref": "#/$defs/words"
+      },
+      "test": {
+       "$ref": "#/$defs/words"
+      },
+      "testAbout": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "draft": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "try",
+      "tryAbout",
+      "waits",
+      "is",
+      "keep",
+      "keepAbout",
+      "drop",
+      "dropAbout",
+      "undo",
+      "replace",
+      "busy",
+      "writing",
+      "said"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "try": {
+       "type": "string",
+       "minLength": 1
+      },
+      "tryAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "waits": {
+       "type": "string",
+       "minLength": 1
+      },
+      "is": {
+       "type": "string",
+       "minLength": 1
+      },
+      "keep": {
+       "type": "string",
+       "minLength": 1
+      },
+      "keepAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "drop": {
+       "type": "string",
+       "minLength": 1
+      },
+      "dropAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "undo": {
+       "type": "string",
+       "minLength": 1
+      },
+      "replace": {
+       "type": "string",
+       "minLength": 1
+      },
+      "busy": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "try",
+        "keep",
+        "replace",
+        "drop",
+        "restore"
+       ],
+       "properties": {
+        "try": {
+         "type": "string",
+         "minLength": 1
+        },
+        "keep": {
+         "type": "string",
+         "minLength": 1
+        },
+        "replace": {
+         "type": "string",
+         "minLength": 1
+        },
+        "drop": {
+         "type": "string",
+         "minLength": 1
+        },
+        "restore": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "writing": {
+       "type": "string",
+       "minLength": 1
+      },
+      "said": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "KEPT",
+        "EMPTY",
+        "DROPPED",
+        "MOVED",
+        "WAITING",
+        "REFUSED",
+        "HELD",
+        "TAKEN"
+       ],
+       "properties": {
+        "KEPT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "EMPTY": {
+         "type": "string",
+         "minLength": 1
+        },
+        "DROPPED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "MOVED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "WAITING": {
+         "type": "string",
+         "minLength": 1
+        },
+        "REFUSED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "HELD": {
+         "type": "string",
+         "minLength": 1
+        },
+        "TAKEN": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     }
+    },
+    "list": {
+     "description": "The engineer’s projects in their groups (find-project.v1), and what changes them (arrange-projects.v1).",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "find",
+      "count",
+      "all",
+      "noMatch",
+      "clear",
+      "other",
+      "tests",
+      "archived",
+      "show",
+      "hide",
+      "select",
+      "selectOne",
+      "selectAll",
+      "stop",
+      "chosen",
+      "archive",
+      "archiveOne",
+      "restore",
+      "restoreOne",
+      "asTests",
+      "asWork",
+      "renameOne",
+      "renameField",
+      "save",
+      "keep",
+      "undo",
+      "said",
+      "failed",
+      "waits",
+      "alike",
+      "more",
+      "byAgent",
+      "when"
+     ],
+     "properties": {
+      "find": {
+       "$ref": "#/$defs/words"
+      },
+      "count": {
+       "$ref": "#/$defs/words"
+      },
+      "all": {
+       "$ref": "#/$defs/words"
+      },
+      "noMatch": {
+       "$ref": "#/$defs/words"
+      },
+      "clear": {
+       "$ref": "#/$defs/words"
+      },
+      "other": {
+       "$ref": "#/$defs/words"
+      },
+      "tests": {
+       "$ref": "#/$defs/words"
+      },
+      "archived": {
+       "$ref": "#/$defs/words"
+      },
+      "show": {
+       "$ref": "#/$defs/words"
+      },
+      "hide": {
+       "$ref": "#/$defs/words"
+      },
+      "select": {
+       "$ref": "#/$defs/words"
+      },
+      "selectOne": {
+       "$ref": "#/$defs/words"
+      },
+      "selectAll": {
+       "$ref": "#/$defs/words"
+      },
+      "stop": {
+       "$ref": "#/$defs/words"
+      },
+      "chosen": {
+       "$ref": "#/$defs/words"
+      },
+      "archive": {
+       "$ref": "#/$defs/words"
+      },
+      "archiveOne": {
+       "$ref": "#/$defs/words"
+      },
+      "restore": {
+       "$ref": "#/$defs/words"
+      },
+      "restoreOne": {
+       "$ref": "#/$defs/words"
+      },
+      "asTests": {
+       "$ref": "#/$defs/words"
+      },
+      "asWork": {
+       "$ref": "#/$defs/words"
+      },
+      "renameOne": {
+       "$ref": "#/$defs/words"
+      },
+      "renameField": {
+       "$ref": "#/$defs/words"
+      },
+      "save": {
+       "$ref": "#/$defs/words"
+      },
+      "keep": {
+       "$ref": "#/$defs/words"
+      },
+      "undo": {
+       "$ref": "#/$defs/words"
+      },
+      "said": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "archive",
+        "restore",
+        "rename",
+        "test",
+        "work"
+       ],
+       "properties": {
+        "archive": {
+         "$ref": "#/$defs/words"
+        },
+        "restore": {
+         "$ref": "#/$defs/words"
+        },
+        "rename": {
+         "$ref": "#/$defs/words"
+        },
+        "test": {
+         "$ref": "#/$defs/words"
+        },
+        "work": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      },
+      "failed": {
+       "$ref": "#/$defs/words"
+      },
+      "waits": {
+       "$ref": "#/$defs/words"
+      },
+      "alike": {
+       "$ref": "#/$defs/words"
+      },
+      "more": {
+       "$ref": "#/$defs/words"
+      },
+      "byAgent": {
+       "$ref": "#/$defs/words"
+      },
+      "when": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "now",
+        "minutes",
+        "hours",
+        "days",
+        "day"
+       ],
+       "properties": {
+        "now": {
+         "$ref": "#/$defs/words"
+        },
+        "minutes": {
+         "$ref": "#/$defs/words"
+        },
+        "hours": {
+         "$ref": "#/$defs/words"
+        },
+        "days": {
+         "$ref": "#/$defs/words"
+        },
+        "day": {
+         "$ref": "#/$defs/words"
+        }
+       }
       }
      }
     },

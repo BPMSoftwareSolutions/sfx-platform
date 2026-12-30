@@ -104,11 +104,11 @@ export function restoreAdmission(evidence,binding,payload) {
  * A declaration that can't be read names the operation it blocks.
  * @param {string} provider @param {string|undefined} scenarioId @param {any} io @param {string} [operation] */
 async function declaration(provider,scenarioId,io,operation) {
-  const unavailable = (/** @type {string} */ why = '') => Error(['Declaration unavailable',operation,provider,why].filter(Boolean).join(' · '));
+  const undeclared = (/** @type {string} */ why = '') => Error(['Declaration unavailable',operation,provider,why].filter(Boolean).join(' · '));
   if (!/^[a-z][a-z0-9-]{0,199}$/.test(provider)) throw Error('Invalid provider identity');
-  const ops = await io.read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations').catch((/** @type {any} */ e) => { throw unavailable(String(e?.message ?? e)); });
+  const ops = await io.read('/workspace/circuits/' + encodeURIComponent(provider) + '/operations').catch((/** @type {any} */ e) => { throw undeclared(String(e?.message ?? e)); });
   if (ops?.contractId !== 'capability-operations.v1' || ops.capabilityId !== provider || !/^[a-f0-9]{64}$/.test(ops.digest))
-    throw unavailable();
+    throw undeclared();
   const resolved = await resolveTransformations({capabilityId:provider,namespaceId:RUNS.namespace,
     definitionDigest:ops.digest,capabilityVersionPk:ops.versionPk,estateModelId:ops.model},ops,io.read);
   const choices = resolved.scenarios.filter((/** @type {any} */ s) => s.authority?.state === 'RESOLVED' &&

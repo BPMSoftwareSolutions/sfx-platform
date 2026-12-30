@@ -1,0 +1,542 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/arrange-agent-projects.sej.json",
+ "feature": "tools/page-circuits/features/arrange-agent-projects.v1.feature",
+ "module": {
+  "sources": {
+   "arrange-agent-projects": {
+    "id": "arrange-agent-projects",
+    "intent": "This is the part of arrange-agent-conversation that answers for projects. What it answers for conversations is unchanged. The command keeps what was asked and changes nothing else: the list applies it only to projects of the person who asked.",
+    "given": [
+     {"name":"project","type":"object","schema":{"type":["object","null"]},"required":false},
+     {"name":"projects","type":"array","schema":{"type":["array","null"]},"required":false},
+     {"name":"name","type":"string","schema":{"type":["string","null"]},"required":false},
+     {"name":"archived","type":"boolean","schema":{"type":["boolean","null"]},"required":false},
+     {"name":"purpose","type":"string","schema":{"type":["string","null"]},"required":false}
+    ],
+    "steps": [
+     {
+      "name": "answered",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "said": {
+         "op": "object",
+         "fields": {
+          "contractId": {"op":"literal","value":"agent-occurrence.v1"},
+          "command": {"op":"literal","value":"arrange-agent-conversation"},
+          "conversationId": {"op":"literal","value":null}
+         }
+        },
+        "makes": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project"}},"right":{"op":"literal","value":"object"}},
+        "whole": {
+         "op": "if",
+         "when": {"op":"path","from":"makes","path":""},
+         "then": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.name"}},"right":{"op":"literal","value":"string"}},
+          "then": {
+           "op": "if",
+           "when": {"op":"matches","value":{"op":"join","value":{"op":"array","items":[{"op":"path","path":"project.name"}]}},"pattern":"^.{1,60}$"},
+           "then": {
+            "op": "if",
+            "when": {"op":"matches","value":{"op":"join","value":{"op":"array","items":[{"op":"path","path":"project.name"}]}},"pattern":"^.*[^ ].*$"},
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "includes",
+              "in": {
+               "op": "array",
+               "items": [{"op":"literal","value":"gold"},{"op":"literal","value":"green"},{"op":"literal","value":"indigo"},{"op":"literal","value":"orchid"}]
+              },
+              "value": {"op":"path","path":"project.color"}
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "includes",
+               "in": {
+                "op": "array",
+                "items": [
+                 {"op":"literal","value":"software"},
+                 {"op":"literal","value":"repository"},
+                 {"op":"literal","value":"estate"},
+                 {"op":"literal","value":"run"},
+                 {"op":"literal","value":"empty"},
+                 {"op":"literal","value":"null"},
+                 {"op":"literal","value":"undefined"}
+                ]
+               },
+               "value": {
+                "op": "if",
+                "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.start"}},"right":{"op":"literal","value":"string"}},
+                "then": {"op":"path","path":"project.start"},
+                "else": {"op":"type","value":{"op":"path","path":"project.start"}}
+               }
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "includes",
+                "in": {
+                 "op": "array",
+                 "items": [{"op":"literal","value":"work"},{"op":"literal","value":"test"},{"op":"literal","value":"null"},{"op":"literal","value":"undefined"}]
+                },
+                "value": {
+                 "op": "if",
+                 "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.purpose"}},"right":{"op":"literal","value":"string"}},
+                 "then": {"op":"path","path":"project.purpose"},
+                 "else": {"op":"type","value":{"op":"path","path":"project.purpose"}}
+                }
+               },
+               "then": {
+                "op": "if",
+                "when": {
+                 "op": "includes",
+                 "in": {
+                  "op": "array",
+                  "items": [{"op":"literal","value":"person"},{"op":"literal","value":"agent"},{"op":"literal","value":"null"},{"op":"literal","value":"undefined"}]
+                 },
+                 "value": {
+                  "op": "if",
+                  "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.maker"}},"right":{"op":"literal","value":"string"}},
+                  "then": {"op":"path","path":"project.maker"},
+                  "else": {"op":"type","value":{"op":"path","path":"project.maker"}}
+                 }
+                },
+                "then": {
+                 "op": "if",
+                 "when": {
+                  "op": "if",
+                  "when": {
+                   "op": "includes",
+                   "in": {"op":"array","items":[{"op":"literal","value":"null"},{"op":"literal","value":"undefined"}]},
+                   "value": {"op":"type","value":{"op":"path","path":"project.source"}}
+                  },
+                  "then": {"op":"literal","value":true},
+                  "else": {
+                   "op": "if",
+                   "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.source"}},"right":{"op":"literal","value":"string"}},
+                   "then": {
+                    "op": "equals",
+                    "left": {
+                     "op": "greater-than",
+                     "left": {"op":"length","value":{"op":"join","value":{"op":"array","items":[{"op":"path","path":"project.source"}]}}},
+                     "right": {"op":"literal","value":400}
+                    },
+                    "right": {"op":"literal","value":false}
+                   },
+                   "else": {"op":"literal","value":false}
+                  }
+                 },
+                 "then": {
+                  "op": "if",
+                  "when": {
+                   "op": "includes",
+                   "in": {"op":"array","items":[{"op":"literal","value":"null"},{"op":"literal","value":"undefined"}]},
+                   "value": {"op":"type","value":{"op":"path","path":"project.draftOf"}}
+                  },
+                  "then": {"op":"literal","value":true},
+                  "else": {
+                   "op": "matches",
+                   "value": {"op":"join","value":{"op":"array","items":[{"op":"path","path":"project.draftOf"}]}},
+                   "pattern": "^[A-Za-z0-9-]{1,120}$"
+                  }
+                 },
+                 "else": {"op":"literal","value":false}
+                },
+                "else": {"op":"literal","value":false}
+               },
+               "else": {"op":"literal","value":false}
+              },
+              "else": {"op":"literal","value":false}
+             },
+             "else": {"op":"literal","value":false}
+            },
+            "else": {"op":"literal","value":false}
+           },
+           "else": {"op":"literal","value":false}
+          },
+          "else": {"op":"literal","value":false}
+         },
+         "else": {"op":"literal","value":false}
+        },
+        "kept": {
+         "op": "if",
+         "when": {"op":"path","from":"whole","path":""},
+         "then": {
+          "op": "merge",
+          "values": [
+           {"op":"object","fields":{"name":{"op":"path","path":"project.name"},"color":{"op":"path","path":"project.color"}}},
+           {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.start"}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"object","fields":{"start":{"op":"path","path":"project.start"}}},
+            "else": {"op":"object","fields":{}}
+           },
+           {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.source"}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"object","fields":{"source":{"op":"path","path":"project.source"}}},
+            "else": {"op":"object","fields":{}}
+           },
+           {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.purpose"}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"object","fields":{"purpose":{"op":"path","path":"project.purpose"}}},
+            "else": {"op":"object","fields":{}}
+           },
+           {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.maker"}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"object","fields":{"maker":{"op":"path","path":"project.maker"}}},
+            "else": {"op":"object","fields":{}}
+           },
+           {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"project.draftOf"}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"object","fields":{"draftOf":{"op":"path","path":"project.draftOf"}}},
+            "else": {"op":"object","fields":{}}
+           }
+          ]
+         },
+         "else": {"op":"object","fields":{}}
+        },
+        "named": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"projects"}},"right":{"op":"literal","value":"array"}},
+         "then": {"op":"path","path":"projects"},
+         "else": {"op":"array","items":[]}
+        },
+        "changes": {
+         "op": "merge",
+         "values": [
+          {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"name"}},"right":{"op":"literal","value":"string"}},
+           "then": {"op":"object","fields":{"name":{"op":"path","path":"name"}}},
+           "else": {"op":"object","fields":{}}
+          },
+          {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"archived"}},"right":{"op":"literal","value":"boolean"}},
+           "then": {"op":"object","fields":{"archived":{"op":"path","path":"archived"}}},
+           "else": {"op":"object","fields":{}}
+          },
+          {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"purpose"}},"right":{"op":"literal","value":"string"}},
+           "then": {"op":"object","fields":{"purpose":{"op":"path","path":"purpose"}}},
+           "else": {"op":"object","fields":{}}
+          }
+         ]
+        },
+        "wrong": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"length","value":{"op":"path","from":"named","path":""}},"right":{"op":"literal","value":0}},
+          "then": {"op":"literal","value":true},
+          "else": {
+           "op": "if",
+           "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"named","path":""}},"right":{"op":"literal","value":200}},
+           "then": {"op":"literal","value":true},
+           "else": {
+            "op": "equals",
+            "left": {
+             "op": "every",
+             "from": {"op":"path","from":"named","path":""},
+             "as": "x",
+             "where": {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"x","path":""}},"right":{"op":"literal","value":"string"}},
+              "then": {
+               "op": "matches",
+               "value": {
+                "op": "join",
+                "value": {
+                 "op": "array",
+                 "items": [
+                  {
+                   "op": "if",
+                   "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"x","path":""}},"right":{"op":"literal","value":"string"}},
+                   "then": {"op":"path","from":"x","path":""},
+                   "else": {"op":"literal","value":""}
+                  }
+                 ]
+                }
+               },
+               "pattern": "^[A-Za-z0-9-]{1,120}$"
+              },
+              "else": {"op":"literal","value":false}
+             }
+            },
+            "right": {"op":"literal","value":false}
+           }
+          }
+         },
+         "then": {"op":"literal","value":"AGENT_ARRANGEMENT_PROJECTS_INVALID"},
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {"op":"length","value":{"op":"object-entries","value":{"op":"path","from":"changes","path":""}}},
+           "right": {"op":"literal","value":0}
+          },
+          "then": {"op":"literal","value":"AGENT_ARRANGEMENT_EMPTY"},
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"name"}},"right":{"op":"literal","value":"string"}},
+            "then": {
+             "op": "equals",
+             "left": {
+              "op": "if",
+              "when": {"op":"matches","value":{"op":"path","path":"name"},"pattern":"^.{1,60}$"},
+              "then": {"op":"matches","value":{"op":"path","path":"name"},"pattern":"^.*[^ ].*$"},
+              "else": {"op":"literal","value":false}
+             },
+             "right": {"op":"literal","value":false}
+            },
+            "else": {"op":"literal","value":false}
+           },
+           "then": {"op":"literal","value":"AGENT_ARRANGEMENT_NAME_INVALID"},
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"name"}},"right":{"op":"literal","value":"string"}},
+             "then": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"named","path":""}},"right":{"op":"literal","value":1}},
+             "else": {"op":"literal","value":false}
+            },
+            "then": {"op":"literal","value":"AGENT_ARRANGEMENT_NAME_INVALID"},
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"purpose"}},"right":{"op":"literal","value":"string"}},
+              "then": {
+               "op": "equals",
+               "left": {
+                "op": "includes",
+                "in": {"op":"array","items":[{"op":"literal","value":"work"},{"op":"literal","value":"test"}]},
+                "value": {"op":"path","path":"purpose"}
+               },
+               "right": {"op":"literal","value":false}
+              },
+              "else": {"op":"literal","value":false}
+             },
+             "then": {"op":"literal","value":"AGENT_ARRANGEMENT_PURPOSE_INVALID"},
+             "else": {"op":"literal","value":null}
+            }
+           }
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {"op":"path","from":"makes","path":""},
+        "then": {
+         "op": "if",
+         "when": {"op":"path","from":"whole","path":""},
+         "then": {
+          "op": "merge",
+          "values": [
+           {"op":"path","from":"said","path":""},
+           {
+            "op": "object",
+            "fields": {"status":{"op":"literal","value":"KEPT"},"code":{"op":"literal","value":null},"project":{"op":"path","from":"kept","path":""}}
+           }
+          ]
+         },
+         "else": {
+          "op": "merge",
+          "values": [
+           {"op":"path","from":"said","path":""},
+           {
+            "op": "object",
+            "fields": {"status":{"op":"literal","value":"REFUSED"},"code":{"op":"literal","value":"AGENT_PROJECT_INVALID"},"detail":{"op":"literal","value":null}}
+           }
+          ]
+         }
+        },
+        "else": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"wrong","path":""}},"right":{"op":"literal","value":"null"}},
+         "then": {
+          "op": "merge",
+          "values": [
+           {"op":"path","from":"said","path":""},
+           {
+            "op": "object",
+            "fields": {
+             "status": {"op":"literal","value":"KEPT"},
+             "code": {"op":"literal","value":null},
+             "projects": {"op":"path","from":"named","path":""},
+             "changes": {"op":"path","from":"changes","path":""}
+            }
+           }
+          ]
+         },
+         "else": {
+          "op": "merge",
+          "values": [
+           {"op":"path","from":"said","path":""},
+           {
+            "op": "object",
+            "fields": {
+             "status": {"op":"literal","value":"REFUSED"},
+             "code": {"op":"literal","value":"AGENT_REQUEST_INVALID"},
+             "detail": {"op":"path","from":"wrong","path":""}
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {"id":"KEPT","classification":"success","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"KEPT"}}},
+     {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"REFUSED"}}}
+    ],
+    "examples": [
+     {
+      "label": "A project of the agent’s, for a test",
+      "given": {"project":{"name":"Check a dialog","color":"green","start":"repository","source":"bpmsoftwaresolutions/fpa-score","purpose":"test","maker":"agent"}},
+      "answers": {},
+      "expect": {
+       "outcome": "KEPT",
+       "check": {
+        "command": "arrange-agent-conversation",
+        "conversationId": null,
+        "status": "KEPT",
+        "code": null,
+        "project": {"name":"Check a dialog","color":"green","start":"repository","source":"bpmsoftwaresolutions/fpa-score","purpose":"test","maker":"agent"}
+       }
+      }
+     },
+     {
+      "label": "A project with only a name",
+      "given": {"project":{"name":"Coding agent verification","color":"indigo"}},
+      "answers": {},
+      "expect": {
+       "outcome": "KEPT",
+       "check": {
+        "command": "arrange-agent-conversation",
+        "conversationId": null,
+        "status": "KEPT",
+        "code": null,
+        "project": {"name":"Coding agent verification","color":"indigo"}
+       }
+      }
+     },
+     {
+      "label": "Two projects archived at once",
+      "given": {"projects":["p-1","p-2"],"archived":true},
+      "answers": {},
+      "expect": {
+       "outcome": "KEPT",
+       "check": {"command":"arrange-agent-conversation","conversationId":null,"status":"KEPT","code":null,"projects":["p-1","p-2"],"changes":{"archived":true}}
+      }
+     },
+     {
+      "label": "A project said to be a test",
+      "given": {"projects":["p-1"],"purpose":"test"},
+      "answers": {},
+      "expect": {
+       "outcome": "KEPT",
+       "check": {"command":"arrange-agent-conversation","conversationId":null,"status":"KEPT","code":null,"projects":["p-1"],"changes":{"purpose":"test"}}
+      }
+     },
+     {
+      "label": "A project renamed",
+      "given": {"projects":["p-1"],"name":"Order lines"},
+      "answers": {},
+      "expect": {
+       "outcome": "KEPT",
+       "check": {"command":"arrange-agent-conversation","conversationId":null,"status":"KEPT","code":null,"projects":["p-1"],"changes":{"name":"Order lines"}}
+      }
+     },
+     {
+      "label": "A change that says nothing",
+      "given": {"projects":["p-1"]},
+      "answers": {},
+      "expect": {
+       "outcome": "REFUSED",
+       "check": {"command":"arrange-agent-conversation","conversationId":null,"status":"REFUSED","code":"AGENT_REQUEST_INVALID","detail":"AGENT_ARRANGEMENT_EMPTY"}
+      }
+     },
+     {
+      "label": "One name for two projects",
+      "given": {"projects":["p-1","p-2"],"name":"Order lines"},
+      "answers": {},
+      "expect": {
+       "outcome": "REFUSED",
+       "check": {
+        "command": "arrange-agent-conversation",
+        "conversationId": null,
+        "status": "REFUSED",
+        "code": "AGENT_REQUEST_INVALID",
+        "detail": "AGENT_ARRANGEMENT_NAME_INVALID"
+       }
+      }
+     },
+     {
+      "label": "A colour the page doesn’t offer",
+      "given": {"project":{"name":"Order lines","color":"red"}},
+      "answers": {},
+      "expect": {
+       "outcome": "REFUSED",
+       "check": {"command":"arrange-agent-conversation","conversationId":null,"status":"REFUSED","code":"AGENT_PROJECT_INVALID","detail":null}
+      }
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","command","conversationId","status","code"],
+     "properties": {
+      "contractId": {"const":"agent-occurrence.v1"},
+      "command": {"const":"arrange-agent-conversation"},
+      "conversationId": {"type":"null"},
+      "status": {"type":"string","enum":["KEPT","REFUSED"]},
+      "code": {"type":["string","null"]},
+      "detail": {"type":["string","null"]},
+      "project": {"type":"object"},
+      "projects": {"type":"array","items":{"type":"string"}},
+      "changes": {"type":"object"}
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {
+    "arrange-agent-projects": {"says":"arrangeAgentProjects","source":"arrange-agent-projects","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}
+   }
+  },
+  "original": {
+   "kind": "library",
+   "call": "arrangeAgentProjects",
+   "out": {"arrangeAgentProjects":"arrange-agent-projects"},
+   "construct": [
+    {
+     "port": "arrange-agent-projects",
+     "type": "function",
+     "params": [
+      {"name":"project","mode":"value"},
+      {"name":"projects","mode":"value"},
+      {"name":"name","mode":"value"},
+      {"name":"archived","mode":"value"},
+      {"name":"purpose","mode":"value"}
+     ]
+    }
+   ]
+  }
+ }
+}

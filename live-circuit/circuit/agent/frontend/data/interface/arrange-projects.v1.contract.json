@@ -1,0 +1,146 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "An engineer tidies projects without being asked to confirm, and loses nothing by it. This contract holds every change to one run, to Undo, and to putting projects back when it wasn’t kept.",
+ "feature": "frontend/data/interface/arrange-projects.v1.feature",
+ "service": {
+  "id": "arrange-projects",
+  "title": "Keep my projects in order",
+  "consumer": "An engineer",
+  "goal": "My list holds what I am working on, and nothing I put away is lost.",
+  "surface": "Project code with no project chosen.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page shows the change at once, and puts it back when it wasn’t kept.",
+    "by": [
+     "ide-js"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The catalogue keeps each change as one run of the engineer’s, and the list answers with it.",
+    "by": [
+     "arrange-agent-conversation",
+     "list-agent-conversations"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the published commands realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Project list",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-conversation-list.v1",
+    "agent-occurrence.v1"
+   ],
+   "produces": [
+    "arrange-projects-request.v1",
+    "arranged-projects.v1"
+   ],
+   "serves": [
+    "archive-projects",
+    "undo-change",
+    "restore-projects",
+    "rename-project",
+    "sort-tests",
+    "nothing-to-change",
+    "arrange-unpublished",
+    "change-refused"
+   ],
+   "given": [
+    "the engineer’s projects in their groups"
+   ],
+   "when": [
+    "the engineer archives, restores, renames or sorts some"
+   ],
+   "then": [
+    "the change shows at once, with Undo beside it",
+    "a change that wasn’t kept is put back, and the code says why"
+   ],
+   "never": [
+    "ask the engineer to confirm a change Undo takes back",
+    "show a change as kept before the catalogue kept it"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "arrange-agent-conversation",
+   "word": "Project arranger",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "arrange-projects-request.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "archive-projects",
+    "undo-change",
+    "restore-projects",
+    "rename-project",
+    "sort-tests",
+    "change-refused"
+   ],
+   "given": [
+    "the projects a change names"
+   ],
+   "when": [
+    "the engineer presses for it"
+   ],
+   "then": [
+    "one run keeps the change for all of them"
+   ],
+   "never": [
+    "delete a project, its files or its runs",
+    "change another person’s project"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The catalogue activates it only once its own fixtures hold."
+   }
+  },
+  {
+   "id": "list-agent-conversations",
+   "word": "Project list read",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "arrange-projects-request.v1"
+   ],
+   "produces": [
+    "agent-conversation-list.v1"
+   ],
+   "serves": [
+    "archive-projects",
+    "undo-change",
+    "restore-projects",
+    "rename-project",
+    "sort-tests"
+   ],
+   "given": [
+    "the engineer is signed in"
+   ],
+   "when": [
+    "a change is kept"
+   ],
+   "then": [
+    "each project is listed as it now stands"
+   ],
+   "never": [
+    "leave out an archived project, which its address still opens"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The list is held to contracts/list.schema.json before it is drawn."
+   }
+  }
+ ]
+}

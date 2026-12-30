@@ -1182,7 +1182,7 @@
     "remove",
     "current",
     "options",
-    "working"
+    "working", "tests", "testsCount", "showTests"
    ],
    "properties": {
     "projects": {
@@ -1264,6 +1264,15 @@
      "$ref": "#/$defs/words"
     },
     "working": {
+     "$ref": "#/$defs/words"
+    },
+    "tests": {
+     "$ref": "#/$defs/words"
+    },
+    "testsCount": {
+     "$ref": "#/$defs/words"
+    },
+    "showTests": {
      "$ref": "#/$defs/words"
     }
    }

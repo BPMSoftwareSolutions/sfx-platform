@@ -122,6 +122,66 @@
        "description": "The revision of the circuit group a line last showed; null while the repository is read and no group has been shown yet."
       }
      }
+    },
+    "start": {
+     "enum": [
+      "software",
+      "repository",
+      "estate",
+      "run",
+      "empty",
+      null
+     ],
+     "description": "What it started from, as New project offers it; null where it was made before that was kept."
+    },
+    "source": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 400,
+     "description": "What that was: a repository as owner/name, a run by its first eight characters, or the estate capabilities by name."
+    },
+    "purpose": {
+     "enum": [
+      "work",
+      "test",
+      null
+     ],
+     "description": "Whether it is the person’s work or a test, as they last said."
+    },
+    "maker": {
+     "enum": [
+      "person",
+      "agent",
+      null
+     ],
+     "description": "Who made it."
+    },
+    "draftOf": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[A-Za-z0-9-]{1,120}$",
+     "description": "The project it is a draft of."
+    },
+    "archived": {
+     "type": "boolean",
+     "description": "Whether the person archived it. A list without it can’t be arranged yet."
+    },
+    "opening": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 200,
+     "description": "The words of its first save. They say what an older project started from."
+    },
+    "updatedAt": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,7})?(Z|[+-]\\d\\d:\\d\\d)$",
+     "description": "When it was made, last saved to, or last arranged, whichever came last."
     }
    }
   }

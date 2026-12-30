@@ -10,6 +10,7 @@ import { W, contracts } from './data.js';
 import { ESTATE_FILE, estateWorkspace, loadEstate } from './estate-project.js';
 import { dataOf, initial } from './frontend.js';
 import { projectView, readProjectCode } from './ide.js';
+import { draftStands } from './project-draft.js';
 import { PAGE_LINKS } from './page-project.js';
 import { DECLARED, projectFrom } from './project.js';
 import { buildOpened, docsAt, projectCommands, projectExperience, projectFilesOf, projectInputShape, savedTransformation, servedTo } from './project-experience.js';
@@ -36,7 +37,7 @@ export function projectPlace(on) {
 
   /** @type {Promise<any> | undefined} */
   let saved;
-  // @capability:open-saved-project.v1 @scenario:list-projects @scenario:stand-as-kept @scenario:stand-on-import @scenario:open-just-made
+  // @capability:open-saved-project.v1 @scenario:list-projects @scenario:stand-as-kept @scenario:stand-on-import @scenario:open-just-made @scenario:open-draft
   //   @scenario:project-not-found @scenario:changes-unread @scenario:not-laid-out
   // @capability:view-project-file.v1 @scenario:open-project @scenario:reopen-saved-files
   // @capability:work-in-project.v1 @scenario:open-address @scenario:name-unread
@@ -52,7 +53,7 @@ export function projectPlace(on) {
     const listed = () => isNew || on.list().state === 'read';
     // One just made here stands from its admission, beside the projects this page has read.
     const mine = () => { const all = isNew ? one.beside : on.list().projects; return one && !all.some((/** @type {any} */ p) => p.projectId === id) ? [...all, one.record] : all; };
-    const pageOf = () => {
+    const heldPage = () => {
       const D = dataOf(data), S = { ...initial(Object.assign(D, { whole: false, sejOffered: sejOpens() }), on.address()), dock: on.docked() };
       // Nothing of a project is drawn until its workspace is, or why it couldn't be.
       if (S.ide) Object.assign(D, { opening: true, ...(isNew || at.waiting ? { keeping: files.keepingOf(id) } : {}) });
@@ -68,7 +69,10 @@ export function projectPlace(on) {
         if ('project' in step) {
           data.places = { code: null, projects: mine() };
           at.record = data.places.projects.find((/** @type {any} */ p) => p.projectId === id) ?? null;
-          return { known: yes(at.record), repository: at.record?.repository?.repo ?? null };
+          // A draft stands on its project: what that keeps is asked for at once.
+          at.of = data.places.projects.find((/** @type {any} */ p) => at.record?.draftOf && p.projectId === at.record.draftOf) ?? null;
+          if (at.of) at.under = on.readFrom(`/workspace/agent-projects/${encodeURIComponent(at.of.projectId)}`);
+          return { known: yes(at.record && !!at.record.draftOf === !!at.of), repository: (at.of ?? at.record)?.repository?.repo ?? null, draftOf: at.of?.projectId ?? null };
         }
         if ('over' in step) {
           // What the conversation keeps is the draft on every device, with what this device has written since over it.
@@ -78,7 +82,7 @@ export function projectPlace(on) {
           for (const [f, text] of waits) { at.draft = { ...at.draft }; if (text === null) delete at.draft[f]; else at.draft[f] = text; }
           return { manifest: manifestOf(at.draft) };
         }
-        return laidOut(at, data, step.holds, view, pageOf);
+        return laidOut(at, data, step.holds, view, heldPage);
       }),
       'list-agent-conversations': gives(async () => { await on.listing(); return listed() ? {} : { code: on.list().code ?? 'API_UNREACHABLE' }; }),
       'run-reads': gives(async (step) => {
@@ -91,12 +95,22 @@ export function projectPlace(on) {
         at.saved = await savedTransformation(at.X, at.state, under(at.kept.files, 'scenarios/'), (run) => fetched(on.output('transformation', run), undefined, programOf));
         return { found: yes(at.saved) };
       }),
-      'read-agent-project': gives(async () => { at.read = await changes; return at.read.doc ? {} : { code: at.read.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT' }; }),
+      'read-agent-project': gives(async (step) => {
+        if ('of' in step) { at.under = await at.under; return at.under.doc ? {} : { code: at.under.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT' }; }
+        at.read = await changes; return at.read.doc ? {} : { code: at.read.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT' };
+      }),
       // @capability:open-saved-project.v1 @scenario:stand-as-kept @scenario:stand-on-import
       // @capability:view-project-file.v1 @scenario:reopen-saved-files @scenario:isolate-file @scenario:explain-file-error @scenario:resume-transform
       'sej-editor': gives((step) => {
+        // @capability:open-saved-project.v1 @scenario:open-draft
+        const under = step.of === 'YES' ? readProjectCode(at.of.projectId, at.under.doc, at.base) : null;
+        if (step.of === 'YES' && !under) return { code: 'ANSWER_DEPARTS_FROM_CONTRACT' };
+        at.imported = at.base;
+        if (under) at.base = under.files;
         at.kept = step.changes === 'YES' ? readProjectCode(/** @type {string} */ (id), at.read.doc, at.base) : { files: at.base, edits: [], issues: new Map() };
         if (!at.kept) return { code: 'ANSWER_DEPARTS_FROM_CONTRACT' };
+        // What its project keeps, a draft keeps: only its own changes are the draft's to save.
+        if (under) at.kept = { ...at.kept, edits: [...under.edits, ...at.kept.edits], issues: new Map([...under.issues, ...at.kept.issues]) };
         at.draft = at.kept.files;
         const has = (/** @type {(file: string) => boolean} */ is) => yes(at.kept.edits.some((/** @type {any} */ e) => is(e.file)));
         return { changed: at.kept.edits.length, unread: [...at.kept.issues.keys()], waiting: Object.keys(files.unkeptOf(id)).length, manifest: manifestOf(at.draft), estate: has((f) => f === ESTATE_FILE),
@@ -106,7 +120,7 @@ export function projectPlace(on) {
     data.places ??= listed() ? { code: null, projects: mine() } : { code: ended.code, projects: [] };
     if (ended.status === 'NOT_FOUND' || (ended.status === 'UNREAD' && at.record))
       data.places.openError = fill(W.frontendIde.projects[at.record ? 'unread' : 'notMine'], { name: at.record?.name, code: ended.code });
-    if (!at.page) on.bring(at.page = pageOf());
+    if (!at.page) on.bring(at.page = heldPage());
     if (current()) void holder.outcome(ended);
     return { ...at, ended };
   }
@@ -119,15 +133,15 @@ export function projectPlace(on) {
   // @capability:view-project-file.v1 @scenario:open-project @scenario:explain-file-error
   /** The project set out with what it keeps, as the circuit says, and what it holds. Project code's own address is the experience, for every
    * project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay plays, from what was read and nothing else.
-   * @param {any} at @param {any} data @param {any} holds @param {string | null} view @param {() => any} pageOf */
-  function laidOut(at, data, holds, view, pageOf) {
-    const { record, kept } = at, { build, declared } = projectFilesOf(at.draft), holding = (/** @type {string} */ what) => holds[what] === 'YES';
+   * @param {any} at @param {any} data @param {any} holds @param {string | null} view @param {() => any} heldPage */
+  function laidOut(at, data, holds, view, heldPage) {
+    const { record, kept } = at, self = at.of ?? record, { build, declared } = projectFilesOf(at.draft), holding = (/** @type {string} */ what) => holds[what] === 'YES';
     // A project made in Build keeps Build's manifest where the frontend kernel keeps its declaration: never read as one, never stripped.
-    const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), data.cm.x.kernels);
+    const { P, refused } = projectFrom(self, declared, contracts.get('frontend/contracts/project.schema.json'), data.cm.x.kernels);
     if (refused.length) kept.issues.set(DECLARED, `${DECLARED} requires a valid project declaration. Correct ${refused.join(', ')} and save again.`);
-    data.projects = { [P.id]: P };
+    data.projects = { [P.id]: P, [record.projectId]: P };
     data.editsIn = at.read?.doc.conversationId ?? null;
-    at.page = pageOf();
+    at.page = heldPage();
     stand(at.page);
     on.bring(at.page);
     // Its scenarios and its drawings are data, kept beside its code and apart from it.
@@ -136,9 +150,11 @@ export function projectPlace(on) {
     // The import pins its files by digest: its commit names the revision only while every one of them stands.
     const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
     const X = at.X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build, estate: holding('estate') });
-    const inputs = data.places.projects.filter((/** @type {any} */ p) => p.projectId !== P.id && !p.repository?.repo).map((/** @type {any} */ p) => ({ id: p.projectId, name: p.name }));
+    const inputs = data.places.projects.filter((/** @type {any} */ p) => p.projectId !== P.id && !p.draftOf && !p.archived && !p.repository?.repo).map((/** @type {any} */ p) => ({ id: p.projectId, name: p.name }));
     // An imported repository cannot grant itself a provider binding: only a change the project keeps can.
-    Object.assign(X, { fileIssues: kept.issues, inputProjects: inputs, projectInputShape, keeping: at.waiting ? at.page.D.keeping : undefined, snapshot: { base: at.base, files: kept.files }, repository: record.repository?.repo ?? P.id,
+    Object.assign(X, { fileIssues: kept.issues, inputProjects: inputs, projectInputShape, keeping: at.waiting ? at.page.D.keeping : undefined, snapshot: { base: at.base, files: kept.files }, repository: self.repository?.repo ?? P.id,
+      // A draft is its project, saved apart from it: what names the project still names it, and what is written goes to the draft.
+      savesTo: record.projectId, draft: draftStands(record, at.of, data.places.projects, at.imported),
       editsIn: data.editsIn, original: P, files: ide.files, providerText: holding('binding') ? kept.files[PROVIDERS] : undefined, ...(holding('page') ? { pageText: kept.files[PAGE_LINKS], pageKernel: data.kernel } : {}) });
     // @capability:view-project-file.v1 @scenario:resume-transform
     if (holding('checkpoint')) X.checkpoint = checkpointOf(X, kept.files[CHECKPOINT] ?? '');
@@ -229,7 +245,7 @@ export function projectPlace(on) {
   /** What the address names, or a press in the project that stands, from what is asked to what is drawn. An answer that comes after the engineer
    * moved on is dropped. @param {string | null} [press] */
   async function place(press = null) {
-    const at = on.address(), D = press ? now().D.resolution : null, project = D ? D.project.id : at.screen === 'ide' ? at.project ?? null : null, view = D ? now().S.resolution.view : at.view ?? null;
+    const at = on.address(), D = press ? now().D.resolution : null, project = D ? D.savesTo ?? D.project.id : at.screen === 'ide' ? at.project ?? null : null, view = D ? now().S.resolution.view : at.view ?? null;
     /** @type {any} */ let read = null, need = null, s = null, x = null, turn = on.turn(), left = false;
     const current = () => (D ? now()?.D.resolution === D && (!s || now().S.resolution === s) : on.turn() === turn);
     const gives = (/** @type {(step: any) => any} */ answer) => async (/** @type {any} */ step) => {

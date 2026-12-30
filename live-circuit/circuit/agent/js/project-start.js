@@ -12,6 +12,7 @@ import { convertEstate, convertedSnapshot, estateChoices } from './estate-projec
 import { addressOf } from './frontend.js';
 import { foldEdits, readProjectCode } from './ide.js';
 import { newBuildFiles, runProjectSnapshot } from './project-experience.js';
+import { finds, found as placed } from './project-list.js';
 import { readApplicationSource } from './run-experience.js';
 
 const words = W.frontendIde.projects, labels = W.frontendIde.github, codeOf = (/** @type {any} */ err) => String(err?.message ?? err);
@@ -46,7 +47,7 @@ export function projectStarts(on) {
     /** @type {any} */ const one = { record, asked, beside, made: false, code: null, reach: asked.interface };
     one.answered = new Promise((ok) => { one.told = ok; });
     born.set(id, one);
-    on.lists([...beside, record]);
+    on.lists([record, ...beside]);
     if (again) for (const k of ['draft', 'unkept']) {
       const v = localStorage.getItem(`sfx.project.${again}.${k}`);
       if (v !== null) localStorage.setItem(`sfx.project.${id}.${k}`, v);
@@ -92,6 +93,7 @@ export function projectStarts(on) {
 
   // @capability:start-project.v1 @scenario:start-software @scenario:start-repository @scenario:start-estate @scenario:start-run
   //   @scenario:start-run-ui @scenario:start-empty @scenario:start-departs @scenario:name-run-gaps @scenario:name-estate-gaps
+  //   @scenario:record-purpose @scenario:reopen-test
   /** Create, once at a time. @param {any} asked what the form says @param {string | null} [again] the project that couldn't be made, made again */
   async function createProject(asked, again = null) {
     const page = on.now(), D = page?.D, form = page?.S.form ?? {}, github = asked.start === 'repository';
@@ -111,7 +113,7 @@ export function projectStarts(on) {
     Object.assign(D, { making: false, makingSays: '', github: null });
     say(github ? labels.start : '');
     const { startProject } = await openSej('agent/js/start-project.sej.json');
-    void holder.outcome(await startProject(asked.name, asked.start, asked.capabilities, asked.interface, asked.repository, asked.run, {
+    void holder.outcome(await startProject(asked.name, asked.start, asked.capabilities, asked.interface, asked.repository, asked.run, asked.source, asked.purpose, asked.maker, {
       'ide-js': async (/** @type {any} */ step) => {
         if (!step.asked) { await opened(page, asked, step.project, step.stopped); return null; }
         const held = await holder.request(step.asked);
@@ -160,9 +162,9 @@ export function projectStarts(on) {
         const { colors } = W.look.projects, color = (again && born.get(again)?.record.color) ?? colors[(D.places?.projects.length ?? 0) % colors.length];
         if (github) say(fill(labels.create, { name: step.name }));
         /** @type {string | null} */ let id = null;
-        /** @type {any} */ const answer = await run(hostAdmissionOf('arrange-agent-conversation', W.commands.namespace, { project: { name: step.name, color } }), (/** @type {string} */ issued) => {
+        /** @type {any} */ const answer = await run(hostAdmissionOf('arrange-agent-conversation', W.commands.namespace, { project: { name: step.name, color, ...step.keeps } }), (/** @type {string} */ issued) => {
           id = issued;
-          if (step.opens === 'at once') opensAtOnce(page, asked, again, { projectId: id, name: step.name, color });
+          if (step.opens === 'at once') opensAtOnce(page, asked, again, { projectId: id, name: step.name, color, ...step.keeps, updatedAt: new Date().toISOString() });
         }).catch((err) => ({ code: codeOf(err) }));
         const out = answer.output;
         return { project: id ?? answer.runId ?? null, status: out?.status ?? null, command: out?.command ?? null, named: out?.project?.name ?? null, is: out?.projectId ?? null, code: out?.code ?? answer.code ?? null };
@@ -180,6 +182,13 @@ export function projectStarts(on) {
       }),
       'list-agent-conversations': found(async (step) => {
         await on.readList();
+        // An agent's tests, each with what it starts from. One nobody has changed for a while is still there to open; an archived one isn't.
+        if (step.start) {
+          await finds();
+          const { state, projects, code } = on.list(), byId = new Map(projects.map((/** @type {any} */ p) => [p.projectId, p]));
+          if (state !== 'read') throw Error(code ?? 'PROJECTS_NOT_READ');
+          return { projects: (placed(projects)?.places ?? []).filter((/** @type {any} */ p) => byId.get(p.projectId).purpose === 'test' && !byId.get(p.projectId).archived).map((/** @type {any} */ p) => ({ projectId: p.projectId, start: p.start, source: p.source })) };
+        }
         return { listed: on.list().state === 'read' && on.list().projects.some((/** @type {any} */ p) => p.projectId === step.project) ? 'YES' : 'NO' };
       }),
     }));

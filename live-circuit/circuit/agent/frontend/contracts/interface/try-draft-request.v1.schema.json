@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/try-draft-request.v1.json",
+ "title": "Try a change as a draft: what is pressed",
+ "description": "Exactly try-draft.v1’s input fields: the press, and the project or draft it is pressed for.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "press",
+  "project"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "try-draft-request.v1"
+  },
+  "press": {
+   "type": "string",
+   "enum": [
+    "try",
+    "keep",
+    "replace",
+    "drop",
+    "restore"
+   ],
+   "description": "What the engineer pressed."
+  },
+  "project": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "description": "The project a draft is tried on, or the draft pressed for, by its ID."
+  }
+ }
+}

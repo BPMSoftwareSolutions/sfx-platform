@@ -1,0 +1,145 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/found-projects.v1.json",
+ "title": "Find a project: the projects in their groups",
+ "description": "What each project started from and where it stands, the groups the list draws, and the projects like the one being named.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "places",
+  "groups",
+  "shown",
+  "alike"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "found-projects.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "LISTED",
+    "NO_MATCH",
+    "NONE"
+   ],
+   "description": "LISTED: The projects stand in their groups. NO_MATCH: No project holds every word typed. NONE: The engineer has no project yet."
+  },
+  "places": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "projectId",
+     "start",
+     "source",
+     "place"
+    ],
+    "properties": {
+     "projectId": {
+      "type": "string"
+     },
+     "start": {
+      "enum": [
+       "software",
+       "repository",
+       "estate",
+       "run",
+       "empty",
+       null
+      ]
+     },
+     "source": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "place": {
+      "enum": [
+       "work",
+       "tests",
+       "archived",
+       "draft"
+      ]
+     }
+    }
+   }
+  },
+  "groups": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "projects"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "software",
+       "repository",
+       "estate",
+       "run",
+       "empty",
+       "other",
+       "tests",
+       "archived"
+      ]
+     },
+     "projects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "projectId",
+        "drafts"
+       ],
+       "properties": {
+        "projectId": {
+         "type": "string"
+        },
+        "drafts": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "shown": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "alike": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "projects",
+    "more"
+   ],
+   "properties": {
+    "projects": {
+     "type": "array",
+     "maxItems": 3,
+     "items": {
+      "type": "string"
+     }
+    },
+    "more": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}

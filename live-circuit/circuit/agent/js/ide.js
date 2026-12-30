@@ -13,6 +13,7 @@ import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { problems } from '../../contract-check.js';
 import { contracts as held, W as A } from './data.js';
+import { MAKER, alikeHtml, listTargets, projectListHtml, sourceOf } from './project-list.js';
 import { resolutionPage } from './resolution-view.js';
 
 /** The two project addresses are the surface's. Unknown views start at Assembly. @param {any} view */
@@ -134,7 +135,9 @@ export function ideTargets(D, S, out) {
   // With no project chosen, New project (start-project.v1.feature): its name, each start offered, how new software's user reaches it, and
   // Create once it says what to make.
   out.add('input:project-name');
+  listTargets(D, S, out);
   for (const id of startsOf(D)) out.add(`start:${id}`);
+  for (const id of PURPOSES) out.add(`purpose:${id}`);
   if (startOf(D, S) === 'software') for (const i of A.resolutionBuild.interfaces) out.add(`sej:reach:${i.id}`);
   if (startOf(D, S) === 'estate' && D.making !== true && matchingEstateChoices(D, S.form).length) out.add('estate:shown');
   if (startRequest(D, S) && D.making !== true && !D.github?.busy) out.add('project:create');
@@ -164,12 +167,15 @@ export function ideChoose(D, S) {
   const W = D.ide.projects, L = D.places ?? { code: null, projects: [] };
   const body = L.code ? `<p class="ed-note">${icon('alert')}<span>${esc(fill(W.failed, { code: L.code }))}</span></p>`
     : !L.projects.length ? `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`
-    : `<ul class="fk-tree">${L.projects.map((/** @type {any} */ p) => `<li class="fk-tf"><button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(W.open, { name: p.name }))}">${icon('cube')}<span>${esc(p.name)}</span></button></li>`).join('')}</ul>`;
+    : projectListHtml(L.projects, S.form, L.note);
   const waits = L.openError ? `<p class="ed-note" role="alert">${esc(L.openError)}</p>`
     : D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
   return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${newProjectHtml(D, S)}${body}</section></div>`;
 }
 
+/** What a project is kept with: the engineer's work, or the tests. An agent's is a test unless it says otherwise. */
+const PURPOSES = ['work', 'test'];
+const purposeOf = (/** @type {any} */ f) => (PURPOSES.includes(f?.purpose) ? f.purpose : MAKER === 'agent' ? 'test' : 'work');
 /** The starts New project offers, in order (start-project.v1.feature): new software only where Build draws a project of the engineer's
  * own, then a public GitHub repository, estate capabilities, a run, then empty. @param {any} D */
 const startsOf = (D) => ['software', 'repository', 'estate', 'run', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
@@ -213,8 +219,9 @@ export function startRequest(D, S) {
   if (startWaits(D, S) !== null) return null;
   const f = S.form ?? {}, start = startOf(D, S);
   const capabilities = start === 'estate' ? picked(D, f).map((/** @type {any} */ c) => c.pin) : [];
-  return { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : runUi(D, f) ? 'ui' : null,
+  const asked = { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : runUi(D, f) ? 'ui' : null,
     repository: start === 'repository' ? String(f.repoUrl).trim() : null, run: start === 'run' ? runEntered(f) : null };
+  return { ...asked, source: sourceOf(asked), purpose: purposeOf(f), maker: MAKER };
 }
 /** The capabilities the search shows, all of them while nothing is searched. @param {any} D @param {any} f @returns {any[]} */
 function matchingEstateChoices(D, f) {
@@ -255,6 +262,10 @@ function newProjectHtml(D, S) {
   const W = D.ide.projects, G = D.ide.github, B = A.resolutionBuild, f = S.form ?? {}, start = startOf(D, S), gh = D.github ?? {};
   const busy = D.making === true || !!gh.busy, off = busy ? ' disabled' : '', again = typeof D.making === 'string', waits = startWaits(D, S);
   const name = `<label class="fk-ns-name"><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(f.projectName ?? '')}" placeholder="${esc(start === 'repository' ? W.named : W.name)}" aria-label="${esc(W.name)}"${off}></label>`;
+  // What it would start from, while that is typed or chosen: a project of the engineer's that started from it is shown under the name.
+  const source = sourceOf({ start, repository: f.repoUrl, run: runEntered(f), capabilities: picked(D, f).map((/** @type {any} */ c) => c.pin) });
+  const alike = busy ? '' : alikeHtml(D.places?.projects ?? [], f, source);
+  const kept = `<div class="fk-ns-more"><span>${esc(W.purpose.label)}</span><span class="seg" role="radiogroup" aria-label="${esc(W.purpose.label)}">${PURPOSES.map((id) => `<button type="button" class="seg-b${purposeOf(f) === id ? ' on' : ''}" data-t="purpose:${id}" role="radio" aria-checked="${purposeOf(f) === id}"${id === 'test' ? ` title="${esc(W.purpose.testAbout)}"` : ''}${off}>${icon(id === 'test' ? 'flask' : 'folder')}<span>${esc(W.purpose[id])}</span></button>`).join('')}</span></div>`;
   const opts = startsOf(D).map((id) => {
     const o = id === 'run' && runUi(D, f) ? { ...W.start.run, opens: W.start.software.opens } : W.start[id], on = start === id;
     return `<button type="button" class="fk-ns-o${on ? ' on' : ''}" data-t="start:${id}" role="radio" aria-checked="${on}" title="${esc(o.about)}"${off}>${icon(o.glyph)}<span class="fk-ns-w">${esc(o.word)}</span><small>${esc(o.opens)}</small></button>`;
@@ -276,5 +287,5 @@ function newProjectHtml(D, S) {
     : again ? `<p class="ed-note is-red" role="alert">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
   const said = gh.error ? G[gh.error] ?? fill(G.failed, { code: gh.error }) : gh.message;
   const read = said ? `<p class="fk-ns-said${gh.error ? ' is-error' : ''}" role="${gh.error ? 'alert' : 'status'}">${esc(said)}${gh.run ? ` <a href="/circuit/run-analysis?run=${encodeURIComponent(gh.run)}">${esc(G.run)}</a>` : ''}</p>` : '';
-  return `<section class="fk-newproj fk-ns" aria-label="${esc(W.new)}">${name}${starts}${more}${note}${go}${making}${read}</section>`;
+  return `<section class="fk-newproj fk-ns" aria-label="${esc(W.new)}">${name}${alike}${starts}${more}${note}${start ? kept : ''}${go}${making}${read}</section>`;
 }

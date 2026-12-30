@@ -1,0 +1,89 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/arranged-projects.v1.json",
+ "title": "Keep my projects in order: what the change came to",
+ "description": "Whether the change was kept, what Undo would send, or why it wasn’t.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "change",
+  "projects",
+  "undo",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "arranged-projects.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "ARRANGED",
+    "UNCHANGED",
+    "WAITING",
+    "REFUSED"
+   ],
+   "description": "ARRANGED: The change is kept and the list shows it. UNCHANGED: Nothing would change, so nothing is sent. WAITING: The catalogue doesn’t publish the change yet. REFUSED: The change wasn’t kept, and the projects are back as they were."
+  },
+  "change": {
+   "type": "string",
+   "enum": [
+    "archive",
+    "restore",
+    "rename",
+    "test",
+    "work"
+   ]
+  },
+  "projects": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "undo": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "change",
+    "projects",
+    "name"
+   ],
+   "properties": {
+    "change": {
+     "type": "string",
+     "enum": [
+      "archive",
+      "restore",
+      "rename",
+      "test",
+      "work"
+     ]
+    },
+    "projects": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

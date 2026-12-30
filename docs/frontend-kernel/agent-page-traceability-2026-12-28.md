@@ -467,3 +467,22 @@ One circuit written from [Open a saved project](../../live-circuit/circuit/agent
 | Open the last transformation of these files | The transformed circuits opened. With the run answered 503 in the test's tab, the saved feature opened and the page named the code. | 2 |
 | Open the feature Transform saved | The feature opened beside the files. With its index damaged in the test's tab, the page said why beside Transform. | 1 |
 | See why a project couldn't be set out | Not reached. Seven damaged files were tried in the test's tab, and the project opened each time. | None |
+
+### Keep the list of projects short, from its scenarios, December 30
+
+The account had 135 projects in one flat list. Checks and tries had each made their own: 24 were test projects made while the page was being converted. Three new features keep the list short, and two that existed grew. [How to use them](../coding-agent/projects/README.md#keep-the-list-of-projects-short) is one table.
+
+| Feature | What it decides | Cases |
+| --- | --- | --- |
+| [Find a project](../../live-circuit/circuit/agent/frontend/data/interface/find-project.v1.feature) | The groups, their order, what a search holds, and which projects are like the one being named | 9, for 7 of 7 scenarios |
+| [Arrange projects](../../live-circuit/circuit/agent/frontend/data/interface/arrange-projects.v1.feature) | Archive, restore, rename, and keep as work or tests, for one project or several | 7, for 8 of 8 |
+| [Try a change in a draft](../../live-circuit/circuit/agent/frontend/data/interface/try-draft.v1.feature) | Starting a draft, keeping it, dropping it, and what happens when its project moved on | 9, for 7 of 7 |
+| [Start a project](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature) | It now keeps what the project starts from, whether it is a test and who made it, and opens an agent's matching test instead of making another | 2 scenarios more |
+| [Open a saved project](../../live-circuit/circuit/agent/frontend/data/interface/open-saved-project.v1.feature) | It now opens a draft as its project, with the draft's changes over it | 1 scenario more |
+
+- **A draft is a project that names its project.** It opens as that project, so nothing in the files that names the project goes stale. Only what it saves goes to the draft. Keep writes the changed files to the project and archives the draft.
+- **Nothing is overwritten unseen.** A draft records the digest of the files it started from. If the project changed since, Keep names the files it would replace and writes none until it is told to.
+- **The page has 418 circuits, 8 more.** The three circuits decide. Two new modules read, draw and press for them: [`project-list.js`](../../live-circuit/circuit/agent/js/project-list.js), 179 lines, and [`project-draft.js`](../../live-circuit/circuit/agent/js/project-draft.js), 116.
+- **A space can be typed in a project's name.** The page took the key as a press on the field. That was an older fault.
+
+**Live and rehearsed.** The search and the matches by name ran in the signed-in app on staging, on the list it answers with today. That list doesn't say what a project started from, so every project stands in one group. Groups, matches by repository, archive, rename, test projects and drafts need two catalogue revisions that aren't published. They were rehearsed in the test's own tab: the revised list's real answer, read through the SQL view, and each change answered by the revised command's own rules. Nothing was sent, and no project was changed. The cases of those scenarios are the recorded runs of that rehearsal. The case for drafts that aren't published ran on the kernel alone, because the page offers no press then. After the revisions are active, each press is still to be tried for real.

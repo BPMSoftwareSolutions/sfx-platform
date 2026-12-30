@@ -1,0 +1,200 @@
+{
+ "$schema": "../../../../../.sej.schema.json",
+ "file": "agent/js/page/arrange-projects.sej.json",
+ "of": "agent/js/page.sej.json",
+ "feature": "agent/frontend/data/interface/arrange-projects.v1.feature",
+ "module": {
+  "sources": {
+   "agent-page-now-3": {
+    "id": "agent-page-now-3",
+    "serves": {
+     "arrange-projects.v1": {
+      "request": "arrange-projects-request.v1",
+      "outcome": "arranged-projects.v1",
+      "scenarios": ["archive-projects","arrange-unpublished","change-refused","nothing-to-change","rename-project","restore-projects","sort-tests","undo-change"]
+     },
+     "find-project.v1": {"request":"find-project-request.v1","outcome":"found-projects.v1","scenarios":["drafts-inside","group-by-kind","keep-tests-apart","search-projects"]}
+    },
+    "intent": "Run now on the page instance that owns this port.",
+    "given": [],
+    "steps": [
+     {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"fk"}},"provider":"embody"},
+     {"name":"completion-2","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"take-1.value.item"}}}},
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-2.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-2"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-2.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-root-2": {
+    "id": "agent-page-root-2",
+    "serves": {
+     "arrange-projects.v1": {
+      "request": "arrange-projects-request.v1",
+      "outcome": "arranged-projects.v1",
+      "scenarios": ["archive-projects","arrange-unpublished","change-refused","nothing-to-change","rename-project","restore-projects","sort-tests","undo-change"]
+     },
+     "find-project.v1": {"request":"find-project-request.v1","outcome":"found-projects.v1","scenarios":["drafts-inside","group-by-kind","keep-tests-apart","search-projects"]}
+    },
+    "intent": "Run root on the page instance that owns this port.",
+    "given": [],
+    "steps": [
+     {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"root"}},"provider":"embody"},
+     {"name":"completion-2","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"take-1.value.item"}}}},
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-2.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-2"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-2.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-list-2": {
+    "id": "agent-page-list-2",
+    "serves": {
+     "arrange-projects.v1": {
+      "request": "arrange-projects-request.v1",
+      "outcome": "arranged-projects.v1",
+      "scenarios": ["archive-projects","arrange-unpublished","change-refused","nothing-to-change","rename-project","restore-projects","sort-tests","undo-change"]
+     },
+     "find-project.v1": {"request":"find-project-request.v1","outcome":"found-projects.v1","scenarios":["drafts-inside","group-by-kind","keep-tests-apart","search-projects"]}
+    },
+    "intent": "Run list on the page instance that owns this port.",
+    "given": [],
+    "steps": [
+     {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"S"}},"provider":"embody"},
+     {
+      "name": "read-2",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-1.value.item"},"name":"list"}},
+      "provider": "embody"
+     },
+     {"name":"completion-3","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"read-2.value.item"}}}},
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-3.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-3"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-3.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-lists-2": {
+    "id": "agent-page-lists-2",
+    "serves": {
+     "arrange-projects.v1": {
+      "request": "arrange-projects-request.v1",
+      "outcome": "arranged-projects.v1",
+      "scenarios": ["archive-projects","arrange-unpublished","change-refused","nothing-to-change","rename-project","restore-projects","sort-tests","undo-change"]
+     },
+     "find-project.v1": {"request":"find-project-request.v1","outcome":"found-projects.v1","scenarios":["drafts-inside","group-by-kind","keep-tests-apart","search-projects"]}
+    },
+    "intent": "Run lists on the page instance that owns this port.",
+    "given": [{"name":"projects"}],
+    "steps": [
+     {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"S"}},"provider":"embody"},
+     {"name":"take-2","expression":{"op":"object","fields":{"action":"take","name":"S"}},"provider":"embody"},
+     {
+      "name": "read-3",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-2.value.item"},"name":"list"}},
+      "provider": "embody"
+     },
+     {
+      "name": "record-4",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "record",
+        "parts": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"spread":{"op":"path","path":"read-3.value.item"}}},
+          {"op":"object","fields":{"key":"projects","item":{"op":"path","path":"projects"}}}
+         ]
+        }
+       }
+      },
+      "provider": "embody"
+     },
+     {
+      "name": "record-5",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "record",
+        "parts": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"spread":{"op":"path","path":"take-1.value.item"}}},
+          {"op":"object","fields":{"key":"list","item":{"op":"path","path":"record-4.value.item"}}}
+         ]
+        }
+       }
+      },
+      "provider": "embody"
+     },
+     {"name":"keep-6","expression":{"op":"object","fields":{"action":"keep","name":"S","value":{"op":"path","path":"record-5.value.item"}}},"provider":"embody"},
+     {"name":"answer","expression":{"op":"object","fields":{"failed":false,"value":{"op":"literal","value":{"absent":true}}}}}
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   }
+  },
+  "trace": {
+   "agent-page-now-3": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1004,"at":"take-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1004,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1004,"at":"answer"}
+   ],
+   "agent-page-root-2": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1004,"at":"take-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1004,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1004,"at":"answer"}
+   ],
+   "agent-page-list-2": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1004,"at":"take-1"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1004,"at":"read-2"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1004,"at":"completion-3"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1004,"at":"answer"}
+   ],
+   "agent-page-lists-2": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1005,"at":"take-1"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1005,"at":"take-2"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1005,"at":"read-3"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1005,"at":"record-4"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1005,"at":"record-5"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1005,"at":"keep-6"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1005,"at":"answer"}
+   ]
+  }
+ }
+}

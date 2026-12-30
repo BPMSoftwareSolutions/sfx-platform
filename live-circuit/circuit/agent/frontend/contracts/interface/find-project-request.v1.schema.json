@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/find-project-request.v1.json",
+ "title": "Find a project: what is looked for",
+ "description": "The engineer’s projects as the list was read, what is searched for, and the new project being named.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "projects",
+  "search",
+  "name",
+  "source",
+  "now"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "find-project-request.v1"
+  },
+  "projects": {
+   "type": "array",
+   "maxItems": 5000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "projectId",
+     "name",
+     "start",
+     "source",
+     "purpose",
+     "draftOf",
+     "archived",
+     "opening",
+     "updated"
+    ],
+    "properties": {
+     "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "start": {
+      "enum": [
+       "software",
+       "repository",
+       "estate",
+       "run",
+       "empty",
+       null
+      ]
+     },
+     "source": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "purpose": {
+      "enum": [
+       "work",
+       "test",
+       null
+      ]
+     },
+     "draftOf": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "archived": {
+      "type": "boolean"
+     },
+     "opening": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "updated": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   },
+   "description": "The engineer’s projects as the list was read, the latest change first; what the list doesn’t say is null."
+  },
+  "search": {
+   "type": "string",
+   "maxLength": 200,
+   "description": "What the engineer typed in Find a project; empty for every project."
+  },
+  "name": {
+   "type": "string",
+   "maxLength": 200,
+   "description": "The name typed in New project; empty when there is none."
+  },
+  "source": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 400,
+   "description": "What the new project would start from, as a project keeps it; null when that isn’t said."
+  },
+  "now": {
+   "type": "number",
+   "description": "The time the list is grouped at, in milliseconds."
+  }
+ }
+}

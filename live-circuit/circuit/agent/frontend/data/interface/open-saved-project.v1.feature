@@ -24,12 +24,13 @@ Feature: Open a saved project
       | asks     | sda-authority-transformation-port.v1 | module     | open-saved-project-request.v1 | sda-authority-transformation-port.v1 | Decide whether the list of projects is read.                                                                                                     |
       | listed   | list-agent-conversations             | capability | project                       | list-agent-conversations             | Only when asks.lists is "YES", read the engineer’s own projects.                                                                                 |
       | seeks    | sda-authority-transformation-port.v1 | module     | open-saved-project-request.v1 | sda-authority-transformation-port.v1 | Decide whether a project is looked for.                                                                                                          |
-      | found    | ide-js                               | module     | project                       | ide-js                               | Only when seeks.on is "YES", find it among the engineer’s projects, with the repository it was imported from.                                    |
+      | found    | ide-js                               | module     | project                       | ide-js                               | Only when seeks.on is "YES", find it among the engineer’s projects, with the repository it was imported from and the project it is a draft of.   |
       | reads    | sda-authority-transformation-port.v1 | module     | open-saved-project-request.v1 | sda-authority-transformation-port.v1 | Decide which of its files are read. Nothing is read of one just made here.                                                                       |
       | source   | run-reads                            | module     | repository                    | workbench/js/reads.js runRead        | Only when reads.source is "YES", read the repository as it was imported.                                                                         |
       | kept     | read-agent-project                   | capability | project                       | read-agent-project                   | Only when reads.kept is "YES", read every change the project keeps.                                                                              |
+      | parent   | read-agent-project                   | capability | of                            | read-agent-project                   | Only when reads.parent is "YES", read every change the project it is a draft of keeps, which stand under its own.                                |
       | folds    | sda-authority-transformation-port.v1 | module     | open-saved-project-request.v1 | sda-authority-transformation-port.v1 | Decide whether its files can be put together, or what stands in the way.                                                                         |
-      | folded   | sej-editor                           | module     | changes                       | sej-editor                           | Only when folds.on is "YES", put each kept change over the imported files in order, and name each file that can’t be read.                       |
+      | folded   | sej-editor                           | module     | changes, of                   | sej-editor                           | Only when folds.on is "YES", put each kept change over the files it stands on in order, and name each file that can’t be read.                   |
       | takes    | sda-authority-transformation-port.v1 | module     | open-saved-project-request.v1 | sda-authority-transformation-port.v1 | Decide what this device still holds of the project that isn’t saved.                                                                             |
       | device   | ide-js                               | module     | over                          | ide-js                               | Only when takes.on is "YES", put what this device holds over the kept files.                                                                     |
       | holds    | sda-authority-transformation-port.v1 | module     | open-saved-project-request.v1 | sda-authority-transformation-port.v1 | Decide what the project keeps beside its code. Only a change the project keeps can name estate capabilities, a provider binding or a checkpoint. |
@@ -85,6 +86,18 @@ Feature: Open a saved project
     Examples: the fixtures that prove it
       | fixture                                           |
       | A project just made here opens before it is saved |
+
+  @scenario:open-draft @providers:ide-js,sej-editor,read-agent-project
+  Scenario: Open a draft as its project
+    Given I tried a change to a project as a draft
+    When I open the draft
+    Then it opens as its project, with the draft’s changes over what the project keeps
+    And it says which project it is a draft of, with Keep and Drop beside it
+    And what I change is saved in the draft alone
+
+    Examples: the fixtures that prove it
+      | fixture                           |
+      | A draft of a new software project |
 
   @scenario:project-not-found @providers:ide-js,list-agent-conversations
   Scenario: Be told when a project isn’t among mine
@@ -183,12 +196,14 @@ Feature: Open a saved project
     #@rule seeks = {stopped:stopped,on:if(and(equals(type(stopped),"null"),equals(type(project),"string")),"YES","NO")}
     #@map found.project = project
     #@rule reads.known = and(equals(type(found.code),"null"),equals(found.known,"YES"))
-    #@rule reads = {source:if(and(known,equals(type(found.repository),"string")),"YES","NO"),kept:if(and(known,equals(equals(stands.made,"NEW"),false)),"YES","NO")}
+    #@rule reads = {source:if(and(known,equals(type(found.repository),"string")),"YES","NO"),kept:if(and(known,equals(equals(stands.made,"NEW"),false)),"YES","NO"),parent:if(and(known,equals(type(found.draftOf),"string")),"YES","NO")}
     #@map source.repository = found.repository
     #@map kept.project = project
-    #@rule folds.stopped = find([seeks.stopped,found.code,source.code,kept.code],x,equals(type(x),"string"))
+    #@map parent.of = found.draftOf
+    #@rule folds.stopped = find([seeks.stopped,found.code,source.code,kept.code,parent.code],x,equals(type(x),"string"))
     #@rule folds = {stopped:stopped,on:if(and(equals(type(stopped),"null"),equals(found.known,"YES")),"YES","NO")}
     #@map folded.changes = reads.kept
+    #@map folded.of = reads.parent
     #@rule takes.stopped = find([folds.stopped,folded.code],x,equals(type(x),"string"))
     #@rule takes = {stopped:stopped,on:if(and(equals(type(stopped),"null"),equals(folds.on,"YES")),"YES","NO"),over:if(and(equals(folded.changed,0),equals(length(if(equals(type(folded.unread),"array"),folded.unread,[])),0),equals(folded.waiting,0)),"EVERY FILE THIS DEVICE KEPT","THE CHANGES NOT SAVED YET")}
     #@map device.over = takes.over
@@ -219,3 +234,4 @@ Feature: Open a saved project
     #@case {"label":"The last transformation opens","given":{"project":"b7316ad7-5f76-ef1d-ec28-af5bac55b870"},"answers":{"stands":{"code":null,"made":"NO","listed":"NO"},"listed":{"code":null},"found":{"code":null,"known":"YES","repository":null},"source":null,"kept":{"code":null},"folded":{"code":null,"changed":20,"unread":[],"waiting":0,"manifest":"DECLARED","estate":"NO","binding":"YES","checkpoint":"YES","page":"NO","feature":"YES"},"device":{"code":null,"manifest":"DECLARED"},"laid":{"code":null,"interface":null,"wrote":"NO","assembled":null,"featureRead":"YES","featureCode":null,"run":"NO","converted":"NO","experience":"NO","component":"NO"},"restored":{"code":null,"found":"YES"}},"outcome":"OPENED","check":{"application":null,"as":"THE LAST TRANSFORMATION","code":null,"lacks":null,"project":"b7316ad7-5f76-ef1d-ec28-af5bac55b870","status":"OPENED","then":"THE PUBLISHED COMMANDS"}}
     #@case {"label":"The last transformation can’t be read, and the page says why","given":{"project":"d851ecea-8c5e-da69-67e4-688b5937b4dc"},"answers":{"stands":{"code":null,"made":"NO","listed":"NO"},"listed":{"code":null},"found":{"code":null,"known":"YES","repository":null},"source":null,"kept":{"code":null},"folded":{"code":null,"changed":26,"unread":[],"waiting":0,"manifest":"DECLARED","estate":"NO","binding":"YES","checkpoint":"YES","page":"NO","feature":"YES"},"device":{"code":null,"manifest":"DECLARED"},"laid":{"code":null,"interface":null,"wrote":"NO","assembled":null,"featureRead":"YES","featureCode":null,"run":"NO","converted":"NO","experience":"NO","component":"NO"},"restored":{"code":"ESTATE_UNREACHABLE"}},"outcome":"OPENED","check":{"application":null,"as":"THE SAVED FEATURE","code":null,"project":"d851ecea-8c5e-da69-67e4-688b5937b4dc","status":"OPENED","then":"THE PUBLISHED COMMANDS"}}
     #@case {"label":"The feature Transform saved opens","given":{"project":"5f8483d0-8ee8-715c-8c84-7f5fffed3857"},"answers":{"stands":{"code":null,"made":"NO","listed":"NO"},"listed":{"code":null},"found":{"code":null,"known":"YES","repository":null},"source":null,"kept":{"code":null},"folded":{"code":null,"changed":87,"unread":[],"waiting":0,"manifest":"DECLARED","estate":"NO","binding":"YES","checkpoint":"YES","page":"NO","feature":"YES"},"device":{"code":null,"manifest":"DECLARED"},"laid":{"code":null,"interface":null,"wrote":"NO","assembled":null,"featureRead":"YES","featureCode":null,"run":"NO","converted":"NO","experience":"NO","component":"NO"},"restored":{"code":null,"found":"NO"}},"outcome":"OPENED","check":{"application":null,"as":"THE SAVED FEATURE","code":null,"lacks":null,"project":"5f8483d0-8ee8-715c-8c84-7f5fffed3857","status":"OPENED","then":"THE PUBLISHED COMMANDS"}}
+    #@case {"label":"A draft of a new software project","given":{"project":"3bd140b9-b641-4943-a9ac-ce058a6c1747"},"answers":{"stands":{"code":null,"made":"NO","listed":"YES"},"listed":null,"found":{"code":null,"known":"YES","repository":null,"draftOf":"d216a021-544d-8359-2853-07957657de81"},"source":null,"kept":{"code":null},"parent":{"code":null},"folded":{"code":null,"changed":11,"unread":[],"waiting":0,"manifest":"BUILD","estate":"NO","binding":"NO","checkpoint":"NO","page":"NO","feature":"NO"},"device":{"code":null,"manifest":"BUILD"},"laid":{"code":null,"interface":"api","wrote":"YES","assembled":null,"featureRead":"NO","featureCode":null,"run":"NO","converted":"NO","experience":"NO","component":"NO"},"restored":{"code":null,"found":"NO"}},"outcome":"OPENED","check":{"application":null,"as":"BUILD","code":null,"lacks":null,"project":"3bd140b9-b641-4943-a9ac-ce058a6c1747","status":"OPENED","then":"THE PUBLISHED COMMANDS"}}

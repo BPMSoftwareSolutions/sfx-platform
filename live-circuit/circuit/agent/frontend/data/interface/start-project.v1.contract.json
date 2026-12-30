@@ -76,7 +76,9 @@
     "start-empty",
     "create-waits",
     "start-refused",
-    "start-departs"
+    "start-departs",
+    "record-purpose",
+    "reopen-test"
    ],
    "given": [
     "the engineer has chosen what the project starts from"
@@ -116,7 +118,8 @@
     "start-run",
     "start-run-ui",
     "start-empty",
-    "start-refused"
+    "start-refused",
+    "record-purpose"
    ],
    "given": [
     "a conversation to archive, restore or move, or a project’s name"
@@ -295,7 +298,8 @@
    ],
    "serves": [
     "one-way-in",
-    "start-repository"
+    "start-repository",
+    "reopen-test"
    ],
    "given": [
     "the engineer is signed in"

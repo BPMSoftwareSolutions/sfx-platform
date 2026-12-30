@@ -517,6 +517,26 @@
   .fk-other { margin-left: 4px; text-decoration: none; }
   .fk-added { margin: 0; padding: 4px 12px; font-size: 12px; color: var(--ink2); border-bottom: 1px solid var(--line); }
   .fk-idchoose { max-width: 640px; margin: 12px; } .fk-idchoose .fk-tree { padding: 6px; }
+  /* The projects in their groups (find-project.v1), and what changes them (arrange-projects.v1). */
+  .fk-plist { min-height: 0; overflow: auto; }
+  .fk-pbar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
+  .fk-pbar label { display: flex; align-items: center; gap: 6px; flex: 1 1 200px; } .fk-pbar .ic { width: 14px; height: 14px; flex: none; }
+  .fk-pbar input, .fk-prename { flex: 1 1 auto; min-width: 0; font: 13px Inter, system-ui, sans-serif; padding: 5px 9px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .fk-pbar > b { flex: 1 1 auto; color: var(--ink); }
+  .fk-pb { display: inline-flex; align-items: center; gap: 5px; min-width: 24px; min-height: 24px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink2); font: 12px Inter, system-ui, sans-serif; cursor: pointer; }
+  .fk-pb .ic { width: 14px; height: 14px; flex: none; } .fk-pb:hover:not(:disabled) { background: var(--raise); color: var(--ink); } .fk-pb:disabled { opacity: .5; cursor: default; }
+  .fk-pbar .fk-pb, .fk-psaid .fk-pb, .fk-alike > .fk-pb, .fk-plist > .fk-ns-go .fk-pb { border-color: var(--line2); }
+  .fk-pb.is-main:not(:disabled) { border-color: var(--blue); color: var(--ink); }
+  .fk-psaid { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 12px; font-size: 12px; color: var(--ink2); border-bottom: 1px solid var(--line); } .fk-psaid.is-error { color: var(--red); }
+  .fk-plist > .ed-note { margin: 10px 12px; } .fk-plist > .fk-ns-go { padding: 0 12px 10px; }
+  .fk-pgh { display: flex; align-items: center; gap: 7px; width: 100%; padding: 8px 12px 4px; border: 0; background: none; color: var(--ink2); font: 12px Inter, system-ui, sans-serif; cursor: pointer; text-align: left; } .fk-pgh:hover { color: var(--ink); }
+  .fk-pgh .ic { width: 13px; height: 13px; flex: none; } .fk-pgh small { color: var(--ink3); }
+  .fk-idchoose .fk-pg .fk-tree { padding: 0 6px 6px 22px; }
+  .fk-pr { min-height: 26px; } .fk-pr > small { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink3); font-size: 11px; } .fk-pr .fk-tfb { flex: 1 0 40%; min-height: 24px; }
+  .fk-pr.is-draft { padding-left: 20px; }
+  .fk-pacts { display: inline-flex; flex: none; } .fk-pacts:not(.is-on) { opacity: 0; } .fk-pr:hover .fk-pacts, .fk-pr:focus-within .fk-pacts { opacity: 1; } @media (hover: none) { .fk-pacts:not(.is-on) { opacity: 1; } }
+  .fk-ptick { flex: none; display: grid; place-items: center; width: 17px; height: 17px; padding: 0; border: 1px solid var(--line2); border-radius: 4px; background: var(--bg); color: var(--ink); cursor: pointer; } .fk-ptick .ic { width: 12px; height: 12px; } .fk-ptick[aria-checked="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .fk-alike { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 10px; justify-self: stretch; font-size: 12px; color: var(--ink2); } .fk-alike > span { padding-top: 4px; } .fk-idchoose .fk-alike .fk-tree { flex: 1 1 280px; padding: 0; }
 }
 /* A fixture playing on a board beats, as the design has it. */
 @keyframes fk-fxpulse { from { opacity: .35; } to { opacity: 1; } }
@@ -1263,6 +1283,9 @@
   .sr-stage .ed-explorer header { display: flex; align-items: center; justify-content: space-between; padding-right: 6px; }
   .ed-explorer header .ed-button { padding: 0 6px; }
   .ed-explorer .ed-file.on { box-shadow: inset 2px 0 var(--blue); }
+  /* A draft's name with Keep and Drop, and what came of the last press (try-draft.v1). */
+  .fk-draft { display: inline-flex; align-items: center; gap: 6px; flex: none; } .fk-draft > .ic { width: 15px; height: 15px; flex: none; color: var(--ink2); } .fk-draft > b { margin-right: 4px; font-size: 13px; line-height: 1; white-space: nowrap; }
+  .fk-psaid { display: flex; align-items: center; gap: 10px; flex: none; margin: 0; padding: 6px 12px; font-size: 12px; color: var(--ink2); border-bottom: 1px solid var(--line); } .fk-psaid.is-error { color: var(--red); }
   .sr-app .viewbar .sr-explorer-toggle { flex: none; padding: 0 7px; background: transparent; border: 0; border-radius: 4px; }
   .sr-explorer-toggle[aria-expanded="true"] .ic { color: var(--blue); }
   .sr-app .viewbar .sr-explorer-toggle:hover { background: var(--panel); }

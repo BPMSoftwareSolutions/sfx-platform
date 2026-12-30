@@ -46,6 +46,7 @@
     "saved-project.v1"
    ],
    "serves": [
+    "open-draft",
     "list-projects",
     "stand-as-kept",
     "stand-on-import",
@@ -92,6 +93,7 @@
     "project-file.v1"
    ],
    "serves": [
+    "open-draft",
     "stand-as-kept",
     "stand-on-import",
     "open-just-made",
@@ -196,6 +198,7 @@
     "agent-project-code.v1"
    ],
    "serves": [
+    "open-draft",
     "stand-as-kept",
     "stand-on-import",
     "changes-unread",
