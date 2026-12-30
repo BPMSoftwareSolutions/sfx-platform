@@ -857,6 +857,9 @@ do not establish execution or behavioral equivalence.
 What a project is made from, when it opens and why there is none is decided by Start a project's own circuit,
 `agent/js/start-project.sej.json`, the same way. `agent/js/project-start.js` answers its providers in the page.
 
+What a press on a project's file comes to, and why it stops, is decided by View a project file's own circuit,
+`agent/js/view-project-file.sej.json`, the same way. `agent/js/project-file-presses.js` answers its providers in the page.
+
 ## Replace the page's circuits, one feature at a time
 
 Most of the page's circuits follow the code function by function. Three tools help one designed circuit take over a

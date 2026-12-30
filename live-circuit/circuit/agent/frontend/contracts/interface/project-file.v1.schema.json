@@ -1,27 +1,58 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-file.v1.json",
- "title": "Read a project file: the file opened",
- "description": "The file the editor holds: its path in the project and its text as it stands, saved or not.",
+ "title": "Read and change a project file: what was pressed",
+ "description": "One press on a project’s file: the project, what the engineer pressed, and the files it is about.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "contractId",
-  "path",
-  "text"
+  "project",
+  "asks",
+  "files"
  ],
  "properties": {
   "contractId": {
    "const": "project-file.v1"
   },
-  "path": {
+  "project": {
    "type": "string",
    "minLength": 1,
-   "description": "The selected file."
+   "maxLength": 80,
+   "description": "The project whose file it is."
   },
-  "text": {
+  "asks": {
    "type": "string",
-   "description": "Its current contents."
+   "enum": [
+    "open the file",
+    "check the saved project",
+    "keep my changes",
+    "keep the evidence",
+    "compile the feature",
+    "bind the providers",
+    "choose a provider",
+    "review the provider",
+    "bind the provider",
+    "list the runs",
+    "debug the run",
+    "find the last run",
+    "repair the provider",
+    "save my repair",
+    "rerun my repair",
+    "load the saved project"
+   ],
+   "description": "What the engineer pressed, or the page does for them."
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 300
+   },
+   "description": "The files it is about, the one on the screen first. A run or a provider is named by the file that binds it."
   }
  }
 }

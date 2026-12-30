@@ -218,17 +218,11 @@ export function placeEnded(asked, { code = null, unopened = null, lacks = [], di
   return { contractId: 'project-place.v1', status, project: asked.project, view: asked.view, code: status === 'UNOPENED' ? named(unopened) : status === 'UNREAD' ? named(why) : null, waits: status === 'WAITING' ? waits : [], differs };
 }
 
-// ------------------------------------------------------------------ run-page.v1, view-project-file.v1
+// ------------------------------------------------------------------ run-page.v1
 
 /** @param {string} project @param {string | null | undefined} run @param {{ outcome?: string | null, says?: any }} end */
 export const pageEnded = (project, run, { outcome = null, says = null }) => ({ contractId: 'page-run.v1', status: outcome ? 'SHOWN' : 'UNAVAILABLE', project, run: orNull(run),
   outcome: orNull(outcome), says: outcome ? null : named(says) });
-/** @param {any} file the file open, as its buffer reads (project-files.js bufferOf) @param {boolean} circuit whether its circuit is shown */
-export function fileShown(file, circuit) {
-  const wrong = !!file.error;
-  return [{ contractId: 'project-file.v1', path: file.path, text: file.text },
-    { contractId: 'project-file-view.v1', status: wrong ? 'NEEDS_EDIT' : 'SHOWN', path: file.path, view: wrong ? 'json' : circuit ? 'circuit' : file.kind === 'feature' ? file.language : 'json', error: wrong ? String(file.error) : null }];
-}
 
 // ------------------------------------------------------------------ run-project.v1, executive-report-ui
 

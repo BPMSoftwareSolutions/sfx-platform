@@ -103,7 +103,7 @@
     "invalid-file"
    ],
    "given": [
-    "the file’s path and its current text"
+    "the project, the press and the files it is about, with their current text in the editor"
    ],
    "when": [
     "the engineer opens it, edits it or changes its view"

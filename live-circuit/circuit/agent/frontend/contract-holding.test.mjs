@@ -18,6 +18,7 @@ import { initial, render, sentOf, step } from '../js/app.js';
 import { startRequest } from '../js/ide.js';
 import { runBatch } from '../js/remaining.js';
 import { keepSnapshot } from '../js/github-project.js';
+import { projectFilePresses } from '../js/project-file-presses.js';
 import { projectStarts } from '../js/project-start.js';
 import { CONVERTER, convertEstate, estateChoices } from '../js/estate-project.js';
 import { estatePort } from '../js/page-provider.js';
@@ -140,18 +141,18 @@ test('a document already held isn’t held again, and a look is held once for wh
   await p.holder.answer('circuit-catalog.v1', body);
   assert.equal(reads, once);
   let composed = 0;
-  const shows = (/** @type {string} */ view) => p.holder.look('file', ['a.json', view], () => { composed++; return H.fileShown({ path: 'a.json', text: '{}' }, view === 'circuit'); });
-  const first = shows('json');
+  const shows = (/** @type {string} */ view) => p.holder.look('place', ['p-1', view], () => { composed++; const at = H.placeAsked('p-1', view); return [at, H.placeEnded(at)]; });
+  const first = shows('build');
   assert.equal(composed, 0, 'the page draws first');
   assert.deepEqual(await first, []);
-  for (let i = 0; i < 50; i++) await shows('json');
+  for (let i = 0; i < 50; i++) await shows('build');
   assert.equal(composed, 1);
-  await shows('circuit');
+  await shows('debugger');
   assert.equal(composed, 2);
   // What a look can't compose, or what departs in it, stops nothing.
-  assert.deepEqual(await p.holder.look('file', [1], () => { throw Error('no file'); }), []);
-  assert.deepEqual(await p.holder.look('file', [2], () => H.fileShown({ path: '', text: '' }, false)), [REQUEST_DEPARTS, OUTCOME_DEPARTS]);
-  assert.deepEqual(p.told.map((d) => [d.code, d.contract, d.places]), [[REQUEST_DEPARTS, 'project-file.v1', ['$.path']], [OUTCOME_DEPARTS, 'project-file-view.v1', ['$.path']]]);
+  assert.deepEqual(await p.holder.look('place', [1], () => { throw Error('no file'); }), []);
+  assert.deepEqual(await p.holder.look('file', [2], () => [{ contractId: 'project-file.v1', project: 'p-1', asks: 'open the file', files: [''] }, { contractId: 'project-file-view.v1', status: 'SHOWN', path: '', view: 'json', error: null }]), [REQUEST_DEPARTS, OUTCOME_DEPARTS]);
+  assert.deepEqual(p.told.map((d) => [d.code, d.contract, d.places]), [[REQUEST_DEPARTS, 'project-file.v1', ['$.files[0]']], [OUTCOME_DEPARTS, 'project-file-view.v1', ['$.path']]]);
 });
 
 test('what is told names the contract and the places, never a value', async () => {
@@ -254,19 +255,30 @@ test('every way a press or a read of the conversation ends holds its outcome', a
 
 test('files written to a project: a kept answer keeps them, one that can’t be read never says they were not saved', async () => {
   for (const [output, says] of /** @type {[any, RegExp | null][]} */ ([[occurrence('send-agent-message', { conversationId: 'c-1', detail: 4 }), null],
-    [{ contractId: 'agent-occurrence.v1', command: 'send-agent-message', status: 'DONE' }, /^a\.js may have been saved\. Reload and check your changes\. \(ANSWER_DEPARTS_FROM_CONTRACT\)$/],
-    [{ contractId: 'agent-occurrence.v1', command: 'send-agent-message', status: 'REFUSED', code: 'PROJECT_GONE' }, /^a\.js was not saved\. .*\(PROJECT_GONE\)$/]])) {
+    [{ contractId: 'agent-occurrence.v1', command: 'send-agent-message', status: 'DONE' }, /a\.js may have been saved\. Reload and check your changes\. \(ANSWER_DEPARTS_FROM_CONTRACT\)/],
+    [{ contractId: 'agent-occurrence.v1', command: 'send-agent-message', status: 'REFUSED', code: 'PROJECT_GONE' }, /a\.js was not saved\. .*\(PROJECT_GONE\)/]])) {
     const net = api(() => output);
-    let left = /** @type {any} */ ({ 'a.js': 'one\n' }), said = '';
-    const fk = { D: { snapshot: { files: {} } }, S: { ide: { project: 'p-1' } } };
-    const call = async (/** @type {string} */ path, /** @type {any} */ init) => (path.startsWith('/workspace/agent-projects/') ? { status: 200, body: {} } : net.call(path, init));
-    const source = ['readFrom', 'keepWritten'].map((name) => text('../retirement/agent/js/page.js').match(new RegExp(`^async function ${name}[\\s\\S]*?^}$`, 'm'))?.[0]).join('\n');
-    const keep = new Function('fk', 'onWay', 'W', 'C', 'holder', 'call', 'keptStream', 'started', 'hostAdmissionOf', 'born', 'unkeptOf', 'setUnkept', 'projectChangeProblem', 'projectSaveProblem', 'foldEdits', 'fill', 'keepingOf', 'drawFrontend', 'crypto', 'told', 'cameBack',
-      `let notKept = '';\n${source}\nreturn async (id) => { await keepWritten(id); told(notKept); };`)(fk, new Set(), W, W.commands, holder, call, net.stream, started, hostAdmissionOf, new Map(), () => ({ ...left }), (/** @type {any} */ _, /** @type {any} */ v) => { left = v; },
-      () => null, () => null, (/** @type {any} */ f) => f, () => 'words', () => null, () => {}, { randomUUID: () => 'm-1' }, (/** @type {string} */ v) => { said = v; }, readAnswer);
-    await keep('p-1');
+    const fk = { D: /** @type {any} */ ({ editsIn: 'c-1', snapshot: { base: {}, files: {} } }), S: { ide: { project: 'p-1' } } };
+    // The project gives back what was sent, once it was kept.
+    const back = { contractId: 'agent-project-code.v1', projectId: 'p-1', conversationId: 'c-1', changes: [{ file: 'a.js', write: ['one'] }] };
+    const presses = projectFilePresses({ now: () => fk, call: net.call, stream: net.stream, holder, draw() {}, estateRead: async () => back, born: () => new Map() });
+    presses.setUnkept('p-1', { 'a.js': 'one\n' });
+    await presses.keepWritten('p-1');
+    const said = fk.D.keeping.why ?? '', left = presses.unkeptOf('p-1');
     assert.equal(net.admitted.length, 1);
     if (says) { assert.match(said, says); assert.deepEqual(left, { 'a.js': 'one\n' }, 'the work stays on this device'); } else { assert.equal(said, ''); assert.deepEqual(left, {}); }
+  }
+});
+
+test('evidence is kept over the revision that was opened, and never over one that moved since', async () => {
+  for (const [moved, says] of /** @type {[any[], RegExp | null][]} */ ([[[], null], [[{ file: 'c.js', write: ['x'] }], /^PROJECT_CHANGED_RELOAD$/]])) {
+    const kept = [{ file: 'a.js', write: ['one'] }, ...moved], D = { project: { id: 'p-1' }, editsIn: 'c-1', snapshot: { base: {}, files: { 'a.js': 'one\n' } } };
+    const net = api(() => { kept.push({ file: 'b.js', write: ['two'] }); return occurrence('send-agent-message', { conversationId: 'c-1' }); }), read = async () => ({ contractId: 'agent-project-code.v1', projectId: 'p-1', conversationId: 'c-1', changes: kept });
+    const presses = projectFilePresses({ now: () => null, call: net.call, stream: net.stream, holder, draw() {}, fetched: read, estateRead: read, born: () => new Map() });
+    const [check, keep] = [presses.checkSnapshot(D), presses.keepVerified(D, [{ file: 'b.js', write: ['two'] }], () => true)];
+    if (says) { await assert.rejects(check, { message: says }); await assert.rejects(keep, { message: says }); } else { await check; assert.equal((await keep).status, 'KEPT'); }
+    assert.equal(net.admitted.length, says ? 0 : 1);
+    assert.deepEqual(Object.keys(D.snapshot.files), says ? ['a.js'] : ['a.js', 'b.js']);
   }
 });
 
@@ -471,12 +483,9 @@ test('every way a project’s place, a page, a file, a run’s work and a report
   const cases = /** @type {[any, string][]} */ ([[H.placeEnded(at), 'SHOWN'], [H.placeEnded(at, { unopened: 'Cannot read the windows' }), 'UNOPENED'], [H.placeEnded(at, { unopened: '' }), 'UNOPENED'], [H.placeEnded(at, { code: 'HTTP_503' }), 'UNREAD'], [H.placeEnded(at, { lacks: ['REQUEST'] }), 'UNREAD'], [H.placeEnded(at, { lacks: ['keep-layout', 'keep-layout', 'HTTP_503'] }), 'WAITING'],
     [H.placeEnded(at, { differs: { command: 'keep-layout', expected: 'NOT_PREDICTED', answered: sha256('x') } }), 'DIFFERS'], [H.placeEnded(H.placeAsked(null, null)), 'SHOWN'],
     [H.pageEnded('p-1', 'r', { outcome: 'found' }), 'SHOWN'], [H.pageEnded('p-1', undefined, { says: 'The page stopped.' }), 'UNAVAILABLE'], [H.pageEnded('p-1', null, {}), 'UNAVAILABLE'],
-    ...H.fileShown({ path: 'a.feature', text: '', kind: 'feature', language: 'gherkin' }, false).slice(1).map((d) => [d, 'SHOWN']), ...H.fileShown({ path: 'a.sej.json', text: '{', error: 'Line 1' }, true).slice(1).map((d) => [d, 'NEEDS_EDIT']),
     ...['open', 'fixtures', 'assemble', 'live'].flatMap((a) => [[H.runWorkEnded(origin, /** @type {any} */ (a)), 'READY'], [H.runWorkEnded(origin, /** @type {any} */ (a), Error('Incomplete source run')), 'BLOCKED']]),
     [H.reportEnded('NVDA', report('GENERATED')), 'GENERATED'], [H.reportEnded('NVDA', report('PARTIAL')), 'PARTIAL'], [H.reportEnded('NVDA', report('NOT_RETAINED')), 'NOT_RETAINED'], [H.reportEnded('NVDA', { ...report('GENERATED'), issue: 'Report content unavailable.' }), 'NOT_RETAINED'], [H.reportEnded('NVDA', null, 'RUN_FAILED'), 'NOT_RETAINED']]);
   for (const [doc, status] of cases) { assert.equal(doc.status, status, JSON.stringify(doc)); assert.deepEqual(await departs(doc), [], JSON.stringify(doc)); }
-  assert.equal(H.fileShown({ path: 'a.feature', text: '', kind: 'feature', language: 'gherkin' }, false)[1].view, 'gherkin');
-  assert.equal((await holder.request(H.fileShown({ path: 'a.json', text: '{}' }, false)[0])).ok, true);
 });
 
 test('an outcome that doesn’t hold is told and nothing else: the work, its result and its failure come back as they were', async () => {

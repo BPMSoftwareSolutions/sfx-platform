@@ -38,7 +38,7 @@ import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { openSej } from '../../kernel/js/open-sej.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts, registry } from './data.js';
-import { holding, told, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, fileShown, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
+import { holding, told, pressAsked, pressEnded, readEnded, convertAsked, convertEnded, inspectAsked, reviewAsked, inspectEnded, placeAsked, placeEnded, pageEnded, runWorkEnded, reportAsked, reportEnded } from './contract-holding.js';
 import { read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import { boardCamera } from './boardcam.js';
 import { inferMeaning } from './infer-meaning.js';
@@ -56,16 +56,17 @@ import { projectFrom, DECLARED } from './project.js';
 import { PAGE_LINKS } from './page-project.js';
 import { pageRuns } from './page-runs.js';
 import { projectStarts } from './project-start.js';
+import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import { syncEditorScroll, editorPoint, shortcutPopup } from './editor.js';
 import * as resolution from './resolution-view.js';
-import { buildPreview, buildRequest, assembleRequest, buildPress, canonicalBuild, buildFeaturePath, estateCompiled, workingRevision } from './build.js';
-import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb, transformBinding, assembleBinding, transformInput } from './project-verbs.js';
-import { transformRequestOf, savedProjectInput, projectInputShape } from './project-experience.js';
+import { buildPreview, buildRequest, assembleRequest, buildPress, canonicalBuild } from './build.js';
+import { PROVIDERS, bindingOf, projectVerbOf, runProjectVerb } from './project-verbs.js';
+import { transformRequestOf, projectInputShape } from './project-experience.js';
 import { CHECKPOINT, checkpointOf, scopeOf, saveCheckpoint, recoverTransform, continueTransform } from './transform-checkpoint.js';
 import { featureIndex, prepareTransformFeatures, readTransformFeatures } from './transform-feature.js';
-import { observeProvider, stepTrace, traceOf, providerHistory, recordedRun, recordedProposal } from './transform-debug.js';
-import { CONVERTER, ESTATE_FILE, askGiven, estateChoices, estateWorkspace, loadEstate, runsOnKernel, repairWorkspace, compareProposal, repairEdit, recordedDebugInput, rerunRepair } from './estate-project.js';
+import { observeProvider, stepTrace, traceOf, recordedRun } from './transform-debug.js';
+import { CONVERTER, ESTATE_FILE, askGiven, estateWorkspace, loadEstate, runsOnKernel, compareProposal } from './estate-project.js';
 import { loadRunFixtures, replayRunFixtures } from './run-project.js';
 import { experience, experienceView, componentChange } from './run-experience.js';
 import { applicationSource, sourceArchive } from './application-source.js';
@@ -73,12 +74,12 @@ import { changeReport, checkReportFixtures, reportEntry, reportInput, reportDocu
 import { callsOfTrace, inspectAction, inspectionControls, inspectFilter, invocationAtChip, invocationCircuit, invocationDrawing, nextInvocation, previousRequests } from './request-debug.js';
 import { openWorkspace, bufferOf, projectFiles } from './project-files.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { bindPorts, estateProviders, compileSavedFeature } from './page-provider.js';
-import { fixturesRan, requestEnded, runPreflight, saysOf, withAttempt } from './scenario-evidence.js';
+import { estateProviders } from './page-provider.js';
+import { requestEnded, runPreflight } from './scenario-evidence.js';
 import { arranging } from '../../sej/js/arranging.js';
-import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, buildChanges, portsOf, portsWith, docsAt } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation, servedTo, projectFilesOf, buildOpened, checkRunBuild, pageExtensions, assemblePageFiles, portsOf, portsWith, docsAt } from './project-experience.js';
 import { catalogued, requestOf, producedOf, answerHeld, foldAnswer, mismatchOf } from './served.js';
-import { projectAddress, projectView, foldEdits, readProjectCode, projectChangeProblem, projectSaveProblem, ideAdd, selectShown, startRequest } from './ide.js';
+import { projectAddress, projectView, readProjectCode, ideAdd, selectShown, startRequest } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -1139,11 +1140,24 @@ async function projectRead(data, id, kernels, code) {
     (built || path !== DECLARED) && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
   data.projects = { [id]: P };
 }
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
-/** The draft this device keeps for a project, or null. @param {string} id */
-function keptDraft(id) {
-  try { const v = JSON.parse(localStorage.getItem(`sfx.project.${id}.draft`) ?? 'null'); return v && typeof v === 'object' && Object.values(v).every((x) => typeof x === 'string') ? v : null; } catch { return null; }
-}
+// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:keep-provider-binding
+//   @scenario:bind-estate-ports @scenario:rebind-providers @scenario:write-scenario-fixture @scenario:retain-attempt @scenario:keep-project-evidence
+//   @scenario:bind-transform-provider @scenario:recover-transform @scenario:debug-prior-run @scenario:repair-provider @scenario:save-repair
+//   @scenario:rerun-repair @scenario:estate-compiler @scenario:compile-with-cases @scenario:compiler-stopped @scenario:saved-project-input
+// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:review-assembler
+// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
+//   calls compile-gherkin → feature-spec, sej-source
+//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+//   calls project-store → project-document.v1
+//   calls read-agent-project → agent-project-code.v1
+//   calls run-reads → run-evidence.v1
+//   calls send-agent-message → agent-occurrence.v1
+// A project's files: agent/js/view-project-file.sej.json decides whether a press goes on, whether its change is kept and what is said when it isn't,
+// and agent/js/project-file-presses.js answers what it asks for. Here it is handed the page: what is on the screen, the signed-in transport and
+// what draws, follows and reveals.
+const { onWay, unkeptOf, setUnkept, keptDraft, keepingOf, keepWritten, keepAgain, keepBuild, checkSnapshot, keepVerified, attempted, fixturesKept, compileProjectFeature, bindBuildPorts, editBinding,
+  restoreProvider, openHistory, openRepair, restoreRepair, saveRepair, runRepair, loadProjectInput, looked } = projectFilePresses({ now: () => fk, root: () => root, call, stream: keptStream, holder, draw: drawFrontend,
+  show: showProject, fetched, estateRead, catalogueListed, readPorts, follow: projectStream, reveal: revealEditorStep, born: () => born, makeAgain: (/** @type {any} */ asked, /** @type {string} */ id) => createProject(asked, id) });
 let keptFiles = '';
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:take-script-to-project
 /** After a script is brought from a conversation: the draft kept on this device, and the script sent to the project. */
@@ -1179,109 +1193,6 @@ function edits() {
 const { born, chooseEstate, createProject } = projectStarts({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, fetched, estateRead, catalogueListed, readList,
   keepWritten, keepingOf, unkept: { of: unkeptOf, set: setUnkept }, list: () => S.list, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; },
   open: (/** @type {string} */ at, /** @type {boolean} */ again = false) => { if (again) history.replaceState(null, '', at); else history.pushState(null, '', at); fk = null; return frontendRead(); } });
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
-// @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
-//   calls read-agent-project → agent-project-code.v1
-//   calls send-agent-message → agent-occurrence.v1
-/** The projects whose files are on their way to being kept, and why the last that wasn't kept wasn't. @type {Set<string>} */
-const onWay = new Set();
-let notKept = '';
-// A quota error must never turn a change into an empty queue and a false Saved.
-/** @type {Map<string, Record<string, string | null>>} */
-const pendingInMemory = new Map();
-/** What this device has written to a project that its conversation doesn't keep yet: each file's text, or null where it was dropped. @param {string} id @returns {Record<string, string | null>} */
-const unkeptOf = (id) => {
-  if (pendingInMemory.has(id)) return { ...pendingInMemory.get(id) };
-  try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.unkept`) ?? '{}') ?? {}; } catch { return {}; }
-};
-/** @param {string} id @param {Record<string, string | null>} files */
-const setUnkept = (id, files) => {
-  try {
-    localStorage.setItem(`sfx.project.${id}.unkept`, JSON.stringify(files));
-    pendingInMemory.delete(id);
-  } catch { pendingInMemory.set(id, files); }
-};
-window.addEventListener('beforeunload', event => {
-  const id = fk?.S.ide?.project;
-  if (!onWay.size && ![...pendingInMemory.values()].some(files => Object.keys(files).length)
-    && !(id && fk?.D.resolution?.keeping?.state === 'failed' && Object.keys(unkeptOf(id)).length)) return;
-  event.preventDefault();
-});
-/** What is said of a project's changes: on their way, not kept (a press keeps them), or kept; with how many files hold one, and whether only
- * this page keeps them. @param {string} id */
-function keepingOf(id) {
-  const now = keepingNow(id);
-  return { ...now, left: Object.keys(unkeptOf(id)).length, onPage: pendingInMemory.has(id) };
-}
-/** @param {string} id */
-function keepingNow(id) {
-  const K = W.frontendIde.tree.kept, left = Object.keys(unkeptOf(id)).length, one = born.get(id), Q = W.frontendIde.projects;
-  if (one?.code) return { state: 'failed', words: Q.again, why: fill(Q.refused, { code: one.code }) };
-  if (one && !one.made) return { state: 'saving', words: Q.creating };
-  return onWay.has(id) && left ? { state: 'saving', words: fill(K.saving, { n: left }) } : left ? { state: 'failed', words: fill(K.again, { n: left }), why: notKept ? fill(K.failed, { code: notKept }) : '' } : { state: 'saved', words: K.saved };
-}
-/**
- * What was written to a project and isn't kept yet, kept as lines of its conversation: one run for all of it (send-agent-message, as an
- * edit), then one for what was written meanwhile, until nothing is left. The first starts the conversation in the project. Until it is kept
- * it is in what this device hasn't kept, so closing the page or a failure loses nothing. @param {string} id
- */
-async function keepWritten(id) {
-  if (onWay.has(id)) return;
-  onWay.add(id);
-  notKept = '';
-  const K = W.frontendIde.tree.kept, said = () => { if (fk?.S.ide?.project !== id) return; held().keeping = keepingOf(id); drawFrontend(); };
-  // A project's own address keeps its data in the resolution's place: the conversation it keeps edits in is that data's.
-  const held = () => fk?.D.resolution ?? fk?.D;
-  let into = fk?.S.ide?.project === id ? held().editsIn ?? null : null;
-  await born.get(id)?.answered;
-  // A project that couldn't be made keeps nothing: it stays on this device until it is made again.
-  while (!born.get(id)?.code) {
-    /** @type {[string, string | null][]} */ const some = [];
-    let size = 0;
-    for (const [file, text] of Object.entries(unkeptOf(id))) { size += text?.length ?? 0; if (some.length === 100 || (some.length && size > 1000000)) break; some.push([file, text]); }
-    if (!some.length) break;
-    const changes = some.map(([file, text]) => (text === null ? { file, drop: true } : { file, write: text.replace(/\n$/, '').split('\n') })), [first] = changes;
-    const refused = changes.map(projectChangeProblem).find(Boolean);
-    if (refused) { notKept = refused; break; }
-    const text = changes.length > 1 ? fill(K.many, { n: changes.length }) : fill('drop' in first ? K.dropped : K.wrote, { file: first.file });
-    const request = { conversationId: into, messageId: crypto.randomUUID(), text, attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit: changes.length > 1 ? changes : first };
-    said();
-    const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' })).then((x) => holder.command('send-agent-message', x))), out = r.output;
-    if (out?.status !== 'KEPT' || out.command !== 'send-agent-message') {
-      const reason = out?.code ?? r.code;
-      notKept = reason === 'ANSWER_DEPARTS_FROM_CONTRACT' ? `${first.file} may have been saved. Reload and check your changes. (${reason})`
-        : `${first.file} was not saved. Check the edit and retry. (${/^[A-Z][A-Z_0-9]{1,95}$/.test(reason) ? reason : 'NOT_KEPT'})`;
-      break;
-    }
-    if (!out.conversationId || (into && into !== out.conversationId) || (out.projectId && out.projectId !== id)) {
-      notKept = 'The save receipt does not identify this project. Reload and check your changes.';
-      break;
-    }
-    into ??= out.conversationId;
-    if (fk?.S.ide?.project === id) held().editsIn ??= into;
-    const saved = await readFrom('/workspace/agent-projects/' + encodeURIComponent(id));
-    const mismatch = projectSaveProblem(id, into, saved.doc, changes);
-    if (mismatch) { notKept = mismatch; break; }
-    if (fk?.S.ide?.project === id) {
-      const project = held();
-      for (const change of changes) project.fileIssues?.delete(change.file);
-      if (project.snapshot) project.snapshot.files = foldEdits(project.snapshot.files, changes);
-    }
-    // Written again since, the later text is still to keep.
-    const left = unkeptOf(id);
-    for (const [file, was] of some) if (left[file] === was) delete left[file];
-    setUnkept(id, left);
-  }
-  onWay.delete(id);
-  said();
-}
-/** Every file this device hasn't kept in the project, kept now, on the person's press. */
-function keepAgain() {
-  const id = fk?.S.ide?.project;
-  if (!id || onWay.has(id)) return;
-  if (born.get(id)?.code) return void createProject(born.get(id).asked, id);
-  void keepWritten(id);
-}
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
@@ -1484,349 +1395,6 @@ function placeLive() {
 // for. Here it is handed the page: what is on the screen, the signed-in transport, and what draws.
 const runs = pageRuns({ now: () => fk, root, call, stream: keptStream, holder, servedText, wait: W.frontendLook.live.frameLoad,
   draw: drawFrontend, showProject, watchPane, follows: projectStream, fitCircuit: () => projectCam?.frame() });
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:recover-transform
-//   calls run-reads → run-evidence.v1
-/** Derive the run link from the actual admission, even after rebinding.
- * This optional read never blocks opening a saved Assembly.
- * @param {any} D @param {{id:string, outcome:string}} receipt */
-async function restoreProvider(D, receipt) {
-  const run = await fetched('/workspace/runs/' + encodeURIComponent(receipt.id)).catch(() => null);
-  if (fk?.D.resolution !== D || D.verbRun || run?.state !== 'completed' || run.runId !== receipt.id || !run.capability?.subject) return;
-  D.verbRun = { verb: 'transform', id: receipt.id, provider: run.capability.subject, phase: receipt.outcome, pending: false };
-  drawFrontend();
-}
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence @scenario:keep-provider-binding
-//   @scenario:recover-transform
-//   calls read-agent-project → agent-project-code.v1
-//   calls send-agent-message → agent-occurrence.v1
-/** Full revision operations must never certify a partially reopened project.
- * @param {any} D @param {any} body @param {string|null} conversation @param {Record<string,string>} expected */
-function confirmSnapshot(D, body, conversation, expected) {
-  const read = readProjectCode(D.project.id, body, D.snapshot.base);
-  if (!read || read.issues.size || body.conversationId !== conversation || canonical(read.files) !== canonical(expected))
-    throw Error('PROJECT_CHANGED_RELOAD');
-}
-
-/** The snapshot includes project-only metadata, even though the executable
- * source digest excludes it. Never save over a different imported revision.
- * @param {any} D */
-async function checkSnapshot(D) {
-  const body = await fetched('/workspace/agent-projects/' + encodeURIComponent(D.project.id));
-  confirmSnapshot(D, body, D.editsIn, D.snapshot.files);
-}
-
-/** A project edit is acknowledged only after the server returns the complete expected revision.
- * @param {any} D @param {any[]} edits @param {()=>boolean} current */
-async function keepVerified(D, edits, current) {
-  const id = D.project.id;
-  await checkSnapshot(D);
-  if (!current() || onWay.has(id) || Object.keys(unkeptOf(id)).length) throw Error('PROJECT_CHANGED_RELOAD');
-  const files = foldEdits(D.snapshot.files, edits);
-  const receipt = await projectCommands(D,call,keptStream).keep(edits);
-  if (receipt?.command !== 'send-agent-message' || receipt.status !== 'KEPT' || !receipt.conversationId ||
-      (receipt.projectId && receipt.projectId !== id) || (D.editsIn && D.editsIn !== receipt.conversationId))
-    throw Error(receipt?.code ?? 'NOT_KEPT');
-  const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(id));
-  confirmSnapshot(D, saved, receipt.conversationId, files);
-  D.snapshot.files = files;
-  D.editsIn = receipt.conversationId;
-  return receipt;
-}
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:retain-attempt
-/** The state with what was tried kept in it (view-project-file.v1 @scenario:retain-attempt), saved as any change of Build's is. An attempt its
- * contract refuses is not saved in part: the reason is shown. @param {any} D @param {any} s @param {any} attempt */
-function attempted(D, s, attempt) {
-  try { return withAttempt(D, s, attempt); }
-  catch (err) { D.bindingNotice = codeOf(err); return s; }
-}
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-scenario-fixture
-/** The fixtures a press of Build's just ran, kept for the revision they ran on. @param {any} D @param {any} was the state before it @param {any} s */
-function fixturesKept(D, was, s) {
-  if (!D.takes) return s;
-  try { return fixturesRan(D, was, s, new Date().toISOString()); }
-  catch (err) { D.bindingNotice = codeOf(err); return s; }
-}
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-provider-binding
-/** A save already on its way finishes first, so the next one starts from what the project then keeps. @param {string} id */
-async function savesDone(id) { while (onWay.has(id)) await new Promise(next => setTimeout(next, 100)); }
-/** One estate read for a bind. A read nothing answers ends with its reason and never holds the bind open. @param {string} path */
-const bindRead = (path) => call(path, { signal:AbortSignal.timeout(60000) }).catch((/** @type {any} */ err) => {
-  throw Error(err?.name === 'TimeoutError' ? 'The estate did not answer in 60 seconds.' : 'The estate could not be reached.');
-}).then(holder.read);
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:estate-compiler @scenario:compiler-stopped
-//   @scenario:compile-with-cases
-//   calls compile-gherkin → feature-spec, sej-source
-//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
-/** @scenario:estate-compiler and @scenario:compiler-stopped. Only the saved
- * feature is sent, and only the project that asked can receive its answer.
- * @param {any} D @param {any} s */
-async function compileProjectFeature(D, s) {
-  if (D.bindingBusy || !s.build?.feature) return;
-  const id = D.project.id, path = buildFeaturePath(D, s.build), revision = workingRevision(D, s.build);
-  const current = () => fk?.D.resolution === D && !!fk.S.resolution?.build &&
-    fk.S.resolution.build.feature === s.build.feature && workingRevision(D, fk.S.resolution.build) === revision;
-  const log = /** @type {any} */ ({ at:new Date().toISOString(), stage:'preflight' });
-  D.bindingBusy = true;
-  D.compiling = log;
-  D.bindingNotice = 'Checking saved feature…';
-  drawFrontend();
-  try {
-    await savesDone(id);
-    if (!current()) return;
-    const text = D.snapshot?.files?.[path];
-    if (!text || text !== s.build.feature.replace(/\n?$/, '\n') || s.build.conflict || Object.keys(unkeptOf(id)).length)
-      throw Error('Save the current feature before compiling it.');
-    if (s.build.attemptsUnread || D.fileIssues?.size) throw Error('Correct the unreadable project files before compiling.');
-    await checkSnapshot(D);
-    if (!current()) return;
-    D.bindingNotice = 'Resolving compile-gherkin in the estate…';
-    drawFrontend();
-    const answer = await compileSavedFeature(text, {
-      read:bindRead,
-      invoke:(/** @type {any} */ admission, /** @type {(run:string)=>void} */ admitted) => {
-        if (!current()) throw Error('PROJECT_CHANGED_RELOAD');
-        D.bindingNotice = 'Compiling saved feature…';
-        drawFrontend();
-        return started(call, keptStream, admission, run => {
-          admitted(run);
-          if (current()) drawFrontend();
-        });
-      }
-    }, log);
-    if (!current()) return;
-    const next = () => withAttempt(D, estateCompiled(D, fk.S.resolution, answer),
-      { ...log, stage:'outcome', status:'passed', outcome:'COMPILED', findings:[] });
-    const { kept, changed } = buildChanges(D, next(), D.keptBuild);
-    const edits = Object.entries(changed).map(([file,t]) => t == null ? { file, drop:true } : { file, write:t.replace(/\n$/,'').split('\n') });
-    if (!edits.length) throw Error('Compilation evidence could not be saved.');
-    log.stage = 'save';
-    D.bindingNotice = 'Saving compilation evidence…';
-    drawFrontend();
-    await keepVerified(D, edits, current);
-    if (!current()) return;
-    D.keptBuild = kept;
-    D.bindingNotice = '';
-    showProject(D, next());
-  } catch (err) {
-    if (!current()) return;
-    const code = codeOf(err);
-    D.bindingNotice = 'Compile stopped · ' + log.stage + ' · ' + saysOf(code);
-    if (log.kind && log.stage !== 'save' && code !== 'PROJECT_CHANGED_RELOAD')
-      showProject(D, attempted(D, fk.S.resolution, { ...log, status:'failed', findings:[{ provider:'compile-gherkin', code }] }));
-  } finally {
-    D.bindingBusy = false;
-    D.compiling = null;
-    if (fk?.D.resolution === D) {
-      if (!current()) D.bindingNotice = 'Project changed. Compile the saved feature again.';
-      drawFrontend();
-    }
-  }
-}
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-provider-binding @scenario:bind-estate-ports
-//   @scenario:rebind-providers
-//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
-/** Resolve the feature's estate calls together, its ports included. Everything the estate declares is bound, and a provider it does not declare
- * stays unbound and is named. An estate read that fails binds nothing: the bind names each provider it stopped at and why. Either is kept with
- * the project. @param {any} D @param {any} s */
-async function bindBuildPorts(D,s) {
-  if (D.bindingBusy) return;
-  D.bindingBusy = true;
-  const at = new Date().toISOString(), id = D.project.id;
-  // Only a change to the project itself retires a bind. Opening a panel, a file or a scenario meanwhile leaves it standing.
-  const work = ['project','feature','spec','done','typed','extra'];
-  const current = () => fk?.D.resolution === D && !!fk.S.resolution?.build && work.every(k => fk.S.resolution.build[k] === s.build[k]);
-  const attempt = { at, kind:'bind', stage:'bind', admitted:false, runs:[], fixtures:[] };
-  const stopped = (/** @type {any[]} */ findings, stage = 'bind') => {
-    D.bindingBusy = false;
-    D.bindingNotice = 'Binding not saved · ' + findings.map(f => [f.provider, saysOf(f.code)].filter(Boolean).join(' · ')).join(' · ');
-    showProject(D, attempted(D, fk.S.resolution, { ...attempt, stage, status:'failed', findings }));
-  };
-  let stage = 'bind';
-  try {
-    const rows = s.build.spec.providers;
-    const ids = estateProviders(rows).map(p => p.id);
-    D.bindingNotice = 'Checking estate declarations · ' + ids.join(', ');
-    drawFrontend();
-    const { ports, failed, missing, rest } = await bindPorts(rows, bindRead,
-      (D.ports ?? []).filter((/** @type {any} */ p) => p.definitionDigest).map((/** @type {any} */ p) => p.id));
-    if (!current()) return;
-    if (failed.length) return stopped([...failed, ...missing]);
-    await savesDone(id);
-    if (!current()) return;
-    const data = { ...D, bindingBusy:false, ports:portsWith(ports,D.ports ?? []) };
-    // The catalogue's documents are one large read, made only where its index lists a provider the estate did not bind.
-    if (rest.length && (await catalogueListed()).some((/** @type {any} */ c) => rest.includes(c.id))) await readPorts(data);
-    const held = ids.filter(name => data.ports.some((/** @type {any} */ p) => p.id === name)), lacks = missing.filter(f => !held.includes(f.provider));
-    if (!held.length) return stopped(lacks);
-    const bound = () => attempted(data, buildPress(data,fk.S.resolution,'stage:bind'), { ...attempt, status:'passed', outcome:'Bound', findings:lacks });
-    const next = bound();
-    const { kept, changed } = buildChanges(data,next,D.keptBuild);
-    const folder = D.surface.workspace.paths.bindings;
-    for (const p of ports) if (!Object.entries(kept.files).some(([path,text]) =>
-      path.startsWith(folder + '/') && typeof text === 'string' && text.includes(p.definitionDigest) && JSON.parse(text).id === p.id))
-      throw Error('Binding missing for ' + p.id);
-    const edits = Object.entries(changed).map(([file,t]) => t == null ? { file, drop:true } : { file, write:t.replace(/\n$/,'').split('\n') });
-    if (!edits.length) throw Error('No binding changes to save');
-    if (!current()) return;
-    stage = 'save';
-    D.bindingNotice = 'Saving provider bindings…';
-    drawFrontend();
-    await keepVerified(data,edits,current);
-    if (!current()) return;
-    const shown = bound();
-    showProject({ ...data, keptBuild:kept, bindingNotice:lacks.length ? `Saved ${held.length} of ${ids.length} · Not in the estate · ${lacks.map(f => f.provider).join(', ')}`
-      : 'Saved binding · ' + held.join(', ') },
-      { ...shown, ide:{ ...shown.ide, hidden:false, expanded:[...new Set([...(shown.ide.expanded ?? []),folder])] } });
-  } catch (err) { if (current()) stopped([{ code:codeOf(err) }], stage); }
-  finally {
-    D.bindingBusy = false;
-    // The project itself changed while its providers were read or its binding was saved: say which, and never leave the wait standing.
-    if (fk?.D.resolution === D && /^(Checking|Saving) /.test(D.bindingNotice ?? '')) {
-      D.bindingNotice = stage === 'save' ? 'The project changed while its binding was saved. Reload it to see what was kept.'
-        : 'Binding not saved · The project changed while its providers were checked. Press Bind providers again.';
-      drawFrontend();
-    }
-  }
-}
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:bind-transform-provider
-// @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:review-assembler
-//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
-//   calls project-store → project-document.v1
-//   calls read-agent-project → agent-project-code.v1
-//   calls send-agent-message → agent-occurrence.v1
-/** @param {any} D @param {string} action */
-async function editBinding(D, action) {
-  if (D.verbRun?.pending || D.bindingEditor?.saving) return;
-  const base = D.imported ?? D;
-  if (action === 'close') { delete D.bindingEditor; drawFrontend(); return; }
-  if (action === 'open-build') action = 'open:build';
-  if (action.startsWith('open')) {
-    const verb = action === 'open:build' ? 'build' : 'transform';
-    action = 'open';
-    let name = '';
-    try { name = bindingOf(base, verb).provider; } catch { /* unbound */ }
-    D.bindingEditor = { name, verb };
-    if (D.verbRun?.trace) D.verbRun.trace.visible = false;
-  }
-  const editor = D.bindingEditor;
-  if (!editor || editor.busy) return;
-  const current = () => fk?.D.resolution === D && D.bindingEditor === editor;
-  editor.error = '';
-  try {
-    if (action === 'change') { delete editor.review; return; }
-    if (action === 'open') {
-      editor.busy = 'Reading estate declarations…';
-      drawFrontend();
-      editor.choices = estateChoices(await holder.answer('circuit-catalog.v1', await estateRead('/workspace/circuits'))).filter((/** @type {any} */ c) =>
-        c.pin.rootScenarioId && c.pin.namespaceId === 'sidefx:capabilities');
-      return;
-    }
-    if (action === 'review') editor.name = /** @type {HTMLInputElement | null} */ (root.querySelector('input[data-provider-name]'))?.value.trim();
-    const choice = editor.choices.find((/** @type {any} */ c) => c.pin.capabilityId === editor.name);
-    if (!choice) throw Error('Choose an estate capability with a root scenario.');
-    if (Object.keys(fk.S.resolution.ide.edits).length) throw Error('UNSAVED_EDITS');
-    editor.busy = action === 'bind' ? 'Checking revision and saving binding…' : 'Checking contracts and project documents…';
-    drawFrontend();
-    const ops = await holder.answer('capability-operations.v1', await estateRead('/workspace/circuits/' + encodeURIComponent(editor.name) + '/operations'));
-    const verb = editor.verb ?? 'transform';
-    const { providerText, binding } = verb === 'build' ? assembleBinding(base, choice.pin, ops) : transformBinding(base, choice.pin, ops);
-    if (!current()) return;
-    if (action === 'review') {
-      const summary = verb === 'build' ? 'Build request, documents and manifest inline'
-        : await (async () => {
-          const input = await transformInput(base, binding, transformRequestOf(base), { call });
-          return binding.candidate ? JSON.parse(input.reading).request.sej.sources.length + ' SEJ sources · unverified conversion candidate'
-            : binding.documents ? 'Project reading and evidence' : 'Repository and commit only';
-        })();
-      editor.review = { providerText, binding, summary };
-      return;
-    }
-    if (action !== 'bind' || providerText !== editor.review?.providerText) throw Error('REVIEW_REQUIRED');
-    await checkSnapshot(base);
-    if (!current()) return;
-    editor.saving = true;
-    const edits = [{ file: PROVIDERS, write: providerText.trimEnd().split('\n') }];
-    const receipt = await projectCommands(base, call, keptStream).keep(edits);
-    if (receipt?.command !== 'send-agent-message' || receipt.status !== 'KEPT' || !receipt.conversationId ||
-        (base.editsIn && base.editsIn !== receipt.conversationId)) throw Error('NOT_KEPT');
-    const saved = await estateRead('/workspace/agent-projects/' + encodeURIComponent(base.project.id));
-    const files = { ...base.snapshot.files, [PROVIDERS]: providerText };
-    confirmSnapshot(base, saved, receipt.conversationId, files);
-    base.snapshot.files = files;
-    for (const target of [base,D]) Object.assign(target, { providerText, editsIn: receipt.conversationId });
-    if (current()) {
-      delete D.bindingEditor;
-      D.verbRun = { provider: binding.provider, verb, phase: 'Bound · ' + binding.definitionDigest.slice(0,12) };
-      drawFrontend();
-    }
-  } catch (err) { editor.error = codeOf(err); }
-  finally { editor.busy = ''; editor.saving = false; if (current()) drawFrontend(); }
-}
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-prior-run
-//   calls project-store → project-document.v1
-//   calls run-reads → run-evidence.v1
-/** @param {any} D @param {any} s @param {string} action */
-async function openHistory(D,s,action) {
-  if (D.verbRun?.pending || D.repair) return;
-  const base = D.imported ?? D;
-  if (action === 'close') { delete D.bindingEditor; drawFrontend(); return; }
-  if (action === 'list') {
-    const file = D.estateProject?.files[s.ide.file];
-    const scopes = D.estateProject?.pins ?? [];
-    const selected = scopes.indexOf(file?.estate);
-    D.bindingEditor = { history:true, scopes, index:Math.max(selected,0) };
-  }
-  const panel = D.bindingEditor;
-  if (!panel?.history || panel.busy) return;
-  const current = () => fk?.D.resolution === D && D.bindingEditor === panel;
-  panel.error = '';
-  try {
-    if (!D.estateProject) {
-      panel.binding = bindingOf(base,'transform');
-      panel.scopes = [{ capabilityId:panel.binding.provider, namespaceId:'sidefx:capabilities' }];
-    }
-    if (action.startsWith('scope:')) panel.index = Number(action.slice(6));
-    const scope = panel.scopes[panel.index];
-    if (!scope) throw Error('Select a provider first');
-    if (action === 'list' || action.startsWith('scope:')) {
-      panel.id = '';
-      delete panel.runs;
-      panel.busy = 'Reading run history…';
-      drawFrontend();
-      panel.runs = await providerHistory(scope,estateRead);
-      return;
-    }
-    const id = action.startsWith('run:') ? action.slice(4) :
-      /** @type {HTMLInputElement|null} */ (root.querySelector('input[data-run-id]'))?.value.trim() ?? '';
-    panel.id = id;
-    panel.busy = 'Checking recorded calls…';
-    drawFrontend();
-    const {live,events,input} = await recordedRun(scope,id,estateRead);
-    live.input = input;
-    if (!current()) return;
-    live.verb = D.estateProject ? 'debug' : 'transform';
-    if (panel.binding?.candidate || panel.binding?.documents) {
-      live.recover = async (/** @type {any} */ row) => {
-        const payload = await transformInput(base,panel.binding,transformRequestOf(base),{call});
-        return recordedProposal(events,row,panel.binding,payload);
-      };
-    }
-    delete D.bindingEditor;
-    D.verbRun = live;
-    fk.S.resolution = resolution.openProviderTrace(D, fk.S.resolution);
-    projectStream(live, () => fk?.D.resolution === D && D.verbRun === live, events);
-    drawFrontend();
-    void live.render();
-  } catch (err) { panel.error = codeOf(err); }
-  finally { panel.busy = ''; if (current()) drawFrontend(); }
-}
-
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:watch-transform
 // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:live-children @scenario:watch-invocation
 /** A live drawing uses the same engine, cache and event stream as a conversation.
@@ -2310,22 +1878,6 @@ async function routed(route, request) {
   const r = await call(`/workspace${route.path}`, { method: route.method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) });
   const a = cameBack(r);
   return a.status === 'ANSWERED' ? { runId: `${route.method} ${route.path}`, output: r.body } : { code: a.code };
-}
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:keep-project-evidence
-/**
- * What a live Build project keeps as the project's edit lines, after a press: every file Build keeps for it that the press changed
- * (project-experience.js buildChanges: the build-project document and the files it names, the features, SEJ, bindings, fixtures and
- * manifest), kept as any written file is (keepWritten), so a reload reopens it where it was. Opening it keeps nothing, and neither does
- * the design's replay: only a live project (D.takes, project-experience.js) is the person's to keep. @param {any} D @param {any} s
- */
-function keepBuild(D, s) {
-  if (!s.build || !D.takes) return;
-  const { kept, changed } = buildChanges(D, s, D.keptBuild ?? null), id = D.project.id;
-  D.keptBuild = kept;
-  if (!Object.keys(changed).length) return;
-  setUnkept(id, { ...unkeptOf(id), ...changed });
-  void keepWritten(id);
-  D.keeping = keepingOf(id);
 }
 // @capability:convert-console-files.v1 (console-file-conversion-request.v1 → console-file-conversion.v1) @scenario:try-live
 let posting = 0;
@@ -3092,8 +2644,8 @@ function drawProject(D, state) {
 function holdLooks(D, s) {
   const ide = s.ide, path = ide?.file, circuit = !!path && ide.diagram === path, asked = placeAsked(D.project.id, s.view);
   void holder.look('place', [D.project.id, s.view], () => [asked, placeEnded(asked)]);
-  if (path) void holder.look('file', [D, s.build, path, ide.edits?.[path], circuit], () =>
-    fileShown(bufferOf(D, projectFiles(D, resolution.workspaceApi(D, s)), ide, path), circuit));
+  if (path) looked(D, [D, s.build, path, ide.edits?.[path], circuit], () =>
+    bufferOf(D, projectFiles(D, resolution.workspaceApi(D, s)), ide, path), circuit);
 }
 
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:keep-arrangement
@@ -3104,89 +2656,6 @@ function keptLayout() {
 }
 /** @param {any} lay */
 function keepLayout(lay) { try { localStorage.setItem(LAYOUT, JSON.stringify({ modes: lay.modes, saved: lay.saved })); } catch { /* the device keeps nothing more */ } }
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:save-repair
-//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
-//   calls read-agent-project → agent-project-code.v1
-//   calls send-agent-message → agent-occurrence.v1
-/** @param {any} D @param {any} ide @param {any} file */
-function restoreRepair(D,ide,file) {
-  const text = D.snapshot?.files?.[file.repair];
-  if (!text) return { ...ide, repairPath:file.path, diagram:null };
-  const edits = { ...ide.edits, [file.path]:ide.edits[file.path] ?? text };
-  return { ...ide, repairPath:file.path, edits, diagram:null, saved:{ ...ide.saved, [file.path]:sha256(text) } };
-}
-
-/** @param {any} D @param {any} s */
-async function saveRepair(D,s) {
-  if (D.savingRepair) return;
-  const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
-  if (!file.estate || file.path !== s.ide.repairPath) return;
-  const base = D.imported ?? D;
-  const here = () => fk?.D.resolution === D;
-  D.savingRepair = true;
-  D.repairError = '';
-  drawFrontend();
-  try {
-    const edit = await repairEdit(file,estateRead);
-    await checkSnapshot(base);
-    if (!here() || fk.S.resolution !== s) throw Error('Draft changed. Review it before saving.');
-    const receipt = await projectCommands(base,call,keptStream).keep([edit]);
-    if (receipt?.status !== 'KEPT' || receipt.command !== 'send-agent-message' || receipt.conversationId !== base.editsIn)
-      throw Error(/^[A-Z][A-Z_0-9]{1,95}$/.test(receipt?.code) ? receipt.code : 'NOT_KEPT');
-    const body = await estateRead('/workspace/agent-projects/' + encodeURIComponent(base.project.id));
-    const files = foldEdits(base.snapshot.files,[edit]);
-    confirmSnapshot(base, body, base.editsIn, files);
-    base.snapshot.files = files;
-    if (here()) {
-      const next = fk.S.resolution;
-      showProject(D,{ ...next, ide:{ ...next.ide, saved:{ ...next.ide.saved, [file.path]:file.digest } } });
-    }
-  } catch (err) { D.repairError = codeOf(err); }
-  finally { D.savingRepair = false; if (here()) drawFrontend(); }
-}
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:repair-provider @scenario:debug-prior-run
-//   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
-/** @param {any} D @param {any} s */
-async function openRepair(D, s) {
-  const live = D.verbRun, trace = live.trace, index = trace.index, row = trace.rows[index];
-  if (live.pending || row?.type !== 'Step' || trace.opening) return;
-  if (live.draft?.index === index) return showProject(live.draft.data, live.draft.state);
-  const current = () => fk?.D.resolution === D && D.verbRun === live && trace.index === index && trace.visible;
-  trace.opening = true;
-  trace.notice = 'Reading the current provider revision…';
-  drawFrontend();
-  try {
-    const { workspace, file, step } = await repairWorkspace(D, row, estateRead, current);
-    if (!current()) return;
-    let proposal = live.proposal, evidence = '';
-    if (live.recorded) {
-      evidence = 'Recorded calls only · Input unavailable for this operation';
-      if (live.recover && file.program.inputSchema?.properties?.request && file.program.source.steps[0]?.name === step) {
-        trace.notice = 'Checking the project documents against the recorded input…';
-        drawFrontend();
-        try {
-          proposal = await live.recover(row);
-          evidence = proposal ? 'Recorded input verified · Run ' + live.id.slice(0,8) :
-            'Recorded input does not match this project and operation';
-        } catch { evidence = 'Could not verify the recorded input against the project documents'; }
-        if (!current()) return;
-      }
-    }
-    const given = live.recorded && proposal ? {request:proposal} : !row.parent && row.name === live.provider ? live.input : null;
-    const input = recordedDebugInput(file,given);
-    if (input) evidence = 'Recorded input verified · Run ' + live.id.slice(0,8);
-    const data = { ...D, estateProject: workspace, verbRun: null, repair: { data: D, state: s, step, proposal, evidence, index, input, path:file.path, original:row.reason || row.status } };
-    const P = D.surface.workspace.paths;
-    const ide = restoreRepair(data,{ ...openWorkspace(data,file.path), expanded: [P.features,P.circuits] },file);
-    const state = resolution.apply(data, { ...s, ide }, 'ide:locate:' + encodeURIComponent(file.path) + ':operation:' + step);
-    trace.notice = '';
-    showProject(data,state);
-    revealEditorStep();
-  } catch (err) { if (current()) { trace.notice = codeOf(err); drawFrontend(); } }
-  finally { trace.opening = false; }
-}
-
 // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:watch-request
 // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:report-live @scenario:report-replay
 /** One Send owns one session. A repaint, tab switch or layout change cannot
@@ -3276,37 +2745,6 @@ async function sendProjectRequest(D, s) {
     if (p.report) void holder.outcome(reportEnded(p.ticker, null, codeOf(err)));
     ended({ error:codeOf(err) });
   }
-}
-
-// @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:saved-project-input
-//   calls read-agent-project → agent-project-code.v1
-/** Read only on the engineer's press. A closed or edited request cannot take a late read.
- * @param {any} D @param {any} s */
-async function loadProjectInput(D,s) {
-  const p = buildPreview(D,s), id = /** @type {HTMLSelectElement | null} */ (root.querySelector('[data-saved-project]'))?.value;
-  const project = D.inputProjects?.find((/** @type {any} */ x) => x.id === id);
-  if (!p?.page.request || p.problem || p.pending || p.loading || !project) return;
-  const loading = {};
-  Object.assign(p, { loading, selected:id, loaded:null, result:null, trace:null, failure:'', calls:[] });
-  drawFrontend();
-  const current = () => fk?.D.resolution === D && fk.S.resolution?.build?.preview?.loading === loading;
-  try {
-    const body = await estateRead('/workspace/agent-projects/' + encodeURIComponent(project.id));
-    if (!current()) return;
-    const read = readProjectCode(project.id,body,{});
-    if (!read || read.issues.size) throw Error('The saved project could not be read in full.');
-    const given = p.page.source.given;
-    const { input, digest } = savedProjectInput({ ...project, files:read.files, given });
-    // Start fresh. A previous action, declaration or qualification belongs to another request.
-    const empty = Object.fromEntries(given.map((/** @type {any} */ f) => [f.name,f.schema?.const ?? null]));
-    Object.assign(fk.S.resolution.build.preview, { loading:null, text:JSON.stringify({ ...empty,...input },null,2), loaded:{ name:project.name, digest } });
-  } catch (error) {
-    if (!current()) return;
-    const message = error instanceof Error && !(error instanceof SyntaxError) ? error.message : '';
-    Object.assign(fk.S.resolution.build.preview, { loading:null, failure:'Input unchanged. ' +
-      (/^(The saved|Run the fixtures|Choose a saved|Save the project)/.test(message) ? message : 'Could not load the saved project.') });
-  }
-  drawFrontend();
 }
 
 // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:linked-replay @scenario:incomplete-run
@@ -3536,16 +2974,7 @@ function projectPress(t) {
   if (D.estateProject && t === 'ide:repair') return showProject(D,{ ...s, ide: restoreRepair(D,s.ide,D.estateProject.files[s.ide.file]) });
   if (D.estateProject && t === 'ide:save-repair') return void saveRepair(D,s);
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:rerun-repair
-  if (t === 'ide:rerun-repair' && D.repair?.input && D.repair.path === s.ide.file) {
-    const file = bufferOf(D,D.estateProject.files,s.ide,s.ide.file);
-    const expected = s.ide.repairExpected ?? '';
-    const saved = (D.imported ?? D).snapshot?.files?.[file.repair];
-    D.repairError = '';
-    let repairResult = null;
-    try { repairResult = rerunRepair(file,saved,D.repair.input,expected); }
-    catch (err) { D.repairError = codeOf(err); }
-    return showProject(D,{ ...s, ide:{ ...s.ide, repairResult } });
-  }
+  if (t === 'ide:rerun-repair' && D.repair?.input && D.repair.path === s.ide.file) return void runRepair(D, s);
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-prior-run
   if (t === 'ide:recorded-input' && D.repair?.input && D.repair.path === s.ide.file) {
     const next = resolution.apply(D,s,'ide:fixture:input');

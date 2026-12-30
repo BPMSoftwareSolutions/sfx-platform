@@ -192,7 +192,10 @@ export function answers() {
       Object.assign(held, { written, reader });
       if (written.holes.length) return { holes: [...new Map(written.holes.map((h) => [h.line, { line: h.line, reason: h.reason ?? h.why ?? h.node }])).values()].sort((a, b) => a.line - b.line), circuits: [] };
       const lines = (id) => [...new Set((written.trace[id] ?? []).map((t) => t.line).filter(Boolean))].sort((a, b) => a - b), opener = written.app.ports[written.original.call].source;
-      const touched = (id, at) => { const k = was.circuits.get(id); if (!k) return true; const { serves, ...bare } = k.source; return canonical(bare) !== canonical(written.sources[id])
+      // A circuit may keep its name and its body and stand for other lines: a third function that reads the same takes the name of the second.
+      const bound = (at) => [...new Set(held.units.flatMap((u) => (at.some((l) => u.lines[0] <= l && l <= u.lines[1]) ? u.scenarios : [])))].sort().join();
+      const stood = (serves) => Object.entries(serves ?? {}).flatMap(([f, s]) => s.scenarios.map((x) => f + '#' + x)).sort().join();
+      const touched = (id, at) => { const k = was.circuits.get(id); if (!k) return true; const { serves, ...bare } = k.source; return canonical(bare) !== canonical(written.sources[id]) || bound(at) !== stood(serves)
         || held.units.some((u, i) => (held.moved.has(i) || serving(u, feature)) && at.some((l) => u.lines[0] <= l && l <= u.lines[1])); };
       return { holes: [], circuits: Object.keys(written.sources).map((id) => ({ id, opens: id === opener, lines: lines(id) })).filter((c) => touched(c.id, c.lines)) };
     },

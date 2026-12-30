@@ -6,26 +6,39 @@ Feature: Read a project file as SEJ JSON or as a circuit
 
   Background:
     Given the input project-file.v1
-      | field | type   | what it is            | schema                          |
-      | path  | string | The selected file.    | {"type":"string","minLength":1} |
-      | text  | string | Its current contents. | {"type":"string"}               |
-    When the engineer opens the file in Project code
+      | field   | type   | what it is                                                                                                  | schema                                                                                                                                                                                                                                                                                                                                                    |
+      | project | string | The project whose file it is.                                                                               | {"type":"string","minLength":1,"maxLength":80}                                                                                                                                                                                                                                                                                                            |
+      | asks    | string | What the engineer pressed, or the page does for them.                                                       | {"type":"string","enum":["open the file","check the saved project","keep my changes","keep the evidence","compile the feature","bind the providers","choose a provider","review the provider","bind the provider","list the runs","debug the run","find the last run","repair the provider","save my repair","rerun my repair","load the saved project"]} |
+      | files   | array  | The files it is about, the one on the screen first. A run or a provider is named by the file that binds it. | {"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":300}}                                                                                                                                                                                                                                                  |
+    When the engineer opens, changes, binds, runs or repairs a project’s file in Project code
     Then it ends at one of its outcomes in project-file-view.v1
-      | outcome    | classification | what it means                                    | decided by |
-      | SHOWN      | success        | The selected view shows the current file.        | read.status is "SHOWN" |
-      | NEEDS_EDIT | failure        | The editor shows the error beside the SEJ JSON.  | read.status is "NEEDS_EDIT" |
+      | outcome    | classification | what it means                                                                      | decided by                   |
+      | SHOWN      | success        | The editor shows the current file, and what the press did is kept.                 | ended.status is "SHOWN"      |
+      | NEEDS_EDIT | failure        | The editor says why beside the SEJ JSON, and nothing the project kept has changed. | ended.status is "NEEDS_EDIT" |
     And it calls its providers
-      | step | provider   | kind   | takes           | spec       | what it is asked for                           |
-      | read | sej-editor | module | project-file.v1 | sej-editor | Keep the text, selection and scroll position.   |
-      | draw | ide-js     | module | project-file.v1 | ide-js     | Draw the current circuit in the same tab.       |
-      | run  | run-scenario-circuit | platform | project-file.v1 | run-scenario-circuit | Run the working file with the selected fixture. |
-      | compile | compile-gherkin | capability | project-file.v1 | compile-gherkin | Compile the saved Gherkin at its exact digest using the selected estate revision. |
-      | saved | read-agent-project | capability | project-file.v1 | read-agent-project | Read the project's files as they were last kept. |
-      | keep | send-agent-message | capability | project-file.v1 | send-agent-message | Keep the change with the project. |
-      | runs | run-reads | module | project-file.v1 | workbench/js/reads.js | Read a recorded run, its calls and its answer. Reading admits no run. |
-      | ports | estate-circuits | platform | project-file.v1 | /workspace/circuits | Read a provider's current revision and contracts from the estate. |
-      | active | host-catalog-active | platform | project-file.v1 | /workspace/host-catalog/active | Read the capabilities the active catalogue publishes, each by its digest. |
-      | documents | project-store | capability | project-file.v1 | project-store | Read a project document by its kind and digest. |
+      | step      | provider                             | kind       | takes                                          | spec                                 | what it is asked for                                                                                                          |
+      | open      | sej-editor                           | module     | asked                                          | sej-editor                           | Read how the file stands, what this device hasn’t kept yet, and which providers it calls.                                     |
+      | ready     | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide whether the press can go on, and what it needs first.                                                                  |
+      | ports     | estate-circuits                      | platform   | asks, calls                                    | /workspace/circuits                  | Only when ready.needs is "the estate", read each provider’s current revision and contracts.                                   |
+      | named     | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide which providers the active catalogue is asked for, and name each read that failed.                                     |
+      | active    | host-catalog-active                  | platform   | providers                                      | /workspace/host-catalog/active       | Only when named.asks is "YES", read the ports the active catalogue publishes, each by its digest.                             |
+      | runs      | run-reads                            | module     | asks                                           | workbench/js/reads.js                | Only when ready.needs is "the runs", read the recorded runs, or one run with its calls and its answer. Reading admits no run. |
+      | saved     | read-agent-project                   | capability | against                                        | read-agent-project                   | Only when ready.needs is "the project", read the project’s files as they were last kept.                                      |
+      | run       | run-scenario-circuit                 | platform   | asks                                           | run-scenario-circuit                 | Only when ready.needs is "a local run", run the saved repair on the recorded input.                                           |
+      | bound     | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide which providers are bound, which the estate doesn’t declare, and why the press stops.                                  |
+      | documents | project-store                        | capability | asks                                           | project-store                        | Only when bound.documents is "YES", read the project documents, each by its kind and digest.                                  |
+      | compile   | compile-gherkin                      | capability | asks                                           | compile-gherkin                      | Only when bound.compiles is "YES", compile the saved Gherkin at its exact digest using the selected estate revision.          |
+      | made      | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide whether there is a change to keep with the project.                                                                    |
+      | write     | sej-editor                           | module     | lacks                                          | sej-editor                           | Only when made.writes is "YES", write the change as lines of the project’s files.                                             |
+      | sends     | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide whether the change can be sent, and whether the project is read again first.                                           |
+      | still     | read-agent-project                   | capability | against                                        | read-agent-project                   | Only when sends.checks is "YES", read the project again, so a newer revision is never written over.                           |
+      | goes      | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide whether the change is kept.                                                                                            |
+      | keep      | send-agent-message                   | capability | asks                                           | send-agent-message                   | Only when goes.keeps is "YES", keep the change with the project.                                                              |
+      | kept      | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide whether the receipt names this project and this change.                                                                |
+      | back      | read-agent-project                   | capability | against                                        | read-agent-project                   | Only when kept.reads is "YES", read the project back and compare it with what was sent.                                       |
+      | came      | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Decide what the press came to and what the engineer is told.                                                                  |
+      | draw      | ide-js                               | module     | stopped, says, findings, lacks, stage, retains | ide-js                               | Draw the file, its circuit and what the press came to in the same tab, or say why it stopped with what was typed kept.        |
+      | ended     | sda-authority-transformation-port.v1 | module     | project-file.v1                                | sda-authority-transformation-port.v1 | Say what this press on the file came to.                                                                                      |
 
   @scenario:open-project @providers:sej-editor,ide-js,read-agent-project
   Scenario: Open any project in Project code
@@ -37,6 +50,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And the first circuit supports the same source navigation as Circuit
     And a field with more than one allowed type keeps its declared types
     And opening the project runs no fixture
+
+    Examples: the fixtures that prove it
+      | fixture                                 |
+      | A saved build opens on its circuit file |
 
   @scenario:reopen-saved-files @providers:sej-editor,ide-js,read-agent-project,run-reads
   Scenario: Reopen every file that Project code reports as saved
@@ -190,11 +207,19 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Then the same tab shows the circuit from the working file
     And no fixture runs
 
+    Examples: the fixtures that prove it
+      | fixture                        |
+      | Circuit is chosen for the file |
+
   @scenario:return-json @providers:sej-editor
   Scenario: Return to the working file
     Given the editor shows the circuit
     When the engineer chooses SEJ JSON
     Then the editor keeps the edits, selection and scroll position
+
+    Examples: the fixtures that prove it
+      | fixture                  |
+      | SEJ JSON is chosen again |
 
   @scenario:locate-operation @providers:sej-editor,ide-js
   Scenario: Find an operation in the transformed file
@@ -254,6 +279,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a failed bind names each provider it could not bind and why
     And a changed declaration stops the request before it runs
 
+    Examples: the fixtures that prove it
+      | fixture                      |
+      | The estate could not be read |
+
   @scenario:bind-estate-ports @providers:ide-js,host-catalog-active,estate-circuits,send-agent-message
   Scenario: Bind every provider the estate declares, ports included
     Given my feature calls a capability, an estate port and a provider the estate does not declare
@@ -273,6 +302,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I can reopen the project and run it against that revision
     And a failed rebind keeps the previous bindings and shows the reason
     And a local calculation offers no provider to rebind
+
+    Examples: the fixtures that prove it
+      | fixture                        |
+      | The saved binding is refreshed |
 
   @scenario:large-fixture @providers:ide-js
   Scenario: Keep a large provider answer without freezing the editor
@@ -362,6 +395,11 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And I see Saved only after the project returns the changes
     And I can retry a failed save without losing the change
 
+    Examples: the fixtures that prove it
+      | fixture                            |
+      | A change is saved                  |
+      | The save never reached the project |
+
   @scenario:verify-provider-stop @providers:sej-editor,run-scenario-circuit
   Scenario: Prove where a provider stopped without inventing a response
     Given a scenario names a fixture for a missing response or a conflicting receipt
@@ -386,6 +424,11 @@ Feature: Read a project file as SEJ JSON or as a circuit
     When I choose Bind provider and review the Transform provider
     Then I see its revision, contracts and the project revision
     And Bind keeps my choice for this revision without starting Transform
+
+    Examples: the fixtures that prove it
+      | fixture               |
+      | Transform is reviewed |
+      | Transform is bound    |
 
   @scenario:transform-feature-first @providers:ide-js,sej-editor
   Scenario: Read the experience before Transform scaffolds a circuit
@@ -475,6 +518,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a mismatched or incomplete trace explains why I cannot use it
     And opening evidence starts no provider run
 
+    Examples: the fixtures that prove it
+      | fixture                  |
+      | A recorded run is opened |
+
   @scenario:repair-provider @providers:sej-editor,ide-js,run-reads,estate-circuits
   Scenario: Repair the provider at the failing call
     Given I have selected an estate operation in the trace
@@ -485,6 +532,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And Back to trace takes me to the same call
     And no shared revision changes until I explicitly publish a qualified repair
 
+    Examples: the fixtures that prove it
+      | fixture                                |
+      | The provider opens at the failing call |
+
   @scenario:save-repair @providers:sej-editor,ide-js,read-agent-project,send-agent-message,estate-circuits
   Scenario: Save my repair and pick up where the capability failed
     Given I opened the first failure in Run history
@@ -494,6 +545,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And reopening the same failure restores my saved SEJ at that operation
     And the original run and the shared capability are unchanged
     And if the provider changed I keep my edits and see why the save stopped
+
+    Examples: the fixtures that prove it
+      | fixture                   |
+      | The repair draft is saved |
 
   @scenario:rerun-repair @providers:sej-editor,run-scenario-circuit
   Scenario: Rerun the saved capability on the input that failed
@@ -552,6 +607,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a change to the order of steps or to a guard stops compilation
     And opening a feature starts no provider run
 
+    Examples: the fixtures that prove it
+      | fixture                    |
+      | The saved feature compiles |
+
   @scenario:compile-with-cases @providers:sej-editor,compile-gherkin,ide-js,estate-circuits
   Scenario: Keep the cases in my feature when the estate compiler returns its circuit
     Given Project Store MongoDB names 12 examples and supplies each one in a #@case row
@@ -570,6 +629,10 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And the editor keeps my previous circuit and my feature text
     And a late answer for different text or a changed compiler cannot replace my circuit
     And a local preview is never evidence of estate compilation
+
+    Examples: the fixtures that prove it
+      | fixture                           |
+      | The compiler could not be reached |
 
   @scenario:feature-rule @providers:sej-editor,ide-js
   Scenario: Generate the first expressions from declared rule rows
@@ -599,6 +662,11 @@ Feature: Read a project file as SEJ JSON or as a circuit
     And a changed or incomplete project cannot supply evidence for a different revision
     And loading the input never edits the source project or sends the request
 
+    Examples: the fixtures that prove it
+      | fixture                         |
+      | A saved Build project is loaded |
+      | A repository is chosen          |
+
   @scenario:quote-rule @providers:sej-editor,ide-js
   Scenario: Generate a request template and pass the values its next step reads
     Given my feature declares an address with input and earlier result names
@@ -612,3 +680,78 @@ Feature: Read a project file as SEJ JSON or as a circuit
     Given the working file has an error
     When the editor checks the edit
     Then SEJ JSON stays open with the error and Circuit is unavailable
+
+    Examples: the fixtures that prove it
+      | fixture                        |
+      | A quote is missing in my draft |
+
+    #@map open.asked = {contractId:"project-file.v1",project:project,asks:asks,files:files}
+    #@rule ready.stopped = find([open.code,open.wrong,if(and(equals(asks,"compile the feature"),equals(open.saved,"NO")),"Save the current feature before compiling it.",null),if(and(equals(asks,"compile the feature"),equals(open.reads,"NO")),"Correct the unreadable project files before compiling.",null),if(and(includes(["review the provider","bind the provider"],asks),equals(open.chosen,"NO")),"Choose an estate capability with a root scenario.",null),if(and(includes(["list the runs","debug the run"],asks),equals(open.chosen,"NO")),"Select a provider first",null),if(and(includes(["review the provider","bind the provider"],asks),equals(open.saved,"NO")),"UNSAVED_EDITS",null),if(and(equals(asks,"keep the evidence"),equals(open.saved,"NO")),"PROJECT_CHANGED_RELOAD",null)],x,equals(type(x),"string"))
+    #@rule ready = {stopped:stopped,needs:if(equals(type(stopped),"string"),"nothing",if(or(includes(["bind the providers","choose a provider","review the provider","bind the provider","repair the provider"],asks),and(equals(asks,"save my repair"),equals(equals(open.pinned,"YES"),false))),"the estate",if(includes(["list the runs","debug the run","find the last run"],asks),"the runs",if(includes(["check the saved project","compile the feature","load the saved project"],asks),"the project",if(equals(asks,"rerun my repair"),"a local run","nothing")))))}
+    #@map ports.asks = asks
+    #@map ports.calls = open.calls
+    #@rule named.stopped = find([ready.stopped,ports.code],x,equals(type(x),"string"))
+    #@rule named.findings = if(greater-than(length(if(equals(type(ports.failed),"array"),ports.failed,[])),0),flat-map([ports.failed,ports.missing],l,l),[])
+    #@rule named = {stopped:stopped,findings:findings,rest:if(equals(type(ports.rest),"array"),ports.rest,[]),asks:if(and(equals(type(stopped),"null"),equals(length(findings),0),greater-than(length(if(equals(type(ports.rest),"array"),ports.rest,[])),0)),"YES","NO")}
+    #@map active.providers = named.rest
+    #@map runs.asks = asks
+    #@map saved.against = "what was opened"
+    #@map run.asks = asks
+    #@rule bound.have = flat-map([ports.bound,active.bound],b,if(equals(type(b),"array"),b,[]))
+    #@rule bound.held = filter(if(equals(type(open.calls),"array"),open.calls,[]),c,includes(have,c))
+    #@rule bound.lacks = filter(if(equals(type(ports.missing),"array"),ports.missing,[]),m,equals(includes(held,m.provider),false))
+    #@rule bound.findings = if(greater-than(length(named.findings),0),named.findings,if(and(equals(asks,"bind the providers"),equals(type(named.stopped),"null"),equals(length(held),0)),lacks,[]))
+    #@rule bound.stopped = find([named.stopped,active.code,runs.code,saved.code,run.code,if(greater-than(length(findings),0),join(flat-map(findings,f,[if(equals(fIndex,0),""," · "),f.provider," · ",f.code])),null),if(and(equals(asks,"bind the provider"),equals(ports.same,"NO")),"REVIEW_REQUIRED",null),if(equals(runs.stands,"NO"),"RUN_NOT_FOUND",null),if(and(includes(["check the saved project","compile the feature"],asks),equals(saved.same,"NO")),"PROJECT_CHANGED_RELOAD",null),if(and(equals(asks,"load the saved project"),equals(saved.reads,"NO")),"The saved project could not be read in full.",null)],x,equals(type(x),"string"))
+    #@rule bound = {stopped:stopped,findings:findings,held:held,lacks:lacks,compiles:if(and(equals(asks,"compile the feature"),equals(type(stopped),"null")),"YES","NO"),documents:if(and(equals(type(stopped),"null"),equals(ports.documents,"YES")),"YES","NO")}
+    #@map documents.asks = asks
+    #@map compile.asks = asks
+    #@rule made.stopped = find([bound.stopped,compile.code,if(equals(asks,"review the provider"),documents.code,null)],x,equals(type(x),"string"))
+    #@rule made = {stopped:stopped,writes:if(and(equals(type(stopped),"null"),includes(["keep my changes","keep the evidence","compile the feature","bind the providers","bind the provider","save my repair"],asks)),"YES","NO")}
+    #@map write.lacks = bound.lacks
+    #@rule sends.stopped = find([made.stopped,write.code,write.wrong,if(equals(write.files,0),if(equals(asks,"compile the feature"),"Compilation evidence could not be saved.","There is no change to save."),null)],x,equals(type(x),"string"))
+    #@rule sends = {stopped:stopped,checks:if(and(equals(type(stopped),"null"),equals(made.writes,"YES"),equals(equals(asks,"keep my changes"),false)),"YES","NO")}
+    #@map still.against = "what was opened"
+    #@rule goes.stopped = find([sends.stopped,still.code,if(equals(still.same,"NO"),"PROJECT_CHANGED_RELOAD",null)],x,equals(type(x),"string"))
+    #@rule goes = {stopped:stopped,keeps:if(and(equals(type(stopped),"null"),equals(made.writes,"YES")),"YES","NO")}
+    #@map keep.asks = asks
+    #@rule kept.code = if(and(equals(type(keep.code),"string"),matches(keep.code,"[A-Z][A-Z_0-9]{1,95}")),keep.code,"NOT_KEPT")
+    #@rule kept.whole = and(equals(type(keep.code),"null"),equals(keep.status,"KEPT"),equals(keep.command,"send-agent-message"))
+    #@rule kept.ours = and(equals(type(keep.conversation),"string"),or(equals(type(keep.into),"null"),equals(keep.into,keep.conversation)),or(equals(type(keep.project),"null"),equals(keep.project,project)))
+    #@rule kept.stopped = if(equals(goes.keeps,"NO"),goes.stopped,if(whole,if(ours,null,if(equals(asks,"keep my changes"),"The save receipt does not identify this project. Reload and check your changes.","NOT_KEPT")),if(equals(equals(asks,"keep my changes"),false),code,if(equals(code,"ANSWER_DEPARTS_FROM_CONTRACT"),concat(files.0," may have been saved. Reload and check your changes. (",code,")"),concat(files.0," was not saved. Check the edit and retry. (",code,")")))))
+    #@rule kept = {stopped:stopped,reads:if(and(equals(type(stopped),"null"),equals(goes.keeps,"YES")),"YES","NO")}
+    #@map back.against = "what was sent"
+    #@rule came.stopped = find([kept.stopped,if(and(equals(asks,"keep my changes"),equals(type(back.code),"string")),"The saved project could not be confirmed. Reload the project and check your changes before retrying.",null),if(equals(asks,"keep my changes"),back.says,null),back.code,if(and(equals(equals(asks,"keep my changes"),false),equals(back.same,"NO")),"PROJECT_CHANGED_RELOAD",null)],x,equals(type(x),"string"))
+    #@rule came.number = length(bound.held)
+    #@rule came.names = join(flat-map(bound.held,h,[if(equals(hIndex,0),"",", "),h]))
+    #@rule came.gone = join(flat-map(bound.lacks,l,[if(equals(lIndex,0),"",", "),l.provider]))
+    #@rule came.verified = or(equals(ports.verified,"YES"),equals(documents.verified,"YES"))
+    #@rule came.repairs = if(verified,concat("Recorded input verified · Run ",slice(ports.run,0,8)),if(equals(bound.documents,"YES"),if(equals(type(documents.code),"string"),"Could not verify the recorded input against the project documents","Recorded input does not match this project and operation"),if(equals(ports.recorded,"YES"),"Recorded calls only · Input unavailable for this operation",null)))
+    #@rule came.reviews = if(equals(ports.verb,"build"),"Build request, documents and manifest inline",if(equals(type(documents.sources),"number"),concat(documents.sources," SEJ sources · unverified conversion candidate"),if(equals(bound.documents,"YES"),"Project reading and evidence","Repository and commit only")))
+    #@rule came.says = if(equals(type(stopped),"string"),if(and(equals(asks,"load the saved project"),equals(matches(stopped,"(The saved|Run the fixtures|Choose a saved|Save the project)[^]*"),false)),"Could not load the saved project.",stopped),if(equals(asks,"bind the providers"),if(greater-than(length(bound.lacks),0),concat("Saved ",number," of ",length(open.calls)," · Not in the estate · ",gone),concat("Saved binding · ",names)),if(equals(asks,"repair the provider"),repairs,if(equals(asks,"review the provider"),reviews,null))))
+    #@rule came = {stopped:stopped,says:says,stage:if(and(equals(made.writes,"YES"),equals(type(sends.stopped),"null")),"save","before the save"),retains:if(and(equals(type(stopped),"string"),or(equals(asks,"bind the providers"),and(equals(equals(stopped,"PROJECT_CHANGED_RELOAD"),false),equals(bound.compiles,"YES"),equals(type(sends.stopped),"string")))),"YES","NO")}
+    #@map draw.stopped = came.stopped
+    #@map draw.says = came.says
+    #@map draw.findings = bound.findings
+    #@map draw.lacks = bound.lacks
+    #@map draw.stage = came.stage
+    #@map draw.retains = came.retains
+    #@rule ended.error = find([came.stopped,if(equals(run.passed,"NO"),concat("Expected ",run.expected,", reached ",run.actual),null)],x,equals(type(x),"string"))
+    #@rule ended = {contractId:"project-file-view.v1",status:if(equals(type(error),"string"),"NEEDS_EDIT","SHOWN"),path:files.0,view:if(or(equals(type(error),"string"),equals(type(open.view),"null")),"json",open.view),error:error}
+    #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","path","view","error"],"properties":{"contractId":{"const":"project-file-view.v1"},"status":{"type":"string","enum":["SHOWN","NEEDS_EDIT"]},"path":{"type":"string","minLength":1},"view":{"enum":["json","circuit","gherkin"]},"error":{"type":["string","null"],"minLength":1}}}
+    #@case {"label":"A saved build opens on its circuit file","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"open the file","files":["circuits/read-one-capability.sej.json"]},"answers":{"open":{"code":null,"wrong":null,"view":"json","saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"circuits/read-one-capability.sej.json","status":"SHOWN","view":"json"}}
+    #@case {"label":"A change is saved","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"keep my changes","files":["features/read-one-capability.feature","circuits/read-one-capability.sej.json","project.json"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":{"code":null,"files":3,"wrong":null},"still":null,"keep":{"code":null,"status":"KEPT","command":"send-agent-message","conversation":"78aee5ce-1434-4d02-bb5c-414cd136c219","project":null,"into":"78aee5ce-1434-4d02-bb5c-414cd136c219"},"back":{"code":null,"same":"YES","says":null},"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"features/read-one-capability.feature","status":"SHOWN","view":"json"}}
+    #@case {"label":"The save never reached the project","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"keep my changes","files":["features/read-one-capability.feature","circuits/read-one-capability.sej.json","project.json"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":{"code":null,"files":3,"wrong":null},"still":null,"keep":{"code":"RUN_UNFINISHED","status":null,"command":null,"conversation":null,"project":null,"into":"78aee5ce-1434-4d02-bb5c-414cd136c219"},"back":null,"draw":null},"outcome":"NEEDS_EDIT","check":{"error":"features/read-one-capability.feature was not saved. Check the edit and retry. (RUN_UNFINISHED)","path":"features/read-one-capability.feature","status":"NEEDS_EDIT","view":"json"}}
+    #@case {"label":"The saved feature compiles","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"compile the feature","files":["features/read-one-capability.feature"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":"YES","reads":"YES","chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":{"code":null,"same":"YES","says":null},"run":null,"documents":null,"compile":{"code":null},"write":{"code":null,"files":1,"wrong":null},"still":{"code":null,"same":"YES","says":null},"keep":{"code":null,"status":"KEPT","command":"send-agent-message","conversation":"78aee5ce-1434-4d02-bb5c-414cd136c219","project":null,"into":"78aee5ce-1434-4d02-bb5c-414cd136c219"},"back":{"code":null,"same":"YES","says":null},"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"features/read-one-capability.feature","status":"SHOWN","view":"json"}}
+    #@case {"label":"The saved binding is refreshed","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"bind the providers","files":["features/read-one-capability.feature"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":null,"calls":["read-capability-details"]},"ports":{"code":null,"failed":[],"missing":[],"rest":[],"bound":["read-capability-details"]},"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":{"code":null,"files":1,"wrong":null},"still":{"code":null,"same":"YES","says":null},"keep":{"code":null,"status":"KEPT","command":"send-agent-message","conversation":"78aee5ce-1434-4d02-bb5c-414cd136c219","project":null,"into":"78aee5ce-1434-4d02-bb5c-414cd136c219"},"back":{"code":null,"same":"YES","says":null},"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"features/read-one-capability.feature","status":"SHOWN","view":"json"}}
+    #@case {"label":"The estate could not be read","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"bind the providers","files":["features/read-one-capability.feature"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":null,"calls":["read-capability-details"]},"ports":{"code":null,"failed":[{"provider":"read-capability-details","code":"ESTATE_UNAVAILABLE"}],"missing":[],"rest":[],"bound":["read-capability-details"]},"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"NEEDS_EDIT","check":{"error":"read-capability-details · ESTATE_UNAVAILABLE","path":"features/read-one-capability.feature","status":"NEEDS_EDIT","view":"json"}}
+    #@case {"label":"Transform is reviewed","given":{"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","asks":"review the provider","files":["scenarios/providers.json"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":"YES","reads":null,"chosen":"YES","pinned":null,"calls":[]},"ports":{"code":null,"verb":"transform","same":"NO","documents":"NO"},"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"scenarios/providers.json","status":"SHOWN","view":"json"}}
+    #@case {"label":"Transform is bound","given":{"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","asks":"bind the provider","files":["scenarios/providers.json"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":"YES","reads":null,"chosen":"YES","pinned":null,"calls":[]},"ports":{"code":null,"verb":"transform","same":"YES","documents":"NO"},"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":{"code":null,"files":1,"wrong":null},"still":{"code":null,"same":"YES","says":null},"keep":{"code":null,"status":"KEPT","command":"send-agent-message","conversation":"bdc4ead4-3831-4be2-89e2-cf87a3bc3402","project":null,"into":"bdc4ead4-3831-4be2-89e2-cf87a3bc3402"},"back":{"code":null,"same":"YES","says":null},"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"scenarios/providers.json","status":"SHOWN","view":"json"}}
+    #@case {"label":"A recorded run is opened","given":{"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","asks":"debug the run","files":["repository/index.js"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":"YES","pinned":null,"calls":[]},"ports":null,"active":null,"runs":{"code":null,"stands":"YES"},"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"repository/index.js","status":"SHOWN","view":"json"}}
+    #@case {"label":"The provider opens at the failing call","given":{"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","asks":"repair the provider","files":["repository/index.js"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":{"code":null,"recorded":"YES","run":"717b9fb9-d1b2-933e-3626-c2d37b68f1de","verified":"NO","documents":"NO"},"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"repository/index.js","status":"SHOWN","view":"json"}}
+    #@case {"label":"The repair draft is saved","given":{"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","asks":"save my repair","files":["scenarios/repairs/84ee2cf30455a5c05c4a8ce23b36544fab0a470c21e233ed7b485c9ecc7e1059/7949977c7735e248c0ab18ccff744549d706a33cc1e2ee405c584d132564c13e.sej.json"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":"NO","calls":[]},"ports":{"code":null},"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":{"code":null,"files":1,"wrong":null},"still":{"code":null,"same":"YES","says":null},"keep":{"code":null,"status":"KEPT","command":"send-agent-message","conversation":"bdc4ead4-3831-4be2-89e2-cf87a3bc3402","project":null,"into":"bdc4ead4-3831-4be2-89e2-cf87a3bc3402"},"back":{"code":null,"same":"YES","says":null},"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"scenarios/repairs/84ee2cf30455a5c05c4a8ce23b36544fab0a470c21e233ed7b485c9ecc7e1059/7949977c7735e248c0ab18ccff744549d706a33cc1e2ee405c584d132564c13e.sej.json","status":"SHOWN","view":"json"}}
+    #@case {"label":"A saved Build project is loaded","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"load the saved project","files":["project.json"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":{"code":null,"reads":"YES"},"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"project.json","status":"SHOWN","view":"json"}}
+    #@case {"label":"A repository is chosen","given":{"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","asks":"load the saved project","files":["project.json"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":{"code":"Choose a saved Build project for this request."},"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"NEEDS_EDIT","check":{"error":"Choose a saved Build project for this request.","path":"project.json","status":"NEEDS_EDIT","view":"json"}}
+    #@case {"label":"The compiler could not be reached","given":{"project":"4aea7bb9-84bd-459a-cefc-8c2f8be6e548","asks":"compile the feature","files":["features/read-one-capability.feature"]},"answers":{"open":{"code":null,"wrong":null,"view":null,"saved":"YES","reads":"YES","chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":{"code":null,"same":"YES","says":null},"run":null,"documents":null,"compile":{"code":"ESTATE_UNAVAILABLE"},"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"NEEDS_EDIT","check":{"error":"ESTATE_UNAVAILABLE","path":"features/read-one-capability.feature","status":"NEEDS_EDIT","view":"json"}}
+    #@case {"label":"Circuit is chosen for the file","given":{"project":"ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b","asks":"open the file","files":["circuits/read-declared-identities.sej.json"]},"answers":{"open":{"code":null,"wrong":null,"view":"circuit","saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"circuits/read-declared-identities.sej.json","status":"SHOWN","view":"circuit"}}
+    #@case {"label":"SEJ JSON is chosen again","given":{"project":"ff8b793c-3fe9-8b3c-3d4b-fd6e963ab55b","asks":"open the file","files":["circuits/read-declared-identities.sej.json"]},"answers":{"open":{"code":null,"wrong":null,"view":"json","saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"SHOWN","check":{"error":null,"path":"circuits/read-declared-identities.sej.json","status":"SHOWN","view":"json"}}
+    #@case {"label":"A quote is missing in my draft","given":{"project":"08caad08-4ea2-7aec-b0e3-b64003d41a10","asks":"open the file","files":["circuits/transform-agent.sej.json"]},"answers":{"open":{"code":null,"wrong":"SyntaxError: Bad control character in string literal in JSON at position 193 (line 8 column 12)","view":"json","saved":null,"reads":null,"chosen":null,"pinned":null,"calls":[]},"ports":null,"active":null,"runs":null,"saved":null,"run":null,"documents":null,"compile":null,"write":null,"still":null,"keep":null,"back":null,"draw":null},"outcome":"NEEDS_EDIT","check":{"error":"SyntaxError: Bad control character in string literal in JSON at position 193 (line 8 column 12)","path":"circuits/transform-agent.sej.json","status":"NEEDS_EDIT","view":"json"}}
