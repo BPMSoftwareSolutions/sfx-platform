@@ -11,3 +11,7 @@ outputs/
 .coverage/
 *.evidence.json
 .claude/
+.walk/
+
+# macOS folder metadata
+.DS_Store
