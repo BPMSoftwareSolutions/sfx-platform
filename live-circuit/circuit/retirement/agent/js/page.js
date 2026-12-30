@@ -629,6 +629,7 @@ async function digestOf(buffer) {
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:draw-conversation @scenario:open-page
 // @capability:read-answer.v1 (read-answer-request.v1 → read-answer.v1) @scenario:read-answered @scenario:read-not-published @scenario:read-refused
 //   @scenario:read-departs @scenario:read-unreachable
+// @capability:open-saved-project.v1 (open-saved-project-request.v1 → saved-project.v1) @scenario:list-projects
 //   calls list-agent-conversations → agent-conversation-list.v1
 //   calls read-agent-conversation → agent-conversation.v1
 //   backend sfx-api:features/coding-agent-conversations.feature#The caller's conversations, most recently changed first
@@ -1557,6 +1558,9 @@ const codeOf = (err) => String(err instanceof Error ? err.message : err);
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:open-address @scenario:name-unread
 //   @scenario:workspace-unopened @scenario:walk-back @scenario:change-theme @scenario:keep-arrangement @scenario:agent-window
 //   @scenario:wait-for-command @scenario:answer-differs
+// @capability:open-saved-project.v1 (open-saved-project-request.v1 → saved-project.v1) @scenario:list-projects @scenario:stand-as-kept
+//   @scenario:stand-on-import @scenario:open-just-made @scenario:project-not-found @scenario:changes-unread @scenario:open-in-build
+//   @scenario:open-converted @scenario:open-run-application @scenario:open-last-transformation @scenario:open-saved-feature @scenario:not-laid-out
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:isolate-file
 //   @scenario:explain-file-error @scenario:saved-project-input @scenario:keep-project-evidence @scenario:reopen-saved-files
 //   @scenario:resume-transform @scenario:transform-feature-first
@@ -1609,8 +1613,9 @@ const codeOf = (err) => String(err instanceof Error ? err.message : err);
 //   calls transformation-agent → repository-transformation-result.v1, scenario-repair.v1
 //   calls verify-circuit-coverage → circuit-coverage.v1
 //   calls verify-expression-projection → expression-verification.v1
-// A project's place: agent/js/work-in-project.sej.json decides what is read, whether a press goes on and what is said when it doesn't, and
-// agent/js/project-place.js answers what it asks for. Here it is handed the page: what is on the screen, the signed-in reads and what draws.
+// A project's place: agent/js/work-in-project.sej.json decides whether a press goes on and what is said when it doesn't, and
+// agent/js/open-saved-project.sej.json what is read of a project and what it opens as. agent/js/project-place.js answers what both ask for. Here it is
+// handed the page: what is on the screen, the signed-in reads and what draws.
 const openPlace = projectPlace({ now: () => fk, stand: (/** @type {any} */ page, failed = '') => { fk = page; fkFailed = failed; keptFiles = page?.S.ide ? JSON.stringify(page.S.ide.files) : ''; },
   turn: (next = false) => { if (next) frontendTurn++; return frontendTurn; }, address: pageAddress, docked: () => shell.docked(), list: () => S.list, listing: () => listing, born: () => born, bring,
   own: ownFiles, shared: () => ({ loaded: loadedDocs, codes, converted }), output: OUTPUT_PATH, call, stream: keptStream, holder, draw: drawFrontend, show: showProject, fetched, estateRead, readFrom,

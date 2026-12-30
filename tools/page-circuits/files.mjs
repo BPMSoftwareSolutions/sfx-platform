@@ -102,7 +102,9 @@ export function answers() {
       for (const u of map.units) {
         const change = changes.find((c) => c.from <= u.lines[0] && u.lines[1] <= c.to);
         if (change) {
-          if (change.from === u.lines[0]) for (const { change: of, code, in: within, contracts, ...r } of rows.filter((r) => r.change === change)) { moved.add(units.length); put({ in: within, ...r, contracts }, code); }
+          // A range that still holds what the old one declared keeps its links to the backend's own features.
+          const linked = (within) => map.units.find((w) => w.backend && change.from <= w.lines[0] && w.lines[1] <= change.to && w.in.some((n) => within.includes(n)))?.backend;
+          if (change.from === u.lines[0]) for (const { change: of, code, in: within, contracts, ...r } of rows.filter((r) => r.change === change)) { const backend = linked(within); moved.add(units.length); put({ in: within, ...r, contracts, ...(backend ? { backend } : {}) }, code); }
           continue;
         }
         const code = text.slice(u.lines[0] - 1, u.lines[1]).flat(), k = kept.find((x) => x.from === u.lines[0]);

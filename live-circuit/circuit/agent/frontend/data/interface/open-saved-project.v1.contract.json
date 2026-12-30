@@ -1,0 +1,225 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A project keeps more than its code. This contract holds it to opening as what it was last, and to saying what couldn’t be read.",
+ "feature": "frontend/data/interface/open-saved-project.v1.feature",
+ "service": {
+  "id": "open-saved-project",
+  "title": "Open a saved project",
+  "consumer": "An engineer",
+  "goal": "I open a project and carry on from where the work stands.",
+  "surface": "Project code, at a project’s address.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page puts the kept changes over the imported files, sets the project out and names what couldn’t be read.",
+    "by": [
+     "ide-js",
+     "sej-editor",
+     "run-reads"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The published reads answer the engineer’s projects and the changes each keeps.",
+    "by": [
+     "list-agent-conversations",
+     "read-agent-project"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the published reads realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Project code",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "agent-conversation-list.v1",
+    "agent-project-code.v1",
+    "run-evidence.v1",
+    "project-file.v1"
+   ],
+   "produces": [
+    "open-saved-project-request.v1",
+    "saved-project.v1"
+   ],
+   "serves": [
+    "list-projects",
+    "stand-as-kept",
+    "stand-on-import",
+    "open-just-made",
+    "project-not-found",
+    "changes-unread",
+    "open-in-build",
+    "open-converted",
+    "open-run-application",
+    "open-last-transformation",
+    "open-saved-feature",
+    "not-laid-out"
+   ],
+   "given": [
+    "the project an address names"
+   ],
+   "when": [
+    "the engineer opens it"
+   ],
+   "then": [
+    "it stands with what it keeps, as what it was last",
+    "a project that doesn’t open is named with why"
+   ],
+   "never": [
+    "start a run",
+    "show a project that couldn’t be read as an empty one",
+    "take a repository’s own file for a kept binding"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again. workspace-unopened.test.mjs opens the page on a project that can’t be drawn."
+   }
+  },
+  {
+   "id": "sej-editor",
+   "word": "Editor",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "open-saved-project-request.v1",
+    "agent-project-code.v1"
+   ],
+   "produces": [
+    "project-file.v1"
+   ],
+   "serves": [
+    "stand-as-kept",
+    "stand-on-import",
+    "open-just-made",
+    "open-in-build",
+    "open-converted",
+    "open-run-application"
+   ],
+   "given": [
+    "the imported files and every change the project keeps"
+   ],
+   "when": [
+    "the project opens"
+   ],
+   "then": [
+    "each change stands over the file it changes, in order",
+    "a file whose change can’t be read is named and kept out"
+   ],
+   "never": [
+    "open part of a file whose change can’t be read",
+    "disclose the contents of a file it names"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "view-project-file.v1’s cases open projects with one invalid change."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Run evidence",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "open-saved-project-request.v1"
+   ],
+   "produces": [
+    "run-evidence.v1"
+   ],
+   "serves": [
+    "stand-on-import",
+    "open-last-transformation"
+   ],
+   "given": [
+    "the repository or the transformation a project names"
+   ],
+   "when": [
+    "the project opens"
+   ],
+   "then": [
+    "its answer comes back as it was kept"
+   ],
+   "never": [
+    "admit a run",
+    "fill in what the run did not record"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A run whose answer can’t be read is named with its code."
+   }
+  },
+  {
+   "id": "list-agent-conversations",
+   "word": "Project list",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "open-saved-project-request.v1"
+   ],
+   "produces": [
+    "agent-conversation-list.v1"
+   ],
+   "serves": [
+    "list-projects",
+    "project-not-found"
+   ],
+   "given": [
+    "the engineer is signed in"
+   ],
+   "when": [
+    "Project code opens"
+   ],
+   "then": [
+    "the engineer’s own projects are listed, newest first"
+   ],
+   "never": [
+    "admit a run",
+    "list another person’s projects"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The list is held to contracts/list.schema.json before it is drawn."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Saved project",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "open-saved-project-request.v1"
+   ],
+   "produces": [
+    "agent-project-code.v1"
+   ],
+   "serves": [
+    "stand-as-kept",
+    "stand-on-import",
+    "changes-unread",
+    "open-in-build",
+    "open-converted",
+    "open-run-application"
+   ],
+   "given": [
+    "a project the engineer owns"
+   ],
+   "when": [
+    "the page opens it"
+   ],
+   "then": [
+    "every change that stands is answered, in order, with the conversation it is kept in"
+   ],
+   "never": [
+    "admit a run",
+    "answer an earlier version of a file as the current one"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The page folds the changes into files and names any it cannot read, so the rest still open."
+   }
+  }
+ ]
+}

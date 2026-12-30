@@ -302,6 +302,7 @@
   "frontend/data/interface/inspect-conversion.v1.feature",
   "frontend/data/interface/read-answer.v1.feature",
   "frontend/data/interface/read-page-address.v1.feature",
+  "frontend/data/interface/open-saved-project.v1.feature",
   "frontend/data/interface/work-in-project.v1.feature"
  ],
  "interfaceBindings": [
@@ -316,6 +317,7 @@
   "frontend/data/interface/run-page.v1.contract.json",
   "frontend/data/interface/start-project.v1.contract.json",
   "frontend/data/interface/view-project-file.v1.contract.json",
+  "frontend/data/interface/open-saved-project.v1.contract.json",
   "frontend/data/interface/work-in-project.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
@@ -370,6 +372,8 @@
   "sql-database-reader-result.v1": "frontend/contracts/interface/sql-database-reader-result.v1.schema.json",
   "project-file-view.v1": "frontend/contracts/interface/project-file-view.v1.schema.json",
   "project-file.v1": "frontend/contracts/interface/project-file.v1.schema.json",
+  "open-saved-project-request.v1": "frontend/contracts/interface/open-saved-project-request.v1.schema.json",
+  "saved-project.v1": "frontend/contracts/interface/saved-project.v1.schema.json",
   "project-place-request.v1": "frontend/contracts/interface/project-place-request.v1.schema.json",
   "project-place.v1": "frontend/contracts/interface/project-place.v1.schema.json",
   "project-start-request.v1": "frontend/contracts/interface/project-start-request.v1.schema.json",

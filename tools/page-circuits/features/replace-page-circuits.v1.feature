@@ -35,6 +35,7 @@ Feature: Replace a feature's circuits in the page
     When the engineer replaces the feature's circuits
     Then the page keeps only what the circuit doesn't do
     And its SEJ, its line map and the feature's circuit are written together
+    And a range that still holds the same function keeps its links to the backend's features
     And the count before and after is shown
 
     Examples: the fixtures that prove it

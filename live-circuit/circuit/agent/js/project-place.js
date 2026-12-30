@@ -1,10 +1,11 @@
 // @ts-check
-// What answers the Keep my place circuit on the page (agent/js/work-in-project.sej.json, written from
-// frontend/data/interface/work-in-project.v1.feature): the project's files and the published commands read for the signed-in engineer, how this
-// device keeps its windows, and what is drawn. The circuit decides what is read, whether a press goes on, and what is said when it doesn't.
+// What answers two circuits on the page. agent/js/work-in-project.sej.json decides whether a press goes on and what is said when it doesn't.
+// agent/js/open-saved-project.sej.json decides what is read of a project and what it opens as. Each is written from its feature in
+// frontend/data/interface. Here is only what they ask for: what is read for the signed-in engineer, kept on this device, set out and drawn.
 import { openSej } from '../../kernel/js/open-sej.js';
 import { runWorkEnded } from './contract-holding.js';
 import { programOf } from './app.js';
+import { fill } from '../../sej/js/model.js';
 import { W, contracts } from './data.js';
 import { ESTATE_FILE, estateWorkspace, loadEstate } from './estate-project.js';
 import { dataOf, initial } from './frontend.js';
@@ -23,79 +24,172 @@ import { featureIndex, readTransformFeatures } from './transform-feature.js';
 
 /** The arrangement of the workspace's windows kept on this device: each mode's and the layouts kept, nothing else. */
 const LAYOUT = 'sfx.project.layout';
+/** Where Transform keeps each feature it saved. */
+const INDEXES = 'scenarios/transform-features/';
 const codeOf = (/** @type {any} */ err) => String(err?.message ?? err), yes = (/** @type {any} */ is) => (is ? 'YES' : 'NO');
 
 /** @param {any} on the page: what is on its screen (`now`, `stand`), its address, and what it reads, draws and keeps with */
 export function projectPlace(on) {
   const { now, stand, draw, show, holder, fetched, files } = on;
 
-  // ---- what is read before a project is drawn
+  // ---- a saved project: what it opens as is decided by agent/js/open-saved-project.sej.json
 
+  /** @type {Promise<any> | undefined} */
+  let saved;
+  // @capability:open-saved-project.v1 @scenario:list-projects @scenario:stand-as-kept @scenario:stand-on-import @scenario:open-just-made
+  //   @scenario:project-not-found @scenario:changes-unread @scenario:not-laid-out
   // @capability:view-project-file.v1 @scenario:open-project @scenario:reopen-saved-files
-  // @capability:work-in-project.v1 @scenario:name-unread
-  /** The person's projects, as the page's one list has them, and, for the project named, its draft: the repository it holds with the changes its
-   * files stand at folded over it, never an earlier version. Reads only: they admit nothing. @param {any} data the view's data, filled in
-   * @param {string | null} id @param {any} kernels the kernels every provider can stand under @param {Promise<any> | null} code its code, being read */
-  async function projectRead(data, id, kernels, code) {
-    // One just made here stands from its admission, beside the projects this page has read: nothing is read of it until it is made.
-    const isNew = id ? on.born().get(id) : null, standing = !!isNew && !isNew.made;
-    if (!standing && on.list().state !== 'read') await on.listing();
-    const listed = standing || on.list().state === 'read';
-    data.places = listed ? { code: null, projects: standing ? isNew.beside : on.list().projects } : { code: on.list().code ?? 'API_UNREACHABLE', projects: [] };
-    if (listed && isNew && !data.places.projects.some((/** @type {any} */ p) => p.projectId === id)) data.places.projects = [...data.places.projects, isNew.record];
-    const record = listed && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
-    if (!record) return;
-    // What it keeps is known before any of it is drawn: a project whose code couldn't be read is never shown as one with none.
-    const c = code ? await code : null;
-    /** @type {Record<string, string>} */
-    const texts = {};
-    const holding = record.repository?.repo ? (await on.readFrom(on.output('repository', record.repository.repo), 'agent-repository.v1', programOf)).doc : null;
-    if (holding) for (const f of holding.files) texts[f.path] = f.text.replace(/\r\n/g, '\n');
-    const openedCode = !code ? { files: texts, edits: [], issues: new Map() }
-      : c.doc && readProjectCode(id, c.doc, texts);
-    if (!openedCode) {
-      data.places.openCode = c.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT';
-      data.places.openError = `${record.name} could not be opened. ${c.http === 200
-        ? `${data.places.openCode}. The response does not identify this project and its saved changes.` : data.places.openCode} Refresh and try opening the project again.`;
-      return;
-    }
-    // @capability:view-project-file.v1 @scenario:reopen-saved-files @scenario:isolate-file
-    //   @scenario:explain-file-error @scenario:resume-transform
-    const { edits, issues } = openedCode;
-    let draft = openedCode.files;
-    data.fileIssues = issues;
-    // What the conversation keeps is the draft on every device, with what this device has written since and not kept over it (all it has,
-    // where nothing is kept yet).
-    data.repository = record.repository?.repo ?? null;
-    data.snapshot = { base: texts, files: draft };
-    // An imported repository cannot grant itself a provider binding.
-    data.providerText = edits.some((/** @type {any} */ e) => e.file === PROVIDERS) ? draft[PROVIDERS] : undefined;
-    data.transformIndexes = edits.map((/** @type {any} */ e) => e.file).filter((/** @type {string} */ f) => f.startsWith('scenarios/transform-features/'));
-    if (edits.some((/** @type {any} */ e) => e.file === CHECKPOINT)) data.checkpointText = draft[CHECKPOINT] ?? '';
-    // @capability:start-project.v1 @scenario:reopen-estate
-    // @capability:run-page.v1 @scenario:reopen-beside-estate
-    // Only an identity-kept project edit can select estate reads. A repository file cannot. Build's manifest is never read as the frontend
-    // kernel's declaration, so a converted project that keeps Build content keeps its estate workspace too.
-    if (!record.repository?.repo && (!draft[DECLARED] || !!projectFilesOf(draft).build) && edits.some((/** @type {any} */ e) => e.file === ESTATE_FILE)) data.estateText = draft[ESTATE_FILE];
-    // @capability:run-page.v1 @scenario:watch-interactions
-    // @capability:view-project-file.v1 @scenario:open-project
-    data.pageText = edits.some((/** @type {any} */ e) => e.file === PAGE_LINKS) ? draft[PAGE_LINKS] : undefined;
-    data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
-    // @capability:view-project-file.v1 @scenario:keep-project-evidence
-    if (!edits.length && !issues.size && !Object.keys(files.unkeptOf(id)).length) files.setUnkept(id, files.keptDraft(id) ?? {});
-    for (const [f, text] of Object.entries(files.unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
-    if (Object.keys(files.unkeptOf(id)).length) data.keeping = files.keepingOf(id);
-    data.editsIn = c?.doc.conversationId ?? null;
-    // @capability:view-project-file.v1 @scenario:explain-file-error @scenario:open-project
-    // A project made in Build keeps Build's manifest where the Frontend kernel keeps its declaration: never read as one, never stripped.
-    const opened = projectFilesOf(draft), built = !!opened.build, declared = opened.declared;
-    const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), kernels);
-    if (refused.length) issues.set(DECLARED, `${DECLARED} requires a valid project declaration. Correct ${refused.join(', ')} and save again.`);
-    // Its scenarios and its drawings are data, kept beside its code and apart from it.
-    data.projectCode = Object.fromEntries(Object.entries(draft).filter(([path]) =>
-      (built || path !== DECLARED) && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
-    data.projects = { [id]: P };
+  // @capability:work-in-project.v1 @scenario:open-address @scenario:name-unread
+  /** The project an address names, or the list of projects, read and set out, and not drawn. Reads only: they admit nothing. A project whose
+   * files couldn't be read is never shown as one with none. @param {string | null} id @param {string | null} view @param {() => boolean} current */
+  async function reading(id, view, current) {
+    const one = id ? on.born().get(id) : null, isNew = !!one && !one.made;
+    // Its changes are asked for at once, beside the page's own files.
+    const changes = id && !isNew ? on.readFrom(`/workspace/agent-projects/${encodeURIComponent(id)}`) : null;
+    const own = await on.own(), data = /** @type {any} */ ({ W, ...own, modules: {}, written: {}, sources: {}, parity: {}, fixtures: {}, whole: false, offersProjects: true, ...on.shared() });
+    /** What each answer leaves for the next: the project's record, its imported files, its kept changes, and the project as it is set out. @type {any} */
+    const at = { record: null, base: {}, read: null, kept: null, draft: {}, page: null, X: null, state: null, estate: null, saved: null };
+    const listed = () => isNew || on.list().state === 'read';
+    // One just made here stands from its admission, beside the projects this page has read.
+    const mine = () => { const all = isNew ? one.beside : on.list().projects; return one && !all.some((/** @type {any} */ p) => p.projectId === id) ? [...all, one.record] : all; };
+    const pageOf = () => {
+      const D = dataOf(data), S = { ...initial(Object.assign(D, { whole: false, sejOffered: sejOpens() }), on.address()), dock: on.docked() };
+      // Nothing of a project is drawn until its workspace is, or why it couldn't be.
+      if (S.ide) Object.assign(D, { opening: true, ...(isNew || at.waiting ? { keeping: files.keepingOf(id) } : {}) });
+      return { D, S };
+    };
+    const gives = (/** @type {(step: any) => any} */ answer) => async (/** @type {any} */ step) => {
+      try { const a = await answer(step); return { code: current() ? null : 'LEFT', ...a }; } catch (err) { return { code: codeOf(err) }; }
+    };
+    const { openSavedProject } = await (saved ??= openSej('agent/js/open-saved-project.sej.json').catch((err) => { saved = undefined; throw err; }));
+    const ended = await openSavedProject(id, {
+      'ide-js': gives((step) => {
+        if ('asked' in step) return { made: !one ? 'NO' : one.made ? 'KEPT' : 'NEW', listed: yes(listed()) };
+        if ('project' in step) {
+          data.places = { code: null, projects: mine() };
+          at.record = data.places.projects.find((/** @type {any} */ p) => p.projectId === id) ?? null;
+          return { known: yes(at.record), repository: at.record?.repository?.repo ?? null };
+        }
+        if ('over' in step) {
+          // What the conversation keeps is the draft on every device, with what this device has written since over it.
+          if (step.over === 'EVERY FILE THIS DEVICE KEPT') files.setUnkept(id, files.keptDraft(/** @type {string} */ (id)) ?? {});
+          const waits = Object.entries(files.unkeptOf(id));
+          at.waiting = waits.length;
+          for (const [f, text] of waits) { at.draft = { ...at.draft }; if (text === null) delete at.draft[f]; else at.draft[f] = text; }
+          return { manifest: manifestOf(at.draft) };
+        }
+        return laidOut(at, data, step.holds, view, pageOf);
+      }),
+      'list-agent-conversations': gives(async () => { await on.listing(); return listed() ? {} : { code: on.list().code ?? 'API_UNREACHABLE' }; }),
+      'run-reads': gives(async (step) => {
+        if ('repository' in step) {
+          const a = await on.readFrom(on.output('repository', step.repository), 'agent-repository.v1', programOf);
+          for (const f of a.doc?.files ?? []) at.base[f.path] = f.text.replace(/\r\n/g, '\n');
+          return a.doc ? {} : { code: a.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT' };
+        }
+        // @capability:open-saved-project.v1 @scenario:open-last-transformation
+        at.saved = await savedTransformation(at.X, at.state, under(at.kept.files, 'scenarios/'), (run) => fetched(on.output('transformation', run), undefined, programOf));
+        return { found: yes(at.saved) };
+      }),
+      'read-agent-project': gives(async () => { at.read = await changes; return at.read.doc ? {} : { code: at.read.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT' }; }),
+      // @capability:open-saved-project.v1 @scenario:stand-as-kept @scenario:stand-on-import
+      // @capability:view-project-file.v1 @scenario:reopen-saved-files @scenario:isolate-file @scenario:explain-file-error @scenario:resume-transform
+      'sej-editor': gives((step) => {
+        at.kept = step.changes === 'YES' ? readProjectCode(/** @type {string} */ (id), at.read.doc, at.base) : { files: at.base, edits: [], issues: new Map() };
+        if (!at.kept) return { code: 'ANSWER_DEPARTS_FROM_CONTRACT' };
+        at.draft = at.kept.files;
+        const has = (/** @type {(file: string) => boolean} */ is) => yes(at.kept.edits.some((/** @type {any} */ e) => is(e.file)));
+        return { changed: at.kept.edits.length, unread: [...at.kept.issues.keys()], waiting: Object.keys(files.unkeptOf(id)).length, manifest: manifestOf(at.draft), estate: has((f) => f === ESTATE_FILE),
+          binding: has((f) => f === PROVIDERS), checkpoint: has((f) => f === CHECKPOINT), page: has((f) => f === PAGE_LINKS), feature: has((f) => f.startsWith(INDEXES)) };
+      }),
+    });
+    data.places ??= listed() ? { code: null, projects: mine() } : { code: ended.code, projects: [] };
+    if (ended.status === 'NOT_FOUND' || (ended.status === 'UNREAD' && at.record))
+      data.places.openError = fill(W.frontendIde.projects[at.record ? 'unread' : 'notMine'], { name: at.record?.name, code: ended.code });
+    if (!at.page) on.bring(at.page = pageOf());
+    if (current()) void holder.outcome(ended);
+    return { ...at, ended };
   }
+  /** Whether a project's own manifest is Build's, the frontend kernel's declaration, or neither. @param {Record<string, string>} draft */
+  const manifestOf = (draft) => (projectFilesOf(draft).build ? 'BUILD' : draft[DECLARED] ? 'DECLARED' : 'NONE');
+  const under = (/** @type {Record<string, string>} */ all, /** @type {string} */ folder) => Object.fromEntries(Object.entries(all).filter(([f]) => f.startsWith(folder)));
+
+  // @capability:open-saved-project.v1 @scenario:open-in-build @scenario:open-converted @scenario:open-run-application @scenario:open-saved-feature
+  //   @scenario:not-laid-out
+  // @capability:view-project-file.v1 @scenario:open-project @scenario:explain-file-error
+  /** The project set out with what it keeps, as the circuit says, and what it holds. Project code's own address is the experience, for every
+   * project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay plays, from what was read and nothing else.
+   * @param {any} at @param {any} data @param {any} holds @param {string | null} view @param {() => any} pageOf */
+  function laidOut(at, data, holds, view, pageOf) {
+    const { record, kept } = at, { build, declared } = projectFilesOf(at.draft), holding = (/** @type {string} */ what) => holds[what] === 'YES';
+    // A project made in Build keeps Build's manifest where the frontend kernel keeps its declaration: never read as one, never stripped.
+    const { P, refused } = projectFrom(record, declared, contracts.get('frontend/contracts/project.schema.json'), data.cm.x.kernels);
+    if (refused.length) kept.issues.set(DECLARED, `${DECLARED} requires a valid project declaration. Correct ${refused.join(', ')} and save again.`);
+    data.projects = { [P.id]: P };
+    data.editsIn = at.read?.doc.conversationId ?? null;
+    at.page = pageOf();
+    stand(at.page);
+    on.bring(at.page);
+    // Its scenarios and its drawings are data, kept beside its code and apart from it.
+    const mine = Object.fromEntries(Object.entries(at.draft).filter(([f]) => (build || f !== DECLARED) && !f.startsWith('scenarios/') && !f.startsWith('drawings/'))), ide = at.page.S.ide;
+    const { code } = projectFilesOf({ ...mine, ...ide.files });
+    // The import pins its files by digest: its commit names the revision only while every one of them stands.
+    const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
+    const X = at.X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build, estate: holding('estate') });
+    const inputs = data.places.projects.filter((/** @type {any} */ p) => p.projectId !== P.id && !p.repository?.repo).map((/** @type {any} */ p) => ({ id: p.projectId, name: p.name }));
+    // An imported repository cannot grant itself a provider binding: only a change the project keeps can.
+    Object.assign(X, { fileIssues: kept.issues, inputProjects: inputs, projectInputShape, keeping: at.waiting ? at.page.D.keeping : undefined, snapshot: { base: at.base, files: kept.files }, repository: record.repository?.repo ?? P.id,
+      editsIn: data.editsIn, original: P, files: ide.files, providerText: holding('binding') ? kept.files[PROVIDERS] : undefined, ...(holding('page') ? { pageText: kept.files[PAGE_LINKS], pageKernel: data.kernel } : {}) });
+    // @capability:view-project-file.v1 @scenario:resume-transform
+    if (holding('checkpoint')) X.checkpoint = checkpointOf(X, kept.files[CHECKPOINT] ?? '');
+    // @capability:view-project-file.v1 @scenario:transform-feature-first
+    if (pin && holding('feature')) {
+      try {
+        const binding = bindingOf(X, 'transform');
+        if (kept.edits.some((/** @type {any} */ e) => e.file === featureIndex(X, binding))) X.transformFeatures = readTransformFeatures(X, binding);
+      } catch (err) { X.featureError = codeOf(err); }
+    }
+    const s0 = resolution.initial(X, X.start), to = projectView(view).id, wp = X.surface.workspace.paths;
+    at.state = to === s0.view ? s0 : resolution.apply(X, s0, 'view:' + to);
+    const estate = at.estate = holding('estate') ? (X.estateProject = estateWorkspace(X, kept.files[ESTATE_FILE], kept.files)) : null;
+    // Reopened from the files it keeps, its feature and SEJ included; one that keeps only its manifest opens named and reached as the engineer
+    // chose when it was made. The estate workspace's own files, named by its pins, are never read as Build's.
+    if (build) at.state = buildOpened(X, at.state, estate ? Object.fromEntries(Object.entries(code).filter(([f]) => f === wp.manifest || !(f in estate.files))) : code, (y) => resolution.namedBuild(X, y, P.name, build.interface));
+    if (estate) {
+      const face = { ...openWorkspace(X, wp.manifest), expanded: [wp.features, wp.circuits] };
+      at.state = build ? { ...at.state, aside: { build: null, ide: face } } : { ...at.state, ide: face };
+    }
+    return { interface: build?.interface ?? null, wrote: yes(at.state.build?.feature), assembled: at.state.build?.assembled?.entry?.kind ?? null, featureRead: yes(X.transformFeatures), featureCode: X.featureError ?? null,
+      run: yes(estate?.origin), converted: yes(estate?.converted), experience: yes(estate?.files[experience.file]), component: yes(estate?.files['experience/source/' + experience.application.path.slice('/circuit/'.length)]) };
+  }
+
+  // @capability:open-saved-project.v1 @scenario:open-converted @scenario:open-run-application @scenario:open-last-transformation @scenario:open-saved-feature
+  // @capability:run-page.v1 @scenario:reopen-page @scenario:reopen-beside-estate @scenario:build-beside-estate @scenario:watch-interactions
+  // @capability:start-project.v1 @scenario:start-estate @scenario:reopen-estate
+  // @capability:run-project.v1 @scenario:run-experience @scenario:automatic-fixtures
+  // @capability:work-in-project.v1 @scenario:keep-arrangement @scenario:workspace-unopened
+  /** The project drawn as the circuit says it opens, then what is read once it stands. @param {any} read @param {any} lay how the windows were left */
+  async function opened({ ended, X, state, estate, saved: last }, lay) {
+    if (ended.status === 'NOT_LAID_OUT') throw Error(ended.code);
+    const D = last?.data ?? X;
+    let s = { ...(last?.state ?? state), dock: on.docked() };
+    // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
+    if (lay) s = { ...s, lay: { ...s.lay, modes: lay.modes, saved: lay.saved } };
+    if (ended.lacks?.what === 'THE LAST TRANSFORMATION') s = resolution.waitedOn(X, s, X.turn, '', [ended.lacks.code]);
+    if (ended.lacks?.what === 'THE SAVED FEATURE') X.verbRun = { verb: 'transform', phase: 'Reading saved Gherkin', error: ended.lacks.code };
+    if (ended.as === 'THE SAVED FEATURE') s = resolution.openTransformFeature(X, s, X.transformFeatures);
+    if (ended.application) s = resolution.apply(X, s, ended.application === 'THE RUN' ? 'build:run' : 'experience:preview');
+    show(D, s);
+    const stands = () => now()?.D.resolution === D;
+    if (ended.then === 'THE PUBLISHED COMMANDS') { if (last) void files.restoreProvider(D, last.receipt); return void lists(D); }
+    if (ended.then === 'THE ESTATE') await loadEstate(X, estate, on.estateRead, stands).catch(() => null);
+    if (ended.then === 'THE RUN’S FIXTURES') {
+      await loadRunFixtures(estate, on.estateRead, stands).catch(() => null);
+      if (stands()) void holder.outcome(runWorkEnded(estate.origin, 'open', estate.suite?.issue));
+    }
+    if (stands()) draw();
+  }
+
   /** @type {boolean | null} */
   let sejOpened = null;
   // @capability:start-project.v1 @scenario:one-way-in
@@ -107,22 +201,6 @@ export function projectPlace(on) {
       resolution.shellHtml(X, resolution.namedBuild(X, resolution.initial(X, X.start), 'project', reach));
       return (sejOpened = true);
     } catch { return (sejOpened = false); }
-  }
-  // @capability:work-in-project.v1 @scenario:open-address
-  /** The project an address names, or the list of projects, read and not drawn. Its code is asked for at once, beside the page's own files: one
-   * just made here has none until it is made. @param {string | null} id */
-  async function reading(id) {
-    const one = id ? on.born().get(id) : null;
-    const code = id && !(one && !one.made) ? on.readFrom(`/workspace/agent-projects/${encodeURIComponent(id)}`) : null;
-    const own = await on.own(), data = /** @type {any} */ ({ W, ...own, modules: {}, written: {}, sources: {}, parity: {}, fixtures: {}, whole: false, offersProjects: true, ...on.shared() });
-    await projectRead(data, id, own.cm.x.kernels, code);
-    const D = dataOf(data);
-    Object.assign(D, { whole: false, sejOffered: sejOpens() });
-    const S = { ...initial(D, on.address()), dock: on.docked() };
-    // Nothing of a project is drawn until its workspace is, or why it couldn't be.
-    if (S.ide) D.opening = true;
-    if (one && S.ide && !one.made) D.keeping = files.keepingOf(id);
-    return { data, page: { D, S } };
   }
   // @capability:work-in-project.v1 @scenario:wait-for-command
   /** What a project's page is served, from the active catalogue's index: a published read, never polled. An index that can't be read lists nothing,
@@ -140,107 +218,6 @@ export function projectPlace(on) {
     const was = JSON.stringify([D.served, D.missing]);
     await servedNow(D);
     if (now()?.D.resolution === D && JSON.stringify([D.served, D.missing]) !== was) show(D, now().S.resolution);
-  }
-
-  // ---- the workspace of a project that was read
-
-  // @capability:work-in-project.v1 @scenario:open-address @scenario:keep-arrangement @scenario:workspace-unopened
-  // @capability:view-project-file.v1 @scenario:open-project
-  /** Project code's own address is the experience, for every project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay
-   * plays, from what was read and nothing else. Opening it admits nothing. @param {{ data: any, page: any }} read @param {string | null} view
-   * @param {any} lay how the windows were left @param {() => boolean} current */
-  async function workspace({ data, page }, view, lay, current) {
-    const { D } = page, { ide } = page.S, P = D.projects[ide.project];
-    // A project made in Build keeps Build's manifest, which is never the Frontend kernel's declaration: it opens in Build, the manifest kept.
-    const { build, code } = projectFilesOf({ ...data.projectCode, ...ide.files });
-    // The import pins its files by digest: its commit names the revision only while every one of them stands.
-    const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
-    const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build, estate: data.estateText !== undefined });
-    // @capability:view-project-file.v1 @scenario:isolate-file @scenario:explain-file-error
-    X.fileIssues = data.fileIssues;
-    // @capability:view-project-file.v1 @scenario:saved-project-input
-    X.inputProjects = (data.places?.projects ?? []).filter((/** @type {any} */ p) => p.projectId !== P.id && !p.repository?.repo)
-      .map((/** @type {any} */ p) => ({ id:p.projectId, name:p.name }));
-    X.projectInputShape = projectInputShape;
-    // @capability:view-project-file.v1 @scenario:keep-project-evidence
-    X.keeping = data.keeping;
-    // @capability:view-project-file.v1 @scenario:open-project @scenario:reopen-saved-files
-    Object.assign(X, { snapshot: data.snapshot, providerText: data.providerText, repository: data.repository ?? P.id, editsIn: data.editsIn, original: P, files: ide.files });
-    // @capability:view-project-file.v1 @scenario:resume-transform
-    if (data.checkpointText !== undefined) X.checkpoint = checkpointOf(X,data.checkpointText);
-    // @capability:view-project-file.v1 @scenario:transform-feature-first
-    if (pin && X.providerText && data.transformIndexes?.length) {
-      try {
-        const binding = bindingOf(X,'transform');
-        if (data.transformIndexes.includes(featureIndex(X,binding)))
-          X.transformFeatures = readTransformFeatures(X,binding);
-      } catch (error) { X.featureError = codeOf(error); }
-    }
-    // @capability:run-page.v1 @scenario:watch-interactions
-    if (data.pageText) Object.assign(X, { pageText: data.pageText, pageKernel: data.kernel });
-    const s0 = resolution.initial(X, X.start), at = projectView(view).id;
-    let state = { ...(at === s0.view ? s0 : resolution.apply(X, s0, 'view:' + at)), dock: on.docked() };
-    // @capability:run-page.v1 @scenario:reopen-beside-estate @scenario:reopen-page
-    // @capability:start-project.v1 @scenario:reopen-estate
-    // A project of converted estate capabilities keeps its estate workspace whatever else it holds.
-    const estate = data.estateText !== undefined ? (X.estateProject = estateWorkspace(X, data.estateText, data.snapshot.files)) : null;
-    // Reopened where it was from the files it keeps, its feature and SEJ included; one that keeps nothing of Build's but its manifest opens
-    // named and reached as the engineer chose when it was made: the presses Build's first beat makes, with their own name and interface.
-    // Build reopens only from its own files: the estate workspace's, named by its pins, are never read as Build's.
-    if (build) {
-      const wp = X.surface.workspace.paths;
-      const mine = estate ? Object.fromEntries(Object.entries(code).filter(([p]) => p === wp.manifest || !(p in estate.files))) : code;
-      state = buildOpened(X, state, mine, (y) => resolution.namedBuild(X, y, P.name, build.interface));
-    }
-    // The engineer's arrangement of every window, kept on this device, stands again on the next visit.
-    if (lay) state = { ...state, lay: { ...state.lay, modes: lay.modes, saved: lay.saved } };
-    // @capability:run-page.v1 @scenario:build-beside-estate @scenario:reopen-beside-estate
-    if (estate) {
-      const wp = X.surface.workspace.paths;
-      const estateIde = { ...openWorkspace(X, wp.manifest), expanded: [wp.features, wp.circuits] };
-      // A converted project that keeps Build content opens in Build; the estate workspace stands one press away, its other face
-      // (run-page.v1 build-beside-estate).
-      if (build) state = { ...state, aside: { build: null, ide: estateIde } };
-      else state.ide = estateIde;
-      // @capability:run-project.v1 @scenario:run-experience
-      if (build?.interface === 'ui' && estate.origin && estate.files[experience.file] &&
-          (!state.build?.feature || state.build.assembled?.entry?.kind === 'page'))
-        state = resolution.apply(X,state,'build:run');
-      else if (build?.interface === 'ui' && estate.origin && estate.files['experience/source/'+experience.application.path.slice('/circuit/'.length)])
-        state = resolution.apply(X,state,'experience:preview');
-      // @capability:start-project.v1 @scenario:start-estate
-      // @capability:run-project.v1 @scenario:automatic-fixtures
-      show(X, state);
-      const stands = () => now()?.D.resolution === X;
-      // A converted project is already open, from its own files.
-      if (!estate.converted) await loadEstate(X, estate, on.estateRead, stands).catch(() => null);
-      else if (estate.origin) await loadRunFixtures(estate, on.estateRead, stands).catch(() => null);
-      if (stands() && estate.converted && estate.origin) void holder.outcome(runWorkEnded(estate.origin, 'open', estate.suite?.issue));
-      if (stands()) draw();
-      return;
-    }
-    // @capability:view-project-file.v1 @scenario:open-project @scenario:reopen-saved-files
-    /** @type {any} */
-    let saved = null;
-    try {
-      saved = await savedTransformation(X, state, data.scenarioFiles, run => fetched(on.output('transformation', run), undefined, programOf));
-    } catch (error) {
-      if (!current()) return;
-      state = resolution.waitedOn(X, state, X.turn, '', [String(error instanceof Error ? error.message : error)]);
-    }
-    if (!current()) return;
-    // What the page is served is read once its panes stand, and again just before a press would wait.
-    if (saved) {
-      show(saved.data, saved.state);
-      void files.restoreProvider(saved.data, saved.receipt);
-      return void lists(saved.data);
-    }
-    // @capability:view-project-file.v1 @scenario:transform-feature-first
-    if (X.transformFeatures) state = resolution.openTransformFeature(X,state,X.transformFeatures);
-    if (X.featureError) X.verbRun = {verb:'transform',phase:'Reading saved Gherkin',error:X.featureError};
-    // @capability:view-project-file.v1 @scenario:open-project
-    show(X, state);
-    void lists(X);
   }
 
   // ---- one press
@@ -287,8 +264,7 @@ export function projectPlace(on) {
           return void (to === was.view ? draw() : show(X, resolution.apply(X, was, 'view:' + to)));
         }
         stand(read?.page ?? null, stopped ?? '');
-        if (read) on.bring(read.page);
-        if (read?.page.S.ide && !stopped) await workspace(read, view, lay, current);
+        if (read && !stopped && read.ended.status !== 'LISTED') await opened(read, lay);
         else draw();
       },
       unopened({ unopened }) {
@@ -303,8 +279,8 @@ export function projectPlace(on) {
       'read-agent-project': gives(async () => {
         turn = on.turn(true);
         stand(null);
-        read = await reading(project);
-        return { code: read.data.places.openCode ?? read.data.places.code };
+        read = await reading(project, view, () => on.turn() === turn);
+        return { code: read.ended.status === 'NOT_LAID_OUT' ? null : read.ended.code };
       }),
       'host-catalog-index': gives(async () => { await servedNow(D); const served = D.served.includes(need); return { served: yes(served), lacks: served ? [] : D.missing[need] ?? [need] }; }),
       // @capability:build-software.v1 @scenario:bind-providers

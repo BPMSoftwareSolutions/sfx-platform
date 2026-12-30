@@ -85,7 +85,7 @@ Nine features are bound by [Project code's experience contract](../../live-circu
 [keep my place](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.contract.json),
 [the page address](../../live-circuit/circuit/agent/frontend/data/interface/read-page-address.v1.contract.json),
 [a read's answer](../../live-circuit/circuit/agent/frontend/data/interface/read-answer.v1.contract.json) and
-[a held document](../../live-circuit/circuit/agent/frontend/data/interface/hold-document.v1.contract.json).
+[a held document](../../live-circuit/circuit/agent/frontend/data/interface/hold-document.v1.contract.json). Since then, [a saved project](../../live-circuit/circuit/agent/frontend/data/interface/open-saved-project.v1.contract.json) has one too.
 
 The [contract check](../../live-circuit/circuit/agent/frontend/interface-contracts.test.mjs) holds every feature to these rules:
 
@@ -267,12 +267,12 @@ The page document names what the page may reach, and the kernel refuses the rest
 
 ### What it doesn't do yet
 
-- **The circuits follow the code, not a design.** Each is a function of `page.js` step by step, about 171,000 lines of SEJ for 3,121 of code. 233 of the 410 serve one feature. 177 serve several.
+- **The circuits follow the code, not a design.** Each is a function of `page.js` step by step, about 171,000 lines of SEJ for 3,126 of code. 233 of the 410 serve one feature. 177 serve several.
 - **The features share one state.** Of the 89 names the circuits keep, 66 are used by more than one group of features.
-- **No approval is recorded**, for this or for the nine pieces below.
+- **No approval is recorded**, for this or for the ten pieces below.
 - **The step that splits the reader's answer into documents is now a tool.** Arrange workspace and Run page were placed by a script outside the repository. [Replace a feature's circuits](../../tools/page-circuits/features/replace-page-circuits.v1.feature) does it by rule. Given the page as it stood before each, it wrote 21 of the 22 files byte for byte. The other, `page.sej.json`, differs only in the digests of files that have changed since. [How to use it](../implementation-skills/coding-agent/README.md#replace-the-pages-circuits-one-feature-at-a-time).
 
-Nine pieces stand on their own:
+Ten pieces stand on their own:
 
 | Piece | SEJ | Written from |
 | --- | --- | --- |
@@ -285,8 +285,9 @@ Nine pieces stand on their own:
 | What a project is made from, and why there is none | [`start-project.sej.json`](../../live-circuit/circuit/agent/js/start-project.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature), the same way |
 | What a press on a project’s file comes to, and why it stops | [`view-project-file.sej.json`](../../live-circuit/circuit/agent/js/view-project-file.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature), the same way |
 | Where a project stands: opened, gone back to, or waiting | [`work-in-project.sej.json`](../../live-circuit/circuit/agent/js/work-in-project.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature), the same way |
+| What a saved project opens as, and why it doesn't | [`open-saved-project.sej.json`](../../live-circuit/circuit/agent/js/open-saved-project.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/open-saved-project.v1.feature), the same way |
 
-Eight of the nine are written from a feature, with no code. That is how to redesign the rest: take one responsibility at a time, give it its own feature and state, and take its circuits out of the page. [The objects the page can share](agent-page-shared-objects-2026-12-29.md) names the decisions to take first.
+Nine of the ten are written from a feature, with no code. That is how to redesign the rest: take one responsibility at a time, give it its own feature and state, and take its circuits out of the page. [The objects the page can share](agent-page-shared-objects-2026-12-29.md) names the decisions to take first.
 
 ### Arrange workspace, from its scenarios
 
@@ -420,7 +421,7 @@ fpa-score's reconnect dialog stopped at every stage. It now ends `TRANSFORMED`, 
 One circuit written from [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature) decides where a project stands. It is asked when an engineer opens a project's address, goes back, changes the theme, opens or closes the agent, moves a window, or presses something that needs a command. It decides what is read, whether the press goes on, whether the windows are put back or kept, and what is said when something stands in the way. The page has 32 fewer circuits.
 
 - **Five ways in became one.** Opening, Back, the theme, the agent's window and a waiting press each had their own code in `page.js`. Each now asks the circuit.
-- **The browser's part is code.** [`project-place.js`](../../live-circuit/circuit/agent/js/project-place.js) answers the circuit's providers. It is 359 lines, and `page.js` is 289 shorter, so the client has 70 more lines of JavaScript, 48 of them code. Reading a saved project and laying out its workspace moved there as they were. They serve View a project file, Run page and Start a project, and are not circuits yet.
+- **The browser's part is code.** [`project-place.js`](../../live-circuit/circuit/agent/js/project-place.js) answers the circuit's providers. It is 359 lines, and `page.js` is 289 shorter, so the client has 70 more lines of JavaScript, 48 of them code. Reading a saved project and laying out its workspace moved there as they were. They serve View a project file, Run page and Start a project. [Open a saved project](#open-a-saved-project-from-its-scenarios-december-30) has since taken their decisions.
 - **Two lines that did nothing are gone.** Assembly and Rules each fill their window, yet each showed a line to drag at its lower edge. Dragging it kept a size and moved nothing. Only the agent's window holds two panels, the evidence above the conversation, and only it now shows the line.
 - **The page tool keeps the line map right.** When a change rewrote the first line of a range, the map still named the old one. It now names the line as it reads.
 - **The cases are recorded runs.** Ten were made in the signed-in app on staging, for eight of the 10 scenarios.
@@ -439,3 +440,30 @@ One circuit written from [Keep my place while I work in a project](../../live-ci
 | See an answer that differs from the one expected | Not tried: the catalogue publishes none of the commands these presses send. | None |
 
 A layout damaged on the device stops every project from opening there until it is cleared, and Try again can't clear it. The page has always done this. It is not fixed here.
+
+### Open a saved project, from its scenarios, December 30
+
+One circuit written from [Open a saved project](../../live-circuit/circuit/agent/frontend/data/interface/open-saved-project.v1.feature) decides what is read of a project, what it opens as, and what is said when it can't open. Two functions in [`project-place.js`](../../live-circuit/circuit/agent/js/project-place.js) made those decisions, passing a half-filled record between them.
+
+- **The page keeps its 410 circuits.** These decisions were in a module the page imports, so this circuit takes the place of JavaScript, not of the page's circuits.
+- **The client's JavaScript barely shrank.** The module went from 359 lines to 335, and from 244 lines of code to 242. What is left reads, sets out and draws.
+- **An unread repository is named.** A project whose attached repository couldn't be read used to open without those files. It now names the project and the code.
+- **An unknown project is named.** An address with a project that isn't in the engineer's list used to show only the list. The page now says so above it.
+- **Nothing else changed on screen.** The project list and 33 projects were opened with this code and with the released code. The text and the controls were the same in every one. One estate project's notes arrived in another order.
+- **The page tool keeps its backend links.** Replacing a range dropped its links to sfx-api's features. A range that still holds the same function now keeps them. No earlier replacement had lost any.
+- **The cases are recorded runs.** Sixteen were made in the signed-in app on staging, for 11 of the 12 scenarios.
+
+| Scenario | What the signed-in app did | Case |
+| --- | --- | --- |
+| Choose a project when the address names none | The projects were listed. When the test's own tab answered the list with 503, the page named `ESTATE_UNREACHABLE`. | 2 |
+| Open a project as it was last kept | A line typed while saving was blocked still stood when the project opened again. With one damaged change added in the test's tab, the page named that file and opened the others. | 1 |
+| Open an imported repository with my changes over it | An imported repository opened with its changes. None of the 130 projects has an attached repository, so that read was tried only by naming one that doesn't exist. The page said `HTTP_404`. | 1 |
+| Open a project the moment I make it | A new empty project opened in 2 seconds, before it was saved. | 1 |
+| Be told when a project isn't among mine | The page said so, with the projects listed below. | 1 |
+| See why a project's changes couldn't be read | The read was answered 503, then with another project's changes, in the test's tab. The page named the project and the code both times. | 1 |
+| Open a built project in Build | Twelve opened in Build. One that keeps only its name opened ready for its first feature. | 2 |
+| Open the estate capabilities a project keeps | Kept capabilities opened. Nine files of a project that only names its capabilities were read from the estate. One with Build's manifest opened in Build. | 3 |
+| Open the application made from a run | A project made from a run with a user interface opened with the application beside Build. With a feature added in the test's tab, the feature opened instead. | 1 |
+| Open the last transformation of these files | The transformed circuits opened. With the run answered 503 in the test's tab, the saved feature opened and the page named the code. | 2 |
+| Open the feature Transform saved | The feature opened beside the files. With its index damaged in the test's tab, the page said why beside Transform. | 1 |
+| See why a project couldn't be set out | Not reached. Seven damaged files were tried in the test's tab, and the project opened each time. | None |

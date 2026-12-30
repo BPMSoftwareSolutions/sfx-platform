@@ -129,6 +129,8 @@
     "about",
     "none",
     "failed",
+    "unread",
+    "notMine",
     "open",
     "new",
     "name",
@@ -164,6 +166,12 @@
      "$ref": "#/$defs/words"
     },
     "failed": {
+     "$ref": "#/$defs/words"
+    },
+    "unread": {
+     "$ref": "#/$defs/words"
+    },
+    "notMine": {
      "$ref": "#/$defs/words"
     },
     "open": {

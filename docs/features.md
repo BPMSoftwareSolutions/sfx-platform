@@ -29,6 +29,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Debug a failing scenario and verify a fix](../live-circuit/circuit/agent/frontend/data/resolution/features/debug-scenario-circuit.v1.feature)
 - [Fold the place's list beside the work](../live-circuit/circuit/shell/data/features/fold-place-list.v1.feature)
 - [Work with SideFX's agent in a conversation](../live-circuit/circuit/agent/frontend/data/interface/converse-with-agent.v1.feature)
+- [Open a saved project](../live-circuit/circuit/agent/frontend/data/interface/open-saved-project.v1.feature)
 - [Keep my place while I work in a project](../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature)
 
 ## Conversion and preview

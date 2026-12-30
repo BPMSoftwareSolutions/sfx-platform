@@ -30,6 +30,8 @@
   "about": "Choose a project to open its code. Its conversations are on the project's own page.",
   "none": "No project yet. Make one in the coding agent's list, and it opens here.",
   "failed": "The projects couldn't be read: {code}.",
+  "unread": "{name} could not be opened. {code}. Refresh and try opening the project again.",
+  "notMine": "The project this address names isn’t among yours. Choose one below, or start a new one.",
   "open": "Open {name}'s code",
   "new": "New project",
   "name": "Name it",
