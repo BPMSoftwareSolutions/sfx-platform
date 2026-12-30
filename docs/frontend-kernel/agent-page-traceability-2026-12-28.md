@@ -386,7 +386,7 @@ Transform's first step needs a conversion candidate: the code as SEJ, a feature 
 
 - **One circuit decides.** It is written from the feature's rules. It says what is read, what counts as an action, how each feature is worded and why a press stops. No model writes any of it.
 - **The browser's part is code.** [`conversion-candidate.js`](../../live-circuit/circuit/agent/js/conversion-candidate.js) answers the circuit's three providers for the signed-in engineer and saves its answer.
-- **The cases are recorded runs.** Seven of the 8 scenarios have one. `not-kept` has none, because no document has failed to read back.
+- **The cases are recorded runs.** Eight of the 9 scenarios have one. `not-kept` has none, because no document has failed to read back.
 - **It is a project of its own** in Project code, and isn't declared in the estate.
 
 [What a Transform press does now](../transform-agent/README.md#what-a-press-does-now) has the repositories it was tried on and what is still open.
@@ -395,9 +395,21 @@ Transform's first step needs a conversion candidate: the code as SEJ, a feature 
 
 Transform finishes only when each step belongs to an action, and nothing in the product made that decision. [Place every step of the code](../../live-circuit/circuit/agent/frontend/data/interface/place-code-steps.v1.feature) now does.
 
-- **One circuit decides.** It says which controls to press, what each press showed, where each step belongs and why a step stays open. The published `transform-resolve-action-set` judges four explanations of each press. No model is asked.
+- **One circuit decides.** It says what to try, what each case showed, where each step belongs and why a step stays open. The published `transform-resolve-action-set` judges the explanations of each action. No model is asked.
 - **The browser's part is code.** [`step-decisions.js`](../../live-circuit/circuit/agent/js/step-decisions.js) opens a fresh frame for each case, answers the circuit's three providers and saves its answer.
 - **The page changed in three places.** [`page.js`](../../live-circuit/circuit/retirement/agent/js/page.js) places the steps after it reads the code, keeps the result on screen while Transform runs, and hands both tools the same way to run and save.
-- **The cases are recorded runs.** Five of the 6 scenarios have one. `not-kept` has none, because no document has failed to read back.
-- **Three runs prove those five.** tiny-svg-editor proves three, because its buttons differ and share a function. Its shared file alone proves another, and fpa-score proves the last.
+- **The cases are recorded runs.** Ten of the 11 scenarios have one. `not-kept` has none, because no document has failed to read back.
 - **It is a project of its own** in Project code, and isn't declared in the estate.
+
+### Take a real dialog through Transform, December 30
+
+fpa-score's reconnect dialog stopped at every stage. It now ends `TRANSFORMED`, with all 125 steps placed. Four features gained the scenarios that got it there:
+
+| Feature | What it now says |
+| --- | --- |
+| [Start a project](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature) | An import brings the markup a script is named for |
+| [Prepare a conversion candidate](../../live-circuit/circuit/agent/frontend/data/interface/prepare-conversion-candidate.v1.feature) | A name the code never declares is read from the page |
+| [Place every step of the code](../../live-circuit/circuit/agent/frontend/data/interface/place-code-steps.v1.feature) | Each value is tried, from each state the page can reach, and what the code asks for is recorded |
+| [Page project](page-project.feature) | The frame opens on the page's own markup, runs its dialog and its events, and answers for a library it doesn't hold |
+
+[What a Transform press does now](../transform-agent/README.md#what-a-press-does-now) has the run and what is still open.

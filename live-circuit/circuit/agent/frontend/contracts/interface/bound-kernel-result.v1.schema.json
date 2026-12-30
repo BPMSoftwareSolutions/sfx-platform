@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/bound-kernel-result.v1.json",
  "title": "A candidate in its frame: what it showed",
- "description": "What the page showed before and after each case, the circuits that ran, and the steps the frame does not run.",
+ "description": "What the page showed before and after each case, what it listened for and asked for, the circuits that ran, and the steps the frame does not run.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -56,6 +56,8 @@
      "ran",
      "before",
      "after",
+     "asked",
+     "heard",
      "error"
     ],
     "properties": {
@@ -125,6 +127,70 @@
        "type": "array"
       },
       "description": "Every element of the page, then every button."
+     },
+     "asked": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "description": "What its steps asked of the browser, or of a library the import does not hold, in order. None of it was done."
+     },
+     "heard": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "before",
+       "after"
+      ],
+      "properties": {
+       "before": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "event",
+          "on"
+         ],
+         "properties": {
+          "event": {
+           "type": "string",
+           "minLength": 1
+          },
+          "on": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        }
+       },
+       "after": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "event",
+          "on"
+         ],
+         "properties": {
+          "event": {
+           "type": "string",
+           "minLength": 1
+          },
+          "on": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        }
+       }
+      },
+      "description": "What the page listened for before and after its steps."
      },
      "error": {
       "type": [

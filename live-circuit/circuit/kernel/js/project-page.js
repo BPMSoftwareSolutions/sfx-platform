@@ -6,9 +6,11 @@ export const opened = new WeakMap();
 export async function openPage(page, win, observe) {
   const policy = pagePolicy(win), modules = new Map();
   for (const name of pageEvents) win.addEventListener(name, policy.reset, true);
+  // The markup the import brought stands before its code runs, as it does where the page was written.
+  for (const { text } of page.markup ?? []) policy.place(text);
   for (const { path, written } of page.modules) {
     const open = controllerFactory(written, {
-      registry: policy.registry, policy, modules, window: win, url: import.meta.url,
+      registry: policy.registry, policy, modules, window: policy.page, url: import.meta.url,
       contracts: page.contracts, profiles: page.profiles,
       observe: (port, run, given) => observe(written.app.ports[port].source, run, given),
     });
@@ -34,9 +36,10 @@ export async function openPage(page, win, observe) {
 /**
  * One scenario fixture (docs/frontend-kernel/project-scenarios.md), run in this frame on the revision it opened: its given steps set the page
  * up, each expectation's probe is read, its do steps make the Event happen as a person would (a press is a click on the element, a pointer
- * step a pointer event at its centre, a press with times that many clicks), and each probe is read again. Each step stands for pace
- * milliseconds so the person sees it. Only raw values leave: what each probe read before and after, and the circuits that completed
- * meanwhile. Nothing here decides a result.
+ * step a pointer event at its centre, a press with times that many clicks, an event one the page listens for with what it carries), and each
+ * probe is read again. A step also says what a library outside the import answers while it runs. Each step stands for pace milliseconds so the
+ * person sees it. Only raw values leave: what each probe read before and after, what was listened for and asked for, and the circuits that
+ * completed meanwhile. Nothing here decides a result.
  * @param {any} fx @param {{ win: any, api: any, drawing: any, policy: any, completed: any[], pace: number, repeat: number }} ctx
  */
 export async function runFixture(fx, ctx) {
@@ -53,10 +56,17 @@ export async function runFixture(fx, ctx) {
     try { return ctx.api[name](...args); } finally { ctx.policy.reset(); }
   };
   const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
-  const probe = p => p.selector ? [...doc.querySelectorAll(p.selector)].map(e => ({ text: e.textContent.trim(), attributes: Object.fromEntries([...e.attributes].map(a => [a.name, a.value])) }))
+  const probe = p => p.selector ? [...doc.querySelectorAll(p.selector)].map(e => ({ text: e.textContent.trim(), attributes: Object.fromEntries([...e.attributes].map(a => [a.name, a.value])), ...(p.shown ? { shown: e.checkVisibility() } : {}) }))
     : clone(call(p.call, p.args ?? []));
   const step = async s => {
+    ctx.policy.answerWith(s.answers);
     if (s.call) call(s.call, s.args);
+    else if (s.event) {
+      const on = s.on === 'document' ? doc : found({ selector: s.on });
+      for (const [name, value] of Object.entries(s.page ?? {})) Object.defineProperty(doc, name, { configurable: true, value });
+      ctx.policy.reset(null);
+      on.dispatchEvent(new ctx.win.CustomEvent(s.event, { bubbles: true, cancelable: true, detail: s.detail ? ctx.policy.carry(s.detail) : null }));
+    }
     else if (s.press) {
       // A press made times over goes as a person's would: each once the circuit it started has completed, or its interval has passed.
       for (let n = s.times ?? 1; n > 0; n--) {
@@ -72,17 +82,21 @@ export async function runFixture(fx, ctx) {
     }
     await wait(0);
     await wait(ctx.pace);
+    // The page may catch an error, never a refusal: what the frame did not run is no evidence of what the page does.
+    if (ctx.policy.refusal()) throw Error(ctx.policy.refusal());
   };
-  let before = null;
+  let before = null, asked = [], heard = ctx.policy.heard();
+  const said = more => ({ ran: true, before, completed: [...ctx.completed], asked, heard: { before: heard, after: ctx.policy.heard() }, ...more });
   try {
     for (const s of fx.given) await step(s);
     before = fx.expect.map(e => probe(e.of));
+    heard = ctx.policy.heard();
     ctx.completed.length = 0;
-    for (const s of fx.do) await step(s);
+    for (const s of fx.do) { await step(s); asked.push(...ctx.policy.asked()); }
     const after = fx.expect.map(e => probe(e.of));
-    return { ran: true, before, after, completed: [...ctx.completed], error: null };
+    return said({ after, error: null });
   } catch (error) {
-    return { ran: true, before, after: null, completed: [...ctx.completed], error: String(error?.message ?? error) };
+    return said({ after: null, error: String(error?.message ?? error) });
   }
 }
 
@@ -178,6 +192,8 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
         if (event.data.tracePage) {
           if (!visits.length) queueMicrotask(() => channel.postMessage({ visits: visits.splice(0) }));
           visits.push({ source, outcome: run.outcome, steps: run.steps.filter(s => !s.skipped).map(s => s.name) });
+          completed.push({ source, outcome: run.outcome });
+          if (completed.length > 256) completed.shift();
           return;
         }
         report = { source, outcome: run.outcome, requested };

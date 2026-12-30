@@ -53,18 +53,21 @@ async function get(call, path) {
   return r.body;
 }
 
-// What the repository holds at its commit. agent/js/start-project.sej.json decides whether that can be a project.
+// What the repository holds at its commit: its scripts, and what stands beside them. agent/js/start-project.sej.json decides whether that can be a
+// project and which markup it brings.
 export async function listRepository(url, run) {
   const request = githubRequest(url), { output, runId, code } = await run(request);
   if (!runId || !output || output.status === 'REFUSED') throw Error(output?.code ?? code ?? 'INVALID_SOURCE_RESULT');
   const repo = sourceOf(request, output, null, accounting);
   if (repo.by !== 'github-git-trees') throw Error('INVALID_SOURCE_RESULT');
   const { organization, repository } = request.input, paths = repo.paths.filter(sourcePath).sort();
-  return { organization, repository, repo, paths, inventory: runId, unsafe: paths.find(path => !safe(path)) ?? null };
+  const folder = path => path.slice(0, path.lastIndexOf('/') + 1), folders = new Set(paths.map(folder)), scripts = new Set(paths);
+  return { organization, repository, repo, paths, inventory: runId, unsafe: paths.find(path => !safe(path)) ?? null,
+    beside: repo.paths.filter(path => folders.has(folder(path)) && !scripts.has(path)).sort() };
 }
 
 // No draft is created until the complete selection has been verified.
-export async function githubSnapshot({ organization, repository, repo, paths, inventory }, { entry, call, savedPage, progress, current }) {
+export async function githubSnapshot({ organization, repository, repo, paths, inventory }, { entry, markup = [], call, savedPage, progress, current }) {
   const files = {}, sources = [];
   let bytes = 0;
   const read = async path => {
@@ -81,9 +84,9 @@ export async function githubSnapshot({ organization, repository, repo, paths, in
     try { declared = JSON.parse(text)?.entry; } catch { throw Error('GITHUB_ENTRY'); }
     if (typeof declared !== 'string' || !declared) throw Error('GITHUB_ENTRY');
   }
-  for (const path of paths) {
+  for (const path of [...paths, ...markup]) {
     current();
-    progress({ path, index: sources.length + 1, total: paths.length, commit: repo.commit });
+    progress({ path, index: sources.length + 1, total: paths.length + markup.length, commit: repo.commit });
     const { text, digest } = await read(path);
     files[path] = text;
     sources.push({ path, digest });
@@ -99,7 +102,7 @@ export async function githubSnapshot({ organization, repository, repo, paths, in
       github.pageFrom = saved.id;
     }
   }
-  selected ??= entryOf(files, entry || declared);
+  selected ??= entryOf(Object.fromEntries(paths.map(path => [path, files[path]])), entry || declared);
   const declaration = { id: slugOf(repository).slice(0,80), entry: selected, page: true, examples: {}, github };
   files['project.json'] = JSON.stringify(declaration, null, 2) + '\n';
   if (Object.values(files).reduce((n,text) => n + size(text), 0) > 1000000 ||

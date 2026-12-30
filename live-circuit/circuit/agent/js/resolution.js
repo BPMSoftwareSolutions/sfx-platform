@@ -97,9 +97,20 @@ export function resolverOf(D) {
   /** The module a source belongs to. @param {any} w @param {string} id */
   const moduleOf = (w, id) => w.modules.find((/** @type {any} */ m) => id.startsWith(`${m.prefix}-`));
 
-  /** Every source a set of roots reaches: through a raise, a bound port, an import. @param {any} w @param {string[]} roots */
+  /**
+   * The listeners a revision's reading names in the circuits its start does not run: each is an action of its own, started by its event. A
+   * reading that names none has none, so what an earlier decision kept reads as it did. @param {any} w
+   */
+  const later = (w) => once(`later|${w.id}|${w.digest}`, () => w.modules.flatMap((/** @type {any} */ m) => Object.entries(m.named ?? {}).filter(([at]) => at.includes('/')).flatMap(([at, action]) => {
+    const [circuit, step] = at.split('/'), steps = w.sources[circuit]?.steps ?? [], st = steps.find((/** @type {any} */ x) => x.name === step), a = st && actionOf(st);
+    const bound = a?.args.map(readsStep).map((/** @type {string | null} */ n) => { const b = n && steps.find((/** @type {any} */ x) => x.name === n); return b ? actionOf(b) : null; }).find((/** @type {any} */ x) => x?.action === rules.bind && x.port);
+    const root = bound ? portSource(w, m, bound.port) : null;
+    return root ? [{ at, action, root }] : [];
+  })));
+  /** Every source a set of roots reaches: through a raise, a bound port, an import. A port handed to a listener that is an action of its own is
+   * run by that action, not here. @param {any} w @param {string[]} roots */
   function reach(w, roots) {
-    const seen = new Set(), queue = [...roots];
+    const seen = new Set(), queue = [...roots], own = new Set(later(w).map((/** @type {any} */ l) => l.root));
     while (queue.length) {
       const id = /** @type {string} */ (queue.shift());
       if (seen.has(id) || !w.sources[id]) continue;
@@ -108,7 +119,7 @@ export function resolverOf(D) {
       for (const st of w.sources[id].steps) {
         const a = actionOf(st);
         if (!a || !m) continue;
-        if ((a.action === 'raise' || a.action === rules.bind) && a.port) { const to = portSource(w, m, a.port); if (to) queue.push(to); }
+        if ((a.action === 'raise' || a.action === rules.bind) && a.port) { const to = portSource(w, m, a.port); if (to && !(a.action === rules.bind && own.has(to))) queue.push(to); }
         if (a.action === 'import' && a.name) {
           const b = m.imports.find((/** @type {any} */ x) => x.local === a.name), lib = b && w.modules.find((/** @type {any} */ x) => x.path === b.path);
           const to = lib && lib.out[b.name] ? portSource(w, lib, lib.out[b.name]) : null;
@@ -118,6 +129,14 @@ export function resolverOf(D) {
     }
     return [...seen].sort();
   }
+  /** Whether a step calls a library the import does not hold: a method of a value read from the page's own window. @param {any[]} steps @param {any} st */
+  const outsideRule = rules.effects.find((/** @type {any} */ e) => e.outside)?.outside;
+  const asksOutside = (steps, st) => {
+    if (!outsideRule) return false;
+    const from = (/** @type {any} */ x) => { const path = x?.expression?.fields?.receiver?.path; return typeof path === 'string' ? steps.find((y) => `${y.name}.value.item` === path) : null; };
+    const read = actionOf(st)?.action === 'method' ? from(st) : null, page = read && actionOf(read)?.action === outsideRule.read ? from(read) : null;
+    return !!page && actionOf(page)?.name === outsideRule.of;
+  };
   /** The effects the steps of some sources perform, by the rules; and what no rule names. @param {any} w @param {string[]} ids */
   function effectsOf(w, ids) {
     const effects = new Set(), unclassed = new Set(), reads = new Set();
@@ -125,7 +144,8 @@ export function resolverOf(D) {
       const a = actionOf(st);
       if (!a) continue;
       const key = a.action === 'method' ? a.name : a.action;
-      const cls = rules.effects.find((/** @type {any} */ e) => (a.action === 'method' ? (e.methods ?? []).includes(a.name) : (e.actions ?? []).includes(a.action)));
+      const outside = asksOutside(w.sources[id].steps, st);
+      const cls = rules.effects.find((/** @type {any} */ e) => (outside ? e.outside : a.action === 'method' ? (e.methods ?? []).includes(a.name) : (e.actions ?? []).includes(a.action)));
       if (cls) effects.add(cls.class);
       else if (a.action === 'method' ? rules.reads.methods.includes(a.name) : rules.reads.actions.includes(a.action)) reads.add(key);
       else unclassed.add(key);
@@ -168,6 +188,7 @@ export function resolverOf(D) {
         if (mine.length) triggers.push({ id: `${g.kind}:${g.id}`, kind: g.kind, action: g.label, glyph: g.glyph, roots: [...new Set(mine.map((x) => x.root))].sort(), events: mine.map((x) => x.event), at: mine.map((x) => x.at) });
       }
       for (const x of listeners.filter((l) => !rules.gestures.some((/** @type {any} */ g) => g.events.includes(l.event)))) { const h = rules.handed.find((/** @type {any} */ y) => y.gathers); triggers.push({ id: `${h.kind}:${x.action}`, kind: h.kind, action: x.action, glyph: h.glyph, roots: [x.root], at: [x.at] }); }
+      for (const [action, all] of Map.groupBy(later(w), (/** @type {any} */ l) => l.action)) { const h = rules.handed.find((/** @type {any} */ y) => y.gathers); triggers.push({ id: `${h.kind}:${action}`, kind: h.kind, action, glyph: h.glyph, roots: [all[0].root], at: all.map((/** @type {any} */ l) => l.at) }); }
       for (const t of triggers) { t.sources = reach(w, t.roots); Object.assign(t, effectsOf(w, t.sources)); t.inventoryComplete = t.unclassed.length === 0; }
       const steps = Object.values(w.sources).reduce((n, /** @type {any} */ s) => n + s.steps.length, 0);
       const library = w.modules.filter((/** @type {any} */ m) => libraries.includes(m.path)).map((/** @type {any} */ m) => portSource(w, m, m.start)).filter(Boolean);

@@ -261,6 +261,7 @@
    ],
    "serves": [
     "start-repository",
+    "bring-markup",
     "reuse-saved-page"
    ],
    "given": [
@@ -398,6 +399,7 @@
    ],
    "serves": [
     "start-repository",
+    "bring-markup",
     "reuse-saved-page"
    ],
    "given": [

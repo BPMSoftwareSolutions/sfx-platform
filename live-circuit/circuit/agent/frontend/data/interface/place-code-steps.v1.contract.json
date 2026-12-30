@@ -47,24 +47,31 @@
     "place-every-step",
     "tell-apart",
     "count-once",
+    "open-on-markup",
+    "try-each-value",
+    "try-each-state",
+    "record-asks",
+    "choose-by-value",
     "name-refused",
     "name-uncalled",
     "not-kept"
    ],
    "given": [
-    "the circuits and features of one candidate, and the digest of its evidence"
+    "the circuits and features of one candidate, the markup its code looks up, and the digest of its evidence"
    ],
    "when": [
     "Transform asks where each step belongs"
    ],
    "then": [
     "each step is under the actions that run it, and is counted once",
+    "an action whose code chooses between values has a case for each value",
     "a step nobody can place is named with its file, its line and the reason"
    ],
    "never": [
     "decide an action from a press that was not made",
     "place a step no case ran or reached",
-    "call a decision admitted"
+    "call a decision admitted",
+    "make up a value the code does not name"
    ],
    "proven": {
     "by": "fixtures",
@@ -86,22 +93,28 @@
     "place-every-step",
     "tell-apart",
     "count-once",
+    "open-on-markup",
+    "try-each-value",
+    "try-each-state",
+    "record-asks",
     "name-refused",
     "name-uncalled"
    ],
    "given": [
-    "the candidate’s own circuits, and the presses of each case"
+    "the candidate’s own circuits, the markup its code looks up, and the steps of each case"
    ],
    "when": [
     "the circuit asks for the cases to be run"
    ],
    "then": [
-    "each case opens a fresh page and shows it before and after its presses, with the circuits that ran"
+    "each case opens a fresh page on that markup and shows it before and after its steps, with the circuits that ran",
+    "what the page asked for outside its code is recorded, in order"
    ],
    "never": [
     "run the imported code itself",
     "run a step the frame’s policy refuses",
-    "carry one case’s page into the next"
+    "carry one case’s page into the next",
+    "load the page again or call a library because the code asked for it"
    ],
    "proven": {
     "by": "fixtures",
@@ -122,10 +135,11 @@
    "serves": [
     "place-every-step",
     "tell-apart",
-    "count-once"
+    "count-once",
+    "choose-by-value"
    ],
    "given": [
-    "four explanations of an action, and what its cases showed"
+    "the explanations of an action, and what its cases showed"
    ],
    "when": [
     "the circuit asks which explanations stand"

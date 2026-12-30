@@ -290,13 +290,21 @@ function proveOf() {
   return { ...view, plan, proof: proofOf(keptDoc('data/prove/proof.json')) };
 }
 
+/** Whether every rule taken still stands in what is served, in its order: a list may have grown, and a class of effect by its methods.
+ * @param {any} taken @param {any} served @returns {boolean} */
+const keepsRules = (taken, served) => {
+  if (Array.isArray(taken)) { let from = 0; return Array.isArray(served) && taken.every((x) => { const n = served.slice(from).findIndex((y) => keepsRules(x, y)); from += n + 1; return n >= 0; }); }
+  if (taken && typeof taken === 'object') return !!served && typeof served === 'object' && Object.keys(taken).every((k) => k === 'about' || keepsRules(taken[k], served[k]));
+  return taken === served;
+};
+
 export function bundle() {
   checked.clear();
   const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = read(file); hold(name, x, file); return x; };
   const kept = doc('project', 'data/project.json'), evidence = doc('evidence', 'data/evidence.json'), obligations = doc('obligations', 'data/obligations.json');
-  // How a project is read is served (data/resolution/reading.json): the kept project reads it as Project code serves it.
+  // How a project is read is served (data/resolution/reading.json): the kept project reads it as Project code serves it. Rules may join it since.
   const { $schema: _, ...reading } = doc('reading', 'data/reading.json');
-  if (canonical(reading) !== canonical(kept.reading)) throw new Error('the served reading is not the reading the design took');
+  if (!keepsRules(kept.reading, reading)) throw new Error('the served reading drops or changes a rule the design took');
   const project = { ...kept, reading };
   const ruleset = doc('ruleset', 'data/ruleset.json'), F = doc('fixtures', 'data/fixtures.json'), dispositions = doc('dispositions', 'data/dispositions.json');
   const acts = doc('acts', 'data/acts.json'), wording = doc('wording', 'data/wording.json'), inference = doc('inference', 'data/inference.json');

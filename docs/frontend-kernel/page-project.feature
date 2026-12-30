@@ -50,6 +50,27 @@ Feature: Operate a browser project by revision in Project code
     And Live circuit lights the operations each press reaches
     And reopening the saved project restores its files without admitting a run
 
+  Scenario: Open a page on its own markup
+    Given an import that holds the markup its script looks elements up in
+    When its frame opens
+    Then the frame draws the elements that markup declares, with their ids, classes and text
+    And getElementById finds each one by the id the markup gives it
+    And no script, link or address of the markup reaches the frame
+
+  Scenario: Run a page that opens a dialog and listens for its own events
+    Given a page whose markup declares a dialog
+    When an event the page names reaches it
+    Then showModal opens the dialog and close closes it
+    And a listener for visibilitychange runs when the page is shown or hidden
+
+  Scenario: Record what a page asks of the browser or of a library it does not hold
+    Given a page that asks for a reload, or calls a library that is not in its import
+    When a case runs it
+    Then the reload is recorded and the frame stays as it is
+    And each call to that library is recorded and answered with what the case says it answers
+    And a call the case gives no answer for stops the case by name
+    And a step the frame refuses stops the case, even where the page catches errors
+
   Scenario: Zoom a long circuit on the board
     Given an open project whose circuit is too long to read when it fits the board
     When the person presses Zoom in or Zoom out

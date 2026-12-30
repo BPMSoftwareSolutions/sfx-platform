@@ -5,7 +5,7 @@
 // feature's own input (project-start-request.v1), each field held to the schema the feature gives it.
 // node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/start-project.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { W as A, contracts } from '../js/data.js';
 import { problems } from '../../contract-check.js';
@@ -31,12 +31,12 @@ const create = (html) => html.match(/<button[^>]*data-t="project:create"[^>]*>/g
 const waitsSaid = (/** @type {string} */ what) => W.waits.said.replace('{what}', what);
 
 test('the feature is Project code\'s own interface decision: registered, served as text and read by the one engine', () => {
-  assert.deepEqual(registry.interface, [FILE, RUN, 'frontend/data/interface/run-page.v1.feature', 'frontend/data/interface/view-project-file.v1.feature','frontend/data/interface/executive-report-ui.feature', 'frontend/data/interface/convert-console-files.v1.feature',
-    'frontend/data/interface/converse-with-agent.v1.feature', 'frontend/data/interface/hold-document.v1.feature', 'frontend/data/interface/inspect-conversion.v1.feature',
-    'frontend/data/interface/read-answer.v1.feature', 'frontend/data/interface/read-page-address.v1.feature', 'frontend/data/interface/work-in-project.v1.feature']);
+  // Every interface feature in the folder is registered, and nothing else is.
+  assert.deepEqual(registry.interface.toSorted(), readdirSync(new URL('data/interface/', import.meta.url)).filter((f) => f.endsWith('.feature')).map((f) => 'frontend/data/interface/' + f).sort());
+  assert.ok(registry.interface.includes(FILE) && registry.interface.includes(RUN));
   assert.deepEqual(CIRCUIT_FILES.get(`/circuit/agent/${FILE}`), [`agent/${FILE}`, 'text/plain; charset=utf-8']);
   assert.equal(spec.id, 'start-project.v1');
-  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'reuse-saved-page', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused', 'start-departs']);
+  assert.deepEqual(spec.scenarios.map((/** @type {any} */ s) => s.id), ['one-way-in', 'start-software', 'start-repository', 'bring-markup', 'reuse-saved-page', 'select-shown', 'start-estate', 'name-estate-gaps', 'nothing-converted', 'reopen-estate', 'start-run', 'start-run-ui', 'source-run', 'invalid-run-link', 'name-run-gaps', 'run-reads-nothing', 'start-empty', 'create-waits', 'start-refused', 'start-departs']);
   assert.deepEqual(spec.input.fields.map((/** @type {any} */ f) => f.name), ['name', 'start', 'capabilities', 'interface', 'repository', 'run']);
 });
 

@@ -1079,6 +1079,101 @@
             "expression": {
               "op": "let",
               "bindings": {
+                "markup": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "read.beside"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "read.beside"
+                    },
+                    "as": "m",
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "matches",
+                        "value": {
+                          "op": "path",
+                          "from": "m",
+                          "path": ""
+                        },
+                        "pattern": "(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.](?:razor|cshtml|html|htm)"
+                      },
+                      "then": {
+                        "op": "some",
+                        "from": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "literal",
+                              "value": ".js"
+                            },
+                            {
+                              "op": "literal",
+                              "value": ".mjs"
+                            },
+                            {
+                              "op": "literal",
+                              "value": ".ts"
+                            },
+                            {
+                              "op": "literal",
+                              "value": ".mts"
+                            }
+                          ]
+                        },
+                        "as": "e",
+                        "where": {
+                          "op": "includes",
+                          "in": {
+                            "op": "path",
+                            "path": "read.scripts"
+                          },
+                          "value": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "path",
+                                  "from": "m",
+                                  "path": ""
+                                },
+                                {
+                                  "op": "path",
+                                  "from": "e",
+                                  "path": ""
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
                 "stopped": {
                   "op": "find",
                   "from": {
@@ -1131,8 +1226,19 @@
                           "then": {
                             "op": "greater-than",
                             "left": {
-                              "op": "path",
-                              "path": "read.sources"
+                              "op": "add",
+                              "left": {
+                                "op": "path",
+                                "path": "read.sources"
+                              },
+                              "right": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "from": "markup",
+                                  "path": ""
+                                }
+                              }
                             },
                             "right": {
                               "op": "literal",
@@ -1261,6 +1367,11 @@
                       "op": "literal",
                       "value": "NO"
                     }
+                  },
+                  "markup": {
+                    "op": "path",
+                    "from": "markup",
+                    "path": ""
                   }
                 }
               }
@@ -1286,6 +1397,10 @@
                 "commit": {
                   "op": "path",
                   "path": "read.commit"
+                },
+                "markup": {
+                  "op": "path",
+                  "path": "sources.markup"
                 }
               }
             }
@@ -2625,6 +2740,81 @@
                 "code": null,
                 "opens": "build",
                 "project": "0840ef40-0555-92d8-f457-428e88b25df1",
+                "status": "OPENED"
+              }
+            }
+          },
+          {
+            "label": "A repository whose script is named for its markup",
+            "given": {
+              "name": "Start check · markup",
+              "start": "repository",
+              "capabilities": [],
+              "interface": null,
+              "repository": "https://github.com/BPMSoftwareSolutions/fpa-score",
+              "run": null
+            },
+            "answers": {
+              "form": {
+                "says": null
+              },
+              "reached": null,
+              "choose": null,
+              "convert": null,
+              "index": {
+                "code": null,
+                "unpublished": []
+              },
+              "read": {
+                "code": null,
+                "commit": "ab81f4d5f012bedb9813e86d1939cd1b5adf29ac",
+                "sources": 1,
+                "unsafe": null,
+                "scripts": [
+                  "FpaScoreWeb/FpaScoreWeb/Components/Layout/ReconnectModal.razor.js"
+                ],
+                "beside": [
+                  "FpaScoreWeb/FpaScoreWeb/Components/Layout/MainLayout.razor",
+                  "FpaScoreWeb/FpaScoreWeb/Components/Layout/MainLayout.razor.css",
+                  "FpaScoreWeb/FpaScoreWeb/Components/Layout/ReconnectModal.razor",
+                  "FpaScoreWeb/FpaScoreWeb/Components/Layout/ReconnectModal.razor.css"
+                ]
+              },
+              "file": {
+                "code": null,
+                "name": "fpa-score · ab81f4d5",
+                "files": 3,
+                "entry": "FpaScoreWeb/FpaScoreWeb/Components/Layout/ReconnectModal.razor.js",
+                "pageFrom": null
+              },
+              "make": {
+                "code": null,
+                "project": "39b3b8f4-1ce9-ffc0-653c-28a4c1b40723",
+                "status": "KEPT",
+                "command": "arrange-agent-conversation",
+                "named": "Start check · markup",
+                "is": null
+              },
+              "keep": {
+                "code": null,
+                "kept": "YES"
+              },
+              "saved": {
+                "code": null,
+                "same": "YES"
+              },
+              "listed": {
+                "code": null,
+                "listed": "YES"
+              },
+              "opened": null
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "code": null,
+                "opens": "transform",
+                "project": "39b3b8f4-1ce9-ffc0-653c-28a4c1b40723",
                 "status": "OPENED"
               }
             }

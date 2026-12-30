@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 const press = (/** @type {string} */ t) => ({ press: { text: t } });
 
 test('the preview frame presses times over, each press once the circuit the one before started has completed', async () => {
-  const { runFixture } = await import('../../../live-circuit/circuit/kernel/js/project-page.js');
+  const { runFixture } = await import('../../../live-circuit/circuit/kernel/js/project-page.js'), { pagePolicy } = await import('../../../live-circuit/circuit/kernel/js/page-policy.js');
   const completed = [], seenAtPress = [];
   const button = { textContent: '+ Circle', children: [], click() { seenAtPress.push(completed.length); setTimeout(() => completed.push({ source: 'src-main-on-line-225', outcome: 'RETURNED' }), 5); } };
   const caption = { textContent: '\n  Drawing full (64 items) ', attributes: [{ name: 'x', value: '8' }] };
   const document = { querySelector: () => null, querySelectorAll: (/** @type {string} */ s) => (s === 'button' ? [button] : s === 'svg text' ? [caption] : []), body: { querySelectorAll: () => [] } };
-  const api = { count: () => seenAtPress.length }, policy = { reset() {} };
+  const api = { count: () => seenAtPress.length }, policy = pagePolicy({ Element: class {}, document });
   const fx = { given: [{ press: { text: '+ Circle' }, times: 64 }], do: [press('+ Circle')], expect: [{ of: { call: 'count' } }, { of: { selector: 'svg text' } }] };
   const report = await runFixture(fx, { win: { document }, api, drawing: null, policy, completed, pace: 0, repeat: 400 });
   assert.equal(report.error, null);

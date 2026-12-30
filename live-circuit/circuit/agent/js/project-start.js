@@ -146,11 +146,11 @@ export function projectStarts(on) {
       'read-public-source-repository': found(async (step) => {
         const { listRepository } = await import('./github-project.js');
         listing = await listRepository(step.repository, (/** @type {any} */ request) => run(request, (/** @type {string} */ id) => { if (on.now() === page) say(labels.start, id); }));
-        return { commit: listing.repo.commit, sources: listing.paths.length, unsafe: listing.unsafe };
+        return { commit: listing.repo.commit, sources: listing.paths.length, unsafe: listing.unsafe, scripts: listing.paths, beside: listing.beside };
       }),
       'read-public-source-file': found(async (step) => {
         const { githubSnapshot } = await import('./github-project.js');
-        snapshot = await githubSnapshot(listing, { entry: String(form.repoEntry ?? '').trim(), call, current: here,
+        snapshot = await githubSnapshot(listing, { entry: String(form.repoEntry ?? '').trim(), markup: step.markup, call, current: here,
           savedPage: form.repoReuse === false ? null : (/** @type {string} */ name) => savedPage(D, name),
           progress: (/** @type {any} */ file) => say(fill(labels.file, { ...file, commit: step.commit.slice(0, 8) })) });
         return { name: snapshot.name, files: Object.keys(snapshot.files).length, entry: snapshot.entry, pageFrom: snapshot.github.pageFrom ?? null };

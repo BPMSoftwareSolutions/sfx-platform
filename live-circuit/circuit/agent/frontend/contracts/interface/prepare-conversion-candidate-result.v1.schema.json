@@ -83,6 +83,14 @@
      },
      "left": {
       "type": "array"
+     },
+     "names": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "description": "The names the file uses and never declares, which the page it runs in is expected to hold."
      }
     }
    }

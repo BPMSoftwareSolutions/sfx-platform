@@ -1,7 +1,7 @@
 // The IDE links catalogue answers. It never parses or evaluates an attachment.
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { checkDecision } from './qualification.js';
-import { projectRequest, accepts } from '../../kernel/js/page-policy.js';
+import { projectRequest, waitRequest, refusedSteps } from '../../kernel/js/page-policy.js';
 import { languageOf } from './syntax.js';
 
 // A file the frontend reading reads into SEJ: a script or a typed script. Every other file is inventoried as data.
@@ -52,11 +52,7 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
       if (!src || id !== src.id || Object.hasOwn(sources, id) || check(src, 'source').length ||
           !Object.hasOwn(controller.entries, port) || controller.entries[port].async || controller.entries[port].generator)
         throw Error('PAGE_SOURCE ' + path);
-      for (const step of src.steps) {
-        if (!step.provider) continue;
-        const fields = step.expression?.fields;
-        if (step.provider !== 'embody' || !accepts(fields)) throw Error('PAGE_OPERATION ' + path + ' ' + step.name);
-      }
+      for (const step of refusedSteps(src)) throw Error('PAGE_OPERATION ' + path + ' ' + step.name);
       ports[id] = spec;
       sources[id] = src;
       trace[id] = w.trace[id].map(f => ({ ...f, file: path }));
@@ -97,12 +93,13 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
     readings, page: { entry, modules, ...pageHost(kernel, controllerDigest), authority }, inventory, unread, unlinked };
 }
 
-/** What the page's frame runs a project's steps with: the page kernel's own contract and profile, pinned by the controller's digest. */
-export function pageHost(kernel, controllerDigest) {
-  const embody = kernel.hosts.find(h => h.id === 'embody');
-  const contracts = { embody: { request: projectRequest, answer: embody.answer } };
-  const profiles = { embody: { kernel: kernel.kernel.id, profile: kernel.kernel.id + '/embody',
-    entry: 'kernel/js/controller.js#embody', digest: controllerDigest } };
+/** What the page's frame runs a project's steps with: the page kernel's own contract and profile, pinned by the controller's digest. A page that
+ * waits for an answer also has the host its waits go through, and no other request reaches it. */
+export function pageHost(kernel, controllerDigest, waits = false) {
+  const requests = { embody: projectRequest, ...(waits ? { exchange: waitRequest } : {}) }, ids = Object.keys(requests);
+  const contracts = Object.fromEntries(ids.map(id => [id, { request: requests[id], answer: kernel.hosts.find(h => h.id === id).answer }]));
+  const profiles = Object.fromEntries(ids.map(id => [id, { kernel: kernel.kernel.id, profile: kernel.kernel.id + '/' + id,
+    entry: 'kernel/js/controller.js#' + id, digest: controllerDigest }]));
   return { profiles, contracts };
 }
 
@@ -134,8 +131,7 @@ export function linkedPage(D, controllerDigest) {
       const src = world.sources[source], row = controller.entries[port];
       if (!src || seen.has(source) || source !== src.id || !Object.hasOwn(m.lines, source) ||
           !row || row.async || row.generator) throw Error('PAGE_SOURCE');
-      for (const step of src.steps) if (step.provider &&
-          (step.provider !== 'embody' || !accepts(step.expression?.fields))) throw Error('PAGE_OPERATION');
+      if (refusedSteps(src).length) throw Error('PAGE_OPERATION');
       seen.add(source);
       sources[source] = src;
     }

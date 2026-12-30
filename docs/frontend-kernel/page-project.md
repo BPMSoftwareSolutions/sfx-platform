@@ -109,8 +109,20 @@ It uses node-page to run the SEJ. Its only browser provider is the restricted
 It allows SVG geometry, paint, selectors, text, button clicks and pointer
 gestures on SVG elements. The page can inspect pointer coordinates and the
 scale and translation of an SVG screen matrix, hit test within the frame and
-capture the pointer on press. The provider rejects event attributes, navigation,
-HTML injection, network calls and storage. An opaque sandbox and a private
+capture the pointer on press.
+
+A page can open on the markup its import brought. The frame draws only listed
+elements and attributes from it, and nothing in it runs. The page then finds an
+element by its ID, opens and closes a dialog, and listens for events of its own.
+Such an event has a hyphen in its name.
+
+The frame records two kinds of ask and does neither. One is a request to load the
+page again. The other is a call to a library the import doesn't hold. That call
+gets the answer its case gives. Without one, the case stops and names the call.
+
+The provider rejects event attributes, navigation, HTML injection, network calls
+and storage. Those rules, as scenarios, are in the [page project feature](page-project.feature).
+An opaque sandbox and a private
 message port separate it from the signed-in application. Project code follows
 the outermost returned circuit to its source. This trace identifies the callback.
 It does not establish parity.

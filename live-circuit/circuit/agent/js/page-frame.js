@@ -47,6 +47,13 @@ export function pageFrame(host) {
         host()?.append(frame);
       });
     },
+    /** Lay the page out at a desk's size where no one sees it, so what it shows can be told from what it hides. It takes no focus. */
+    apart() {
+      const frame = mine?.frame;
+      if (!frame) return;
+      frame.inert = true;
+      Object.assign(frame.style, { left: '-10000px', top: '0px', width: '1280px', height: '800px' });
+    },
     /** Stand over its pane, cut to what every scrolling window around it shows. With no pane it is out of sight and keeps running.
      * @param {HTMLElement | null} box */
     over(box) {

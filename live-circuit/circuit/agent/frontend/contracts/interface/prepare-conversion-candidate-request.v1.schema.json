@@ -81,6 +81,12 @@
      },
      "left": {
       "type": "array"
+     },
+     "names": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
      }
     }
    },

@@ -1,6 +1,6 @@
 {
  "$schema": "frontend/contracts/resolution-reading.schema.json",
- "about": "The rules that read a revision's facts, the same for any language the reader writes: a port the page binds is a trigger where it is handed to a control or a listener; listeners whose events describe one gesture are one trigger; what a module exports is an entry; and each page action a step performs is an effect of a class, or a read. An action no rule names leaves the effect inventory incomplete.",
+ "about": "The rules that read a revision's facts, the same for any language the reader writes: a port the page binds is a trigger where it is handed to a control or a listener; listeners whose events describe one gesture are one trigger; what a module exports is an entry; and each page action a step performs is an effect of a class, or a read. A call to a library the import does not hold is an ask, and what the browser can answer is listed. An action no rule names leaves the effect inventory incomplete.",
  "bind": "bind",
  "handed": [
   {
@@ -47,7 +47,9 @@
     "setAttribute",
     "append",
     "replaceChildren",
-    "removeAttribute"
+    "removeAttribute",
+    "showModal",
+    "close"
    ]
   },
   {
@@ -62,6 +64,19 @@
    "methods": [
     "setPointerCapture"
    ]
+  },
+  {
+   "class": "page.reload",
+   "methods": [
+    "reload"
+   ]
+  },
+  {
+   "class": "library.ask",
+   "outside": {
+    "read": "read",
+    "of": "globalThis"
+   }
   }
  ],
  "reads": {
@@ -92,6 +107,16 @@
    "push"
   ]
  },
+ "answers": [
+  {
+   "name": "visibilityState",
+   "of": "document",
+   "values": [
+    "visible",
+    "hidden"
+   ]
+  }
+ ],
  "unassigned": [
   {
    "kind": "entry",

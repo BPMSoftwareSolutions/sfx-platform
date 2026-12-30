@@ -15,8 +15,10 @@
   "judge",
   "tool",
   "modules",
+  "markup",
   "features",
-  "rules"
+  "rules",
+  "rounds"
  ],
  "properties": {
   "contractId": {
@@ -101,6 +103,28 @@
    },
    "description": "Each file of the candidate, with its circuits and the lines they were read from."
   },
+  "markup": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "digest",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   }
+  },
   "features": {
    "type": "array",
    "items": {
@@ -125,7 +149,8 @@
    "required": [
     "effects",
     "reads",
-    "gestures"
+    "gestures",
+    "answers"
    ],
    "properties": {
     "effects": {
@@ -136,9 +161,38 @@
     },
     "gestures": {
      "type": "array"
+    },
+    "answers": {
+     "type": "array"
     }
    },
    "description": "The project's rules for reading a step as a change to the page or as a read."
+  },
+  "rounds": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "from",
+     "steps"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     },
+     "steps": {
+      "type": "array"
+     }
+    }
+   }
   }
  }
 }

@@ -28,9 +28,10 @@ Since December 30, Transform starts on a repository that holds only code. Its fi
 3. **Writes the features.** There is one for each function that an event or an outside caller starts. Each says the code doesn't show who uses it or why.
 4. **Keeps the candidate.** Its two documents are kept by digest and read back. The project then saves the index and the provider binding in one edit.
 5. **Compiles each feature** into an unbound scaffold. A scaffold gives no credit for any step.
-6. **Places each step.** The converted page opens out of sight, and each control is pressed twice. What changed says what
-   the control does. The published rule decides, and each step goes under the actions that run it. A step nobody can place
-   is named with its file, its line and the reason.
+6. **Places each step.** The converted page opens out of sight, on the markup its scripts were named for. Each plain
+   control is pressed twice. Where the code chooses between values, each value is tried from every state the page can
+   reach. What changed, and what the code asked for, says what the action does. The published rule decides, and each step
+   goes under the actions that run it. A step nobody can place is named with its file, its line and the reason.
 7. **Runs Transform.** No second press is needed, and the next press uses what was saved.
 
 The [Prepare a conversion candidate feature](../../live-circuit/circuit/agent/frontend/data/interface/prepare-conversion-candidate.v1.feature)
@@ -50,19 +51,35 @@ Those runs were made before stage 6 existed. With it, the same projects came to 
 | Repository | Steps placed | What each control does | Transform's run |
 | --- | --- | --- | --- |
 | tiny-svg-editor at `fe49bb40` | 104 of 104 | One button sets `fill` on the shape. The other changes `transform` again with each press | [`dc903558`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=dc903558-179c-6e68-b5af-f6b034ae94db&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `TRANSFORMED`, 3 scenario circuits |
-| fpa-score at `ab81f4d5` | 0 of 76 | Not decided. Each reason names a line | [`20f2b473`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=20f2b473-23d2-ea9a-4824-4d88f1a80c1e&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `SCENARIO_EVIDENCE_REQUIRED` |
+| fpa-score at `ab81f4d5` | 125 of 125 | The dialog's event, two buttons and `visibilitychange` each choose what to do by the values they read | [`08691c4b`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=08691c4b-e616-73bf-4bdd-e2f1756105bb&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `TRANSFORMED`, 5 scenario circuits |
+| fpa-score, before its markup was imported | 0 of 76 | Not decided. Each reason names a line | [`20f2b473`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=20f2b473-23d2-ea9a-4824-4d88f1a80c1e&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `SCENARIO_EVIDENCE_REQUIRED` |
 | mp3-editor at `a00e534f` | 0 of 6,688 | Not decided. The page stops at an error as it opens, and no action has a named start | [`e03fdd57`](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?run=e03fdd57-78a4-ec82-cd38-5155791b59db&capability=transform-agent&namespace=sidefx%3Acapabilities&at=observe&look=estate), `BINDING_EVIDENCE_REQUIRED` |
 
 tiny-svg-editor is the first repository to reach `TRANSFORMED` from its code alone. The press took 3 minutes.
 Placing the steps took 52 seconds of that, and most of the rest was saving. A later press that finds the same decision
 reads it and presses no control again.
 
+fpa-score is the second. One press on a new import took 6 minutes. The steps were placed after 3 and a half minutes, and
+Transform's own run took the rest. Three things had to change:
+
+- **The import brings the markup.** `ReconnectModal.razor.js` looks up elements that `ReconnectModal.razor` declares, so
+  that file now comes with it. Import the repository again to get this. An older project keeps what it has.
+- **Names the page provides are read.** The code calls `Blazor`, which it never declares. The reader used to set those
+  lines aside, so 4 ranges and 49 steps were missing. It now reads all 125 steps.
+- **Each value is tried.** The page was tried 80 times over three rounds. No reload happened and `Blazor` was never
+  called. Each case records what was asked for. The library's answers are true, false and an error.
+
 **What stays open:**
 
-- **The page's frame runs a small part of what a browser can.** It refuses `document.getElementById`,
-  `document.visibilityState` and dialogs, so fpa-score can't open in it. A page that can't open can't be pressed.
-- **Some steps have no rule that says whether they change the page.** `showModal` and `reload` are two. Their actions stay
-  open until [`reading.json`](../../live-circuit/circuit/agent/frontend/data/resolution/reading.json) has one.
+- **The page's frame runs a small part of what a browser can.** It refuses storage, network calls, timers, canvas and
+  audio, so mp3-editor can't open in it. A page that can't open can't be pressed.
+- **Only markup named for a script is imported.** `ReconnectModal.razor` comes with `ReconnectModal.razor.js`. A page's
+  `index.html` doesn't come with its `main.js`, so elements it declares are named as missing.
+- **The page's own styles aren't loaded.** A button that a style would hide still counts as shown, and is tried.
+- **A choice needs a rule.** An action that reads more of a library's answer than whether it is true stays open. So does
+  one that chooses between more than four things.
+- **Some steps have no rule that says whether they change the page.** Their actions stay open until
+  [`reading.json`](../../live-circuit/circuit/agent/frontend/data/resolution/reading.json) has one.
 - **A press shows what a control does, not why.** Each feature still says the code doesn't show who uses it or why.
 - **The opening file has to do something.** The agent binds a repository only when its opening file runs code as it opens.
   `js/helpers.js` only shares functions, so the agent answered `BINDING_EVIDENCE_REQUIRED`.

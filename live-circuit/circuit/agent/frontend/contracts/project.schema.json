@@ -86,7 +86,7 @@
       ],
       "properties": {
        "path": {
-        "$ref": "#/$defs/file"
+        "$ref": "#/$defs/source"
        },
        "digest": {
         "type": "string",
@@ -477,6 +477,7 @@
    "pattern": "^[a-z][a-z0-9-]*$",
    "maxLength": 80
   },
+  "source": { "type": "string", "description": "A script, or the markup a script is named for.", "pattern": "^([A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:m?[jt]s|razor|cshtml|html?)$" },
   "file": {
    "type": "string",
    "pattern": "^([A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.m?[jt]s$"

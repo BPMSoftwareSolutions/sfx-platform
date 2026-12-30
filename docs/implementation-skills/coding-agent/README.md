@@ -878,14 +878,21 @@ uses what was saved. To change what counts as an action, or the words of a writt
 feature, never the page.
 
 Where each step of that candidate belongs is decided by [Place every step of the code](../../../live-circuit/circuit/agent/frontend/data/interface/place-code-steps.v1.feature)'s
-own circuit, `agent/js/place-code-steps.sej.json`, the same way. It opens the converted page in the page's own frame and
-presses each control twice. It then offers four explanations of each press, and the published
+own circuit, `agent/js/place-code-steps.sej.json`, the same way. It opens the converted page in the page's own frame, on
+the markup the import brought. It presses each plain control twice. Where the code chooses between values, it makes a
+case for each value, from each state of the page it can reach. It answers `MORE_TO_TRY` while a new state is left, and
+`agent/js/step-decisions.js` hands back what it returned. It then offers explanations of each action, and the published
 `transform-resolve-action-set` says which one stands. `agent/js/step-decisions.js` answers its providers in the page and
 saves the decision beside the candidate, as `decision.json`. Only a decision that placed every step is sent with a run.
 Any other is shown with what is open, and Transform still answers `SCENARIO_EVIDENCE_REQUIRED`. To change how a press is
 explained, change the rules in that feature. To let the frame run more of an imported page, change
 `kernel/js/page-policy.js`. To let a new step count as a change or a read, add it to
-`agent/frontend/data/resolution/reading.json`.
+`agent/frontend/data/resolution/reading.json`. The values the browser itself can answer, such as `visibilityState`, are
+in the same file, under `answers`.
+
+Which markup an import brings is decided in [Start a project](../../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature),
+under *Bring the markup a script is named for*. A project imported before that rule keeps what it has. Import it again to
+bring its markup.
 
 ## Replace the page's circuits, one feature at a time
 
