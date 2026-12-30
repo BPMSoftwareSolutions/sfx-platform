@@ -26,7 +26,7 @@ function played(id, window) {
   assert.ok(!shellHtml(D, at).includes(COMMAND), 'the command is not on the screen before a press waits for it');
   return at;
 }
-// The two ways the page adds to what was said without a press of the view's (js/page.js needPress).
+// The two ways the page adds to what was said without a press of the view's (js/project-place.js).
 const waited = (/** @type {any} */ s, n = need, lacks = [COMMAND]) => waitedOn(D, s, n, n.title, lacks);
 const differed = (/** @type {any} */ s, observed = 'OBSERVED-VALUE') => foldAnswer(s, s, { need: need.id, by: COMMAND,
   answer: { contract: 'observed.v1', value: { answer: observed } }, predicted: { contract: 'expected.v1', value: { answer: 'EXPECTED-VALUE' } } },

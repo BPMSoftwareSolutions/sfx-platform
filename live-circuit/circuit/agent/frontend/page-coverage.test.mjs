@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { inlined, problems } from '../../contract-check.js';
+import { WORKED_OUT } from '../../sej/js/feature.js';
 import { HEADER, callsIn, contractsOf, featuresOf, headerOf, json, kept, rangesOf, read, schemaOf } from './interface-binding.mjs';
 
 const binding = json('frontend/data/interface/page.binding.json'), page = read('../retirement/agent/js/page.js'), lines = page.replace(/\n$/, '').split('\n');
@@ -116,7 +117,8 @@ for (const id of ['converse-with-agent.v1', 'inspect-conversion.v1', 'work-in-pr
   test(`${id} is whole: every scenario has its steps and its providers, and every provider and outcome is declared`, () => {
     const spec = features.get(id);
     assert.equal(spec?.id, id);
-    const declared = spec.providers.map((/** @type {any} */ p) => p.id), used = new Set(spec.scenarios.flatMap((/** @type {any} */ s) => s.providers));
+    // A step the feature's own rules work out is the circuit itself: nobody declares it, and no caption names it.
+    const declared = new Set(spec.providers.filter((/** @type {any} */ p) => p.spec !== WORKED_OUT).map((/** @type {any} */ p) => p.id)), used = new Set(spec.scenarios.flatMap((/** @type {any} */ s) => s.providers));
     assert.deepEqual([...used].sort(), [...declared].sort(), 'the providers declared are the ones the scenarios name');
     assert.equal(new Set(spec.scenarios.map((/** @type {any} */ s) => s.id)).size, spec.scenarios.length, 'no scenario is named twice');
     for (const s of spec.scenarios) for (const part of ['given', 'when', 'then']) assert.ok(s[part].length, `${s.id} has no ${part}`);

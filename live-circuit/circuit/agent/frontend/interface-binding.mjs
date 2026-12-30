@@ -175,17 +175,18 @@ function reached(href, name, seen, unknown) {
   seen.add(href + '#' + name);
   const mod = moduleOf(href), text = mod.functions.get(name);
   if (text === undefined) return [];
-  return [...asksOf(text, `${href.split('/').pop()}#${name}`, unknown), ...namesIn(text).flatMap((n) => (n === name ? [] : mod.functions.has(n) ? reached(href, n, seen, unknown)
+  return [...asksOf(text, `${href.split('/').pop()}#${name}`, unknown), ...heldIn(text), ...namesIn(text).flatMap((n) => (n === name ? [] : mod.functions.has(n) ? reached(href, n, seen, unknown)
     : mod.imports.has(n) ? reached(/** @type {any} */ (mod.imports.get(n))[1], /** @type {any} */ (mod.imports.get(n))[0], seen, unknown) : []))];
 }
 /** The names a piece of code uses. One inside a quoted reference ('page-provider.js#runRequest') is a word, not a call. @param {string} text */
 const namesIn = (text) => [...new Set([...text.replace(/'[\w./-]+\.js#\w+'/g, "''").matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\b/g)].map((m) => m[1]))];
-/** What the page asks for through a value it holds, not an imported name. @type {[RegExp, string[]][]} */
+/** What the page, or a module it hands its client to, asks for through a value it holds, not an imported name. @type {[RegExp, string[]][]} */
 const HELD = [
   [/\bfetched\(INDEX\)/, ['host-catalog-index']], [/\bfetched\(ACTIVE\)/, ['host-catalog-active']],
   [/\bprojectCommands\([^)]*\)\.keep\(/, ['send-agent-message']], [/\bprojectCommands\([^)]*\)\.start\(/, servedBy().map((/** @type {any} */ s) => s.id)],
   [/\bOUTPUT_PATH\(/, ['run-reads']], [/\brunBuilt\(/, ['run-scenario-circuit']], [/\bm\.runCircuits\b/, ['run-reads', 'estate-circuits']],
 ];
+const heldIn = (/** @type {string} */ text) => HELD.filter(([r]) => r.test(text)).flatMap(([, ids]) => ids);
 /**
  * The providers a range of the page calls: by a path or a command its own code names, or through a function of a module it hands its
  * client to. A helper of the page's own answers for its calls in its own range.
@@ -195,7 +196,7 @@ const HELD = [
 export function callsIn(text, within, page, unknown = new Set()) {
   const t = code(text), imports = new Map([...importsOf(page, JS), ...importsOf(text, JS)]), seen = new Set();
   const own = within.map((n) => `page.js#${n}`), where = own.find((w) => Object.keys(ADMITS).some((k) => k.startsWith(w + ' ')) || AT[w]) ?? own[0] ?? 'page.js#';
-  return [...new Set([...asksOf(t, where, unknown), ...HELD.filter(([r]) => r.test(t)).flatMap(([, ids]) => ids),
+  return [...new Set([...asksOf(t, where, unknown), ...heldIn(t),
     ...namesIn(t).flatMap((n) => { const from = imports.get(n); return from ? reached(from[1], from[0], seen, unknown) : []; })])].sort();
 }
 

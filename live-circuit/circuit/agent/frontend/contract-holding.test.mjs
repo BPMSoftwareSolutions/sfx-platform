@@ -19,7 +19,11 @@ import { startRequest } from '../js/ide.js';
 import { runBatch } from '../js/remaining.js';
 import { keepSnapshot } from '../js/github-project.js';
 import { projectFilePresses } from '../js/project-file-presses.js';
+import { projectPlace } from '../js/project-place.js';
 import { projectStarts } from '../js/project-start.js';
+import { initial as resolutionInitial } from '../js/resolution-view.js';
+import { servedOf } from '../js/served.js';
+import { bundle } from './resolution-design.mjs';
 import { CONVERTER, convertEstate, estateChoices } from '../js/estate-project.js';
 import { estatePort } from '../js/page-provider.js';
 import { pageRuns } from '../js/page-runs.js';
@@ -434,28 +438,28 @@ test('a review is held before it is kept: one that doesn’t hold keeps nothing 
 // ------------------------------------------------------------------ a project's place, its files and its runs
 
 test('a press in a project is held before anything is admitted, and the reason stands where it says what it waits for', async () => {
-  const s = { view: 'build', scene: 'x' }, waited = /** @type {any[]} */ ([]), applied = /** @type {string[]} */ ([]);
-  const press = async (/** @type {string} */ t, /** @type {string[]} */ served, /** @type {any} */ p, /** @type {any} */ moves = null) => {
-    const D = { project: { id: 'p-1' }, served, missing: { need: ['keep-layout', 'HTTP_503'] }, needs: [{ id: 'need', title: 'Need' }] }, fk = { D: { resolution: D }, S: { resolution: s } };
-    const run = ofPage(['needPress'], { fk, holder: p.holder, ...H, readServed: async () => {}, codeOf: (/** @type {any} */ e) => e.message, fixturesKept: (/** @type {any} */ _, /** @type {any} */ __, /** @type {any} */ x) => x, showProject: (/** @type {any} */ _, /** @type {any} */ x) => waited.push(x.lacks ?? x), keepLayout() {}, catalogued: () => [],
-      resolution: { waitedOn: (/** @type {any} */ _, /** @type {any} */ x, /** @type {any} */ __, /** @type {any} */ ___, /** @type {string[]} */ lacks) => ({ ...x, lacks }), apply: (/** @type {any} */ _, /** @type {any} */ x, /** @type {string} */ k) => { applied.push(k); return { ...x, done: k }; } } });
-    const pressed = run.needPress(D, t, 'need');
-    if (moves) fk.S.resolution = moves;
+  const live = bundle(), COMMAND = 'keep-workspace-layout', view = (/** @type {any} */ s) => JSON.stringify(s.said);
+  const press = async (/** @type {string} */ t, /** @type {string[]} */ published, /** @type {any} */ p, /** @type {any} */ moves = null) => {
+    // The page's own data and rules, on a live project: what the catalogue publishes and what is sent are stood in.
+    const D = { ...live, takes: { transform: [] }, active: published, ...servedOf({ needs: live.needs, experience: live.experience, active: new Set(published) }) }, s = resolutionInitial(D, 'arrange');
+    const fk = { D: { resolution: D }, S: { resolution: s } }, sent = /** @type {string[]} */ ([]), drawn = /** @type {any[]} */ ([]);
+    const place = projectPlace({ now: () => fk, turn: () => 0, address: () => ({ screen: 'ide', project: 'p-1' }), docked: () => true, holder: p.holder, listed: async () => published.map((id) => ({ id })), routed: async () => { sent.push(t); return {}; },
+      call: async () => { sent.push(t); return { status: 503, body: {} }; }, stream: async () => {}, show: (/** @type {any} */ _, /** @type {any} */ x) => drawn.push(x), draw() {}, files: { fixturesKept: (/** @type {any} */ _, /** @type {any} */ __, /** @type {any} */ x) => x } });
+    const pressed = place(t);
+    if (moves) fk.S.resolution = { ...s, ...moves };
     await pressed;
+    return { x: drawn.at(-1), draws: drawn.length, sent, was: s };
   };
-  const p = page();
-  await press('build:' + 'x'.repeat(300), ['need'], p);
-  assert.deepEqual(waited.pop(), [`${REQUEST_DEPARTS} · press: longer than 300`]);
-  assert.deepEqual(applied, []);
-  await press('build:run', ['need'], p);
-  assert.equal(waited.pop().done, 'build:run');
-  await press('build:run', [], p);
-  assert.deepEqual(p.told, []);
-  assert.deepEqual(applied, ['build:run', 'build:run']);
+  const p = page(), long = await press('lay:save:' + 'x'.repeat(300), [], p);
+  assert.ok(view(long.x).includes(`${REQUEST_DEPARTS} · press: longer than 300`), view(long.x));
+  assert.deepEqual([long.sent, long.draws, long.x.lay], [[], 1, long.was.lay], 'it was refused before anything was done');
+  const waits = await press('lay:save:mine', [], p);
+  assert.ok(view(waits.x).includes(COMMAND), view(waits.x));
+  assert.deepEqual([waits.sent, p.told], [[], []]);
   // The page may move while the contract is read: the press is taken on what the page is then, never dropped.
-  waited.length = 0;
-  await press('build:run', ['need'], page(), { ...s, moved: true });
-  assert.deepEqual(waited.map((x) => [x.done, x.moved]), [['build:run', true]]);
+  const moved = await press('lay:save:mine', [], page(), { moved: true });
+  assert.equal(moved.x.moved, true);
+  assert.ok(view(moved.x).includes(COMMAND));
 });
 
 test('a request sent twice while its ticker is held is run once, and its report comes back as it was', async () => {

@@ -19,10 +19,12 @@
    },
    {
     "side": "backend",
-    "says": "The published reads answer the project’s files and the commands the catalogue publishes.",
+    "says": "The published reads answer the project’s files and the commands the catalogue publishes. The runner answers a press the catalogue serves.",
     "by": [
      "read-agent-project",
-     "host-catalog-index"
+     "host-catalog-index",
+     "host-catalog-active",
+     "run-scenario-circuit"
     ]
    }
   ],
@@ -37,7 +39,9 @@
    "consumes": [
     "agent-project-code.v1",
     "host-catalog-list.v1",
-    "workspace-arrangement.v1"
+    "workspace-arrangement.v1",
+    "active-host-catalog.v1",
+    "scenario-run.v1"
    ],
    "produces": [
     "project-place-request.v1",
@@ -50,6 +54,7 @@
     "walk-back",
     "change-theme",
     "wait-for-command",
+    "agent-window",
     "answer-differs"
    ],
    "given": [
@@ -70,7 +75,7 @@
    ],
    "proven": {
     "by": "render",
-    "says": "workspace-unopened.test.mjs opens the page on a workspace that fails, then opens it again. work-in-project.test.mjs draws each answer. Two cases fail today and are kept as open: Build shows neither a waiting command nor a differing answer."
+    "says": "workspace-unopened.test.mjs opens the page on a workspace that fails, then opens it again. work-in-project.test.mjs draws each answer. Each case of the feature is a run kept from the app, and circuits.test.mjs runs it again."
    }
   },
   {
@@ -170,6 +175,69 @@
    "proven": {
     "by": "render",
     "says": "api-catalogue/js/publication.js refuses a listing that departs from this contract."
+   }
+  },
+  {
+   "id": "host-catalog-active",
+   "word": "Active catalogue",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-place-request.v1"
+   ],
+   "produces": [
+    "active-host-catalog.v1"
+   ],
+   "serves": [
+    "wait-for-command"
+   ],
+   "given": [
+    "the active catalogue"
+   ],
+   "when": [
+    "a press binds a port"
+   ],
+   "then": [
+    "its manifest and each capability’s document are answered with their digests"
+   ],
+   "never": [
+    "admit a run"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Each digest is worked out again before a port is bound (api-catalogue/js/publication.js)."
+   }
+  },
+  {
+   "id": "run-scenario-circuit",
+   "word": "Scenario runner",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-place-request.v1"
+   ],
+   "produces": [
+    "scenario-run.v1"
+   ],
+   "serves": [
+    "answer-differs"
+   ],
+   "given": [
+    "a command the catalogue publishes and the request that press makes"
+   ],
+   "when": [
+    "the engineer presses it"
+   ],
+   "then": [
+    "the answer comes back, to be compared with the one expected"
+   ],
+   "never": [
+    "pass an answer that differs",
+    "answer a call the fixture does not record"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "scenario-evidence.test.mjs runs saved fixtures through the kernel to the outcomes they declare."
    }
   }
  ]

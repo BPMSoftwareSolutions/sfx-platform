@@ -158,7 +158,7 @@ The earlier drafts stay as design examples: [inspection](inspect-conversion.feat
 - **The same messages in Transform and Verify.** They were drawn in the agent's window, which is folded to its edge until something opens it. It now slides out for them too.
 - **A message that outlived its press.** In Build it now goes with the next press that moves the work on.
 
-The [cases](../../live-circuit/circuit/agent/frontend/work-in-project.test.mjs) draw each view from the design's data. The running app was not checked.
+The [cases](../../live-circuit/circuit/agent/frontend/work-in-project.test.mjs) draw each view from the design's data. On December 30, waiting presses in Build and Assembly were [tried in the signed-in app](#keep-my-place-from-its-scenarios-december-30). Each named the command it waits for.
 
 ## Upstream: who depends on it
 
@@ -229,7 +229,7 @@ These went with it, and nothing replaces them:
 
 ## Converting it
 
-The page runs from SEJ: 442 circuits, written by the rule reader from `page.js`, with nothing left as code. Four features have their own circuit in place of 147 more: [Arrange workspace](#arrange-workspace-from-its-scenarios), [Run page](#run-page-from-its-scenarios), [Start a project](#start-a-project-from-its-scenarios) and [View a project file](#view-a-project-file-from-its-scenarios). Its code is out of the page and kept in `retirement/`, where it changes only when a feature's own circuit takes its place. The browser asks for `page.js` at the same address and gets three lines that open [`page.sej.json`](../../live-circuit/circuit/agent/js/page.sej.json) on the frontend kernel. No caller changed.
+The page runs from SEJ: 410 circuits, written by the rule reader from `page.js`, with nothing left as code. Five features have their own circuit in place of 179 more: [Arrange workspace](#arrange-workspace-from-its-scenarios), [Run page](#run-page-from-its-scenarios), [Start a project](#start-a-project-from-its-scenarios), [View a project file](#view-a-project-file-from-its-scenarios) and [Keep my place](#keep-my-place-from-its-scenarios-december-30). Its code is out of the page and kept in `retirement/`, where it changes only when a feature's own circuit takes its place. The browser asks for `page.js` at the same address and gets three lines that open [`page.sej.json`](../../live-circuit/circuit/agent/js/page.sej.json) on the frontend kernel. No caller changed.
 
 An earlier version of this record said the reader left 439 places as code and 47 dependencies unresolved. That was wrong. Three browser names stopped the reader (`KeyboardEvent`, `HTMLDetailsElement` and `WheelEvent`), it fell back to a form meant for libraries, and that form's gaps were counted as the page's. The files a page imports don't have to be SEJ first.
 
@@ -267,12 +267,12 @@ The page document names what the page may reach, and the kernel refuses the rest
 
 ### What it doesn't do yet
 
-- **The circuits follow the code, not a design.** Each is a function of `page.js` step by step, about 196,000 lines of SEJ for 3,372 of code. 254 of the 431 serve one feature. 177 serve several, and the largest, `frontendRead`, serves eight.
+- **The circuits follow the code, not a design.** Each is a function of `page.js` step by step, about 171,000 lines of SEJ for 3,121 of code. 233 of the 410 serve one feature. 177 serve several.
 - **The features share one state.** Of the 89 names the circuits keep, 66 are used by more than one group of features.
-- **No approval is recorded**, for this or for the eight pieces below.
+- **No approval is recorded**, for this or for the nine pieces below.
 - **The step that splits the reader's answer into documents is now a tool.** Arrange workspace and Run page were placed by a script outside the repository. [Replace a feature's circuits](../../tools/page-circuits/features/replace-page-circuits.v1.feature) does it by rule. Given the page as it stood before each, it wrote 21 of the 22 files byte for byte. The other, `page.sej.json`, differs only in the digests of files that have changed since. [How to use it](../implementation-skills/coding-agent/README.md#replace-the-pages-circuits-one-feature-at-a-time).
 
-Eight pieces stand on their own:
+Nine pieces stand on their own:
 
 | Piece | SEJ | Written from |
 | --- | --- | --- |
@@ -284,8 +284,9 @@ Eight pieces stand on their own:
 | Whether a run starts, and what it came to | [`run-page.sej.json`](../../live-circuit/circuit/agent/js/run-page.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature), the same way |
 | What a project is made from, and why there is none | [`start-project.sej.json`](../../live-circuit/circuit/agent/js/start-project.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature), the same way |
 | What a press on a project’s file comes to, and why it stops | [`view-project-file.sej.json`](../../live-circuit/circuit/agent/js/view-project-file.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature), the same way |
+| Where a project stands: opened, gone back to, or waiting | [`work-in-project.sej.json`](../../live-circuit/circuit/agent/js/work-in-project.sej.json) | [Its feature](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature), the same way |
 
-Seven of the eight are written from a feature, with no code. That is how to redesign the rest: take one responsibility at a time, give it its own feature and state, and take its circuits out of the page. [The objects the page can share](agent-page-shared-objects-2026-12-29.md) names the decisions to take first.
+Eight of the nine are written from a feature, with no code. That is how to redesign the rest: take one responsibility at a time, give it its own feature and state, and take its circuits out of the page. [The objects the page can share](agent-page-shared-objects-2026-12-29.md) names the decisions to take first.
 
 ### Arrange workspace, from its scenarios
 
@@ -351,7 +352,7 @@ On December 29, one circuit written from [the View a project file feature](../..
 - **The browser's part is code.** [`project-file-presses.js`](../../live-circuit/circuit/agent/js/project-file-presses.js) answers the circuit's providers for the signed-in engineer. It is 536 lines, and `page.js` is 571 shorter, so the client has 41 fewer lines of JavaScript in all.
 - **The cases are recorded runs.** They were made in the signed-in app on staging. 14 of the 65 scenarios have one, 17 cases in all. Keeping a provider's binding has only a refusal, so its success isn't proven by a case.
 - **Every scenario was then tried live.** The results are below.
-- **Three circuits stay with other features.** `frontendRead`, `projectPress` and `projectVerb` also open, press and run whole projects. They go with [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature). The editor's menus, caret and scrolling still follow the code.
+- **Two circuits stay with other features.** `projectPress` and `projectVerb` also press and run whole projects. Opening one now belongs to [Keep my place](#keep-my-place-from-its-scenarios-december-30). The editor's menus, caret and scrolling still follow the code.
 
 #### Every scenario in the signed-in app, December 30
 
@@ -413,3 +414,28 @@ fpa-score's reconnect dialog stopped at every stage. It now ends `TRANSFORMED`, 
 | [Page project](page-project.feature) | The frame opens on the page's own markup, runs its dialog and its events, and answers for a library it doesn't hold |
 
 [What a Transform press does now](../transform-agent/README.md#what-a-press-does-now) has the run and what is still open.
+
+### Keep my place, from its scenarios, December 30
+
+One circuit written from [Keep my place while I work in a project](../../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature) decides where a project stands. It is asked when an engineer opens a project's address, goes back, changes the theme, opens or closes the agent, moves a window, or presses something that needs a command. It decides what is read, whether the press goes on, whether the windows are put back or kept, and what is said when something stands in the way. The page has 32 fewer circuits.
+
+- **Five ways in became one.** Opening, Back, the theme, the agent's window and a waiting press each had their own code in `page.js`. Each now asks the circuit.
+- **The browser's part is code.** [`project-place.js`](../../live-circuit/circuit/agent/js/project-place.js) answers the circuit's providers. It is 359 lines, and `page.js` is 289 shorter, so the client has 70 more lines of JavaScript, 48 of them code. Reading a saved project and laying out its workspace moved there as they were. They serve View a project file, Run page and Start a project, and are not circuits yet.
+- **Two lines that did nothing are gone.** Assembly and Rules each fill their window, yet each showed a line to drag at its lower edge. Dragging it kept a size and moved nothing. Only the agent's window holds two panels, the evidence above the conversation, and only it now shows the line.
+- **The page tool keeps the line map right.** When a change rewrote the first line of a range, the map still named the old one. It now names the line as it reads.
+- **The cases are recorded runs.** Ten were made in the signed-in app on staging, for eight of the 10 scenarios.
+
+| Scenario | What the signed-in app did | Case |
+| --- | --- | --- |
+| Open a project at its address | The bars stood while the project was held unread. It opened in Rules, as the address said, and sent nothing. | 2 |
+| See why something could not be read | The read was answered 503 in the test's own tab. The page named `ESTATE_UNREACHABLE` and showed no project. | 1 |
+| See why a project's workspace couldn't be opened | A kept layout was damaged in the test's own tab. The page said why, what is safe and that nothing waits to be saved. Try again opened it once the layout was put back. | 2 |
+| Go back to the view I came from | Back went from Assembly to Rules and read nothing again. Between projects, Back and Forward opened the right one. | 1 |
+| Change the theme without losing my place | An edit, its selection and its scroll position stayed, and so did what was typed in the running application's request. Nothing was sent. | 1 |
+| Find the windows where I left them | A hidden window was still hidden when the project opened again. | 1 |
+| Resize the panels inside a window | The evidence went from 440 to 330 pixels and kept that size when the project opened again. | None: the shared splitter does it, not the circuit |
+| Open and close the agent from the shell | The window opened and closed, and what was said was there when it opened again. In Build, the Inspector came and went the same way. | 1 |
+| Wait for a command that isn't published | Save layout, coverage, generated fixtures and a language view each named the command they wait for and started nothing. | 1 |
+| See an answer that differs from the one expected | Not tried: the catalogue publishes none of the commands these presses send. | None |
+
+A layout damaged on the device stops every project from opening there until it is cleared, and Try again can't clear it. The page has always done this. It is not fixed here.

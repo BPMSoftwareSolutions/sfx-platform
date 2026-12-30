@@ -325,7 +325,7 @@
      {"name":"when-1","expression":{"op":"structural-equals","left":{"op":"path","path":"docOf"},"right":{"op":"literal","value":{"absent":true}}}},
      {
       "name": "bind-2",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-148","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-146","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
       "when": {"op":"path","path":"when-1"}
      },
@@ -343,7 +343,7 @@
       "expression": {"op":"object","fields":{"action":"raise","port":"call","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"path"}}}]}}},
       "provider": "embody"
      },
-     {"name":"bind-5","expression":{"op":"object","fields":{"action":"bind","port":"on-line-149","captures":{"op":"object","fields":{}}}},"provider":"embody"},
+     {"name":"bind-5","expression":{"op":"object","fields":{"action":"bind","port":"on-line-147","captures":{"op":"object","fields":{}}}},"provider":"embody"},
      {
       "name": "method-6",
       "expression": {
@@ -751,7 +751,7 @@
      },
      {
       "name": "bind-5",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-302","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-300","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
       "when": {"op":"path","path":"when-3"}
      },
@@ -772,13 +772,13 @@
      },
      {
       "name": "bind-7",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-302-2","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-300-2","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
       "when": {"op":"path","path":"when-3"}
      },
      {
       "name": "bind-8",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-302-3","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-300-3","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
       "when": {"op":"path","path":"when-3"}
      },
@@ -971,7 +971,7 @@
      {"name":"take-6","expression":{"op":"object","fields":{"action":"take","name":"outputQueue"}},"provider":"embody","when":{"op":"path","path":"when-5"}},
      {
       "name": "bind-7",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-318","captures":{"op":"object","fields":{"run":{"op":"path","path":"run"}}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-316","captures":{"op":"object","fields":{"run":{"op":"path","path":"run"}}}}},
       "provider": "embody",
       "when": {"op":"path","path":"when-5"}
      },
@@ -1125,12 +1125,12 @@
     "steps": [
      {
       "name": "bind-1",
-      "expression": {"op":"object","fields":{"action":"bind","port":"while-line-324","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"while-line-322","captures":{"op":"object","fields":{}}}},
       "provider": "embody"
      },
      {
       "name": "bind-2",
-      "expression": {"op":"object","fields":{"action":"bind","port":"repeat-line-324","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"repeat-line-322","captures":{"op":"object","fields":{}}}},
       "provider": "embody"
      },
      {
@@ -1242,7 +1242,7 @@
      },
      {
       "name": "bind-13",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-341","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-339","captures":{"op":"object","fields":{}}}},
       "provider": "embody",
       "when": {"op":"path","path":"when-3"}
      },
@@ -1272,10 +1272,10 @@
       "expression": {"op":"if","when":{"op":"path","path":"test-2"},"then":{"op":"path","path":"keep-15.value.item"},"else":{"op":"path","path":"take-1.value.item"}}
      },
      {"name":"take-17","expression":{"op":"object","fields":{"action":"take","name":"programEngine"}},"provider":"embody"},
-     {"name":"bind-18","expression":{"op":"object","fields":{"action":"bind","port":"on-line-342","captures":{"op":"object","fields":{}}}},"provider":"embody"},
+     {"name":"bind-18","expression":{"op":"object","fields":{"action":"bind","port":"on-line-340","captures":{"op":"object","fields":{}}}},"provider":"embody"},
      {
       "name": "bind-19",
-      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-342-2","captures":{"op":"object","fields":{}}}},
+      "expression": {"op":"object","fields":{"action":"bind","port":"on-line-340-2","captures":{"op":"object","fields":{}}}},
       "provider": "embody"
      },
      {
@@ -4109,8 +4109,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-148": {
-    "id": "agent-page-on-line-148",
+   "agent-page-on-line-146": {
+    "id": "agent-page-on-line-146",
     "serves": {
      "hold-document.v1": {"request":"held-document-request.v1","outcome":"held-document.v1","scenarios":["answer-departs","contract-unread","document-holds"]},
      "read-answer.v1": {
@@ -4119,7 +4119,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-148 on the page instance that owns this port.",
+    "intent": "Run on-line-146 on the page instance that owns this port.",
     "given": [{"name":"body"}],
     "steps": [
      {"name":"completion-1","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"body"}}}},
@@ -4141,8 +4141,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-149": {
-    "id": "agent-page-on-line-149",
+   "agent-page-on-line-147": {
+    "id": "agent-page-on-line-147",
     "serves": {
      "hold-document.v1": {"request":"held-document-request.v1","outcome":"held-document.v1","scenarios":["answer-departs","contract-unread","document-holds"]},
      "read-answer.v1": {
@@ -4151,7 +4151,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-149 on the page instance that owns this port.",
+    "intent": "Run on-line-147 on the page instance that owns this port.",
     "given": [],
     "steps": [
      {"name":"completion-1","expression":{"op":"object","fields":{"kind":"return","value":null}}},
@@ -4173,8 +4173,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-302": {
-    "id": "agent-page-on-line-302",
+   "agent-page-on-line-300": {
+    "id": "agent-page-on-line-300",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4183,7 +4183,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-302 on the page instance that owns this port.",
+    "intent": "Run on-line-300 on the page instance that owns this port.",
     "given": [{"name":"r"}],
     "steps": [
      {
@@ -4210,8 +4210,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-302-2": {
-    "id": "agent-page-on-line-302-2",
+   "agent-page-on-line-300-2": {
+    "id": "agent-page-on-line-300-2",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4220,7 +4220,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-302 on the page instance that owns this port.",
+    "intent": "Run on-line-300 on the page instance that owns this port.",
     "given": [{"name":"r"}],
     "steps": [
      {"name":"read-1","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"r"},"name":"emblems"}},"provider":"embody"},
@@ -4263,8 +4263,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-302-3": {
-    "id": "agent-page-on-line-302-3",
+   "agent-page-on-line-300-3": {
+    "id": "agent-page-on-line-300-3",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4273,7 +4273,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-302 on the page instance that owns this port.",
+    "intent": "Run on-line-300 on the page instance that owns this port.",
     "given": [],
     "steps": [
      {"name":"record-1","expression":{"op":"object","fields":{"action":"record","parts":{"op":"array","items":[]}}},"provider":"embody"},
@@ -4296,8 +4296,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-318": {
-    "id": "agent-page-on-line-318",
+   "agent-page-on-line-316": {
+    "id": "agent-page-on-line-316",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4306,7 +4306,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-318 on the page instance that owns this port.",
+    "intent": "Run on-line-316 on the page instance that owns this port.",
     "given": [{"name":"x"},{"name":"captures","type":"object"}],
     "steps": [
      {"name":"read-1","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"x"},"name":"run"}},"provider":"embody"},
@@ -4330,8 +4330,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-while-line-324": {
-    "id": "agent-page-while-line-324",
+   "agent-page-while-line-322": {
+    "id": "agent-page-while-line-322",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4340,7 +4340,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run while-line-324 on the page instance that owns this port.",
+    "intent": "Run while-line-322 on the page instance that owns this port.",
     "given": [],
     "steps": [
      {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"reading"}},"provider":"embody"},
@@ -4401,8 +4401,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-repeat-line-324": {
-    "id": "agent-page-repeat-line-324",
+   "agent-page-repeat-line-322": {
+    "id": "agent-page-repeat-line-322",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4411,7 +4411,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run repeat-line-324 on the page instance that owns this port.",
+    "intent": "Run repeat-line-322 on the page instance that owns this port.",
     "given": [],
     "steps": [
      {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"outputQueue"}},"provider":"embody"},
@@ -4459,7 +4459,7 @@
       },
       "provider": "embody"
      },
-     {"name":"bind-10","expression":{"op":"object","fields":{"action":"bind","port":"on-line-327","captures":{"op":"object","fields":{}}}},"provider":"embody"},
+     {"name":"bind-10","expression":{"op":"object","fields":{"action":"bind","port":"on-line-325","captures":{"op":"object","fields":{}}}},"provider":"embody"},
      {
       "name": "method-11",
       "expression": {
@@ -4486,8 +4486,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-341": {
-    "id": "agent-page-on-line-341",
+   "agent-page-on-line-339": {
+    "id": "agent-page-on-line-339",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4496,7 +4496,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-341 on the page instance that owns this port.",
+    "intent": "Run on-line-339 on the page instance that owns this port.",
     "given": [{"name":"given-1"}],
     "steps": [
      {"name":"read-1","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"given-1"},"name":0}},"provider":"embody"},
@@ -4587,8 +4587,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-342": {
-    "id": "agent-page-on-line-342",
+   "agent-page-on-line-340": {
+    "id": "agent-page-on-line-340",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4597,7 +4597,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-342 on the page instance that owns this port.",
+    "intent": "Run on-line-340 on the page instance that owns this port.",
     "given": [{"name":"x"}],
     "steps": [
      {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"cm"}},"provider":"embody"},
@@ -4666,8 +4666,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-342-2": {
-    "id": "agent-page-on-line-342-2",
+   "agent-page-on-line-340-2": {
+    "id": "agent-page-on-line-340-2",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -4676,7 +4676,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-342 on the page instance that owns this port.",
+    "intent": "Run on-line-340 on the page instance that owns this port.",
     "given": [],
     "steps": [
      {"name":"keep-1","expression":{"op":"object","fields":{"action":"keep","name":"programEngine","value":null}},"provider":"embody"},
@@ -4696,196 +4696,6 @@
        }
       }
      }
-    ],
-    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
-   },
-   "agent-page-read-3": {
-    "id": "agent-page-read-3",
-    "serves": {
-     "read-answer.v1": {
-      "request": "read-answer-request.v1",
-      "outcome": "read-answer.v1",
-      "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
-     },
-     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["open-project","reopen-saved-files"]},
-     "work-in-project.v1": {"request":"project-place-request.v1","outcome":"project-place.v1","scenarios":["name-unread"]}
-    },
-    "intent": "Run read on the page instance that owns this port.",
-    "given": [{"name":"path"}],
-    "steps": [
-     {
-      "name": "raise-1",
-      "expression": {
-       "op": "object",
-       "fields": {"action":"raise","port":"read-from","args":{"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"path"}}}]}}
-      },
-      "provider": "embody"
-     },
-     {
-      "name": "await-2",
-      "expression": {
-       "op": "object",
-       "fields": {"operation":"await","body":{"op":"object","fields":{"action":"await","value":{"op":"path","path":"raise-1.value.item"},"catch":true}}}
-      },
-      "provider": "exchange"
-     },
-     {
-      "name": "completion-3",
-      "expression": {
-       "op": "if",
-       "when": {"op":"structural-equals","left":{"op":"path","path":"await-2.value.failed"},"right":true},
-       "then": {"op":"object","fields":{"kind":"throw","value":{"op":"path","path":"await-2.value.error"}}},
-       "else": null
-      }
-     },
-     {
-      "name": "read-4",
-      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"await-2.value.item"},"name":"doc"}},
-      "provider": "embody",
-      "when": {"op":"structural-equals","left":{"op":"path","path":"completion-3"},"right":null}
-     },
-     {
-      "name": "completion-5",
-      "expression": {
-       "op": "if",
-       "when": {"op":"structural-equals","left":{"op":"path","path":"completion-3"},"right":null},
-       "then": {"op":"object","fields":{"kind":"return","value":{"op":"path","path":"read-4.value.item"}}},
-       "else": {"op":"path","path":"completion-3"}
-      }
-     },
-     {
-      "name": "answer",
-      "expression": {
-       "op": "object",
-       "fields": {
-        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-5.kind"},"right":"throw"},
-        "value": {
-         "op": "if",
-         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-5"},"right":null},
-         "then": {"op":"literal","value":{"absent":true}},
-         "else": {"op":"path","path":"completion-5.value"}
-        }
-       }
-      }
-     }
-    ],
-    "outcomes": [{"id":"REJECTED","classification":"failure","when":{"op":"path","path":"answer.failed"}},{"id":"RETURNED","classification":"success","when":true}]
-   },
-   "agent-page-on-line-1091": {
-    "id": "agent-page-on-line-1091",
-    "serves": {
-     "read-answer.v1": {
-      "request": "read-answer-request.v1",
-      "outcome": "read-answer.v1",
-      "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
-     },
-     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["open-project","reopen-saved-files"]},
-     "work-in-project.v1": {"request":"project-place-request.v1","outcome":"project-place.v1","scenarios":["name-unread"]}
-    },
-    "intent": "Run on-line-1091 on the page instance that owns this port.",
-    "given": [{"name":"p"},{"name":"captures","type":"object"}],
-    "steps": [
-     {"name":"read-1","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"p"},"name":"projectId"}},"provider":"embody"},
-     {"name":"value-2","expression":{"op":"structural-equals","left":{"op":"path","path":"read-1.value.item"},"right":{"op":"path","path":"captures.id"}}},
-     {"name":"completion-3","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"value-2"}}}},
-     {
-      "name": "answer",
-      "expression": {
-       "op": "object",
-       "fields": {
-        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-3.kind"},"right":"throw"},
-        "value": {
-         "op": "if",
-         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-3"},"right":null},
-         "then": {"op":"literal","value":{"absent":true}},
-         "else": {"op":"path","path":"completion-3.value"}
-        }
-       }
-      }
-     }
-    ],
-    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
-   },
-   "agent-page-on-line-1092": {
-    "id": "agent-page-on-line-1092",
-    "serves": {
-     "read-answer.v1": {
-      "request": "read-answer-request.v1",
-      "outcome": "read-answer.v1",
-      "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
-     },
-     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["open-project","reopen-saved-files"]},
-     "work-in-project.v1": {"request":"project-place-request.v1","outcome":"project-place.v1","scenarios":["name-unread"]}
-    },
-    "intent": "Run on-line-1092 on the page instance that owns this port.",
-    "given": [{"name":"p"},{"name":"captures","type":"object"}],
-    "steps": [
-     {"name":"read-1","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"p"},"name":"projectId"}},"provider":"embody"},
-     {"name":"value-2","expression":{"op":"structural-equals","left":{"op":"path","path":"read-1.value.item"},"right":{"op":"path","path":"captures.id"}}},
-     {"name":"completion-3","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"value-2"}}}},
-     {
-      "name": "answer",
-      "expression": {
-       "op": "object",
-       "fields": {
-        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-3.kind"},"right":"throw"},
-        "value": {
-         "op": "if",
-         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-3"},"right":null},
-         "then": {"op":"literal","value":{"absent":true}},
-         "else": {"op":"path","path":"completion-3.value"}
-        }
-       }
-      }
-     }
-    ],
-    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
-   },
-   "agent-page-each-line-1099": {
-    "id": "agent-page-each-line-1099",
-    "serves": {
-     "read-answer.v1": {
-      "request": "read-answer-request.v1",
-      "outcome": "read-answer.v1",
-      "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
-     },
-     "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["open-project","reopen-saved-files"]},
-     "work-in-project.v1": {"request":"project-place-request.v1","outcome":"project-place.v1","scenarios":["name-unread"]}
-    },
-    "intent": "Run each-line-1099 on the page instance that owns this port.",
-    "given": [{"name":"f"},{"name":"captures","type":"object"}],
-    "steps": [
-     {"name":"read-1","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"f"},"name":"path"}},"provider":"embody"},
-     {"name":"read-2","expression":{"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"f"},"name":"text"}},"provider":"embody"},
-     {"name":"pattern-3","expression":{"op":"object","fields":{"action":"pattern","pattern":"\\r\\n","flags":"g"}},"provider":"embody"},
-     {
-      "name": "method-4",
-      "expression": {
-       "op": "object",
-       "fields": {
-        "action": "method",
-        "receiver": {"op":"path","path":"read-2.value.item"},
-        "name": "replace",
-        "optional": false,
-        "args": {"op":"array","items":[{"op":"object","fields":{"item":{"op":"path","path":"pattern-3.value.item"}}},{"op":"object","fields":{"item":"\n"}}]}
-       }
-      },
-      "provider": "embody"
-     },
-     {
-      "name": "write-5",
-      "expression": {
-       "op": "object",
-       "fields": {
-        "action": "write",
-        "receiver": {"op":"path","path":"captures.files"},
-        "name": {"op":"path","path":"read-1.value.item"},
-        "value": {"op":"path","path":"method-4.value.item"}
-       }
-      },
-      "provider": "embody"
-     },
-     {"name":"answer","expression":{"op":"object","fields":{"failed":false,"value":{"op":"literal","value":{"absent":true}}}}}
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
@@ -5305,8 +5115,8 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-327": {
-    "id": "agent-page-on-line-327",
+   "agent-page-on-line-325": {
+    "id": "agent-page-on-line-325",
     "serves": {
      "converse-with-agent.v1": {"request":"agent-conversation-press.v1","outcome":"agent-conversation-view.v1","scenarios":["open-evidence"]},
      "read-answer.v1": {
@@ -5315,7 +5125,7 @@
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      }
     },
-    "intent": "Run on-line-327 on the page instance that owns this port.",
+    "intent": "Run on-line-325 on the page instance that owns this port.",
     "given": [],
     "steps": [
      {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"reading"}},"provider":"embody"},
@@ -5344,671 +5154,643 @@
   },
   "trace": {
    "agent-page-came-back": [
-    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":135,"at":"when-1"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":135,"at":"value-2"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"take-3"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":135,"at":"test-4"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":135,"at":"when-5"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"read-6"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"read-7"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"record-8"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":135,"at":"value-9"},
-    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"apply-10"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":135,"at":"completion-11"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":135,"at":"answer"}
+    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":133,"at":"when-1"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":133,"at":"value-2"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":133,"at":"take-3"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":133,"at":"test-4"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":133,"at":"when-5"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":133,"at":"read-6"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":133,"at":"read-7"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":133,"at":"record-8"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":133,"at":"value-9"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":133,"at":"apply-10"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":133,"at":"completion-11"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":133,"at":"answer"}
    ],
    "agent-page-absent-of": [
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"record-1"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"record-2"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"raise-3"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"read-4"},
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":137,"at":"value-5"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":137,"at":"completion-6"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":137,"at":"answer"}
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"record-1"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"record-2"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"raise-3"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":135,"at":"read-4"},
+    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":135,"at":"value-5"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":135,"at":"completion-6"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":135,"at":"answer"}
    ],
    "agent-page-held": [
-    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":139,"at":"when-1"},
-    {"form":"port:imported","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":139,"at":"imported-2"},
-    {"form":"port:imported","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":139,"at":"imported-3"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":139,"at":"read-4"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":139,"at":"read-5"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":139,"at":"method-6"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":139,"at":"value-7"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":140,"at":"take-8"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":140,"at":"import-9"},
-    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":140,"at":"apply-10"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":140,"at":"let-11"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":141,"at":"read-12"},
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":141,"at":"value-13"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":141,"at":"test-14"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":141,"at":"when-15"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":141,"at":"import-16"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":142,"at":"completion-17"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":139,"at":"answer"}
+    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":137,"at":"when-1"},
+    {"form":"port:imported","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"imported-2"},
+    {"form":"port:imported","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"imported-3"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"read-4"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"read-5"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":137,"at":"method-6"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":137,"at":"value-7"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":138,"at":"take-8"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":138,"at":"import-9"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":138,"at":"apply-10"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":138,"at":"let-11"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":139,"at":"read-12"},
+    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":139,"at":"value-13"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":139,"at":"test-14"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":139,"at":"when-15"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":139,"at":"import-16"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":140,"at":"completion-17"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":137,"at":"answer"}
    ],
    "agent-page-read-from": [
-    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"when-1"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":148,"at":"bind-2"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":148,"at":"value-3"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"raise-4"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"bind-5"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"method-6"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"await-7"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"completion-8"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":149,"at":"let-9"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"when-10"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"read-11"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":149,"at":"value-12"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":149,"at":"value-13"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"test-14"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"when-15"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"read-16"},
-    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"apply-17"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"when-18"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":149,"at":"value-19"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":149,"at":"let-20"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":150,"at":"test-21"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":150,"at":"when-22"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":150,"at":"when-23"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":150,"at":"read-24"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":150,"at":"value-25"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":150,"at":"value-26"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":150,"at":"value-27"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":150,"at":"test-28"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":150,"at":"when-29"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":150,"at":"raise-30"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":150,"at":"when-31"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":150,"at":"value-32"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":150,"at":"raise-33"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":150,"at":"let-34"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":151,"at":"read-35"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":151,"at":"value-36"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":151,"at":"test-37"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":151,"at":"when-38"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":151,"at":"when-39"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":151,"at":"value-40"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":151,"at":"record-41"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":151,"at":"completion-42"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":148,"at":"answer"}
+    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":146,"at":"when-1"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":146,"at":"bind-2"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":146,"at":"value-3"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":147,"at":"raise-4"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":147,"at":"bind-5"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":147,"at":"method-6"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":147,"at":"await-7"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":147,"at":"completion-8"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":147,"at":"let-9"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":147,"at":"when-10"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":147,"at":"read-11"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":147,"at":"value-12"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":147,"at":"value-13"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":147,"at":"test-14"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":147,"at":"when-15"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":147,"at":"read-16"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":147,"at":"apply-17"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":147,"at":"when-18"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":147,"at":"value-19"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":147,"at":"let-20"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"test-21"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"when-22"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"when-23"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":148,"at":"read-24"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":148,"at":"value-25"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":148,"at":"value-26"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":148,"at":"value-27"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"test-28"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"when-29"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":148,"at":"raise-30"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"when-31"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":148,"at":"value-32"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":148,"at":"raise-33"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":148,"at":"let-34"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"read-35"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":149,"at":"value-36"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"test-37"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"when-38"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"when-39"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":149,"at":"value-40"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":149,"at":"record-41"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"completion-42"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":146,"at":"answer"}
    ],
    "agent-page-emblems-read": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"take-1"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"test-2"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"when-3"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"static-4"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"bind-5"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"method-6"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"bind-7"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"bind-8"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"method-9"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"keep-10"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":302,"at":"value-11"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"completion-12"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":302,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"take-1"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"test-2"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"when-3"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"static-4"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"bind-5"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"method-6"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"bind-7"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"bind-8"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"method-9"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"keep-10"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":300,"at":"value-11"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"completion-12"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":300,"at":"answer"}
    ],
    "agent-page-output-path": [
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":312,"at":"value-1"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":312,"at":"test-2"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":312,"at":"when-3"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":312,"at":"static-4"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":312,"at":"value-5"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":312,"at":"when-6"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":312,"at":"static-7"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":312,"at":"static-8"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":312,"at":"value-9"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":312,"at":"value-10"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":312,"at":"completion-11"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":312,"at":"answer"}
+    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":310,"at":"value-1"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":310,"at":"test-2"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":310,"at":"when-3"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":310,"at":"static-4"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":310,"at":"value-5"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":310,"at":"when-6"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":310,"at":"static-7"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":310,"at":"static-8"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":310,"at":"value-9"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":310,"at":"value-10"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":310,"at":"completion-11"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":310,"at":"answer"}
    ],
    "agent-page-want-output": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"take-1"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"read-2"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"read-3"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":318,"at":"test-4"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":318,"at":"when-5"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"take-6"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"bind-7"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"method-8"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":318,"at":"value-9"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":318,"at":"test-10"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":318,"at":"when-11"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":318,"at":"completion-12"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":319,"at":"take-13"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":319,"at":"import-14"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":319,"at":"keep-15"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":320,"at":"take-16"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":320,"at":"record-17"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":320,"at":"method-18"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":321,"at":"raise-19"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":317,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":316,"at":"take-1"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":316,"at":"read-2"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":316,"at":"read-3"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":316,"at":"test-4"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":316,"at":"when-5"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":316,"at":"take-6"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":316,"at":"bind-7"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":316,"at":"method-8"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":316,"at":"value-9"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":316,"at":"test-10"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":316,"at":"when-11"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":316,"at":"completion-12"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":317,"at":"take-13"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":317,"at":"import-14"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":317,"at":"keep-15"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"take-16"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"record-17"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"method-18"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":319,"at":"raise-19"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":315,"at":"answer"}
    ],
    "agent-page-next-output": [
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"bind-1"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"bind-2"},
-    {"form":"port:repeat","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"repeat-3"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":323,"at":"answer"}
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":322,"at":"bind-1"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":322,"at":"bind-2"},
+    {"form":"port:repeat","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":322,"at":"repeat-3"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":321,"at":"answer"}
    ],
    "agent-page-load-engine": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"take-1"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":339,"at":"test-2"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":339,"at":"when-3"},
-    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"load-4"},
-    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"load-5"},
-    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"load-6"},
-    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"load-7"},
-    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"load-8"},
-    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"load-9"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"raise-10"},
-    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"list-11"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"static-12"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"bind-13"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"method-14"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"keep-15"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"value-16"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"take-17"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"bind-18"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"bind-19"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"method-20"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":342,"at":"completion-21"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":338,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"take-1"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":337,"at":"test-2"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":337,"at":"when-3"},
+    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"load-4"},
+    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"load-5"},
+    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"load-6"},
+    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":338,"at":"load-7"},
+    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":338,"at":"load-8"},
+    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":338,"at":"load-9"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":338,"at":"raise-10"},
+    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"list-11"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"static-12"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"bind-13"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"method-14"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":337,"at":"keep-15"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":337,"at":"value-16"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"take-17"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"bind-18"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"bind-19"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"method-20"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":340,"at":"completion-21"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":336,"at":"answer"}
    ],
    "agent-page-read-output": [
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":345,"at":"value-1"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":345,"at":"test-2"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":345,"at":"when-3"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":345,"at":"value-4"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":345,"at":"value-5"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":345,"at":"let-6"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"test-7"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"when-8"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"raise-9"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"when-10"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"take-11"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"static-12"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":346,"at":"value-13"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"raise-14"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"take-15"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"read-16"},
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":347,"at":"value-17"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"test-18"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"when-19"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"when-20"},
-    {"form":"port:imported","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"imported-21"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":347,"at":"value-22"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"raise-23"},
-    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"list-24"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"static-25"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"await-26"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"completion-27"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"read-28"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":346,"at":"let-29"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"read-30"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":346,"at":"let-31"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":348,"at":"take-32"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"when-33"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":348,"at":"read-34"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":348,"at":"value-35"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"when-36"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":348,"at":"read-37"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":348,"at":"value-38"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"when-39"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":348,"at":"read-40"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":348,"at":"value-41"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":348,"at":"value-42"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"test-43"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"when-44"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"completion-45"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":349,"at":"value-46"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"test-47"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"when-48"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":349,"at":"value-49"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":349,"at":"value-50"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"test-51"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"when-52"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"take-53"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"import-54"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"keep-55"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"raise-56"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"completion-57"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":350,"at":"test-58"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":350,"at":"when-59"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":350,"at":"keep-60"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"read-61"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":351,"at":"value-62"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":351,"at":"test-63"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":351,"at":"when-64"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"take-65"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"read-66"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"import-67"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":351,"at":"when-68"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"take-69"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"read-70"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"import-71"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":351,"at":"value-72"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":351,"at":"keep-73"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":352,"at":"raise-74"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":344,"at":"answer"}
+    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":343,"at":"value-1"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":343,"at":"test-2"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":343,"at":"when-3"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":343,"at":"value-4"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":343,"at":"value-5"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":343,"at":"let-6"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":344,"at":"test-7"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":344,"at":"when-8"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"raise-9"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":344,"at":"when-10"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"take-11"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"static-12"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":344,"at":"value-13"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":345,"at":"raise-14"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":345,"at":"take-15"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":345,"at":"read-16"},
+    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":345,"at":"value-17"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":345,"at":"test-18"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":345,"at":"when-19"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":345,"at":"when-20"},
+    {"form":"port:imported","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":345,"at":"imported-21"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":345,"at":"value-22"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":345,"at":"raise-23"},
+    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"list-24"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"static-25"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"await-26"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":344,"at":"completion-27"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"read-28"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":344,"at":"let-29"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":344,"at":"read-30"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":344,"at":"let-31"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"take-32"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"when-33"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"read-34"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":346,"at":"value-35"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"when-36"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"read-37"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":346,"at":"value-38"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"when-39"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":346,"at":"read-40"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":346,"at":"value-41"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":346,"at":"value-42"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"test-43"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"when-44"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":346,"at":"completion-45"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":347,"at":"value-46"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"test-47"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"when-48"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":347,"at":"value-49"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":347,"at":"value-50"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"test-51"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"when-52"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"take-53"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"import-54"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"keep-55"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":347,"at":"raise-56"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":347,"at":"completion-57"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"test-58"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":348,"at":"when-59"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":348,"at":"keep-60"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"read-61"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":349,"at":"value-62"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"test-63"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"when-64"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"take-65"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"read-66"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"import-67"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":349,"at":"when-68"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"take-69"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"read-70"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"import-71"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":349,"at":"value-72"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":349,"at":"keep-73"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":350,"at":"raise-74"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":342,"at":"answer"}
    ],
    "agent-page-fetched": [
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":442,"at":"raise-1"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":442,"at":"await-2"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":442,"at":"completion-3"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":442,"at":"let-4"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":443,"at":"read-5"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":443,"at":"value-6"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":443,"at":"test-7"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":443,"at":"when-8"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":443,"at":"read-9"},
-    {"form":"port:create","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":443,"at":"create-10"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":443,"at":"read-11"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":443,"at":"test-12"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":443,"at":"when-13"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":443,"at":"value-14"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":443,"at":"read-15"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":443,"at":"record-16"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":443,"at":"static-17"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":443,"at":"completion-18"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":444,"at":"read-19"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":444,"at":"completion-20"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":441,"at":"answer"}
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":440,"at":"raise-1"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":440,"at":"await-2"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":440,"at":"completion-3"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":440,"at":"let-4"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":441,"at":"read-5"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":441,"at":"value-6"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":441,"at":"test-7"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":441,"at":"when-8"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":441,"at":"read-9"},
+    {"form":"port:create","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":441,"at":"create-10"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":441,"at":"read-11"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":441,"at":"test-12"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":441,"at":"when-13"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":441,"at":"value-14"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":441,"at":"read-15"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":441,"at":"record-16"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":441,"at":"static-17"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":441,"at":"completion-18"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":442,"at":"read-19"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":442,"at":"completion-20"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":439,"at":"answer"}
    ],
    "agent-page-read-list": [
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":643,"at":"raise-1"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":643,"at":"keep-2"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":643,"at":"completion-3"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":643,"at":"answer"}
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":641,"at":"raise-1"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":641,"at":"keep-2"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":641,"at":"completion-3"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":641,"at":"answer"}
    ],
    "agent-page-read-the-list": [
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":645,"at":"raise-1"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":645,"at":"await-2"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":645,"at":"completion-3"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":645,"at":"let-4"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"read-5"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":646,"at":"value-6"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":646,"at":"test-7"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":646,"at":"when-8"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"take-9"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"read-10"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"import-11"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":646,"at":"when-12"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"take-13"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"import-14"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":646,"at":"value-15"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"keep-16"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":647,"at":"raise-17"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":648,"at":"read-18"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":648,"at":"test-19"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":648,"at":"when-20"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":648,"at":"take-21"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":648,"at":"read-22"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":648,"at":"import-23"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":648,"at":"method-24"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":648,"at":"operate-25"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":644,"at":"answer"}
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":643,"at":"raise-1"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":643,"at":"await-2"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":643,"at":"completion-3"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":643,"at":"let-4"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":644,"at":"read-5"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":644,"at":"value-6"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":644,"at":"test-7"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":644,"at":"when-8"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":644,"at":"take-9"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":644,"at":"read-10"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":644,"at":"import-11"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":644,"at":"when-12"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":644,"at":"take-13"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":644,"at":"import-14"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":644,"at":"value-15"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":644,"at":"keep-16"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":645,"at":"raise-17"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"read-18"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":646,"at":"test-19"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":646,"at":"when-20"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"take-21"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"read-22"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"import-23"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"method-24"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":646,"at":"operate-25"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":642,"at":"answer"}
    ],
    "agent-page-read-conversation": [
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":653,"at":"static-1"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":653,"at":"static-2"},
-    {"form":"op:join","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":653,"at":"value-3"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":653,"at":"raise-4"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":653,"at":"await-5"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":653,"at":"completion-6"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":653,"at":"let-7"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"read-8"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":654,"at":"value-9"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":654,"at":"test-10"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":654,"at":"when-11"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"take-12"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"read-13"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"import-14"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":654,"at":"when-15"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"take-16"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"import-17"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":654,"at":"value-18"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"keep-19"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":655,"at":"raise-20"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":656,"at":"read-21"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":656,"at":"test-22"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":656,"at":"when-23"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":656,"at":"take-24"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":656,"at":"read-25"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":656,"at":"import-26"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":656,"at":"method-27"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":656,"at":"operate-28"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":652,"at":"answer"}
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":651,"at":"static-1"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":651,"at":"static-2"},
+    {"form":"op:join","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":651,"at":"value-3"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":651,"at":"raise-4"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":651,"at":"await-5"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":651,"at":"completion-6"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":651,"at":"let-7"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":652,"at":"read-8"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":652,"at":"value-9"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":652,"at":"test-10"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":652,"at":"when-11"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":652,"at":"take-12"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":652,"at":"read-13"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":652,"at":"import-14"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":652,"at":"when-15"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":652,"at":"take-16"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":652,"at":"import-17"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":652,"at":"value-18"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":652,"at":"keep-19"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":653,"at":"raise-20"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"read-21"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":654,"at":"test-22"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":654,"at":"when-23"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"take-24"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"read-25"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"import-26"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"method-27"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":654,"at":"operate-28"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":650,"at":"answer"}
    ],
    "agent-page-read-ports": [
-    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1907,"at":"load-1"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1907,"at":"await-2"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1907,"at":"completion-3"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1907,"at":"read-4"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1907,"at":"let-5"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1907,"at":"read-6"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1907,"at":"let-7"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"take-8"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"raise-9"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"await-10"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1908,"at":"completion-11"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"method-12"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"await-13"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1908,"at":"completion-14"},
-    {"form":"port:create","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"create-15"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"method-16"},
-    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"apply-17"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1908,"at":"await-18"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1908,"at":"completion-19"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1908,"at":"let-20"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1909,"at":"read-21"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1909,"at":"test-22"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1909,"at":"when-23"},
-    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1909,"at":"list-24"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1909,"at":"value-25"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1909,"at":"read-26"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1909,"at":"import-27"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1909,"at":"import-28"},
-    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1909,"at":"write-29"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1906,"at":"answer"}
+    {"form":"port:load","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1634,"at":"load-1"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1634,"at":"await-2"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1634,"at":"completion-3"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1634,"at":"read-4"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1634,"at":"let-5"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1634,"at":"read-6"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1634,"at":"let-7"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"take-8"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"raise-9"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"await-10"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1635,"at":"completion-11"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"method-12"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"await-13"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1635,"at":"completion-14"},
+    {"form":"port:create","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"create-15"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"method-16"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"apply-17"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1635,"at":"await-18"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1635,"at":"completion-19"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1635,"at":"let-20"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1636,"at":"read-21"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1636,"at":"test-22"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1636,"at":"when-23"},
+    {"form":"port:list","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1636,"at":"list-24"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1636,"at":"value-25"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1636,"at":"read-26"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1636,"at":"import-27"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1636,"at":"import-28"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1636,"at":"write-29"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1633,"at":"answer"}
    ],
    "agent-page-routed": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"read-1"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"static-2"},
-    {"form":"op:join","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1916,"at":"value-3"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"read-4"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"record-5"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"static-6"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"record-7"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"raise-8"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1916,"at":"await-9"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1916,"at":"completion-10"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1916,"at":"let-11"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1917,"at":"raise-12"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1917,"at":"let-13"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"read-14"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1918,"at":"value-15"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1918,"at":"test-16"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1918,"at":"when-17"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"read-18"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"static-19"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"read-20"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"static-21"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1918,"at":"value-22"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"read-23"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"record-24"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1918,"at":"when-25"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"read-26"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1918,"at":"record-27"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1918,"at":"value-28"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1918,"at":"completion-29"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1915,"at":"answer"}
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"read-1"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"static-2"},
+    {"form":"op:join","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1643,"at":"value-3"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"read-4"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"record-5"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"static-6"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"record-7"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"raise-8"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1643,"at":"await-9"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1643,"at":"completion-10"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1643,"at":"let-11"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1644,"at":"raise-12"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1644,"at":"let-13"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"read-14"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1645,"at":"value-15"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1645,"at":"test-16"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1645,"at":"when-17"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"read-18"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"static-19"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"read-20"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"static-21"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1645,"at":"value-22"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"read-23"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"record-24"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1645,"at":"when-25"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"read-26"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1645,"at":"record-27"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1645,"at":"value-28"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1645,"at":"completion-29"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1642,"at":"answer"}
    ],
    "agent-page-keep-conversion": [
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2058,"at":"record-1"},
-    {"form":"port:create","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2057,"at":"create-2"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2057,"at":"method-3"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2057,"at":"record-4"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2057,"at":"let-5"},
-    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2058,"at":"write-6"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2059,"at":"bind-7"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2059,"at":"let-8"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2065,"at":"record-9"},
-    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2065,"at":"apply-10"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2065,"at":"value-11"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2065,"at":"test-12"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2065,"at":"when-13"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2065,"at":"completion-14"},
-    {"form":"op:literal","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2067,"at":"let-15"},
-    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2068,"at":"enter-16"},
-    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2069,"at":"import-17"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2069,"at":"completion-18"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2069,"at":"await-19"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2069,"at":"completion-20"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2069,"at":"read-21"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2069,"at":"completion-22"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2069,"at":"let-23"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2070,"at":"record-24"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2070,"at":"completion-25"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2070,"at":"record-26"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2070,"at":"completion-27"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2070,"at":"static-28"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2070,"at":"completion-29"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2070,"at":"record-30"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2070,"at":"completion-31"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2070,"at":"raise-32"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2070,"at":"completion-33"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2070,"at":"await-34"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2070,"at":"completion-35"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2070,"at":"let-36"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2068,"at":"caught-37"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2068,"at":"resume-38"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2071,"at":"when-39"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2071,"at":"raise-40"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2071,"at":"record-41"},
-    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2071,"at":"apply-42"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2071,"at":"operate-43"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2071,"at":"completion-44"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2072,"at":"raise-45"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2072,"at":"let-46"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2072,"at":"when-47"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2072,"at":"read-48"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2072,"at":"value-49"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2072,"at":"when-50"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2072,"at":"read-51"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2072,"at":"value-52"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2072,"at":"value-53"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2072,"at":"test-54"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2072,"at":"when-55"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2072,"at":"read-56"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2072,"at":"read-57"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2072,"at":"value-58"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2072,"at":"value-59"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2072,"at":"let-60"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2073,"at":"read-61"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2073,"at":"value-62"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2073,"at":"test-63"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2073,"at":"when-64"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2073,"at":"value-65"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2073,"at":"test-66"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2073,"at":"when-67"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2073,"at":"read-68"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2073,"at":"read-69"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2073,"at":"read-70"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2073,"at":"record-71"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2074,"at":"when-72"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2074,"at":"read-73"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2074,"at":"value-74"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2074,"at":"test-75"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2074,"at":"when-76"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2074,"at":"when-77"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2074,"at":"value-78"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2074,"at":"read-79"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2074,"at":"test-80"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2074,"at":"when-81"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2074,"at":"value-82"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2074,"at":"record-83"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2073,"at":"value-84"},
-    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2073,"at":"apply-85"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2055,"at":"answer"}
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1785,"at":"record-1"},
+    {"form":"port:create","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1784,"at":"create-2"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1784,"at":"method-3"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1784,"at":"record-4"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1784,"at":"let-5"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1785,"at":"write-6"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1786,"at":"bind-7"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1786,"at":"let-8"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1792,"at":"record-9"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1792,"at":"apply-10"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1792,"at":"value-11"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1792,"at":"test-12"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1792,"at":"when-13"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1792,"at":"completion-14"},
+    {"form":"op:literal","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1794,"at":"let-15"},
+    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1795,"at":"enter-16"},
+    {"form":"port:import","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1796,"at":"import-17"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1796,"at":"completion-18"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1796,"at":"await-19"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1796,"at":"completion-20"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1796,"at":"read-21"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1796,"at":"completion-22"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1796,"at":"let-23"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1797,"at":"record-24"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1797,"at":"completion-25"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1797,"at":"record-26"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1797,"at":"completion-27"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1797,"at":"static-28"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1797,"at":"completion-29"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1797,"at":"record-30"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1797,"at":"completion-31"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1797,"at":"raise-32"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1797,"at":"completion-33"},
+    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1797,"at":"await-34"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1797,"at":"completion-35"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1797,"at":"let-36"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1795,"at":"caught-37"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1795,"at":"resume-38"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1798,"at":"when-39"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1798,"at":"raise-40"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1798,"at":"record-41"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1798,"at":"apply-42"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1798,"at":"operate-43"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1798,"at":"completion-44"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1799,"at":"raise-45"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1799,"at":"let-46"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1799,"at":"when-47"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1799,"at":"read-48"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1799,"at":"value-49"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1799,"at":"when-50"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1799,"at":"read-51"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1799,"at":"value-52"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1799,"at":"value-53"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1799,"at":"test-54"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1799,"at":"when-55"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1799,"at":"read-56"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1799,"at":"read-57"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1799,"at":"value-58"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1799,"at":"value-59"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1799,"at":"let-60"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1800,"at":"read-61"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1800,"at":"value-62"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1800,"at":"test-63"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1800,"at":"when-64"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1800,"at":"value-65"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1800,"at":"test-66"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1800,"at":"when-67"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1800,"at":"read-68"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1800,"at":"read-69"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1800,"at":"read-70"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1800,"at":"record-71"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1801,"at":"when-72"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1801,"at":"read-73"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1801,"at":"value-74"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1801,"at":"test-75"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1801,"at":"when-76"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1801,"at":"when-77"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1801,"at":"value-78"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1801,"at":"read-79"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1801,"at":"test-80"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1801,"at":"when-81"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1801,"at":"value-82"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1801,"at":"record-83"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1800,"at":"value-84"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1800,"at":"apply-85"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1782,"at":"answer"}
    ],
-   "agent-page-on-line-148": [
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":148,"at":"completion-1"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":148,"at":"answer"}
+   "agent-page-on-line-146": [
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":146,"at":"completion-1"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":146,"at":"answer"}
    ],
-   "agent-page-on-line-149": [
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":149,"at":"completion-1"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":149,"at":"answer"}
+   "agent-page-on-line-147": [
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":147,"at":"completion-1"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":147,"at":"answer"}
    ],
-   "agent-page-on-line-302": [
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"method-1"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"completion-2"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":302,"at":"answer"}
+   "agent-page-on-line-300": [
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"method-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":300,"at":"answer"}
    ],
-   "agent-page-on-line-302-2": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"read-1"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"test-2"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"when-3"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"record-4"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":302,"at":"value-5"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"completion-6"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":302,"at":"answer"}
+   "agent-page-on-line-300-2": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"read-1"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"test-2"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"when-3"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"record-4"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":300,"at":"value-5"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"completion-6"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":300,"at":"answer"}
    ],
-   "agent-page-on-line-302-3": [
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":302,"at":"record-1"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":302,"at":"completion-2"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":302,"at":"answer"}
+   "agent-page-on-line-300-3": [
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":300,"at":"record-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":300,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":300,"at":"answer"}
    ],
-   "agent-page-on-line-318": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":318,"at":"read-1"},
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":318,"at":"value-2"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":318,"at":"completion-3"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":318,"at":"answer"}
+   "agent-page-on-line-316": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":316,"at":"read-1"},
+    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":316,"at":"value-2"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":316,"at":"completion-3"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":316,"at":"answer"}
    ],
-   "agent-page-while-line-324": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"take-1"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"operate-2"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":324,"at":"test-3"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":324,"at":"when-4"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"take-5"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"read-6"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":324,"at":"value-7"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":324,"at":"completion-8"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":324,"at":"answer"}
+   "agent-page-while-line-322": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":322,"at":"take-1"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":322,"at":"operate-2"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":322,"at":"test-3"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":322,"at":"when-4"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":322,"at":"take-5"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":322,"at":"read-6"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":322,"at":"value-7"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":322,"at":"completion-8"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":322,"at":"answer"}
    ],
-   "agent-page-repeat-line-324": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"take-1"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"method-2"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":325,"at":"let-3"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":326,"at":"take-4"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":326,"at":"operate-5"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":326,"at":"keep-6"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"read-7"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"read-8"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"raise-9"},
-    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"bind-10"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"method-11"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"operate-12"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":324,"at":"answer"}
+   "agent-page-repeat-line-322": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":323,"at":"take-1"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":323,"at":"method-2"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":323,"at":"let-3"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"take-4"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"operate-5"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":324,"at":"keep-6"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"read-7"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"read-8"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"raise-9"},
+    {"form":"port:bind","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"bind-10"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"method-11"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"operate-12"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":322,"at":"answer"}
    ],
-   "agent-page-on-line-341": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-1"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":341,"at":"let-2"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-3"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":341,"at":"let-4"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-5"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":341,"at":"let-6"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-7"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":341,"at":"let-8"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-9"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":341,"at":"let-10"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-11"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":341,"at":"let-12"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-13"},
-    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":341,"at":"let-14"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-15"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-16"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-17"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-18"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-19"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-20"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-21"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"read-22"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"record-23"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":341,"at":"method-24"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":341,"at":"completion-25"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":341,"at":"answer"}
+   "agent-page-on-line-339": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-1"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"let-2"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-3"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"let-4"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-5"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"let-6"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-7"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"let-8"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-9"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"let-10"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-11"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"let-12"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-13"},
+    {"form":"op:path","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":339,"at":"let-14"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-15"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-16"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-17"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-18"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-19"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-20"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-21"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"read-22"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"record-23"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":339,"at":"method-24"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":339,"at":"completion-25"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":339,"at":"answer"}
    ],
-   "agent-page-on-line-342": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"take-1"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":342,"at":"value-2"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":342,"at":"test-3"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":342,"at":"when-4"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"keep-5"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"raise-6"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":342,"at":"completion-7"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":342,"at":"answer"}
+   "agent-page-on-line-340": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"take-1"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":340,"at":"value-2"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":340,"at":"test-3"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":340,"at":"when-4"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"keep-5"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"raise-6"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":340,"at":"completion-7"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":340,"at":"answer"}
    ],
-   "agent-page-on-line-342-2": [
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":342,"at":"keep-1"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":342,"at":"completion-2"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":342,"at":"answer"}
-   ],
-   "agent-page-read-3": [
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1085,"at":"raise-1"},
-    {"form":"port:await","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1085,"at":"await-2"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1085,"at":"completion-3"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1085,"at":"read-4"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1085,"at":"completion-5"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1085,"at":"answer"}
-   ],
-   "agent-page-on-line-1091": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1091,"at":"read-1"},
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1091,"at":"value-2"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1091,"at":"completion-3"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1091,"at":"answer"}
-   ],
-   "agent-page-on-line-1092": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1092,"at":"read-1"},
-    {"form":"op:structural-equals","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1092,"at":"value-2"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1092,"at":"completion-3"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1092,"at":"answer"}
-   ],
-   "agent-page-each-line-1099": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1099,"at":"read-1"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1099,"at":"read-2"},
-    {"form":"port:pattern","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1099,"at":"pattern-3"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1099,"at":"method-4"},
-    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1099,"at":"write-5"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1099,"at":"answer"}
+   "agent-page-on-line-340-2": [
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":340,"at":"keep-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":340,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":340,"at":"answer"}
    ],
    "agent-page-mark": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2060,"at":"take-1"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2060,"at":"read-2"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2060,"at":"read-3"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2060,"at":"value-4"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2060,"at":"test-5"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2060,"at":"when-6"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2060,"at":"completion-7"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2061,"at":"take-8"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2061,"at":"record-9"},
-    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2061,"at":"write-10"},
-    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2061,"at":"write-11"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"take-12"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"when-13"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"read-14"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-15"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"when-16"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"read-17"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-18"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-19"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"test-20"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"when-21"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"take-22"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"when-23"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"read-24"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-25"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"when-26"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"read-27"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-28"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-29"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"test-30"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"when-31"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"take-32"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"read-33"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"read-34"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-35"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-36"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":2062,"at":"value-37"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"test-38"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2062,"at":"when-39"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2062,"at":"raise-40"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":2063,"at":"completion-41"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2059,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1787,"at":"take-1"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1787,"at":"read-2"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1787,"at":"read-3"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1787,"at":"value-4"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1787,"at":"test-5"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1787,"at":"when-6"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1787,"at":"completion-7"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1788,"at":"take-8"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1788,"at":"record-9"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1788,"at":"write-10"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1788,"at":"write-11"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"take-12"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"when-13"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"read-14"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-15"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"when-16"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"read-17"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-18"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-19"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"test-20"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"when-21"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"take-22"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"when-23"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"read-24"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-25"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"when-26"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"read-27"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-28"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-29"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"test-30"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"when-31"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"take-32"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"read-33"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"read-34"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-35"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-36"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1789,"at":"value-37"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"test-38"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1789,"at":"when-39"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1789,"at":"raise-40"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1790,"at":"completion-41"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1786,"at":"answer"}
    ],
-   "agent-page-on-line-327": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"take-1"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"operate-2"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"keep-3"},
-    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":327,"at":"raise-4"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":327,"at":"answer"}
+   "agent-page-on-line-325": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"take-1"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"operate-2"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"keep-3"},
+    {"form":"port:raise","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":325,"at":"raise-4"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":325,"at":"answer"}
    ]
   }
  }

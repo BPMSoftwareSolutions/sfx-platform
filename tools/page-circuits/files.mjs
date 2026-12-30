@@ -97,8 +97,8 @@ export function answers() {
         add({ ...unit, starts: startsOf(unit.starts, own) }, body);
       };
       const add = (unit, code) => { const from = out.length + 1; out.push(...code); units.push({ ...unit, lines: [from, out.length] }); };
-      // A range is found again by the line it starts with. It is named by the line as it reads now.
-      const startsOf = (starts, own) => (starts?.every((s, i) => own.slice(own.findIndex((l) => l.trim() === starts[0]))[i]?.trim() === s) ? starts : [own[0].trim()]);
+      // A range is found again by the line it starts with. It is named by the line as it reads now, and by the next one too where the first is only a bracket.
+      const startsOf = (starts, own) => (starts?.every((s, i) => own.slice(own.findIndex((l) => l.trim() === starts[0]))[i]?.trim() === s) ? starts : own.slice(0, /\w/.test(own[0]) ? 1 : 2).map((l) => l.trim()));
       for (const u of map.units) {
         const change = changes.find((c) => c.from <= u.lines[0] && u.lines[1] <= c.to);
         if (change) {
@@ -106,7 +106,7 @@ export function answers() {
           continue;
         }
         const code = text.slice(u.lines[0] - 1, u.lines[1]).flat(), k = kept.find((x) => x.from === u.lines[0]);
-        if (k) put({ ...u, contracts: k.contracts }, code); else add(u, code);
+        if (k) put({ ...u, contracts: k.contracts }, code); else add({ ...u, starts: startsOf(u.starts, code.filter((l) => !HEADER.test(l.trim()))) }, code);
       }
       const page = out.join('\n') + '\n', digest = 'sha256:' + sha256(page).replace(/^sha256:/, '');
       drafts.set(digest, { page, units, map, moved });

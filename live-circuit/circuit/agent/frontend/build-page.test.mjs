@@ -98,7 +98,7 @@ function opened(files, active) {
 }
 
 /**
- * A press as needPress takes it, without the network: the page's rule through its served gate (resolution-view apply), and, for a served
+ * A press as the page takes it (js/project-place.js), without the network: the page's rule through its served gate (resolution-view apply), and, for a served
  * need its catalogue consumers serve, what each is sent (served.js requestOf over project-experience.js docsAt) or why it waits. Where every
  * consumer is sent a request held to its contract, the page's rule stands as the outcome a matching answer would confirm; where one can't
  * be sent, the press waits, as the page does. @param {any} X @param {any} s @param {string} t @param {any[]} log
