@@ -12,6 +12,8 @@ A script may only check.
 Maintenance and the API catalogue are two places in the one shell, the same in the browser and the desktop app.
 
 Use [Create an estate capability](../../maintenance/create-estate-capability.md) for a first release.
+The [MongoDB walkthrough](../../maintenance/mongodb-document-store-2026-12-30.md#verify-one-document-in-maintenance)
+shows how to distinguish an insert, an identical retry and an independent read in **Run it**.
 To diagnose and repair an existing capability, follow the [estate capability lifecycle](../../maintenance/estate-capability-lifecycle.md).
 The [Store Credential walkthrough](../../maintenance/store-credential-2026-12-30.md)
 shows the evidence to retain when a live result differs from a passing fixture.

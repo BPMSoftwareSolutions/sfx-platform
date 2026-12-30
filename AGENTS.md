@@ -57,6 +57,12 @@ the first selection. Publish and activate separately within authority. Verify th
 selected declaration in Maintenance and the first consumer on a fresh trace.
 Report project, assembly and estate results separately.
 
+For a first release with new providers, follow the
+[MongoDB Document Store example](docs/maintenance/mongodb-document-store-2026-12-30.md).
+It separates `author-provider` review and storage from the estate bindings,
+document publication, activation and fresh Maintenance runs. The recorded
+digests identify that release. Read the current selection before any revision.
+
 ## Maintaining an estate capability
 
 Follow the [estate capability lifecycle](docs/maintenance/estate-capability-lifecycle.md).

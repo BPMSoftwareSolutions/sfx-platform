@@ -4,6 +4,11 @@ Start here when a caller needs behavior the estate does not yet provide. If a
 capability already owns the promise, use [Maintain an estate capability](estate-capability-lifecycle.md)
 to preserve its identity, callers and evidence.
 
+For a first release you can inspect in staging, follow
+[MongoDB Document Store](mongodb-document-store-2026-12-30.md).
+It adds physical providers with `author-provider`, publishes and activates two
+estate declarations and verifies the same document on three fresh traces.
+
 This guide builds one decision a caller can use. It follows the
 [Project code contract](../sla/product-contract.md#project-code-independence)
 and the [authoring SLA](../sla/authoring-sla.md#authoring-invariants).
@@ -229,7 +234,11 @@ For a shared capability, carry the approved source through these checks.
    [leave a handoff](estate-capability-lifecycle.md#handoff-checklist) with
    the project, revisions, evidence and outstanding checks.
 
-For a real example of a new supporting project, see
+The [MongoDB release record](mongodb-document-store-2026-12-30.md#publish-and-activate-the-two-documents)
+shows how to compare publication bytes with a selected document when the
+estate also returns a distinct document digest.
+
+For an example of a supporting project used in a repair, see
 [Prepare Vault Repair](store-credential-2026-12-30.md#restore-the-promise-in-project-code).
 Its job ended with reviewed requests. The existing estate writer applied them.
 That separation let the engineer inspect what would change before any shared write.

@@ -38,6 +38,11 @@ walks through a complete order pickup feature, four tests, assembly, separate
 publication and activation, and the first live consumer check. It also covers
 recovery when there is no earlier revision to restore.
 
+[MongoDB Document Store on staging](docs/maintenance/mongodb-document-store-2026-12-30.md)
+follows a first release from the saved feature through `author-provider` and
+estate activation. Open the three saved projects and compare the
+**KEPT**, **REUSED** and **FOUND** runs in Maintenance.
+
 ## Maintain an estate capability
 
 Start with the failing call in **Maintenance** and **Explorer**. Follow the

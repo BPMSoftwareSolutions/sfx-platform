@@ -7,6 +7,8 @@ Every tool this work needs is a [deterministic SEJ project in Project code](../.
 A script may only check.
 
 For new software, [create an estate capability from scratch](../../maintenance/create-estate-capability.md).
+The [MongoDB example](../../maintenance/mongodb-document-store-2026-12-30.md)
+shows how three saved projects separate the caller's feature, provider authoring and release preparation.
 Start every repair with the [owning scenario in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
 For an estate capability, follow the [maintenance lifecycle](../../maintenance/estate-capability-lifecycle.md)
 to import, debug and qualify the change, then verify it in Maintenance and through the caller.

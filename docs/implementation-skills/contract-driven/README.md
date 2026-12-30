@@ -52,6 +52,8 @@ report the gap. In the report say which tool did each step.
 When the caller needs a new estate capability, start with
 [New software in Project code](../../maintenance/create-estate-capability.md).
 The guide includes a complete feature, decision table and first-release checks.
+The [MongoDB Document Store release](../../maintenance/mongodb-document-store-2026-12-30.md)
+traces those checks to saved projects, `author-provider` receipts and live storage effects.
 
 For every repair, first open the [canonical Gherkin in Project code](../../sla/product-contract.md#canonical-gherkin-starts-every-repair).
 Reuse the owning scenario when it already states the promise. Restore missing Gherkin

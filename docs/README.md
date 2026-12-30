@@ -58,6 +58,8 @@ Choose the estate capability workflow by what the caller needs.
 
 - [Create a capability from scratch](maintenance/create-estate-capability.md) starts in Project code with
   **New software** and follows a complete Gherkin example through local checks. It explains the first release.
+- [MongoDB Document Store on staging](maintenance/mongodb-document-store-2026-12-30.md) follows a real
+  first release through `author-provider`, estate publication, activation and three live Maintenance checks.
 - [Maintain a capability](maintenance/estate-capability-lifecycle.md) follows a failing visit through
   import, debugging, separate publication and activation, recovery and caller verification.
 - [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects
