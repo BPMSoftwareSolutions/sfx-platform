@@ -846,12 +846,39 @@ source links without admitting runs or writes. Also open each project in the sig
 Check the imported files and retained transformations there. An empty project explains its state.
 Whether a run starts and what it came to is decided by Run page's own circuit, `agent/js/run-page.sej.json`, written
 from its feature: change the rules or the cases there, never in the page. `pageRun` in `agent/js/page-provider.js` asks
-it, and `agent/js/page-runs.js` answers its providers in the page. Record a case from a run in the signed-in client.
+it, and `agent/js/page-runs.js` answers its providers in the page. Keep a case from a run in the signed-in client with
+[Keep a run as a case](#replace-the-pages-circuits-one-feature-at-a-time).
 For [run-page.v1](../../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature),
 start a page and keep Live preview open. While a provider call is pending and after it returns, check
 Circuit and Circuit view against Scenario run. Float, resize, dock and select each tab. Check that the
 same receipt and result remain, and that the next input clears them. The file and drawing checks alone
 do not establish execution or behavioral equivalence.
+
+## Replace the page's circuits, one feature at a time
+
+Most of the page's circuits follow the code function by function. Three tools help one designed circuit take over a
+feature. Each is SEJ compiled from its own feature, and a project in Project code. Press each from the repository root:
+
+`node --import ./tools/frontend-kernel/register.mjs tools/page-circuits/press.mjs <tool> <request.json> [ran.json]`
+
+1. **See what serves the feature.** [`map-feature-code`](../../../tools/page-circuits/features/map-feature-code.v1.feature)
+   takes the feature's name. It lists the functions only this feature uses, the ones it shares and with what, the
+   providers and shared values its lines use, and the scenarios no case proves.
+2. **Write the feature's rules, then its circuit.** `press.mjs --write <feature>` writes the circuit from the feature.
+   Then name the circuit in `web-assets.mjs`, so the page can load it.
+3. **Put it in place.** [`replace-page-circuits`](../../../tools/page-circuits/features/replace-page-circuits.v1.feature)
+   takes the ranges of `page.js` that go and what stands there instead. It writes the source with its links, the line
+   map, the page's SEJ and the circuit together. If anything doesn't fit, it writes nothing and names the line. With no
+   changes, it writes the page again from its source. Do that after changing a module the page imports.
+4. **Keep what really happened.** [`keep-run-as-case`](../../../tools/page-circuits/features/keep-run-as-case.v1.feature)
+   takes a recorded run, the scenario it proves and a label. It plays the run again and adds the case only if it ends
+   the same way. It refuses a run that holds a credential. To record in the client, set `globalThis.sejRan` before the
+   press: `kernel/js/open-sej.js` hands it each circuit's input, answers and outcome. Nothing is recorded otherwise.
+
+The circuits decide. `tools/page-circuits/files.mjs` only reads and writes the checkout's files, and is JavaScript.
+Their [contracts](../../../tools/page-circuits/contracts) stand beside them, and `circuits.test.mjs` checks them with every
+other circuit written from a feature. They work on the coding agent's page alone. Which lines a circuit takes over is
+still the engineer's decision.
 
 ## How to change it
 

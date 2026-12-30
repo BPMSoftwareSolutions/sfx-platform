@@ -6,6 +6,9 @@ import { createKernel } from './kernel.js';
 
 const root = new URL('../../', import.meta.url).href;
 
+/** A run as a feature's case takes it: its input, what answered each step, its outcome and its result. @param {any} given @param {any} run */
+const ranOf = (given, run) => structuredClone({ given, answers: run.steps.filter((/** @type {any} */ s) => s.kind === 'call').map((/** @type {any} */ s) => ({ step: s.name, answer: s.each ? s.calls.map((/** @type {any} */ c) => c.answer) : s.calls[0]?.answer ?? null })), outcome: run.outcome, result: run.result });
+
 /** What the module exports. @param {string} file its SEJ, from the client's root @returns {Promise<any>} */
 export async function openSej(file) {
   const read = async (/** @type {string} */ name) => (await import(root + name, { with: { type: 'json' } })).default, page = await read(file);
@@ -26,7 +29,9 @@ export async function openSej(file) {
     const answered = (/** @type {any} */ { run }) => { if (run.caught || !run.outcome) throw Error(`${name}: ${JSON.stringify(run.caught ?? run.outcome)}`); return run.result; };
     return [name, (/** @type {any[]} */ ...args) => {
       const kernel = calls ? kernelOf(args[params.length] ?? {}) : alone, asked = Object.fromEntries(params.map((/** @type {any} */ p, /** @type {number} */ i) => [p.name, args[i]]));
-      return original.async ? kernel.raise(port, asked).then(answered) : answered(kernel.raiseSync(port, asked));
+      // Someone keeping a case is told what this run was given and answered, and how it ended. Nobody is, unless they asked.
+      const told = (/** @type {any} */ said) => { /** @type {any} */ (globalThis).sejRan?.({ file, ran: ranOf(asked, said.run) }); return answered(said); };
+      return original.async ? kernel.raise(port, asked).then(told) : told(kernel.raiseSync(port, asked));
     }];
   }));
 }

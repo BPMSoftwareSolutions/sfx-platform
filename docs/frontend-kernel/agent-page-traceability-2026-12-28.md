@@ -270,7 +270,7 @@ The page document names what the page may reach, and the kernel refuses the rest
 - **The circuits follow the code, not a design.** Each is a function of `page.js` step by step, about 253,000 lines of SEJ for 4,190 of code. 340 of the 534 serve one feature. 194 serve several, and the largest, `frontendRead`, serves eight.
 - **The features share one state.** Of the 89 names the circuits keep, 66 are used by more than one group of features.
 - **No approval is recorded**, for this or for the six pieces below.
-- **The reader is in the repository, but the step that splits its answer into documents is not.** On December 29 the page was written again twice without it, for Arrange workspace and for Run page: a script outside the repository placed the circuits, and the test above holds each one to what the reader writes and to the feature it serves. The step still has to become a project in Project code.
+- **The step that splits the reader's answer into documents is now a tool.** Arrange workspace and Run page were placed by a script outside the repository. [Replace a feature's circuits](../../tools/page-circuits/features/replace-page-circuits.v1.feature) does it by rule. Given the page as it stood before each, it wrote 21 of the 22 files byte for byte. The other, `page.sej.json`, differs only in the digests of files that have changed since. [How to use it](../implementation-skills/coding-agent/README.md#replace-the-pages-circuits-one-feature-at-a-time).
 
 Six pieces stand on their own:
 

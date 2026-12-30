@@ -1,0 +1,705 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/keep-run-as-case.sej.json",
+ "feature": "tools/page-circuits/features/keep-run-as-case.v1.feature",
+ "module": {
+  "sources": {
+   "keep-run-as-case": {
+    "id": "keep-run-as-case",
+    "intent": "A case is a run's own input, what each provider answered, and the outcome it reached. Nobody types any of them. The run is played again on the kernel before it is kept, and the scenario it proves names it.",
+    "given": [
+     {"name":"feature","type":"string","schema":{"type":"string","pattern":"^[a-z0-9-]+[.]v[0-9]+$","maxLength":120}},
+     {"name":"scenario","type":"string","schema":{"type":"string","pattern":"^[a-z0-9-]+$","maxLength":120}},
+     {"name":"label","type":"string","schema":{"type":"string","minLength":1,"maxLength":160}},
+     {
+      "name": "ran",
+      "type": "object",
+      "schema": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["given","answers","outcome","result"],
+       "properties": {
+        "given": {"type":"object"},
+        "answers": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["step","answer"],"properties":{"step":{"type":"string"},"answer":{}}}},
+        "outcome": {"type":["string","null"]},
+        "result": {"type":["object","null"]}
+       }
+      }
+     }
+    ],
+    "steps": [
+     {"name":"open","provider":"files","expression":{"op":"object","fields":{"asks":{"op":"literal","value":"cases"},"feature":{"op":"path","path":"feature"}}}},
+     {
+      "name": "row",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "case": {
+         "op": "object",
+         "fields": {
+          "label": {"op":"path","path":"label"},
+          "given": {"op":"path","path":"ran.given"},
+          "answers": {
+           "op": "object-from-entries",
+           "value": {
+            "op": "map",
+            "from": {"op":"path","path":"ran.answers"},
+            "as": "a",
+            "value": {"op":"object","fields":{"key":{"op":"path","from":"a","path":"step"},"value":{"op":"path","from":"a","path":"answer"}}}
+           }
+          },
+          "outcome": {"op":"path","path":"ran.outcome"},
+          "check": {
+           "op": "object-from-entries",
+           "value": {
+            "op": "filter",
+            "from": {
+             "op": "object-entries",
+             "value": {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"ran.result"}},"right":{"op":"literal","value":"object"}},
+              "then": {"op":"path","path":"ran.result"},
+              "else": {"op":"object","fields":{}}
+             }
+            },
+            "as": "e",
+            "where": {
+             "op": "if",
+             "when": {
+              "op": "equals",
+              "left": {"op":"equals","left":{"op":"path","from":"e","path":"key"},"right":{"op":"literal","value":"contractId"}},
+              "right": {"op":"literal","value":false}
+             },
+             "then": {
+              "op": "equals",
+              "left": {
+               "op": "includes",
+               "in": {"op":"array","items":[{"op":"literal","value":"object"},{"op":"literal","value":"array"}]},
+               "value": {"op":"type","value":{"op":"path","from":"e","path":"value"}}
+              },
+              "right": {"op":"literal","value":false}
+             },
+             "else": {"op":"literal","value":false}
+            }
+           }
+          }
+         }
+        },
+        "same": {
+         "op": "join",
+         "value": {
+          "op": "array",
+          "items": [
+           {"op":"literal","value":"sha256:"},
+           {
+            "op": "sha256",
+            "value": {
+             "op": "json-canonical",
+             "value": {"op":"object","fields":{"given":{"op":"path","from":"case","path":"given"},"answers":{"op":"path","from":"case","path":"answers"}}}
+            }
+           }
+          ]
+         }
+        },
+        "held": {
+         "op": "find",
+         "from": {"op":"path","path":"open.cases"},
+         "as": "c",
+         "where": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"c","path":"label"},"right":{"op":"path","path":"label"}},
+          "then": {"op":"literal","value":true},
+          "else": {"op":"equals","left":{"op":"path","from":"c","path":"digest"},"right":{"op":"path","from":"same","path":""}}
+         }
+        },
+        "secret": {
+         "op": "find",
+         "from": {
+          "op": "array",
+          "items": [
+           {"op":"literal","value":"password"},
+           {"op":"literal","value":"secret"},
+           {"op":"literal","value":"token"},
+           {"op":"literal","value":"apiKey"},
+           {"op":"literal","value":"api_key"},
+           {"op":"literal","value":"authorization"},
+           {"op":"literal","value":"cookie"},
+           {"op":"literal","value":"connectionString"}
+          ]
+         },
+         "as": "k",
+         "where": {
+          "op": "includes",
+          "in": {"op":"lower-case","value":{"op":"json-stringify","value":{"op":"path","path":"ran"}}},
+          "value": {
+           "op": "join",
+           "value": {"op":"array","items":[{"op":"literal","value":"\""},{"op":"lower-case","value":{"op":"path","from":"k","path":""}},{"op":"literal","value":"\":"}]}
+          }
+         }
+        },
+        "stray": {
+         "op": "find",
+         "from": {"op":"path","path":"ran.answers"},
+         "as": "a",
+         "where": {
+          "op": "equals",
+          "left": {
+           "op": "some",
+           "from": {"op":"path","path":"open.asks"},
+           "as": "s",
+           "where": {"op":"equals","left":{"op":"path","from":"s","path":""},"right":{"op":"path","from":"a","path":"step"}}
+          },
+          "right": {"op":"literal","value":false}
+         }
+        },
+        "says": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"open.known"},"right":{"op":"literal","value":false}},
+         "then": {
+          "op": "join",
+          "value": {"op":"array","items":[{"op":"literal","value":"No feature is called "},{"op":"path","path":"feature"},{"op":"literal","value":"."}]}
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {
+            "op": "some",
+            "from": {"op":"path","path":"open.scenarios"},
+            "as": "s",
+            "where": {"op":"equals","left":{"op":"path","from":"s","path":""},"right":{"op":"path","path":"scenario"}}
+           },
+           "right": {"op":"literal","value":false}
+          },
+          "then": {
+           "op": "join",
+           "value": {
+            "op": "array",
+            "items": [{"op":"path","path":"feature"},{"op":"literal","value":" has no scenario "},{"op":"path","path":"scenario"},{"op":"literal","value":"."}]
+           }
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "some",
+             "from": {"op":"path","path":"open.outcomes"},
+             "as": "o",
+             "where": {"op":"equals","left":{"op":"path","from":"o","path":""},"right":{"op":"path","path":"ran.outcome"}}
+            },
+            "right": {"op":"literal","value":false}
+           },
+           "then": {"op":"literal","value":"The run reached none of the feature’s outcomes, so it proves nothing."},
+           "else": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"stray","path":""}},"right":{"op":"literal","value":"object"}},
+            "then": {
+             "op": "join",
+             "value": {
+              "op": "array",
+              "items": [
+               {"op":"literal","value":"The feature has no step "},
+               {"op":"path","from":"stray","path":"step"},
+               {"op":"literal","value":" that a provider answers."}
+              ]
+             }
+            },
+            "else": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"secret","path":""}},"right":{"op":"literal","value":"string"}},
+             "then": {
+              "op": "join",
+              "value": {
+               "op": "array",
+               "items": [
+                {"op":"literal","value":"The run holds a value named "},
+                {"op":"path","from":"secret","path":""},
+                {"op":"literal","value":". A case never holds a credential."}
+               ]
+              }
+             },
+             "else": {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"held","path":""}},"right":{"op":"literal","value":"object"}},
+              "then": {
+               "op": "join",
+               "value": {
+                "op": "array",
+                "items": [{"op":"literal","value":"The feature already holds this run as “"},{"op":"path","from":"held","path":"label"},{"op":"literal","value":"”."}]
+               }
+              },
+              "else": {"op":"literal","value":null}
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "says": {"op":"path","from":"says","path":""},
+         "starts": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"says","path":""}},"right":{"op":"literal","value":"null"}},
+          "then": {"op":"literal","value":"YES"},
+          "else": {"op":"literal","value":"NO"}
+         },
+         "case": {"op":"path","from":"case","path":""}
+        }
+       }
+      }
+     },
+     {
+      "name": "replay",
+      "provider": "run-scenario-circuit",
+      "when": {"op":"equals","left":{"op":"path","path":"row.starts"},"right":{"op":"literal","value":"YES"}},
+      "expression": {"op":"object","fields":{"feature":{"op":"path","path":"feature"},"case":{"op":"path","path":"row.case"}}}
+     },
+     {
+      "name": "agreed",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "off": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"row.starts"},"right":{"op":"literal","value":"YES"}},
+         "then": {
+          "op": "find",
+          "from": {"op":"object-entries","value":{"op":"path","path":"row.case.check"}},
+          "as": "e",
+          "where": {
+           "op": "equals",
+           "left": {
+            "op": "structural-equals",
+            "left": {"op":"lookup","value":{"op":"path","path":"replay.result"},"path":{"op":"path","from":"e","path":"key"}},
+            "right": {"op":"path","from":"e","path":"value"}
+           },
+           "right": {"op":"literal","value":false}
+          }
+         },
+         "else": {"op":"literal","value":null}
+        },
+        "says": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"row.starts"},"right":{"op":"literal","value":"NO"}},
+         "then": {"op":"path","path":"row.says"},
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {"op":"equals","left":{"op":"path","path":"replay.outcome"},"right":{"op":"path","path":"ran.outcome"}},
+           "right": {"op":"literal","value":false}
+          },
+          "then": {
+           "op": "join",
+           "value": {
+            "op": "array",
+            "items": [
+             {"op":"literal","value":"Played again it ends at "},
+             {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"replay.outcome"}},"right":{"op":"literal","value":"string"}},
+              "then": {"op":"path","path":"replay.outcome"},
+              "else": {"op":"literal","value":"no outcome"}
+             },
+             {"op":"literal","value":", and the run ended at "},
+             {"op":"path","path":"ran.outcome"},
+             {"op":"literal","value":"."}
+            ]
+           }
+          },
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"off","path":""}},"right":{"op":"literal","value":"object"}},
+           "then": {
+            "op": "join",
+            "value": {
+             "op": "array",
+             "items": [{"op":"literal","value":"Played again, “"},{"op":"path","from":"off","path":"key"},{"op":"literal","value":"” comes out different."}]
+            }
+           },
+           "else": {"op":"literal","value":null}
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "says": {"op":"path","from":"says","path":""},
+         "starts": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"says","path":""}},"right":{"op":"literal","value":"null"}},
+          "then": {"op":"literal","value":"YES"},
+          "else": {"op":"literal","value":"NO"}
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "keep",
+      "provider": "files",
+      "when": {"op":"equals","left":{"op":"path","path":"agreed.starts"},"right":{"op":"literal","value":"YES"}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "asks": {"op":"literal","value":"write-case"},
+        "feature": {"op":"path","path":"feature"},
+        "scenario": {"op":"path","path":"scenario"},
+        "case": {"op":"path","path":"row.case"}
+       }
+      }
+     },
+     {
+      "name": "ended",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "contractId": {"op":"literal","value":"kept-case.v1"},
+        "status": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"agreed.starts"},"right":{"op":"literal","value":"YES"}},
+         "then": {"op":"literal","value":"KEPT"},
+         "else": {"op":"literal","value":"NOT_KEPT"}
+        },
+        "feature": {"op":"path","path":"feature"},
+        "scenario": {"op":"path","path":"scenario"},
+        "label": {"op":"path","path":"label"},
+        "says": {"op":"path","path":"agreed.says"},
+        "cases": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"agreed.starts"},"right":{"op":"literal","value":"YES"}},
+         "then": {"op":"path","path":"keep.cases"},
+         "else": {"op":"literal","value":null}
+        },
+        "unproven": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"agreed.starts"},"right":{"op":"literal","value":"YES"}},
+         "then": {"op":"path","path":"keep.unproven"},
+         "else": {"op":"literal","value":null}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {"id":"KEPT","classification":"success","when":{"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"KEPT"}}},
+     {"id":"NOT_KEPT","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"NOT_KEPT"}}}
+    ],
+    "examples": [
+     {
+      "label": "A run of the map is kept",
+      "given": {
+       "feature": "map-feature-code.v1",
+       "scenario": "not-on-page",
+       "label": "A feature the page has no code for",
+       "ran": {
+        "given": {"feature":"map-feature-code.v1"},
+        "answers": [{"step":"open","answer":{"scenarios":[],"functions":[],"values":[],"ranges":[],"others":[]}}],
+        "outcome": "UNMAPPED",
+        "result": {
+         "contractId": "feature-code.v1",
+         "status": "UNMAPPED",
+         "feature": "map-feature-code.v1",
+         "says": "The page has no code for map-feature-code.v1.",
+         "alone": [],
+         "shared": [],
+         "asks": [],
+         "values": [],
+         "unproven": [],
+         "unserved": []
+        }
+       }
+      },
+      "answers": {
+       "open": {
+        "known": true,
+        "scenarios": ["serves-alone","shared-code","asks-outside","unproven","not-on-page"],
+        "outcomes": ["MAPPED","UNMAPPED"],
+        "asks": ["open"],
+        "cases": []
+       },
+       "replay": {
+        "outcome": "UNMAPPED",
+        "result": {
+         "contractId": "feature-code.v1",
+         "status": "UNMAPPED",
+         "feature": "map-feature-code.v1",
+         "says": "The page has no code for map-feature-code.v1.",
+         "alone": [],
+         "shared": [],
+         "asks": [],
+         "values": [],
+         "unproven": [],
+         "unserved": []
+        }
+       },
+       "keep": {"cases":1,"unproven":4}
+      },
+      "expect": {
+       "outcome": "KEPT",
+       "check": {
+        "cases": 1,
+        "feature": "map-feature-code.v1",
+        "label": "A feature the page has no code for",
+        "says": null,
+        "scenario": "not-on-page",
+        "status": "KEPT",
+        "unproven": 4
+       }
+      }
+     },
+     {
+      "label": "The same run under another name",
+      "given": {
+       "feature": "map-feature-code.v1",
+       "scenario": "not-on-page",
+       "label": "The same feature again",
+       "ran": {
+        "given": {"feature":"map-feature-code.v1"},
+        "answers": [{"step":"open","answer":{"scenarios":[],"functions":[],"values":[],"ranges":[],"others":[]}}],
+        "outcome": "UNMAPPED",
+        "result": {
+         "contractId": "feature-code.v1",
+         "status": "UNMAPPED",
+         "feature": "map-feature-code.v1",
+         "says": "The page has no code for map-feature-code.v1.",
+         "alone": [],
+         "shared": [],
+         "asks": [],
+         "values": [],
+         "unproven": [],
+         "unserved": []
+        }
+       }
+      },
+      "answers": {
+       "open": {
+        "known": true,
+        "scenarios": ["serves-alone","shared-code","asks-outside","unproven","not-on-page"],
+        "outcomes": ["MAPPED","UNMAPPED"],
+        "asks": ["open"],
+        "cases": [{"label":"A feature the page has no code for","digest":"sha256:9f5de8ade533297e5462bf1b55b4885f93574615cd3299ce06523aec5a78ae94"}]
+       },
+       "replay": null,
+       "keep": null
+      },
+      "expect": {
+       "outcome": "NOT_KEPT",
+       "check": {
+        "cases": null,
+        "feature": "map-feature-code.v1",
+        "label": "The same feature again",
+        "says": "The feature already holds this run as “A feature the page has no code for”.",
+        "scenario": "not-on-page",
+        "status": "NOT_KEPT",
+        "unproven": null
+       }
+      }
+     },
+     {
+      "label": "A run that broke off",
+      "given": {
+       "feature": "keep-run-as-case.v1",
+       "scenario": "keep-run",
+       "label": "A run that broke off",
+       "ran": {
+        "given": {"feature":"map-feature-code.v1","scenario":"serves-alone","label":"x","ran":{"given":{},"outcome":"MAPPED","result":null}},
+        "answers": [
+         {
+          "step": "open",
+          "answer": {
+           "known": true,
+           "scenarios": ["serves-alone","shared-code","asks-outside","unproven","not-on-page"],
+           "outcomes": ["MAPPED","UNMAPPED"],
+           "asks": ["open"],
+           "cases": []
+          }
+         }
+        ],
+        "outcome": null,
+        "result": null
+       }
+      },
+      "answers": {
+       "open": {
+        "known": true,
+        "scenarios": ["keep-run","kept-already","no-outcome","wrong-scenario","holds-secret","ends-otherwise"],
+        "outcomes": ["KEPT","NOT_KEPT"],
+        "asks": ["open","replay","keep"],
+        "cases": []
+       },
+       "replay": null,
+       "keep": null
+      },
+      "expect": {
+       "outcome": "NOT_KEPT",
+       "check": {
+        "cases": null,
+        "feature": "keep-run-as-case.v1",
+        "label": "A run that broke off",
+        "says": "The run reached none of the feature’s outcomes, so it proves nothing.",
+        "scenario": "keep-run",
+        "status": "NOT_KEPT",
+        "unproven": null
+       }
+      }
+     },
+     {
+      "label": "A scenario that isn’t there",
+      "given": {
+       "feature": "map-feature-code.v1",
+       "scenario": "no-such-scenario",
+       "label": "A scenario that isn’t there",
+       "ran": {
+        "given": {"feature":"map-feature-code.v1"},
+        "answers": [{"step":"open","answer":{"scenarios":[],"functions":[],"values":[],"ranges":[],"others":[]}}],
+        "outcome": "UNMAPPED",
+        "result": {
+         "contractId": "feature-code.v1",
+         "status": "UNMAPPED",
+         "feature": "map-feature-code.v1",
+         "says": "The page has no code for map-feature-code.v1.",
+         "alone": [],
+         "shared": [],
+         "asks": [],
+         "values": [],
+         "unproven": [],
+         "unserved": []
+        }
+       }
+      },
+      "answers": {
+       "open": {
+        "known": true,
+        "scenarios": ["serves-alone","shared-code","asks-outside","unproven","not-on-page"],
+        "outcomes": ["MAPPED","UNMAPPED"],
+        "asks": ["open"],
+        "cases": [{"label":"A feature the page has no code for","digest":"sha256:9f5de8ade533297e5462bf1b55b4885f93574615cd3299ce06523aec5a78ae94"}]
+       },
+       "replay": null,
+       "keep": null
+      },
+      "expect": {
+       "outcome": "NOT_KEPT",
+       "check": {
+        "cases": null,
+        "feature": "map-feature-code.v1",
+        "label": "A scenario that isn’t there",
+        "says": "map-feature-code.v1 has no scenario no-such-scenario.",
+        "scenario": "no-such-scenario",
+        "status": "NOT_KEPT",
+        "unproven": null
+       }
+      }
+     },
+     {
+      "label": "A run from before the words changed",
+      "given": {
+       "feature": "map-feature-code.v1",
+       "scenario": "not-on-page",
+       "label": "Nothing named",
+       "ran": {
+        "given": {"feature":null},
+        "answers": [{"step":"open","answer":{"scenarios":[],"functions":[],"values":[],"ranges":[],"others":[]}}],
+        "outcome": "UNMAPPED",
+        "result": {
+         "contractId": "feature-code.v1",
+         "status": "UNMAPPED",
+         "feature": null,
+         "says": "No line of the page serves .",
+         "alone": [],
+         "shared": [],
+         "asks": [],
+         "values": [],
+         "unproven": [],
+         "unserved": []
+        }
+       }
+      },
+      "answers": {
+       "open": {
+        "known": true,
+        "scenarios": ["serves-alone","shared-code","asks-outside","unproven","not-on-page"],
+        "outcomes": ["MAPPED","UNMAPPED"],
+        "asks": ["open"],
+        "cases": [
+         {"label":"A feature the page has no code for","digest":"sha256:9f5de8ade533297e5462bf1b55b4885f93574615cd3299ce06523aec5a78ae94"},
+         {"label":"What Execute has to itself","digest":"sha256:939d37f8898136270a78e8c0f75ba0c3369d5aa6e19b2a1fb646272341ba84b6"},
+         {"label":"The page's address is read by code others use","digest":"sha256:b882453fd39be78eb1af481747219e796396b5597c9ce41ec9fcbdcfa7fc8988"},
+         {"label":"What Edit asks for","digest":"sha256:61bef4d48a9c1d29c6d7e80db7c156ca34cd25d93800f326733f30a28611a19a"},
+         {"label":"What Arrange still has to prove","digest":"sha256:49d57c4cd9ccdaf3ee3afb052a97a60fbd3a3951b3d8bfd09f241145b13491bb"}
+        ]
+       },
+       "replay": {
+        "outcome": "UNMAPPED",
+        "result": {
+         "contractId": "feature-code.v1",
+         "status": "UNMAPPED",
+         "feature": null,
+         "says": "The page has no code for .",
+         "alone": [],
+         "shared": [],
+         "asks": [],
+         "values": [],
+         "unproven": [],
+         "unserved": []
+        }
+       },
+       "keep": null
+      },
+      "expect": {
+       "outcome": "NOT_KEPT",
+       "check": {
+        "cases": null,
+        "feature": "map-feature-code.v1",
+        "label": "Nothing named",
+        "says": "Played again, “says” comes out different.",
+        "scenario": "not-on-page",
+        "status": "NOT_KEPT",
+        "unproven": null
+       }
+      }
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","feature","scenario","label","says","cases","unproven"],
+     "properties": {
+      "contractId": {"const":"kept-case.v1"},
+      "status": {"type":"string","enum":["KEPT","NOT_KEPT"]},
+      "feature": {"type":"string"},
+      "scenario": {"type":"string"},
+      "label": {"type":"string"},
+      "says": {"type":["string","null"]},
+      "cases": {"type":["integer","null"]},
+      "unproven": {"type":["integer","null"]}
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {"keep-run-as-case":{"says":"keepRunAsCase","source":"keep-run-as-case","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}}
+  },
+  "original": {
+   "kind": "library",
+   "call": "keepRunAsCase",
+   "async": true,
+   "out": {"keepRunAsCase":"keep-run-as-case"},
+   "construct": [
+    {
+     "port": "keep-run-as-case",
+     "type": "function",
+     "params": [{"name":"feature","mode":"value"},{"name":"scenario","mode":"value"},{"name":"label","mode":"value"},{"name":"ran","mode":"value"}]
+    }
+   ]
+  }
+ }
+}

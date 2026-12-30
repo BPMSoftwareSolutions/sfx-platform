@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/page-change.v1.json",
+ "title": "What came of replacing a feature's circuits",
+ "description": "What was written, with the page's size before and after, or why nothing was.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "feature",
+  "says",
+  "before",
+  "after",
+  "files"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "page-change.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "REPLACED",
+    "STOPPED"
+   ],
+   "description": "Whether it was written."
+  },
+  "feature": {
+   "type": "string",
+   "description": "The feature named."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing was written; null where it was."
+  },
+  "before": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "circuits",
+    "lines",
+    "sej"
+   ],
+   "properties": {
+    "circuits": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "lines": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sej": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "description": "The page before: its circuits, its lines of source and its lines of SEJ."
+  },
+  "after": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "circuits",
+    "lines",
+    "sej"
+   ],
+   "properties": {
+    "circuits": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "lines": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sej": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "description": "The page after."
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "The files that changed, by path."
+  }
+ }
+}

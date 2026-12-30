@@ -1,0 +1,87 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/case-request.v1.json",
+ "title": "Keep a run as a case: which run, and what it proves",
+ "description": "A run the kernel recorded, the scenario it proves and what the case is called.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "feature",
+  "scenario",
+  "label",
+  "ran"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "case-request.v1"
+  },
+  "feature": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+[.]v[0-9]+$",
+   "maxLength": 120,
+   "description": "The feature the run belongs to."
+  },
+  "scenario": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+$",
+   "maxLength": 120,
+   "description": "The scenario the run proves."
+  },
+  "label": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 160,
+   "description": "What the case is called."
+  },
+  "ran": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "given",
+    "answers",
+    "outcome",
+    "result"
+   ],
+   "properties": {
+    "given": {
+     "type": "object",
+     "description": "What the run was given."
+    },
+    "answers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "step",
+       "answer"
+      ],
+      "properties": {
+       "step": {
+        "type": "string"
+       },
+       "answer": {}
+      }
+     },
+     "description": "What answered each step that called a provider."
+    },
+    "outcome": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The outcome it reached; null where it reached none."
+    },
+    "result": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "What it answered."
+    }
+   },
+   "description": "The run as the kernel recorded it."
+  }
+ }
+}

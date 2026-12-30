@@ -15,12 +15,14 @@ import { applySejEdits } from '../sej/js/from-sej.js';
 import { kept, schemaOf } from './frontend/interface-binding.mjs';
 import { compileOf } from './js/build.js';
 
-const CIRCUIT = new URL('../', import.meta.url), read = (/** @type {string} */ file) => readFileSync(new URL(file, CIRCUIT), 'utf8').replaceAll('\r\n', '\n');
+const CIRCUIT = new URL('../', import.meta.url), TOOLS = 'tools/page-circuits/';
+/** A document names what stands in the client from the client, and what stands with the tools from the repository. */
+const read = (/** @type {string} */ file) => readFileSync(new URL((file.startsWith('tools/') ? '../../' : '') + file, CIRCUIT), 'utf8').replaceAll('\r\n', '\n');
 const all = [...kept.keys()].map((id) => /** @type {any} */ (schemaOf(id)).schema);
-/** What a document departs from in the contract it is held to. @param {string} id @param {any} value */
-const departs = (id, value) => problems(inlined(/** @type {any} */ (schemaOf(id)).schema, all), value);
+/** What a document departs from in the contract it is held to, which the client registers or a tool keeps beside it. @param {string} id @param {any} value */
+const departs = (id, value) => problems(inlined(/** @type {any} */ (schemaOf(id))?.schema ?? JSON.parse(read(`${TOOLS}contracts/${id}.schema.json`)), all), value);
 // A page's part names the feature it serves too, and is the page's: page-sej.test.mjs has the rule write it again.
-const circuits = readdirSync(new URL('agent/js/', CIRCUIT)).filter((f) => f.endsWith('.sej.json')).map((f) => JSON.parse(read('agent/js/' + f))).filter((d) => d.feature && !d.of);
+const circuits = ['agent/js/', TOOLS].flatMap((dir) => readdirSync(new URL((dir === TOOLS ? '../../' : '') + dir, CIRCUIT)).filter((f) => f.endsWith('.sej.json')).map((f) => JSON.parse(read(dir + f)))).filter((d) => d.feature && !d.of);
 assert.ok(circuits.length, 'no circuit names a feature');
 
 for (const doc of circuits) test(`${doc.file}: written from its feature, and every case holds to the feature's contracts`, async (t) => {

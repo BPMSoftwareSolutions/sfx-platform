@@ -5762,7 +5762,7 @@
         },
         "feature": {
           "type": "string",
-          "pattern": "^agent/frontend/data/[a-z0-9./-]+\\.feature$"
+          "pattern": "^(?:agent/frontend/data|tools/page-circuits/features)/[a-z0-9./-]+\\.feature$"
         },
         "registry": {
           "type": "object"
@@ -5904,7 +5904,7 @@
         },
         "feature": {
           "type": "string",
-          "pattern": "^agent/frontend/data/[a-z0-9./-]+\\.feature$"
+          "pattern": "^(?:agent/frontend/data|tools/page-circuits/features)/[a-z0-9./-]+\\.feature$"
         },
         "module": {
           "type": "object",

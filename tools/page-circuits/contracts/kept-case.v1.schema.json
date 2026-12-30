@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/kept-case.v1.json",
+ "title": "What came of keeping a run",
+ "description": "Whether the feature now holds the case, or why it doesn't.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "feature",
+  "scenario",
+  "label",
+  "says",
+  "cases",
+  "unproven"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "kept-case.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "KEPT",
+    "NOT_KEPT"
+   ],
+   "description": "Whether it was kept."
+  },
+  "feature": {
+   "type": "string",
+   "description": "The feature named."
+  },
+  "scenario": {
+   "type": "string",
+   "description": "The scenario named."
+  },
+  "label": {
+   "type": "string",
+   "description": "What the case was to be called."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing was kept; null where it was."
+  },
+  "cases": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 1,
+   "description": "How many cases the feature holds now."
+  },
+  "unproven": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "How many of its scenarios have none."
+  }
+ }
+}

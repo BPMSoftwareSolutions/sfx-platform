@@ -1128,7 +1128,7 @@
      "name": "hostAdmissionOf",
      "local": "hostAdmissionOf"
     },
-    {"path":"kernel/js/open-sej.js","digest":"sha256:19599a412e1482ada70332b6dee8cb6e26645e4261df1a81ef32d9e98f8d5a9a","name":"openSej","local":"openSej"},
+    {"path":"kernel/js/open-sej.js","digest":"sha256:93247dbdf7ef92bd29b85b01ee7378857e2e2db810e2e26cc4ad98618f78494d","name":"openSej","local":"openSej"},
     {"path":"contract-check.js","digest":"sha256:c03b9b9db17b870bc26a8192561b08c4cb41ad89cd41dd3435ec00a43f18cbf9","name":"problems","local":"problems"},
     {"path":"agent/js/data.js","digest":"sha256:d8f58fff886fe490b0bdb9b09a57ad6591fadd87d68e46f672dc20387d78b5f9","name":"W","local":"W"},
     {"path":"agent/js/data.js","digest":"sha256:d8f58fff886fe490b0bdb9b09a57ad6591fadd87d68e46f672dc20387d78b5f9","name":"contracts","local":"contracts"},
@@ -1488,14 +1488,14 @@
     },
     {
      "path": "agent/js/editor.js",
-     "digest": "sha256:3392d43da676869fb51bb57bd9769d1c0a2b2f9f7b249f8be4ad6be64be992e6",
+     "digest": "sha256:850507b371666670963318b53a2a82455dc3d898a9cf5bc19199d46636b12b15",
      "name": "syncEditorScroll",
      "local": "syncEditorScroll"
     },
-    {"path":"agent/js/editor.js","digest":"sha256:3392d43da676869fb51bb57bd9769d1c0a2b2f9f7b249f8be4ad6be64be992e6","name":"editorPoint","local":"editorPoint"},
+    {"path":"agent/js/editor.js","digest":"sha256:850507b371666670963318b53a2a82455dc3d898a9cf5bc19199d46636b12b15","name":"editorPoint","local":"editorPoint"},
     {
      "path": "agent/js/editor.js",
-     "digest": "sha256:3392d43da676869fb51bb57bd9769d1c0a2b2f9f7b249f8be4ad6be64be992e6",
+     "digest": "sha256:850507b371666670963318b53a2a82455dc3d898a9cf5bc19199d46636b12b15",
      "name": "shortcutPopup",
      "local": "shortcutPopup"
     },
@@ -2021,14 +2021,14 @@
     },
     {
      "path": "agent/js/project-files.js",
-     "digest": "sha256:548c5ad1a4d8245baf6815953db8f2042e5fe183a5a48e99e8ae10ebb5ec9bf2",
+     "digest": "sha256:242c2caf6a7299a9909fc5509368a07be509c06dfc191f93a4e73c4d82a9e5e6",
      "name": "openWorkspace",
      "local": "openWorkspace"
     },
-    {"path":"agent/js/project-files.js","digest":"sha256:548c5ad1a4d8245baf6815953db8f2042e5fe183a5a48e99e8ae10ebb5ec9bf2","name":"bufferOf","local":"bufferOf"},
+    {"path":"agent/js/project-files.js","digest":"sha256:242c2caf6a7299a9909fc5509368a07be509c06dfc191f93a4e73c4d82a9e5e6","name":"bufferOf","local":"bufferOf"},
     {
      "path": "agent/js/project-files.js",
-     "digest": "sha256:548c5ad1a4d8245baf6815953db8f2042e5fe183a5a48e99e8ae10ebb5ec9bf2",
+     "digest": "sha256:242c2caf6a7299a9909fc5509368a07be509c06dfc191f93a4e73c4d82a9e5e6",
      "name": "projectFiles",
      "local": "projectFiles"
     },

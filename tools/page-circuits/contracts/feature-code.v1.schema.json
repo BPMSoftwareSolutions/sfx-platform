@@ -1,0 +1,155 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/feature-code.v1.json",
+ "title": "A feature's code, mapped",
+ "description": "What serves a feature in the page, what it shares, what it asks for and what no case proves.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "feature",
+  "says",
+  "alone",
+  "shared",
+  "asks",
+  "values",
+  "unproven",
+  "unserved"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "feature-code.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "MAPPED",
+    "UNMAPPED"
+   ],
+   "description": "Whether the page has code for it."
+  },
+  "feature": {
+   "type": "string",
+   "description": "The feature mapped."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing is listed; null where something is."
+  },
+  "alone": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "from",
+     "to"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "description": "Functions and lines that serve this feature only, and that only this feature uses."
+  },
+  "shared": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "from",
+     "to",
+     "also",
+     "usedBy"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "also": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The other features it serves."
+     },
+     "usedBy": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "What uses it outside this feature."
+     }
+    }
+   },
+   "description": "Functions and lines that serve this feature and serve or are used by another."
+  },
+  "asks": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "uniqueItems": true,
+   "description": "The providers its lines call."
+  },
+  "values": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "elsewhere"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "elsewhere": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "description": "The values it shares with the page, and how many functions elsewhere use each."
+  },
+  "unproven": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Its scenarios with no recorded case."
+  },
+  "unserved": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Its scenarios no line of the page serves."
+  }
+ }
+}

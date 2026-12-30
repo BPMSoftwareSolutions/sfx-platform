@@ -1,0 +1,133 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/page-change-request.v1.json",
+ "title": "Replace a feature's circuits: what goes and what stands in its place",
+ "description": "The whole ranges of the page to replace, and the single lines to change in the ranges that stay.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "feature",
+  "changes",
+  "edits"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "page-change-request.v1"
+  },
+  "feature": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+[.]v[0-9]+$",
+   "maxLength": 120,
+   "description": "The feature whose circuit takes over."
+  },
+  "changes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "from",
+     "to",
+     "rows"
+    ],
+    "properties": {
+     "from": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "in",
+        "does",
+        "side",
+        "scenarios",
+        "calls",
+        "code"
+       ],
+       "properties": {
+        "in": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "The functions and values the range declares."
+        },
+        "does": {
+         "type": "string",
+         "minLength": 1,
+         "description": "What the range does."
+        },
+        "side": {
+         "type": "string",
+         "description": "Where it belongs, as the line map says it."
+        },
+        "scenarios": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "The scenarios it serves, each as its feature and its name."
+        },
+        "calls": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "The providers it calls."
+        },
+        "code": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "minItems": 1,
+         "description": "Its lines, without their links."
+        }
+       }
+      },
+      "description": "What stands there instead; none where the lines go."
+     }
+    }
+   },
+   "description": "Whole ranges to replace, with the ranges that take their place."
+  },
+  "edits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "line",
+     "was",
+     "now"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "was": {
+      "type": "string"
+     },
+     "now": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The new text, or null to take the line away."
+     }
+    }
+   },
+   "description": "Single lines to change. Each is changed only if it still reads as it did."
+  }
+ }
+}

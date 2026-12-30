@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/feature-code-request.v1.json",
+ "title": "Map a feature's code: which feature",
+ "description": "The feature whose code is mapped.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "feature"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "feature-code-request.v1"
+  },
+  "feature": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+[.]v[0-9]+$",
+   "maxLength": 120,
+   "description": "The feature to map, by its capability."
+  }
+ }
+}
