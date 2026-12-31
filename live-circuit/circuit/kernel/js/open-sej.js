@@ -30,7 +30,7 @@ export async function openSej(file) {
     return [name, (/** @type {any[]} */ ...args) => {
       const kernel = calls ? kernelOf(args[params.length] ?? {}) : alone, asked = Object.fromEntries(params.map((/** @type {any} */ p, /** @type {number} */ i) => [p.name, args[i]]));
       // Someone keeping a case is told what this run was given and answered, and how it ended. Nobody is, unless they asked.
-      const told = (/** @type {any} */ said) => { /** @type {any} */ (globalThis).sejRan?.({ file, ran: ranOf(asked, said.run) }); return answered(said); };
+      const page = /** @type {any} */ (globalThis), n = page.sejAsks?.(file), told = (/** @type {any} */ said) => { page.sejRan?.({ file, n, ran: ranOf(asked, said.run) }); return answered(said); };
       return original.async ? kernel.raise(port, asked).then(told) : told(kernel.raiseSync(port, asked));
     }];
   }));

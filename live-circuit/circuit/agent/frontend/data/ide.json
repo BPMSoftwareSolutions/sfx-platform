@@ -205,6 +205,70 @@
     "many": "{n} other projects couldn’t be read, so what they use isn’t known."
    }
   },
+  "live": {
+   "window": "live",
+   "title": "Live cases",
+   "about": "Run each case my feature names in the app, on my test projects, and keep what happened.",
+   "how": "Under a scenario’s cases, say the test project each opens in and what is pressed there, in the words on the screen. For example: # A project with no case: in Start check · empty, press Release, then See the changes",
+   "run": {
+    "one": "Run {n} case",
+    "many": "Run {n} cases"
+   },
+   "runAbout": "Open each test project beside this one, make each press in it, and see what the case comes to. Each press is really made.",
+   "one": "Run it",
+   "oneAbout": "Run this case alone.",
+   "record": "Record it",
+   "recordAbout": "Run this case once more and put what happens in the place of the old case.",
+   "stop": "Stop",
+   "stopAbout": "End this case and leave the ones after it.",
+   "case": "Case",
+   "way": "Opened in, and pressed",
+   "state": "State",
+   "unsaid": {
+    "one": "{n} case doesn’t say how it is reached",
+    "many": "{n} cases don’t say how they are reached"
+   },
+   "then": ", then ",
+   "took": "{n} s",
+   "running": "Running…",
+   "opening": "Opening the test project…",
+   "pressing": "Pressing: {press}…",
+   "states": {
+    "NO_WAY": "The feature doesn’t say how",
+    "NOT_A_TEST": "{project} isn’t a test project",
+    "TWO_TESTS": "Two test projects are named {project}",
+    "TO_RUN": "Not run yet",
+    "HOLDS": "Holds",
+    "RECORDED": "Recorded: {outcome}",
+    "DIFFERS": "Ended at {outcome}, not {held}",
+    "NOT_KEPT": "Not kept",
+    "NOT_REACHED": "Stopped"
+   },
+   "ended": {
+    "LISTED": "",
+    "AGAIN": "",
+    "PROVED": "Every case that ran ended as the feature holds it.",
+    "NOT_PROVED": "Not every case ended as the feature holds it.",
+    "NOTHING_TO_RUN": "Nothing was opened. {code}",
+    "NOT_READ": "The cases couldn’t be read. {code}"
+   },
+   "codes": {
+    "NO_CASE_TO_RUN": "No case says how it is reached.",
+    "NOT_IN_THE_APP": "The app doesn’t run this feature’s circuit, so it can’t be pressed here.",
+    "NOT_COMPILED": "The feature doesn’t compile yet.",
+    "NOT_OPENED": "The test project didn’t open.",
+    "NO_SUCH_BUTTON": "No button says “{press}”.",
+    "TWO_SAY_IT": "More than one button says “{press}”.",
+    "BUTTON_OFF": "“{press}” can’t be pressed.",
+    "NO_SUCH_FIELD": "No field for: {press}",
+    "WORDS_NOT_SEEN": "Not seen: {press}",
+    "LEFT_THE_PROJECT": "“{press}” left the test project.",
+    "CIRCUIT_NOT_RUN": "“{press}” didn’t run this feature’s circuit.",
+    "RUN_NOT_ENDED": "The run didn’t end in time.",
+    "NAMES_ANOTHER_PROJECT": "The run names a project of yours that isn’t a test.",
+    "STOPPED": "You stopped it."
+   }
+  },
   "release": {
    "window": "release",
    "title": "Release",
@@ -288,7 +352,7 @@
    "codes": {
     "PUBLISH_FIRST": "Publish comes first.",
     "STILL_RUNNING": "A change is still being applied. Look again in a moment.",
-    "NOT_SAVED": "Your last changes aren’t saved yet.",
+    "NOT_SAVED": "Your last changes couldn’t be saved. Check the connection and press again.",
     "NOT_COMPILED": "The feature doesn’t compile yet.",
     "CIRCUIT_CALLS_PROVIDERS": "This circuit calls a provider that a release can’t bind yet.",
     "CIRCUIT_ID_DIFFERS": "The circuit’s ID isn’t the capability’s.",

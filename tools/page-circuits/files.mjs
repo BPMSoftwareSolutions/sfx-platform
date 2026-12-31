@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { HEADER, featuresOf, headerOf } from '../../live-circuit/circuit/agent/frontend/interface-binding.mjs';
 import { compileOf } from '../../live-circuit/circuit/agent/js/build.js';
 import { closureOf } from '../../live-circuit/circuit/agent/js/converted.js';
+import { casesIn, withCase } from '../../live-circuit/circuit/agent/js/feature-cases.js';
 import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
-import { WORKED_OUT, featureOfGherkin, formatGherkin } from '../../live-circuit/circuit/sej/js/feature.js';
+import { WORKED_OUT, featureOfGherkin } from '../../live-circuit/circuit/sej/js/feature.js';
 import { applySejEdits } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 import { attachmentOf, linkedReader } from '../frontend-kernel/writing/linked.mjs';
@@ -152,15 +153,7 @@ export function answers() {
         cases: casesIn(text).map((c) => ({ label: c.label, digest: sha256(canonical({ given: c.given, answers: c.answers ?? {} })) })) };
     },
     'write-case'({ feature, scenario, case: row }) {
-      const file = featureFiles().get(feature), lines = read(file).split('\n'), cell = '      | ' + row.label.replaceAll('|', '\\|') + ' |';
-      const from = lines.findIndex((l) => l.trim().split(' ')[0] === '@scenario:' + scenario); let to = lines.findIndex((l, i) => i > from && /^\s*(@|#@)/.test(l)); if (to < 0) to = lines.length;
-      while (!lines[to - 1].trim()) to--;
-      // A fixture the scenario already names is named once.
-      const told = (l) => l.replace(/’/g, "'").replace(/\s+/g, ' ').trim(), named = lines.findIndex((l, i) => i > from && i < to && told(l) === told(cell));
-      const has = lines.slice(from, to).some((l) => l.trim().startsWith('Examples:'));
-      if (named > 0) lines[named] = cell; else lines.splice(to, 0, ...(has ? [cell] : ['', '    Examples: the fixtures that prove it', '      | fixture |', cell]));
-      const last = lines.findLastIndex((l) => /^\s*#@/.test(l)); lines.splice(last + 1, 0, '  #@case ' + JSON.stringify(row));
-      const text = formatGherkin(lines.join('\n')), { spec, refused } = compiled(text);
+      const file = featureFiles().get(feature), text = withCase(read(file), scenario, row), { spec, refused } = compiled(text);
       if (refused) throw Error(refused);
       fs.writeFileSync(path.join(ROOT, file), text); const own = circuitOf(feature); fs.writeFileSync(path.join(ROOT, own.file), own.text);
       return { cases: casesIn(text).length, unproven: spec.scenarios.filter((s) => !s.fixtures?.length).length };
@@ -207,7 +200,6 @@ export function answers() {
     async 'run-scenario-circuit'({ feature, case: row }) { const { source } = compiled(read(featureFiles().get(feature))), { outcome, result } = await fixtureRun(source, row, { world: { [source.id]: source } }); return { outcome, result }; },
   };
 }
-const casesIn = (text) => text.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('#@case ')).map((l) => JSON.parse(l.slice(7)));
 /** What the page may reach: the files it opens later, the paths it asks under, and the contract and profile each call is held to. */
 function reachOf(page, written, reader) {
   const spec = JSON.parse(read(CLIENT + 'kernel/data/kernel.json')), digest = sha256(read(CLIENT + 'kernel/js/controller.js')), used = new Set(Object.values(written.sources).flatMap((s) => s.steps.map((x) => x.provider))), hosts = spec.hosts.filter((h) => used.has(h.id));

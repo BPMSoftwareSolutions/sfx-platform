@@ -58,6 +58,7 @@
     "stop-first",
     "cases-first",
     "someone-elses",
+    "save-first",
     "something-first",
     "not-prepared",
     "not-as-published"
@@ -69,6 +70,7 @@
     "See the changes, Publish or Activate is pressed"
    ],
    "then": [
+    "what an earlier save left is saved before anything is read or sent",
     "every change is listed in the order it is sent, with where it stands",
     "the next is sent only when the one before it is applied"
    ],
@@ -100,6 +102,7 @@
     "go-on",
     "cases-first",
     "someone-elses",
+    "save-first",
     "something-first",
     "not-prepared"
    ],

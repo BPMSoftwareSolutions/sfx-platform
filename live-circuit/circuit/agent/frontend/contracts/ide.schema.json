@@ -155,6 +155,7 @@
     "purpose",
     "draft",
     "contracts",
+    "live",
     "release",
     "versions",
     "list",
@@ -1242,6 +1243,318 @@
        }
       },
       "notRead": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     }
+    },
+    "live": {
+     "type": "object",
+     "description": "The Live cases window: each case, how it is reached in the app and what it came to.",
+     "additionalProperties": false,
+     "required": [
+      "window",
+      "title",
+      "about",
+      "how",
+      "run",
+      "runAbout",
+      "one",
+      "oneAbout",
+      "record",
+      "recordAbout",
+      "stop",
+      "stopAbout",
+      "case",
+      "way",
+      "state",
+      "unsaid",
+      "then",
+      "took",
+      "running",
+      "opening",
+      "pressing",
+      "states",
+      "ended",
+      "codes"
+     ],
+     "properties": {
+      "window": {
+       "type": "string",
+       "minLength": 1
+      },
+      "title": {
+       "type": "string",
+       "minLength": 1
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1
+      },
+      "how": {
+       "type": "string",
+       "minLength": 1
+      },
+      "run": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "runAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "one": {
+       "type": "string",
+       "minLength": 1
+      },
+      "oneAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "record": {
+       "type": "string",
+       "minLength": 1
+      },
+      "recordAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stop": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stopAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "case": {
+       "type": "string",
+       "minLength": 1
+      },
+      "way": {
+       "type": "string",
+       "minLength": 1
+      },
+      "state": {
+       "type": "string",
+       "minLength": 1
+      },
+      "then": {
+       "type": "string",
+       "minLength": 1
+      },
+      "took": {
+       "type": "string",
+       "minLength": 1
+      },
+      "running": {
+       "type": "string",
+       "minLength": 1
+      },
+      "opening": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pressing": {
+       "type": "string",
+       "minLength": 1
+      },
+      "states": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "NO_WAY",
+        "NOT_A_TEST",
+        "TWO_TESTS",
+        "TO_RUN",
+        "HOLDS",
+        "RECORDED",
+        "DIFFERS",
+        "NOT_KEPT",
+        "NOT_REACHED"
+       ],
+       "properties": {
+        "NO_WAY": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_A_TEST": {
+         "type": "string",
+         "minLength": 1
+        },
+        "TWO_TESTS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "TO_RUN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "HOLDS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "RECORDED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "DIFFERS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_KEPT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_REACHED": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "ended": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "LISTED",
+        "AGAIN",
+        "PROVED",
+        "NOT_PROVED",
+        "NOTHING_TO_RUN",
+        "NOT_READ"
+       ],
+       "properties": {
+        "LISTED": {
+         "type": "string"
+        },
+        "AGAIN": {
+         "type": "string"
+        },
+        "PROVED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_PROVED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOTHING_TO_RUN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_READ": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "codes": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "NO_CASE_TO_RUN",
+        "NOT_IN_THE_APP",
+        "NOT_COMPILED",
+        "NOT_OPENED",
+        "NO_SUCH_BUTTON",
+        "TWO_SAY_IT",
+        "BUTTON_OFF",
+        "NO_SUCH_FIELD",
+        "WORDS_NOT_SEEN",
+        "LEFT_THE_PROJECT",
+        "CIRCUIT_NOT_RUN",
+        "RUN_NOT_ENDED",
+        "NAMES_ANOTHER_PROJECT",
+        "STOPPED"
+       ],
+       "properties": {
+        "NO_CASE_TO_RUN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_IN_THE_APP": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_COMPILED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_OPENED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_SUCH_BUTTON": {
+         "type": "string",
+         "minLength": 1
+        },
+        "TWO_SAY_IT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "BUTTON_OFF": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_SUCH_FIELD": {
+         "type": "string",
+         "minLength": 1
+        },
+        "WORDS_NOT_SEEN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "LEFT_THE_PROJECT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "CIRCUIT_NOT_RUN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "RUN_NOT_ENDED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NAMES_ANOTHER_PROJECT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STOPPED": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "unsaid": {
        "type": "object",
        "additionalProperties": false,
        "required": [

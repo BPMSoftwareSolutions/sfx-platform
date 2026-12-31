@@ -88,10 +88,56 @@
             }
           },
           {
+            "name": "again",
+            "provider": "sej-editor",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "open.left"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "left": {
+                  "op": "path",
+                  "path": "open.left"
+                }
+              }
+            }
+          },
+          {
             "name": "ready",
             "expression": {
               "op": "let",
               "bindings": {
+                "saved": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "open.left"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "YES"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "again.saved"
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "open.saved"
+                  }
+                },
                 "stopped": {
                   "op": "find",
                   "from": {
@@ -113,6 +159,49 @@
                             "op": "equals",
                             "left": {
                               "op": "path",
+                              "path": "open.left"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "YES"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "again.code"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "again.code"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
                               "path": "asks"
                             },
                             "right": {
@@ -124,7 +213,8 @@
                             "op": "equals",
                             "left": {
                               "op": "path",
-                              "path": "open.saved"
+                              "from": "saved",
+                              "path": ""
                             },
                             "right": {
                               "op": "literal",
@@ -351,7 +441,8 @@
                             "op": "equals",
                             "left": {
                               "op": "path",
-                              "path": "open.saved"
+                              "from": "saved",
+                              "path": ""
                             },
                             "right": {
                               "op": "literal",
@@ -4457,6 +4548,126 @@
               "check": {
                 "error": "SyntaxError: Bad control character in string literal in JSON at position 193 (line 8 column 12)",
                 "path": "circuits/transform-agent.sej.json",
+                "status": "NEEDS_EDIT",
+                "view": "json"
+              }
+            }
+          },
+          {
+            "label": "What was left is saved first",
+            "given": {
+              "project": "fbfa2666-a008-9841-00ca-20f6140e0846",
+              "asks": "compile the feature",
+              "files": [
+                "features/check-public-inventory.feature"
+              ]
+            },
+            "answers": {
+              "open": {
+                "code": null,
+                "wrong": null,
+                "view": null,
+                "saved": "NO",
+                "left": "YES",
+                "reads": "YES",
+                "chosen": null,
+                "pinned": null,
+                "calls": []
+              },
+              "again": {
+                "code": null,
+                "saved": "YES"
+              },
+              "ports": null,
+              "active": null,
+              "runs": null,
+              "saved": {
+                "code": null,
+                "same": "YES",
+                "says": null
+              },
+              "run": null,
+              "documents": null,
+              "compile": {
+                "code": null
+              },
+              "write": {
+                "code": null,
+                "files": 1,
+                "wrong": null
+              },
+              "still": {
+                "code": null,
+                "same": "YES",
+                "says": null
+              },
+              "keep": {
+                "code": null,
+                "status": "KEPT",
+                "command": "send-agent-message",
+                "conversation": "7159cb1f-02bb-4ecb-a9e8-a3e7b4d0b9d2",
+                "project": null,
+                "into": "7159cb1f-02bb-4ecb-a9e8-a3e7b4d0b9d2"
+              },
+              "back": {
+                "code": null,
+                "same": "YES",
+                "says": null
+              },
+              "draw": null
+            },
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "error": null,
+                "path": "features/check-public-inventory.feature",
+                "status": "SHOWN",
+                "view": "json"
+              }
+            }
+          },
+          {
+            "label": "What was left still can’t be saved",
+            "given": {
+              "project": "fbfa2666-a008-9841-00ca-20f6140e0846",
+              "asks": "compile the feature",
+              "files": [
+                "features/check-public-inventory.feature"
+              ]
+            },
+            "answers": {
+              "open": {
+                "code": null,
+                "wrong": null,
+                "view": null,
+                "saved": "NO",
+                "left": "YES",
+                "reads": "YES",
+                "chosen": null,
+                "pinned": null,
+                "calls": []
+              },
+              "again": {
+                "code": "features/check-public-inventory.feature was not saved. Check the edit and retry. (RUN_UNFINISHED)"
+              },
+              "ports": null,
+              "active": null,
+              "runs": null,
+              "saved": null,
+              "run": null,
+              "documents": null,
+              "compile": null,
+              "write": null,
+              "still": null,
+              "keep": null,
+              "back": null,
+              "draw": null
+            },
+            "expect": {
+              "outcome": "NEEDS_EDIT",
+              "check": {
+                "error": "features/check-public-inventory.feature was not saved. Check the edit and retry. (RUN_UNFINISHED)",
+                "path": "features/check-public-inventory.feature",
                 "status": "NEEDS_EDIT",
                 "view": "json"
               }

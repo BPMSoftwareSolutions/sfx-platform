@@ -36,6 +36,8 @@ For publication status and observed results, consult the corresponding guide and
 - [Review a contract before I change it](../live-circuit/circuit/agent/frontend/data/interface/review-contract.v1.feature)
 - [Find which circuits use each contract](../live-circuit/circuit/agent/frontend/data/interface/relate-project-files.v1.feature)
 - [Release my project to the estate](../live-circuit/circuit/agent/frontend/data/interface/release-project.v1.feature)
+- [Prove my feature's cases in the live app](../live-circuit/circuit/agent/frontend/data/interface/prove-cases-live.v1.feature)
+- [Keep a run as a case of its feature](../live-circuit/circuit/agent/frontend/data/interface/keep-run-as-case.v1.feature)
 - [Prepare a capability's declaration from its saved feature](../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature)
 - [Keep my projects in order](../live-circuit/circuit/agent/frontend/data/interface/arrange-projects.v1.feature)
 - [Try a change as a draft](../live-circuit/circuit/agent/frontend/data/interface/try-draft.v1.feature)

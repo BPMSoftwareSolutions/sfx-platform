@@ -95,6 +95,7 @@
     "inspect-platform-provider",
     "estate-compiler",
     "compile-with-cases",
+    "compile-after-failed-save",
     "compiler-stopped",
     "feature-rule",
     "feature-case",
@@ -190,6 +191,7 @@
     "inspect-failure",
     "estate-compiler",
     "compile-with-cases",
+    "compile-after-failed-save",
     "compiler-stopped",
     "feature-rule",
     "saved-project-input",
@@ -271,6 +273,7 @@
     "map-each-request",
     "estate-compiler",
     "compile-with-cases",
+    "compile-after-failed-save",
     "compiler-stopped"
    ],
    "given": [
@@ -433,6 +436,7 @@
     "save-repair",
     "estate-compiler",
     "compile-with-cases",
+    "compile-after-failed-save",
     "compiler-stopped",
     "transform-from-code",
     "place-steps"

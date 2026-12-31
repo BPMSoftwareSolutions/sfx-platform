@@ -84,6 +84,7 @@ an owner and an ID already agreed. The first press runs the cases and lists the 
 | Go on after a stop | Press **Look again**. Only the changes that weren't applied are left to send. |
 | Write the record | Press **Copy the receipts**. You get a table with each change, its run and its digest. |
 
+- An edit whose save was lost is saved first. If it still can't be saved, nothing is sent.
 - Nothing is sent when a case fails, when the project has no case, or when an input reaches no outcome.
 - When something you didn't release stands under the ID, you are told, and nothing is sent. **Release over it** lists the
   changes that would replace it.
@@ -92,6 +93,48 @@ an owner and an ID already agreed. The first press runs the cases and lists the 
 
 [The feature](../../../live-circuit/circuit/agent/frontend/data/interface/release-project.v1.feature) decides what is sent, in what
 order, and when it stops.
+
+## Prove a feature's cases in the app
+
+**Live cases** in the open project's bar runs each case the feature names in the app itself, on your test projects, and records what
+happened. You write no script. It works for a feature whose circuit the app runs.
+
+Say how each case is reached on a line under its scenario's cases, in the words on the screen:
+
+```gherkin
+    Examples: the fixtures that prove it
+      | fixture                |
+      | A project with no case |
+    # A project with no case: in Start check · empty, press Release, then See the changes
+```
+
+| You want to | Do this in the open project |
+| --- | --- |
+| Run them all | Press **Run**. Each test project opens in the window, each press is made, and you see what each case came to. |
+| Record a case you only named | Press **Run**, or **Run it** beside the case. The run is played again on the kernel, then kept in the feature. |
+| Record a case again | Press **Record it**. The case is run once more, and the new run takes the place of the old one. |
+| End it | Press **Stop**. |
+
+What can be pressed, joined by `, then `:
+
+| Write | What it does |
+| --- | --- |
+| `Release` | Presses the button, tab or link that says so |
+| `Run it beside One case alone` | Presses the one that stands nearest those words, where several say the same |
+| `add “text” to a field`, `type “text” in a field` | Writes in the field with that name. An open file is named by its path. |
+| `wait for Saved` | Waits until those words show |
+| `lose the next send-agent-message` | Drops the next call to that capability, as a lost connection would |
+
+- The run your feature's circuit makes of the last press is the case. After a last wait, it is the last run that ended before those
+  words showed.
+- Each press is really made. A case that saves, publishes or activates does so. Only projects under **Test projects** are opened.
+- A run that names a project of yours that isn't a test is shown, and isn't recorded.
+- A case that ends otherwise shows both outcomes. Your feature keeps its case until you press **Record it**.
+- A case takes about 10 seconds, most of it to open the test project.
+
+[The feature](../../../live-circuit/circuit/agent/frontend/data/interface/prove-cases-live.v1.feature) decides which case is next and what
+it came to. [Keep a run as a case](../../../live-circuit/circuit/agent/frontend/data/interface/keep-run-as-case.v1.feature) decides
+whether its run is kept. [How it was proved](../../maintenance/prove-cases-live-2026-12-31.md).
 
 ## How projects were first kept
 

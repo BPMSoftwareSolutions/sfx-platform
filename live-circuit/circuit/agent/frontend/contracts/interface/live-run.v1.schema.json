@@ -1,0 +1,50 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/live-run.v1.json",
+ "title": "What one case came to in the app",
+ "description": "The run the feature’s circuit made of the last press, or the press the case stopped at.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "live-run.v1"
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why it stopped; null when the circuit ran to its end."
+  },
+  "press": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The press it stopped at."
+  },
+  "ran": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The run as the kernel recorded it."
+  },
+  "seconds": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "description": "How long the case took."
+  },
+  "others": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many of my projects that are no tests the run names."
+  }
+ }
+}

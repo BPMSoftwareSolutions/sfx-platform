@@ -57,7 +57,7 @@ export function releaseTools(D, s) {
 /** The window, by the name the workspace's data gives it, while it is open for this project; empty while it isn't. @param {any} D @returns {string} */
 export const releaseWindow = (D) => (D.takes && D.snapshot && screen(idOf(D)).open ? words.window : '');
 // @capability:release-project.v1 @scenario:see-changes @scenario:already-stands @scenario:publish @scenario:release-providers @scenario:activate
-//   @scenario:stop-first @scenario:cases-first @scenario:someone-elses @scenario:something-first @scenario:not-prepared @scenario:not-as-published
+//   @scenario:stop-first @scenario:cases-first @scenario:someone-elses @scenario:save-first @scenario:something-first @scenario:not-prepared @scenario:not-as-published
 /** The Release window: every change in the order it is sent, where each stands, and the one press that comes next. @param {any} D */
 export function releaseHtml(D) {
   const id = idOf(D), v = screen(id), e = v.view, code = e?.code ?? '';
@@ -123,11 +123,14 @@ export function projectReleases(on) {
   }
 
   // @capability:release-project.v1 @scenario:see-changes @scenario:already-stands @scenario:publish @scenario:release-providers @scenario:activate @scenario:go-on
-  //   @scenario:stop-first @scenario:cases-first @scenario:someone-elses @scenario:something-first @scenario:not-prepared @scenario:not-as-published
+  //   @scenario:stop-first @scenario:cases-first @scenario:someone-elses @scenario:save-first @scenario:something-first @scenario:not-prepared @scenario:not-as-published
   /** One press: a turn for each change, until nothing is left of it or one isn't applied. @param {'look' | 'publish' | 'activate'} asks @param {string} id @param {string | null} over */
   async function release(asks, id, over) {
     const D = opened(id), from = D && releaseOf(D, on.now().S.resolution);
-    if (!from || Object.keys(on.unkept(id)).length) return show(id, { view: { status: 'NOT_PREPARED', code: from ? 'NOT_SAVED' : 'NOT_COMPILED', failed: [], open: 0, changes: [] } });
+    if (!from) return show(id, { view: { status: 'NOT_PREPARED', code: 'NOT_COMPILED', failed: [], open: 0, changes: [] } });
+    const unsaved = () => Object.keys(on.unkept(id)).length > 0;
+    /** What an earlier save left on this device, saved now: YES once it is, NO while it isn't, null where nothing was left. */
+    const saves = async () => { if (!unsaved()) return null; try { await on.keepWritten(id); await on.savesDone(id); } catch { return 'NO'; } return unsaved() ? 'NO' : 'YES'; };
     const text = (/** @type {any} */ v) => (typeof v === 'string' ? v : null), byName = new Map(from.cases.map((/** @type {any} */ f) => [f.label, f]));
     const circuit = { id: from.circuit.id, title: from.title, digest: digestOf(from.circuit), cases: from.cases.map((/** @type {any} */ f) => ({ label: f.label, dependencyDigest: text(f.given?.dependencyDigest), providerDigest: text(f.given?.providerDigest), replaces: text(f.given?.replaces) })) };
     /** Each request, by the digest its run is kept by. @type {Map<string, any>} */ const held = new Map();
@@ -154,7 +157,7 @@ export function projectReleases(on) {
     });
     const { releaseProject } = await openSej('agent/js/release-project.sej.json'), { prepareCapabilityDeclaration } = await openSej('agent/js/prepare-capability-declaration.sej.json');
     const answers = {
-      'ide-js': gives(async (step) => { const { ok, says } = await on.holder.request(step.asked); return { says: ok ? null : says }; }),
+      'ide-js': gives(async (step) => { const saved = await saves(); if (saved === 'NO') return { says: 'NOT_SAVED', saved }; const { ok, says } = await on.holder.request(step.asked); return { says: ok ? null : says, ...(saved && { saved }) }; }),
       'run-scenario-circuit': gives((step) => (step.asked ? changed(step) : from.proved())),
       'run-reads': gives(async (step) => ({ runs: await runsKept(id, step.capabilities) })),
       'prepare-capability-declaration': gives(async (step) => {

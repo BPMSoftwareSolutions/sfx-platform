@@ -907,7 +907,7 @@ bring its markup.
 
 ## Replace the page's circuits, one feature at a time
 
-Most of the page's circuits follow the code function by function. Three tools help one designed circuit take over a
+Most of the page's circuits follow the code function by function. Four tools help one designed circuit take over a
 feature. Each is SEJ compiled from its own feature, and a project in Project code. Press each from the repository root:
 
 `node --import ./tools/frontend-kernel/register.mjs tools/page-circuits/press.mjs <tool> <request.json> [ran.json]`
@@ -923,10 +923,14 @@ feature. Each is SEJ compiled from its own feature, and a project in Project cod
    changes, it writes the page again from its source. Do that after changing a module the page imports.
    Put what the browser does for the circuit in a module of its own, listed in `web-assets.mjs`: each function written in
    `page.js` becomes a circuit. Write one import on each line. The reader follows only the first.
-4. **Keep what really happened.** [`keep-run-as-case`](../../../tools/page-circuits/features/keep-run-as-case.v1.feature)
+4. **Keep what really happened.** Press [Live cases](../../coding-agent/projects/README.md#prove-a-features-cases-in-the-app) in the
+   feature's project. It presses each case in the app and records its run. For a run it can't reach, or one that names a project
+   that isn't a test, use the same circuit from a checkout.
+   [`keep-run-as-case`](../../../live-circuit/circuit/agent/frontend/data/interface/keep-run-as-case.v1.feature)
    takes a recorded run, the scenario it proves and a label. It plays the run again and adds the case only if it ends
    the same way. It refuses a run that holds a credential. To record in the client, set `globalThis.sejRan` before the
-   press: `kernel/js/open-sej.js` hands it each circuit's input, answers and outcome. Nothing is recorded otherwise.
+   press: `kernel/js/open-sej.js` hands it each circuit's input, answers and outcome. `globalThis.sejAsks` hears each
+   run start. Nothing is recorded otherwise.
 
 The circuits decide. `tools/page-circuits/files.mjs` only reads and writes the checkout's files, and is JavaScript.
 Their [contracts](../../../tools/page-circuits/contracts) stand beside them, and `circuits.test.mjs` checks them with every

@@ -1,0 +1,117 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/live-cases.v1.json",
+ "title": "What each case came to in the app",
+ "description": "Each case a feature names, how it is reached, the outcome held for it and the one it reached.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "rows"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "live-cases.v1"
+  },
+  "status": {
+   "enum": [
+    "LISTED",
+    "AGAIN",
+    "PROVED",
+    "NOT_PROVED",
+    "NOTHING_TO_RUN",
+    "NOT_READ"
+   ],
+   "description": "What the press came to."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing could be run; null otherwise."
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "scenario",
+     "label",
+     "opens",
+     "presses",
+     "state",
+     "held",
+     "outcome",
+     "says",
+     "press",
+     "seconds"
+    ],
+    "properties": {
+     "scenario": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "opens": {
+      "type": "string"
+     },
+     "presses": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "state": {
+      "enum": [
+       "NO_WAY",
+       "NOT_A_TEST",
+       "TWO_TESTS",
+       "TO_RUN",
+       "HOLDS",
+       "RECORDED",
+       "DIFFERS",
+       "NOT_KEPT",
+       "NOT_REACHED"
+      ]
+     },
+     "held": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "outcome": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "says": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "press": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "seconds": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   },
+   "description": "Each case once, in the order the feature names it."
+  }
+ }
+}

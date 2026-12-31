@@ -1,0 +1,124 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/live-cases-request.v1.json",
+ "title": "The cases of a feature to run in the app",
+ "description": "Which feature, which of its cases, and what each came to so far.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "asks",
+  "feature",
+  "only",
+  "done"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "live-cases-request.v1"
+  },
+  "asks": {
+   "type": "string",
+   "enum": [
+    "look",
+    "run",
+    "record"
+   ],
+   "description": "What the engineer pressed."
+  },
+  "feature": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+([.]v[0-9]+)?$",
+   "maxLength": 120,
+   "description": "The feature of the open project, by its capability."
+  },
+  "only": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 160,
+   "description": "The one case that was pressed; null for all of them."
+  },
+  "done": {
+   "type": "array",
+   "maxItems": 500,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "scenario",
+     "label",
+     "opens",
+     "presses",
+     "state",
+     "held",
+     "outcome",
+     "says",
+     "press",
+     "seconds"
+    ],
+    "properties": {
+     "scenario": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "opens": {
+      "type": "string"
+     },
+     "presses": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "state": {
+      "enum": [
+       "NO_WAY",
+       "NOT_A_TEST",
+       "TWO_TESTS",
+       "TO_RUN",
+       "HOLDS",
+       "RECORDED",
+       "DIFFERS",
+       "NOT_KEPT",
+       "NOT_REACHED"
+      ]
+     },
+     "held": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "outcome": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "says": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "press": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "seconds": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   },
+   "description": "What each case came to so far."
+  }
+ }
+}

@@ -1,0 +1,4701 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/prove-cases-live.sej.json",
+  "feature": "agent/frontend/data/interface/prove-cases-live.v1.feature",
+  "module": {
+    "sources": {
+      "prove-cases-live": {
+        "id": "prove-cases-live",
+        "intent": "A line under a scenario's cases says the test project each opens in and what is pressed there, in the words on the screen. It reads: # One case alone: in Start check · cases, press Live cases, then Run it. Presses are joined by \", then \". A press can also be: add “text” to a field, type “text” in a ",
+        "given": [
+          {
+            "name": "asks",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "look",
+                "run",
+                "record"
+              ]
+            }
+          },
+          {
+            "name": "feature",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+([.]v[0-9]+)?$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "only",
+            "type": "string, null",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "done",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenario",
+                  "label",
+                  "opens",
+                  "presses",
+                  "state",
+                  "held",
+                  "outcome",
+                  "says",
+                  "press",
+                  "seconds"
+                ],
+                "properties": {
+                  "scenario": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "opens": {
+                    "type": "string"
+                  },
+                  "presses": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "state": {
+                    "enum": [
+                      "NO_WAY",
+                      "NOT_A_TEST",
+                      "TWO_TESTS",
+                      "TO_RUN",
+                      "HOLDS",
+                      "RECORDED",
+                      "DIFFERS",
+                      "NOT_KEPT",
+                      "NOT_REACHED"
+                    ]
+                  },
+                  "held": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "outcome": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "says": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "press": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "seconds": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "form",
+            "provider": "ide-js",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "asked": {
+                  "op": "object",
+                  "fields": {
+                    "contractId": {
+                      "op": "literal",
+                      "value": "live-cases-request.v1"
+                    },
+                    "asks": {
+                      "op": "path",
+                      "path": "asks"
+                    },
+                    "feature": {
+                      "op": "path",
+                      "path": "feature"
+                    },
+                    "only": {
+                      "op": "path",
+                      "path": "only"
+                    },
+                    "done": {
+                      "op": "path",
+                      "path": "done"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "reads",
+            "provider": "files",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "asks": {
+                  "op": "literal",
+                  "value": "ways"
+                },
+                "feature": {
+                  "op": "path",
+                  "path": "feature"
+                }
+              }
+            }
+          },
+          {
+            "name": "plan",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "unread": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "form.says"
+                      },
+                      {
+                        "op": "path",
+                        "path": "form.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "reads.code"
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                },
+                "known": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "from": "unread",
+                      "path": ""
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "null"
+                  }
+                },
+                "told": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "known",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "reads.rows"
+                    },
+                    "as": "r",
+                    "value": {
+                      "op": "merge",
+                      "values": [
+                        {
+                          "op": "path",
+                          "from": "r",
+                          "path": ""
+                        },
+                        {
+                          "op": "object",
+                          "fields": {
+                            "n": {
+                              "op": "path",
+                              "from": "rIndex",
+                              "path": ""
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "first": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "told",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "value": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "path",
+                        "from": "r",
+                        "path": ""
+                      },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "as": {
+                            "op": "find",
+                            "from": {
+                              "op": "path",
+                              "from": "told",
+                              "path": ""
+                            },
+                            "as": "x",
+                            "where": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "x",
+                                "path": "label"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "label"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "once": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "first",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "as.n"
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "n"
+                    }
+                  }
+                },
+                "ways": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "once",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "value": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "path",
+                        "from": "r",
+                        "path": ""
+                      },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "presses": {
+                            "op": "map",
+                            "from": {
+                              "op": "matches-all",
+                              "value": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "pressed"
+                              },
+                              "pattern": "(?<=^|, then )(?:(?!, then ).)+"
+                            },
+                            "as": "m",
+                            "value": {
+                              "op": "path",
+                              "from": "m",
+                              "path": "match"
+                            }
+                          },
+                          "to": {
+                            "op": "filter",
+                            "from": {
+                              "op": "path",
+                              "path": "reads.tests"
+                            },
+                            "as": "t",
+                            "where": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "t",
+                                "path": "name"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "opens"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "was": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "done"
+                  },
+                  "as": "d",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "label"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "only"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "includes",
+                      "in": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "literal",
+                            "value": "HOLDS"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "RECORDED"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "DIFFERS"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "NOT_KEPT"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "NOT_REACHED"
+                          }
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "d",
+                        "path": "state"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "rows": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "ways",
+                    "path": ""
+                  },
+                  "as": "w",
+                  "value": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "path",
+                        "from": "w",
+                        "path": ""
+                      },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "project": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "from": "w",
+                                  "path": "to"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 1
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "from": "w",
+                              "path": "to.0.project"
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": null
+                            }
+                          },
+                          "why": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "w",
+                                  "path": "opens"
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": ""
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": true
+                              },
+                              "else": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "length",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "w",
+                                    "path": "presses"
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 0
+                                }
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": "NO_WAY"
+                            },
+                            "else": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "length",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "w",
+                                    "path": "to"
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 0
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": "NOT_A_TEST"
+                              },
+                              "else": {
+                                "op": "if",
+                                "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                    "op": "length",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "w",
+                                      "path": "to"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": 1
+                                  }
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": "TWO_TESTS"
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": null
+                                }
+                              }
+                            }
+                          },
+                          "before": {
+                            "op": "find",
+                            "from": {
+                              "op": "path",
+                              "from": "was",
+                              "path": ""
+                            },
+                            "as": "d",
+                            "where": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "d",
+                                "path": "label"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "w",
+                                "path": "label"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "app": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "known",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "reads.circuit"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "left": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "why"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "null"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "before"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "only"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "label"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "only"
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "next": {
+                  "op": "path",
+                  "from": "left",
+                  "path": "0"
+                },
+                "go": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "app",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "asks"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "look"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "next",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "read": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "go",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "next",
+                      "path": "presses"
+                    },
+                    "as": "p",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "says": {
+                          "op": "path",
+                          "from": "p",
+                          "path": ""
+                        },
+                        "typed": {
+                          "op": "matches-all",
+                          "value": {
+                            "op": "path",
+                            "from": "p",
+                            "path": ""
+                          },
+                          "pattern": "^(add|type) “([^”]+)” (?:to|in) (.+)$"
+                        },
+                        "told": {
+                          "op": "matches-all",
+                          "value": {
+                            "op": "path",
+                            "from": "p",
+                            "path": ""
+                          },
+                          "pattern": "^(wait for|lose the next) (.+)$"
+                        },
+                        "near": {
+                          "op": "matches-all",
+                          "value": {
+                            "op": "path",
+                            "from": "p",
+                            "path": ""
+                          },
+                          "pattern": "^(.+?) beside (.+)$"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "presses": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "read",
+                    "path": ""
+                  },
+                  "as": "p",
+                  "value": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "typed"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "says": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "says"
+                        },
+                        "does": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "typed.0.groups.0"
+                        },
+                        "words": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "typed.0.groups.2"
+                        },
+                        "text": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "typed.0.groups.1"
+                        },
+                        "beside": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "p",
+                            "path": "told"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "object",
+                        "fields": {
+                          "says": {
+                            "op": "path",
+                            "from": "p",
+                            "path": "says"
+                          },
+                          "does": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "p",
+                                "path": "told.0.groups.0"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "wait for"
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": "wait"
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": "lose"
+                            }
+                          },
+                          "words": {
+                            "op": "path",
+                            "from": "p",
+                            "path": "told.0.groups.1"
+                          },
+                          "text": {
+                            "op": "literal",
+                            "value": null
+                          },
+                          "beside": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "length",
+                            "value": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "near"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "object",
+                          "fields": {
+                            "says": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "says"
+                            },
+                            "does": {
+                              "op": "literal",
+                              "value": "press"
+                            },
+                            "words": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "near.0.groups.0"
+                            },
+                            "text": {
+                              "op": "literal",
+                              "value": null
+                            },
+                            "beside": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "near.0.groups.1"
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "object",
+                          "fields": {
+                            "says": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "says"
+                            },
+                            "does": {
+                              "op": "literal",
+                              "value": "press"
+                            },
+                            "words": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "says"
+                            },
+                            "text": {
+                              "op": "literal",
+                              "value": null
+                            },
+                            "beside": {
+                              "op": "literal",
+                              "value": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "rows": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "unread": {
+                    "op": "path",
+                    "from": "unread",
+                    "path": ""
+                  },
+                  "app": {
+                    "op": "path",
+                    "from": "app",
+                    "path": ""
+                  },
+                  "left": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "left",
+                      "path": ""
+                    }
+                  },
+                  "starts": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "go",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "scenario": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "go",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "next",
+                      "path": "scenario"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "label": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "go",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "next",
+                      "path": "label"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "held": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "go",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "next",
+                      "path": "held"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "case": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "go",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "label": {
+                          "op": "path",
+                          "from": "next",
+                          "path": "label"
+                        },
+                        "project": {
+                          "op": "path",
+                          "from": "next",
+                          "path": "project"
+                        },
+                        "circuit": {
+                          "op": "path",
+                          "path": "reads.circuit"
+                        },
+                        "presses": {
+                          "op": "path",
+                          "from": "presses",
+                          "path": ""
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "goes",
+            "provider": "app-frame",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "plan.starts"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "case": {
+                  "op": "path",
+                  "path": "plan.case"
+                }
+              }
+            }
+          },
+          {
+            "name": "seen",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "asked": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "plan.starts"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "YES"
+                  }
+                },
+                "stopped": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "asked",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "goes.code"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                },
+                "ended": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "asked",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "stopped",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "null"
+                      }
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "goes.ran"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "outcome": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "ended",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "goes.ran.outcome"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                },
+                "holds": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "ended",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "plan.held"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "plan.held"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "outcome",
+                        "path": ""
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "wanted": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "ended",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "asks"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "record"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": true
+                    },
+                    "else": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "plan.held"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "null"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "others": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "wanted",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "path",
+                      "path": "goes.others"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "asked": {
+                    "op": "path",
+                    "from": "asked",
+                    "path": ""
+                  },
+                  "stopped": {
+                    "op": "path",
+                    "from": "stopped",
+                    "path": ""
+                  },
+                  "ended": {
+                    "op": "path",
+                    "from": "ended",
+                    "path": ""
+                  },
+                  "outcome": {
+                    "op": "path",
+                    "from": "outcome",
+                    "path": ""
+                  },
+                  "holds": {
+                    "op": "path",
+                    "from": "holds",
+                    "path": ""
+                  },
+                  "wanted": {
+                    "op": "path",
+                    "from": "wanted",
+                    "path": ""
+                  },
+                  "others": {
+                    "op": "path",
+                    "from": "others",
+                    "path": ""
+                  },
+                  "keeps": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "wanted",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "others",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "keeps",
+            "provider": "keep-run-as-case",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "seen.keeps"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "request": {
+                  "op": "object",
+                  "fields": {
+                    "feature": {
+                      "op": "path",
+                      "path": "feature"
+                    },
+                    "scenario": {
+                      "op": "path",
+                      "path": "plan.scenario"
+                    },
+                    "label": {
+                      "op": "path",
+                      "path": "plan.label"
+                    },
+                    "ran": {
+                      "op": "path",
+                      "path": "goes.ran"
+                    },
+                    "over": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "asks"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "record"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "kept": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "seen.keeps"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "YES"
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "keeps.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "KEPT"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "state": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "seen.ended"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "NOT_REACHED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "seen.wanted"
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "kept",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "RECORDED"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "NOT_KEPT"
+                      }
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "path": "seen.holds"
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "HOLDS"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "DIFFERS"
+                      }
+                    }
+                  }
+                },
+                "says": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "seen.stopped"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "seen.stopped"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "seen.others"
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "NAMES_ANOTHER_PROJECT"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "seen.keeps"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "YES"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "kept",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "find",
+                        "from": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "path": "keeps.says"
+                            },
+                            {
+                              "op": "path",
+                              "path": "keeps.code"
+                            },
+                            {
+                              "op": "literal",
+                              "value": "NOT_KEPT"
+                            }
+                          ]
+                        },
+                        "as": "x",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "x",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    }
+                  }
+                },
+                "rows": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "plan.rows"
+                  },
+                  "as": "r",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "scenario": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "scenario"
+                      },
+                      "label": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "label"
+                      },
+                      "opens": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "opens"
+                      },
+                      "presses": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "presses"
+                      },
+                      "held": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "path": "seen.asked"
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "label"
+                              },
+                              "right": {
+                                "op": "path",
+                                "path": "plan.label"
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "from": "kept",
+                              "path": ""
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "seen.outcome"
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "held"
+                        }
+                      },
+                      "mine": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "path": "seen.asked"
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "label"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "plan.label"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "r": {
+                        "op": "path",
+                        "from": "r",
+                        "path": ""
+                      }
+                    }
+                  }
+                },
+                "shown": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "x",
+                  "value": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "object",
+                        "fields": {
+                          "scenario": {
+                            "op": "path",
+                            "from": "x",
+                            "path": "scenario"
+                          },
+                          "label": {
+                            "op": "path",
+                            "from": "x",
+                            "path": "label"
+                          },
+                          "opens": {
+                            "op": "path",
+                            "from": "x",
+                            "path": "opens"
+                          },
+                          "presses": {
+                            "op": "path",
+                            "from": "x",
+                            "path": "presses"
+                          },
+                          "held": {
+                            "op": "path",
+                            "from": "x",
+                            "path": "held"
+                          }
+                        }
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "x",
+                          "path": "mine"
+                        },
+                        "then": {
+                          "op": "object",
+                          "fields": {
+                            "state": {
+                              "op": "path",
+                              "from": "state",
+                              "path": ""
+                            },
+                            "outcome": {
+                              "op": "path",
+                              "path": "seen.outcome"
+                            },
+                            "says": {
+                              "op": "path",
+                              "from": "says",
+                              "path": ""
+                            },
+                            "press": {
+                              "op": "path",
+                              "path": "goes.press"
+                            },
+                            "seconds": {
+                              "op": "path",
+                              "path": "goes.seconds"
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "x",
+                                "path": "r.before"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "object"
+                            }
+                          },
+                          "then": {
+                            "op": "object",
+                            "fields": {
+                              "state": {
+                                "op": "path",
+                                "from": "x",
+                                "path": "r.before.state"
+                              },
+                              "outcome": {
+                                "op": "path",
+                                "from": "x",
+                                "path": "r.before.outcome"
+                              },
+                              "says": {
+                                "op": "path",
+                                "from": "x",
+                                "path": "r.before.says"
+                              },
+                              "press": {
+                                "op": "path",
+                                "from": "x",
+                                "path": "r.before.press"
+                              },
+                              "seconds": {
+                                "op": "path",
+                                "from": "x",
+                                "path": "r.before.seconds"
+                              }
+                            }
+                          },
+                          "else": {
+                            "op": "object",
+                            "fields": {
+                              "state": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "x",
+                                      "path": "r.why"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "string"
+                                  }
+                                },
+                                "then": {
+                                  "op": "path",
+                                  "from": "x",
+                                  "path": "r.why"
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": "TO_RUN"
+                                }
+                              },
+                              "outcome": {
+                                "op": "literal",
+                                "value": null
+                              },
+                              "says": {
+                                "op": "literal",
+                                "value": null
+                              },
+                              "press": {
+                                "op": "literal",
+                                "value": null
+                              },
+                              "seconds": {
+                                "op": "literal",
+                                "value": null
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "off": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "shown",
+                    "path": ""
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "includes",
+                      "in": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "literal",
+                            "value": "DIFFERS"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "NOT_KEPT"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "NOT_REACHED"
+                          }
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "state"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "only"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "x",
+                          "path": "label"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "only"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "none": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "asks"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "look"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "plan.app"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": true
+                    },
+                    "else": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "plan.left"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "seen.asked"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "plan.unread"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "NOT_READ"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "none",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "NOTHING_TO_RUN"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "asks"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "look"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "LISTED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "path": "plan.left"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 1
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "AGAIN"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "off",
+                                "path": ""
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 0
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "NOT_PROVED"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "PROVED"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "live-cases.v1"
+                  },
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "code": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "plan.unread"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "plan.unread"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "NOTHING_TO_RUN"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "path": "plan.app"
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "NO_CASE_TO_RUN"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "NOT_IN_THE_APP"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    }
+                  },
+                  "rows": {
+                    "op": "path",
+                    "from": "shown",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "LISTED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "LISTED"
+              }
+            }
+          },
+          {
+            "id": "AGAIN",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "AGAIN"
+              }
+            }
+          },
+          {
+            "id": "PROVED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "PROVED"
+              }
+            }
+          },
+          {
+            "id": "NOT_PROVED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_PROVED"
+              }
+            }
+          },
+          {
+            "id": "NOTHING_TO_RUN",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOTHING_TO_RUN"
+              }
+            }
+          },
+          {
+            "id": "NOT_READ",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_READ"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Cases with and without a way",
+            "given": {
+              "asks": "look",
+              "feature": "release-project.v1",
+              "only": null,
+              "done": []
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · api",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · input",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case that doesn't say how",
+                    "opens": "",
+                    "pressed": "",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · api",
+                    "project": "fbfa2666-a008-9841-00ca-20f6140e0846"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  },
+                  {
+                    "name": "Start check · input",
+                    "project": "d216a021-544d-8359-2853-07957657de81"
+                  }
+                ]
+              },
+              "goes": null,
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "code": null,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "One case alone",
+            "given": {
+              "asks": "run",
+              "feature": "release-project.v1",
+              "only": "A project with no case",
+              "done": [
+                {
+                  "scenario": "cases-first",
+                  "label": "A project with no case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project the feature names only",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case held to another outcome",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "An old case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A button that isn't there",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See every change"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project that is no test",
+                  "opens": "My own work",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "NOT_A_TEST",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A run that names my other project",
+                  "opens": "Start check · cases",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                }
+              ]
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · cases",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · cases",
+                    "project": "1040f8e4-c8ff-5413-42dc-2f840c74950a"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  }
+                ]
+              },
+              "goes": {
+                "code": null,
+                "press": null,
+                "ran": {
+                  "given": {
+                    "asks": "look",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                    "circuit": {
+                      "id": "read-public-source-repository",
+                      "title": "Start check · empty",
+                      "digest": "sha256:4637797429e13edc93209b21c4ce2298a5af5e427ca042902f89864f141fc96b",
+                      "cases": []
+                    },
+                    "over": null,
+                    "receipts": null,
+                    "written": null
+                  },
+                  "answers": [
+                    {
+                      "step": "form",
+                      "answer": {
+                        "code": null,
+                        "says": null
+                      }
+                    },
+                    {
+                      "step": "proved",
+                      "answer": {
+                        "code": null,
+                        "failed": [],
+                        "open": 0
+                      }
+                    },
+                    {
+                      "step": "said",
+                      "answer": null
+                    },
+                    {
+                      "step": "starts",
+                      "answer": null
+                    },
+                    {
+                      "step": "offers",
+                      "answer": null
+                    },
+                    {
+                      "step": "writes",
+                      "answer": null
+                    },
+                    {
+                      "step": "sends",
+                      "answer": null
+                    },
+                    {
+                      "step": "reviews",
+                      "answer": null
+                    },
+                    {
+                      "step": "reads",
+                      "answer": null
+                    }
+                  ],
+                  "outcome": "NOT_PROVED",
+                  "result": {
+                    "contractId": "project-release.v1",
+                    "status": "NOT_PROVED",
+                    "code": "NO_CASE",
+                    "failed": [],
+                    "open": 0,
+                    "changes": [],
+                    "stands": null,
+                    "reads": null,
+                    "written": null,
+                    "receipts": null
+                  }
+                },
+                "seconds": 11.8,
+                "others": 0
+              },
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "PROVED",
+              "check": {
+                "code": null,
+                "status": "PROVED"
+              }
+            }
+          },
+          {
+            "label": "A case the feature names only",
+            "given": {
+              "asks": "run",
+              "feature": "release-project.v1",
+              "only": "A project the feature names only",
+              "done": [
+                {
+                  "scenario": "cases-first",
+                  "label": "A project with no case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project the feature names only",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case held to another outcome",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "An old case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A button that isn't there",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See every change"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project that is no test",
+                  "opens": "My own work",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "NOT_A_TEST",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A run that names my other project",
+                  "opens": "Start check · cases",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                }
+              ]
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · cases",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · cases",
+                    "project": "1040f8e4-c8ff-5413-42dc-2f840c74950a"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  }
+                ]
+              },
+              "goes": {
+                "code": null,
+                "press": null,
+                "ran": {
+                  "given": {
+                    "asks": "look",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                    "circuit": {
+                      "id": "read-public-source-repository",
+                      "title": "Start check · empty",
+                      "digest": "sha256:4637797429e13edc93209b21c4ce2298a5af5e427ca042902f89864f141fc96b",
+                      "cases": []
+                    },
+                    "over": null,
+                    "receipts": null,
+                    "written": null
+                  },
+                  "answers": [
+                    {
+                      "step": "form",
+                      "answer": {
+                        "code": null,
+                        "says": null
+                      }
+                    },
+                    {
+                      "step": "proved",
+                      "answer": {
+                        "code": null,
+                        "failed": [],
+                        "open": 0
+                      }
+                    },
+                    {
+                      "step": "said",
+                      "answer": null
+                    },
+                    {
+                      "step": "starts",
+                      "answer": null
+                    },
+                    {
+                      "step": "offers",
+                      "answer": null
+                    },
+                    {
+                      "step": "writes",
+                      "answer": null
+                    },
+                    {
+                      "step": "sends",
+                      "answer": null
+                    },
+                    {
+                      "step": "reviews",
+                      "answer": null
+                    },
+                    {
+                      "step": "reads",
+                      "answer": null
+                    }
+                  ],
+                  "outcome": "NOT_PROVED",
+                  "result": {
+                    "contractId": "project-release.v1",
+                    "status": "NOT_PROVED",
+                    "code": "NO_CASE",
+                    "failed": [],
+                    "open": 0,
+                    "changes": [],
+                    "stands": null,
+                    "reads": null,
+                    "written": null,
+                    "receipts": null
+                  }
+                },
+                "seconds": 11,
+                "others": 0
+              },
+              "keeps": {
+                "code": null,
+                "status": "KEPT",
+                "says": null
+              }
+            },
+            "expect": {
+              "outcome": "PROVED",
+              "check": {
+                "code": null,
+                "status": "PROVED"
+              }
+            }
+          },
+          {
+            "label": "Another outcome than the one held",
+            "given": {
+              "asks": "run",
+              "feature": "release-project.v1",
+              "only": "A case held to another outcome",
+              "done": [
+                {
+                  "scenario": "cases-first",
+                  "label": "A project with no case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project the feature names only",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case held to another outcome",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "An old case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A button that isn't there",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See every change"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project that is no test",
+                  "opens": "My own work",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "NOT_A_TEST",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A run that names my other project",
+                  "opens": "Start check · cases",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                }
+              ]
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · cases",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · cases",
+                    "project": "1040f8e4-c8ff-5413-42dc-2f840c74950a"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  }
+                ]
+              },
+              "goes": {
+                "code": null,
+                "press": null,
+                "ran": {
+                  "given": {
+                    "asks": "look",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                    "circuit": {
+                      "id": "read-public-source-repository",
+                      "title": "Start check · empty",
+                      "digest": "sha256:4637797429e13edc93209b21c4ce2298a5af5e427ca042902f89864f141fc96b",
+                      "cases": []
+                    },
+                    "over": null,
+                    "receipts": null,
+                    "written": null
+                  },
+                  "answers": [
+                    {
+                      "step": "form",
+                      "answer": {
+                        "code": null,
+                        "says": null
+                      }
+                    },
+                    {
+                      "step": "proved",
+                      "answer": {
+                        "code": null,
+                        "failed": [],
+                        "open": 0
+                      }
+                    },
+                    {
+                      "step": "said",
+                      "answer": null
+                    },
+                    {
+                      "step": "starts",
+                      "answer": null
+                    },
+                    {
+                      "step": "offers",
+                      "answer": null
+                    },
+                    {
+                      "step": "writes",
+                      "answer": null
+                    },
+                    {
+                      "step": "sends",
+                      "answer": null
+                    },
+                    {
+                      "step": "reviews",
+                      "answer": null
+                    },
+                    {
+                      "step": "reads",
+                      "answer": null
+                    }
+                  ],
+                  "outcome": "NOT_PROVED",
+                  "result": {
+                    "contractId": "project-release.v1",
+                    "status": "NOT_PROVED",
+                    "code": "NO_CASE",
+                    "failed": [],
+                    "open": 0,
+                    "changes": [],
+                    "stands": null,
+                    "reads": null,
+                    "written": null,
+                    "receipts": null
+                  }
+                },
+                "seconds": 11.1,
+                "others": 0
+              },
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "NOT_PROVED",
+              "check": {
+                "code": null,
+                "status": "NOT_PROVED"
+              }
+            }
+          },
+          {
+            "label": "An old case takes the new run",
+            "given": {
+              "asks": "record",
+              "feature": "release-project.v1",
+              "only": "An old case",
+              "done": [
+                {
+                  "scenario": "cases-first",
+                  "label": "A project with no case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project the feature names only",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case held to another outcome",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "An old case",
+                  "opens": "Start check · api",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "HOLDS",
+                  "outcome": "NOT_PROVED",
+                  "says": null,
+                  "press": null,
+                  "seconds": 10.9
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A button that isn't there",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See every change"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project that is no test",
+                  "opens": "My own work",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "NOT_A_TEST",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A run that names my other project",
+                  "opens": "Start check · cases",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                }
+              ]
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · api",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · cases",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · api",
+                    "project": "fbfa2666-a008-9841-00ca-20f6140e0846"
+                  },
+                  {
+                    "name": "Start check · cases",
+                    "project": "1040f8e4-c8ff-5413-42dc-2f840c74950a"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  }
+                ]
+              },
+              "goes": {
+                "code": null,
+                "press": null,
+                "ran": {
+                  "given": {
+                    "asks": "look",
+                    "project": "fbfa2666-a008-9841-00ca-20f6140e0846",
+                    "circuit": {
+                      "id": "check-public-inventory",
+                      "title": "Start check · api",
+                      "digest": "sha256:3e7f64887993277bf1bf1a63f4ee04d6e31e97216fd9063675890db5afd08daa",
+                      "cases": []
+                    },
+                    "over": null,
+                    "receipts": null,
+                    "written": null
+                  },
+                  "answers": [
+                    {
+                      "step": "form",
+                      "answer": {
+                        "code": null,
+                        "says": null
+                      }
+                    },
+                    {
+                      "step": "proved",
+                      "answer": {
+                        "code": null,
+                        "failed": [],
+                        "open": 0
+                      }
+                    },
+                    {
+                      "step": "said",
+                      "answer": null
+                    },
+                    {
+                      "step": "starts",
+                      "answer": null
+                    },
+                    {
+                      "step": "offers",
+                      "answer": null
+                    },
+                    {
+                      "step": "writes",
+                      "answer": null
+                    },
+                    {
+                      "step": "sends",
+                      "answer": null
+                    },
+                    {
+                      "step": "reviews",
+                      "answer": null
+                    },
+                    {
+                      "step": "reads",
+                      "answer": null
+                    }
+                  ],
+                  "outcome": "NOT_PROVED",
+                  "result": {
+                    "contractId": "project-release.v1",
+                    "status": "NOT_PROVED",
+                    "code": "NO_CASE",
+                    "failed": [],
+                    "open": 0,
+                    "changes": [],
+                    "stands": null,
+                    "reads": null,
+                    "written": null,
+                    "receipts": null
+                  }
+                },
+                "seconds": 9.8,
+                "others": 0
+              },
+              "keeps": {
+                "code": null,
+                "status": "KEPT",
+                "says": null
+              }
+            },
+            "expect": {
+              "outcome": "PROVED",
+              "check": {
+                "code": null,
+                "status": "PROVED"
+              }
+            }
+          },
+          {
+            "label": "A press no button says",
+            "given": {
+              "asks": "run",
+              "feature": "release-project.v1",
+              "only": "A button that isn't there",
+              "done": [
+                {
+                  "scenario": "cases-first",
+                  "label": "A project with no case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project the feature names only",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case held to another outcome",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "An old case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A button that isn't there",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See every change"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project that is no test",
+                  "opens": "My own work",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "NOT_A_TEST",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A run that names my other project",
+                  "opens": "Start check · cases",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                }
+              ]
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · cases",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · cases",
+                    "project": "1040f8e4-c8ff-5413-42dc-2f840c74950a"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  }
+                ]
+              },
+              "goes": {
+                "code": "NO_SUCH_BUTTON",
+                "press": "See every change",
+                "ran": null,
+                "seconds": 29.5,
+                "others": 0
+              },
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "NOT_PROVED",
+              "check": {
+                "code": null,
+                "status": "NOT_PROVED"
+              }
+            }
+          },
+          {
+            "label": "A feature the app doesn't run",
+            "given": {
+              "asks": "look",
+              "feature": "check-public-inventory",
+              "only": null,
+              "done": []
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": null,
+                "rows": [],
+                "tests": []
+              },
+              "goes": null,
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "NOTHING_TO_RUN",
+              "check": {
+                "code": "NOT_IN_THE_APP",
+                "status": "NOTHING_TO_RUN"
+              }
+            }
+          },
+          {
+            "label": "The first of six cases",
+            "given": {
+              "asks": "run",
+              "feature": "release-project.v1",
+              "only": null,
+              "done": []
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · cases",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · cases",
+                    "project": "1040f8e4-c8ff-5413-42dc-2f840c74950a"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  }
+                ]
+              },
+              "goes": {
+                "code": null,
+                "press": null,
+                "ran": {
+                  "given": {
+                    "asks": "look",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+                    "circuit": {
+                      "id": "read-public-source-repository",
+                      "title": "Start check · empty",
+                      "digest": "sha256:4637797429e13edc93209b21c4ce2298a5af5e427ca042902f89864f141fc96b",
+                      "cases": []
+                    },
+                    "over": null,
+                    "receipts": null,
+                    "written": null
+                  },
+                  "answers": [
+                    {
+                      "step": "form",
+                      "answer": {
+                        "code": null,
+                        "says": null
+                      }
+                    },
+                    {
+                      "step": "proved",
+                      "answer": {
+                        "code": null,
+                        "failed": [],
+                        "open": 0
+                      }
+                    },
+                    {
+                      "step": "said",
+                      "answer": null
+                    },
+                    {
+                      "step": "starts",
+                      "answer": null
+                    },
+                    {
+                      "step": "offers",
+                      "answer": null
+                    },
+                    {
+                      "step": "writes",
+                      "answer": null
+                    },
+                    {
+                      "step": "sends",
+                      "answer": null
+                    },
+                    {
+                      "step": "reviews",
+                      "answer": null
+                    },
+                    {
+                      "step": "reads",
+                      "answer": null
+                    }
+                  ],
+                  "outcome": "NOT_PROVED",
+                  "result": {
+                    "contractId": "project-release.v1",
+                    "status": "NOT_PROVED",
+                    "code": "NO_CASE",
+                    "failed": [],
+                    "open": 0,
+                    "changes": [],
+                    "stands": null,
+                    "reads": null,
+                    "written": null,
+                    "receipts": null
+                  }
+                },
+                "seconds": 10.6,
+                "others": 0
+              },
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "AGAIN",
+              "check": {
+                "code": null,
+                "status": "AGAIN"
+              }
+            }
+          },
+          {
+            "label": "A run that names another project of mine",
+            "given": {
+              "asks": "run",
+              "feature": "release-project.v1",
+              "only": "A run that names my other project",
+              "done": [
+                {
+                  "scenario": "cases-first",
+                  "label": "A project with no case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project the feature names only",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case held to another outcome",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "An old case",
+                  "opens": "Start check · api",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A button that isn't there",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See every change"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project that is no test",
+                  "opens": "My own work",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "NOT_A_TEST",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A run that names my other project",
+                  "opens": "Start check · input",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case that doesn't say how",
+                  "opens": "",
+                  "presses": [],
+                  "held": null,
+                  "state": "NO_WAY",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                }
+              ]
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · api",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · input",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case that doesn't say how",
+                    "opens": "",
+                    "pressed": "",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · api",
+                    "project": "fbfa2666-a008-9841-00ca-20f6140e0846"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  },
+                  {
+                    "name": "Start check · input",
+                    "project": "d216a021-544d-8359-2853-07957657de81"
+                  }
+                ]
+              },
+              "goes": {
+                "code": null,
+                "press": null,
+                "ran": {
+                  "given": {
+                    "asks": "look",
+                    "project": "d216a021-544d-8359-2853-07957657de81",
+                    "circuit": {
+                      "id": "check-saved-project",
+                      "title": "Start check · input",
+                      "digest": "sha256:22652e9bec832cc8c1856ccd8cd2d4cfe81793c68eb649443d654c8ba1585b5d",
+                      "cases": [
+                        {
+                          "label": "Release Project",
+                          "dependencyDigest": null,
+                          "providerDigest": null,
+                          "replaces": null
+                        }
+                      ]
+                    },
+                    "over": null,
+                    "receipts": null,
+                    "written": null
+                  },
+                  "answers": [
+                    {
+                      "step": "form",
+                      "answer": {
+                        "code": null,
+                        "says": null
+                      }
+                    },
+                    {
+                      "step": "proved",
+                      "answer": {
+                        "code": null,
+                        "failed": [
+                          "Release Project"
+                        ],
+                        "open": 0
+                      }
+                    },
+                    {
+                      "step": "said",
+                      "answer": null
+                    },
+                    {
+                      "step": "starts",
+                      "answer": null
+                    },
+                    {
+                      "step": "offers",
+                      "answer": null
+                    },
+                    {
+                      "step": "writes",
+                      "answer": null
+                    },
+                    {
+                      "step": "sends",
+                      "answer": null
+                    },
+                    {
+                      "step": "reviews",
+                      "answer": null
+                    },
+                    {
+                      "step": "reads",
+                      "answer": null
+                    }
+                  ],
+                  "outcome": "NOT_PROVED",
+                  "result": {
+                    "contractId": "project-release.v1",
+                    "status": "NOT_PROVED",
+                    "code": null,
+                    "failed": [
+                      "Release Project"
+                    ],
+                    "open": 0,
+                    "changes": [],
+                    "stands": null,
+                    "reads": null,
+                    "written": null,
+                    "receipts": null
+                  }
+                },
+                "seconds": 13.2,
+                "others": 1
+              },
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "NOT_PROVED",
+              "check": {
+                "code": null,
+                "status": "NOT_PROVED"
+              }
+            }
+          },
+          {
+            "label": "A project that isn't a test",
+            "given": {
+              "asks": "run",
+              "feature": "release-project.v1",
+              "only": null,
+              "done": [
+                {
+                  "scenario": "cases-first",
+                  "label": "A project with no case",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "HOLDS",
+                  "outcome": "NOT_PROVED",
+                  "says": null,
+                  "press": null,
+                  "seconds": 11.2
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project the feature names only",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "HOLDS",
+                  "outcome": "NOT_PROVED",
+                  "says": null,
+                  "press": null,
+                  "seconds": 9.6
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A case held to another outcome",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "STANDS",
+                  "state": "DIFFERS",
+                  "outcome": "NOT_PROVED",
+                  "says": null,
+                  "press": null,
+                  "seconds": 9.9
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "An old case",
+                  "opens": "Start check · api",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "HOLDS",
+                  "outcome": "NOT_PROVED",
+                  "says": null,
+                  "press": null,
+                  "seconds": 10
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A button that isn't there",
+                  "opens": "Start check · empty",
+                  "presses": [
+                    "Release",
+                    "See every change"
+                  ],
+                  "held": "NOT_PROVED",
+                  "state": "NOT_REACHED",
+                  "outcome": null,
+                  "says": "NO_SUCH_BUTTON",
+                  "press": "See every change",
+                  "seconds": 29.3
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A project that is no test",
+                  "opens": "My own work",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "NOT_A_TEST",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                },
+                {
+                  "scenario": "cases-first",
+                  "label": "A run that names my other project",
+                  "opens": "Start check · cases",
+                  "presses": [
+                    "Release",
+                    "See the changes"
+                  ],
+                  "held": null,
+                  "state": "TO_RUN",
+                  "outcome": null,
+                  "says": null,
+                  "press": null,
+                  "seconds": null
+                }
+              ]
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "reads": {
+                "code": null,
+                "circuit": "agent/js/release-project.sej.json",
+                "rows": [
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project with no case",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project the feature names only",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A case held to another outcome",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See the changes",
+                    "held": "STANDS"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "An old case",
+                    "opens": "Start check · api",
+                    "pressed": "Release, then See the changes",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A button that isn't there",
+                    "opens": "Start check · empty",
+                    "pressed": "Release, then See every change",
+                    "held": "NOT_PROVED"
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A project that is no test",
+                    "opens": "My own work",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  },
+                  {
+                    "scenario": "cases-first",
+                    "label": "A run that names my other project",
+                    "opens": "Start check · cases",
+                    "pressed": "Release, then See the changes",
+                    "held": null
+                  }
+                ],
+                "tests": [
+                  {
+                    "name": "Start check · api",
+                    "project": "fbfa2666-a008-9841-00ca-20f6140e0846"
+                  },
+                  {
+                    "name": "Start check · cases",
+                    "project": "1040f8e4-c8ff-5413-42dc-2f840c74950a"
+                  },
+                  {
+                    "name": "Start check · empty",
+                    "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1"
+                  }
+                ]
+              },
+              "goes": {
+                "code": "CIRCUIT_NOT_RUN",
+                "press": "See the changes",
+                "ran": null,
+                "seconds": 27.6,
+                "others": 0
+              },
+              "keeps": null
+            },
+            "expect": {
+              "outcome": "NOT_PROVED",
+              "check": {
+                "code": null,
+                "status": "NOT_PROVED"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "code",
+            "rows"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "live-cases.v1"
+            },
+            "status": {
+              "enum": [
+                "LISTED",
+                "AGAIN",
+                "PROVED",
+                "NOT_PROVED",
+                "NOTHING_TO_RUN",
+                "NOT_READ"
+              ]
+            },
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenario",
+                  "label",
+                  "opens",
+                  "presses",
+                  "state",
+                  "held",
+                  "outcome",
+                  "says",
+                  "press",
+                  "seconds"
+                ],
+                "properties": {
+                  "scenario": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "opens": {
+                    "type": "string"
+                  },
+                  "presses": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "state": {
+                    "enum": [
+                      "NO_WAY",
+                      "NOT_A_TEST",
+                      "TWO_TESTS",
+                      "TO_RUN",
+                      "HOLDS",
+                      "RECORDED",
+                      "DIFFERS",
+                      "NOT_KEPT",
+                      "NOT_REACHED"
+                    ]
+                  },
+                  "held": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "outcome": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "says": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "press": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "seconds": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "prove-cases-live": {
+          "says": "proveCasesLive",
+          "source": "prove-cases-live",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "proveCasesLive",
+      "async": true,
+      "out": {
+        "proveCasesLive": "prove-cases-live"
+      },
+      "construct": [
+        {
+          "port": "prove-cases-live",
+          "type": "function",
+          "params": [
+            {
+              "name": "asks",
+              "mode": "value"
+            },
+            {
+              "name": "feature",
+              "mode": "value"
+            },
+            {
+              "name": "only",
+              "mode": "value"
+            },
+            {
+              "name": "done",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

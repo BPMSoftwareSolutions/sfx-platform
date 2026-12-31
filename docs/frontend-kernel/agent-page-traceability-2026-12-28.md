@@ -527,3 +527,18 @@ An engineer sends a whole release on two presses. [The record](../maintenance/re
 
 - **The page has 431 circuits, 2 more.** The new circuit decides. [`project-release.js`](../../live-circuit/circuit/agent/js/project-release.js) reads, runs, draws and presses for it, in 197 lines.
 - **Every case is a turn of a release that was made.** The changes, runs and digests come from kept receipts. Nothing in them was typed.
+
+### Prove a feature's cases in the app, from its scenarios, December 31
+
+An engineer runs and records a feature's cases in the app without a script. [The record](../maintenance/prove-cases-live-2026-12-31.md) says how it was proved.
+
+| Feature | What it decides | Cases |
+| --- | --- | --- |
+| [Prove my feature's cases in the live app](../../live-circuit/circuit/agent/frontend/data/interface/prove-cases-live.v1.feature) | How each press is read, which case is next, what it came to, and whether its run is kept | 10, for 9 of 9 scenarios |
+| [Keep a run as a case of its feature](../../live-circuit/circuit/agent/frontend/data/interface/keep-run-as-case.v1.feature) | It can now replace a case. It moved here from the page tools, because the page now calls it | 6, for 6 of 7 |
+| [View a project's file](../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature) | Compile now saves what an earlier save left on the device, then compiles | 1 scenario more, with 2 cases |
+| [Release my project to the estate](../../live-circuit/circuit/agent/frontend/data/interface/release-project.v1.feature) | It now saves what was left before it reads or sends anything | 1 scenario more, with 2 cases |
+
+- **The page has 434 circuits, 3 more.** The two circuits decide. [`live-cases.js`](../../live-circuit/circuit/agent/js/live-cases.js), [`app-frame.js`](../../live-circuit/circuit/agent/js/app-frame.js) and [`feature-cases.js`](../../live-circuit/circuit/agent/js/feature-cases.js) read, press and draw for them, in 278 lines.
+- **A press starts the clock when it is made.** The first try counted from when it began to look for the button, and took a run that an earlier press had started.
+- **A run can be heard as it starts.** `kernel/js/open-sej.js` tells `sejAsks` each run that begins, as it already told `sejRan` each one that ends.

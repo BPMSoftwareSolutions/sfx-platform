@@ -1,0 +1,179 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Each case a feature names is run in the app itself, on a test project, and recorded from what happened.",
+ "feature": "frontend/data/interface/prove-cases-live.v1.feature",
+ "service": {
+  "id": "prove-cases-live",
+  "title": "Prove my feature’s cases in the live app",
+  "consumer": "An engineer",
+  "goal": "A case is what the app really does, and nobody writes a script to press it.",
+  "surface": "The Live cases window of an open project, beside its files in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page reads how each case is reached, opens the test project in a frame of itself, makes each press and takes the run its circuit made.",
+    "by": [
+     "ide-js",
+     "files",
+     "app-frame",
+     "keep-run-as-case"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. The estate runs only what a case’s own presses start, in a test project, as they would for a person."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Live cases window",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "feature-cases.v1",
+    "live-run.v1",
+    "kept-case.v1"
+   ],
+   "produces": [
+    "live-cases-request.v1",
+    "live-cases.v1"
+   ],
+   "serves": [
+    "list-cases",
+    "run-cases",
+    "record-case",
+    "ends-otherwise",
+    "record-again",
+    "not-reached",
+    "only-tests",
+    "own-names",
+    "nothing-to-run"
+   ],
+   "given": [
+    "the open project’s feature"
+   ],
+   "when": [
+    "Live cases is opened, or Run or Record it is pressed"
+   ],
+   "then": [
+    "each case is listed with how it is reached and what it came to"
+   ],
+   "never": [
+    "run a case nobody asked for",
+    "replace a case without being asked"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "files",
+   "word": "Feature text",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "live-cases-request.v1"
+   ],
+   "produces": [
+    "feature-cases.v1"
+   ],
+   "serves": [
+    "list-cases",
+    "run-cases",
+    "record-case",
+    "ends-otherwise",
+    "record-again",
+    "not-reached",
+    "only-tests",
+    "own-names",
+    "nothing-to-run"
+   ],
+   "given": [
+    "the feature as it is written, and the list of my projects"
+   ],
+   "when": [
+    "the cases are read"
+   ],
+   "then": [
+    "each case comes with the project it opens in, its presses and the outcome held for it"
+   ],
+   "never": [
+    "name a project that isn’t a test"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "app-frame",
+   "word": "App in a frame",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "live-cases-request.v1"
+   ],
+   "produces": [
+    "live-run.v1"
+   ],
+   "serves": [
+    "run-cases",
+    "record-case",
+    "ends-otherwise",
+    "record-again",
+    "not-reached",
+    "own-names"
+   ],
+   "given": [
+    "a test project and what is pressed in it"
+   ],
+   "when": [
+    "a case can be run"
+   ],
+   "then": [
+    "each press is made in order, by the words on the screen",
+    "the run the circuit made comes back, or the press it stopped at"
+   ],
+   "never": [
+    "open a project that isn’t a test",
+    "press anything outside the workspace"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "keep-run-as-case",
+   "word": "Case keeper",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "live-cases-request.v1"
+   ],
+   "produces": [
+    "kept-case.v1"
+   ],
+   "serves": [
+    "record-case",
+    "record-again"
+   ],
+   "given": [
+    "the run, the scenario it proves and its name"
+   ],
+   "when": [
+    "a case has nothing held for it, or Record it was pressed"
+   ],
+   "then": [
+    "the feature holds the case once the kernel repeats it"
+   ],
+   "never": [
+    "keep a run the kernel doesn’t repeat"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

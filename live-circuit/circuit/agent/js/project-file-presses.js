@@ -26,7 +26,7 @@ const linesOf = (/** @type {Record<string, string | null>} */ changed) => Object
 const at = (/** @type {string} */ id) => '/workspace/agent-projects/' + encodeURIComponent(id), yes = (/** @type {any} */ is) => (is ? 'YES' : 'NO');
 /** Where a project's changes are kept: a draft's in the draft, apart from the project it is of. @param {any} D @returns {string} */
 const savesTo = (D) => D.savesTo ?? D.project.id;
-const OPEN = { wrong: null, view: null, saved: null, reads: null, chosen: null, pinned: null, calls: [] };
+const OPEN = { wrong: null, view: null, saved: null, left: null, reads: null, chosen: null, pinned: null, calls: [] };
 
 /** @param {any} on the page: what is on its screen (`now`), and what it reads, runs, holds and draws with */
 export function projectFilePresses(on) {
@@ -88,6 +88,7 @@ export function projectFilePresses(on) {
     const { viewProjectFile } = await (circuit ??= openSej('agent/js/view-project-file.sej.json').catch((err) => { circuit = undefined; throw err; }));
     const ended = await viewProjectFile(id, asks, [...new Set(files)], {
       'sej-editor': found(async (step) => {
+        if (step.left) return as.again();
         if (!step.asked) { edits = await as.write(step); return { files: edits.length, wrong: edits.map(projectChangeProblem).find(Boolean) || null }; }
         const { ok, says } = await holder.request(step.asked);
         return { ...OPEN, ...await as.open?.(), ...(ok ? {} : { wrong: says }) };
@@ -187,12 +188,15 @@ export function projectFilePresses(on) {
   }
   /** An edit is acknowledged only after the project returns the complete expected revision. @param {any} D @param {any[]} edits @param {() => boolean} current */
   async function keepVerified(D, edits, current) {
-    const { error } = await press(D, 'keep the evidence', edits.map((e) => e.file), { current, open: () => ({ saved: yes(!onWay.has(savesTo(D)) && !left(savesTo(D))) }), write: () => edits });
+    const { error } = await press(D, 'keep the evidence', edits.map((e) => e.file), { current, open: () => ({ saved: yes(!onWay.has(savesTo(D)) && !left(savesTo(D))), left: yes(!onWay.has(savesTo(D)) && left(savesTo(D))) }),
+      again: () => leftKept(savesTo(D)), write: () => edits });
     if (error) throw Error(error);
     return { command: 'send-agent-message', status: 'KEPT', conversationId: D.editsIn, projectId: D.project.id };
   }
   /** A save already on its way finishes first, so the next one starts from what the project then keeps. @param {string} id */
   async function savesDone(id) { while (onWay.has(id)) await new Promise((next) => setTimeout(next, 100)); }
+  /** What an earlier save left on this device, kept now, or why it still isn't. @param {string} id */
+  async function leftKept(id) { await keepWritten(id); await savesDone(id); if (left(id)) throw Error(notKept || 'NOT_KEPT'); return { saved: 'YES' }; }
 
   // ---- what was tried, kept with the project
 
@@ -220,6 +224,7 @@ export function projectFilePresses(on) {
     /** @type {any} */ let answer, build;
     let text = '';
     const next = () => withAttempt(D, estateCompiled(D, state(), answer), { ...log, stage: 'outcome', status: 'passed', outcome: 'COMPILED', findings: [] });
+    const stands = () => yes(text && text === s.build.feature.replace(/\n?$/, '\n') && !s.build.conflict && !left(id));
     Object.assign(D, { bindingBusy: true, compiling: log });
     notice(D, 'Checking saved feature…');
     try {
@@ -227,8 +232,9 @@ export function projectFilePresses(on) {
         open: async () => {
           await savesDone(id);
           text = D.snapshot?.files?.[path] ?? '';
-          return { saved: yes(text && text === s.build.feature.replace(/\n?$/, '\n') && !s.build.conflict && !left(id)), reads: yes(!s.build.attemptsUnread && !D.fileIssues?.size) };
+          return { saved: stands(), left: yes(left(id)), reads: yes(!s.build.attemptsUnread && !D.fileIssues?.size) };
         },
+        again: async () => { await leftKept(id); text = D.snapshot?.files?.[path] ?? ''; return { saved: stands() }; },
         compile: async () => {
           notice(D, 'Resolving compile-gherkin in the estate…');
           answer = await compileSavedFeature(text, { read: bindRead, invoke: (/** @type {any} */ admission, /** @type {(run: string) => void} */ admitted) => {

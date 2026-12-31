@@ -59,6 +59,7 @@ import { projectDrafts } from './project-draft.js';
 import { projectVersions } from './project-versions.js';
 import { projectContracts } from './contract-uses.js';
 import { projectReleases } from './project-release.js';
+import { projectLiveCases } from './live-cases.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
@@ -953,7 +954,8 @@ async function frontendRead() {
 // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:open-project @scenario:keep-provider-binding
 //   @scenario:bind-estate-ports @scenario:rebind-providers @scenario:write-scenario-fixture @scenario:retain-attempt @scenario:keep-project-evidence
 //   @scenario:bind-transform-provider @scenario:recover-transform @scenario:debug-prior-run @scenario:repair-provider @scenario:save-repair
-//   @scenario:rerun-repair @scenario:estate-compiler @scenario:compile-with-cases @scenario:compiler-stopped @scenario:saved-project-input
+//   @scenario:rerun-repair @scenario:estate-compiler @scenario:compile-with-cases @scenario:compile-after-failed-save @scenario:compiler-stopped
+//   @scenario:saved-project-input
 // @capability:run-project.v1 (run-project-request.v1 → run-project-result.v1) @scenario:review-assembler
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:workspace-unopened
 //   calls compile-gherkin → feature-spec, sej-source
@@ -1044,13 +1046,20 @@ const pressContracts = projectContracts({ now: () => fk, call, stream: keptStrea
 //   @scenario:first-release @scenario:next-release @scenario:over-the-store @scenario:taken @scenario:not-whole
 // @capability:release-project.v1 (project-release-request.v1 → project-release.v1) @scenario:see-changes @scenario:already-stands @scenario:publish
 //   @scenario:release-providers @scenario:activate @scenario:go-on @scenario:stop-first @scenario:cases-first @scenario:someone-elses
-//   @scenario:something-first @scenario:not-prepared @scenario:not-as-published
+//   @scenario:save-first @scenario:something-first @scenario:not-prepared @scenario:not-as-published
 //   calls apply-declared-change → declared-change-receipt.v1
 //   calls author-provider → author-provider-result.v1
 //   calls read-declared-capability-document → read-declared-capability-document-result.v1
 //   calls run-reads → author-provider-result.v1, declared-change-receipt.v1
 // A release of the project: agent/js/release-project.sej.json puts its changes in order and says when to stop, agent/js/prepare-capability-declaration.sej.json writes them, and agent/js/project-release.js answers what they ask for.
-const pressRelease = projectReleases({ now: () => fk, call, stream: keptStream, holder, fetched, draw: drawFrontend, unkept: unkeptOf,
+const pressRelease = projectReleases({ now: () => fk, call, stream: keptStream, holder, fetched, draw: drawFrontend, unkept: unkeptOf, keepWritten, savesDone,
+  moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
+// @capability:keep-run-as-case.v1 (case-request.v1 → kept-case.v1) @scenario:keep-run @scenario:replace-case @scenario:kept-already
+//   @scenario:no-outcome @scenario:wrong-scenario @scenario:holds-secret @scenario:ends-otherwise
+// @capability:prove-cases-live.v1 (live-cases-request.v1 → live-cases.v1) @scenario:list-cases @scenario:run-cases @scenario:record-case
+//   @scenario:ends-otherwise @scenario:record-again @scenario:not-reached @scenario:only-tests @scenario:own-names @scenario:nothing-to-run
+// The feature’s cases in the app: agent/js/prove-cases-live.sej.json chooses each and says what it came to, agent/js/keep-run-as-case.sej.json keeps its run, and agent/js/live-cases.js answers what they ask for.
+const pressCases = projectLiveCases({ now: () => fk, holder, draw: drawFrontend, show: showProject, list: () => S.list?.projects ?? [],
   moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
@@ -2990,6 +2999,8 @@ function pressProject(e) {
   // @capability:release-project.v1 (project-release-request.v1 → project-release.v1) @scenario:see-changes @scenario:publish @scenario:activate
   //   @scenario:someone-elses
   if (t.startsWith('release:')) return void pressRelease(t.slice(8));
+  // @capability:prove-cases-live.v1 (live-cases-request.v1 → live-cases.v1) @scenario:list-cases @scenario:run-cases @scenario:record-again
+  if (t.startsWith('cases:')) return void pressCases(t.slice(6));
   // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:review-operation
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);

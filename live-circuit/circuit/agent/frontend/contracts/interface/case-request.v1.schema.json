@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/case-request.v1.json",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/case-request.v1.json",
  "title": "Keep a run as a case: which run, and what it proves",
  "description": "A run the kernel recorded, the scenario it proves and what the case is called.",
  "type": "object",
@@ -18,7 +18,7 @@
   },
   "feature": {
    "type": "string",
-   "pattern": "^[a-z0-9-]+[.]v[0-9]+$",
+   "pattern": "^[a-z0-9-]+([.]v[0-9]+)?$",
    "maxLength": 120,
    "description": "The feature the run belongs to."
   },
@@ -45,8 +45,7 @@
    ],
    "properties": {
     "given": {
-     "type": "object",
-     "description": "What the run was given."
+     "type": "object"
     },
     "answers": {
      "type": "array",
@@ -63,25 +62,26 @@
        },
        "answer": {}
       }
-     },
-     "description": "What answered each step that called a provider."
+     }
     },
     "outcome": {
      "type": [
       "string",
       "null"
-     ],
-     "description": "The outcome it reached; null where it reached none."
+     ]
     },
     "result": {
      "type": [
       "object",
       "null"
-     ],
-     "description": "What it answered."
+     ]
     }
    },
-   "description": "The run as the kernel recorded it."
+   "description": "The run as the kernel recorded it: what it was given, what answered each step that called a provider, the outcome it reached, null where it reached none, and what it answered."
+  },
+  "over": {
+   "type": "boolean",
+   "description": "Whether the run takes the place of the case that already has this name."
   }
  }
 }

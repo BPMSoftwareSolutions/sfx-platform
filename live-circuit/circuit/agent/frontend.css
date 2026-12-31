@@ -1296,6 +1296,7 @@
   .cu-at, .cu-name, .cu-back { padding: 2px 0; margin-right: 14px; border: 0; background: none; color: var(--blue); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
   .cu-back { padding: 2px 8px; margin: 0; border: 1px solid var(--line2); border-radius: 6px; } .cu :is(.cu-at, .cu-name):hover { text-decoration: underline; } .cu button:focus-visible, .cu a:focus-visible, .cu summary:focus-visible { outline: 1px solid var(--blue); outline-offset: 1px; }
   .cu .cu-go { border-color: var(--blue); color: var(--ink); font-weight: 600; } .cu .cu-go:hover { background: var(--blue); color: var(--bg); }
+  .cu .lc-live { margin: 6px 0 10px; border: 1px solid var(--line2); border-radius: 8px; } .lc-frame { position: fixed; z-index: 6; border: 0; transform-origin: 0 0; pointer-events: none; }
   .cu summary { cursor: pointer; } .cu details .cu-at { display: block; } .cu .cu-why { color: var(--red); }
   .sr-app .viewbar .sr-explorer-toggle { flex: none; padding: 0 7px; background: transparent; border: 0; border-radius: 4px; }
   .sr-explorer-toggle[aria-expanded="true"] .ic { color: var(--blue); }

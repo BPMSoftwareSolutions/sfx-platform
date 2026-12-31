@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/kept-case.v1.json",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/kept-case.v1.json",
  "title": "What came of keeping a run",
  "description": "Whether the feature now holds the case, or why it doesn't.",
  "type": "object",

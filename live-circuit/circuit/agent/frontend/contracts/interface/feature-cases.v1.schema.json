@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/feature-cases.v1.json",
+ "title": "The cases a feature names, and how each is reached",
+ "description": "What the open project’s feature says of its cases, and which test projects they name.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "feature-cases.v1"
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why they could not be read; null once they were."
+  },
+  "circuit": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The file of the circuit the app runs for this feature; null where it runs none."
+  },
+  "rows": {
+   "type": "array",
+   "description": "Each case, by the row that names it.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "scenario",
+     "label",
+     "opens",
+     "pressed",
+     "held"
+    ],
+    "properties": {
+     "scenario": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "opens": {
+      "type": "string"
+     },
+     "pressed": {
+      "type": "string"
+     },
+     "held": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "tests": {
+   "type": "array",
+   "description": "The test projects those rows name, and no other project.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "project"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "project": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

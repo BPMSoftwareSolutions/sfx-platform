@@ -11,7 +11,8 @@ const [tool, request, ran] = process.argv.slice(2), here = new URL('./', import.
 if (tool === '--write') {
   for (const id of request ? [request] : fs.readdirSync(new URL('features/', here)).map((f) => f.replace(/\.feature$/, ''))) { const { refused, file, text } = circuitOf(id); if (refused) throw Error(id + ': ' + refused); fs.writeFileSync(new URL('../../' + file, here), text); console.log(file); }
 } else {
-  const file = `tools/page-circuits/${tool}.sej.json`, doc = JSON.parse(fs.readFileSync(new URL('../../' + file, here), 'utf8')), { call, construct } = doc.module.original, given = JSON.parse(fs.readFileSync(request, 'utf8'));
+  // A tool the page calls too stands with the page.
+  const own = `tools/page-circuits/${tool}.sej.json`, file = fs.existsSync(new URL('../../' + own, here)) ? own : `live-circuit/circuit/agent/js/${tool}.sej.json`, doc = JSON.parse(fs.readFileSync(new URL('../../' + file, here), 'utf8')), { call, construct } = doc.module.original, given = JSON.parse(fs.readFileSync(request, 'utf8'));
   if (ran) globalThis.sejRan = (r) => fs.writeFileSync(ran, JSON.stringify(r.ran));
   const said = await (await openSej('../../' + file))[call](...construct[0].params.map((p) => given[p.name]), answers());
   console.log(JSON.stringify(said, null, 1));

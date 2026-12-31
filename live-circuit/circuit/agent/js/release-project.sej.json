@@ -15155,6 +15155,96 @@
                 ]
               }
             }
+          },
+          {
+            "label": "What was left still can't be saved",
+            "given": {
+              "asks": "look",
+              "project": "fbfa2666-a008-9841-00ca-20f6140e0846",
+              "circuit": {
+                "id": "check-public-inventory",
+                "title": "Start check · api",
+                "digest": "sha256:3e7f64887993277bf1bf1a63f4ee04d6e31e97216fd9063675890db5afd08daa",
+                "cases": []
+              },
+              "over": null,
+              "receipts": null,
+              "written": null
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": "NOT_SAVED",
+                "saved": "NO"
+              },
+              "proved": null,
+              "said": null,
+              "starts": null,
+              "offers": null,
+              "writes": null,
+              "sends": null,
+              "reviews": null,
+              "reads": null
+            },
+            "expect": {
+              "outcome": "NOT_PREPARED",
+              "check": {
+                "code": "NOT_SAVED",
+                "open": 0,
+                "reads": null,
+                "receipts": null,
+                "stands": null,
+                "status": "NOT_PREPARED",
+                "written": null
+              }
+            }
+          },
+          {
+            "label": "What was left is saved before a release",
+            "given": {
+              "asks": "look",
+              "project": "fbfa2666-a008-9841-00ca-20f6140e0846",
+              "circuit": {
+                "id": "check-public-inventory",
+                "title": "Start check · api",
+                "digest": "sha256:3e7f64887993277bf1bf1a63f4ee04d6e31e97216fd9063675890db5afd08daa",
+                "cases": []
+              },
+              "over": null,
+              "receipts": null,
+              "written": null
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null,
+                "saved": "YES"
+              },
+              "proved": {
+                "code": null,
+                "failed": [],
+                "open": 0
+              },
+              "said": null,
+              "starts": null,
+              "offers": null,
+              "writes": null,
+              "sends": null,
+              "reviews": null,
+              "reads": null
+            },
+            "expect": {
+              "outcome": "NOT_PROVED",
+              "check": {
+                "code": "NO_CASE",
+                "open": 0,
+                "reads": null,
+                "receipts": null,
+                "stands": null,
+                "status": "NOT_PROVED",
+                "written": null
+              }
+            }
           }
         ],
         "answer": {

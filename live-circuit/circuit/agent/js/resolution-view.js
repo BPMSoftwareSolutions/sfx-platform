@@ -62,6 +62,7 @@ import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dra
 import { draftNote, draftTools } from './project-draft.js';
 import { versionNote, versionTools } from './project-versions.js';
 import { contractTools, contractsHtml, contractsWindow } from './contract-uses.js';
+import { liveHtml, liveTools, liveWindow } from './live-cases.js';
 import { releaseHtml, releaseTools, releaseWindow } from './project-release.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
@@ -1843,7 +1844,7 @@ function viewbar(D, s) {
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '') +
     (s.aside?.build?.preview?.calls?.length || s.aside?.build?.preview?.recalled ? btn('build:page','Back to trace','tb') :
       btn('build:page','Build','tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build'))}
-    ${D.repair || D.bindingEditor ? '' : draftTools(D) + versionTools(D) + contractTools(D) + releaseTools(D, s)}<span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
+    ${D.repair || D.bindingEditor ? '' : draftTools(D) + versionTools(D) + contractTools(D) + releaseTools(D, s) + liveTools(D, s)}<span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
   const saved = (D.imported ?? D).checkpoint;
   const checkpoint = saved?.complete ? null : saved;
   const summary = checkpoint?.error ?? (checkpoint ? [checkpoint.run?.slice(0,8), checkpoint.stages.length + ' saved',
@@ -1899,13 +1900,13 @@ function viewbar(D, s) {
       ? btn('experience:download',experience.download.label,'tb') : '';
     const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
       ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${download}${beside}${bindBuild}${check}${draftTools(D)}${versionTools(D)}${contractTools(D)}${releaseTools(D, s)}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${download}${beside}${bindBuild}${check}${draftTools(D)}${versionTools(D)}${contractTools(D)}${releaseTools(D, s)}${liveTools(D, s)}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
       ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';
   const trace = D.verbRun?.trace && !D.verbRun.trace.visible && !D.bindingEditor ? btn('trace:show', 'Show trace', 'tb') : '';
-  return `<div class="viewbar">${sidebar}${windows}${launch}<div class="seg">${views}</div>${bind}${trace}${draftTools(D)}${versionTools(D)}${contractTools(D)}${releaseTools(D, s)}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
+  return `<div class="viewbar">${sidebar}${windows}${launch}<div class="seg">${views}</div>${bind}${trace}${draftTools(D)}${versionTools(D)}${contractTools(D)}${releaseTools(D, s)}${liveTools(D, s)}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
 }
 
 /** What the project's state counts, as the status line under the view: each item worked out from the resolution, and pressed, its record. @param {any} D @param {any} s */
@@ -2847,6 +2848,7 @@ export function presentOf(D, s) {
   const mode = modeOf(D, s), out = s.ide.hidden ? [] : ['explorer'];
   if (contractsWindow(D) && mode !== 'preview') out.push(contractsWindow(D));
   if (releaseWindow(D) && mode !== 'preview') out.push(releaseWindow(D));
+  if (liveWindow(D) && mode !== 'preview') out.push(liveWindow(D));
   if (traceDocument(D,s)) out.push('circuit');
   if (mode === 'preview') return [...out, 'application', 'page', ...(s.dock ? ['agent'] : [])];
   if (mode === 'assembly') return [...out, 'page', 'scenario', ...(s.dock ? ['agent'] : [])];
@@ -3130,6 +3132,8 @@ export function resolutionPage(D, s) {
   if (contractsWindow(D) && mode !== 'preview') add(contractsWindow(D), { html: contractsHtml(D), close: 'contracts:close' });
   // What a release sends, and where each change of it stands (js/project-release.js).
   if (releaseWindow(D) && mode !== 'preview') add(releaseWindow(D), { html: releaseHtml(D), close: 'release:close' });
+  // Each case of the feature, how it is reached in the app and what it came to (js/live-cases.js).
+  if (liveWindow(D) && mode !== 'preview') add(liveWindow(D), { html: liveHtml(D), close: 'cases:close' });
   // Keep the project's arrangement. The shared run renderer supplies the
   // same circuit as the coding agent, in the active work pane.
   const host = wins.find(w => w.id === (s.build ? 'circuit' : s.ide.enabled ? 'file:' + s.ide.file : 'page'));

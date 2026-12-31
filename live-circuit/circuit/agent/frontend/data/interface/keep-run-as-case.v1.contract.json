@@ -1,0 +1,99 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A run that was just seen is kept as a case of its feature, once the kernel repeats it.",
+ "feature": "frontend/data/interface/keep-run-as-case.v1.feature",
+ "service": {
+  "id": "keep-run-as-case",
+  "title": "Keep a run as a case of its feature",
+  "consumer": "An engineer",
+  "goal": "Every later change to the circuit is held to what really happened.",
+  "surface": "The Live cases window of an open project. It is also pressed from a checkout, and is a project of its own in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page reads the cases a feature holds, plays the run again and writes the case into the feature’s text.",
+    "by": [
+     "files",
+     "run-scenario-circuit"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It keeps a run and starts none in the estate."
+ },
+ "consumers": [
+  {
+   "id": "files",
+   "word": "Feature text",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "case-request.v1",
+    "scenario-run.v1"
+   ],
+   "produces": [
+    "kept-case.v1"
+   ],
+   "serves": [
+    "keep-run",
+    "replace-case",
+    "kept-already",
+    "no-outcome",
+    "wrong-scenario",
+    "holds-secret",
+    "ends-otherwise"
+   ],
+   "given": [
+    "the feature as it is written"
+   ],
+   "when": [
+    "a run is kept"
+   ],
+   "then": [
+    "the feature’s scenarios, steps, outcomes and cases are read",
+    "the case is written under the scenario it proves"
+   ],
+   "never": [
+    "change a case that wasn’t named",
+    "write a case the kernel didn’t repeat"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "run-scenario-circuit",
+   "word": "Case runner",
+   "kind": "platform",
+   "side": "micro-frontend",
+   "consumes": [
+    "case-request.v1"
+   ],
+   "produces": [
+    "scenario-run.v1"
+   ],
+   "serves": [
+    "keep-run",
+    "replace-case",
+    "ends-otherwise"
+   ],
+   "given": [
+    "the case and the circuit compiled from its feature"
+   ],
+   "when": [
+    "a run can become a case"
+   ],
+   "then": [
+    "the outcome and answer it reaches come back"
+   ],
+   "never": [
+    "call a provider",
+    "start a run in the estate"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

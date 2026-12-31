@@ -68,6 +68,8 @@ Choose the estate capability workflow by what the caller needs.
   capability that finds what uses a contract.
 - [Release my project](maintenance/release-project-2026-12-30.md) puts a whole release behind two presses in Project code,
   and shows how it was proved on the receipts of earlier releases.
+- [Prove my feature's cases live](maintenance/prove-cases-live-2026-12-31.md) runs and records a feature's cases in the app, and shows
+  how the tool recorded its own.
 - [Maintain a capability](maintenance/estate-capability-lifecycle.md) follows a failing visit through
   import, debugging, separate publication and activation, recovery and caller verification.
 - [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects
