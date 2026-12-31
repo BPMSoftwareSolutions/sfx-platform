@@ -21,7 +21,7 @@
     "says": "The catalogue makes the draft, reads the project as it stands, and saves the files it takes. One estate capability keeps whose draft it is, and whether it is put away.",
     "by": [
      "arrange-agent-conversation",
-     "keep-project-list",
+     "arrange-my-projects",
      "read-agent-project",
      "send-agent-message"
     ]
@@ -38,7 +38,7 @@
    "consumes": [
     "agent-occurrence.v1",
     "agent-project-code.v1",
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "produces": [
     "try-draft-request.v1",
@@ -105,7 +105,7 @@
    }
   },
   {
-   "id": "keep-project-list",
+   "id": "arrange-my-projects",
    "word": "List keeper",
    "kind": "capability",
    "side": "backend",
@@ -113,7 +113,7 @@
     "try-draft-request.v1"
    ],
    "produces": [
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "serves": [
     "try-draft",
@@ -137,7 +137,7 @@
    ],
    "proven": {
     "by": "fixtures",
-    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
+    "says": "tools/page-circuits/features/arrange-my-projects.feature holds its cases, and each ran on the frontend kernel."
    }
   },
   {

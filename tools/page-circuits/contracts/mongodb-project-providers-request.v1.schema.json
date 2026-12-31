@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/mongodb-project-providers-request.v1.json",
+ "title": "Which provider, and the receipts held so far.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "operation",
+  "dependencyDigest",
+  "providerDigest",
+  "replaces"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "mongodb-project-providers-request.v1"
+  },
+  "operation": {
+   "type": "string",
+   "enum": [
+    "caller",
+    "keep",
+    "read",
+    "head"
+   ],
+   "description": "Which provider."
+  },
+  "dependencyDigest": {
+   "type": "string",
+   "pattern": "^([0-9a-f]{64})?$",
+   "description": "The definition digest from the library's receipt, or nothing yet."
+  },
+  "providerDigest": {
+   "type": "string",
+   "pattern": "^([0-9a-f]{64})?$",
+   "description": "The digest from the identity's receipt, or nothing yet."
+  },
+  "replaces": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The identity it replaces. Nothing for the first one."
+  }
+ }
+}

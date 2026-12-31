@@ -170,7 +170,7 @@ export function projectStarts(on) {
         return { project: id ?? answer.runId ?? null, status: out?.status ?? null, command: out?.command ?? null, named: out?.project?.name ?? null, is: out?.projectId ?? null, code: out?.code ?? answer.code ?? null };
       }),
       // The project is open by now, so what it starts from is kept behind it, wherever the engineer has gone since.
-      'keep-project-list': async (/** @type {any} */ step) => { const kept = await on.keeps(step.projects, step.change).catch((/** @type {any} */ err) => ({ code: codeOf(err) })); void on.readList(); return kept; },
+      'arrange-my-projects': async (/** @type {any} */ step) => { const kept = await on.keeps(step.projects, step.change).catch((/** @type {any} */ err) => ({ code: codeOf(err) })); void on.readList(); return kept; },
       'send-agent-message': found(async (step) => {
         const { keepSnapshot } = await import('./github-project.js');
         say(github ? labels.save : fill(words.keeping, { n: snapshot.count }));

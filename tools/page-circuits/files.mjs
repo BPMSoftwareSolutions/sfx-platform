@@ -155,8 +155,10 @@ export function answers() {
       const file = featureFiles().get(feature), lines = read(file).split('\n'), cell = '      | ' + row.label.replaceAll('|', '\\|') + ' |';
       const from = lines.findIndex((l) => l.trim().split(' ')[0] === '@scenario:' + scenario); let to = lines.findIndex((l, i) => i > from && /^\s*(@|#@)/.test(l)); if (to < 0) to = lines.length;
       while (!lines[to - 1].trim()) to--;
+      // A fixture the scenario already names is named once.
+      const told = (l) => l.replace(/’/g, "'").replace(/\s+/g, ' ').trim(), named = lines.findIndex((l, i) => i > from && i < to && told(l) === told(cell));
       const has = lines.slice(from, to).some((l) => l.trim().startsWith('Examples:'));
-      lines.splice(to, 0, ...(has ? [cell] : ['', '    Examples: the fixtures that prove it', '      | fixture |', cell]));
+      if (named > 0) lines[named] = cell; else lines.splice(to, 0, ...(has ? [cell] : ['', '    Examples: the fixtures that prove it', '      | fixture |', cell]));
       const last = lines.findLastIndex((l) => /^\s*#@/.test(l)); lines.splice(last + 1, 0, '  #@case ' + JSON.stringify(row));
       const text = formatGherkin(lines.join('\n')), { spec, refused } = compiled(text);
       if (refused) throw Error(refused);

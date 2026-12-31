@@ -1,0 +1,214 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A project's saves stay as they are, and MongoDB keeps a whole version of it beside them, through three estate capabilities.",
+ "feature": "frontend/data/interface/hold-project-versions.v1.feature",
+ "service": {
+  "id": "hold-project-versions",
+  "title": "Keep and open my project's versions",
+  "consumer": "An engineer",
+  "goal": "I go back to any version of my project, on any device, and nothing I saved is lost.",
+  "surface": "The versions of the open project, in its bar in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page decides by the feature’s own rules what is sent, tried again and opened.",
+    "by": [
+     "ide-js",
+     "run-reads"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "Two estate capabilities keep and read the versions in MongoDB, and the project’s own save writes an opened one.",
+    "by": [
+     "keep-project-version",
+     "open-project-version",
+     "send-agent-message"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page, the published reads and the estate capabilities realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Project versions",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "keep-project-version-result.v1",
+    "open-project-version-result.v1",
+    "agent-occurrence.v1"
+   ],
+   "produces": [
+    "project-versions-request.v1",
+    "project-versions.v1"
+   ],
+   "serves": [
+    "keep-version",
+    "nothing-changed",
+    "try-again",
+    "version-not-kept",
+    "list-versions",
+    "versions-unread",
+    "open-version",
+    "keep-first",
+    "version-not-opened"
+   ],
+   "given": [
+    "the open project, and the last version this device knows"
+   ],
+   "when": [
+    "the engineer pauses after a save, or presses a version"
+   ],
+   "then": [
+    "only the files that changed are sent",
+    "an opened version’s files are saved in the project"
+   ],
+   "never": [
+    "open a version while what stands now is in none",
+    "change a project’s own saves"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Kept answers",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-versions-request.v1"
+   ],
+   "produces": [
+    "keep-project-version-result.v1"
+   ],
+   "serves": [
+    "keep-version",
+    "try-again",
+    "version-not-kept",
+    "list-versions",
+    "versions-unread"
+   ],
+   "given": [
+    "the runs the engineer made"
+   ],
+   "when": [
+    "the versions are listed, or this device knows none"
+   ],
+   "then": [
+    "the newest answers about this project are found"
+   ],
+   "never": [
+    "admit a run",
+    "read another person’s runs"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "keep-project-version",
+   "word": "Version keeper",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-versions-request.v1"
+   ],
+   "produces": [
+    "keep-project-version-result.v1"
+   ],
+   "serves": [
+    "keep-version",
+    "try-again",
+    "version-not-kept"
+   ],
+   "given": [
+    "every file of the project by its digest, and the texts that changed"
+   ],
+   "when": [
+    "the engineer has paused after a save"
+   ],
+   "then": [
+    "the version, its file list and its files are in MongoDB",
+    "the project stands at it only if it still stood where it was seen"
+   ],
+   "never": [
+    "replace what is already kept under a digest",
+    "run anything in a file"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "tools/page-circuits/features/keep-project-version.feature holds its cases, and each ran on the frontend kernel."
+   }
+  },
+  {
+   "id": "open-project-version",
+   "word": "Version reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-versions-request.v1"
+   ],
+   "produces": [
+    "open-project-version-result.v1"
+   ],
+   "serves": [
+    "open-version",
+    "version-not-opened"
+   ],
+   "given": [
+    "one version of the engineer’s own project"
+   ],
+   "when": [
+    "the engineer opens it"
+   ],
+   "then": [
+    "every file comes back with its exact text, checked against its digest"
+   ],
+   "never": [
+    "return part of a version",
+    "return another person’s project"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "tools/page-circuits/features/open-project-version.feature holds its cases, and each ran on the frontend kernel."
+   }
+  },
+  {
+   "id": "send-agent-message",
+   "word": "Project save",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-versions-request.v1"
+   ],
+   "produces": [
+    "agent-occurrence.v1"
+   ],
+   "serves": [
+    "open-version",
+    "version-not-opened"
+   ],
+   "given": [
+    "the files that differ"
+   ],
+   "when": [
+    "a version was opened"
+   ],
+   "then": [
+    "they are saved in the project’s own conversation, and read back"
+   ],
+   "never": [
+    "save part of a version"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "The conversation is held to contracts/conversation.schema.json before it is drawn."
+   }
+  }
+ ]
+}

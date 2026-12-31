@@ -60,6 +60,7 @@ import { langStart, langPress, langType, langData, langCounts, langActs, langWin
 import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows, proveEvidence, provePresent, proveActive, proveOpened, proveWorks } from './prove.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, slidOf, windowOf } from '../../sej/js/windows.js';
 import { draftNote, draftTools } from './project-draft.js';
+import { versionNote, versionTools } from './project-versions.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1840,7 +1841,7 @@ function viewbar(D, s) {
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '') +
     (s.aside?.build?.preview?.calls?.length || s.aside?.build?.preview?.recalled ? btn('build:page','Back to trace','tb') :
       btn('build:page','Build','tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build'))}
-    ${D.repair || D.bindingEditor ? '' : draftTools(D)}<span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
+    ${D.repair || D.bindingEditor ? '' : draftTools(D) + versionTools(D)}<span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
   const saved = (D.imported ?? D).checkpoint;
   const checkpoint = saved?.complete ? null : saved;
   const summary = checkpoint?.error ?? (checkpoint ? [checkpoint.run?.slice(0,8), checkpoint.stages.length + ' saved',
@@ -1896,13 +1897,13 @@ function viewbar(D, s) {
       ? btn('experience:download',experience.download.label,'tb') : '';
     const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
       ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${download}${beside}${bindBuild}${check}${draftTools(D)}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${download}${beside}${bindBuild}${check}${draftTools(D)}${versionTools(D)}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
       ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';
   const trace = D.verbRun?.trace && !D.verbRun.trace.visible && !D.bindingEditor ? btn('trace:show', 'Show trace', 'tb') : '';
-  return `<div class="viewbar">${sidebar}${windows}${launch}<div class="seg">${views}</div>${bind}${trace}${draftTools(D)}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
+  return `<div class="viewbar">${sidebar}${windows}${launch}<div class="seg">${views}</div>${bind}${trace}${draftTools(D)}${versionTools(D)}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
 }
 
 /** What the project's state counts, as the status line under the view: each item worked out from the resolution, and pressed, its record. @param {any} D @param {any} s */
@@ -3115,7 +3116,7 @@ export function resolutionPage(D, s) {
   const html = windowsHtml(D.windows, s.lay, mode, wins, { ...I, active: activeWindowOf(D, s) });
   const issues = Array.from(D.fileIssues?.values() ?? [], message => `<p>${esc(message)}</p>`).join('');
   const failed = D.keeping?.state === 'failed' ? `<p>${esc(D.keeping.why)} ${btn('keep:again', esc(D.keeping.words), 'tb')}</p>` : '';
-  const note = draftNote(D), wrong = issues || failed ? `<div class="sr-file-issues" role="alert">${issues}${failed}</div>` : '';
+  const note = draftNote(D) + versionNote(D), wrong = issues || failed ? `<div class="sr-file-issues" role="alert">${issues}${failed}</div>` : '';
   const bar = wrong || note ? `<div>${viewbar(D,s)}${note}${wrong}</div>` : viewbar(D,s);
   return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${bar}<main class="stage sr-stage sr-arranged">${html}${D.bindingEditor && panel ? `<div class="sr-provider-review">${panel}</div>` : ''}</main></div>`;
 }

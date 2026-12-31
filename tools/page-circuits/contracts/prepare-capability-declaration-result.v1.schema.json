@@ -30,6 +30,7 @@
    "enum": [
     "CIRCUIT_ID_DIFFERS",
     "CIRCUIT_CALLS_PROVIDERS",
+    "STORE_NOT_READ",
     "NOTHING_TO_REPLACE",
     "ALREADY_DECLARED",
     null

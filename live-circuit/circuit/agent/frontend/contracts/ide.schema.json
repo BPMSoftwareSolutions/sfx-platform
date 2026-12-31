@@ -154,6 +154,7 @@
     "waits",
     "purpose",
     "draft",
+    "versions",
     "list",
     "unopened"
    ],
@@ -544,6 +545,114 @@
          "minLength": 1
         }
        }
+      }
+     }
+    },
+    "versions": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "about",
+      "all",
+      "at",
+      "beside",
+      "stands",
+      "one",
+      "notKept",
+      "keeping",
+      "failed",
+      "keepNow",
+      "reading",
+      "unread",
+      "none",
+      "open",
+      "openAbout",
+      "opening",
+      "opened",
+      "asItIs",
+      "notOpened",
+      "undo"
+     ],
+     "properties": {
+      "about": {
+       "type": "string",
+       "minLength": 1
+      },
+      "all": {
+       "type": "string",
+       "minLength": 1
+      },
+      "at": {
+       "type": "string",
+       "minLength": 1
+      },
+      "beside": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stands": {
+       "type": "string",
+       "minLength": 1
+      },
+      "one": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notKept": {
+       "type": "string",
+       "minLength": 1
+      },
+      "keeping": {
+       "type": "string",
+       "minLength": 1
+      },
+      "failed": {
+       "type": "string",
+       "minLength": 1
+      },
+      "keepNow": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reading": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unread": {
+       "type": "string",
+       "minLength": 1
+      },
+      "none": {
+       "type": "string",
+       "minLength": 1
+      },
+      "open": {
+       "type": "string",
+       "minLength": 1
+      },
+      "openAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "opening": {
+       "type": "string",
+       "minLength": 1
+      },
+      "opened": {
+       "type": "string",
+       "minLength": 1
+      },
+      "asItIs": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notOpened": {
+       "type": "string",
+       "minLength": 1
+      },
+      "undo": {
+       "type": "string",
+       "minLength": 1
       }
      }
     },

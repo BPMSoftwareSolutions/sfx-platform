@@ -56,6 +56,7 @@ import { projectPlace } from './project-place.js';
 import { pageRuns } from './page-runs.js';
 import { finds, projectLists, projectsHeld } from './project-list.js';
 import { projectDrafts } from './project-draft.js';
+import { projectVersions } from './project-versions.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
@@ -635,10 +636,10 @@ async function digestOf(buffer) {
 // @capability:find-project.v1 (find-project-request.v1 → found-projects.v1) @scenario:list-beside-conversations
 // @capability:hold-project-list.v1 (project-list-request.v1 → project-list.v1) @scenario:list-as-left @scenario:keep-change
 //   @scenario:change-on-its-way @scenario:what-i-said-unread @scenario:list-unread @scenario:change-not-kept
-//   calls keep-project-list → keep-project-list-result.v1
+//   calls arrange-my-projects → arrange-my-projects-result.v1
 //   calls list-agent-conversations → agent-conversation-list.v1
 //   calls read-agent-conversation → agent-conversation.v1
-//   calls run-reads → agent-code-run.v1, agent-inspection.v1, agent-program.v1, agent-proposal.v1, agent-repository.v1, keep-project-list-result.v1, run-evidence.v1
+//   calls run-reads → agent-code-run.v1, agent-inspection.v1, agent-program.v1, agent-proposal.v1, agent-repository.v1, arrange-my-projects-result.v1, run-evidence.v1
 //   backend sfx-api:features/coding-agent-conversations.feature#The caller's conversations, most recently changed first
 //   backend sfx-api:features/coding-agent-conversations.feature#One conversation whole
 //   backend sfx-api:features/coding-agent-conversations.feature#A conversation the caller has no message in is not found
@@ -964,7 +965,8 @@ async function frontendRead() {
 // what draws, follows and reveals.
 const { onWay, savesDone, unkeptOf, setUnkept, keptDraft, keepingOf, keepWritten, keepAgain, keepBuild, checkSnapshot, keepVerified, attempted, fixturesKept, compileProjectFeature, bindBuildPorts, editBinding,
   restoreProvider, openHistory, openRepair, restoreRepair, saveRepair, runRepair, loadProjectInput, looked } = projectFilePresses({ now: () => fk, root: () => root, call, stream: keptStream, holder, draw: drawFrontend,
-  show: showProject, fetched, estateRead, catalogueListed, readPorts, follow: projectStream, reveal: revealEditorStep, born: () => born, makeAgain: (/** @type {any} */ asked, /** @type {string} */ id) => createProject(asked, id) });
+  show: showProject, fetched, estateRead, catalogueListed, readPorts, follow: projectStream, reveal: revealEditorStep, born: () => born, makeAgain: (/** @type {any} */ asked, /** @type {string} */ id) => createProject(asked, id),
+  saved: (/** @type {string} */ id) => versions.saved(id) });
 let keptFiles = '';
 // @capability:converse-with-agent.v1 (agent-conversation-press.v1 → agent-conversation-view.v1) @scenario:take-script-to-project
 /** After a script is brought from a conversation: the draft kept on this device, and the script sent to the project. */
@@ -1017,6 +1019,15 @@ const projectList = projectLists({ now: () => fk, call, stream: keptStream, hold
 // A change tried as a draft: agent/js/try-draft.sej.json decides what is made, written and put away, and agent/js/project-draft.js answers what it asks for.
 const pressDraft = projectDrafts({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, estateRead, keepWritten, keepingOf, savesDone, unkept: { of: unkeptOf, set: setUnkept },
   list: () => S.list, keeps: projectsKept.keep, lists: (/** @type {any[]} */ projects) => { S = { ...S, list: { ...S.list, projects } }; }, open: (/** @type {string} */ at) => { const shown = root; history.pushState(null, '', at); fk = null; shown.inert = true; return frontendRead().finally(() => { shown.inert = false; }); } });
+// @capability:hold-project-versions.v1 (project-versions-request.v1 → project-versions.v1) @scenario:keep-version @scenario:nothing-changed
+//   @scenario:try-again @scenario:version-not-kept @scenario:list-versions @scenario:versions-unread @scenario:open-version @scenario:keep-first
+//   @scenario:version-not-opened
+//   calls keep-project-version → keep-project-version-result.v1
+//   calls open-project-version → open-project-version-result.v1
+//   calls run-reads → keep-project-version-result.v1
+// A project's versions: agent/js/hold-project-versions.sej.json decides what is kept, sent and opened, and agent/js/project-versions.js answers what it asks for.
+const versions = projectVersions({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, fetched, keepWritten, keepingOf, unkept: { of: unkeptOf, set: setUnkept },
+  open: (/** @type {string} */ at) => { const shown = root; history.replaceState(null, '', at); fk = null; shown.inert = true; return frontendRead().finally(() => { shown.inert = false; }); } });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
@@ -2945,6 +2956,10 @@ function pressProject(e) {
   // @capability:try-draft.v1 (try-draft-request.v1 → tried-draft.v1) @scenario:try-draft @scenario:keep-draft @scenario:drop-draft
   //   @scenario:take-back-drop @scenario:project-moved-on @scenario:drafts-unread @scenario:draft-refused
   if (t.startsWith('draft:')) return void pressDraft(t.slice(6));
+  // @capability:hold-project-versions.v1 (project-versions-request.v1 → project-versions.v1) @scenario:keep-version @scenario:nothing-changed
+  //   @scenario:try-again @scenario:version-not-kept @scenario:list-versions @scenario:versions-unread @scenario:open-version @scenario:keep-first
+  //   @scenario:version-not-opened
+  if (t.startsWith('versions:')) return void versions.press(t.slice(9));
   // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:review-operation
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);

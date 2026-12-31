@@ -1,0 +1,89 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/keep-project-version-request.v1.json",
+ "title": "One save of a project: its files by path and digest, and the version it started from.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "branch",
+  "expected",
+  "files",
+  "source"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "keep-project-version-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[-A-Za-z0-9]{1,80}$",
+   "description": "The project I saved."
+  },
+  "branch": {
+   "type": "string",
+   "pattern": "^[-a-z0-9]{1,40}$",
+   "description": "The line of versions it belongs to, main unless I say otherwise."
+  },
+  "expected": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The version I started from. Nothing for the first one."
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 2000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "kind",
+     "contract",
+     "digest",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "kind": {
+      "type": "string",
+      "pattern": "^file[.][-a-z0-9]{1,40}$"
+     },
+     "contract": {
+      "type": "string",
+      "pattern": "^[-.a-z0-9]{1,80}$"
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "text": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 4000000
+     }
+    }
+   },
+   "description": "Every file of the project, by its path. A file I didn't change needs no text."
+  },
+  "source": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 200,
+   "description": "The save it came from."
+  }
+ }
+}

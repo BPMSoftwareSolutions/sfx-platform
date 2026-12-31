@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-versions-request.v1.json",
+ "title": "Keep and open my project’s versions: the version to keep, the versions wanted, or the one to open",
+ "description": "The project as it is saved, what this device knows of its last version, and what is asked of its versions.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "asks",
+  "project",
+  "files",
+  "kept",
+  "expected",
+  "version",
+  "lacks",
+  "moved"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-versions-request.v1"
+  },
+  "asks": {
+   "type": "string",
+   "enum": [
+    "keep",
+    "list",
+    "open"
+   ],
+   "description": "keep when my saves are confirmed and I paused, list when I press Versions, open when I press Open on one."
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,120}$",
+   "description": "The project that is open."
+  },
+  "files": {
+   "type": "array",
+   "maxItems": 20000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "digest",
+     "part"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "part": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "description": "Every file of the project as it is saved, in the order of their paths. Each names which million characters it is in."
+  },
+  "kept": {
+   "type": "array",
+   "maxItems": 20000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "digest"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "description": "Every file of the last version this device knows."
+  },
+  "expected": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The version this device last saw the project at."
+  },
+  "version": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The version to open."
+  },
+  "lacks": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "The files the last try was missing."
+  },
+  "moved": {
+   "type": "boolean",
+   "description": "Whether the last try found another version standing."
+  }
+ }
+}

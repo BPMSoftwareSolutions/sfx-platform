@@ -24,13 +24,13 @@ Feature: Keep my projects in order
       | form    | ide-js                               | module     | asked                        | ide-js                               | Check the request against its contract, and say how the list has those projects and whether a change can be kept. |
       | begin   | sda-authority-transformation-port.v1 | module     | arrange-projects-request.v1  | sda-authority-transformation-port.v1 | Decide whether the change is sent, and what would take it back.                                                   |
       | shown   | ide-js                               | module     | change, projects, name, undo | ide-js                               | Only when begin.sends is "YES", show the change in the list at once.                                              |
-      | asks    | keep-project-list                    | capability | projects, change             | keep-project-list                    | Only when begin.sends is "YES", keep the change for every project named, in one run.                              |
+      | asks    | arrange-my-projects                    | capability | projects, change             | arrange-my-projects                    | Only when begin.sends is "YES", keep the change for every project named, in one run.                              |
       | settled | sda-authority-transformation-port.v1 | module     | arrange-projects-request.v1  | sda-authority-transformation-port.v1 | Decide whether the change was kept.                                                                               |
       | listed  | list-agent-conversations             | capability | projects                     | list-agent-conversations             | Only when settled.kept is "YES", read the list again, with everything the engineer said of it.                    |
       | put     | ide-js                               | module     | back, code                   | ide-js                               | Only when settled.back is "YES", put the projects back as they were, and say why.                                 |
       | ended   | sda-authority-transformation-port.v1 | module     | arrange-projects-request.v1  | sda-authority-transformation-port.v1 | Say what the change came to, and what Undo would send.                                                            |
 
-  @scenario:archive-projects @providers:ide-js,keep-project-list,list-agent-conversations
+  @scenario:archive-projects @providers:ide-js,arrange-my-projects,list-agent-conversations
   Scenario: Archive the projects I’m done with
     Given I selected one project or several in Project code
     When I press Archive
@@ -42,9 +42,8 @@ Feature: Keep my projects in order
     Examples: the fixtures that prove it
       | fixture              |
       | One project archived |
-      | One project archived |
 
-  @scenario:undo-change @providers:ide-js,keep-project-list,list-agent-conversations
+  @scenario:undo-change @providers:ide-js,arrange-my-projects,list-agent-conversations
   Scenario: Take back the last change
     Given I archived, restored, renamed or sorted projects
     When I press Undo
@@ -53,9 +52,8 @@ Feature: Keep my projects in order
     Examples: the fixtures that prove it
       | fixture               |
       | An archive taken back |
-      | An archive taken back |
 
-  @scenario:restore-projects @providers:ide-js,keep-project-list,list-agent-conversations
+  @scenario:restore-projects @providers:ide-js,arrange-my-projects,list-agent-conversations
   Scenario: Bring an archived project back
     Given a project stands in Archived
     When I press Restore beside it
@@ -66,7 +64,7 @@ Feature: Keep my projects in order
       | fixture               |
       | An archive taken back |
 
-  @scenario:rename-project @providers:ide-js,keep-project-list,list-agent-conversations
+  @scenario:rename-project @providers:ide-js,arrange-my-projects,list-agent-conversations
   Scenario: Rename a project
     Given I typed another name for a project
     When I press Enter
@@ -76,9 +74,8 @@ Feature: Keep my projects in order
     Examples: the fixtures that prove it
       | fixture           |
       | A project renamed |
-      | A project renamed |
 
-  @scenario:sort-tests @providers:ide-js,keep-project-list,list-agent-conversations
+  @scenario:sort-tests @providers:ide-js,arrange-my-projects,list-agent-conversations
   Scenario: Say which of my projects are tests
     Given I selected projects I only made to try something
     When I press Test projects
@@ -87,7 +84,6 @@ Feature: Keep my projects in order
 
     Examples: the fixtures that prove it
       | fixture                    |
-      | My checks said to be tests |
       | My checks said to be tests |
 
   @scenario:nothing-to-change @providers:ide-js
@@ -100,7 +96,6 @@ Feature: Keep my projects in order
     Examples: the fixtures that prove it
       | fixture                 |
       | The name it already has |
-      | The name it already has |
 
   @scenario:changes-unread @providers:ide-js
   Scenario: Be told when a change can’t be kept just now
@@ -112,9 +107,8 @@ Feature: Keep my projects in order
     Examples: the fixtures that prove it
       | fixture                           |
       | A list whose changes weren’t read |
-      | A list whose changes weren’t read |
 
-  @scenario:change-refused @providers:ide-js,keep-project-list
+  @scenario:change-refused @providers:ide-js,arrange-my-projects
   Scenario: See why a change wasn’t kept
     Given the estate refuses the change, or doesn’t answer
     When I press Archive
@@ -123,7 +117,6 @@ Feature: Keep my projects in order
 
     Examples: the fixtures that prove it
       | fixture                                 |
-      | A change that couldn’t reach the estate |
       | A change that couldn’t reach the estate |
 
     #@map form.asked = {contractId:"arrange-projects-request.v1",change:change,projects:projects,name:name}

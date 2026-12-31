@@ -161,6 +161,8 @@ export function projectFilePresses(on) {
     } catch (err) { notKept = codeOf(err); }
     onWay.delete(id);
     said();
+    // Every save is confirmed: a version of the project follows once the engineer pauses.
+    if (!notKept && into && !Object.keys(unkeptOf(id)).length) on.saved?.(id);
   }
   /** Every file this device hasn't kept in the project, kept now, on the person's press. */
   function keepAgain() {

@@ -487,3 +487,17 @@ The account had 135 projects in one flat list. Checks and tries had each made th
 - **A space can be typed in a project's name.** The page took the key as a press on the field. That was an older fault.
 
 **Tried live.** The first release waited for two catalogue revisions, and its cases came from a rehearsal. An estate capability, [`keep-project-list`](../maintenance/keep-project-list-2026-12-30.md), keeps those facts now, so no revision is needed. Every press was then made for real in the signed-in app on staging: eight projects kept as tests in one press, one archived and taken back, a rename and its return, 16 archived at once, and drafts tried, kept, dropped, taken back and held when their project had moved on. The cases are those runs, replayed on the frontend kernel with only test projects in them. Where a case needs a state its run didn't reach, one answer of that run is replaced: a list or its changes unread, a refusal, a change still on its way, and a draft that changed nothing. The unread state and its recovery were also seen live.
+
+### Keep and open a project's versions, from its scenarios, December 30
+
+MongoDB keeps whole versions of a project beside its saves. [The release record](../maintenance/project-versions-2026-12-30.md) has the capabilities, the providers and the runs.
+
+| Feature | What it decides | Cases |
+| --- | --- | --- |
+| [Keep and open my project's versions](../../live-circuit/circuit/agent/frontend/data/interface/hold-project-versions.v1.feature) | When a version is kept, which files are sent, what is tried again, and what opens | 14, for 9 of 9 scenarios |
+| [Find my projects as I left them](../../live-circuit/circuit/agent/frontend/data/interface/hold-project-list.v1.feature) | It now keeps each change with its own project | 8, for 6 of 6 |
+
+- **The page has 426 circuits, 4 more.** The new circuit decides. [`project-versions.js`](../../live-circuit/circuit/agent/js/project-versions.js) reads, runs, draws and presses for it, in 197 lines.
+- **Thirteen of the 14 cases are runs of the page on staging.** *Moved again* is the kernel's run on an answer MongoDB gave, because two devices can't be made to collide at will.
+- **A version waits for every save.** The first try kept one while a second edit was still being saved. The pause now starts again with each save.
+- **A fixture is named once.** The tool that records a case listed its name twice under the scenario. It no longer does, and five features were cleaned.

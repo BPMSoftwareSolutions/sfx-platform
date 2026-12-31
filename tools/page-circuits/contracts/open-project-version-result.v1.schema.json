@@ -1,0 +1,105 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/open-project-version-result.v1.json",
+ "title": "Every file of one version with its exact text, or the list of versions, or why not.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "project",
+  "branch",
+  "version",
+  "stands",
+  "files",
+  "damaged",
+  "versions"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "open-project-version-result.v1"
+  },
+  "status": {
+   "enum": [
+    "OPENED",
+    "LISTED",
+    "ABSENT",
+    "DAMAGED",
+    "REFUSED",
+    "UNAVAILABLE"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "project": {
+   "type": "string"
+  },
+  "branch": {
+   "type": "string"
+  },
+  "version": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "stands": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "kind",
+     "contract",
+     "digest",
+     "bytes",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "contract": {
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     },
+     "bytes": {
+      "type": "integer"
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "damaged": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "versions": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  }
+ }
+}

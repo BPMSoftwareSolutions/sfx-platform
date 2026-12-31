@@ -1,6 +1,6 @@
 {
  "$schema": "frontend/contracts/interface-experience.schema.json",
- "about": "What an engineer says of their projects is kept apart from them, by one estate capability, and read back with them on every device.",
+ "about": "What an engineer says of their projects is kept with each project in MongoDB, by one estate capability, and read back with them on every device.",
  "feature": "frontend/data/interface/hold-project-list.v1.feature",
  "service": {
   "id": "hold-project-list",
@@ -19,10 +19,10 @@
    },
    {
     "side": "backend",
-    "says": "The published read lists the projects, and one estate capability keeps each change in a run of the engineer’s.",
+    "says": "The published read lists the projects, and one estate capability keeps each change with its project in MongoDB, in a run of the engineer’s.",
     "by": [
      "list-agent-conversations",
-     "keep-project-list"
+     "arrange-my-projects"
     ]
    }
   ],
@@ -36,7 +36,7 @@
    "side": "micro-frontend",
    "consumes": [
     "agent-conversation-list.v1",
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "produces": [
     "project-list-request.v1",
@@ -113,7 +113,7 @@
     "project-list-request.v1"
    ],
    "produces": [
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "serves": [
     "list-as-left",
@@ -142,7 +142,7 @@
    }
   },
   {
-   "id": "keep-project-list",
+   "id": "arrange-my-projects",
    "word": "List keeper",
    "kind": "capability",
    "side": "backend",
@@ -150,20 +150,20 @@
     "project-list-request.v1"
    ],
    "produces": [
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "serves": [
     "keep-change",
     "change-not-kept"
    ],
    "given": [
-    "what was last kept, and one change"
+    "one change, and the projects it is for"
    ],
    "when": [
     "the engineer changes one or more of their projects"
    ],
    "then": [
-    "one run keeps the change, and answers with the whole list"
+    "one run keeps the change with each project, and answers with the whole list as MongoDB read it back"
    ],
    "never": [
     "touch a project, its files or its runs",
@@ -171,7 +171,7 @@
    ],
    "proven": {
     "by": "fixtures",
-    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
+    "says": "tools/page-circuits/features/arrange-my-projects.feature holds its cases, and each ran on the frontend kernel."
    }
   }
  ]

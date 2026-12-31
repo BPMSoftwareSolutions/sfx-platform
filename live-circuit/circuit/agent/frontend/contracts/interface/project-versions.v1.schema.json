@@ -1,0 +1,99 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-versions.v1.json",
+ "title": "Keep and open my project’s versions: what it came to",
+ "description": "Whether the version was kept, tried again, listed or opened, and why not.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "expected",
+  "number",
+  "lacks",
+  "moved",
+  "versions",
+  "changed",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-versions.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "KEPT",
+    "SAME",
+    "AGAIN",
+    "LISTED",
+    "OPENED",
+    "KEEP_FIRST",
+    "NOT_KEPT",
+    "UNREAD",
+    "NOT_OPENED"
+   ]
+  },
+  "expected": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "number": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "lacks": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "moved": {
+   "type": "boolean"
+  },
+  "versions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "version",
+     "at",
+     "number",
+     "stands"
+    ],
+    "properties": {
+     "version": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string"
+     },
+     "number": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "stands": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "changed": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

@@ -47,7 +47,7 @@ Feature: Start a project in Project code
       | listed    | list-agent-conversations             | capability | project                    | list-agent-conversations             | Only when saved.same is "YES", list the engineer’s projects, the new one among them.                                                                |
       | came      | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Decide whether the project opens and where, or why there is none.                                                                                   |
       | opened    | ide-js                               | module     | project, stopped           | ide-js                               | Open the project, or say in New project why there is none, with what was typed kept.                                                                |
-      | noted     | keep-project-list                    | capability | projects, change           | keep-project-list                    | Only when came.notes is "YES", keep what it starts from, whether it is work or a test, and who made it, with the engineer’s list.                   |
+      | noted     | arrange-my-projects                    | capability | projects, change           | arrange-my-projects                    | Only when came.notes is "YES", keep what it starts from, whether it is work or a test, and who made it, with the engineer’s list.                   |
       | ended     | sda-authority-transformation-port.v1 | module     | project-start-request.v1   | sda-authority-transformation-port.v1 | Say what this press of Create came to.                                                                                                              |
 
   @scenario:one-way-in @providers:ide-js,list-agent-conversations
@@ -65,7 +65,6 @@ Feature: Start a project in Project code
     Examples: the fixtures that prove it
       | fixture                     |
       | New software opens in Build |
-      | New software opens in Build |
 
   @scenario:start-repository @providers:ide-js,read-public-source-repository,arrange-agent-conversation,host-catalog-index,read-public-source-file,send-agent-message,list-agent-conversations
   Scenario: A GitHub repository opens in Transform
@@ -75,8 +74,6 @@ Feature: Start a project in Project code
 
     Examples: the fixtures that prove it
       | fixture                           |
-      | An address with no repository     |
-      | A public repository at its commit |
       | An address with no repository     |
       | A public repository at its commit |
 
@@ -90,7 +87,6 @@ Feature: Start a project in Project code
 
     Examples: the fixtures that prove it
       | fixture                                           |
-      | A repository whose script is named for its markup |
       | A repository whose script is named for its markup |
 
   @scenario:reuse-saved-page @providers:ide-js,read-public-source-repository,arrange-agent-conversation,send-agent-message,read-public-source-file,read-agent-project
@@ -120,7 +116,6 @@ Feature: Start a project in Project code
 
     Examples: the fixtures that prove it
       | fixture                      |
-      | One capability of the estate |
       | One capability of the estate |
 
   @scenario:name-estate-gaps @providers:ide-js,convert-estate-capabilities
@@ -171,7 +166,6 @@ Feature: Start a project in Project code
     Examples: the fixtures that prove it
       | fixture                             |
       | A run opens with its user interface |
-      | A run opens with its user interface |
 
   @scenario:source-run @providers:ide-js
   Scenario: Follow a converted project back to its run
@@ -203,7 +197,6 @@ Feature: Start a project in Project code
     Examples: the fixtures that prove it
       | fixture                |
       | A run that isn’t there |
-      | A run that isn’t there |
 
   @scenario:start-empty @providers:ide-js,arrange-agent-conversation
   Scenario: An empty project waits for code from a conversation
@@ -211,7 +204,7 @@ Feature: Start a project in Project code
     When the engineer presses Create
     Then identity makes the project, and it opens in Transform for code brought from a conversation
 
-  @scenario:record-purpose @providers:ide-js,arrange-agent-conversation,keep-project-list
+  @scenario:record-purpose @providers:ide-js,arrange-agent-conversation,arrange-my-projects
   Scenario: A project records what it is for
     Given I have named a new project and chosen what it starts from
     When I choose My work or Test projects and press Create
@@ -220,7 +213,6 @@ Feature: Start a project in Project code
 
     Examples: the fixtures that prove it
       | fixture                         |
-      | A test project made by an agent |
       | A test project made by an agent |
 
   @scenario:reopen-test @providers:ide-js,list-agent-conversations
@@ -233,7 +225,6 @@ Feature: Start a project in Project code
 
     Examples: the fixtures that prove it
       | fixture                                  |
-      | An agent’s test that starts the same way |
       | An agent’s test that starts the same way |
 
   @scenario:create-waits @providers:ide-js

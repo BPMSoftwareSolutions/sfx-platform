@@ -1,0 +1,77 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/mongodb-project-providers-result.v1.json",
+ "title": "The estate changes those receipts allow, or none.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "providerId",
+  "port",
+  "classification",
+  "dependency",
+  "mechanic",
+  "identity",
+  "binding",
+  "profileDigest",
+  "proposal"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "mongodb-project-providers-result.v1"
+  },
+  "status": {
+   "enum": [
+    "PREPARED",
+    "REFUSED"
+   ]
+  },
+  "providerId": {
+   "type": "string"
+  },
+  "port": {
+   "type": "string"
+  },
+  "classification": {
+   "enum": [
+    "effect",
+    "observation"
+   ]
+  },
+  "dependency": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "mechanic": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "identity": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "binding": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "profileDigest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "proposal": {
+   "type": [
+    "object",
+    "null"
+   ]
+  }
+ }
+}

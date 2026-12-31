@@ -37,17 +37,17 @@ export function projectsHeld({ call, stream, fetched, holder }) {
   /** @type {Promise<any>} */ let turn = Promise.resolve();
 
   // @capability:hold-project-list.v1 @scenario:list-as-left @scenario:keep-change @scenario:what-i-said-unread
-  /** What the newest runs answered, back to the last one that kept the engineer's list. Reading admits no run. */
+  /** What the newest runs answered, back to one that kept what the engineer said. Each says when MongoDB read the list. Reading admits no run. */
   async function answers() {
-    const { runs, before } = await fetched('/workspace/retained-runs?capabilityId=keep-project-list&limit=100'), said = [];
+    const { runs, before } = await fetched('/workspace/retained-runs?capabilityId=arrange-my-projects&limit=100'), said = [];
     for (let at = 0; at < runs.length; at += 4) {
       const some = await Promise.all(runs.slice(at, at + 4).map(async (/** @type {any} */ r) => {
-        if (r.state === 'completed' && !read.has(r.runId)) read.set(r.runId, await holder.answer('keep-project-list-result.v1', (await fetched('/workspace/retained-runs/' + r.runId)).output));
-        const { list = null, projects = [] } = read.get(r.runId) ?? {};
-        return { run: r.runId, state: r.state, list, projects };
+        if (r.state === 'completed' && !read.has(r.runId)) read.set(r.runId, await holder.answer('arrange-my-projects-result.v1', (await fetched('/workspace/retained-runs/' + r.runId)).output));
+        const { status = null, readAt = null, projects = [] } = read.get(r.runId) ?? {};
+        return { run: r.runId, status, readAt: Date.parse(readAt ?? '') || 0, projects: projects.map((/** @type {any} */ p) => ({ ...p, ...(p.at ? { at: Date.parse(p.at) } : {}) })) };
       }));
       said.push(...some);
-      if (some.some((a) => a.list === 'projects')) return said;
+      if (some.some((a) => a.status === 'KEPT')) return said;
     }
     if (before) throw Error('PROJECT_LIST_NOT_FOUND');
     return said;
@@ -65,8 +65,8 @@ export function projectsHeld({ call, stream, fetched, holder }) {
       'ide-js': async (/** @type {any} */ step) => { const { ok, says } = await holder.request(step.asked); return { says: ok ? null : says }; },
       'list-agent-conversations': async () => list,
       'run-reads': async () => said,
-      'keep-project-list': (/** @type {any} */ step) => came(started(call, stream, hostAdmissionOf('keep-project-list', W.commands.namespace, step.request)).then((r) => holder.command('keep-project-list', r))
-        .then((r) => ({ status: r.output?.status ?? null, code: r.output?.code ?? r.code ?? null }))),
+      'arrange-my-projects': (/** @type {any} */ step) => came(started(call, stream, hostAdmissionOf('arrange-my-projects', W.commands.namespace, step.request))
+        .then(async (r) => ({ status: null, code: r.code ?? null, ...(r.output ? await holder.answer('arrange-my-projects-result.v1', r.output) : {}) })).then(({ status, code }) => ({ status, code }))),
     });
     void holder.outcome(ended);
     return ended;
@@ -201,7 +201,7 @@ export function projectLists(on) {
         if (step.back) return void lists(before, { failed: true, says: fill(L.failed, { n: projects.length, code: step.code }) });
         lists(P.projects.map((/** @type {any} */ p) => (projects.includes(p.projectId) ? as(p, step.name) : p)), { says: fill(L.said[change], { n: projects.length, name: step.name }), undo: step.undo });
       }),
-      'keep-project-list': gives((step) => on.keeps(step.projects, step.change)),
+      'arrange-my-projects': gives((step) => on.keeps(step.projects, step.change)),
       'list-agent-conversations': gives(async () => {
         await on.readList();
         if (on.now() === page && on.list().state === 'read') { P.projects = on.list().projects; on.draw(); }

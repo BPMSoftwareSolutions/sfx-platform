@@ -1163,7 +1163,7 @@
           },
           {
             "name": "noted",
-            "provider": "keep-project-list",
+            "provider": "arrange-my-projects",
             "when": {
               "op": "equals",
               "left": {

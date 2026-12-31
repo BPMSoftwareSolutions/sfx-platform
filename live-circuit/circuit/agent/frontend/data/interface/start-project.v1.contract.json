@@ -22,7 +22,7 @@
     "says": "The catalogue makes the project, reads the repository or converts the estate’s capabilities, and keeps the files. One estate capability keeps what it started from. The published reads list what there is to choose from.",
     "by": [
      "arrange-agent-conversation",
-     "keep-project-list",
+     "arrange-my-projects",
      "convert-estate-capabilities",
      "send-agent-message",
      "read-public-source-repository",
@@ -52,7 +52,7 @@
     "read-public-source-file-result.v1",
     "agent-occurrence.v1",
     "agent-project-code.v1",
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "produces": [
     "project-start-request.v1",
@@ -142,7 +142,7 @@
    }
   },
   {
-   "id": "keep-project-list",
+   "id": "arrange-my-projects",
    "word": "List keeper",
    "kind": "capability",
    "side": "backend",
@@ -150,7 +150,7 @@
     "project-start-request.v1"
    ],
    "produces": [
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "serves": [
     "record-purpose"
@@ -170,7 +170,7 @@
    ],
    "proven": {
     "by": "fixtures",
-    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
+    "says": "tools/page-circuits/features/arrange-my-projects.feature holds its cases, and each ran on the frontend kernel."
    }
   },
   {

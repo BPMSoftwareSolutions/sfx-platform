@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/open-project-version-request.v1.json",
+ "title": "Which project, and which of its versions, or the list of them.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "asks",
+  "project",
+  "branch",
+  "version"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "open-project-version-request.v1"
+  },
+  "asks": {
+   "type": "string",
+   "enum": [
+    "files",
+    "versions"
+   ],
+   "description": "Whether I want the files of one version, or the versions there are."
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[-A-Za-z0-9]{1,80}$",
+   "description": "The project."
+  },
+  "branch": {
+   "type": "string",
+   "pattern": "^[-a-z0-9]{1,40}$",
+   "description": "The line of versions it belongs to, main unless I say otherwise."
+  },
+  "version": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The version I want. Nothing for the one the project stands at."
+  }
+ }
+}

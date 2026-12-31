@@ -1,0 +1,558 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/arrange-my-projects.sej.json",
+ "feature": "tools/page-circuits/features/arrange-my-projects.feature",
+ "module": {
+  "sources": {
+   "arrange-my-projects": {
+    "id": "arrange-my-projects",
+    "intent": "Each project has one head in MongoDB. It holds what I said of the project and the version it stands at. A change writes only the facts it names, on the projects it names. My whole list is read afterwards, so the answer shows what every device said. It replaces the list keep-project-list held as one ",
+    "given": [
+     {
+      "name": "changes",
+      "type": "array",
+      "schema": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 1000,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["project","facts"],
+        "properties": {
+         "project": {"type":"string","pattern":"^[-A-Za-z0-9]{1,80}$"},
+         "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "name": {"type":"string","maxLength":60},
+           "archived": {"type":"boolean"},
+           "purpose": {"type":"string","enum":["work","test"]},
+           "start": {"type":"string","enum":["software","repository","estate","run","empty"]},
+           "source": {"type":"string","maxLength":400},
+           "maker": {"type":"string","enum":["person","agent"]},
+           "draftOf": {"type":"string","pattern":"^[-A-Za-z0-9]{1,80}$"}
+          }
+         }
+        }
+       }
+      }
+     }
+    ],
+    "steps": [
+     {
+      "name": "caller",
+      "provider": "sfx-mongodb-project-caller-port.v1",
+      "expression": {"op":"object","fields":{"capability":{"op":"literal","value":"arrange-my-projects"}}}
+     },
+     {
+      "name": "checked",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "known": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"caller.answered"},"right":{"op":"literal","value":true}},
+         "then": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"caller.people"},"right":{"op":"literal","value":1}},
+          "then": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"caller.person"}},"right":{"op":"literal","value":"string"}},
+          "else": {"op":"literal","value":false}
+         },
+         "else": {"op":"literal","value":false}
+        },
+        "named": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op":"path","path":"changes"},
+          "as": "c",
+          "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"c","path":"facts.name"}},"right":{"op":"literal","value":"string"}}
+         },
+         "as": "n",
+         "value": {"op":"trim","value":{"op":"path","from":"n","path":"facts.name"}}
+        },
+        "rows": {
+         "op": "map",
+         "from": {"op":"path","path":"changes"},
+         "as": "c",
+         "value": {
+          "op": "object",
+          "fields": {
+           "project": {"op":"path","from":"c","path":"project"},
+           "facts": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"c","path":"facts.name"}},"right":{"op":"literal","value":"string"}},
+            "then": {
+             "op": "merge",
+             "values": [{"op":"path","from":"c","path":"facts"},{"op":"object","fields":{"name":{"op":"trim","value":{"op":"path","from":"c","path":"facts.name"}}}}]
+            },
+            "else": {"op":"path","from":"c","path":"facts"}
+           }
+          }
+         }
+        },
+        "code": {
+         "op": "if",
+         "when": {
+          "op": "some",
+          "from": {"op":"path","path":"changes"},
+          "as": "c",
+          "where": {
+           "op": "equals",
+           "left": {"op":"length","value":{"op":"object-entries","value":{"op":"path","from":"c","path":"facts"}}},
+           "right": {"op":"literal","value":0}
+          }
+         },
+         "then": {"op":"literal","value":"NOTHING_CHANGED"},
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "some",
+           "from": {"op":"path","from":"named","path":""},
+           "as": "n",
+           "where": {"op":"equals","left":{"op":"length","value":{"op":"path","from":"n","path":""}},"right":{"op":"literal","value":0}}
+          },
+          "then": {"op":"literal","value":"PROJECT_NAME_BLANK"},
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "some",
+            "from": {"op":"path","path":"changes"},
+            "as": "c",
+            "where": {"op":"equals","left":{"op":"path","from":"c","path":"facts.draftOf"},"right":{"op":"path","from":"c","path":"project"}}
+           },
+           "then": {"op":"literal","value":"DRAFT_OF_ITSELF"},
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "equals",
+             "left": {
+              "op": "length",
+              "value": {"op":"unique","value":{"op":"map","from":{"op":"path","path":"changes"},"as":"c","value":{"op":"path","from":"c","path":"project"}}}
+             },
+             "right": {"op":"length","value":{"op":"path","path":"changes"}}
+            },
+            "then": {
+             "op": "if",
+             "when": {"op":"path","from":"known","path":""},
+             "then": {"op":"literal","value":null},
+             "else": {"op":"literal","value":"PROJECT_CALLER_NOT_CONFIRMED"}
+            },
+            "else": {"op":"literal","value":"PROJECT_CHANGED_TWICE"}
+           }
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "status": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"code","path":""},"right":{"op":"literal","value":null}},
+          "then": {"op":"literal","value":"READY"},
+          "else": {"op":"literal","value":"REFUSED"}
+         },
+         "code": {"op":"path","from":"code","path":""},
+         "person": {"op":"if","when":{"op":"path","from":"known","path":""},"then":{"op":"path","path":"caller.person"},"else":{"op":"literal","value":null}},
+         "rows": {"op":"path","from":"rows","path":""}
+        }
+       }
+      }
+     },
+     {
+      "name": "changed",
+      "provider": "sfx-mongodb-project-head-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"checked.status"},"right":{"op":"literal","value":"READY"}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "person": {"op":"path","path":"checked.person"},
+        "branch": {"op":"literal","value":"main"},
+        "version": {"op":"literal","value":null},
+        "facts": {"op":"path","path":"checked.rows"}
+       }
+      }
+     },
+     {
+      "name": "listed",
+      "provider": "sfx-mongodb-project-read-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"changed.answered"},"right":{"op":"literal","value":true}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "person": {"op":"path","path":"checked.person"},
+        "project": {"op":"literal","value":null},
+        "branch": {"op":"literal","value":"main"},
+        "heads": {"op":"literal","value":"all"},
+        "documents": {"op":"literal","value":[]},
+        "kinds": {"op":"literal","value":[]}
+       }
+      }
+     },
+     {
+      "name": "answered",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "heads": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"listed.answered"},"right":{"op":"literal","value":true}},
+         "then": {"op":"path","path":"listed.heads"},
+         "else": {"op":"array","items":[]}
+        },
+        "back": {
+         "op": "map",
+         "from": {"op":"path","path":"checked.rows"},
+         "as": "r",
+         "value": {
+          "op": "object",
+          "fields": {
+           "want": {"op":"path","from":"r","path":"facts"},
+           "have": {
+            "op": "find",
+            "from": {"op":"path","from":"heads","path":""},
+            "as": "h",
+            "where": {"op":"equals","left":{"op":"path","from":"h","path":"project"},"right":{"op":"path","from":"r","path":"project"}}
+           }
+          }
+         }
+        },
+        "kept": {
+         "op": "if",
+         "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"heads","path":""}},"right":{"op":"literal","value":0}},
+         "then": {
+          "op": "every",
+          "from": {"op":"path","from":"back","path":""},
+          "as": "b",
+          "where": {
+           "op": "structural-equals",
+           "left": {"op":"merge","values":[{"op":"path","from":"b","path":"have.facts"},{"op":"path","from":"b","path":"want"}]},
+           "right": {"op":"path","from":"b","path":"have.facts"}
+          }
+         },
+         "else": {"op":"literal","value":false}
+        },
+        "heard": {
+         "op": "find",
+         "from": {"op":"array","items":[{"op":"path","path":"changed.code"},{"op":"path","path":"listed.code"}]},
+         "as": "c",
+         "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"c","path":""}},"right":{"op":"literal","value":"string"}}
+        },
+        "status": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"checked.status"},"right":{"op":"literal","value":"READY"}},
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","path":"changed.answered"},"right":{"op":"literal","value":true}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","path":"listed.answered"},"right":{"op":"literal","value":true}},
+            "then": {"op":"path","from":"kept","path":""},
+            "else": {"op":"literal","value":false}
+           },
+           "else": {"op":"literal","value":false}
+          },
+          "then": {"op":"literal","value":"KEPT"},
+          "else": {"op":"literal","value":"UNAVAILABLE"}
+         },
+         "else": {"op":"literal","value":"REFUSED"}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"arrange-my-projects-result.v1"},
+         "status": {"op":"path","from":"status","path":""},
+         "code": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"REFUSED"}},
+          "then": {"op":"path","path":"checked.code"},
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"UNAVAILABLE"}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"heard","path":""}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"path","from":"heard","path":""},
+            "else": {"op":"literal","value":"MONGODB_NOT_CONFIRMED"}
+           },
+           "else": {"op":"literal","value":null}
+          }
+         },
+         "readAt": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"listed.answered"},"right":{"op":"literal","value":true}},
+          "then": {"op":"path","path":"listed.at"},
+          "else": {"op":"literal","value":null}
+         },
+         "projects": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"KEPT"}},
+          "then": {
+           "op": "map",
+           "from": {"op":"path","from":"heads","path":""},
+           "as": "h",
+           "value": {
+            "op": "merge",
+            "values": [
+             {"op":"path","from":"h","path":"facts"},
+             {
+              "op": "object",
+              "fields": {
+               "projectId": {"op":"path","from":"h","path":"project"},
+               "version": {"op":"path","from":"h","path":"version"},
+               "generation": {"op":"path","from":"h","path":"generation"}
+              }
+             }
+            ]
+           }
+          },
+          "else": {"op":"array","items":[]}
+         }
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {"id":"KEPT","classification":"success","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"KEPT"}}},
+     {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"REFUSED"}}},
+     {
+      "id": "UNAVAILABLE",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"UNAVAILABLE"}}
+     }
+    ],
+    "examples": [
+     {
+      "label": "Two projects kept as tests",
+      "given": {
+       "changes": [
+        {"project":"d216a021-544d-8359-2853-07957657de81","facts":{"purpose":"test"}},
+        {"project":"45ae1c57-646e-03e0-f683-9e305bf1f3f1","facts":{"purpose":"test"}}
+       ]
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "changed": {"answered":true,"moved":false,"heads":[]},
+       "listed": {
+        "answered": true,
+        "at": "2026-12-30T23:45:43.683Z",
+        "heads": [
+         {
+          "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+          "branch": "main",
+          "version": null,
+          "manifest": null,
+          "generation": 0,
+          "facts": {"at":"2026-12-30T23:45:43.655Z","purpose":"test"},
+          "at": null
+         },
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "branch": "main",
+          "version": null,
+          "manifest": null,
+          "generation": 0,
+          "facts": {"at":"2026-12-30T23:45:43.655Z","purpose":"test"},
+          "at": null
+         },
+         {
+          "project": "start-check-versions",
+          "branch": "main",
+          "version": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+          "manifest": "sha256:90df8f1183cb8e040253f025dd5e9dd63e3f4e7331aa2955c7a22ebffd8fa3a4",
+          "generation": 2,
+          "facts": {},
+          "at": "2026-12-30T23:45:31.026Z"
+         }
+        ],
+        "documents": [],
+        "listed": []
+       }
+      },
+      "expect": {"outcome":"KEPT","check":{"status":"KEPT","code":null}}
+     },
+     {
+      "label": "Another device changed one too",
+      "given": {"changes":[{"project":"d216a021-544d-8359-2853-07957657de81","facts":{"name":"Start check · input"}}]},
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "changed": {"answered":true,"moved":false,"heads":[]},
+       "listed": {
+        "answered": true,
+        "at": "2026-12-30T23:45:43.727Z",
+        "heads": [
+         {
+          "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+          "branch": "main",
+          "version": null,
+          "manifest": null,
+          "generation": 0,
+          "facts": {"at":"2026-12-30T23:45:43.689Z","purpose":"test","archived":true},
+          "at": null
+         },
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "branch": "main",
+          "version": null,
+          "manifest": null,
+          "generation": 0,
+          "facts": {"at":"2026-12-30T23:45:43.704Z","purpose":"test","name":"Start check · input"},
+          "at": null
+         },
+         {
+          "project": "start-check-versions",
+          "branch": "main",
+          "version": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+          "manifest": "sha256:90df8f1183cb8e040253f025dd5e9dd63e3f4e7331aa2955c7a22ebffd8fa3a4",
+          "generation": 2,
+          "facts": {},
+          "at": "2026-12-30T23:45:31.026Z"
+         }
+        ],
+        "documents": [],
+        "listed": []
+       }
+      },
+      "expect": {"outcome":"KEPT","check":{"status":"KEPT","code":null}}
+     },
+     {
+      "label": "A blank name",
+      "given": {"changes":[{"project":"d216a021-544d-8359-2853-07957657de81","facts":{"name":"   "}}]},
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"PROJECT_NAME_BLANK"}}
+     },
+     {
+      "label": "One project named twice",
+      "given": {
+       "changes": [
+        {"project":"d216a021-544d-8359-2853-07957657de81","facts":{"archived":true}},
+        {"project":"d216a021-544d-8359-2853-07957657de81","facts":{"archived":false}}
+       ]
+      },
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"PROJECT_CHANGED_TWICE"}}
+     },
+     {
+      "label": "A draft of itself",
+      "given": {"changes":[{"project":"d216a021-544d-8359-2853-07957657de81","facts":{"draftOf":"d216a021-544d-8359-2853-07957657de81"}}]},
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"DRAFT_OF_ITSELF"}}
+     },
+     {
+      "label": "A change that says nothing",
+      "given": {"changes":[{"project":"d216a021-544d-8359-2853-07957657de81","facts":{}}]},
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"NOTHING_CHANGED"}}
+     },
+     {
+      "label": "Two people at once",
+      "given": {"changes":[{"project":"d216a021-544d-8359-2853-07957657de81","facts":{"archived":true}}]},
+      "answers": {"caller":{"answered":true,"people":2,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"PROJECT_CALLER_NOT_CONFIRMED"}}
+     },
+     {
+      "label": "No answer to the change",
+      "given": {"changes":[{"project":"d216a021-544d-8359-2853-07957657de81","facts":{"archived":true}}]},
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},"changed":{"answered":false,"code":"MONGODB_NOT_REACHED"}},
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"MONGODB_NOT_REACHED"}}
+     },
+     {
+      "label": "A fact that wasn't read back",
+      "given": {"changes":[{"project":"5f8483d0-8ee8-715c-8c84-7f5fffed3857","facts":{"archived":true}}]},
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "changed": {"answered":true,"moved":false,"heads":[]},
+       "listed": {
+        "answered": true,
+        "at": "2026-12-30T23:45:43.770Z",
+        "heads": [
+         {
+          "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+          "branch": "main",
+          "version": null,
+          "manifest": null,
+          "generation": 0,
+          "facts": {"at":"2026-12-30T23:45:43.689Z","purpose":"test","archived":true},
+          "at": null
+         },
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "branch": "main",
+          "version": null,
+          "manifest": null,
+          "generation": 0,
+          "facts": {"at":"2026-12-30T23:45:43.704Z","purpose":"test","name":"Start check · input"},
+          "at": null
+         },
+         {
+          "project": "start-check-versions",
+          "branch": "main",
+          "version": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+          "manifest": "sha256:90df8f1183cb8e040253f025dd5e9dd63e3f4e7331aa2955c7a22ebffd8fa3a4",
+          "generation": 2,
+          "facts": {},
+          "at": "2026-12-30T23:45:31.026Z"
+         }
+        ],
+        "documents": [],
+        "listed": []
+       }
+      },
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"MONGODB_NOT_CONFIRMED"}}
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","code","readAt","projects"],
+     "properties": {
+      "contractId": {"const":"arrange-my-projects-result.v1"},
+      "status": {"enum":["KEPT","REFUSED","UNAVAILABLE"]},
+      "code": {"type":["string","null"]},
+      "readAt": {"type":["string","null"]},
+      "projects": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": ["projectId","version","generation"],
+        "properties": {
+         "projectId": {"type":"string"},
+         "name": {"type":"string"},
+         "archived": {"type":"boolean"},
+         "purpose": {"type":"string"},
+         "start": {"type":"string"},
+         "source": {"type":"string"},
+         "maker": {"type":"string"},
+         "draftOf": {"type":"string"},
+         "at": {"type":"string"},
+         "version": {"type":["string","null"]},
+         "generation": {"type":"integer"}
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {
+    "arrange-my-projects": {"says":"arrangeMyProjects","source":"arrange-my-projects","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}
+   }
+  },
+  "original": {
+   "kind": "library",
+   "call": "arrangeMyProjects",
+   "async": true,
+   "out": {"arrangeMyProjects":"arrange-my-projects"},
+   "construct": [{"port":"arrange-my-projects","type":"function","params":[{"name":"changes","mode":"value"}]}]
+  }
+ }
+}

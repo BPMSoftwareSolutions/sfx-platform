@@ -62,6 +62,8 @@ Choose the estate capability workflow by what the caller needs.
   first release through `author-provider`, estate publication, activation and three live Maintenance checks.
 - [Keep Project List on staging](maintenance/keep-project-list-2026-12-30.md) is a first release of one
   decision with no provider, from its feature to the page that uses it.
+- [Project versions on staging](maintenance/project-versions-2026-12-30.md) releases three capabilities over MongoDB with
+  their four providers, from their features to the page that keeps and opens versions.
 - [Maintain a capability](maintenance/estate-capability-lifecycle.md) follows a failing visit through
   import, debugging, separate publication and activation, recovery and caller verification.
 - [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects

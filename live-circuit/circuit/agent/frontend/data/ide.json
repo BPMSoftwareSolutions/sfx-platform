@@ -129,6 +129,28 @@
     "TAKEN": "{project} took {n} of {name}’s files, but the draft couldn’t be archived ({code})."
    }
   },
+  "versions": {
+   "about": "Keep a whole version of this project each time you pause, and go back to any of them.",
+   "all": "Versions",
+   "at": "Version {n}",
+   "beside": "Kept beside",
+   "stands": "your project stands here",
+   "one": "that version",
+   "notKept": "Version not kept",
+   "keeping": "Keeping a version…",
+   "failed": "This version wasn’t kept: {code}. Your saves are as they were.",
+   "keepNow": "Keep it now",
+   "reading": "Reading versions…",
+   "unread": "The versions couldn’t be read: {code}.",
+   "none": "No version yet. One is kept when you pause after a save.",
+   "open": "Open",
+   "openAbout": "Put this version’s files back in the project. What you have now is kept as a version first.",
+   "opening": "Opening {name}…",
+   "opened": "Opened {name}. {n} of its files differed from what you had.",
+   "asItIs": "Your project already has the same files as {name}, so nothing changed.",
+   "notOpened": "Couldn’t open {name}: {code}. Your project is as it was.",
+   "undo": "Undo"
+  },
   "list": {
    "find": "Find a project",
    "count": "{shown} of {all}",

@@ -20,7 +20,7 @@
     "side": "backend",
     "says": "One estate capability keeps each change in a run of the engineer’s, and the list is read again with it.",
     "by": [
-     "keep-project-list",
+     "arrange-my-projects",
      "list-agent-conversations"
     ]
    }
@@ -35,7 +35,7 @@
    "side": "micro-frontend",
    "consumes": [
     "agent-conversation-list.v1",
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "produces": [
     "arrange-projects-request.v1",
@@ -71,7 +71,7 @@
    }
   },
   {
-   "id": "keep-project-list",
+   "id": "arrange-my-projects",
    "word": "List keeper",
    "kind": "capability",
    "side": "backend",
@@ -79,7 +79,7 @@
     "arrange-projects-request.v1"
    ],
    "produces": [
-    "keep-project-list-result.v1"
+    "arrange-my-projects-result.v1"
    ],
    "serves": [
     "archive-projects",
@@ -104,7 +104,7 @@
    ],
    "proven": {
     "by": "fixtures",
-    "says": "tools/page-circuits/features/keep-project-list.feature holds its cases, and each ran on the frontend kernel."
+    "says": "tools/page-circuits/features/arrange-my-projects.feature holds its cases, and each ran on the frontend kernel."
    }
   },
   {

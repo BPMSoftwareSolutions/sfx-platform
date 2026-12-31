@@ -1,0 +1,4849 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/hold-project-versions.sej.json",
+  "feature": "agent/frontend/data/interface/hold-project-versions.v1.feature",
+  "module": {
+    "sources": {
+      "hold-project-versions": {
+        "id": "hold-project-versions",
+        "intent": "My saves stay as they are. A version is kept beside them once they are confirmed and I pause. It names every file, and only the files I changed are sent. Opening a version puts its files back in the project as a save of mine. It runs nothing in them.",
+        "given": [
+          {
+            "name": "asks",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "keep",
+                "list",
+                "open"
+              ]
+            }
+          },
+          {
+            "name": "project",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,120}$"
+            }
+          },
+          {
+            "name": "files",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 20000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "digest",
+                  "part"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "part": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "kept",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 20000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "digest"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "expected",
+            "type": "string, null",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "version",
+            "type": "string, null",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "lacks",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "moved",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "form",
+            "provider": "ide-js",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "asked": {
+                  "op": "object",
+                  "fields": {
+                    "contractId": {
+                      "op": "literal",
+                      "value": "project-versions-request.v1"
+                    },
+                    "asks": {
+                      "op": "path",
+                      "path": "asks"
+                    },
+                    "project": {
+                      "op": "path",
+                      "path": "project"
+                    },
+                    "files": {
+                      "op": "path",
+                      "path": "files"
+                    },
+                    "kept": {
+                      "op": "path",
+                      "path": "kept"
+                    },
+                    "expected": {
+                      "op": "path",
+                      "path": "expected"
+                    },
+                    "version": {
+                      "op": "path",
+                      "path": "version"
+                    },
+                    "lacks": {
+                      "op": "path",
+                      "path": "lacks"
+                    },
+                    "moved": {
+                      "op": "path",
+                      "path": "moved"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "looks",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "fine": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "form.says"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "null"
+                  }
+                },
+                "same": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "kept"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "path": "files"
+                      },
+                      "as": "f",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "path": {
+                            "op": "path",
+                            "from": "f",
+                            "path": "path"
+                          },
+                          "digest": {
+                            "op": "path",
+                            "from": "f",
+                            "path": "digest"
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "kept"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "fits": {
+                  "op": "equals",
+                  "left": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "files"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 2000
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "same": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "same",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "reads": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "fine",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "asks"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "list"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "asks"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "keep"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "same",
+                                "path": ""
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "path",
+                                "from": "fits",
+                                "path": ""
+                              },
+                              "then": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "type",
+                                  "value": {
+                                    "op": "path",
+                                    "path": "expected"
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": "null"
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "keeps": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "fine",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "asks"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "keep"
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "same",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "then": {
+                            "op": "path",
+                            "from": "fits",
+                            "path": ""
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "opens": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "fine",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "asks"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "open"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "same",
+                          "path": ""
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "fits": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "fits",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "said",
+            "provider": "run-reads",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "looks.reads"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "capability": {
+                  "op": "literal",
+                  "value": "keep-project-version"
+                },
+                "project": {
+                  "op": "path",
+                  "path": "project"
+                }
+              }
+            }
+          },
+          {
+            "name": "plans",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "answers": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "said.answers"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "said.answers"
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "stood": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "from": "answers",
+                    "path": ""
+                  },
+                  "as": "a",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "stands"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  }
+                },
+                "held": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "kept"
+                  },
+                  "as": "k",
+                  "value": {
+                    "op": "path",
+                    "from": "k",
+                    "path": "digest"
+                  }
+                },
+                "wanted": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "lacks"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "files"
+                    },
+                    "as": "f",
+                    "where": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "path": "lacks"
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "path"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "files"
+                    },
+                    "as": "f",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "includes",
+                        "in": {
+                          "op": "path",
+                          "from": "held",
+                          "path": ""
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "digest"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                "now": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "wanted",
+                      "path": ""
+                    },
+                    "as": "w",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "w",
+                        "path": "part"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "wanted",
+                        "path": "0.part"
+                      }
+                    }
+                  },
+                  "as": "n",
+                  "value": {
+                    "op": "path",
+                    "from": "n",
+                    "path": "path"
+                  }
+                },
+                "kinds": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "starts": {
+                          "op": "literal",
+                          "value": "features/"
+                        },
+                        "kind": {
+                          "op": "literal",
+                          "value": "file.feature"
+                        },
+                        "contract": {
+                          "op": "literal",
+                          "value": "gherkin.v1"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "starts": {
+                          "op": "literal",
+                          "value": "circuits/"
+                        },
+                        "kind": {
+                          "op": "literal",
+                          "value": "file.circuit"
+                        },
+                        "contract": {
+                          "op": "literal",
+                          "value": "circuit-sej.v1"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "starts": {
+                          "op": "literal",
+                          "value": "fixtures/"
+                        },
+                        "kind": {
+                          "op": "literal",
+                          "value": "file.fixtures"
+                        },
+                        "contract": {
+                          "op": "literal",
+                          "value": "circuit-fixtures.v1"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "starts": {
+                          "op": "literal",
+                          "value": "bindings/"
+                        },
+                        "kind": {
+                          "op": "literal",
+                          "value": "file.binding"
+                        },
+                        "contract": {
+                          "op": "literal",
+                          "value": "provider-binding.v1"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "starts": {
+                          "op": "literal",
+                          "value": "evidence/"
+                        },
+                        "kind": {
+                          "op": "literal",
+                          "value": "file.evidence"
+                        },
+                        "contract": {
+                          "op": "literal",
+                          "value": "project-evidence.v1"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "named": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "path": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "path"
+                      },
+                      "digest": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "digest"
+                      },
+                      "as": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "from": "kinds",
+                          "path": ""
+                        },
+                        "as": "k",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "slice",
+                            "value": {
+                              "op": "path",
+                              "from": "f",
+                              "path": "path"
+                            },
+                            "from": {
+                              "op": "literal",
+                              "value": 0
+                            },
+                            "to": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "k",
+                                "path": "starts"
+                              }
+                            }
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "k",
+                            "path": "starts"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "keeps": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "looks.keeps"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "said.code"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "opens": {
+                    "op": "path",
+                    "path": "looks.opens"
+                  },
+                  "answers": {
+                    "op": "path",
+                    "from": "answers",
+                    "path": ""
+                  },
+                  "from": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "expected"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "expected"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "stood",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "object"
+                        }
+                      },
+                      "then": {
+                        "op": "path",
+                        "from": "stood",
+                        "path": "stands.version"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    }
+                  },
+                  "sends": {
+                    "op": "path",
+                    "from": "now",
+                    "path": ""
+                  },
+                  "files": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "named",
+                      "path": ""
+                    },
+                    "as": "n",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "path": {
+                          "op": "path",
+                          "from": "n",
+                          "path": "path"
+                        },
+                        "kind": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "n",
+                                "path": "as"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "object"
+                            }
+                          },
+                          "then": {
+                            "op": "path",
+                            "from": "n",
+                            "path": "as.kind"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "file.text"
+                          }
+                        },
+                        "contract": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "n",
+                                "path": "as"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "object"
+                            }
+                          },
+                          "then": {
+                            "op": "path",
+                            "from": "n",
+                            "path": "as.contract"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "utf-8-text.v1"
+                          }
+                        },
+                        "digest": {
+                          "op": "path",
+                          "from": "n",
+                          "path": "digest"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "keeps",
+            "provider": "keep-project-version",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "plans.keeps"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "request": {
+                  "op": "object",
+                  "fields": {
+                    "project": {
+                      "op": "path",
+                      "path": "project"
+                    },
+                    "branch": {
+                      "op": "literal",
+                      "value": "main"
+                    },
+                    "expected": {
+                      "op": "path",
+                      "path": "plans.from"
+                    },
+                    "files": {
+                      "op": "path",
+                      "path": "plans.files"
+                    },
+                    "source": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                },
+                "sends": {
+                  "op": "path",
+                  "path": "plans.sends"
+                }
+              }
+            }
+          },
+          {
+            "name": "opens",
+            "provider": "open-project-version",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "plans.opens"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "request": {
+                  "op": "object",
+                  "fields": {
+                    "asks": {
+                      "op": "literal",
+                      "value": "files"
+                    },
+                    "project": {
+                      "op": "path",
+                      "path": "project"
+                    },
+                    "branch": {
+                      "op": "literal",
+                      "value": "main"
+                    },
+                    "version": {
+                      "op": "path",
+                      "path": "version"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "placed",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "read": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "opens.code"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "opens.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "OPENED"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "theirs": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "read",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "opens.files"
+                    },
+                    "as": "f",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "path": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "path"
+                        },
+                        "digest": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "digest"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "mine": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "from": "f",
+                          "path": "digest"
+                        },
+                        {
+                          "op": "path",
+                          "from": "f",
+                          "path": "path"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "paths": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "theirs",
+                    "path": ""
+                  },
+                  "as": "t",
+                  "value": {
+                    "op": "path",
+                    "from": "t",
+                    "path": "path"
+                  }
+                },
+                "differ": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "theirs",
+                      "path": ""
+                    },
+                    "as": "t",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "includes",
+                        "in": {
+                          "op": "path",
+                          "from": "mine",
+                          "path": ""
+                        },
+                        "value": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "path",
+                                "from": "t",
+                                "path": "digest"
+                              },
+                              {
+                                "op": "path",
+                                "from": "t",
+                                "path": "path"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "as": "w",
+                  "value": {
+                    "op": "path",
+                    "from": "w",
+                    "path": "path"
+                  }
+                },
+                "drops": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "read",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "map",
+                    "from": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "files"
+                      },
+                      "as": "f",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "includes",
+                          "in": {
+                            "op": "path",
+                            "from": "paths",
+                            "path": ""
+                          },
+                          "value": {
+                            "op": "path",
+                            "from": "f",
+                            "path": "path"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      }
+                    },
+                    "as": "d",
+                    "value": {
+                      "op": "path",
+                      "from": "d",
+                      "path": "path"
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "read": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "read",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "writes": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "add",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "differ",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "drops",
+                            "path": ""
+                          }
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "files": {
+                    "op": "path",
+                    "from": "differ",
+                    "path": ""
+                  },
+                  "drops": {
+                    "op": "path",
+                    "from": "drops",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "writes",
+            "provider": "send-agent-message",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "placed.writes"
+              },
+              "right": {
+                "op": "literal",
+                "value": "YES"
+              }
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "project": {
+                  "op": "path",
+                  "path": "project"
+                },
+                "files": {
+                  "op": "path",
+                  "path": "placed.files"
+                },
+                "drops": {
+                  "op": "path",
+                  "path": "placed.drops"
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "why": {
+                  "op": "find",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "form.says"
+                      },
+                      {
+                        "op": "path",
+                        "path": "said.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "keeps.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "opens.code"
+                      },
+                      {
+                        "op": "path",
+                        "path": "writes.code"
+                      },
+                      {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "looks.fits"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "NO"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "TOO_MANY_FILES"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      }
+                    ]
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                },
+                "missing": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "keeps.missing"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "keeps.missing"
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "fewer": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "lacks"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": true
+                  },
+                  "else": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "lacks"
+                      }
+                    },
+                    "right": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "missing",
+                        "path": ""
+                      }
+                    }
+                  }
+                },
+                "asKept": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "looks.same"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "YES"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "SAME"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "why",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "NOT_KEPT"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "keeps.status"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "KEPT"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "KEPT"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "keeps.status"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "MOVED"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "moved"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "AGAIN"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "path": "keeps.status"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "INCOMPLETE"
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "from": "fewer",
+                              "path": ""
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "AGAIN"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "NOT_KEPT"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "asOpened": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "looks.same"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "why",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "NOT_OPENED"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "KEEP_FIRST"
+                    }
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "why",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "placed.read"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "YES"
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "placed.writes"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "NO"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "writes.kept"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "YES"
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "OPENED"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NOT_OPENED"
+                    }
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "asks"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "keep"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "from": "asKept",
+                    "path": ""
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "asks"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "list"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "why",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "LISTED"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "UNREAD"
+                      }
+                    },
+                    "else": {
+                      "op": "path",
+                      "from": "asOpened",
+                      "path": ""
+                    }
+                  }
+                },
+                "rows": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "plans.answers"
+                    },
+                    "as": "a",
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "asks"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "list"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "a",
+                            "path": "status"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "KEPT"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "a",
+                            "path": "status"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "MOVED"
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "as": "r",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "row": {
+                        "op": "path",
+                        "from": "r",
+                        "path": ""
+                      },
+                      "first": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "path": "plans.answers"
+                        },
+                        "as": "x",
+                        "where": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "x",
+                              "path": "version"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "version"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "x",
+                              "path": "status"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "status"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "newest": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "path": "plans.answers"
+                  },
+                  "as": "a",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "stands"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  }
+                },
+                "versions": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "rows",
+                      "path": ""
+                    },
+                    "as": "r",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "row.run"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "first.run"
+                      }
+                    }
+                  },
+                  "as": "v",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "version": {
+                        "op": "path",
+                        "from": "v",
+                        "path": "row.version"
+                      },
+                      "at": {
+                        "op": "path",
+                        "from": "v",
+                        "path": "row.at"
+                      },
+                      "number": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "v",
+                            "path": "row.status"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "KEPT"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "v",
+                          "path": "row.stands.generation"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
+                      },
+                      "stands": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "v",
+                          "path": "row.version"
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "newest",
+                          "path": "stands.version"
+                        }
+                      }
+                    }
+                  }
+                },
+                "stood": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "keeps.stands"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "keeps.stands"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "newest",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "newest",
+                      "path": "stands"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "project-versions.v1"
+                  },
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "expected": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "KEPT"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "keeps.version"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "AGAIN"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "keeps.status"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "MOVED"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "path",
+                        "path": "keeps.stands.version"
+                      },
+                      "else": {
+                        "op": "path",
+                        "path": "plans.from"
+                      }
+                    }
+                  },
+                  "number": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "stood",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "stood",
+                      "path": "generation"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "lacks": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "AGAIN"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "missing",
+                      "path": ""
+                    },
+                    "else": {
+                      "op": "array",
+                      "items": []
+                    }
+                  },
+                  "moved": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "moved"
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": true
+                    },
+                    "else": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "keeps.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "MOVED"
+                      }
+                    }
+                  },
+                  "versions": {
+                    "op": "path",
+                    "from": "versions",
+                    "path": ""
+                  },
+                  "changed": {
+                    "op": "add",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "placed.files"
+                      }
+                    },
+                    "right": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "placed.drops"
+                      }
+                    }
+                  },
+                  "code": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "NOT_KEPT"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "UNREAD"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "NOT_OPENED"
+                          }
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "why",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "path",
+                        "from": "why",
+                        "path": ""
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "keeps.status"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "MOVED"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "ANOTHER_VERSION_STANDS"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "NOT_CONFIRMED"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "KEPT",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "KEPT"
+              }
+            }
+          },
+          {
+            "id": "SAME",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "SAME"
+              }
+            }
+          },
+          {
+            "id": "AGAIN",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "AGAIN"
+              }
+            }
+          },
+          {
+            "id": "LISTED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "LISTED"
+              }
+            }
+          },
+          {
+            "id": "OPENED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "OPENED"
+              }
+            }
+          },
+          {
+            "id": "KEEP_FIRST",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "KEEP_FIRST"
+              }
+            }
+          },
+          {
+            "id": "NOT_KEPT",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_KEPT"
+              }
+            }
+          },
+          {
+            "id": "UNREAD",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNREAD"
+              }
+            }
+          },
+          {
+            "id": "NOT_OPENED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_OPENED"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "The first version from this device",
+            "given": {
+              "asks": "keep",
+              "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5",
+                  "part": 0
+                }
+              ],
+              "kept": [],
+              "expected": null,
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": {
+                "code": null,
+                "answers": [
+                  {
+                    "run": "d92761fc-473f-ccb6-d83b-d603bb90a873",
+                    "at": "2026-12-31T00:20:07.0307772Z",
+                    "status": "KEPT",
+                    "version": "sha256:5b15ab8303d5e859021fc8aacb625f370dd1b27185a8d0eb288f1997c4cb7a7e",
+                    "stands": {
+                      "version": "sha256:5b15ab8303d5e859021fc8aacb625f370dd1b27185a8d0eb288f1997c4cb7a7e",
+                      "generation": 1
+                    }
+                  }
+                ]
+              },
+              "keeps": {
+                "code": null,
+                "status": "KEPT",
+                "version": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+                "missing": [],
+                "stands": {
+                  "version": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+                  "generation": 2
+                }
+              },
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "KEPT",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+                "moved": false,
+                "number": 2,
+                "status": "KEPT"
+              }
+            }
+          },
+          {
+            "label": "One change since",
+            "given": {
+              "asks": "keep",
+              "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:99ef235a53fab194ecd15ef340e99425e7ff0119fc29b91bfff487a0a8abc08e",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:8de44fc3653894ad28995875d2ed0ace6c250dd2d2666e6ec214988ba742f006",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:5791acd45241a69544f69ef19e6829d3b0cd4d04905ea998ac501d52c62cc568",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5"
+                }
+              ],
+              "expected": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": null,
+              "keeps": {
+                "code": null,
+                "status": "KEPT",
+                "version": "sha256:e6e749961176c7a52cc9a1ceffd589d33c5c0704e985517ac5088c0af5c4a37e",
+                "missing": [],
+                "stands": {
+                  "version": "sha256:e6e749961176c7a52cc9a1ceffd589d33c5c0704e985517ac5088c0af5c4a37e",
+                  "generation": 3
+                }
+              },
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "KEPT",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": "sha256:e6e749961176c7a52cc9a1ceffd589d33c5c0704e985517ac5088c0af5c4a37e",
+                "moved": false,
+                "number": 3,
+                "status": "KEPT"
+              }
+            }
+          },
+          {
+            "label": "A file MongoDB doesn’t hold",
+            "given": {
+              "asks": "keep",
+              "project": "d216a021-544d-8359-2853-07957657de81",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:b304780f46ea57b3e198a6691ac1cf6a756d69e5758d5f49ca679a7968299069",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742"
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "expected": null,
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": {
+                "code": null,
+                "answers": [
+                  {
+                    "run": "72d4af44-44a3-df5b-bc16-84b1ca7ef314",
+                    "at": "2026-12-31T00:16:02.2519118Z",
+                    "status": "REFUSED",
+                    "version": "sha256:bd5d7a0c03d1f69e32cf29804121edbad96ac27f286b4eb2a0e539a5900b6e4d",
+                    "stands": null
+                  }
+                ]
+              },
+              "keeps": {
+                "code": null,
+                "status": "INCOMPLETE",
+                "version": "sha256:f94766a835a10ca4850b3fa8d7b513baa59ed977ecf2b024d5fa93455fbaab03",
+                "missing": [
+                  "build-project.json",
+                  "circuits/check-saved-project.sej.json",
+                  "edits/bind.json",
+                  "edits/complete.json",
+                  "edits/conditions.json",
+                  "edits/fixtures.json",
+                  "edits/repair.json",
+                  "features/check-saved-project.feature"
+                ],
+                "stands": null
+              },
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "AGAIN",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "AGAIN"
+              }
+            }
+          },
+          {
+            "label": "Another version stands",
+            "given": {
+              "asks": "keep",
+              "project": "d216a021-544d-8359-2853-07957657de81",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:b304780f46ea57b3e198a6691ac1cf6a756d69e5758d5f49ca679a7968299069",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742"
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "expected": null,
+              "version": null,
+              "lacks": [
+                "build-project.json",
+                "circuits/check-saved-project.sej.json",
+                "edits/bind.json",
+                "edits/complete.json",
+                "edits/conditions.json",
+                "edits/fixtures.json",
+                "edits/repair.json",
+                "features/check-saved-project.feature"
+              ],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": {
+                "code": null,
+                "answers": [
+                  {
+                    "run": "b53c8529-5dc2-f524-4f5e-590930091415",
+                    "at": "2026-12-31T00:42:09.1137036Z",
+                    "status": "INCOMPLETE",
+                    "version": "sha256:f94766a835a10ca4850b3fa8d7b513baa59ed977ecf2b024d5fa93455fbaab03",
+                    "stands": null
+                  }
+                ]
+              },
+              "keeps": {
+                "code": null,
+                "status": "MOVED",
+                "version": "sha256:f94766a835a10ca4850b3fa8d7b513baa59ed977ecf2b024d5fa93455fbaab03",
+                "missing": [],
+                "stands": {
+                  "version": "sha256:51593f1f6ed6aad2099458a1be56bc5fe9840c52426c967dd6b0f11737b7589e",
+                  "generation": 2
+                }
+              },
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "AGAIN",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": "sha256:51593f1f6ed6aad2099458a1be56bc5fe9840c52426c967dd6b0f11737b7589e",
+                "moved": true,
+                "number": 2,
+                "status": "AGAIN"
+              }
+            }
+          },
+          {
+            "label": "Every file as it was",
+            "given": {
+              "asks": "keep",
+              "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5"
+                }
+              ],
+              "expected": "sha256:48b2882a777e52123d3b264aed09f6ad007241c00e872a807a8bb97d21010edb",
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": null,
+              "keeps": null,
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "SAME",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": "sha256:48b2882a777e52123d3b264aed09f6ad007241c00e872a807a8bb97d21010edb",
+                "moved": false,
+                "number": null,
+                "status": "SAME"
+              }
+            }
+          },
+          {
+            "label": "MongoDB doesn’t answer",
+            "given": {
+              "asks": "keep",
+              "project": "d216a021-544d-8359-2853-07957657de81",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:b304780f46ea57b3e198a6691ac1cf6a756d69e5758d5f49ca679a7968299069",
+                  "part": 0
+                }
+              ],
+              "kept": [],
+              "expected": null,
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": {
+                "code": null,
+                "answers": [
+                  {
+                    "run": "72d4af44-44a3-df5b-bc16-84b1ca7ef314",
+                    "at": "2026-12-31T00:16:02.2519118Z",
+                    "status": "REFUSED",
+                    "version": "sha256:bd5d7a0c03d1f69e32cf29804121edbad96ac27f286b4eb2a0e539a5900b6e4d",
+                    "stands": null
+                  }
+                ]
+              },
+              "keeps": {
+                "code": "API_UNREACHABLE"
+              },
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "NOT_KEPT",
+              "check": {
+                "changed": 0,
+                "code": "API_UNREACHABLE",
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "NOT_KEPT"
+              }
+            }
+          },
+          {
+            "label": "Moved again",
+            "given": {
+              "asks": "keep",
+              "project": "d216a021-544d-8359-2853-07957657de81",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:b304780f46ea57b3e198a6691ac1cf6a756d69e5758d5f49ca679a7968299069",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742"
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "expected": "sha256:51593f1f6ed6aad2099458a1be56bc5fe9840c52426c967dd6b0f11737b7589e",
+              "version": null,
+              "lacks": [],
+              "moved": true
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": null,
+              "keeps": {
+                "code": null,
+                "status": "MOVED",
+                "version": "sha256:f94766a835a10ca4850b3fa8d7b513baa59ed977ecf2b024d5fa93455fbaab03",
+                "missing": [],
+                "stands": {
+                  "version": "sha256:51593f1f6ed6aad2099458a1be56bc5fe9840c52426c967dd6b0f11737b7589e",
+                  "generation": 2
+                }
+              },
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "NOT_KEPT",
+              "check": {
+                "changed": 0,
+                "code": "ANOTHER_VERSION_STANDS",
+                "expected": "sha256:51593f1f6ed6aad2099458a1be56bc5fe9840c52426c967dd6b0f11737b7589e",
+                "moved": true,
+                "number": 2,
+                "status": "NOT_KEPT"
+              }
+            }
+          },
+          {
+            "label": "Three versions",
+            "given": {
+              "asks": "list",
+              "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:99ef235a53fab194ecd15ef340e99425e7ff0119fc29b91bfff487a0a8abc08e",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:8de44fc3653894ad28995875d2ed0ace6c250dd2d2666e6ec214988ba742f006",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:5791acd45241a69544f69ef19e6829d3b0cd4d04905ea998ac501d52c62cc568",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:99ef235a53fab194ecd15ef340e99425e7ff0119fc29b91bfff487a0a8abc08e"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:8de44fc3653894ad28995875d2ed0ace6c250dd2d2666e6ec214988ba742f006"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:5791acd45241a69544f69ef19e6829d3b0cd4d04905ea998ac501d52c62cc568"
+                }
+              ],
+              "expected": null,
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": {
+                "code": null,
+                "answers": [
+                  {
+                    "run": "1ef50b8f-7f80-6022-7f90-bc0f88912f26",
+                    "at": "2026-12-31T00:37:15.4611889Z",
+                    "status": "KEPT",
+                    "version": "sha256:e6e749961176c7a52cc9a1ceffd589d33c5c0704e985517ac5088c0af5c4a37e",
+                    "stands": {
+                      "version": "sha256:e6e749961176c7a52cc9a1ceffd589d33c5c0704e985517ac5088c0af5c4a37e",
+                      "generation": 3
+                    }
+                  },
+                  {
+                    "run": "f496c414-44f2-0745-d7f6-9000a5042017",
+                    "at": "2026-12-31T00:35:38.9018862Z",
+                    "status": "KEPT",
+                    "version": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+                    "stands": {
+                      "version": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+                      "generation": 2
+                    }
+                  },
+                  {
+                    "run": "d92761fc-473f-ccb6-d83b-d603bb90a873",
+                    "at": "2026-12-31T00:20:07.0307772Z",
+                    "status": "KEPT",
+                    "version": "sha256:5b15ab8303d5e859021fc8aacb625f370dd1b27185a8d0eb288f1997c4cb7a7e",
+                    "stands": {
+                      "version": "sha256:5b15ab8303d5e859021fc8aacb625f370dd1b27185a8d0eb288f1997c4cb7a7e",
+                      "generation": 1
+                    }
+                  }
+                ]
+              },
+              "keeps": null,
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": "sha256:e6e749961176c7a52cc9a1ceffd589d33c5c0704e985517ac5088c0af5c4a37e",
+                "moved": false,
+                "number": 3,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "No version yet",
+            "given": {
+              "asks": "list",
+              "project": "5f8483d0-8ee8-715c-8c84-7f5fffed3857",
+              "files": [
+                {
+                  "path": "js/audio.js",
+                  "digest": "sha256:4ad72378b4a933ee5668bf53580cc389ceeaf0510ca6d61427856763f914b7e4",
+                  "part": 0
+                },
+                {
+                  "path": "js/elements.js",
+                  "digest": "sha256:e7cdd2b3b958b6f0d887c54c8a72930641d545c3779a02d06bb3e96d3dad08fa",
+                  "part": 0
+                },
+                {
+                  "path": "js/helpers.js",
+                  "digest": "sha256:673cac9a7c3b661ffff7d29d558eb93f57eb051be5601880ff5396375f4394d3",
+                  "part": 0
+                },
+                {
+                  "path": "js/main.js",
+                  "digest": "sha256:df7858ac4bddd3d3a5fccb84511e64241f7ef43ae956803d83d81a3ce4951b3f",
+                  "part": 0
+                },
+                {
+                  "path": "js/measures.js",
+                  "digest": "sha256:98e699e56e453a6104ebac8ddc7f479e2e67170da2d6b490ccb3c10ef18a539b",
+                  "part": 0
+                },
+                {
+                  "path": "js/metadata.js",
+                  "digest": "sha256:c0fad66887984403becf6c72db48a1aefd8113655c2fd95d64cab98b2bea89da",
+                  "part": 0
+                },
+                {
+                  "path": "js/project.js",
+                  "digest": "sha256:458c959133006cdcd4f0771799fe37f2986da83195da77aaf1c21a35d499e5c1",
+                  "part": 0
+                },
+                {
+                  "path": "js/segments.js",
+                  "digest": "sha256:e74d8d3f1c8527c91c84f2255dd2c60c64b1e3a06d952061d83a9991458bbc0f",
+                  "part": 0
+                },
+                {
+                  "path": "js/state.js",
+                  "digest": "sha256:ac9de55f8d9f39ff9c4c1a7b9d2c82514f64c1c3a8aa3fcf3e498190c26dab93",
+                  "part": 0
+                },
+                {
+                  "path": "js/timeline.js",
+                  "digest": "sha256:e1dfbdba61aa6a241a066d65db99cc52c014b9d784e373d284109b419c34d53e",
+                  "part": 0
+                },
+                {
+                  "path": "js/waveform.js",
+                  "digest": "sha256:58fe557dbeccb03543a2b7cedb20a657ce877c5aefa9884a8c3f971c764dad89",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:9eb46218a2732b7d6003606606293ae1288515a54c10d56ff2d1e893781af0a2",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/candidates/a00e534fbd32b85fb55c9924b683a055f01d5103/decision.json",
+                  "digest": "sha256:a36aecb4ee2a384c23ed12c5d75d67114cd02df1017e94ade445da0b521c832c",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/candidates/a00e534fbd32b85fb55c9924b683a055f01d5103/index.json",
+                  "digest": "sha256:d0e9a25f9713d5b10ad0cc859a919bf8be4679f50fdddc53fb4569fff1172be4",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/providers.json",
+                  "digest": "sha256:bc529c7977377d9aa225590cf06ecea57b678020dac7a295db42958b735954fd",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-checkpoint.json",
+                  "digest": "sha256:9f582e09922f97fb4147e6ef3e208de3a3f9001a491b48fc25b4ad18358b2820",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-checkpoints/1eee444feb2f91d76bd5795294ecb510d7eb6abc9427b5571e3ed2d2631302c1.json",
+                  "digest": "sha256:1eee444feb2f91d76bd5795294ecb510d7eb6abc9427b5571e3ed2d2631302c1",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-checkpoints/2f24c9968ef7ce96d0f290badcc6a214ec4a6120f0ade4d020f98186cf618a99.json",
+                  "digest": "sha256:2f24c9968ef7ce96d0f290badcc6a214ec4a6120f0ade4d020f98186cf618a99",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-checkpoints/45470631a078f054cf48a4cda461c7d9357358c865840b35bd3f5e3b5307382b.json",
+                  "digest": "sha256:45470631a078f054cf48a4cda461c7d9357358c865840b35bd3f5e3b5307382b",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-checkpoints/7aede2a221774280f2a37e9eae165d57a46dec0c521eb902e3f5a6fb048e1c5b.json",
+                  "digest": "sha256:7aede2a221774280f2a37e9eae165d57a46dec0c521eb902e3f5a6fb048e1c5b",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/audio-ensure-audio-context.feature",
+                  "digest": "sha256:a7595f530a2c00462ee4231ae7353a862432a557859f328725e39afd392da2da",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/audio-on-line-134.feature",
+                  "digest": "sha256:9e710c6156cd29b15f7bcb75eb4978a2ce5d080a435165c805ab4ad7b4766ba0",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-202.feature",
+                  "digest": "sha256:a0b3358f504de4cd8d85a614a9be2c2fe96add589688b2e05bbcef7189822bde",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-213.feature",
+                  "digest": "sha256:9938ceb98c2c7f5b70f981d19aaafec585365d96aed209b3f60c5ed4e646ccbe",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-217.feature",
+                  "digest": "sha256:0edf3dfdb6939cf6eebea9ec610e5f35f95ccefcd80bde17d809dbac0c498832",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-221.feature",
+                  "digest": "sha256:1b61e7e52f60e0b4588b4a0864944bfe0ab4fdb59d1697c52b3f162c0d13b3ce",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-242.feature",
+                  "digest": "sha256:5130d119e1438e27b2825c6cab0e3f43d455c3d529e5ffade2653b13abe1632a",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-243.feature",
+                  "digest": "sha256:c1de11b64a12a8e338aab301b4f84aac9a694493d6bb4e982f3dedf13f8bab19",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-245.feature",
+                  "digest": "sha256:37ca4b3e8970b41e0be9105d4752da288ecba74eec234328eb55e850d1b50a66",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-250.feature",
+                  "digest": "sha256:bc1ba475713f65e6b936e0cd8f056fe272963e466f5aa17c0c1187d226b7c47e",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-257.feature",
+                  "digest": "sha256:177456ffcd1391e735cf1db94e1d53203991703997f59201b1cfe2ba5131ab42",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-261.feature",
+                  "digest": "sha256:4008b53eaa2e6a9f89828241e8e2e21d3d25d2f6388b11e832d3103764395954",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-266.feature",
+                  "digest": "sha256:8d561506d4d6678d313ebba02bc6a26737eb9f6d24d6e978da0dbcf1e71f6987",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-283.feature",
+                  "digest": "sha256:9a7cc6cc0e5fb74d7b019fa9698ad22be07b1e198d25910a37ef32bbf0407f2b",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-291.feature",
+                  "digest": "sha256:bce8a32e40c8e0d28aec6f019211cc0fad57fcf5015d203c4998110e27395ac9",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-296.feature",
+                  "digest": "sha256:053c07866969694dc25a3a9207a1d01b7ae7f443a23e12dc16ac8d9c415b4012",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-301.feature",
+                  "digest": "sha256:20fd640ee771561228e85d49c11b0794c14942bb9e04638de78d736583eee31e",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-306.feature",
+                  "digest": "sha256:7983a25508a1e14c4bd1e7ed5a1d5afb89c0bf9203f80e5a06bce1aa8ee6cef6",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-311.feature",
+                  "digest": "sha256:46059b5a295f357dff5aea165881cc3c84e2c94bcc55371b99e2ade1b9b3866d",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-315.feature",
+                  "digest": "sha256:93f6e51d9b2c6b62caad3f870313df18dc6360dedf2c44e47b6d1f881cd3a2d4",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-321.feature",
+                  "digest": "sha256:cf9bf7a7cfd71229facf2e5506a3788aa51f8a3b910d30087af29d37b6cb89fe",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-327.feature",
+                  "digest": "sha256:080d43b8c3f580ec6453291d2312126b3f24126eb315501baf80fa3858485955",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-344.feature",
+                  "digest": "sha256:64cd93842275cca6e5e2eccd56e222b258cb2daddbbf6a3b1bfedcf1998f82ab",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-352.feature",
+                  "digest": "sha256:e594a57c243c57f95f4ae9806a2b36714e2f3f2516f7420a7a43eddea31c5031",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-361.feature",
+                  "digest": "sha256:7f783892cd0814812b2cbb370a13540e372bffdcbd6958d6f251ced98d0a8347",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-374.feature",
+                  "digest": "sha256:eb1ff1fb2ff8c307c1b33ad2e5fb749a5e0de85f9ba0e4abc6c9b90b7d29824b",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-378.feature",
+                  "digest": "sha256:a0bad665e3b0956f028fa598c6b7f5ea5ad9f41d4d57644adb175d75d9dc5f8c",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-384.feature",
+                  "digest": "sha256:2b98ef591deba7ba10bd41ed80379cd40698333e009cd4d8bd4f487a66475fff",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-401.feature",
+                  "digest": "sha256:3d27129dedf495664b11424e0b779aa2707acb24f6476460d5d8c43e7c6d8b6e",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-409.feature",
+                  "digest": "sha256:1586bc83542401ba8f43b62e60c115e644c060f2206901a61af4a8650d232faa",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-421.feature",
+                  "digest": "sha256:d8bd2d2a3de8b7e8c7d7f50e2f55660ba54745049e78b043b15959b2122abdd6",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-425.feature",
+                  "digest": "sha256:dedbba3bdcfff11cafdedf25bc80dc841a1094ffa83514d06fee5f271baf0157",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-430.feature",
+                  "digest": "sha256:b9f8ae287a2dfe126dcf560a2b6951ea5775b00c432ffa145333e28e9ca07142",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-438.feature",
+                  "digest": "sha256:3c57fab827aa516419d5add0e0640e6cf31a63ad1622168dac948c9afadde90d",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-472.feature",
+                  "digest": "sha256:92d4f7e098fc089195a192933eb5facc55ee98dd7c1483d93bb39609f9e6065e",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-508.feature",
+                  "digest": "sha256:a9004ae8c085e6c41ff55058f25e0c8dcda0c89852f78c73fb8ebfb0bb33416a",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-525.feature",
+                  "digest": "sha256:853f7807ba75595e5b2b1a9fd72ed339946f147136f5bcd6ea34419e40331344",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-529.feature",
+                  "digest": "sha256:dc3f6ccf3b1b3b222fc692b684cbd1b311c0e5b7289dc20c84ae88598df8b726",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-533.feature",
+                  "digest": "sha256:791c46e0330a63dfcfb6948154cc95c5036dba62f9648cf26019d6f08e80898a",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-537.feature",
+                  "digest": "sha256:a4d21e7488bd8c14bb9f694e4bc149e5ee37ff7e26229bb2e157ffac9d143e67",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-543.feature",
+                  "digest": "sha256:179b855f5b25983779df9e15dd72a45ac259799adfe94df7e4dad992e01e4225",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-571.feature",
+                  "digest": "sha256:be8b6a5618913f4cf73fe7beda03feb35da0fe410ba4f328b9e896919eea4e96",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-576.feature",
+                  "digest": "sha256:8bb64738df891c2b8087756809b733faff4230e6b4f4e7bf0040d7bc5018d595",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-580.feature",
+                  "digest": "sha256:e303bd63b8dd1883dbcd7fea5ef884f380a2702a3bcdf5159bacf74db9ec89d0",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-584.feature",
+                  "digest": "sha256:c527175fa133f8afaf78b63133ad8afd04682ebcdd94dbd94647d9da08ea79b6",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-595.feature",
+                  "digest": "sha256:f5ba21297ac6277a2839e07eab6ba631c24bbd73c7e08e9ee4d52efc5e45664d",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-604.feature",
+                  "digest": "sha256:d8edd244696874d014ea251941051c60fc2b90f35bf6d6e049e30f99170cb3b1",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-619.feature",
+                  "digest": "sha256:c86c67d84f8b49fa884ebc387e769cbaade451bbd1752d5c505a72297ea0b053",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-645.feature",
+                  "digest": "sha256:e6e067d4225d836b9d0ac4e74906d2877da332b6201d8eec7a13a2570a76cc51",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-654.feature",
+                  "digest": "sha256:ef898a8c56297cf9e636ca0fea7cdfa4d3c6d1ee40d00171cc1e2b258bf68f92",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-655.feature",
+                  "digest": "sha256:0eb54ebf91820cbb38377b743e3f8a6fd3caa3bb5598973a1f6d085b0eb9e7be",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-on-line-656.feature",
+                  "digest": "sha256:563a9c52dfe446d7a4ba54ed8473d400f261836ff010c1cef2cb033fab4e8dcd",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-stop-navigator-drag.feature",
+                  "digest": "sha256:877b8651789c5127b0979c6a08af8a96da27649f54861ca4d11018012b696582",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/main-sync-waveform-navigator.feature",
+                  "digest": "sha256:fb83f99dc7faaa1138ee5b487ac105d24a1206502358ed5bd58cfd55f6869cc1",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/measures-find-nearest-measure-boundary.feature",
+                  "digest": "sha256:964f59deae01407d626927d50dc43d53967342916da19f1073b3bb8875a7371c",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/measures-find-nearest-measure.feature",
+                  "digest": "sha256:95dc9bf03ddd16d2f36522550adee05f9d9325f45b07cbf3c1c7bdcd52420bbc",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/measures-generate-measures-for-segment.feature",
+                  "digest": "sha256:82bd26fd09230dc43120e576d646662beb1cbc540d08a5bd3e63201eef0da8d2",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/measures-infer-start-measure-index.feature",
+                  "digest": "sha256:807209c3c62ac8b3e07442b1893678c6d778c37e910a8ed0ca8536e5d45d1d99",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/measures-insert-measure-segment.feature",
+                  "digest": "sha256:6f8edf876fe890b5de9c1c7ad91ea3daf7c40d6a8de1e0e5e358fc6e2cb91fbc",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/metadata-clear-metadata-target.feature",
+                  "digest": "sha256:842abed5a3fae85abaee65b22aea223ae508a6042e76a17ba955e5108b3000fd",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/metadata-get-active-metadata-target.feature",
+                  "digest": "sha256:8790b2f1cc2ebe57133f3e5855817bcb83eafad95d8c1adccdd9bc205d59f264",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/project-build-project-snapshot.feature",
+                  "digest": "sha256:fccfbe9684d6d82951da260b2768d3affff7292a3cd0b01dbd1a10dd9f68f3dd",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/features/timeline-time-to-pixels.feature",
+                  "digest": "sha256:1facd835c3042f891e7e9a0f30c9a3c0c612248dc3ebc39afa082790be9e1910",
+                  "part": 0
+                },
+                {
+                  "path": "scenarios/transform-features/d4124563f030458a04abb9cc2ec3daa1d2513a474a18a8038ca5653ece06c5e2/index.json",
+                  "digest": "sha256:86d2cbd1ebc53e89ce3caba2f555c462aef1ce70af1f2fcca47f1f91e58bbb69",
+                  "part": 0
+                }
+              ],
+              "kept": [],
+              "expected": null,
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": {
+                "code": null,
+                "answers": []
+              },
+              "keeps": null,
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "LISTED",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "LISTED"
+              }
+            }
+          },
+          {
+            "label": "The runs couldn’t be read",
+            "given": {
+              "asks": "list",
+              "project": "d216a021-544d-8359-2853-07957657de81",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:b304780f46ea57b3e198a6691ac1cf6a756d69e5758d5f49ca679a7968299069",
+                  "part": 0
+                }
+              ],
+              "kept": [],
+              "expected": null,
+              "version": null,
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": {
+                "code": "API_UNREACHABLE"
+              },
+              "keeps": null,
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "UNREAD",
+              "check": {
+                "changed": 0,
+                "code": "API_UNREACHABLE",
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "UNREAD"
+              }
+            }
+          },
+          {
+            "label": "The version before",
+            "given": {
+              "asks": "open",
+              "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:99ef235a53fab194ecd15ef340e99425e7ff0119fc29b91bfff487a0a8abc08e",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:8de44fc3653894ad28995875d2ed0ace6c250dd2d2666e6ec214988ba742f006",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:5791acd45241a69544f69ef19e6829d3b0cd4d04905ea998ac501d52c62cc568",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:99ef235a53fab194ecd15ef340e99425e7ff0119fc29b91bfff487a0a8abc08e"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:8de44fc3653894ad28995875d2ed0ace6c250dd2d2666e6ec214988ba742f006"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:5791acd45241a69544f69ef19e6829d3b0cd4d04905ea998ac501d52c62cc568"
+                }
+              ],
+              "expected": null,
+              "version": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": null,
+              "keeps": null,
+              "opens": {
+                "code": null,
+                "status": "OPENED",
+                "files": [
+                  {
+                    "path": "build-project.json",
+                    "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                  },
+                  {
+                    "path": "circuits/read-public-source-repository.sej.json",
+                    "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb"
+                  },
+                  {
+                    "path": "edits/bind.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/complete.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/conditions.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/fixtures.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/repair.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "features/read-public-source-repository.feature",
+                    "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0"
+                  },
+                  {
+                    "path": "project.json",
+                    "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5"
+                  }
+                ]
+              },
+              "writes": {
+                "code": null,
+                "kept": "YES"
+              }
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "changed": 3,
+                "code": null,
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "OPENED"
+              }
+            }
+          },
+          {
+            "label": "A version with the same files",
+            "given": {
+              "asks": "open",
+              "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5"
+                }
+              ],
+              "expected": null,
+              "version": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": null,
+              "keeps": null,
+              "opens": {
+                "code": null,
+                "status": "OPENED",
+                "files": [
+                  {
+                    "path": "build-project.json",
+                    "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                  },
+                  {
+                    "path": "circuits/read-public-source-repository.sej.json",
+                    "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb"
+                  },
+                  {
+                    "path": "edits/bind.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/complete.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/conditions.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/fixtures.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "edits/repair.json",
+                    "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                  },
+                  {
+                    "path": "features/read-public-source-repository.feature",
+                    "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0"
+                  },
+                  {
+                    "path": "project.json",
+                    "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5"
+                  }
+                ]
+              },
+              "writes": null
+            },
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "OPENED"
+              }
+            }
+          },
+          {
+            "label": "A change in no version yet",
+            "given": {
+              "asks": "open",
+              "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:382f2ac7aa1ceaf8cf3a111d01a979052fe875e7429e63cc6e0fbea6fec62cfb",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:b4b03518ec5805779a0a35b888de93875233af19402bd6171fce767689000be0",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:39dc2b33d50ecfd657dd9aa1fbd3b180b55d469cc016504cc6c49713322f63a5",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:e7c9966d824c0d2c1f81b7acd4fea269bc669010e00b5bd099e82d4c0b7e6fb3"
+                },
+                {
+                  "path": "circuits/read-public-source-repository.sej.json",
+                  "digest": "sha256:99ef235a53fab194ecd15ef340e99425e7ff0119fc29b91bfff487a0a8abc08e"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/read-public-source-repository.feature",
+                  "digest": "sha256:8de44fc3653894ad28995875d2ed0ace6c250dd2d2666e6ec214988ba742f006"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:5791acd45241a69544f69ef19e6829d3b0cd4d04905ea998ac501d52c62cc568"
+                }
+              ],
+              "expected": null,
+              "version": "sha256:f41c8de880b9a5efb2247a95254b274800f0bf8e737fe58ed38271da5ba5594d",
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": null,
+              "keeps": null,
+              "opens": null,
+              "writes": null
+            },
+            "expect": {
+              "outcome": "KEEP_FIRST",
+              "check": {
+                "changed": 0,
+                "code": null,
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "KEEP_FIRST"
+              }
+            }
+          },
+          {
+            "label": "MongoDB doesn’t answer an open",
+            "given": {
+              "asks": "open",
+              "project": "d216a021-544d-8359-2853-07957657de81",
+              "files": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742",
+                  "part": 0
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98",
+                  "part": 0
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                  "part": 0
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5",
+                  "part": 0
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:b304780f46ea57b3e198a6691ac1cf6a756d69e5758d5f49ca679a7968299069",
+                  "part": 0
+                }
+              ],
+              "kept": [
+                {
+                  "path": "build-project.json",
+                  "digest": "sha256:b3daefa5173c5e041fcc5bacfa41c7050efdfb861ee4168896005e0170c83742"
+                },
+                {
+                  "path": "circuits/check-saved-project.sej.json",
+                  "digest": "sha256:f842220e9132d501a257160b4da8f14d9bf6d89c7af90d00437fb0539d513b98"
+                },
+                {
+                  "path": "edits/bind.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/complete.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/conditions.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/fixtures.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "edits/repair.json",
+                  "digest": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+                },
+                {
+                  "path": "features/check-saved-project.feature",
+                  "digest": "sha256:9d1fc55bbe6e52d8b49ba8914cee37c5784347a391329776627243c90eca56b5"
+                },
+                {
+                  "path": "project.json",
+                  "digest": "sha256:b304780f46ea57b3e198a6691ac1cf6a756d69e5758d5f49ca679a7968299069"
+                }
+              ],
+              "expected": null,
+              "version": "sha256:4763c5fd66c9f0856b4339dcf5de54516a76af24990b8c7c231dd382b70ad486",
+              "lacks": [],
+              "moved": false
+            },
+            "answers": {
+              "form": {
+                "code": null,
+                "says": null
+              },
+              "said": null,
+              "keeps": null,
+              "opens": {
+                "code": "API_UNREACHABLE"
+              },
+              "writes": null
+            },
+            "expect": {
+              "outcome": "NOT_OPENED",
+              "check": {
+                "changed": 0,
+                "code": "API_UNREACHABLE",
+                "expected": null,
+                "moved": false,
+                "number": null,
+                "status": "NOT_OPENED"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "expected",
+            "number",
+            "lacks",
+            "moved",
+            "versions",
+            "changed",
+            "code"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "project-versions.v1"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "KEPT",
+                "SAME",
+                "AGAIN",
+                "LISTED",
+                "OPENED",
+                "KEEP_FIRST",
+                "NOT_KEPT",
+                "UNREAD",
+                "NOT_OPENED"
+              ]
+            },
+            "expected": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "number": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "lacks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "moved": {
+              "type": "boolean"
+            },
+            "versions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "version",
+                  "at",
+                  "number",
+                  "stands"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "stands": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "changed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "hold-project-versions": {
+          "says": "holdProjectVersions",
+          "source": "hold-project-versions",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "holdProjectVersions",
+      "async": true,
+      "out": {
+        "holdProjectVersions": "hold-project-versions"
+      },
+      "construct": [
+        {
+          "port": "hold-project-versions",
+          "type": "function",
+          "params": [
+            {
+              "name": "asks",
+              "mode": "value"
+            },
+            {
+              "name": "project",
+              "mode": "value"
+            },
+            {
+              "name": "files",
+              "mode": "value"
+            },
+            {
+              "name": "kept",
+              "mode": "value"
+            },
+            {
+              "name": "expected",
+              "mode": "value"
+            },
+            {
+              "name": "version",
+              "mode": "value"
+            },
+            {
+              "name": "lacks",
+              "mode": "value"
+            },
+            {
+              "name": "moved",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

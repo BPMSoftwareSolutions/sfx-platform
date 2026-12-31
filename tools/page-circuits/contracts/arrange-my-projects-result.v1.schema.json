@@ -1,0 +1,87 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/arrange-my-projects-result.v1.json",
+ "title": "The whole list as MongoDB read it back, or why the change isn’t kept.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "readAt",
+  "projects"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "arrange-my-projects-result.v1"
+  },
+  "status": {
+   "enum": [
+    "KEPT",
+    "REFUSED",
+    "UNAVAILABLE"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "readAt": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "projects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "projectId",
+     "version",
+     "generation"
+    ],
+    "properties": {
+     "projectId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "archived": {
+      "type": "boolean"
+     },
+     "purpose": {
+      "type": "string"
+     },
+     "start": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "maker": {
+      "type": "string"
+     },
+     "draftOf": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string"
+     },
+     "version": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "generation": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ }
+}

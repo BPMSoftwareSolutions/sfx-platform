@@ -1,0 +1,1284 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/keep-project-version.sej.json",
+ "feature": "tools/page-circuits/features/keep-project-version.feature",
+ "module": {
+  "sources": {
+   "keep-project-version": {
+    "id": "keep-project-version",
+    "intent": "Each file is kept once, by the digest of its text, and is never changed. A version names every file and the version before it. My project moves only after MongoDB read every file back, and only if nobody moved it first. The person is whoever runs this. Nobody can name someone else.",
+    "given": [
+     {"name":"project","type":"string","schema":{"type":"string","pattern":"^[-A-Za-z0-9]{1,80}$"}},
+     {"name":"branch","type":"string","schema":{"type":"string","pattern":"^[-a-z0-9]{1,40}$"}},
+     {"name":"expected","type":"string, null","schema":{"type":["string","null"],"pattern":"^sha256:[0-9a-f]{64}$"}},
+     {
+      "name": "files",
+      "type": "array",
+      "schema": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 2000,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path","kind","contract","digest","text"],
+        "properties": {
+         "path": {"type":"string","minLength":1,"maxLength":400},
+         "kind": {"type":"string","pattern":"^file[.][-a-z0-9]{1,40}$"},
+         "contract": {"type":"string","pattern":"^[-.a-z0-9]{1,80}$"},
+         "digest": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+         "text": {"type":["string","null"],"maxLength":4000000}
+        }
+       }
+      }
+     },
+     {"name":"source","type":"string, null","schema":{"type":["string","null"],"maxLength":200}}
+    ],
+    "steps": [
+     {
+      "name": "caller",
+      "provider": "sfx-mongodb-project-caller-port.v1",
+      "expression": {"op":"object","fields":{"capability":{"op":"literal","value":"keep-project-version"}}}
+     },
+     {
+      "name": "checked",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "single": {
+         "op": "equals",
+         "left": {
+          "op": "length",
+          "value": {"op":"unique","value":{"op":"map","from":{"op":"path","path":"files"},"as":"f","value":{"op":"path","from":"f","path":"path"}}}
+         },
+         "right": {"op":"length","value":{"op":"path","path":"files"}}
+        },
+        "listed": {
+         "op": "map",
+         "from": {
+          "op": "object-entries",
+          "value": {
+           "op": "object-from-entries",
+           "value": {
+            "op": "map",
+            "from": {"op":"if","when":{"op":"path","from":"single","path":""},"then":{"op":"path","path":"files"},"else":{"op":"array","items":[]}},
+            "as": "f",
+            "value": {
+             "op": "object",
+             "fields": {
+              "key": {"op":"path","from":"f","path":"path"},
+              "value": {
+               "op": "object",
+               "fields": {
+                "path": {"op":"path","from":"f","path":"path"},
+                "kind": {"op":"path","from":"f","path":"kind"},
+                "contract": {"op":"path","from":"f","path":"contract"},
+                "digest": {"op":"path","from":"f","path":"digest"}
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "as": "e",
+         "value": {"op":"path","from":"e","path":"value"}
+        },
+        "list": {
+         "op": "json-canonical",
+         "value": {
+          "op": "object",
+          "fields": {"contractId":{"op":"literal","value":"project-manifest.v1"},"project":{"op":"path","path":"project"},"files":{"op":"path","from":"listed","path":""}}
+         }
+        },
+        "manifest": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sha256:"},{"op":"sha256","value":{"op":"path","from":"list","path":""}}]}},
+        "note": {
+         "op": "json-canonical",
+         "value": {
+          "op": "object",
+          "fields": {
+           "contractId": {"op":"literal","value":"project-version.v1"},
+           "project": {"op":"path","path":"project"},
+           "branch": {"op":"path","path":"branch"},
+           "manifest": {"op":"path","from":"manifest","path":""},
+           "previous": {"op":"path","path":"expected"},
+           "source": {"op":"path","path":"source"}
+          }
+         }
+        },
+        "known": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"caller.answered"},"right":{"op":"literal","value":true}},
+         "then": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"caller.people"},"right":{"op":"literal","value":1}},
+          "then": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"caller.person"}},"right":{"op":"literal","value":"string"}},
+          "else": {"op":"literal","value":false}
+         },
+         "else": {"op":"literal","value":false}
+        },
+        "wrong": {
+         "op": "find",
+         "from": {"op":"path","path":"files"},
+         "as": "f",
+         "where": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"f","path":"text"}},"right":{"op":"literal","value":"string"}},
+          "then": {
+           "op": "equals",
+           "left": {
+            "op": "equals",
+            "left": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sha256:"},{"op":"sha256","value":{"op":"path","from":"f","path":"text"}}]}},
+            "right": {"op":"path","from":"f","path":"digest"}
+           },
+           "right": {"op":"literal","value":false}
+          },
+          "else": {"op":"literal","value":false}
+         }
+        },
+        "code": {
+         "op": "if",
+         "when": {"op":"path","from":"single","path":""},
+         "then": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"wrong","path":""}},"right":{"op":"literal","value":"object"}},
+          "then": {"op":"literal","value":"PROJECT_FILE_DIGEST_MISMATCH"},
+          "else": {
+           "op": "if",
+           "when": {"op":"path","from":"known","path":""},
+           "then": {"op":"literal","value":null},
+           "else": {"op":"literal","value":"PROJECT_CALLER_NOT_CONFIRMED"}
+          }
+         },
+         "else": {"op":"literal","value":"PROJECT_PATH_REPEATED"}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "status": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"code","path":""},"right":{"op":"literal","value":null}},
+          "then": {"op":"literal","value":"READY"},
+          "else": {"op":"literal","value":"REFUSED"}
+         },
+         "code": {"op":"path","from":"code","path":""},
+         "person": {"op":"if","when":{"op":"path","from":"known","path":""},"then":{"op":"path","path":"caller.person"},"else":{"op":"literal","value":null}},
+         "manifest": {"op":"path","from":"manifest","path":""},
+         "list": {"op":"path","from":"list","path":""},
+         "version": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sha256:"},{"op":"sha256","value":{"op":"path","from":"note","path":""}}]}},
+         "note": {"op":"path","from":"note","path":""}
+        }
+       }
+      }
+     },
+     {
+      "name": "kept",
+      "provider": "sfx-mongodb-project-keep-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"checked.status"},"right":{"op":"literal","value":"READY"}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "person": {"op":"path","path":"checked.person"},
+        "project": {"op":"path","path":"project"},
+        "documents": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op":"path","path":"files"},
+          "as": "f",
+          "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"f","path":"text"}},"right":{"op":"literal","value":"string"}}
+         },
+         "as": "s",
+         "value": {
+          "op": "object",
+          "fields": {
+           "kind": {"op":"path","from":"s","path":"kind"},
+           "contract": {"op":"path","from":"s","path":"contract"},
+           "digest": {"op":"path","from":"s","path":"digest"},
+           "text": {"op":"path","from":"s","path":"text"}
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "held",
+      "provider": "sfx-mongodb-project-read-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"kept.answered"},"right":{"op":"literal","value":true}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "person": {"op":"path","path":"checked.person"},
+        "project": {"op":"path","path":"project"},
+        "branch": {"op":"path","path":"branch"},
+        "heads": {"op":"literal","value":"none"},
+        "documents": {
+         "op": "map",
+         "from": {"op":"path","path":"files"},
+         "as": "f",
+         "value": {
+          "op": "object",
+          "fields": {"kind":{"op":"path","from":"f","path":"kind"},"digest":{"op":"path","from":"f","path":"digest"},"text":{"op":"literal","value":false}}
+         }
+        },
+        "kinds": {"op":"literal","value":[]}
+       }
+      }
+     },
+     {
+      "name": "confirmed",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "read": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"held.answered"},"right":{"op":"literal","value":true}},
+         "then": {"op":"path","path":"held.documents"},
+         "else": {"op":"array","items":[]}
+        },
+        "sound": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op":"path","from":"read","path":""},
+          "as": "d",
+          "where": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"d","path":"held"},"right":{"op":"literal","value":true}},
+           "then": {"op":"equals","left":{"op":"path","from":"d","path":"sound"},"right":{"op":"literal","value":true}},
+           "else": {"op":"literal","value":false}
+          }
+         },
+         "as": "s",
+         "value": {
+          "op": "join",
+          "value": {
+           "op": "array",
+           "items": [
+            {"op":"path","from":"s","path":"kind"},
+            {"op":"literal","value":"/"},
+            {"op":"path","from":"s","path":"digest"},
+            {"op":"literal","value":"/"},
+            {"op":"path","from":"s","path":"contract"}
+           ]
+          }
+         }
+        },
+        "missing": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op":"path","path":"files"},
+          "as": "f",
+          "where": {
+           "op": "equals",
+           "left": {
+            "op": "includes",
+            "in": {
+             "op": "map",
+             "from": {
+              "op": "filter",
+              "from": {"op":"path","from":"read","path":""},
+              "as": "d",
+              "where": {"op":"equals","left":{"op":"path","from":"d","path":"held"},"right":{"op":"literal","value":true}}
+             },
+             "as": "h",
+             "value": {
+              "op": "join",
+              "value": {"op":"array","items":[{"op":"path","from":"h","path":"kind"},{"op":"literal","value":"/"},{"op":"path","from":"h","path":"digest"}]}
+             }
+            },
+            "value": {
+             "op": "join",
+             "value": {"op":"array","items":[{"op":"path","from":"f","path":"kind"},{"op":"literal","value":"/"},{"op":"path","from":"f","path":"digest"}]}
+            }
+           },
+           "right": {"op":"literal","value":false}
+          }
+         },
+         "as": "m",
+         "value": {"op":"path","from":"m","path":"path"}
+        },
+        "unlike": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op":"path","path":"files"},
+          "as": "f",
+          "where": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {"op":"includes","in":{"op":"path","from":"missing","path":""},"value":{"op":"path","from":"f","path":"path"}},
+            "right": {"op":"literal","value":false}
+           },
+           "then": {
+            "op": "equals",
+            "left": {
+             "op": "includes",
+             "in": {"op":"path","from":"sound","path":""},
+             "value": {
+              "op": "join",
+              "value": {
+               "op": "array",
+               "items": [
+                {"op":"path","from":"f","path":"kind"},
+                {"op":"literal","value":"/"},
+                {"op":"path","from":"f","path":"digest"},
+                {"op":"literal","value":"/"},
+                {"op":"path","from":"f","path":"contract"}
+               ]
+              }
+             }
+            },
+            "right": {"op":"literal","value":false}
+           },
+           "else": {"op":"literal","value":false}
+          }
+         },
+         "as": "u",
+         "value": {"op":"path","from":"u","path":"path"}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "status": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"held.answered"},"right":{"op":"literal","value":true}},
+          "then": {
+           "op": "if",
+           "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"missing","path":""}},"right":{"op":"literal","value":0}},
+           "then": {"op":"literal","value":"SOME"},
+           "else": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"length","value":{"op":"path","from":"unlike","path":""}},"right":{"op":"literal","value":0}},
+            "then": {"op":"literal","value":"ALL"},
+            "else": {"op":"literal","value":"CHANGED"}
+           }
+          },
+          "else": {"op":"literal","value":"NONE"}
+         },
+         "missing": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"held.answered"},"right":{"op":"literal","value":true}},
+          "then": {"op":"path","from":"missing","path":""},
+          "else": {"op":"array","items":[]}
+         },
+         "unlike": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"held.answered"},"right":{"op":"literal","value":true}},
+          "then": {"op":"path","from":"unlike","path":""},
+          "else": {"op":"array","items":[]}
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "noted",
+      "provider": "sfx-mongodb-project-keep-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"confirmed.status"},"right":{"op":"literal","value":"ALL"}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "person": {"op":"path","path":"checked.person"},
+        "project": {"op":"path","path":"project"},
+        "documents": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"literal","value":"project.manifest"},
+            "contract": {"op":"literal","value":"project-manifest.v1"},
+            "digest": {"op":"path","path":"checked.manifest"},
+            "text": {"op":"path","path":"checked.list"}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"literal","value":"project.version"},
+            "contract": {"op":"literal","value":"project-version.v1"},
+            "digest": {"op":"path","path":"checked.version"},
+            "text": {"op":"path","path":"checked.note"}
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     {
+      "name": "moved",
+      "provider": "sfx-mongodb-project-head-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"noted.answered"},"right":{"op":"literal","value":true}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "person": {"op":"path","path":"checked.person"},
+        "branch": {"op":"path","path":"branch"},
+        "version": {
+         "op": "object",
+         "fields": {
+          "project": {"op":"path","path":"project"},
+          "expected": {"op":"path","path":"expected"},
+          "version": {"op":"path","path":"checked.version"},
+          "manifest": {"op":"path","path":"checked.manifest"}
+         }
+        },
+        "facts": {"op":"literal","value":[]}
+       }
+      }
+     },
+     {
+      "name": "answered",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "stands": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"moved.answered"},"right":{"op":"literal","value":true}},
+         "then": {"op":"path","path":"moved.heads.0"},
+         "else": {"op":"literal","value":null}
+        },
+        "mine": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"moved.answered"},"right":{"op":"literal","value":true}},
+         "then": {"op":"equals","left":{"op":"path","from":"stands","path":"version"},"right":{"op":"path","path":"checked.version"}},
+         "else": {"op":"literal","value":false}
+        },
+        "status": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"checked.status"},"right":{"op":"literal","value":"READY"}},
+         "then": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"kept.answered"},"right":{"op":"literal","value":true}},
+          "then": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","path":"confirmed.status"},"right":{"op":"literal","value":"SOME"}},
+           "then": {"op":"literal","value":"INCOMPLETE"},
+           "else": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","path":"confirmed.status"},"right":{"op":"literal","value":"ALL"}},
+            "then": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"path","path":"moved.answered"},"right":{"op":"literal","value":true}},
+             "then": {"op":"if","when":{"op":"path","from":"mine","path":""},"then":{"op":"literal","value":"KEPT"},"else":{"op":"literal","value":"MOVED"}},
+             "else": {"op":"literal","value":"UNAVAILABLE"}
+            },
+            "else": {"op":"literal","value":"UNAVAILABLE"}
+           }
+          },
+          "else": {"op":"literal","value":"UNAVAILABLE"}
+         },
+         "else": {"op":"literal","value":"REFUSED"}
+        },
+        "heard": {
+         "op": "find",
+         "from": {
+          "op": "array",
+          "items": [
+           {"op":"path","path":"kept.code"},
+           {"op":"path","path":"held.code"},
+           {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","path":"confirmed.status"},"right":{"op":"literal","value":"CHANGED"}},
+            "then": {"op":"literal","value":"PROJECT_FILE_NOT_AS_KEPT"},
+            "else": {"op":"literal","value":null}
+           },
+           {"op":"path","path":"noted.code"},
+           {"op":"path","path":"moved.code"}
+          ]
+         },
+         "as": "c",
+         "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"c","path":""}},"right":{"op":"literal","value":"string"}}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"keep-project-version-result.v1"},
+         "status": {"op":"path","from":"status","path":""},
+         "code": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"REFUSED"}},
+          "then": {"op":"path","path":"checked.code"},
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"UNAVAILABLE"}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"heard","path":""}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"path","from":"heard","path":""},
+            "else": {"op":"literal","value":"MONGODB_NOT_CONFIRMED"}
+           },
+           "else": {"op":"literal","value":null}
+          }
+         },
+         "project": {"op":"path","path":"project"},
+         "branch": {"op":"path","path":"branch"},
+         "version": {"op":"path","path":"checked.version"},
+         "manifest": {"op":"path","path":"checked.manifest"},
+         "added": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"kept.answered"},"right":{"op":"literal","value":true}},
+          "then": {"op":"path","path":"kept.added"},
+          "else": {"op":"literal","value":0}
+         },
+         "missing": {"op":"path","path":"confirmed.missing"},
+         "unlike": {"op":"path","path":"confirmed.unlike"},
+         "stands": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"stands","path":""}},"right":{"op":"literal","value":"object"}},
+          "then": {
+           "op": "object",
+           "fields": {
+            "version": {"op":"path","from":"stands","path":"version"},
+            "manifest": {"op":"path","from":"stands","path":"manifest"},
+            "generation": {"op":"path","from":"stands","path":"generation"},
+            "at": {"op":"path","from":"stands","path":"at"}
+           }
+          },
+          "else": {"op":"literal","value":null}
+         }
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {"id":"KEPT","classification":"success","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"KEPT"}}},
+     {"id":"MOVED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"MOVED"}}},
+     {
+      "id": "INCOMPLETE",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"INCOMPLETE"}}
+     },
+     {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"REFUSED"}}},
+     {
+      "id": "UNAVAILABLE",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"UNAVAILABLE"}}
+     }
+    ],
+    "examples": [
+     {
+      "label": "Two files, no version yet",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": null,
+       "files": [
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": "{\"project\":\"start-check-versions\",\"files\":[\"features/check.feature\"]}\n"
+        },
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:a28d4a1a6a8ab423eed625d3f0feae1868e215392e0716fae1ce9f1e16469201",
+         "text": "@capability:check\nFeature: Check that a version is kept\n"
+        }
+       ],
+       "source": "the first save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":2},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:06.312Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         },
+         {
+          "kind": "file.feature",
+          "digest": "sha256:a28d4a1a6a8ab423eed625d3f0feae1868e215392e0716fae1ce9f1e16469201",
+          "held": true,
+          "sound": true,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 56
+         }
+        ],
+        "listed": []
+       },
+       "noted": {"answered":true,"added":2},
+       "moved": {
+        "answered": true,
+        "moved": true,
+        "heads": [
+         {
+          "project": "start-check-versions",
+          "branch": "main",
+          "version": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+          "manifest": "sha256:a9734b08c972cb111bf66ab69dd49362a25566a2de88a8d1fdaf50c465145ae7",
+          "generation": 1,
+          "facts": {},
+          "at": "2026-12-30T23:45:06.332Z"
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"KEPT","check":{"status":"KEPT","code":null,"added":2,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "One of two files changed",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":1},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:06.390Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.feature",
+          "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+          "held": true,
+          "sound": true,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.368Z",
+          "bytes": 82
+         },
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         }
+        ],
+        "listed": []
+       },
+       "noted": {"answered":true,"added":2},
+       "moved": {
+        "answered": true,
+        "moved": true,
+        "heads": [
+         {
+          "project": "start-check-versions",
+          "branch": "main",
+          "version": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+          "manifest": "sha256:90df8f1183cb8e040253f025dd5e9dd63e3f4e7331aa2955c7a22ebffd8fa3a4",
+          "generation": 2,
+          "facts": {},
+          "at": "2026-12-30T23:45:06.410Z"
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"KEPT","check":{"status":"KEPT","code":null,"added":1,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "The same save a second time",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":0},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:06.453Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.feature",
+          "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+          "held": true,
+          "sound": true,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.368Z",
+          "bytes": 82
+         },
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         }
+        ],
+        "listed": []
+       },
+       "noted": {"answered":true,"added":0},
+       "moved": {
+        "answered": true,
+        "moved": false,
+        "heads": [
+         {
+          "project": "start-check-versions",
+          "branch": "main",
+          "version": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+          "manifest": "sha256:90df8f1183cb8e040253f025dd5e9dd63e3f4e7331aa2955c7a22ebffd8fa3a4",
+          "generation": 2,
+          "facts": {},
+          "at": "2026-12-30T23:45:06.410Z"
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"KEPT","check":{"status":"KEPT","code":null,"added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "Another version stands",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:ae9c21ba9ced324a00a5f096eda5c287cd3a59356308ef6adeb453869083ace8",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  Written on another machine.\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "a save from another machine"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":1},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:06.514Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.feature",
+          "digest": "sha256:ae9c21ba9ced324a00a5f096eda5c287cd3a59356308ef6adeb453869083ace8",
+          "held": true,
+          "sound": true,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.491Z",
+          "bytes": 86
+         },
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         }
+        ],
+        "listed": []
+       },
+       "noted": {"answered":true,"added":2},
+       "moved": {
+        "answered": true,
+        "moved": false,
+        "heads": [
+         {
+          "project": "start-check-versions",
+          "branch": "main",
+          "version": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+          "manifest": "sha256:90df8f1183cb8e040253f025dd5e9dd63e3f4e7331aa2955c7a22ebffd8fa3a4",
+          "generation": 2,
+          "facts": {},
+          "at": "2026-12-30T23:45:06.410Z"
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"MOVED","check":{"status":"MOVED","code":null,"added":1,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "A file nobody sent",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        },
+        {
+         "path": "circuits/check.sej.json",
+         "kind": "file.circuit",
+         "contract": "circuit-sej.v1",
+         "digest": "sha256:1948f6ac223f5477c0ca185e19c3548abba6c76d993b062fc3a2355d7b1032d6",
+         "text": null
+        }
+       ],
+       "source": "the third save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":0},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:06.572Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.feature",
+          "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+          "held": true,
+          "sound": true,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.368Z",
+          "bytes": 82
+         },
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         },
+         {"kind":"file.circuit","digest":"sha256:1948f6ac223f5477c0ca185e19c3548abba6c76d993b062fc3a2355d7b1032d6","held":false,"sound":false}
+        ],
+        "listed": []
+       }
+      },
+      "expect": {"outcome":"INCOMPLETE","check":{"status":"INCOMPLETE","code":null,"added":0,"missing":["circuits/check.sej.json"],"unlike":[]}}
+     },
+     {
+      "label": "A text its digest doesn't name",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"PROJECT_FILE_DIGEST_MISMATCH","added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "One path twice",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"PROJECT_PATH_REPEATED","added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "Two people at once",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {"caller":{"answered":true,"people":2,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"PROJECT_CALLER_NOT_CONFIRMED","added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "No answer to the keep",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},"kept":{"answered":false,"code":"MONGODB_NOT_REACHED"}},
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"MONGODB_NOT_REACHED","added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "No answer when read back",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":0},
+       "held": {"answered":false,"code":"MONGODB_NOT_REACHED"}
+      },
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"MONGODB_NOT_REACHED","added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "No answer when the version is kept",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:c35654df07cf31f1c030c7050637a65a111e5a338af984215dc3661bfe7d5e1f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "a later save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":0},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:30.984Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.feature",
+          "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+          "held": true,
+          "sound": true,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.368Z",
+          "bytes": 82
+         },
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         }
+        ],
+        "listed": []
+       },
+       "noted": {"answered":false,"code":"MONGODB_NOT_REACHED"}
+      },
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"MONGODB_NOT_REACHED","added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "No answer to the move",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":0},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:31.075Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.feature",
+          "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+          "held": true,
+          "sound": true,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.368Z",
+          "bytes": 82
+         },
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         }
+        ],
+        "listed": []
+       },
+       "noted": {"answered":true,"added":0},
+       "moved": {"answered":false,"code":"MONGODB_NOT_REACHED"}
+      },
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"MONGODB_NOT_REACHED","added":0,"missing":[],"unlike":[]}}
+     },
+     {
+      "label": "A file read back changed",
+      "given": {
+       "project": "start-check-versions",
+       "branch": "main",
+       "expected": "sha256:5a4bfe325f83a30e3421596abe58f8b7a9813bd40e6556f174ce0375134b4d7f",
+       "files": [
+        {
+         "path": "features/check.feature",
+         "kind": "file.feature",
+         "contract": "gherkin.v1",
+         "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+         "text": "@capability:check\nFeature: Check that a version is kept\n  I changed this line.  \r\n"
+        },
+        {
+         "path": "project.json",
+         "kind": "file.project",
+         "contract": "agent-project.v1",
+         "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+         "text": null
+        }
+       ],
+       "source": "the second save"
+      },
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "kept": {"answered":true,"added":0},
+       "held": {
+        "answered": true,
+        "at": "2026-12-30T23:45:43.326Z",
+        "heads": [],
+        "documents": [
+         {
+          "kind": "file.feature",
+          "digest": "sha256:23d74f3b6e0bcab81aaaa8150d346b7b5d68e1fb6fa5ad66bf41b5070b2d2c03",
+          "held": true,
+          "sound": false,
+          "contract": "gherkin.v1",
+          "at": "2026-12-30T23:45:06.368Z",
+          "bytes": 82
+         },
+         {
+          "kind": "file.project",
+          "digest": "sha256:e66913d39b3af60e2ae97dd65ac93d38aae0c33ae7913bc4ea77006f56265362",
+          "held": true,
+          "sound": true,
+          "contract": "agent-project.v1",
+          "at": "2026-12-30T23:45:06.266Z",
+          "bytes": 70
+         }
+        ],
+        "listed": []
+       }
+      },
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"PROJECT_FILE_NOT_AS_KEPT","added":0,"missing":[],"unlike":["features/check.feature"]}}
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","code","project","branch","version","manifest","added","missing","unlike","stands"],
+     "properties": {
+      "contractId": {"const":"keep-project-version-result.v1"},
+      "status": {"enum":["KEPT","MOVED","INCOMPLETE","REFUSED","UNAVAILABLE"]},
+      "code": {"type":["string","null"]},
+      "project": {"type":"string"},
+      "branch": {"type":"string"},
+      "version": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+      "manifest": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+      "added": {"type":"integer","minimum":0},
+      "missing": {"type":"array","items":{"type":"string"}},
+      "unlike": {"type":"array","items":{"type":"string"}},
+      "stands": {
+       "type": ["object","null"],
+       "additionalProperties": false,
+       "required": ["version","manifest","generation","at"],
+       "properties": {"version":{"type":["string","null"]},"manifest":{"type":["string","null"]},"generation":{"type":"integer"},"at":{"type":["string","null"]}}
+      }
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {
+    "keep-project-version": {"says":"keepProjectVersion","source":"keep-project-version","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}
+   }
+  },
+  "original": {
+   "kind": "library",
+   "call": "keepProjectVersion",
+   "async": true,
+   "out": {"keepProjectVersion":"keep-project-version"},
+   "construct": [
+    {
+     "port": "keep-project-version",
+     "type": "function",
+     "params": [
+      {"name":"project","mode":"value"},
+      {"name":"branch","mode":"value"},
+      {"name":"expected","mode":"value"},
+      {"name":"files","mode":"value"},
+      {"name":"source","mode":"value"}
+     ]
+    }
+   ]
+  }
+ }
+}

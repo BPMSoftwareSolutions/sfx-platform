@@ -30,12 +30,12 @@ Feature: Try a change as a draft
       | asks     | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide whether a draft is made, put away or brought back.                                                                                     |
       | arranged | arrange-agent-conversation           | capability | project                          | arrange-agent-conversation           | Only when asks.makes is "YES", start making the draft, and answer its ID as soon as identity gives it one.                                    |
       | notes    | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide what is kept with the engineer’s list: whose draft it is, or that it is put away or brought back.                                      |
-      | noted    | keep-project-list                    | capability | projects, change                 | keep-project-list                    | Only when notes.on is "YES", keep it with the list, and wait until a new draft is made.                                                       |
+      | noted    | arrange-my-projects                    | capability | projects, change                 | arrange-my-projects                    | Only when notes.on is "YES", keep it with the list, and wait until a new draft is made.                                                       |
       | came     | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Decide what opens, and what Undo would send.                                                                                                  |
       | shown    | ide-js                               | module     | opens, status, undo, code, files | ide-js                               | Open the draft or its project, or say in the draft what stands in the way.                                                                    |
       | ended    | sda-authority-transformation-port.v1 | module     | try-draft-request.v1             | sda-authority-transformation-port.v1 | Say what the press came to.                                                                                                                   |
 
-  @scenario:try-draft @providers:ide-js,arrange-agent-conversation,keep-project-list
+  @scenario:try-draft @providers:ide-js,arrange-agent-conversation,arrange-my-projects
   Scenario: Try a change without touching the project
     Given I have a project open
     When I press Try in a draft
@@ -46,9 +46,8 @@ Feature: Try a change as a draft
     Examples: the fixtures that prove it
       | fixture                             |
       | A project’s draft is made and opens |
-      | A project’s draft is made and opens |
 
-  @scenario:keep-draft @providers:ide-js,read-agent-project,send-agent-message,keep-project-list
+  @scenario:keep-draft @providers:ide-js,read-agent-project,send-agent-message,arrange-my-projects
   Scenario: Keep a draft that worked
     Given a draft changed some of its project’s files
     When I press Keep
@@ -60,10 +59,8 @@ Feature: Try a change as a draft
       | fixture                               |
       | Two changed files go into the project |
       | A draft that changed nothing          |
-      | Two changed files go into the project |
-      | A draft that changed nothing          |
 
-  @scenario:drop-draft @providers:ide-js,keep-project-list
+  @scenario:drop-draft @providers:ide-js,arrange-my-projects
   Scenario: Drop a draft that didn’t
     Given a draft I no longer want
     When I press Drop
@@ -74,9 +71,8 @@ Feature: Try a change as a draft
     Examples: the fixtures that prove it
       | fixture                              |
       | A draft is archived with its changes |
-      | A draft is archived with its changes |
 
-  @scenario:take-back-drop @providers:ide-js,keep-project-list
+  @scenario:take-back-drop @providers:ide-js,arrange-my-projects
   Scenario: Take back a dropped draft
     Given I just dropped a draft
     When I press Undo
@@ -84,7 +80,6 @@ Feature: Try a change as a draft
 
     Examples: the fixtures that prove it
       | fixture                     |
-      | A dropped draft opens again |
       | A dropped draft opens again |
 
   @scenario:project-moved-on @providers:ide-js,read-agent-project
@@ -98,8 +93,6 @@ Feature: Try a change as a draft
       | fixture                             |
       | The project was changed since       |
       | One press keeps the draft’s version |
-      | The project was changed since       |
-      | One press keeps the draft’s version |
 
   @scenario:drafts-unread @providers:ide-js
   Scenario: Be told when a draft can’t be tried just now
@@ -111,9 +104,8 @@ Feature: Try a change as a draft
     Examples: the fixtures that prove it
       | fixture                           |
       | A list whose changes weren’t read |
-      | A list whose changes weren’t read |
 
-  @scenario:draft-refused @providers:ide-js,arrange-agent-conversation,keep-project-list
+  @scenario:draft-refused @providers:ide-js,arrange-agent-conversation,arrange-my-projects
   Scenario: See why a draft couldn’t be made, kept or dropped
     Given the change or a save is refused
     When its answer comes back
@@ -122,7 +114,6 @@ Feature: Try a change as a draft
 
     Examples: the fixtures that prove it
       | fixture                               |
-      | A drop that couldn’t reach the estate |
       | A drop that couldn’t reach the estate |
 
     #@map stands.asked = {contractId:"try-draft-request.v1",press:press,project:project}

@@ -23,15 +23,34 @@ The features decide all of this: [find a project](../../../live-circuit/circuit/
 [start a project](../../../live-circuit/circuit/agent/frontend/data/interface/start-project.v1.feature).
 
 **Where it is kept.** The projects themselves come from the API catalogue's list, which is unchanged. What you say about
-them (a name, archived or not, work or test, what one started from, what it is a draft of) is kept by the estate capability
-`keep-project-list`. Each change is one run of yours, and its answer is your whole list as it now stands. The page reads the
-newest answer back on every device. [Its release record](../../maintenance/keep-project-list-2026-12-30.md) has the
-declaration, the receipts and the checks.
+them (a name, archived or not, work or test, what one started from, what it is a draft of) is kept with each project in
+MongoDB by the estate capability `arrange-my-projects`. Each change is one run of yours, and its answer is your whole list as
+MongoDB read it back. The page reads the newest answer on every device.
+[The release record](../../maintenance/project-versions-2026-12-30.md) has the declaration, the receipts and the checks.
 
 - If what you said can't be read, every project is still listed. The list says so, and nothing is sent until
   **Read it again** succeeds.
-- Changes made on one device are kept one after another. Two devices changing the list in the same moment can still lose
-  one change, because each writes the whole list.
+- Changes made on one device are kept one after another. A change writes only what it names, so two devices changing the
+  list in the same moment both keep theirs.
+
+## Go back to an earlier version
+
+Your saves work as they did. When they are confirmed and you pause for 15 seconds, the project is also kept whole as a
+version in MongoDB. The project's bar says which version it stands at.
+
+| You want to | Do this in the open project |
+| --- | --- |
+| See the versions | Press the version in the bar. The newest are listed with their times. Nothing runs. |
+| Go back to one | Press **Open** beside it. The files that differ are saved in your project as they were. If what you have now is in no version, it is kept as one first. |
+| Come back | Press **Undo**. |
+| Keep a version that failed | Press **Keep it now**. Your saves were never at risk: a version is kept beside them. |
+
+- Opening a version runs nothing in it.
+- Keeping one takes about half a minute, in the background. Opening one takes about a minute.
+- A version kept on one device is listed on every device where you sign in.
+
+[The feature](../../../live-circuit/circuit/agent/frontend/data/interface/hold-project-versions.v1.feature) decides what is kept,
+sent and opened.
 
 ## How projects were first kept
 

@@ -113,7 +113,7 @@ export function projectDrafts(on) {
           .then((/** @type {any} */ x) => on.holder.command(command, x)).then(({ output, code }) => (output?.status === 'KEPT' ? null : output?.detail ?? output?.code ?? code ?? 'NOT_KEPT'), codeOf);
         void making.then((code) => ok({ project: null, code }));
       })),
-      'keep-project-list': gives(async (step) => {
+      'arrange-my-projects': gives(async (step) => {
         const [kept, code] = await Promise.all([on.keeps(step.projects, step.change), making]), all = on.list().projects, says = { archived: false, ...step.change, at: Date.now() };
         if (code) return { code };
         // The list stands as it was changed here until it is read again.

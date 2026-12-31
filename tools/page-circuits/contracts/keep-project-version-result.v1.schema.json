@@ -1,0 +1,106 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/keep-project-version-result.v1.json",
+ "title": "The version that was kept, where the project stands, and what is missing or changed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "project",
+  "branch",
+  "version",
+  "manifest",
+  "added",
+  "missing",
+  "unlike",
+  "stands"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "keep-project-version-result.v1"
+  },
+  "status": {
+   "enum": [
+    "KEPT",
+    "MOVED",
+    "INCOMPLETE",
+    "REFUSED",
+    "UNAVAILABLE"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "project": {
+   "type": "string"
+  },
+  "branch": {
+   "type": "string"
+  },
+  "version": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "manifest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "added": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "missing": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "unlike": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "stands": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "version",
+    "manifest",
+    "generation",
+    "at"
+   ],
+   "properties": {
+    "version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "manifest": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "generation": {
+     "type": "integer"
+    },
+    "at": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  }
+ }
+}

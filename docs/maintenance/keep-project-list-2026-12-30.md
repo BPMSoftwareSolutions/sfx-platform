@@ -2,6 +2,9 @@
 
 **30 December 2026 · `sidefx:capabilities` · `keep-project-list`**
 
+> **Replaced the same day.** Project code now keeps each fact with its own project in MongoDB, through
+> [`arrange-my-projects`](project-versions-2026-12-30.md). This capability stays declared, and the page no longer calls it.
+
 [How to use the list](../coding-agent/projects/README.md#keep-the-list-of-projects-short) ·
 [Keep Project List in Project code](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=88616d8f-c2a5-3a34-fd3e-03d444d7c7b0&view=assembly) ·
 [Prepare Capability Declaration in Project code](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=487aa7bf-abc1-1cee-d78a-a693cade7f26&view=assembly) ·

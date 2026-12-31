@@ -32,6 +32,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Open a saved project](../live-circuit/circuit/agent/frontend/data/interface/open-saved-project.v1.feature)
 - [Find a project](../live-circuit/circuit/agent/frontend/data/interface/find-project.v1.feature)
 - [Find my projects as I left them](../live-circuit/circuit/agent/frontend/data/interface/hold-project-list.v1.feature)
+- [Keep and open my project's versions](../live-circuit/circuit/agent/frontend/data/interface/hold-project-versions.v1.feature)
 - [Keep my projects in order](../live-circuit/circuit/agent/frontend/data/interface/arrange-projects.v1.feature)
 - [Try a change as a draft](../live-circuit/circuit/agent/frontend/data/interface/try-draft.v1.feature)
 - [Keep my place while I work in a project](../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature)
