@@ -71,6 +71,28 @@ features, circuits, fixtures and bindings as they are saved. Nothing runs.
 [What the files say](../../../live-circuit/circuit/agent/frontend/data/interface/relate-project-files.v1.feature) and
 [what is shown](../../../live-circuit/circuit/agent/frontend/data/interface/review-contract.v1.feature) are the two features behind it.
 
+## Release a project to the estate
+
+**Release** in the open project's bar sends what the project changed to the estate. It is for a capability or provider that has
+an owner and an ID already agreed. The first press runs the cases and lists the changes. It sends nothing.
+
+| You want to | Do this in the open project |
+| --- | --- |
+| See what would be sent | Press **See the changes**. Each change is listed in order, with the press that sends it. One that is already applied opens its run. |
+| Publish | Press **Publish**. Each change is sent in its own run. Nothing that runs now changes. |
+| Make the estate use it | Press **Activate**. What the estate runs is read back, and you see what it replaced. |
+| Go on after a stop | Press **Look again**. Only the changes that weren't applied are left to send. |
+| Write the record | Press **Copy the receipts**. You get a table with each change, its run and its digest. |
+
+- Nothing is sent when a case fails, when the project has no case, or when an input reaches no outcome.
+- When something you didn't release stands under the ID, you are told, and nothing is sent. **Release over it** lists the
+  changes that would replace it.
+- The first look on a device takes about 45 seconds, because it reads your earlier runs. Later looks take 2 to 14 seconds.
+- A circuit that calls a provider can't be released this way yet. The window says so.
+
+[The feature](../../../live-circuit/circuit/agent/frontend/data/interface/release-project.v1.feature) decides what is sent, in what
+order, and when it stops.
+
 ## How projects were first kept
 
 On staging the hosted browser created project `1d7b39e8-2d1d-07ff-6089-b8947369382a` in generation

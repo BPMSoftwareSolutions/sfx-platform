@@ -35,6 +35,8 @@ For publication status and observed results, consult the corresponding guide and
 - [Keep and open my project's versions](../live-circuit/circuit/agent/frontend/data/interface/hold-project-versions.v1.feature)
 - [Review a contract before I change it](../live-circuit/circuit/agent/frontend/data/interface/review-contract.v1.feature)
 - [Find which circuits use each contract](../live-circuit/circuit/agent/frontend/data/interface/relate-project-files.v1.feature)
+- [Release my project to the estate](../live-circuit/circuit/agent/frontend/data/interface/release-project.v1.feature)
+- [Prepare a capability's declaration from its saved feature](../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature)
 - [Keep my projects in order](../live-circuit/circuit/agent/frontend/data/interface/arrange-projects.v1.feature)
 - [Try a change as a draft](../live-circuit/circuit/agent/frontend/data/interface/try-draft.v1.feature)
 - [Keep my place while I work in a project](../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature)

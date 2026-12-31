@@ -1,7 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/prepare-capability-declaration-result.v1.json",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/prepare-capability-declaration-result.v1.json",
  "title": "The publication, the activation and the feature, each its own request, or why there is none.",
+ "description": "The publication, the activation and the feature, each its own request, or why there is none.",
  "type": "object",
  "additionalProperties": false,
  "required": [

@@ -1,7 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/prepare-capability-declaration-request.v1.json",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/prepare-capability-declaration-request.v1.json",
  "title": "A saved feature, the circuit compiled from it, and where it is declared.",
+ "description": "A saved feature, the circuit compiled from it, and where it is declared.",
  "type": "object",
  "additionalProperties": false,
  "required": [

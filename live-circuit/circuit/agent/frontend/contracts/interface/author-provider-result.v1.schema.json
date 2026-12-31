@@ -1,0 +1,40 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/author-provider-result.v1.json",
+ "title": "What a provider’s review answers",
+ "description": "The provider reviewed, where the review ended, and why it isn’t complete.",
+ "type": "object",
+ "required": [
+  "contractId",
+  "status",
+  "providerId"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "author-provider-result.v1"
+  },
+  "status": {
+   "type": "string",
+   "minLength": 1
+  },
+  "providerId": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "reason": {},
+  "review": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "digest": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

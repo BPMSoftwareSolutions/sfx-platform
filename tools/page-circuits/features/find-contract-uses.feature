@@ -5,7 +5,8 @@ Feature: Find what uses a contract in my projects
   So that I know what a change to it reaches before I make it.
 
   Each project is read at the version it stands at. A use names the file, its digest and the place that says so.
-  A project whose uses aren't kept with that version is named as not known, and so is how much its own files leave open. Nothing is guessed.
+  A project whose uses aren't kept with that version is named as not known, so it can be read as it is saved instead.
+  How much each project's own files leave open is said too. Nothing is guessed.
   The person is whoever runs this. Nobody can name someone else.
 
   Background:

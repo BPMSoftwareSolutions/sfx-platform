@@ -1,0 +1,262 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-release.v1.json",
+ "title": "Where a release stands",
+ "description": "Every change in the order it is sent, which stand, what was sent, and why it stopped.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "failed",
+  "open",
+  "changes",
+  "stands",
+  "reads",
+  "written",
+  "receipts"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-release.v1"
+  },
+  "status": {
+   "enum": [
+    "LOOKED",
+    "STANDS",
+    "AGAIN",
+    "PUBLISHED",
+    "ACTIVATED",
+    "NOT_PROVED",
+    "TAKEN",
+    "NOT_YET",
+    "NOT_PREPARED",
+    "STOPPED",
+    "DIFFERS"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "failed": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "open": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "changes": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "of",
+     "title",
+     "kind",
+     "press",
+     "state",
+     "run",
+     "before",
+     "after"
+    ],
+    "properties": {
+     "of": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "review",
+       "library",
+       "port",
+       "identity",
+       "binding",
+       "declaration",
+       "selection",
+       "feature"
+      ]
+     },
+     "press": {
+      "enum": [
+       "publish",
+       "activate"
+      ]
+     },
+     "state": {
+      "enum": [
+       "STANDS",
+       "TO_SEND",
+       "NOT_APPLIED"
+      ]
+     },
+     "run": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "before": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "after": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "stands": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "reads": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "holds",
+    "published"
+   ],
+   "properties": {
+    "holds": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "published": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "receipts": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "run",
+     "at",
+     "input",
+     "change",
+     "said",
+     "state",
+     "of",
+     "rows"
+    ],
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "input": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "change": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "said": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "state": {
+      "type": "string"
+     },
+     "of": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     }
+    }
+   }
+  },
+  "written": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "stands",
+    "changes"
+   ],
+   "properties": {
+    "stands": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 120
+    },
+    "changes": {
+     "type": "array",
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "input"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string",
+        "maxLength": 40
+       },
+       "input": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -155,6 +155,7 @@
     "purpose",
     "draft",
     "contracts",
+    "release",
     "versions",
     "list",
     "unopened"
@@ -1253,6 +1254,455 @@
          "minLength": 1
         },
         "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     }
+    },
+    "release": {
+     "type": "object",
+     "description": "The Release window: every change of a release in order, and the one press that comes next.",
+     "additionalProperties": false,
+     "required": [
+      "window",
+      "title",
+      "about",
+      "intro",
+      "look",
+      "lookAbout",
+      "again",
+      "publish",
+      "publishAbout",
+      "activate",
+      "activateAbout",
+      "over",
+      "overAbout",
+      "copy",
+      "copyAbout",
+      "copied",
+      "change",
+      "press",
+      "state",
+      "of",
+      "run",
+      "after",
+      "nothing",
+      "presses",
+      "kinds",
+      "states",
+      "applied",
+      "sending",
+      "opens",
+      "before",
+      "checking",
+      "readingRuns",
+      "writing",
+      "sendingOne",
+      "readingBack",
+      "fails",
+      "undecided",
+      "ended",
+      "notReadBack",
+      "codes"
+     ],
+     "properties": {
+      "window": {
+       "type": "string",
+       "minLength": 1
+      },
+      "title": {
+       "type": "string",
+       "minLength": 1
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1
+      },
+      "intro": {
+       "type": "string",
+       "minLength": 1
+      },
+      "look": {
+       "type": "string",
+       "minLength": 1
+      },
+      "lookAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "again": {
+       "type": "string",
+       "minLength": 1
+      },
+      "publish": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "publishAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "activate": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "activateAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "over": {
+       "type": "string",
+       "minLength": 1
+      },
+      "overAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "copy": {
+       "type": "string",
+       "minLength": 1
+      },
+      "copyAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "copied": {
+       "type": "string",
+       "minLength": 1
+      },
+      "change": {
+       "type": "string",
+       "minLength": 1
+      },
+      "press": {
+       "type": "string",
+       "minLength": 1
+      },
+      "state": {
+       "type": "string",
+       "minLength": 1
+      },
+      "of": {
+       "type": "string",
+       "minLength": 1
+      },
+      "run": {
+       "type": "string",
+       "minLength": 1
+      },
+      "after": {
+       "type": "string",
+       "minLength": 1
+      },
+      "nothing": {
+       "type": "string",
+       "minLength": 1
+      },
+      "presses": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "publish",
+        "activate"
+       ],
+       "properties": {
+        "publish": {
+         "type": "string",
+         "minLength": 1
+        },
+        "activate": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "kinds": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "review",
+        "library",
+        "port",
+        "identity",
+        "binding",
+        "declaration",
+        "selection",
+        "feature"
+       ],
+       "properties": {
+        "review": {
+         "type": "string",
+         "minLength": 1
+        },
+        "library": {
+         "type": "string",
+         "minLength": 1
+        },
+        "port": {
+         "type": "string",
+         "minLength": 1
+        },
+        "identity": {
+         "type": "string",
+         "minLength": 1
+        },
+        "binding": {
+         "type": "string",
+         "minLength": 1
+        },
+        "declaration": {
+         "type": "string",
+         "minLength": 1
+        },
+        "selection": {
+         "type": "string",
+         "minLength": 1
+        },
+        "feature": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "states": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "STANDS",
+        "TO_SEND",
+        "NOT_APPLIED"
+       ],
+       "properties": {
+        "STANDS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "TO_SEND": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_APPLIED": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "applied": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "sending": {
+       "type": "string",
+       "minLength": 1
+      },
+      "opens": {
+       "type": "string",
+       "minLength": 1
+      },
+      "before": {
+       "type": "string",
+       "minLength": 1
+      },
+      "checking": {
+       "type": "string",
+       "minLength": 1
+      },
+      "readingRuns": {
+       "type": "string",
+       "minLength": 1
+      },
+      "writing": {
+       "type": "string",
+       "minLength": 1
+      },
+      "sendingOne": {
+       "type": "string",
+       "minLength": 1
+      },
+      "readingBack": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fails": {
+       "type": "string",
+       "minLength": 1
+      },
+      "undecided": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "ended": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "LOOKED",
+        "STANDS",
+        "AGAIN",
+        "PUBLISHED",
+        "ACTIVATED",
+        "NOT_PROVED",
+        "TAKEN",
+        "NOT_YET",
+        "NOT_PREPARED",
+        "STOPPED",
+        "DIFFERS"
+       ],
+       "properties": {
+        "LOOKED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STANDS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "AGAIN": {
+         "type": "string"
+        },
+        "PUBLISHED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "ACTIVATED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_PROVED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "TAKEN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_YET": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_PREPARED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STOPPED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "DIFFERS": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "notReadBack": {
+       "type": "string",
+       "minLength": 1
+      },
+      "codes": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "PUBLISH_FIRST",
+        "STILL_RUNNING",
+        "NOT_SAVED",
+        "NOT_COMPILED",
+        "CIRCUIT_CALLS_PROVIDERS",
+        "CIRCUIT_ID_DIFFERS",
+        "STORE_NOT_READ",
+        "NOTHING_WRITTEN",
+        "NO_CASE"
+       ],
+       "properties": {
+        "PUBLISH_FIRST": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STILL_RUNNING": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_SAVED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_COMPILED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "CIRCUIT_CALLS_PROVIDERS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "CIRCUIT_ID_DIFFERS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STORE_NOT_READ": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOTHING_WRITTEN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_CASE": {
          "type": "string",
          "minLength": 1
         }

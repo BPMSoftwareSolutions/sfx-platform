@@ -1,0 +1,194 @@
+{
+ "$schema": "../../../../../.sej.schema.json",
+ "file": "agent/js/page/release-project.sej.json",
+ "of": "agent/js/page.sej.json",
+ "feature": "agent/frontend/data/interface/release-project.v1.feature",
+ "module": {
+  "sources": {
+   "agent-page-now-7": {
+    "id": "agent-page-now-7",
+    "serves": {
+     "prepare-capability-declaration": {
+      "request": "prepare-capability-declaration-request.v1",
+      "outcome": "prepare-capability-declaration-result.v1",
+      "scenarios": ["first-release","next-release","not-whole","over-the-store","taken"]
+     },
+     "release-project.v1": {
+      "request": "project-release-request.v1",
+      "outcome": "project-release.v1",
+      "scenarios": [
+       "activate",
+       "already-stands",
+       "cases-first",
+       "go-on",
+       "not-as-published",
+       "not-prepared",
+       "publish",
+       "release-providers",
+       "see-changes",
+       "someone-elses",
+       "something-first",
+       "stop-first"
+      ]
+     }
+    },
+    "intent": "Run now on the page instance that owns this port.",
+    "given": [],
+    "steps": [
+     {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"fk"}},"provider":"embody"},
+     {"name":"completion-2","expression":{"op":"object","fields":{"kind":"return","value":{"op":"path","path":"take-1.value.item"}}}},
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "failed": {"op":"structural-equals","left":{"op":"path","path":"completion-2.kind"},"right":"throw"},
+        "value": {
+         "op": "if",
+         "when": {"op":"structural-equals","left":{"op":"path","path":"completion-2"},"right":null},
+         "then": {"op":"literal","value":{"absent":true}},
+         "else": {"op":"path","path":"completion-2.value"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   },
+   "agent-page-moves-2": {
+    "id": "agent-page-moves-2",
+    "serves": {
+     "prepare-capability-declaration": {
+      "request": "prepare-capability-declaration-request.v1",
+      "outcome": "prepare-capability-declaration-result.v1",
+      "scenarios": ["first-release","next-release","not-whole","over-the-store","taken"]
+     },
+     "release-project.v1": {
+      "request": "project-release-request.v1",
+      "outcome": "project-release.v1",
+      "scenarios": [
+       "activate",
+       "already-stands",
+       "cases-first",
+       "go-on",
+       "not-as-published",
+       "not-prepared",
+       "publish",
+       "release-providers",
+       "see-changes",
+       "someone-elses",
+       "something-first",
+       "stop-first"
+      ]
+     }
+    },
+    "intent": "Run moves on the page instance that owns this port.",
+    "given": [{"name":"how"}],
+    "steps": [
+     {"name":"take-1","expression":{"op":"object","fields":{"action":"take","name":"fk"}},"provider":"embody"},
+     {
+      "name": "test-2",
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {"op":"structural-equals","left":{"op":"path","path":"take-1.value.item"},"right":{"op":"literal","value":{"absent":true}}},
+        "then": false,
+        "else": true
+       },
+       "then": {"op":"if","when":{"op":"path","path":"take-1.value.item"},"then":true,"else":false},
+       "else": false
+      }
+     },
+     {"name":"when-3","expression":{"op":"path","path":"test-2"}},
+     {"name":"take-4","expression":{"op":"object","fields":{"action":"take","name":"fk"}},"provider":"embody","when":{"op":"path","path":"when-3"}},
+     {
+      "name": "read-5",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-4.value.item"},"name":"S"}},
+      "provider": "embody",
+      "when": {"op":"path","path":"when-3"}
+     },
+     {"name":"take-6","expression":{"op":"object","fields":{"action":"take","name":"fk"}},"provider":"embody","when":{"op":"path","path":"when-3"}},
+     {
+      "name": "read-7",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-6.value.item"},"name":"D"}},
+      "provider": "embody",
+      "when": {"op":"path","path":"when-3"}
+     },
+     {
+      "name": "read-8",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-7.value.item"},"name":"resolution"}},
+      "provider": "embody",
+      "when": {"op":"path","path":"when-3"}
+     },
+     {"name":"take-9","expression":{"op":"object","fields":{"action":"take","name":"fk"}},"provider":"embody","when":{"op":"path","path":"when-3"}},
+     {
+      "name": "read-10",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"take-9.value.item"},"name":"S"}},
+      "provider": "embody",
+      "when": {"op":"path","path":"when-3"}
+     },
+     {
+      "name": "read-11",
+      "expression": {"op":"object","fields":{"action":"read","receiver":{"op":"path","path":"read-10.value.item"},"name":"resolution"}},
+      "provider": "embody",
+      "when": {"op":"path","path":"when-3"}
+     },
+     {
+      "name": "apply-12",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "action": "apply",
+        "receiver": {"op":"path","path":"how"},
+        "args": {
+         "op": "array",
+         "items": [
+          {"op":"object","fields":{"item":{"op":"path","path":"read-8.value.item"}}},
+          {"op":"object","fields":{"item":{"op":"path","path":"read-11.value.item"}}}
+         ]
+        }
+       }
+      },
+      "provider": "embody",
+      "when": {"op":"path","path":"when-3"}
+     },
+     {
+      "name": "write-13",
+      "expression": {
+       "op": "object",
+       "fields": {"action":"write","receiver":{"op":"path","path":"read-5.value.item"},"name":"resolution","value":{"op":"path","path":"apply-12.value.item"}}
+      },
+      "provider": "embody",
+      "when": {"op":"path","path":"when-3"}
+     },
+     {"name":"answer","expression":{"op":"object","fields":{"failed":false,"value":{"op":"literal","value":{"absent":true}}}}}
+    ],
+    "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
+   }
+  },
+  "trace": {
+   "agent-page-now-7": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1053,"at":"take-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1053,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1053,"at":"answer"}
+   ],
+   "agent-page-moves-2": [
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"take-1"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1054,"at":"test-2"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1054,"at":"when-3"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"take-4"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"read-5"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"take-6"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"read-7"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"read-8"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"take-9"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"read-10"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"read-11"},
+    {"form":"port:apply","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"apply-12"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1054,"at":"write-13"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1054,"at":"answer"}
+   ]
+  }
+ }
+}

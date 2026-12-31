@@ -1,0 +1,103 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A capability’s declaration, its selection and its feature are written by rule from the saved feature and its circuit.",
+ "feature": "frontend/data/interface/prepare-capability-declaration.feature",
+ "service": {
+  "id": "prepare-capability-declaration",
+  "title": "Prepare a capability’s declaration from its saved feature",
+  "consumer": "An engineer",
+  "goal": "The estate runs exactly the circuit my cases proved.",
+  "surface": "The Release window of an open project. It is also a project of its own in Project code.",
+  "sides": [
+   {
+    "side": "backend",
+    "says": "The estate answers what is declared under the ID now, and how the document store starts.",
+    "by": [
+     "read-declared-capability-document"
+    ]
+   },
+   {
+    "side": "micro-frontend",
+    "says": "The page writes the three requests by the feature’s own rules.",
+    "by": [
+     "prepare-capability-declaration"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It writes requests and sends none of them."
+ },
+ "consumers": [
+  {
+   "id": "read-declared-capability-document",
+   "word": "Selected declaration read",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "prepare-capability-declaration-request.v1"
+   ],
+   "produces": [
+    "read-declared-capability-document-result.v1"
+   ],
+   "serves": [
+    "first-release",
+    "next-release",
+    "over-the-store",
+    "taken",
+    "not-whole"
+   ],
+   "given": [
+    "the ID the circuit is released under"
+   ],
+   "when": [
+    "its release is prepared"
+   ],
+   "then": [
+    "the declaration selected now comes back with its digest, or that nothing is"
+   ],
+   "never": [
+    "change what is selected"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "prepare-capability-declaration",
+   "word": "Declaration writer",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "prepare-capability-declaration-request.v1",
+    "read-declared-capability-document-result.v1"
+   ],
+   "produces": [
+    "prepare-capability-declaration-result.v1"
+   ],
+   "serves": [
+    "first-release",
+    "next-release",
+    "over-the-store",
+    "taken",
+    "not-whole"
+   ],
+   "given": [
+    "the saved feature, the circuit compiled from it, and what is declared under its ID now"
+   ],
+   "when": [
+    "its release is prepared"
+   ],
+   "then": [
+    "the three requests come back, or why there are none"
+   ],
+   "never": [
+    "send a request it wrote",
+    "write a request over a declaration the engineer didn’t name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

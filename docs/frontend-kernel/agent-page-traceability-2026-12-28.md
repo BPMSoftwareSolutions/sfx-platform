@@ -515,3 +515,15 @@ An engineer sees what a change to a contract reaches before making it. [The rele
 - **Twenty of the 21 cases are runs in the app on staging.** *MongoDB doesn't answer* is the kernel's run on the answer the provider gave without a database.
 - **Nothing found is never "none".** A project whose uses aren't kept is read as it is saved. One that can't be read is counted as not known.
 - **What is found is shown as it is found.** The first try showed nothing until all 125 other projects were read.
+
+### Release a project, from its scenarios, December 30
+
+An engineer sends a whole release on two presses. [The record](../maintenance/release-project-2026-12-30.md) says how it was proved.
+
+| Feature | What it decides | Cases |
+| --- | --- | --- |
+| [Release my project to the estate](../../live-circuit/circuit/agent/frontend/data/interface/release-project.v1.feature) | Which changes a release makes, their order, what already stands, and when to stop | 23, for 12 of 12 scenarios |
+| [Prepare a capability's declaration from its saved feature](../../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature) | The declaration, its selection and its feature. It moved here from the page tools, because the page now calls it | 8, for 5 of 5 |
+
+- **The page has 431 circuits, 2 more.** The new circuit decides. [`project-release.js`](../../live-circuit/circuit/agent/js/project-release.js) reads, runs, draws and presses for it, in 197 lines.
+- **Every case is a turn of a release that was made.** The changes, runs and digests come from kept receipts. Nothing in them was typed.

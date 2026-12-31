@@ -1,0 +1,34 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/read-declared-capability-document-result.v1.json",
+ "title": "What the estate runs under one ID",
+ "description": "The declaration selected now, with its digest, or that nothing is.",
+ "type": "object",
+ "required": [
+  "capabilityId",
+  "documentInstalled",
+  "documentDigest",
+  "document"
+ ],
+ "properties": {
+  "capabilityId": {
+   "type": "string",
+   "minLength": 1
+  },
+  "documentInstalled": {
+   "type": "boolean"
+  },
+  "documentDigest": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "document": {
+   "type": [
+    "object",
+    "null"
+   ]
+  }
+ }
+}

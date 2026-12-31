@@ -158,6 +158,13 @@ digest identifies the exact document to publish. Compare like with like.
 
 ## 5. Publish, then activate
 
+When the project can be released with
+[**Release**](../coding-agent/projects/README.md#release-a-project-to-the-estate), use it. It lists
+the changes below without sending any, then sends them on two presses, **Publish** and **Activate**.
+Each change is still one run with its own receipt, and it stops at the first that isn't applied.
+Review the document first, as section 4 says. Use the steps below for a project it can't release yet,
+such as a circuit that calls a provider.
+
 For the estate document path used in the [worked example](store-credential-2026-12-30.md),
 open **Maintenance → In the estate → `apply-declared-change` → Run it**.
 Review the visible `contractId` (`declared-change.v1`), `changeKind` and

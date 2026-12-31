@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/declared-change-receipt.v1.json",
+ "title": "What the estate answers when one change is applied",
+ "description": "The estate’s own receipt, as Release reads it: the change it applied, whether it holds, and the row each writer returned.",
+ "type": "object",
+ "required": [
+  "contractId",
+  "changeKind",
+  "disposition",
+  "result"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "declared-change-receipt.v1"
+  },
+  "changeKind": {
+   "type": "string",
+   "minLength": 1
+  },
+  "disposition": {
+   "type": "string",
+   "minLength": 1
+  },
+  "result": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "object"
+    }
+   }
+  }
+ }
+}

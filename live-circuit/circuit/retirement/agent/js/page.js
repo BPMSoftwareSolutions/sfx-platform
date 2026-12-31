@@ -58,6 +58,7 @@ import { finds, projectLists, projectsHeld } from './project-list.js';
 import { projectDrafts } from './project-draft.js';
 import { projectVersions } from './project-versions.js';
 import { projectContracts } from './contract-uses.js';
+import { projectReleases } from './project-release.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
@@ -1038,6 +1039,18 @@ const versions = projectVersions({ now: () => fk, call, stream: keptStream, hold
 //   calls read-agent-project → agent-project-code.v1
 // What uses a contract: agent/js/relate-project-files.sej.json finds each use, agent/js/review-contract.sej.json follows one contract, and agent/js/contract-uses.js answers what they ask for.
 const pressContracts = projectContracts({ now: () => fk, call, stream: keptStream, holder, fetched, draw: drawFrontend, reveal: revealEditorStep, list: () => S.list?.projects ?? [],
+  moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
+// @capability:prepare-capability-declaration (prepare-capability-declaration-request.v1 → prepare-capability-declaration-result.v1)
+//   @scenario:first-release @scenario:next-release @scenario:over-the-store @scenario:taken @scenario:not-whole
+// @capability:release-project.v1 (project-release-request.v1 → project-release.v1) @scenario:see-changes @scenario:already-stands @scenario:publish
+//   @scenario:release-providers @scenario:activate @scenario:go-on @scenario:stop-first @scenario:cases-first @scenario:someone-elses
+//   @scenario:something-first @scenario:not-prepared @scenario:not-as-published
+//   calls apply-declared-change → declared-change-receipt.v1
+//   calls author-provider → author-provider-result.v1
+//   calls read-declared-capability-document → read-declared-capability-document-result.v1
+//   calls run-reads → author-provider-result.v1, declared-change-receipt.v1
+// A release of the project: agent/js/release-project.sej.json puts its changes in order and says when to stop, agent/js/prepare-capability-declaration.sej.json writes them, and agent/js/project-release.js answers what they ask for.
+const pressRelease = projectReleases({ now: () => fk, call, stream: keptStream, holder, fetched, draw: drawFrontend, unkept: unkeptOf,
   moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
@@ -2974,6 +2987,9 @@ function pressProject(e) {
   // @capability:review-contract.v1 (contract-review-request.v1 → contract-review.v1) @scenario:list-contracts @scenario:choose-contract
   //   @scenario:other-projects
   if (t.startsWith('contracts:')) return void pressContracts(t.slice(10));
+  // @capability:release-project.v1 (project-release-request.v1 → project-release.v1) @scenario:see-changes @scenario:publish @scenario:activate
+  //   @scenario:someone-elses
+  if (t.startsWith('release:')) return void pressRelease(t.slice(8));
   // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:review-operation
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);

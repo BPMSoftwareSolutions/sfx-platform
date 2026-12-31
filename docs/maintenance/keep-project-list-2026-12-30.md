@@ -23,7 +23,7 @@ runtime kernel are unchanged.
 | Canonical feature | [keep-project-list.feature](../../tools/page-circuits/features/keep-project-list.feature) | Compiled in [4201f52f](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=4201f52f-f7a2-9261-9b9e-0c57d86b6f28) |
 | Cases | The project's fixtures, on the frontend kernel | 9 of 9 held |
 | Coverage | The shared engine's coverage rule, run locally | No gaps and no unbounded input |
-| Writer of the requests | [prepare-capability-declaration.feature](../../tools/page-circuits/features/prepare-capability-declaration.feature) | 6 of 6 cases held |
+| Writer of the requests | [prepare-capability-declaration.feature](../../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature) | 6 of 6 cases held |
 
 `prepare-capability-declaration` is a tool in Project code, not an estate capability. It takes a compiled circuit and its
 feature, reads what is declared under the ID now, and writes three separate requests. It refuses a circuit that calls

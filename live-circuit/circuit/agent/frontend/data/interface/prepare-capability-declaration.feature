@@ -24,11 +24,11 @@ Feature: Prepare a capability’s declaration from its saved feature
       | READY   | success        | I can publish, activate and bind its feature, each on its own.             | prepared.status is "READY"   |
       | REFUSED | failure        | It can’t be released from this. The answer says why, and holds no request. | prepared.status is "REFUSED" |
     And it calls its providers
-      | step     | provider                             | kind       | takes                                                                               | spec                                 | what it is asked for                                                         |
-      | shape    | sda-authority-transformation-port.v1 | platform   | circuit                                                                             | sda-authority-transformation-port.v1 | Say whether the circuit calls nothing, the project store, or something else. |
-      | selected | read-declared-capability-document    | capability | namespaceId, capabilityId, scenarioId                                               | read-declared-capability-document    | Read what is declared under this ID now.                                     |
-      | store    | read-declared-capability-document    | capability | namespaceId, capabilityId, scenarioId                                               | read-declared-capability-document    | Only when shape.status is "STORE", read how the document store starts now.   |
-      | prepared | sda-authority-transformation-port.v1 | platform   | circuit, feature, title, capabilityId, scenarioId, replaces, shape, selected, store | sda-authority-transformation-port.v1 | Write the declaration and its three requests.                                |
+      | step     | provider                             | kind       | takes                                     | spec                                 | what it is asked for                                                         |
+      | shape    | sda-authority-transformation-port.v1 | module     | prepare-capability-declaration-request.v1 | sda-authority-transformation-port.v1 | Say whether the circuit calls nothing, the project store, or something else. |
+      | selected | read-declared-capability-document    | capability | namespaceId, capabilityId, scenarioId     | read-declared-capability-document    | Read what is declared under this ID now.                                     |
+      | store    | read-declared-capability-document    | capability | namespaceId, capabilityId, scenarioId     | read-declared-capability-document    | Only when shape.status is "STORE", read how the document store starts now.   |
+      | prepared | sda-authority-transformation-port.v1 | module     | prepare-capability-declaration-request.v1 | sda-authority-transformation-port.v1 | Write the declaration and its three requests.                                |
 
   @scenario:first-release @providers:read-declared-capability-document,sda-authority-transformation-port.v1
   Scenario: Release a capability for the first time
@@ -92,9 +92,12 @@ Feature: Prepare a capability’s declaration from its saved feature
     #@rule shape.ours = every(calls,s,and(equals(type(s.expression),"object"),some(known,k,equals(k.port,s.provider))))
     #@rule shape.starts = and(equals(steps.0.provider,known.0.port),equals(steps.1.name,"checked"),equals(type(steps.1.provider),"null"),greater-than(length(steps),2),equals(length(filter(calls,s,equals(s.provider,known.0.port))),1),equals(length(filter(steps,s,and(equals(add(sIndex,1),length(steps)),equals(type(s.provider),"string")))),0),greater-than(6,length(filter(steps,s,equals(equals(type(s.provider),"string"),false)))))
     #@rule shape = {status:if(equals(length(steps),0),"OTHER",if(equals(length(calls),0),"OWN",if(and(ours,starts),"STORE","OTHER"))),known:known}
-    #@const store.namespaceId = "sidefx:capabilities"
-    #@const store.capabilityId = "mongodb-document-store"
-    #@const store.scenarioId = "mongodb-document-store"
+    #@map selected.namespaceId = namespaceId
+    #@map selected.capabilityId = capabilityId
+    #@map selected.scenarioId = scenarioId
+    #@map store.namespaceId = "sidefx:capabilities"
+    #@map store.capabilityId = "mongodb-document-store"
+    #@map store.scenarioId = "mongodb-document-store"
     #@rule prepared.local = "sda-authority-transformation-port.v1"
     #@rule prepared.held = if(equals(selected.documentInstalled,true),selected.documentDigest,null)
     #@rule prepared.steps = if(equals(type(circuit.steps),"array"),circuit.steps,[])

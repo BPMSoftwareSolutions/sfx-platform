@@ -205,6 +205,98 @@
     "many": "{n} other projects couldn’t be read, so what they use isn’t known."
    }
   },
+  "release": {
+   "window": "release",
+   "title": "Release",
+   "about": "Send what this project changed to the estate: one press publishes it, one activates it.",
+   "intro": "See every change this release makes before any is sent. Publishing changes nothing that runs now. Only Activate does.",
+   "look": "See the changes",
+   "lookAbout": "Run every case, read what was sent before, and list the changes in order. No change is sent.",
+   "again": "Look again",
+   "publish": {
+    "one": "Publish {n} change",
+    "many": "Publish {n} changes"
+   },
+   "publishAbout": "Send each in order, in its own run, and stop at the first that isn’t applied. Nothing that runs now changes.",
+   "activate": {
+    "one": "Activate {n} change",
+    "many": "Activate {n} changes"
+   },
+   "activateAbout": "The estate runs what you published from then on.",
+   "over": "Release over it",
+   "overAbout": "List the changes that would replace it. No change is sent.",
+   "copy": "Copy the receipts",
+   "copyAbout": "Copy every change with its run and its digest, as a table for a record.",
+   "copied": "Copied",
+   "change": "Change",
+   "press": "Sent by",
+   "state": "State",
+   "of": "Of",
+   "run": "Run",
+   "after": "Digest",
+   "nothing": "nothing",
+   "presses": {
+    "publish": "Publish",
+    "activate": "Activate"
+   },
+   "kinds": {
+    "review": "Review",
+    "library": "Library",
+    "port": "Port",
+    "identity": "Provider",
+    "binding": "Binding",
+    "declaration": "Declaration",
+    "selection": "Selection",
+    "feature": "Feature"
+   },
+   "states": {
+    "STANDS": "Applied",
+    "TO_SEND": "To send",
+    "NOT_APPLIED": "Not applied"
+   },
+   "applied": {
+    "one": "{n} change applied",
+    "many": "{n} changes applied"
+   },
+   "sending": "Sending…",
+   "opens": "Open the run that sent it",
+   "before": "replaced {digest}",
+   "checking": "Running every case…",
+   "readingRuns": "Reading what was sent before: {n} of {all}…",
+   "writing": "Writing the changes…",
+   "sendingOne": "Sending {n} of {all}: {kind}…",
+   "readingBack": "Reading back what the estate runs…",
+   "fails": "This case fails: {label}",
+   "undecided": {
+    "one": "{n} input reaches no outcome.",
+    "many": "{n} inputs reach no outcome."
+   },
+   "ended": {
+    "LOOKED": "Looking sent nothing. What is left is sent in this order.",
+    "STANDS": "The estate already runs all of this. There is nothing to send.",
+    "AGAIN": "",
+    "PUBLISHED": "Published. Nothing that runs now has changed.",
+    "ACTIVATED": "Activated. The estate runs what you published.",
+    "NOT_PROVED": "Nothing was sent. Every case has to pass, and every input has to reach an outcome.",
+    "TAKEN": "Nothing was sent. What stands under this ID isn’t something you released: {digest}.",
+    "NOT_YET": "Nothing was sent. {code}",
+    "NOT_PREPARED": "Nothing was sent. {code}",
+    "STOPPED": "Stopped, and nothing after it was sent: {code}. What was applied before it stands.",
+    "DIFFERS": "Every change was applied, but the estate runs {holds}, not the {published} you published."
+   },
+   "notReadBack": "Every change was applied, but what the estate runs couldn’t be read back: {code}.",
+   "codes": {
+    "PUBLISH_FIRST": "Publish comes first.",
+    "STILL_RUNNING": "A change is still being applied. Look again in a moment.",
+    "NOT_SAVED": "Your last changes aren’t saved yet.",
+    "NOT_COMPILED": "The feature doesn’t compile yet.",
+    "CIRCUIT_CALLS_PROVIDERS": "This circuit calls a provider that a release can’t bind yet.",
+    "CIRCUIT_ID_DIFFERS": "The circuit’s ID isn’t the capability’s.",
+    "STORE_NOT_READ": "How the document store starts couldn’t be read.",
+    "NOTHING_WRITTEN": "The circuit wrote no change to send.",
+    "NO_CASE": "This project has no case yet."
+   }
+  },
   "versions": {
    "about": "Keep a whole version of this project each time you pause, and go back to any of them.",
    "all": "Versions",

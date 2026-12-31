@@ -34,7 +34,7 @@ is wrong, none is kept, and the version is kept without them.
 | [find-contract-uses.feature](../../tools/page-circuits/features/find-contract-uses.feature) | [66d99977](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=66d99977-60a6-197e-7a1d-f8e7f761855f) | 5 of 5 |
 | [keep-project-version.feature](../../tools/page-circuits/features/keep-project-version.feature) | [27b1aa32](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=27b1aa32-c136-1f3c-d7ff-4d2cb97e5dd1) | 17 of 17 |
 | [mongodb-project-providers.feature](../../tools/page-circuits/features/mongodb-project-providers.feature), which writes the providers' declarations | [1902a6ed](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=1902a6ed-0000-ee32-eeed-ef3b7e884b2e) | 9 of 9 |
-| [prepare-capability-declaration.feature](../../tools/page-circuits/features/prepare-capability-declaration.feature) | [36a63948](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=36a63948-cc9e-0c83-1b49-a9c1bcdda09c) | 8 of 8 |
+| [prepare-capability-declaration.feature](../../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature) | [36a63948](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=36a63948-cc9e-0c83-1b49-a9c1bcdda09c) | 8 of 8 |
 
 In Project code, every provider of the first two is bound to its declaration in the estate, and their cases ran after that.
 The shared engine's coverage rule, run locally, finds no gap and no unbounded input in any of the four.
@@ -80,6 +80,9 @@ in [098b362e](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?
 | --- | --- | --- |
 | `keep-project-version` | `f7904cef2ffaaaaef4994717e9b202dc8e95623caf5a2521fdf5ee6ff3dc16a4` | `96609d0cf00e519cf82a1735efbb62bd4c1a98d0969aed7b9a6c4398c8cfcbf9` |
 | `find-contract-uses` | `f008ca677752fd6a943211868dcae14da46fa021d58a085e9e9aa06dd706e057` | None |
+
+`find-contract-uses` was released again on 31 December with its wording corrected, as
+[the first release sent from Project code](release-project-2026-12-30.md#the-first-release-sent-with-it). It decides nothing differently.
 
 Each selected document equals the reviewed one, member for member. The page of the release before this one can keep using
 `keep-project-version`: when no uses are sent, its answer has the same members as before.

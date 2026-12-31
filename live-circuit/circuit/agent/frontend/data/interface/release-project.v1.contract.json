@@ -1,0 +1,305 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A project’s changes are sent to the estate in order, on one press to publish and one to activate.",
+ "feature": "frontend/data/interface/release-project.v1.feature",
+ "service": {
+  "id": "release-project",
+  "title": "Release my project to the estate",
+  "consumer": "An engineer",
+  "goal": "The estate runs exactly what my cases proved, and I never copy a digest or send a change twice.",
+  "surface": "The Release window of an open project, beside its files in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page runs every case, writes the changes, puts them in order and reads each receipt the estate kept. Nothing is declared until Publish or Activate is pressed.",
+    "by": [
+     "ide-js",
+     "run-scenario-circuit",
+     "run-reads",
+     "prepare-capability-declaration"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The estate applies one change in each run, reviews a provider before it is declared, and answers what it now runs.",
+    "by": [
+     "apply-declared-change",
+     "author-provider",
+     "read-declared-capability-document"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Each change is the engineer’s own run, admitted by their press. No capability of the estate applies another’s changes."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Release window",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "prepare-capability-declaration-result.v1",
+    "scenario-run.v1",
+    "declared-change-receipt.v1",
+    "author-provider-result.v1",
+    "read-declared-capability-document-result.v1"
+   ],
+   "produces": [
+    "project-release-request.v1",
+    "project-release.v1"
+   ],
+   "serves": [
+    "see-changes",
+    "already-stands",
+    "publish",
+    "release-providers",
+    "activate",
+    "go-on",
+    "stop-first",
+    "cases-first",
+    "someone-elses",
+    "something-first",
+    "not-prepared",
+    "not-as-published"
+   ],
+   "given": [
+    "the open project, as it is saved"
+   ],
+   "when": [
+    "See the changes, Publish or Activate is pressed"
+   ],
+   "then": [
+    "every change is listed in the order it is sent, with where it stands",
+    "the next is sent only when the one before it is applied"
+   ],
+   "never": [
+    "send a change that wasn’t asked for",
+    "send a change that already stands",
+    "call a release activated before it is read back"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "run-scenario-circuit",
+   "word": "Case runner",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-release-request.v1"
+   ],
+   "produces": [
+    "scenario-run.v1"
+   ],
+   "serves": [
+    "see-changes",
+    "already-stands",
+    "release-providers",
+    "go-on",
+    "cases-first",
+    "someone-elses",
+    "something-first",
+    "not-prepared"
+   ],
+   "given": [
+    "the saved circuit and its cases"
+   ],
+   "when": [
+    "a press begins, or a receipt fills in the next change"
+   ],
+   "then": [
+    "each case that fails is named",
+    "a circuit that prepares providers writes each change its receipts allow"
+   ],
+   "never": [
+    "change a case so that it passes",
+    "declare anything"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "run-reads",
+   "word": "Receipts read",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-release-request.v1"
+   ],
+   "produces": [
+    "declared-change-receipt.v1",
+    "author-provider-result.v1"
+   ],
+   "serves": [
+    "see-changes",
+    "already-stands",
+    "go-on",
+    "someone-elses",
+    "something-first",
+    "not-prepared"
+   ],
+   "given": [
+    "the engineer’s own runs, as the estate kept them"
+   ],
+   "when": [
+    "a press begins"
+   ],
+   "then": [
+    "each finished run comes back with the digest of what it was asked and what it applied",
+    "a run started in the last ten minutes and not finished says so"
+   ],
+   "never": [
+    "start a run",
+    "read another person’s runs"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "prepare-capability-declaration",
+   "word": "Declaration writer",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-release-request.v1"
+   ],
+   "produces": [
+    "prepare-capability-declaration-result.v1"
+   ],
+   "serves": [
+    "see-changes",
+    "already-stands",
+    "publish",
+    "activate",
+    "go-on",
+    "someone-elses",
+    "something-first",
+    "not-prepared"
+   ],
+   "given": [
+    "the saved feature and the circuit compiled from it"
+   ],
+   "when": [
+    "a project releases its own circuit"
+   ],
+   "then": [
+    "the declaration, its selection and its feature come back as three changes",
+    "what stands under the ID comes back with them"
+   ],
+   "never": [
+    "write a change over a declaration the engineer didn’t name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "apply-declared-change",
+   "word": "Change writer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-release-request.v1"
+   ],
+   "produces": [
+    "declared-change-receipt.v1"
+   ],
+   "serves": [
+    "publish",
+    "release-providers",
+    "activate",
+    "go-on",
+    "stop-first",
+    "not-as-published"
+   ],
+   "given": [
+    "one change, exactly as it was listed"
+   ],
+   "when": [
+    "it is the first that doesn’t stand, and its press was made"
+   ],
+   "then": [
+    "the change is applied whole or not at all",
+    "its receipt is kept with the run"
+   ],
+   "never": [
+    "apply two changes in one run",
+    "apply part of a change"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "author-provider",
+   "word": "Provider review",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-release-request.v1"
+   ],
+   "produces": [
+    "author-provider-result.v1"
+   ],
+   "serves": [
+    "release-providers"
+   ],
+   "given": [
+    "a provider’s proposal, level by level"
+   ],
+   "when": [
+    "Publish is pressed and the provider hasn’t been reviewed"
+   ],
+   "then": [
+    "the provider is reviewed, or what is missing is named"
+   ],
+   "never": [
+    "store or declare the provider it reviews"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "read-declared-capability-document",
+   "word": "Selected declaration read",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-release-request.v1"
+   ],
+   "produces": [
+    "read-declared-capability-document-result.v1"
+   ],
+   "serves": [
+    "activate",
+    "not-as-published"
+   ],
+   "given": [
+    "the ID that was activated"
+   ],
+   "when": [
+    "every change of it is applied"
+   ],
+   "then": [
+    "the declaration the estate now runs comes back whole"
+   ],
+   "never": [
+    "change what is selected"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

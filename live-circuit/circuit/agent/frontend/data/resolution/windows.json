@@ -151,6 +151,16 @@
    }
   },
   {
+   "id": "release",
+   "word": "Release",
+   "glyph": "release",
+   "kind": "tool",
+   "least": {
+    "w": 260,
+    "h": 120
+   }
+  },
+  {
    "id": "proof",
    "word": "Kernel proof",
    "glyph": "layers",
@@ -276,7 +286,8 @@
               "id": "bottom",
               "group": [
                "changes",
-               "contracts"
+               "contracts",
+               "release"
               ],
               "on": "changes"
              }
@@ -382,7 +393,8 @@
            "id": "run",
            "group": [
             "scenario",
-            "contracts"
+            "contracts",
+            "release"
            ],
            "on": "scenario"
           }
@@ -483,7 +495,8 @@
            "id": "run",
            "group": [
             "scenario",
-            "contracts"
+            "contracts",
+            "release"
            ],
            "on": "scenario"
           }

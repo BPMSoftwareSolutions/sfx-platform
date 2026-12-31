@@ -208,6 +208,11 @@ The saved project, an assembled software manifest and an active estate
 declaration are three different results. Decide which one the caller needs.
 For a shared capability, carry the approved source through these checks.
 
+For a circuit that is one decision, or for providers the project writes, press
+[**Release**](../coding-agent/projects/README.md#release-a-project-to-the-estate) in the project's bar.
+It does steps 2 and 4: it writes the declaration, sends each change in order, passes each
+receipt's digest to the next change and reads back what the estate runs. Steps 1, 3 and 5 stay yours.
+
 1. **Check ownership again.** Confirm the intended namespace and unused identity
    through authorized estate reads. If it exists, stop the creation path and
    [compare the existing declaration](estate-capability-lifecycle.md#2-open-the-owning-scenario-in-project-code).
@@ -232,7 +237,8 @@ For a shared capability, carry the approved source through these checks.
    traces. Bind the consumer to that revision and run through its actual entry
    point. Verify the returned value and any effects. Record each result and
    [leave a handoff](estate-capability-lifecycle.md#handoff-checklist) with
-   the project, revisions, evidence and outstanding checks.
+   the project, revisions, evidence and outstanding checks. **Copy the receipts**
+   in Release gives the table of changes, runs and digests.
 
 The [MongoDB release record](mongodb-document-store-2026-12-30.md#publish-and-activate-the-two-documents)
 shows how to compare publication bytes with a selected document when the

@@ -1,0 +1,226 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-release-request.v1.json",
+ "title": "What a release is asked",
+ "description": "What was pressed, the circuit as it is saved, and the receipts held so far.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "asks",
+  "project",
+  "circuit",
+  "over",
+  "receipts",
+  "written"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-release-request.v1"
+  },
+  "asks": {
+   "type": "string",
+   "enum": [
+    "look",
+    "publish",
+    "activate"
+   ],
+   "description": "look when I press See the changes, publish when I press Publish, activate when I press Activate."
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,120}$",
+   "description": "The project that is open."
+  },
+  "circuit": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "title",
+    "digest",
+    "cases"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]{1,120}$"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "cases": {
+     "type": "array",
+     "maxItems": 500,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "dependencyDigest",
+       "providerDigest",
+       "replaces"
+      ],
+      "properties": {
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       },
+       "dependencyDigest": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "providerDigest": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "replaces": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "description": "Its circuit as it is saved: its name, its digest, and each case with the digests that case starts from."
+  },
+  "over": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "What stands under my ID that I said to release over. Nothing unless I pressed Release over it."
+  },
+  "receipts": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "maxItems": 2000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "run",
+     "at",
+     "input",
+     "change",
+     "said",
+     "state",
+     "of",
+     "rows"
+    ],
+    "properties": {
+     "run": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "input": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "change": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 128
+     },
+     "said": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 128
+     },
+     "state": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "of": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 200
+     },
+     "rows": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+       "type": "object"
+      }
+     }
+    }
+   },
+   "description": "The receipts held so far. Nothing before they are read."
+  },
+  "written": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "stands",
+    "changes"
+   ],
+   "properties": {
+    "stands": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 120
+    },
+    "changes": {
+     "type": "array",
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "input"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string",
+        "maxLength": 40
+       },
+       "input": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     }
+    }
+   },
+   "description": "What stands under my ID and the changes written for it, from the turn before this one."
+  }
+ }
+}

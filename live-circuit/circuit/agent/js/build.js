@@ -1185,6 +1185,18 @@ export function buildResult(D, s) {
     handled: handledOf(s) };
 }
 
+/**
+ * What a release sends from the open project, as it stands: its circuit and its feature, each case that fails on it, how many inputs no
+ * outcome decides, and one of its cases run on an input the release fills in. Nothing until the feature compiles. @param {any} D @param {any} s
+ */
+export function releaseOf(D, s) {
+  const b = s.build;
+  if (!b?.spec || b.conflict) return null;
+  const Dp = projectData(D, b.project), src = worldOf(Dp, workOf(b))[b.spec.id], cases = src?.examples ?? [];
+  return src && { title: b.name, feature: b.feature, circuit: circuitOf(src), cases, run: (/** @type {any} */ f) => runOf(Dp, src, f),
+    proved: () => ({ failed: cases.filter((/** @type {any} */ f) => !runOf(Dp, src, f).holds).map((/** @type {any} */ f) => f.label), open: missingCoverage(Dp, projectCoverage(Dp, src)) }) };
+}
+
 // ------------------------------------------------------------------ the presses
 
 /**

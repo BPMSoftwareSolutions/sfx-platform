@@ -35,7 +35,7 @@ caller provider: [Contract uses on staging](contract-uses-2026-12-30.md). The di
 | [open-project-version.feature](../../tools/page-circuits/features/open-project-version.feature) | [09996388](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=09996388-4481-6755-d575-308e36b3ee05) | 12 of 12 |
 | [arrange-my-projects.feature](../../tools/page-circuits/features/arrange-my-projects.feature) | [421c6eae](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=421c6eae-025a-4c1c-51e5-0df43e52cbef) | 9 of 9 |
 | [mongodb-project-providers.feature](../../tools/page-circuits/features/mongodb-project-providers.feature), which writes the four providers' declarations | [443b6853](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=443b6853-8277-ca63-320b-d26ed62d568d) | 7 of 7 |
-| [prepare-capability-declaration.feature](../../tools/page-circuits/features/prepare-capability-declaration.feature), which now releases a circuit over MongoDB too | [8ecd3dde](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8ecd3dde-4eb2-f637-7325-61ba56134ad5) | 8 of 8 |
+| [prepare-capability-declaration.feature](../../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature), which now releases a circuit over MongoDB too | [8ecd3dde](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8ecd3dde-4eb2-f637-7325-61ba56134ad5) | 8 of 8 |
 
 The shared engine's coverage rule, run locally, finds no gap and no unbounded input in any of them. In Project code, each
 provider of the first three is bound to its declaration in the estate, and their cases were run again after that.
