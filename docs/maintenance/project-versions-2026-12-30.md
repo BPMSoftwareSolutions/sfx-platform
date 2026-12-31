@@ -21,12 +21,11 @@ archived, a test or a draft. The API catalogue, the API host and the runtime ker
 
 | Collection | What it holds |
 | --- | --- |
-| `project_documents` | Each file once, as its exact bytes, under its digest |
-| `project_manifests` | The file list of a version, in the order of its paths |
-| `project_revisions` | A version: its file list, and the version it came from |
+| `project_documents` | Each file once, as its exact bytes, under its digest. The file list of a version and the version itself, which names the one it came from, are documents here too, under their own digests |
 | `project_heads` | One for each project: the version it stands at, and what was said of it |
 
-Every record is under the person who ran the capability. `contract_edges` is a later phase.
+Every record is under the person who ran the capability. The next release added `contract_edges`, and revised `keep-project-version` and the
+caller provider: [Contract uses on staging](contract-uses-2026-12-30.md). The digests below are this release's.
 
 ## Source and cases
 

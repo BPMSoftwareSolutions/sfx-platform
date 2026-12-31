@@ -195,7 +195,12 @@ export function settled(L, lay, mode, present, active = null) {
   const M = L.modes[mode], a = copy(lay.modes[mode] ?? M.arrangement), drawn = new Set(present);
   for (const win of [...held(a)]) if (windowOf(L, win)?.many && !drawn.has(win)) { detach(a, win, M.home); delete a.was[win]; }
   const have = held(a);
-  for (const win of present) if (!have.has(win)) { if (!find(a, M.home)?.n.group) put(L, a, win, 'root', 'right'); else put(L, a, win, M.home, 'centre'); }
+  // A window added since the engineer arranged this mode goes to the group the mode gives it, or under the first one where that group is gone.
+  for (const win of present) if (!have.has(win)) {
+    const given = holding(M.arrangement, win)?.n.id, home = !!find(a, M.home)?.n.group;
+    if (given && find(a, given)?.n.group) put(L, a, win, given, 'centre');
+    else put(L, a, win, home ? M.home : 'root', home ? (given && given !== M.home ? 'bottom' : 'centre') : 'right');
+  }
   if (active) { const g = holding(a, active)?.n; if (g) g.on = active; }
   for (const x of nodes(a.root)) if (x.n.group && (!x.n.on || !drawn.has(x.n.on))) x.n.on = x.n.group.find((/** @type {string} */ w) => drawn.has(w)) ?? x.n.group[0] ?? null;
   return a;

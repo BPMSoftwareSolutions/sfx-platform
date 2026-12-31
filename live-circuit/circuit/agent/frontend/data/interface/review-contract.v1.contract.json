@@ -1,0 +1,187 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A contract is followed to the circuits that take or return it, what calls them, and the fixtures that would show a change broke one.",
+ "feature": "frontend/data/interface/review-contract.v1.feature",
+ "service": {
+  "id": "review-contract",
+  "title": "Review a contract before I change it",
+  "consumer": "An engineer",
+  "goal": "I change a contract knowing what it reaches.",
+  "surface": "The Contracts window of an open project, beside its files in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page finds each use in the project’s own files and follows the contract. It does the same in a project whose uses aren’t kept yet. No run starts.",
+    "by": [
+     "ide-js",
+     "relate-project-files"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "One estate capability finds the uses kept with the versions of the engineer’s other projects. A project without them is read as it is saved.",
+    "by": [
+     "find-contract-uses",
+     "read-agent-project"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its page and the estate capability realize two sides of this contract. Where they deploy is not settled by it."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Contracts window",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "contract-relationships.v1",
+    "find-contract-uses-result.v1",
+    "agent-project-code.v1"
+   ],
+   "produces": [
+    "contract-review-request.v1",
+    "contract-review.v1"
+   ],
+   "serves": [
+    "list-contracts",
+    "choose-contract",
+    "through-calls",
+    "not-known",
+    "two-definitions",
+    "other-projects",
+    "not-kept-yet",
+    "others-unread",
+    "nothing-yet",
+    "contract-gone",
+    "files-unread"
+   ],
+   "given": [
+    "the open project, as its files are saved"
+   ],
+   "when": [
+    "Contracts, a contract, or In my other projects is pressed"
+   ],
+   "then": [
+    "the window shows what uses the contract, and each use opens the place that says so",
+    "what isn’t known is named"
+   ],
+   "never": [
+    "start a run to open the window or choose a contract",
+    "count a fixture for a circuit it doesn’t name"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "relate-project-files",
+   "word": "Relationship reader",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "contract-review-request.v1"
+   ],
+   "produces": [
+    "contract-relationships.v1"
+   ],
+   "serves": [
+    "list-contracts",
+    "choose-contract",
+    "through-calls",
+    "not-known",
+    "two-definitions",
+    "other-projects",
+    "not-kept-yet",
+    "others-unread",
+    "nothing-yet",
+    "contract-gone",
+    "files-unread"
+   ],
+   "given": [
+    "the texts of the project’s files"
+   ],
+   "when": [
+    "a contract is reviewed"
+   ],
+   "then": [
+    "every use comes back with its file, its digest and its place"
+   ],
+   "never": [
+    "guess a use the files don’t say"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "find-contract-uses",
+   "word": "Finder in other projects",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "contract-review-request.v1"
+   ],
+   "produces": [
+    "find-contract-uses-result.v1"
+   ],
+   "serves": [
+    "other-projects",
+    "not-kept-yet",
+    "others-unread"
+   ],
+   "given": [
+    "the uses kept with each version of the engineer’s projects"
+   ],
+   "when": [
+    "the engineer presses In my other projects"
+   ],
+   "then": [
+    "each project says what uses the contract at the version it stands at",
+    "a project whose uses aren’t kept says so"
+   ],
+   "never": [
+    "return another person’s projects",
+    "run anything in a file"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "tools/page-circuits/features/find-contract-uses.feature holds its cases, and each ran on the frontend kernel."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Project files read",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "contract-review-request.v1"
+   ],
+   "produces": [
+    "agent-project-code.v1"
+   ],
+   "serves": [
+    "not-kept-yet"
+   ],
+   "given": [
+    "the engineer’s projects whose uses aren’t kept with their version"
+   ],
+   "when": [
+    "In my other projects is pressed"
+   ],
+   "then": [
+    "each is answered as it is saved, so the contract can be reviewed in it"
+   ],
+   "never": [
+    "answer another person’s project",
+    "say a project that can’t be read uses nothing"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

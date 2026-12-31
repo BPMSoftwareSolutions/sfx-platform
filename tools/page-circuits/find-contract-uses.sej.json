@@ -1,0 +1,412 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/find-contract-uses.sej.json",
+ "feature": "tools/page-circuits/features/find-contract-uses.feature",
+ "module": {
+  "sources": {
+   "find-contract-uses": {
+    "id": "find-contract-uses",
+    "intent": "Each project is read at the version it stands at. A use names the file, its digest and the place that says so. A project whose uses aren't kept with that version is named as not known, and so is how much its own files leave open. Nothing is guessed. The person is whoever runs this. Nobody can name s",
+    "given": [
+     {"name":"contract","type":"string","schema":{"type":"string","pattern":"^[-._:/A-Za-z0-9]{1,200}$"}},
+     {"name":"branch","type":"string","schema":{"type":"string","pattern":"^[-a-z0-9]{1,40}$"}},
+     {"name":"without","type":"string, null","schema":{"type":["string","null"],"pattern":"^[-A-Za-z0-9]{1,80}$"}}
+    ],
+    "steps": [
+     {
+      "name": "caller",
+      "provider": "sfx-mongodb-project-caller-port.v1",
+      "expression": {"op":"object","fields":{"capability":{"op":"literal","value":"find-contract-uses"}}}
+     },
+     {
+      "name": "checked",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "known": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"caller.answered"},"right":{"op":"literal","value":true}},
+         "then": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"caller.people"},"right":{"op":"literal","value":1}},
+          "then": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"caller.person"}},"right":{"op":"literal","value":"string"}},
+          "else": {"op":"literal","value":false}
+         },
+         "else": {"op":"literal","value":false}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "status": {"op":"if","when":{"op":"path","from":"known","path":""},"then":{"op":"literal","value":"READY"},"else":{"op":"literal","value":"REFUSED"}},
+         "code": {
+          "op": "if",
+          "when": {"op":"path","from":"known","path":""},
+          "then": {"op":"literal","value":null},
+          "else": {"op":"literal","value":"PROJECT_CALLER_NOT_CONFIRMED"}
+         },
+         "person": {"op":"if","when":{"op":"path","from":"known","path":""},"then":{"op":"path","path":"caller.person"},"else":{"op":"literal","value":null}}
+        }
+       }
+      }
+     },
+     {
+      "name": "found",
+      "provider": "sfx-mongodb-project-uses-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"checked.status"},"right":{"op":"literal","value":"READY"}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "person": {"op":"path","path":"checked.person"},
+        "branch": {"op":"path","path":"branch"},
+        "contract": {"op":"path","path":"contract"},
+        "without": {"op":"path","path":"without"}
+       }
+      }
+     },
+     {
+      "name": "answered",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "read": {"op":"equals","left":{"op":"path","path":"found.answered"},"right":{"op":"literal","value":true}},
+        "projects": {"op":"if","when":{"op":"path","from":"read","path":""},"then":{"op":"path","path":"found.projects"},"else":{"op":"array","items":[]}},
+        "status": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"checked.status"},"right":{"op":"literal","value":"READY"}},
+         "then": {
+          "op": "if",
+          "when": {"op":"path","from":"read","path":""},
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "some",
+            "from": {"op":"path","from":"projects","path":""},
+            "as": "p",
+            "where": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"p","path":"uses"}},"right":{"op":"literal","value":0}}
+           },
+           "then": {"op":"literal","value":"FOUND"},
+           "else": {"op":"literal","value":"NOT_USED"}
+          },
+          "else": {"op":"literal","value":"UNAVAILABLE"}
+         },
+         "else": {"op":"literal","value":"REFUSED"}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"find-contract-uses-result.v1"},
+         "status": {"op":"path","from":"status","path":""},
+         "code": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"REFUSED"}},
+          "then": {"op":"path","path":"checked.code"},
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"UNAVAILABLE"}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"found.code"}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"path","path":"found.code"},
+            "else": {"op":"literal","value":"MONGODB_NOT_CONFIRMED"}
+           },
+           "else": {"op":"literal","value":null}
+          }
+         },
+         "contract": {"op":"path","path":"contract"},
+         "projects": {"op":"if","when":{"op":"path","from":"read","path":""},"then":{"op":"path","from":"projects","path":""},"else":{"op":"literal","value":null}},
+         "more": {"op":"if","when":{"op":"path","from":"read","path":""},"then":{"op":"path","path":"found.more"},"else":{"op":"literal","value":false}}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {"id":"FOUND","classification":"success","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"FOUND"}}},
+     {
+      "id": "NOT_USED",
+      "classification": "success",
+      "when": {"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"NOT_USED"}}
+     },
+     {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"REFUSED"}}},
+     {
+      "id": "UNAVAILABLE",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answered.status"},"right":{"op":"literal","value":"UNAVAILABLE"}}
+     }
+    ],
+    "examples": [
+     {
+      "label": "Used in one of two projects",
+      "given": {"contract":"check-saved-project-result.v1","branch":"main","without":null},
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "found": {
+        "answered": true,
+        "projects": [
+         {
+          "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+          "version": "sha256:12fef0bfc9a11b0c1e33d1dce793fb91c0f894398d4602cff75b2161351cf31f",
+          "generation": 1,
+          "at": "2026-12-31T01:58:01.078Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         },
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "version": "sha256:3a53dac36854fe90ce0be12d97cf9e9521e4785adcd01e789f377f129054ec25",
+          "generation": 2,
+          "at": "2026-12-31T01:57:48.602Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 2,
+          "uses": [
+           {
+            "relation": "returns",
+            "id": "check-saved-project",
+            "of": "check-saved-project",
+            "file": "features/check-saved-project.feature",
+            "digest": "sha256:bbbe67abe171af7f3afad46c8405d20e1399ed49f1151a66825432fbcf13e0c1",
+            "at": "line:17",
+            "form": null,
+            "defined": null
+           }
+          ]
+         }
+        ],
+        "more": false
+       }
+      },
+      "expect": {
+       "outcome": "FOUND",
+       "check": {
+        "status": "FOUND",
+        "code": null,
+        "projects": [
+         {
+          "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+          "version": "sha256:12fef0bfc9a11b0c1e33d1dce793fb91c0f894398d4602cff75b2161351cf31f",
+          "generation": 1,
+          "at": "2026-12-31T01:58:01.078Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         },
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "version": "sha256:3a53dac36854fe90ce0be12d97cf9e9521e4785adcd01e789f377f129054ec25",
+          "generation": 2,
+          "at": "2026-12-31T01:57:48.602Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 2,
+          "uses": [
+           {
+            "relation": "returns",
+            "id": "check-saved-project",
+            "of": "check-saved-project",
+            "file": "features/check-saved-project.feature",
+            "digest": "sha256:bbbe67abe171af7f3afad46c8405d20e1399ed49f1151a66825432fbcf13e0c1",
+            "at": "line:17",
+            "form": null,
+            "defined": null
+           }
+          ]
+         }
+        ],
+        "more": false
+       }
+      }
+     },
+     {
+      "label": "Used nowhere",
+      "given": {"contract":"nobody-uses-this.v1","branch":"main","without":null},
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "found": {
+        "answered": true,
+        "projects": [
+         {
+          "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+          "version": "sha256:12fef0bfc9a11b0c1e33d1dce793fb91c0f894398d4602cff75b2161351cf31f",
+          "generation": 1,
+          "at": "2026-12-31T01:58:01.078Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         },
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "version": "sha256:3a53dac36854fe90ce0be12d97cf9e9521e4785adcd01e789f377f129054ec25",
+          "generation": 2,
+          "at": "2026-12-31T01:57:48.602Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         }
+        ],
+        "more": false
+       }
+      },
+      "expect": {
+       "outcome": "NOT_USED",
+       "check": {
+        "status": "NOT_USED",
+        "code": null,
+        "projects": [
+         {
+          "project": "45ae1c57-646e-03e0-f683-9e305bf1f3f1",
+          "version": "sha256:12fef0bfc9a11b0c1e33d1dce793fb91c0f894398d4602cff75b2161351cf31f",
+          "generation": 1,
+          "at": "2026-12-31T01:58:01.078Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         },
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "version": "sha256:3a53dac36854fe90ce0be12d97cf9e9521e4785adcd01e789f377f129054ec25",
+          "generation": 2,
+          "at": "2026-12-31T01:57:48.602Z",
+          "known": true,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         }
+        ],
+        "more": false
+       }
+      }
+     },
+     {
+      "label": "A version kept without its uses",
+      "given": {"contract":"check-saved-project-result.v1","branch":"main","without":"45ae1c57-646e-03e0-f683-9e305bf1f3f1"},
+      "answers": {
+       "caller": {"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},
+       "found": {
+        "answered": true,
+        "projects": [
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "version": "sha256:c2311d5c7aaea9350faf0015aa956d65bcbc56726d19bbe5181f5f425867f869",
+          "generation": 3,
+          "at": "2026-12-31T01:58:01.252Z",
+          "known": false,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         }
+        ],
+        "more": false
+       }
+      },
+      "expect": {
+       "outcome": "NOT_USED",
+       "check": {
+        "status": "NOT_USED",
+        "code": null,
+        "projects": [
+         {
+          "project": "d216a021-544d-8359-2853-07957657de81",
+          "version": "sha256:c2311d5c7aaea9350faf0015aa956d65bcbc56726d19bbe5181f5f425867f869",
+          "generation": 3,
+          "at": "2026-12-31T01:58:01.252Z",
+          "known": false,
+          "open": 0,
+          "fixtures": 0,
+          "uses": []
+         }
+        ],
+        "more": false
+       }
+      }
+     },
+     {
+      "label": "Two people at once",
+      "given": {"contract":"check-saved-project-result.v1","branch":"main","without":null},
+      "answers": {"caller":{"answered":true,"people":2,"person":"00000000-0000-4000-8000-000000000001"}},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","code":"PROJECT_CALLER_NOT_CONFIRMED","projects":null,"more":false}}
+     },
+     {
+      "label": "No answer",
+      "given": {"contract":"check-saved-project-result.v1","branch":"main","without":null},
+      "answers": {"caller":{"answered":true,"people":1,"person":"00000000-0000-4000-8000-000000000001"},"found":{"answered":false,"code":"MONGODB_NOT_REACHED"}},
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","code":"MONGODB_NOT_REACHED","projects":null,"more":false}}
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","code","contract","projects","more"],
+     "properties": {
+      "contractId": {"const":"find-contract-uses-result.v1"},
+      "status": {"enum":["FOUND","NOT_USED","REFUSED","UNAVAILABLE"]},
+      "code": {"type":["string","null"]},
+      "contract": {"type":"string"},
+      "projects": {
+       "type": ["array","null"],
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["project","version","generation","at","known","open","fixtures","uses"],
+        "properties": {
+         "project": {"type":"string","minLength":1},
+         "version": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+         "generation": {"type":"integer","minimum":0},
+         "at": {"type":["string","null"]},
+         "known": {"type":"boolean"},
+         "open": {"type":"integer","minimum":0},
+         "fixtures": {"type":"integer","minimum":0},
+         "uses": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["relation","id","of","file","digest","at","form","defined"],
+           "properties": {
+            "relation": {"enum":["takes","returns","defines"]},
+            "id": {"type":"string","minLength":1},
+            "of": {"type":["string","null"]},
+            "file": {"type":"string","minLength":1},
+            "digest": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+            "at": {"type":"string","minLength":1},
+            "form": {"enum":["schema","fields",null]},
+            "defined": {"type":["string","null"],"pattern":"^sha256:[0-9a-f]{64}$"}
+           }
+          }
+         }
+        }
+       }
+      },
+      "more": {"type":"boolean"}
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {"find-contract-uses":{"says":"findContractUses","source":"find-contract-uses","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}}
+  },
+  "original": {
+   "kind": "library",
+   "call": "findContractUses",
+   "async": true,
+   "out": {"findContractUses":"find-contract-uses"},
+   "construct": [
+    {
+     "port": "find-contract-uses",
+     "type": "function",
+     "params": [{"name":"contract","mode":"value"},{"name":"branch","mode":"value"},{"name":"without","mode":"value"}]
+    }
+   ]
+  }
+ }
+}

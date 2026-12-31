@@ -366,7 +366,7 @@ The product has five architecture components. There are no others.
 | Component | Owns | Built and deployed as |
 | --- | --- | --- |
 | Estate database | Declarations | A cloud database |
-| Identity database | Identity, runs and evidence, and a project's documents, kept and read by digest through `project-store` (owner's decision, 2026-12-23; [the invariant](#project-documents-in-identity)). MongoDB is its store for a project's versions and for what its owner says of it (owner's decision, 2026-12-30) | A cloud SQL database, with a MongoDB database for project documents |
+| Identity database | Identity, runs and evidence, and a project's documents, kept and read by digest through `project-store` (owner's decision, 2026-12-23; [the invariant](#project-documents-in-identity)). MongoDB is its store for a project's versions, for the contract uses read from them, and for what its owner says of it (owner's decisions, 2026-12-30) | A cloud SQL database, with a MongoDB database for project documents |
 | SFX platform, the consumer | The front end: hosted browser, desktop, installed CLI and installer publication | sfx-platform; the browser front end runs on sidefx-web-staging |
 | API host | The declared SideFX API handles authentication, admission, transport, results and event streams | sfx-api on Google Kubernetes Engine in staging |
 | Runtime kernel, the SDA (scenario-driven architecture) kernel | Execution of admitted mechanics and declared provider profiles in its conformant languages: Node, Python, C# and Java | The GKE API image |

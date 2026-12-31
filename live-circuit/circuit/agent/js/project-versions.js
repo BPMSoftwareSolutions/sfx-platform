@@ -9,6 +9,7 @@ import { icon } from '../../workbench/js/lens.js';
 import { openSej } from '../../kernel/js/open-sej.js';
 import { W } from './data.js';
 import { addressOf } from './frontend.js';
+import { usesOf } from './contract-uses.js';
 
 const words = W.frontendIde.projects.versions, codeOf = (/** @type {any} */ err) => String(err?.message ?? err);
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -102,7 +103,7 @@ export function projectVersions(on) {
       'ide-js': gives(async (step) => { const { ok, says } = await on.holder.request(step.asked); return { says: ok ? null : says }; }),
       'run-reads': gives(async (step) => ({ answers: await answers(step.project, asks === 'list' ? 12 : 1) })),
       'keep-project-version': gives(async (step) => {
-        const send = new Set(step.sends), request = { ...step.request, files: step.request.files.map((/** @type {any} */ f) => ({ ...f, text: send.has(f.path) ? texts[f.path] : null })) };
+        const send = new Set(step.sends), uses = await usesOf(id, texts).catch(() => null), request = { ...step.request, ...(uses ? { uses } : {}), files: step.request.files.map((/** @type {any} */ f) => ({ ...f, text: send.has(f.path) ? texts[f.path] : null })) };
         const o = await ran('keep-project-version-result.v1', hostAdmissionOf('keep-project-version', ns, request));
         return { code: o.code, status: o.status, version: o.version, missing: o.missing, stands: o.stands && { version: o.stands.version, generation: o.stands.generation } };
       }),

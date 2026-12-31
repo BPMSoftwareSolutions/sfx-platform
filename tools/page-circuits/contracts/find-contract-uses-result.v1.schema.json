@@ -1,0 +1,153 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/find-contract-uses-result.v1.json",
+ "title": "Each project at the version it stands at, what uses the contract in it, and whether its uses are known.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "contract",
+  "projects",
+  "more"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "find-contract-uses-result.v1"
+  },
+  "status": {
+   "enum": [
+    "FOUND",
+    "NOT_USED",
+    "REFUSED",
+    "UNAVAILABLE"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "contract": {
+   "type": "string"
+  },
+  "projects": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "project",
+     "version",
+     "generation",
+     "at",
+     "known",
+     "open",
+     "fixtures",
+     "uses"
+    ],
+    "properties": {
+     "project": {
+      "type": "string",
+      "minLength": 1
+     },
+     "version": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "generation": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "known": {
+      "type": "boolean"
+     },
+     "open": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "fixtures": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "uses": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "relation",
+        "id",
+        "of",
+        "file",
+        "digest",
+        "at",
+        "form",
+        "defined"
+       ],
+       "properties": {
+        "relation": {
+         "enum": [
+          "takes",
+          "returns",
+          "defines"
+         ]
+        },
+        "id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "of": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "digest": {
+         "type": "string",
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "at": {
+         "type": "string",
+         "minLength": 1
+        },
+        "form": {
+         "enum": [
+          "schema",
+          "fields",
+          null
+         ]
+        },
+        "defined": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "more": {
+   "type": "boolean"
+  }
+ }
+}

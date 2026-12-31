@@ -129,6 +129,82 @@
     "TAKEN": "{project} took {n} of {name}’s files, but the draft couldn’t be archived ({code})."
    }
   },
+  "contracts": {
+   "window": "contracts",
+   "title": "Contracts",
+   "about": "See each contract this project uses, and what a change to one reaches.",
+   "reading": "Reading the project’s files…",
+   "contract": "Contract",
+   "takenBy": "Circuits that take it",
+   "returnedBy": "Circuits that return it",
+   "choose": "See what uses {contract}",
+   "none": "No circuit in this project uses a contract yet.",
+   "gone": "Nothing in this project uses {contract} any more.",
+   "all": "All contracts",
+   "uses": {
+    "one": "{n} circuit or provider uses it.",
+    "many": "{n} circuits and providers use it."
+   },
+   "again": {
+    "one": "After a change, run {n} fixture again.",
+    "many": "After a change, run {n} fixtures again."
+   },
+   "noneAgain": "No fixture names any of them, so nothing here would show that a change broke one.",
+   "circuits": "Circuits",
+   "takes": "Takes it",
+   "returns": "Returns it",
+   "opens": "Open {file} where it says so",
+   "fixtures": {
+    "one": "{n} fixture names it",
+    "many": "{n} fixtures name it"
+   },
+   "noFixture": "No fixture names it.",
+   "inside": "No fixture names it. It runs inside {by}.",
+   "providers": "Providers",
+   "callers": "Reached through a call",
+   "outside": "Not in this project",
+   "calls": "Calls {to}",
+   "more": "Circuits more than three calls away aren’t followed.",
+   "defined": "Defined in",
+   "differs": "Two definitions",
+   "differsSays": "This contract has more than one definition, and they differ. Open each one below.",
+   "unknown": "Not known",
+   "unknownSays": "The project’s files leave these open, so more could use a contract than is shown here.",
+   "see": "Open it",
+   "gaps": {
+    "FILE_NOT_READ": "{of} couldn’t be read. {says}",
+    "NO_FEATURE": "{of} has no feature in this project, so the contracts it uses aren’t known.",
+    "other": "{of}: {says}"
+   },
+   "look": "In my other projects",
+   "lookAbout": "Find what uses it in your other projects. This starts one run. Press it again to read them again.",
+   "looking": "Looking in your other projects…",
+   "elsewhere": "In my other projects",
+   "openProject": "Open the project",
+   "version": "Version {n}",
+   "takesThere": "{id} takes it",
+   "returnsThere": "{id} returns it",
+   "nowhere": "None of your other projects uses it.",
+   "nowhereRead": "None of those that could be read uses it.",
+   "unanswered": "Your other projects couldn’t be looked in: {code}. What this project uses is still shown.",
+   "unread": "The project’s files couldn’t be read: {code}.",
+   "asSaved": "As it was saved at {at}",
+   "readingThem": "Reading projects as they are saved… {n} of {all}",
+   "fixturesThere": {
+    "one": "{n} fixture names them.",
+    "many": "{n} fixtures name them."
+   },
+   "noFixtureThere": "No fixture names them.",
+   "differsThere": "It defines this contract differently.",
+   "openThere": {
+    "one": "{n} thing in it isn’t known, and could use this contract too.",
+    "many": "{n} things in it aren’t known, and could use this contract too."
+   },
+   "notRead": {
+    "one": "{n} other project couldn’t be read, so what it uses isn’t known.",
+    "many": "{n} other projects couldn’t be read, so what they use isn’t known."
+   }
+  },
   "versions": {
    "about": "Keep a whole version of this project each time you pause, and go back to any of them.",
    "all": "Versions",

@@ -1,0 +1,73 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/contract-review-request.v1.json",
+ "title": "What to review: a contract, or the list of them",
+ "description": "The project as it is saved, the contract pressed, and the other projects to look in.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "files",
+  "contract",
+  "elsewhere",
+  "projects"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "contract-review-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,120}$",
+   "description": "The project that is open."
+  },
+  "files": {
+   "type": "array",
+   "maxItems": 2000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "digest"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "description": "Its features, circuits, fixtures and bindings, as they are saved."
+  },
+  "contract": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The contract I pressed. Nothing when I only opened the list."
+  },
+  "elsewhere": {
+   "type": "boolean",
+   "description": "Whether I pressed In my other projects."
+  },
+  "projects": {
+   "type": "array",
+   "maxItems": 2000,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   },
+   "description": "My other projects, without the archived ones."
+  }
+ }
+}

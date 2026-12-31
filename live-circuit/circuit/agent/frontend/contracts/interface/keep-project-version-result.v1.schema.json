@@ -102,6 +102,30 @@
      ]
     }
    }
+  },
+  "uses": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kept",
+    "code",
+    "facts"
+   ],
+   "properties": {
+    "kept": {
+     "type": "boolean"
+    },
+    "code": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "facts": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
   }
  }
 }

@@ -31,7 +31,12 @@
           },
           {"op":"object","fields":{"port":{"op":"literal","value":"sfx-mongodb-project-keep-port.v1"},"id":{"op":"literal","value":"sfx-mongodb-project-keep"}}},
           {"op":"object","fields":{"port":{"op":"literal","value":"sfx-mongodb-project-read-port.v1"},"id":{"op":"literal","value":"sfx-mongodb-project-read"}}},
-          {"op":"object","fields":{"port":{"op":"literal","value":"sfx-mongodb-project-head-port.v1"},"id":{"op":"literal","value":"sfx-mongodb-project-head"}}}
+          {"op":"object","fields":{"port":{"op":"literal","value":"sfx-mongodb-project-head-port.v1"},"id":{"op":"literal","value":"sfx-mongodb-project-head"}}},
+          {
+           "op": "object",
+           "fields": {"port":{"op":"literal","value":"sfx-mongodb-project-relate-port.v1"},"id":{"op":"literal","value":"sfx-mongodb-project-relate"}}
+          },
+          {"op":"object","fields":{"port":{"op":"literal","value":"sfx-mongodb-project-uses-port.v1"},"id":{"op":"literal","value":"sfx-mongodb-project-uses"}}}
          ]
         },
         "steps": {

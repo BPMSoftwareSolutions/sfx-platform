@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/find-contract-uses-request.v1.json",
+ "title": "Which contract, and which project to leave out.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "contract",
+  "branch",
+  "without"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "find-contract-uses-request.v1"
+  },
+  "contract": {
+   "type": "string",
+   "pattern": "^[-._:/A-Za-z0-9]{1,200}$",
+   "description": "The contract, by its whole name."
+  },
+  "branch": {
+   "type": "string",
+   "pattern": "^[-a-z0-9]{1,40}$",
+   "description": "The line of versions to look in, main unless I say otherwise."
+  },
+  "without": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[-A-Za-z0-9]{1,80}$",
+   "description": "A project to leave out, because I have it open."
+  }
+ }
+}

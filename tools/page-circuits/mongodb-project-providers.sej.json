@@ -6,9 +6,9 @@
   "sources": {
    "mongodb-project-providers": {
     "id": "mongodb-project-providers",
-    "intent": "There are four providers. One finds the person asking, one keeps documents, one reads documents and heads, and one moves a head. A change is offered only when the one before it has its receipt: the library, then the port, then the identity, then the binding. Preparing writes nothing. No connection o",
+    "intent": "There are six providers. One finds the person asking. Three keep documents, read them, and move a head. One keeps the uses of each contract, and one finds them. A change is offered only when the one before it has its receipt: the library, then the port, then the identity, then the binding. Preparing",
     "given": [
-     {"name":"operation","type":"string","schema":{"type":"string","enum":["caller","keep","read","head"]}},
+     {"name":"operation","type":"string","schema":{"type":"string","enum":["caller","keep","read","head","relate","uses"]}},
      {"name":"dependencyDigest","type":"string","schema":{"type":"string","pattern":"^([0-9a-f]{64})?$"}},
      {"name":"providerDigest","type":"string","schema":{"type":"string","pattern":"^([0-9a-f]{64})?$"}},
      {"name":"replaces","type":"string, null","schema":{"type":["string","null"],"pattern":"^[0-9a-f]{64}$"}}
@@ -24,7 +24,12 @@
          "op": "if",
          "when": {"op":"equals","left":{"op":"path","path":"operation"},"right":{"op":"literal","value":"keep"}},
          "then": {"op":"literal","value":true},
-         "else": {"op":"equals","left":{"op":"path","path":"operation"},"right":{"op":"literal","value":"head"}}
+         "else": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"operation"},"right":{"op":"literal","value":"head"}},
+          "then": {"op":"literal","value":true},
+          "else": {"op":"equals","left":{"op":"path","path":"operation"},"right":{"op":"literal","value":"relate"}}
+         }
         },
         "pid": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sfx-mongodb-project-"},{"op":"path","path":"operation"}]}},
         "port": {"op":"join","value":{"op":"array","items":[{"op":"path","from":"pid","path":""},{"op":"literal","value":"-port.v1"}]}},
@@ -38,7 +43,9 @@
            "caller": {"op":"literal","value":"Count the people with a run of this capability open now, and name the one"},
            "keep": {"op":"literal","value":"Keep a project's documents once each by address, with majority acknowledgement, in MongoDB"},
            "read": {"op":"literal","value":"Read a person's project heads and documents from MongoDB, checking each document's bytes against its digest"},
-           "head": {"op":"literal","value":"Move one project head from the version named to the next, or write named facts on heads, in MongoDB"}
+           "head": {"op":"literal","value":"Move one project head from the version named to the next, or write named facts on heads, in MongoDB"},
+           "relate": {"op":"literal","value":"Keep every use of a contract in one version of a project, once the version's own files say each of them, in MongoDB"},
+           "uses": {"op":"literal","value":"Find what takes, returns or defines one contract in the versions a person's projects stand at, in MongoDB"}
           }
          },
          "path": {"op":"path","path":"operation"}
@@ -51,7 +58,9 @@
            "caller": {"op":"literal","value":"The guard knows the one person asking, and nobody else's run is counted"},
            "keep": {"op":"literal","value":"A document already held is never written over"},
            "read": {"op":"literal","value":"Only what is held for this person is returned, and a changed document is said to be changed"},
-           "head": {"op":"literal","value":"Two writers never both move a project, and facts named by one never undo another's"}
+           "head": {"op":"literal","value":"Two writers never both move a project, and facts named by one never undo another's"},
+           "relate": {"op":"literal","value":"A use its file doesn't say is never kept, and an older version never takes the place of a newer one"},
+           "uses": {"op":"literal","value":"A project whose uses aren't kept with its version is said to be not known"}
           }
          },
          "path": {"op":"path","path":"operation"}
@@ -102,7 +111,17 @@
              "op": "if",
              "when": {"op":"equals","left":{"op":"path","path":"operation"},"right":{"op":"literal","value":"head"}},
              "then": {"op":"literal","value":"project_heads"},
-             "else": {"op":"literal","value":"project_documents, project_heads"}
+             "else": {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"path","path":"operation"},"right":{"op":"literal","value":"relate"}},
+              "then": {"op":"literal","value":"contract_edges"},
+              "else": {
+               "op": "if",
+               "when": {"op":"equals","left":{"op":"path","path":"operation"},"right":{"op":"literal","value":"uses"}},
+               "then": {"op":"literal","value":"contract_edges, project_heads"},
+               "else": {"op":"literal","value":"project_documents, project_heads"}
+              }
+             }
             }
            },
            "database": {"op":"literal","value":"default from sealed URI"},
@@ -129,7 +148,15 @@
         },
         "callerCode": {
          "op": "literal",
-         "value": "def _options(text):\n    import re\n    aliases = {'data source':'server','address':'server','addr':'server','network address':'server','initial catalog':'database','user id':'user','userid':'user','uid':'user'}\n    ignored = {'driver','encrypt','trustservercertificate','trust server certificate','connection timeout','connect timeout','persist security info','persistsecurityinfo','multipleactiveresultsets','multiple active result sets','application name','pooling','min pool size','max pool size','authentication','connectretrycount','connectretryinterval','applicationintent','packet size','integrated security','timeout','autocommit','readonly','attrs_before','encoding','ansi'}\n    item = re.compile(r'''\\s*([^;=]+?)\\s*=\\s*(\\{(?:[^}]|}})*\\}|\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*'|[^;]*)(?:\\s*;|$)''')\n    values = {}\n    pos = 0\n    text = text.strip().strip(';')\n    while pos < len(text):\n        found = item.match(text,pos)\n        if not found:\n            raise ValueError()\n        pos = found.end()\n        key = found[1].strip().lower()\n        if key in ignored:\n            continue\n        key = aliases.get(key,key)\n        if key in ('filedsn','savefile','dsn','tracefile','trace','host','port','trusted_connection','servercertificate','hostnameincertificate') or not re.fullmatch('[a-z][a-z0-9_ ]{0,60}',key) or key in values:\n            raise ValueError()\n        val = found[2].strip()\n        if len(val)>=2 and (val[0],val[-1]) in (('{','}'),(chr(34),chr(34)),(chr(39),chr(39))):\n            val = val[1:-1].replace(val[-1]*2,val[-1])\n        if chr(0) in val:\n            raise ValueError()\n        if ';' in val or val.startswith('{') or val != val.strip():\n            val = '{' + val.replace('}','}}') + '}'\n        values[key] = val\n    if not values.get('server') or not values.get('database') or not values.get('user'):\n        raise ValueError()\n    return values\n\ndef provide(opened):\n    context = opened.get('context') if isinstance(opened, dict) else None\n    context = context if isinstance(context, dict) else {}\n    state, stage = context.get('state'), 'REFERENCE'\n    def failed(code):\n        return dict(answered=False, code='PROJECT_CALLER_' + code, state=state)\n    try:\n        if opened.get('contractId') != 'vault-credential-result.v1' or opened.get('status') != 'READ' or type(opened.get('value')) is not str or not opened['value'].strip():\n            raise ValueError()\n        if context.get('credentialReference') != 'SFX_IDENTITY_DATABASE':\n            raise ValueError()\n        stage = 'REQUEST'\n        capability = context['request']['capability']\n        if capability not in ('keep-project-version', 'open-project-version', 'arrange-my-projects'):\n            raise ValueError()\n        stage = 'DRIVER'\n        import pyodbc\n        from contextlib import closing\n        if 'ODBC Driver 18 for SQL Server' not in pyodbc.drivers():\n            return failed('DRIVER_MISSING')\n        stage = 'FORMAT'\n        options = _options(opened['value'])\n        stage = 'CONNECT'\n        with closing(pyodbc.connect('DRIVER={ODBC Driver 18 for SQL Server};Encrypt=yes;TrustServerCertificate=no;', timeout=8, autocommit=True, **options)) as conn:\n            conn.timeout = 12\n            stage = 'READ'\n            with closing(conn.cursor()) as c:\n                c.execute('SET NOCOUNT ON; SELECT COUNT(DISTINCT r.principal_id), MAX(CONVERT(varchar(36), r.principal_id)) FROM evidence.run r WHERE r.namespace_id = ? AND r.capability_id = ? AND r.admitted_at > DATEADD(minute, -15, SYSDATETIMEOFFSET()) AND NOT EXISTS (SELECT 1 FROM evidence.run_completion c WHERE c.run_id = r.run_id)', 'sidefx:capabilities', capability)\n                people, person = c.fetchone()\n                return dict(answered=True, people=people, person=person, state=state)\n    except Exception:\n        return failed(stage + '_UNAVAILABLE')\n"
+         "value": "def _options(text):\n    import re\n    aliases = {'data source':'server','address':'server','addr':'server','network address':'server','initial catalog':'database','user id':'user','userid':'user','uid':'user'}\n    ignored = {'driver','encrypt','trustservercertificate','trust server certificate','connection timeout','connect timeout','persist security info','persistsecurityinfo','multipleactiveresultsets','multiple active result sets','application name','pooling','min pool size','max pool size','authentication','connectretrycount','connectretryinterval','applicationintent','packet size','integrated security','timeout','autocommit','readonly','attrs_before','encoding','ansi'}\n    item = re.compile(r'''\\s*([^;=]+?)\\s*=\\s*(\\{(?:[^}]|}})*\\}|\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*'|[^;]*)(?:\\s*;|$)''')\n    values = {}\n    pos = 0\n    text = text.strip().strip(';')\n    while pos < len(text):\n        found = item.match(text,pos)\n        if not found:\n            raise ValueError()\n        pos = found.end()\n        key = found[1].strip().lower()\n        if key in ignored:\n            continue\n        key = aliases.get(key,key)\n        if key in ('filedsn','savefile','dsn','tracefile','trace','host','port','trusted_connection','servercertificate','hostnameincertificate') or not re.fullmatch('[a-z][a-z0-9_ ]{0,60}',key) or key in values:\n            raise ValueError()\n        val = found[2].strip()\n        if len(val)>=2 and (val[0],val[-1]) in (('{','}'),(chr(34),chr(34)),(chr(39),chr(39))):\n            val = val[1:-1].replace(val[-1]*2,val[-1])\n        if chr(0) in val:\n            raise ValueError()\n        if ';' in val or val.startswith('{') or val != val.strip():\n            val = '{' + val.replace('}','}}') + '}'\n        values[key] = val\n    if not values.get('server') or not values.get('database') or not values.get('user'):\n        raise ValueError()\n    return values\n\ndef provide(opened):\n    context = opened.get('context') if isinstance(opened, dict) else None\n    context = context if isinstance(context, dict) else {}\n    state, stage = context.get('state'), 'REFERENCE'\n    def failed(code):\n        return dict(answered=False, code='PROJECT_CALLER_' + code, state=state)\n    try:\n        if opened.get('contractId') != 'vault-credential-result.v1' or opened.get('status') != 'READ' or type(opened.get('value')) is not str or not opened['value'].strip():\n            raise ValueError()\n        if context.get('credentialReference') != 'SFX_IDENTITY_DATABASE':\n            raise ValueError()\n        stage = 'REQUEST'\n        capability = context['request']['capability']\n        import re\n        if not re.fullmatch('[a-z][-a-z0-9]{0,79}', capability):\n            raise ValueError()\n        stage = 'DRIVER'\n        import pyodbc\n        from contextlib import closing\n        if 'ODBC Driver 18 for SQL Server' not in pyodbc.drivers():\n            return failed('DRIVER_MISSING')\n        stage = 'FORMAT'\n        options = _options(opened['value'])\n        stage = 'CONNECT'\n        with closing(pyodbc.connect('DRIVER={ODBC Driver 18 for SQL Server};Encrypt=yes;TrustServerCertificate=no;', timeout=8, autocommit=True, **options)) as conn:\n            conn.timeout = 12\n            stage = 'READ'\n            with closing(conn.cursor()) as c:\n                c.execute('SET NOCOUNT ON; SELECT COUNT(DISTINCT r.principal_id), MAX(CONVERT(varchar(36), r.principal_id)) FROM evidence.run r WHERE r.namespace_id = ? AND r.capability_id = ? AND r.admitted_at > DATEADD(minute, -15, SYSDATETIMEOFFSET()) AND NOT EXISTS (SELECT 1 FROM evidence.run_completion c WHERE c.run_id = r.run_id)', 'sidefx:capabilities', capability)\n                people, person = c.fetchone()\n                return dict(answered=True, people=people, person=person, state=state)\n    except Exception:\n        return failed(stage + '_UNAVAILABLE')\n"
+        },
+        "relatePart": {
+         "op": "literal",
+         "value": "_ENDS = ('scenario', 'capability', 'provider', 'fixture', 'contract')\n_RELATIONS = ('takes', 'returns', 'calls', 'uses', 'proves', 'defines')\n\ndef _end(value):\n    of = value['of']\n    if value['kind'] not in _ENDS or not _name(value['id']) or (of is not None and not _name(of)):\n        raise ValueError()\n    return dict(kind=value['kind'], id=value['id'], of=of)\n\ndef _name(value):\n    return isinstance(value, str) and 0 < len(value) <= 400\n\ndef _prepare(request):\n    pin, facts, seen = 'sha256:[0-9a-f]{64}', [], set()\n    if type(request['generation']) is not int or request['generation'] < 1 or len(request['facts']) > 5000 or type(request['open']) is not int or not 0 <= request['open'] <= 5000:\n        raise ValueError()\n    for f in request['facts']:\n        if f['relation'] not in _RELATIONS or not _name(f['file']) or not _name(f['at']):\n            raise ValueError()\n        fact = dict(relation=f['relation'], to=_end(f['to']), file=f['file'], digest=_text(f['digest'], pin), at=f['at'], form=f['form'], defined=f['defined'])\n        fact['from'] = _end(f['from'])\n        if (fact['form'] is None) != (fact['defined'] is None) or (fact['form'] is not None and (fact['form'] not in ('schema', 'fields') or not _text(fact['defined'], pin))):\n            raise ValueError()\n        key = (fact['relation'], fact['from']['kind'], fact['from']['of'], fact['from']['id'], fact['to']['kind'], fact['to']['of'], fact['to']['id'], fact['file'], fact['at'])\n        if key not in seen:\n            seen.add(key)\n            facts.append(fact)\n    return dict(person=_person(request), project=_project(request['project']), branch=_branch(request['branch']), manifest=_text(request['manifest'], pin), generation=request['generation'], open=request['open'], rule=_text(request['rule'], '[-.a-z0-9]{1,80}'), facts=facts)\n\ndef _says(fact, text, value):\n    at, names = fact['at'], (fact['to']['id'], fact['from']['id'])\n    if at.startswith('line:'):\n        lines, n = text.split('\\n'), at[5:]\n        return n.isdigit() and 0 < int(n) <= len(lines) and lines[int(n) - 1].strip().endswith(' ' + names[0])\n    if not at.startswith('/'):\n        return False\n    for key in at[1:].split('/'):\n        key = key.replace('~1', '/').replace('~0', '~')\n        if isinstance(value, list) and key.isdigit() and int(key) < len(value):\n            value = value[int(key)]\n        elif isinstance(value, dict) and key in value:\n            value = value[key]\n        else:\n            return False\n    return isinstance(value, (dict, list)) if fact['relation'] == 'defines' else value in names\n\ndef _perform(rows, work):\n    import json\n    from pymongo.errors import DuplicateKeyError\n    documents = rows('project_documents')\n    place = '/'.join((work['person'], work['project'], work['branch']))\n    def told(kept, code=None):\n        return dict(answered=True, kept=kept, code=code, facts=len(work['facts']))\n    def text(row):\n        return row['content'].decode('utf-8') if row is not None and isinstance(row.get('content'), bytes) and _digest(row['content']) == row['digest'] else None\n    head = rows('project_heads').find_one(dict(_id=place))\n    if head is None or head.get('manifest') != work['manifest'] or head.get('generation') != work['generation']:\n        return told(False, 'PROJECT_MOVED')\n    listed = text(documents.find_one(dict(_id=_address(work['person'], work['project'], 'project.manifest', work['manifest']))))\n    if listed is None:\n        return told(False, 'PROJECT_FILE_NOT_AS_KEPT')\n    files = {f['path']: f for f in json.loads(listed)['files']}\n    wanted = {}\n    for f in work['facts']:\n        named = files.get(f['file'])\n        if named is None or named['digest'] != f['digest']:\n            return told(False, 'PROJECT_USE_NOT_IN_VERSION')\n        wanted[f['file']] = _address(work['person'], work['project'], named['kind'], named['digest'])\n    texts, addresses = {}, sorted(set(wanted.values()))\n    for i in range(0, len(addresses), 200):\n        for row in documents.find({'_id': {'$in': addresses[i:i + 200]}}):\n            texts[row['_id']] = text(row)\n    read = {}\n    for path, address in wanted.items():\n        if texts.get(address) is None:\n            return told(False, 'PROJECT_FILE_NOT_AS_KEPT')\n        read[path] = (texts[address], json.loads(texts[address]) if path.endswith('.json') else None)\n    if not all(_says(f, *read[f['file']]) for f in work['facts']):\n        return told(False, 'PROJECT_USE_NOT_AS_SAID')\n    record = dict(person=work['person'], project=work['project'], branch=work['branch'], version=head['version'], manifest=work['manifest'], generation=work['generation'], rule=work['rule'], open=work['open'], at=_now(), facts=work['facts'])\n    try:\n        rows('contract_edges').replace_one(dict(_id=place, generation={'$lte': work['generation']}), record, upsert=True)\n    except DuplicateKeyError:\n        return told(False, 'PROJECT_MOVED')\n    return told(True)\n"
+        },
+        "usesPart": {
+         "op": "literal",
+         "value": "def _prepare(request):\n    return dict(person=_person(request), branch=_branch(request['branch']), contract=_text(request['contract'], '[-._:/A-Za-z0-9]{1,200}'), without=None if request['without'] is None else _project(request['without']))\n\ndef _perform(rows, work):\n    heads = [h for h in _heads(rows('project_heads'), dict(person=work['person'], branch=work['branch'], version={'$type': 'string'})) if h['project'] != work['without']]\n    more, heads, records = len(heads) > 1000, heads[:1000], {}\n    asked = {'$and': [{'$eq': ['$$f.to.kind', 'contract']}, {'$eq': ['$$f.to.id', {'$literal': work['contract']}]}]}\n    places = ['/'.join((work['person'], h['project'], h['branch'])) for h in heads]\n    for i in range(0, len(places), 200):\n        for r in rows('contract_edges').aggregate([{'$match': {'_id': {'$in': places[i:i + 200]}, 'person': work['person']}}, {'$project': dict(project=1, manifest=1, open=1, facts={'$filter': dict(input='$facts', cond={'$or': [asked, {'$eq': ['$$f.relation', 'proves']}]}, **{'as': 'f'})})}]):\n            records[r['project']] = r\n    told = []\n    for h in heads:\n        r = records.get(h['project'])\n        known = r is not None and r['manifest'] == h['manifest']\n        facts = r['facts'] if known else []\n        uses = [f for f in facts if f['to']['kind'] == 'contract']\n        users = {(f['from']['of'], f['from']['id']) for f in uses if f['relation'] != 'defines'}\n        proofs = {(f['file'], f['at']) for f in facts if f['relation'] == 'proves' and (f['to']['of'], f['to']['id']) in users}\n        more = more or len(uses) > 200\n        told.append(dict(project=h['project'], version=h['version'], generation=h['generation'], at=h['at'], known=known, open=r['open'] if known else 0, fixtures=len(proofs), uses=[dict(relation=f['relation'], id=f['from']['id'], of=f['from']['of'], file=f['file'], digest=f['digest'], at=f['at'], form=f['form'], defined=f['defined']) for f in uses[:200]]))\n    return dict(answered=True, projects=told, more=more)\n"
         },
         "libraryCode": {
          "op": "if",
@@ -148,7 +175,9 @@
               "fields": {
                "keep": {"op":"path","from":"keepPart","path":""},
                "read": {"op":"path","from":"readPart","path":""},
-               "head": {"op":"path","from":"headPart","path":""}
+               "head": {"op":"path","from":"headPart","path":""},
+               "relate": {"op":"path","from":"relatePart","path":""},
+               "uses": {"op":"path","from":"usesPart","path":""}
               }
              },
              "path": {"op":"path","path":"operation"}
@@ -359,7 +388,12 @@
              "fields": {
               "circuits": {
                "op": "array",
-               "items": [{"op":"literal","value":"keep-project-version"},{"op":"literal","value":"open-project-version"},{"op":"literal","value":"arrange-my-projects"}]
+               "items": [
+                {"op":"literal","value":"keep-project-version"},
+                {"op":"literal","value":"open-project-version"},
+                {"op":"literal","value":"arrange-my-projects"},
+                {"op":"literal","value":"find-contract-uses"}
+               ]
               }
              }
             }
@@ -697,7 +731,7 @@
         "classification": "observation",
         "identity": null,
         "binding": null,
-        "profileDigest": "sha256:63a3557e8a47d5ebb58131fb3cda8b48d4ce43b78c5cf8a652cbe5e6f0a6160b"
+        "profileDigest": "sha256:3f2ef8a7443e7e9a3d2664e06b8a3a36e7a886b4400212712e2be6a8fd87db5e"
        }
       }
      },
@@ -749,6 +783,40 @@
         "identity": null,
         "binding": null,
         "profileDigest": "sha256:44f2e4ba8b8684c678d1f16a3aea2260bc62ff8eb3f8dc4d50c35af75e6aa1b9"
+       }
+      }
+     },
+     {
+      "label": "Keeping the uses of a version",
+      "given": {"operation":"relate","dependencyDigest":"","providerDigest":"","replaces":null},
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {
+        "status": "PREPARED",
+        "providerId": "sfx-mongodb-project-relate",
+        "port": "sfx-mongodb-project-relate-port.v1",
+        "classification": "effect",
+        "identity": null,
+        "binding": null,
+        "profileDigest": "sha256:2a5b70a8c634741f9895fd7b3380cdadb9295c91428565be7b894c795a8c50bc"
+       }
+      }
+     },
+     {
+      "label": "Finding the uses of a contract",
+      "given": {"operation":"uses","dependencyDigest":"","providerDigest":"","replaces":null},
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {
+        "status": "PREPARED",
+        "providerId": "sfx-mongodb-project-uses",
+        "port": "sfx-mongodb-project-uses-port.v1",
+        "classification": "observation",
+        "identity": null,
+        "binding": null,
+        "profileDigest": "sha256:78d92ab9b43e0d742110d05b18511abe13245dbe907238f0a6402f427f50d56b"
        }
       }
      },

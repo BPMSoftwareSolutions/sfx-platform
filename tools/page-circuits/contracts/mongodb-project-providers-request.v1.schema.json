@@ -21,7 +21,9 @@
     "caller",
     "keep",
     "read",
-    "head"
+    "head",
+    "relate",
+    "uses"
    ],
    "description": "Which provider."
   },

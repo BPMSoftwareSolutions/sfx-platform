@@ -1,0 +1,61 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Every use of a contract is found in the project’s own files, by rule, with the place that says it.",
+ "feature": "frontend/data/interface/relate-project-files.v1.feature",
+ "service": {
+  "id": "relate-project-files",
+  "title": "Find which circuits use each contract",
+  "consumer": "An engineer",
+  "goal": "I see what a change to a contract reaches, and open the place that says so.",
+  "surface": "The Contracts window of an open project, and the record kept with each version of it.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page reads the files it holds and finds each use by the feature’s own rules. No run starts.",
+    "by": [
+     "feature-reader"
+    ]
+   }
+  ],
+  "boundaries": "One logical service, wholly in the page. It reads nothing beyond the files it is given."
+ },
+ "consumers": [
+  {
+   "id": "feature-reader",
+   "word": "Feature reader",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "relate-project-files-request.v1"
+   ],
+   "produces": [
+    "contract-relationships.v1"
+   ],
+   "serves": [
+    "estate-circuit",
+    "own-circuit",
+    "not-settled",
+    "two-definitions",
+    "no-contract"
+   ],
+   "given": [
+    "the text of each feature"
+   ],
+   "when": [
+    "the project’s files are read"
+   ],
+   "then": [
+    "each feature comes back in its parts, each with its line",
+    "a feature that doesn’t read says its line and why"
+   ],
+   "never": [
+    "settle what a circuit uses",
+    "run anything in a file"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

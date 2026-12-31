@@ -1286,6 +1286,16 @@
   /* A draft's name with Keep and Drop, and what came of the last press (try-draft.v1). */
   .fk-draft { display: inline-flex; align-items: center; gap: 6px; flex: none; } .fk-draft > .ic { width: 15px; height: 15px; flex: none; color: var(--ink2); } .fk-draft > b { margin-right: 4px; font-size: 13px; line-height: 1; white-space: nowrap; }
   .fk-psaid { display: flex; align-items: center; gap: 10px; flex: none; margin: 0; padding: 6px 12px; font-size: 12px; color: var(--ink2); border-bottom: 1px solid var(--line); } .fk-psaid.is-error { color: var(--red); }
+  /* What uses a contract, in the Contracts window (js/contract-uses.js). */
+  .cu { flex: 1; min-height: 0; overflow: auto; padding: 8px 14px 14px; font-size: 13px; line-height: 20px; color: var(--ink2); }
+  .cu p, .cu h3, .cu h4, .cu ul { margin: 0; padding: 0; list-style: none; }
+  .cu header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 6px; } .cu header h3 { flex: 1; min-width: 12em; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+  .cu h4 { margin-top: 12px; padding-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .cu li { padding: 6px 0; border-bottom: 1px solid var(--line); } .cu li li { padding: 0; border: 0; } .cu li b { color: var(--ink); font-weight: 600; } .cu small { font-size: 12px; color: var(--ink2); }
+  .cu table { width: 100%; border-collapse: collapse; } .cu th, .cu td { padding: 4px 12px 4px 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--line); } .cu thead th { color: var(--ink); font-size: 12px; }
+  .cu-at, .cu-name, .cu-back { padding: 2px 0; margin-right: 14px; border: 0; background: none; color: var(--blue); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  .cu-back { padding: 2px 8px; margin: 0; border: 1px solid var(--line2); border-radius: 6px; } .cu :is(.cu-at, .cu-name):hover { text-decoration: underline; } .cu button:focus-visible, .cu a:focus-visible, .cu summary:focus-visible { outline: 1px solid var(--blue); outline-offset: 1px; }
+  .cu summary { cursor: pointer; } .cu details .cu-at { display: block; } .cu .cu-why { color: var(--red); }
   .sr-app .viewbar .sr-explorer-toggle { flex: none; padding: 0 7px; background: transparent; border: 0; border-radius: 4px; }
   .sr-explorer-toggle[aria-expanded="true"] .ic { color: var(--blue); }
   .sr-app .viewbar .sr-explorer-toggle:hover { background: var(--panel); }

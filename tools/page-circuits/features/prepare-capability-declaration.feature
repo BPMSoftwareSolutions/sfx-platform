@@ -86,7 +86,7 @@ Feature: Prepare a capability’s declaration from its saved feature
       | The circuit has another ID   |
       | The circuit calls a provider |
 
-    #@rule shape.known = [{port:"sfx-mongodb-project-caller-port.v1",id:"sfx-mongodb-project-caller"},{port:"sfx-mongodb-project-keep-port.v1",id:"sfx-mongodb-project-keep"},{port:"sfx-mongodb-project-read-port.v1",id:"sfx-mongodb-project-read"},{port:"sfx-mongodb-project-head-port.v1",id:"sfx-mongodb-project-head"}]
+    #@rule shape.known = [{port:"sfx-mongodb-project-caller-port.v1",id:"sfx-mongodb-project-caller"},{port:"sfx-mongodb-project-keep-port.v1",id:"sfx-mongodb-project-keep"},{port:"sfx-mongodb-project-read-port.v1",id:"sfx-mongodb-project-read"},{port:"sfx-mongodb-project-head-port.v1",id:"sfx-mongodb-project-head"},{port:"sfx-mongodb-project-relate-port.v1",id:"sfx-mongodb-project-relate"},{port:"sfx-mongodb-project-uses-port.v1",id:"sfx-mongodb-project-uses"}]
     #@rule shape.steps = if(equals(type(circuit.steps),"array"),circuit.steps,[])
     #@rule shape.calls = filter(steps,s,or(equals(type(s.provider),"string"),equals(type(s.expression),"null")))
     #@rule shape.ours = every(calls,s,and(equals(type(s.expression),"object"),some(known,k,equals(k.port,s.provider))))

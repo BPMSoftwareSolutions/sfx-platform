@@ -501,3 +501,17 @@ MongoDB keeps whole versions of a project beside its saves. [The release record]
 - **Thirteen of the 14 cases are runs of the page on staging.** *Moved again* is the kernel's run on an answer MongoDB gave, because two devices can't be made to collide at will.
 - **A version waits for every save.** The first try kept one while a second edit was still being saved. The pause now starts again with each save.
 - **A fixture is named once.** The tool that records a case listed its name twice under the scenario. It no longer does, and five features were cleaned.
+
+### See what uses a contract, from its scenarios, December 30
+
+An engineer sees what a change to a contract reaches before making it. [The release record](../maintenance/contract-uses-2026-12-30.md) has the capabilities, the providers and the runs.
+
+| Feature | What it decides | Cases |
+| --- | --- | --- |
+| [Find which circuits use each contract](../../live-circuit/circuit/agent/frontend/data/interface/relate-project-files.v1.feature) | Each use of a contract in a project's files, with the line that says it, and what the files leave open | 8, for 5 of 5 scenarios |
+| [Review a contract before I change it](../../live-circuit/circuit/agent/frontend/data/interface/review-contract.v1.feature) | Which circuits, callers and fixtures a change reaches, and which other projects to read | 13, for 11 of 11 |
+
+- **The page has 429 circuits, 3 more.** The two new circuits decide. [`contract-uses.js`](../../live-circuit/circuit/agent/js/contract-uses.js) reads, runs, draws and presses for them, in 220 lines.
+- **Twenty of the 21 cases are runs in the app on staging.** *MongoDB doesn't answer* is the kernel's run on the answer the provider gave without a database.
+- **Nothing found is never "none".** A project whose uses aren't kept is read as it is saved. One that can't be read is counted as not known.
+- **What is found is shown as it is found.** The first try showed nothing until all 125 other projects were read.

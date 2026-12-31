@@ -50,7 +50,7 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
-import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, fileSource, sejOutline, workingProjectOf, editorTarget } from './project-files.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText, fileSource, sejOutline, workingProjectOf, editorTarget, circuitSites } from './project-files.js';
 import { editorHtml, explorerHtml, debugActions, consoleHtml, pointsHtml } from './editor.js';
 import { runOf as buildFixtureRun } from './build.js';
 import { paintOf, inlineOf, lineOf, specificationOf } from './syntax.js';
@@ -61,6 +61,7 @@ import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, slidOf, windowOf } from '../../sej/js/windows.js';
 import { draftNote, draftTools } from './project-draft.js';
 import { versionNote, versionTools } from './project-versions.js';
+import { contractTools, contractsHtml, contractsWindow } from './contract-uses.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1841,7 +1842,7 @@ function viewbar(D, s) {
     ${D.repair || D.bindingEditor ? '' : btn('history:list','Run history','tb') + (D.verbRun?.trace && !D.verbRun.trace.visible ? btn('trace:show','Show trace','tb') : '') +
     (s.aside?.build?.preview?.calls?.length || s.aside?.build?.preview?.recalled ? btn('build:page','Back to trace','tb') :
       btn('build:page','Build','tb', s.aside?.build?.created ? 'Open the project’s own page in Build' : 'Author the project’s own page in Build'))}
-    ${D.repair || D.bindingEditor ? '' : draftTools(D) + versionTools(D)}<span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
+    ${D.repair || D.bindingEditor ? '' : draftTools(D) + versionTools(D) + contractTools(D)}<span class="hint">Estate capabilities · ${D.estateProject.pins.length} · ${esc(D.estateProject.replay?.summary || 'Local debugger')}</span></div>`;
   const saved = (D.imported ?? D).checkpoint;
   const checkpoint = saved?.complete ? null : saved;
   const summary = checkpoint?.error ?? (checkpoint ? [checkpoint.run?.slice(0,8), checkpoint.stages.length + ' saved',
@@ -1897,13 +1898,13 @@ function viewbar(D, s) {
       ? btn('experience:download',experience.download.label,'tb') : '';
     const bindBuild = D.takes && s.build.created && !D.verbRun?.pending && !D.bindingEditor
       ? btn('provider:open-build', 'Bind assembler', 'tb', 'Review the estate capability that assembles the build') : '';
-    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${download}${beside}${bindBuild}${check}${draftTools(D)}${versionTools(D)}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
+    return `<div class="viewbar">${sidebar}${windows}${run}${compile}${source}${application}${download}${beside}${bindBuild}${check}${draftTools(D)}${versionTools(D)}${contractTools(D)}${save}${providerStatus(D)}<span class="hint" role="status">${esc(D.bindingNotice || label)}</span>${gain}</div>`;
   }
   const bind = D.takes && (D.imported ?? D).project.from?.commit && !D.verbRun?.pending && !D.bindingEditor
     ? btn('provider:open', 'Bind provider', 'tb', 'Review a Transform provider') +
       ((D.imported ?? D).providerText ? btn('history:list','Run history','tb') : '') : '';
   const trace = D.verbRun?.trace && !D.verbRun.trace.visible && !D.bindingEditor ? btn('trace:show', 'Show trace', 'tb') : '';
-  return `<div class="viewbar">${sidebar}${windows}${launch}<div class="seg">${views}</div>${bind}${trace}${draftTools(D)}${versionTools(D)}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
+  return `<div class="viewbar">${sidebar}${windows}${launch}<div class="seg">${views}</div>${bind}${trace}${draftTools(D)}${versionTools(D)}${contractTools(D)}${D.bindingEditor ? '' : repeat + debug + providerStatus(D)}<span class="hint">${esc(D.project.name + ' / ' + ctx(D).world(s.rev).label)}</span>${gain}${D.bindingEditor ? '' : command}</div>`;
 }
 
 /** What the project's state counts, as the status line under the view: each item worked out from the resolution, and pressed, its record. @param {any} D @param {any} s */
@@ -2843,6 +2844,7 @@ const traceDocument = (D, s) => !s.build && !D.bindingEditor && D.verbRun?.trace
 /** Every window the state draws, by id: one for each file open. @param {any} D @param {any} s @returns {string[]} */
 export function presentOf(D, s) {
   const mode = modeOf(D, s), out = s.ide.hidden ? [] : ['explorer'];
+  if (contractsWindow(D) && mode !== 'preview') out.push(contractsWindow(D));
   if (traceDocument(D,s)) out.push('circuit');
   if (mode === 'preview') return [...out, 'application', 'page', ...(s.dock ? ['agent'] : [])];
   if (mode === 'assembly') return [...out, 'page', 'scenario', ...(s.dock ? ['agent'] : [])];
@@ -2869,13 +2871,31 @@ export function openTransformFeature(D,s,draft) {
   return { ...s,ide:{ ...ide,hidden:false },windowTab:'file:' + path };
 }
 
+// @capability:review-contract.v1 @scenario:choose-contract
+/** Open a file at the place a pointer names: a line of a feature, or a member of a JSON document, else the part that holds it.
+ * @param {any} D @param {any} s @param {string} path @param {string} at */
+export function openAt(D, s, path, at) {
+  const x = apply(D, s, 'ide:open:' + path), file = bufferOf(D, projectFiles(D, workspaceApi(D, x)), x.ide, path);
+  if (!file || x.ide.file !== path) return x;
+  const rows = file.text.split('\n'), line = /^line:(\d+)$/.exec(at);
+  /** @type {any} */ let site = null;
+  if (line) site = { property: at, line: Number(line[1]) - 1, offset: rows.slice(0, Number(line[1]) - 1).reduce((/** @type {number} */ n, /** @type {string} */ r) => n + r.length + 1, 0) };
+  else if (at.startsWith('/') && path.endsWith('.json')) {
+    const sites = circuitSites(file.value ? file : { text: file.text, value: null }), keys = at.slice(1).split('/').map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~'));
+    for (let n = keys.length; n && !site; n--) site = sites[keys.slice(0, n).reduce((/** @type {string} */ p, /** @type {string} */ k) => (/^\d+$/.test(k) ? `${p}[${k}]` : /^[\w-]+$/.test(k) ? (p ? p + '.' : '') + k : `${p}[${JSON.stringify(k)}]`), '')];
+  }
+  if (!site) return x;
+  const source = { label: at, file: path, digest: file.digest, scenario: 0, uses: [site], site, index: 0 };
+  return bringForward(D, { ...x, ide: { ...x.ide, diagram: null, source, highlight: null, suggestions: [] } }, 'file:' + path);
+}
+
 /** Bring the run forward once. Subsequent events respect the engineer's choice of tab.
  * @param {any} D @param {any} s */
 export function openProviderTrace(D, s) {
   return traceDocument(D,s) ? bringForward(D, s, 'circuit') : s;
 }
 /** @param {any} D @param {any} s @param {string} active */
-function bringForward(D, s, active) {
+export function bringForward(D, s, active) {
   const mode = modeOf(D,s), present = presentOf(D,s);
   const a = settled(D.windows,s.lay,mode,present,active);
   let lay = s.lay;
@@ -3104,6 +3124,8 @@ export function resolutionPage(D, s) {
     add('scenario', { html: scenarioRun(D, s) });
     if (s.dock) add('agent', { html: dock(D, s, true) });
   }
+  // What uses each contract (js/contract-uses.js), beside the files that say so.
+  if (contractsWindow(D) && mode !== 'preview') add(contractsWindow(D), { html: contractsHtml(D), close: 'contracts:close' });
   // Keep the project's arrangement. The shared run renderer supplies the
   // same circuit as the coding agent, in the active work pane.
   const host = wins.find(w => w.id === (s.build ? 'circuit' : s.ide.enabled ? 'file:' + s.ide.file : 'page'));

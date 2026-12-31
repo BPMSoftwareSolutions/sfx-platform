@@ -154,6 +154,7 @@
     "waits",
     "purpose",
     "draft",
+    "contracts",
     "versions",
     "list",
     "unopened"
@@ -885,6 +886,377 @@
       },
       "opening": {
        "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "contracts": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "window",
+      "title",
+      "about",
+      "reading",
+      "contract",
+      "takenBy",
+      "returnedBy",
+      "choose",
+      "none",
+      "gone",
+      "all",
+      "uses",
+      "again",
+      "noneAgain",
+      "circuits",
+      "takes",
+      "returns",
+      "opens",
+      "fixtures",
+      "noFixture",
+      "inside",
+      "providers",
+      "callers",
+      "outside",
+      "calls",
+      "more",
+      "defined",
+      "differs",
+      "differsSays",
+      "unknown",
+      "unknownSays",
+      "see",
+      "gaps",
+      "look",
+      "lookAbout",
+      "looking",
+      "elsewhere",
+      "openProject",
+      "version",
+      "takesThere",
+      "returnsThere",
+      "nowhereRead",
+      "nowhere",
+      "unanswered",
+      "unread",
+      "asSaved",
+      "readingThem",
+      "fixturesThere",
+      "noFixtureThere",
+      "differsThere",
+      "openThere",
+      "notRead"
+     ],
+     "properties": {
+      "window": {
+       "type": "string",
+       "minLength": 1
+      },
+      "title": {
+       "type": "string",
+       "minLength": 1
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reading": {
+       "type": "string",
+       "minLength": 1
+      },
+      "contract": {
+       "type": "string",
+       "minLength": 1
+      },
+      "takenBy": {
+       "type": "string",
+       "minLength": 1
+      },
+      "returnedBy": {
+       "type": "string",
+       "minLength": 1
+      },
+      "choose": {
+       "type": "string",
+       "minLength": 1
+      },
+      "none": {
+       "type": "string",
+       "minLength": 1
+      },
+      "gone": {
+       "type": "string",
+       "minLength": 1
+      },
+      "all": {
+       "type": "string",
+       "minLength": 1
+      },
+      "uses": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "again": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "noneAgain": {
+       "type": "string",
+       "minLength": 1
+      },
+      "circuits": {
+       "type": "string",
+       "minLength": 1
+      },
+      "takes": {
+       "type": "string",
+       "minLength": 1
+      },
+      "returns": {
+       "type": "string",
+       "minLength": 1
+      },
+      "opens": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fixtures": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "noFixture": {
+       "type": "string",
+       "minLength": 1
+      },
+      "inside": {
+       "type": "string",
+       "minLength": 1
+      },
+      "providers": {
+       "type": "string",
+       "minLength": 1
+      },
+      "callers": {
+       "type": "string",
+       "minLength": 1
+      },
+      "outside": {
+       "type": "string",
+       "minLength": 1
+      },
+      "calls": {
+       "type": "string",
+       "minLength": 1
+      },
+      "more": {
+       "type": "string",
+       "minLength": 1
+      },
+      "defined": {
+       "type": "string",
+       "minLength": 1
+      },
+      "differs": {
+       "type": "string",
+       "minLength": 1
+      },
+      "differsSays": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unknown": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unknownSays": {
+       "type": "string",
+       "minLength": 1
+      },
+      "see": {
+       "type": "string",
+       "minLength": 1
+      },
+      "gaps": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "FILE_NOT_READ",
+        "NO_FEATURE",
+        "other"
+       ],
+       "properties": {
+        "FILE_NOT_READ": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_FEATURE": {
+         "type": "string",
+         "minLength": 1
+        },
+        "other": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "look": {
+       "type": "string",
+       "minLength": 1
+      },
+      "lookAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "looking": {
+       "type": "string",
+       "minLength": 1
+      },
+      "elsewhere": {
+       "type": "string",
+       "minLength": 1
+      },
+      "openProject": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      },
+      "takesThere": {
+       "type": "string",
+       "minLength": 1
+      },
+      "returnsThere": {
+       "type": "string",
+       "minLength": 1
+      },
+      "nowhereRead": {
+       "type": "string",
+       "minLength": 1
+      },
+      "nowhere": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unanswered": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unread": {
+       "type": "string",
+       "minLength": 1
+      },
+      "asSaved": {
+       "type": "string",
+       "minLength": 1
+      },
+      "readingThem": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fixturesThere": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "noFixtureThere": {
+       "type": "string",
+       "minLength": 1
+      },
+      "differsThere": {
+       "type": "string",
+       "minLength": 1
+      },
+      "openThere": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "notRead": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "one",
+        "many"
+       ],
+       "properties": {
+        "one": {
+         "type": "string",
+         "minLength": 1
+        },
+        "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
       }
      }
     }

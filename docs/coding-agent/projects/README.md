@@ -52,6 +52,25 @@ version in MongoDB. The project's bar says which version it stands at.
 [The feature](../../../live-circuit/circuit/agent/frontend/data/interface/hold-project-versions.v1.feature) decides what is kept,
 sent and opened.
 
+## See what uses a contract
+
+**Contracts** in the open project's bar lists each contract its circuits take or return. It is read from the project's
+features, circuits, fixtures and bindings as they are saved. Nothing runs.
+
+| You want to | Do this in the open project |
+| --- | --- |
+| See what a change would reach | Press the contract. You see the circuits that take or return it, the ones that reach it through a call, and the fixtures to run again. |
+| Check where it is said | Press **Takes it**, **Returns it** or a fixture. The file opens at that line. |
+| Look beyond this project | Press **In my other projects**. This starts one run, and reads the projects whose uses aren't kept yet. |
+
+- When a contract has two different definitions, the list says so, and each one opens.
+- **Not known** names what the files leave open, such as a call that is chosen while it runs. More could use a contract
+  than the list shows.
+- Each version you keep holds its uses, so your other projects are found without reading their files again.
+
+[What the files say](../../../live-circuit/circuit/agent/frontend/data/interface/relate-project-files.v1.feature) and
+[what is shown](../../../live-circuit/circuit/agent/frontend/data/interface/review-contract.v1.feature) are the two features behind it.
+
 ## How projects were first kept
 
 On staging the hosted browser created project `1d7b39e8-2d1d-07ff-6089-b8947369382a` in generation

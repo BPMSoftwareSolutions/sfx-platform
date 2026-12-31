@@ -5,13 +5,13 @@
  "feature": "agent/frontend/data/resolution/features/verify-repository.v1.feature",
  "module": {
   "sources": {
-   "agent-page-on-line-2945": {
-    "id": "agent-page-on-line-2945",
+   "agent-page-on-line-2956": {
+    "id": "agent-page-on-line-2956",
     "serves": {
      "verify-repository.v1": {"request":"scenario-verification-request.v1","outcome":"scenario-verification.v1","scenarios":["review-operation"]},
      "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["debug-shortcuts"]}
     },
-    "intent": "Run on-line-2945 on the page instance that owns this port.",
+    "intent": "Run on-line-2956 on the page instance that owns this port.",
     "given": [{"name":"captures","type":"object"}],
     "steps": [
      {
@@ -31,13 +31,13 @@
     ],
     "outcomes": [{"id":"RETURNED","classification":"success","when":true}]
    },
-   "agent-page-on-line-2946": {
-    "id": "agent-page-on-line-2946",
+   "agent-page-on-line-2957": {
+    "id": "agent-page-on-line-2957",
     "serves": {
      "verify-repository.v1": {"request":"scenario-verification-request.v1","outcome":"scenario-verification.v1","scenarios":["review-operation"]},
      "view-project-file.v1": {"request":"project-file.v1","outcome":"project-file-view.v1","scenarios":["debug-shortcuts"]}
     },
-    "intent": "Run on-line-2946 on the page instance that owns this port.",
+    "intent": "Run on-line-2957 on the page instance that owns this port.",
     "given": [{"name":"captures","type":"object"}],
     "steps": [
      {
@@ -86,17 +86,17 @@
    }
   },
   "trace": {
-   "agent-page-on-line-2945": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2945,"at":"read-1"},
-    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2945,"at":"write-2"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2945,"at":"answer"}
+   "agent-page-on-line-2956": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2956,"at":"read-1"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2956,"at":"write-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2956,"at":"answer"}
    ],
-   "agent-page-on-line-2946": [
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2946,"at":"read-1"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2946,"at":"operate-2"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2946,"at":"operate-3"},
-    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2946,"at":"write-4"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2946,"at":"answer"}
+   "agent-page-on-line-2957": [
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2957,"at":"read-1"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2957,"at":"operate-2"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2957,"at":"operate-3"},
+    {"form":"port:write","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":2957,"at":"write-4"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":2957,"at":"answer"}
    ]
   }
  }

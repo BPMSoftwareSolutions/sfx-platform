@@ -1,0 +1,528 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/contract-review.v1.json",
+ "title": "What uses one contract, or every contract a project uses",
+ "description": "The circuits that take or return the contract, what calls them, the fixtures to run again, where it is defined, and what isn’t known.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "contract",
+  "contracts",
+  "differs",
+  "circuits",
+  "providers",
+  "callers",
+  "more",
+  "definitions",
+  "fixtures",
+  "gaps",
+  "projects",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "contract-review.v1"
+  },
+  "status": {
+   "enum": [
+    "LISTED",
+    "SHOWN",
+    "PARTLY",
+    "NONE",
+    "GONE",
+    "UNANSWERED",
+    "NOT_READ"
+   ]
+  },
+  "contract": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "contracts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "takes",
+     "returns",
+     "differs"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "takes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "returns": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "differs": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "differs": {
+   "type": "boolean"
+  },
+  "circuits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "of",
+     "title",
+     "file",
+     "takes",
+     "returns",
+     "fixtures",
+     "inside"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "of": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1
+     },
+     "takes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "file",
+        "at"
+       ],
+       "properties": {
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "returns": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "file",
+        "at"
+       ],
+       "properties": {
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "fixtures": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "file",
+        "at"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "inside": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  },
+  "providers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "takes",
+     "returns"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "takes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "file",
+        "at"
+       ],
+       "properties": {
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "returns": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "file",
+        "at"
+       ],
+       "properties": {
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "callers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "title",
+     "here",
+     "away",
+     "calls",
+     "fixtures"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "here": {
+      "type": "boolean"
+     },
+     "away": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+     },
+     "calls": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "to",
+        "file",
+        "at"
+       ],
+       "properties": {
+        "to": {
+         "type": "string",
+         "minLength": 1
+        },
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
+     "fixtures": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "file",
+        "at"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "more": {
+   "type": "boolean"
+  },
+  "definitions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "by",
+     "file",
+     "at",
+     "form",
+     "defined"
+    ],
+    "properties": {
+     "by": {
+      "type": "string",
+      "minLength": 1
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1
+     },
+     "at": {
+      "type": "string",
+      "minLength": 1
+     },
+     "form": {
+      "enum": [
+       "schema",
+       "fields"
+      ]
+     },
+     "defined": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   }
+  },
+  "fixtures": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "gaps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "gap",
+     "of",
+     "file",
+     "at",
+     "says"
+    ],
+    "properties": {
+     "gap": {
+      "type": "string",
+      "minLength": 1
+     },
+     "of": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "file": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "says": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "projects": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "project",
+     "known",
+     "version",
+     "open",
+     "differs",
+     "uses",
+     "fixtures"
+    ],
+    "properties": {
+     "project": {
+      "type": "string",
+      "minLength": 1
+     },
+     "known": {
+      "type": "boolean"
+     },
+     "version": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "open": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "differs": {
+      "type": "boolean"
+     },
+     "uses": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "relation",
+        "id",
+        "of",
+        "file",
+        "at"
+       ],
+       "properties": {
+        "relation": {
+         "enum": [
+          "takes",
+          "returns"
+         ]
+        },
+        "id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "of": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "file": {
+         "type": "string",
+         "minLength": 1
+        },
+        "at": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
+     "fixtures": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

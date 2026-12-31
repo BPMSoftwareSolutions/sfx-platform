@@ -64,6 +64,8 @@ Choose the estate capability workflow by what the caller needs.
   decision with no provider, from its feature to the page that uses it.
 - [Project versions on staging](maintenance/project-versions-2026-12-30.md) releases three capabilities over MongoDB with
   their four providers, from their features to the page that keeps and opens versions.
+- [Contract uses on staging](maintenance/contract-uses-2026-12-30.md) revises one of them and a provider in use, and adds the
+  capability that finds what uses a contract.
 - [Maintain a capability](maintenance/estate-capability-lifecycle.md) follows a failing visit through
   import, debugging, separate publication and activation, recovery and caller verification.
 - [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects

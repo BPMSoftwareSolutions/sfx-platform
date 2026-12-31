@@ -57,6 +57,7 @@ import { pageRuns } from './page-runs.js';
 import { finds, projectLists, projectsHeld } from './project-list.js';
 import { projectDrafts } from './project-draft.js';
 import { projectVersions } from './project-versions.js';
+import { projectContracts } from './contract-uses.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
@@ -1028,6 +1029,16 @@ const pressDraft = projectDrafts({ now: () => fk, call, stream: keptStream, hold
 // A project's versions: agent/js/hold-project-versions.sej.json decides what is kept, sent and opened, and agent/js/project-versions.js answers what it asks for.
 const versions = projectVersions({ now: () => fk, call, stream: keptStream, holder, draw: drawFrontend, fetched, keepWritten, keepingOf, unkept: { of: unkeptOf, set: setUnkept },
   open: (/** @type {string} */ at) => { const shown = root; history.replaceState(null, '', at); fk = null; shown.inert = true; return frontendRead().finally(() => { shown.inert = false; }); } });
+// @capability:relate-project-files.v1 (relate-project-files-request.v1 → contract-relationships.v1) @scenario:estate-circuit @scenario:own-circuit
+//   @scenario:not-settled @scenario:two-definitions @scenario:no-contract
+// @capability:review-contract.v1 (contract-review-request.v1 → contract-review.v1) @scenario:list-contracts @scenario:choose-contract
+//   @scenario:through-calls @scenario:not-known @scenario:two-definitions @scenario:other-projects @scenario:not-kept-yet @scenario:others-unread
+//   @scenario:nothing-yet @scenario:contract-gone @scenario:files-unread
+//   calls find-contract-uses → find-contract-uses-result.v1
+//   calls read-agent-project → agent-project-code.v1
+// What uses a contract: agent/js/relate-project-files.sej.json finds each use, agent/js/review-contract.sej.json follows one contract, and agent/js/contract-uses.js answers what they ask for.
+const pressContracts = projectContracts({ now: () => fk, call, stream: keptStream, holder, fetched, draw: drawFrontend, reveal: revealEditorStep, list: () => S.list?.projects ?? [],
+  moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
@@ -2960,6 +2971,9 @@ function pressProject(e) {
   //   @scenario:try-again @scenario:version-not-kept @scenario:list-versions @scenario:versions-unread @scenario:open-version @scenario:keep-first
   //   @scenario:version-not-opened
   if (t.startsWith('versions:')) return void versions.press(t.slice(9));
+  // @capability:review-contract.v1 (contract-review-request.v1 → contract-review.v1) @scenario:list-contracts @scenario:choose-contract
+  //   @scenario:other-projects
+  if (t.startsWith('contracts:')) return void pressContracts(t.slice(10));
   // @capability:verify-repository.v1 (scenario-verification-request.v1 → scenario-verification.v1) @scenario:review-operation
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:debug-shortcuts
   if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);

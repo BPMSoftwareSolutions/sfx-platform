@@ -47,6 +47,7 @@ Feature: Keep and open my project's versions
     Given my saves are confirmed, and I have paused
     When the version is kept
     Then only the files that changed are sent, and the version names them all
+    And every use of a contract is kept with the version, with the file and place that says it
     And the bar says which version my project stands at
 
     Examples: the fixtures that prove it

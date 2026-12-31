@@ -1,0 +1,250 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/contract-relationships.v1.json",
+ "title": "Every use of a contract in a project’s files",
+ "description": "Each circuit, what it takes, returns, calls and uses, and the fixtures that name it, each with the file, its digest and the place that says so.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "contracts",
+  "scenarios",
+  "relationships",
+  "gaps"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "contract-relationships.v1"
+  },
+  "status": {
+   "enum": [
+    "READ",
+    "PARTLY",
+    "NONE"
+   ]
+  },
+  "project": {
+   "type": "string"
+  },
+  "contracts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "takes",
+     "returns",
+     "differs"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "takes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "returns": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "differs": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "scenarios": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "of",
+     "root",
+     "file",
+     "title"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "of": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "root": {
+      "type": "boolean"
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "relationships": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "relation",
+     "from",
+     "to",
+     "file",
+     "digest",
+     "at"
+    ],
+    "properties": {
+     "relation": {
+      "enum": [
+       "takes",
+       "returns",
+       "calls",
+       "uses",
+       "proves",
+       "defines"
+      ]
+     },
+     "from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "id",
+       "of"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "scenario",
+         "capability",
+         "provider",
+         "fixture"
+        ]
+       },
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "of": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "to": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "id",
+       "of"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "contract",
+         "scenario",
+         "capability",
+         "provider"
+        ]
+       },
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "of": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "at": {
+      "type": "string",
+      "minLength": 1
+     },
+     "form": {
+      "enum": [
+       "schema",
+       "fields"
+      ]
+     },
+     "defined": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   }
+  },
+  "gaps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "gap",
+     "of",
+     "file",
+     "at",
+     "says"
+    ],
+    "properties": {
+     "gap": {
+      "type": "string",
+      "minLength": 1
+     },
+     "of": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "file": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "says": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

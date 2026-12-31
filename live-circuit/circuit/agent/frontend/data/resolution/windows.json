@@ -141,6 +141,16 @@
    }
   },
   {
+   "id": "contracts",
+   "word": "Contracts",
+   "glyph": "contract",
+   "kind": "tool",
+   "least": {
+    "w": 260,
+    "h": 120
+   }
+  },
+  {
    "id": "proof",
    "word": "Kernel proof",
    "glyph": "layers",
@@ -265,7 +275,8 @@
              "node": {
               "id": "bottom",
               "group": [
-               "changes"
+               "changes",
+               "contracts"
               ],
               "on": "changes"
              }
@@ -370,7 +381,8 @@
           "node": {
            "id": "run",
            "group": [
-            "scenario"
+            "scenario",
+            "contracts"
            ],
            "on": "scenario"
           }
@@ -470,7 +482,8 @@
           "node": {
            "id": "run",
            "group": [
-            "scenario"
+            "scenario",
+            "contracts"
            ],
            "on": "scenario"
           }

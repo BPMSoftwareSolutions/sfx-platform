@@ -84,6 +84,149 @@
    ],
    "maxLength": 200,
    "description": "The save it came from."
+  },
+  "uses": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rule",
+    "open",
+    "facts"
+   ],
+   "properties": {
+    "rule": {
+     "type": "string",
+     "pattern": "^[-.a-z0-9]{1,80}$"
+    },
+    "open": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 5000
+    },
+    "facts": {
+     "type": "array",
+     "maxItems": 5000,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "relation",
+       "from",
+       "to",
+       "file",
+       "digest",
+       "at",
+       "form",
+       "defined"
+      ],
+      "properties": {
+       "relation": {
+        "enum": [
+         "takes",
+         "returns",
+         "calls",
+         "uses",
+         "proves",
+         "defines"
+        ]
+       },
+       "from": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "kind",
+         "id",
+         "of"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "scenario",
+           "capability",
+           "provider",
+           "fixture",
+           "contract"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "of": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 400
+         }
+        }
+       },
+       "to": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "kind",
+         "id",
+         "of"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "scenario",
+           "capability",
+           "provider",
+           "fixture",
+           "contract"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "of": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 400
+         }
+        }
+       },
+       "file": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "at": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "form": {
+        "enum": [
+         "schema",
+         "fields",
+         null
+        ]
+       },
+       "defined": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     }
+    }
+   },
+   "description": "Every use of a contract in these files, each with the place that says it."
   }
  }
 }

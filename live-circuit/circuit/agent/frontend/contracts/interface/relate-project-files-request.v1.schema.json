@@ -1,0 +1,51 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/relate-project-files-request.v1.json",
+ "title": "The files of a project that can say a contract is used",
+ "description": "Its features, circuits, fixtures and bindings, each with its digest and text.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "files"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "relate-project-files-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,120}$",
+   "description": "The project whose files these are."
+  },
+  "files": {
+   "type": "array",
+   "maxItems": 2000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "digest",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "Its features, circuits, fixtures and bindings, each with its digest and text."
+  }
+ }
+}
