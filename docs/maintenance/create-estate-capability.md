@@ -1,4 +1,5 @@
 # Create an estate capability from scratch in Project code
+[Create a new project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project)
 
 Start here when a caller needs behavior the estate does not yet provide. If a
 capability already owns the promise, use [Maintain an estate capability](estate-capability-lifecycle.md)
