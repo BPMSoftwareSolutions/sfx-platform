@@ -156,6 +156,7 @@
     "draft",
     "contracts",
     "live",
+    "builds",
     "release",
     "versions",
     "list",
@@ -1567,6 +1568,428 @@
          "minLength": 1
         },
         "many": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     }
+    },
+    "builds": {
+     "type": "object",
+     "description": "What each project came to when every project I changed is built in one press (build-projects.v1), and what builds them.",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "changed",
+      "changedAbout",
+      "picked",
+      "pickedAbout",
+      "choose",
+      "chooseAbout",
+      "kinds",
+      "stop",
+      "stopAbout",
+      "close",
+      "project",
+      "state",
+      "run",
+      "runAbout",
+      "took",
+      "running",
+      "reading",
+      "readingThem",
+      "opening",
+      "pressing",
+      "first",
+      "line",
+      "noProvider",
+      "compiler",
+      "states",
+      "quiet",
+      "ended",
+      "codes"
+     ],
+     "properties": {
+      "title": {
+       "type": "string",
+       "minLength": 1
+      },
+      "changed": {
+       "type": "string",
+       "minLength": 1
+      },
+      "changedAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "picked": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pickedAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "choose": {
+       "type": "string",
+       "minLength": 1
+      },
+      "chooseAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "kinds": {
+       "type": "string",
+       "description": "The files a person can choose.",
+       "pattern": "^\\.[a-z]+$"
+      },
+      "stop": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stopAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "close": {
+       "type": "string",
+       "minLength": 1
+      },
+      "project": {
+       "type": "string",
+       "minLength": 1
+      },
+      "state": {
+       "type": "string",
+       "minLength": 1
+      },
+      "run": {
+       "type": "string",
+       "minLength": 1
+      },
+      "runAbout": {
+       "type": "string",
+       "minLength": 1
+      },
+      "took": {
+       "type": "string",
+       "minLength": 1
+      },
+      "running": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reading": {
+       "type": "string",
+       "minLength": 1
+      },
+      "readingThem": {
+       "type": "string",
+       "minLength": 1
+      },
+      "opening": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pressing": {
+       "type": "string",
+       "minLength": 1
+      },
+      "first": {
+       "type": "string",
+       "minLength": 1
+      },
+      "line": {
+       "type": "string",
+       "minLength": 1
+      },
+      "noProvider": {
+       "type": "string",
+       "minLength": 1
+      },
+      "compiler": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "rowOpen",
+        "rowCells",
+        "undeclared",
+        "noInput",
+        "noOutcomes",
+        "noProviders"
+       ],
+       "properties": {
+        "rowOpen": {
+         "type": "string",
+         "minLength": 1
+        },
+        "rowCells": {
+         "type": "string",
+         "minLength": 1
+        },
+        "undeclared": {
+         "type": "string",
+         "minLength": 1
+        },
+        "noInput": {
+         "type": "string",
+         "minLength": 1
+        },
+        "noOutcomes": {
+         "type": "string",
+         "minLength": 1
+        },
+        "noProviders": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "states": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "BUILT",
+        "STANDS",
+        "NEVER",
+        "NO_CASES",
+        "WAITS",
+        "NOT_COMPILED",
+        "FAILS",
+        "UNCOVERED",
+        "STOPPED",
+        "UNREAD",
+        "HELD_TWICE"
+       ],
+       "properties": {
+        "BUILT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STANDS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NEVER": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_CASES": {
+         "type": "string",
+         "minLength": 1
+        },
+        "WAITS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_COMPILED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "FAILS": {
+         "type": "string",
+         "minLength": 1
+        },
+        "UNCOVERED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STOPPED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "UNREAD": {
+         "type": "string",
+         "minLength": 1
+        },
+        "HELD_TWICE": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "quiet": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "STANDS",
+        "NEVER",
+        "NO_CASES"
+       ],
+       "properties": {
+        "STANDS": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "one",
+          "many"
+         ],
+         "properties": {
+          "one": {
+           "type": "string",
+           "minLength": 1
+          },
+          "many": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        },
+        "NEVER": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "one",
+          "many"
+         ],
+         "properties": {
+          "one": {
+           "type": "string",
+           "minLength": 1
+          },
+          "many": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        },
+        "NO_CASES": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "one",
+          "many"
+         ],
+         "properties": {
+          "one": {
+           "type": "string",
+           "minLength": 1
+          },
+          "many": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        }
+       }
+      },
+      "ended": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "AGAIN",
+        "BUILT",
+        "UNCHANGED",
+        "NOT_BUILT",
+        "NOT_READ"
+       ],
+       "properties": {
+        "AGAIN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "BUILT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "UNCHANGED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_BUILT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_READ": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "codes": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "NOT_OPENED",
+        "NO_SUCH_BUTTON",
+        "TWO_SAY_IT",
+        "BUTTON_OFF",
+        "NO_SUCH_FIELD",
+        "LEFT_THE_PROJECT",
+        "CIRCUIT_NOT_RUN",
+        "RUN_NOT_ENDED",
+        "NOT_KEPT",
+        "STOPPED",
+        "NO_FEATURE",
+        "NOT_READABLE",
+        "NOT_ANSWERED",
+        "CAPABILITY_NOT_FOUND",
+        "LIST_NOT_READ",
+        "RUN_UNFINISHED"
+       ],
+       "properties": {
+        "NOT_OPENED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_SUCH_BUTTON": {
+         "type": "string",
+         "minLength": 1
+        },
+        "TWO_SAY_IT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "BUTTON_OFF": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_SUCH_FIELD": {
+         "type": "string",
+         "minLength": 1
+        },
+        "LEFT_THE_PROJECT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "CIRCUIT_NOT_RUN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "RUN_NOT_ENDED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_KEPT": {
+         "type": "string",
+         "minLength": 1
+        },
+        "STOPPED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NO_FEATURE": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_READABLE": {
+         "type": "string",
+         "minLength": 1
+        },
+        "NOT_ANSWERED": {
+         "type": "string",
+         "minLength": 1
+        },
+        "CAPABILITY_NOT_FOUND": {
+         "type": "string",
+         "minLength": 1
+        },
+        "LIST_NOT_READ": {
+         "type": "string",
+         "minLength": 1
+        },
+        "RUN_UNFINISHED": {
          "type": "string",
          "minLength": 1
         }

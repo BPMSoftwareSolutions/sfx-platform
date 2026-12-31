@@ -42,6 +42,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Keep my projects in order](../live-circuit/circuit/agent/frontend/data/interface/arrange-projects.v1.feature)
 - [Try a change as a draft](../live-circuit/circuit/agent/frontend/data/interface/try-draft.v1.feature)
 - [Keep my place while I work in a project](../live-circuit/circuit/agent/frontend/data/interface/work-in-project.v1.feature)
+- [Build every project I changed](../live-circuit/circuit/agent/frontend/data/interface/build-projects.v1.feature)
 
 ## Conversion and preview
 

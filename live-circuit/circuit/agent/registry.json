@@ -314,7 +314,8 @@
   "frontend/data/interface/prove-cases-live.v1.feature",
   "frontend/data/interface/arrange-projects.v1.feature",
   "frontend/data/interface/try-draft.v1.feature",
-  "frontend/data/interface/work-in-project.v1.feature"
+  "frontend/data/interface/work-in-project.v1.feature",
+  "frontend/data/interface/build-projects.v1.feature"
  ],
  "interfaceBindings": [
   "frontend/data/interface/converse-with-agent.v1.contract.json",
@@ -341,6 +342,7 @@
   "frontend/data/interface/arrange-projects.v1.contract.json",
   "frontend/data/interface/try-draft.v1.contract.json",
   "frontend/data/interface/work-in-project.v1.contract.json",
+  "frontend/data/interface/build-projects.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
  "interfaceContracts": {
@@ -438,6 +440,11 @@
   "run-project-result.v1": "frontend/contracts/interface/run-project-result.v1.schema.json",
   "sej-conversion-kept.v1": "frontend/contracts/interface/sej-conversion-kept.v1.schema.json",
   "sej-conversion.v1": "frontend/contracts/interface/sej-conversion.v1.schema.json",
-  "stream": "contracts/stream.schema.json"
+  "stream": "contracts/stream.schema.json",
+  "projects-build-request.v1": "frontend/contracts/interface/projects-build-request.v1.schema.json",
+  "projects-build.v1": "frontend/contracts/interface/projects-build.v1.schema.json",
+  "saved-builds.v1": "frontend/contracts/interface/saved-builds.v1.schema.json",
+  "frame-build.v1": "frontend/contracts/interface/frame-build.v1.schema.json",
+  "listed-operations.v1": "frontend/contracts/interface/listed-operations.v1.schema.json"
  }
 }

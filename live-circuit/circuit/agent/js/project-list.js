@@ -9,6 +9,7 @@ import { hostAdmissionOf, started } from '../../workbench/js/runs.js';
 import { icon } from '../../workbench/js/lens.js';
 import { openSej } from '../../kernel/js/open-sej.js';
 import { W } from './data.js';
+import { buildActs, buildTargets } from './project-builds.js';
 
 const words = W.frontendIde.projects, L = words.list, codeOf = (/** @type {any} */ err) => String(err?.message ?? err);
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -159,10 +160,10 @@ export function projectListHtml(projects, f = {}, note = null) {
   const none = F.status === 'NO_MATCH' ? `<p class="ed-note" role="status">${icon('search')}<span>${esc(fill(L.noMatch, { search: search.trim() }))}</span></p><div class="fk-ns-go">${btn('projects:clear', 'x', L.clear, L.clear)}</div>` : '';
   const at = (/** @type {string} */ id) => place.get(id)?.place, off = !picked?.length;
   const bar = !picked ? `<div class="fk-pbar"><label>${icon('search')}<input type="search" data-form="projectFind" data-t="input:project-find" placeholder="${esc(L.find)}" aria-label="${esc(L.find)}" value="${esc(search)}"></label>
-      <small role="status">${esc(search.trim() ? fill(L.count, { shown: F.shown, all: projects.length }) : fill(L.all, { all: projects.length }))}</small>${can ? btn('projects:select', 'checklist', L.select, L.select) : ''}</div>`
+      <small role="status">${esc(search.trim() ? fill(L.count, { shown: F.shown, all: projects.length }) : fill(L.all, { all: projects.length }))}</small>${can ? btn('projects:select', 'checklist', L.select, L.select) : ''}${buildActs(null)}</div>`
     : `<div class="fk-pbar is-pick" role="group" aria-label="${esc(L.select)}"><b role="status">${esc(fill(L.chosen, { n: picked.length }))}</b>${btn('projects:all', 'checklist', L.selectAll, L.selectAll)}
       ${picked.length && picked.every((/** @type {string} */ id) => at(id) === 'archived') ? btn('projects:restore', 'undo', L.restore, L.restore) : btn('projects:archive', 'archive', L.archive, L.archive, 'is-main', off)}
-      ${picked.length && picked.every((/** @type {string} */ id) => at(id) === 'tests') ? btn('projects:work', 'folder', L.asWork, L.asWork) : btn('projects:test', 'flask', L.asTests, L.asTests, '', off)}${btn('projects:stop', 'x', L.stop, L.stop)}</div>`;
+      ${picked.length && picked.every((/** @type {string} */ id) => at(id) === 'tests') ? btn('projects:work', 'folder', L.asWork, L.asWork) : btn('projects:test', 'flask', L.asTests, L.asTests, '', off)}${buildActs(picked)}${btn('projects:stop', 'x', L.stop, L.stop)}</div>`;
   const said = note ? `<p class="fk-psaid${note.failed ? ' is-error' : ''}" role="${note.failed ? 'alert' : 'status'}"><span>${esc(note.says)}</span>${note.undo ? btn('projects:undo', 'undo', L.undo, L.undo) : ''}</p>` : '';
   return `<div class="fk-plist">${bar}${said}${can ? '' : `<p class="fk-psaid"><span>${esc(L.waits)}</span>${btn('projects:again', 'refresh', L.again, L.again)}</p>`}${none}${groups}</div>`;
 }
@@ -179,6 +180,7 @@ export function alikeHtml(projects, f, source) {
 export function listTargets(D, S, out) {
   for (const [, t] of projectListHtml(D.places.projects, S.form, D.places.note).matchAll(/data-t="((?:projects|input):[^"]+)"(?![^>]* disabled)/g)) out.add(t);
   if (found(D.places.projects, S.form)?.alike.more) out.add('projects:more');
+  buildTargets(S.form?.picked ?? null, out);
 }
 
 // ---- pressed

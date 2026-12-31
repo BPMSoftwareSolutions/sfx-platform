@@ -60,6 +60,7 @@ import { projectVersions } from './project-versions.js';
 import { projectContracts } from './contract-uses.js';
 import { projectReleases } from './project-release.js';
 import { projectLiveCases } from './live-cases.js';
+import { projectBuilds } from './project-builds.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
@@ -1061,6 +1062,12 @@ const pressRelease = projectReleases({ now: () => fk, call, stream: keptStream, 
 // The feature’s cases in the app: agent/js/prove-cases-live.sej.json chooses each and says what it came to, agent/js/keep-run-as-case.sej.json keeps its run, and agent/js/live-cases.js answers what they ask for.
 const pressCases = projectLiveCases({ now: () => fk, holder, draw: drawFrontend, show: showProject, list: () => S.list?.projects ?? [],
   moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
+// @capability:build-projects.v1 (projects-build-request.v1 → projects-build.v1) @scenario:build-changed @scenario:cases-not-run
+//   @scenario:bring-features @scenario:new-project @scenario:bind-first @scenario:not-compiled @scenario:run-unfinished @scenario:case-fails
+//   @scenario:not-again @scenario:held-twice @scenario:not-read
+//   calls read-agent-project → saved-builds.v1
+// Every project that changed, built in one press: agent/js/build-projects.sej.json chooses each, what is pressed in it and what it came to, and agent/js/project-builds.js answers what it asks for and draws it over the list.
+const pressBuilds = projectBuilds({ now: () => fk, holder, estateRead, readList, catalogueListed, draw: drawFrontend, list: () => S.list });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
@@ -2152,6 +2159,8 @@ function frontendAction(t, onBoard) {
   //   @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:nothing-to-change @scenario:changes-unread
   //   @scenario:change-refused
   if (t.startsWith('projects:')) return projectList.press(t);
+  // @capability:build-projects.v1 (projects-build-request.v1 → projects-build.v1) @scenario:build-changed @scenario:bring-features @scenario:not-again
+  if (t.startsWith('builds:')) return void pressBuilds(t.slice(7));
   // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:create-waits
   if (t === 'project:create') {
     const asked = fk.D.github?.busy ? null : startRequest(fk.D, fk.S);

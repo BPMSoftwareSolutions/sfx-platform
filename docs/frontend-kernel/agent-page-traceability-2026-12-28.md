@@ -542,3 +542,23 @@ An engineer runs and records a feature's cases in the app without a script. [The
 - **The page has 434 circuits, 3 more.** The two circuits decide. [`live-cases.js`](../../live-circuit/circuit/agent/js/live-cases.js), [`app-frame.js`](../../live-circuit/circuit/agent/js/app-frame.js) and [`feature-cases.js`](../../live-circuit/circuit/agent/js/feature-cases.js) read, press and draw for them, in 278 lines.
 - **A press starts the clock when it is made.** The first try counted from when it began to look for the button, and took a run that an earlier press had started.
 - **A run can be heard as it starts.** `kernel/js/open-sej.js` tells `sejAsks` each run that begins, as it already told `sejRan` each one that ends.
+
+### Build, register and check what changed, from their scenarios, December 31
+
+Three steps that were done by hand for every feature are now one press each. [The record](../maintenance/build-register-check-2026-12-31.md)
+says how they were proved and what they save.
+
+| Feature | What it decides | Cases |
+| --- | --- | --- |
+| [Build every project I changed](../../live-circuit/circuit/agent/frontend/data/interface/build-projects.v1.feature) | Which project is next, what is pressed in it, what it came to, and when to stop | 19, for 11 of 11 scenarios |
+| [Register a feature from its own text](../../tools/page-circuits/features/register-feature.v1.feature) | Every schema, experience contract, list and record, written from the feature, and which lines it still needs | 6, for 6 of 6 |
+| [Check only what changed](../../tools/page-circuits/features/check-what-changed.v1.feature) | Which cases and checks a change reaches, and which failures are new | 10, for 9 of 9 |
+
+- **The page has 436 circuits, 2 more.** The new circuit decides. [`project-builds.js`](../../live-circuit/circuit/agent/js/project-builds.js) reads,
+  runs, draws and presses for it, in 194 lines. The other two circuits are page tools, and the page doesn't load them.
+- **One frame opens a project and presses in it, for both tools that do.** [`app-frame.js`](../../live-circuit/circuit/agent/js/app-frame.js)
+  served **Live cases** first. It now also takes a list of presses that one circuit chose, and stops when a run says to.
+- **Thirty-four of the 35 cases are runs**, in the signed-in app on staging or in a checkout. *The estate stops answering while the second is
+  saved* is the kernel's run on the answers a real build got, because its rule was repaired after that build.
+- **A new feature is registered before another module imports its module.** The page's served files are checked on each start, and
+  a module that isn't listed stops every tool.

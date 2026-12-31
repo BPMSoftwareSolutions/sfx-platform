@@ -136,6 +136,34 @@ What can be pressed, joined by `, then `:
 it came to. [Keep a run as a case](../../../live-circuit/circuit/agent/frontend/data/interface/keep-run-as-case.v1.feature) decides
 whether its run is kept. [How it was proved](../../maintenance/prove-cases-live-2026-12-31.md).
 
+## Build every project you changed
+
+In **Project code**, one press over the list saves, compiles, binds and runs the cases of each project you changed, and checks that
+every input reaches an outcome. Each project is opened beside the list, and every press in it is really made.
+
+| You want to | Do this |
+| --- | --- |
+| Build what changed | Press **Build what changed**. Projects that are built already, and those never built, are only counted. |
+| Build some of them, or one never built | Press **Select**, choose them, then **Build**. |
+| Bring features from your computer | Press **Build features from files** and choose the `.feature` files. Each goes to the project that holds that feature. A feature no project holds gets a project of its own, named by its title. |
+| End it | Press **Stop**. The projects still waiting are left as they were. |
+
+Each row says how many cases hold, how long it took, and links the compile run. When something is wrong, it says what: the compiler's
+own words, the first case that doesn't hold, the provider the estate doesn't declare, or the press it stopped at.
+
+- A project has changed when its files differ from the ones its cases last ran on, or its feature from the one it last compiled.
+- A file that says what its project already holds and has built is left alone.
+- When two projects hold the same feature, neither is changed. Archive the one you don't need.
+- A feature that can't compile is refused before anything is opened. So is one with a scenario that names no provider, because the
+  estate's compiler ends on it without a reason.
+- A compile run that ends without an answer is compiled once more.
+- The first press on a device reads every project made as new software, three at a time. With about 100 projects, that takes some
+  minutes. After that, only a project saved since is read again, which takes seconds.
+- A project takes 20 to 30 seconds when only its cases have to run, and 60 to 110 seconds when the estate compiles it.
+
+[The feature](../../../live-circuit/circuit/agent/frontend/data/interface/build-projects.v1.feature) decides which project is next, what is
+pressed and what it came to. [How it was proved](../../maintenance/build-register-check-2026-12-31.md).
+
 ## How projects were first kept
 
 On staging the hosted browser created project `1d7b39e8-2d1d-07ff-6089-b8947369382a` in generation

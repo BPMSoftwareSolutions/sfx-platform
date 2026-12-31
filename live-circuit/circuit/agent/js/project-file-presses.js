@@ -26,6 +26,10 @@ const linesOf = (/** @type {Record<string, string | null>} */ changed) => Object
 const at = (/** @type {string} */ id) => '/workspace/agent-projects/' + encodeURIComponent(id), yes = (/** @type {any} */ is) => (is ? 'YES' : 'NO');
 /** Where a project's changes are kept: a draft's in the draft, apart from the project it is of. @param {any} D @returns {string} */
 const savesTo = (D) => D.savesTo ?? D.project.id;
+/** What this device keeps of a project. @param {string} id @param {string} what */
+const kept = (id, what) => { try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.${what}`) ?? 'null'); } catch { return null; } };
+/** How many files this device has written and the project doesn't keep yet. @param {string} id */
+export const unkeptAt = (id) => Object.keys(kept(id, 'unkept') ?? {}).length;
 const OPEN = { wrong: null, view: null, saved: null, left: null, reads: null, chosen: null, pinned: null, calls: [] };
 
 /** @param {any} on the page: what is on its screen (`now`), and what it reads, runs, holds and draws with */
@@ -43,8 +47,7 @@ export function projectFilePresses(on) {
   // A quota error must never turn a change into an empty queue and a false Saved.
   /** @type {Map<string, Record<string, string | null>>} */
   const pending = new Map();
-  const kept = (/** @type {string} */ id, /** @type {string} */ what) => { try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.${what}`) ?? 'null'); } catch { return null; } };
-  /** Each file's text, or null where it was dropped. @param {string} id @returns {Record<string, string | null>} */
+  /** Each file’s text, or null where it was dropped. @param {string} id @returns {Record<string, string | null>} */
   const unkeptOf = (id) => (pending.has(id) ? { ...pending.get(id) } : kept(id, 'unkept') ?? {});
   const left = (/** @type {string} */ id) => Object.keys(unkeptOf(id)).length;
   /** @param {string} id @param {Record<string, string | null>} files */

@@ -1,0 +1,1300 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/check-what-changed.sej.json",
+ "feature": "tools/page-circuits/features/check-what-changed.v1.feature",
+ "module": {
+  "sources": {
+   "check-what-changed": {
+    "id": "check-what-changed",
+    "intent": "Each check says what it reads while it runs. It is run again only when something it read has changed since. A changed contract reaches every circuit that takes it or returns it, so the cases of those circuits are run too.",
+    "given": [{"name":"since","type":"string","schema":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._/~^-]{0,119}$"}}],
+    "steps": [
+     {
+      "name": "changes",
+      "provider": "files",
+      "expression": {"op":"object","fields":{"asks":{"op":"literal","value":"changes"},"since":{"op":"path","path":"since"}}}
+     },
+     {
+      "name": "reach",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "contracts": {"op":"unique","value":{"op":"flat-map","from":{"op":"path","path":"changes.files"},"as":"f","value":{"op":"path","from":"f","path":"contracts"}}},
+        "named": {"op":"unique","value":{"op":"flat-map","from":{"op":"path","path":"changes.files"},"as":"f","value":{"op":"path","from":"f","path":"features"}}}
+       },
+       "value": {"op":"object","fields":{"contracts":{"op":"path","from":"contracts","path":""},"named":{"op":"path","from":"named","path":""}}}
+      }
+     },
+     {
+      "name": "uses",
+      "provider": "files",
+      "expression": {"op":"object","fields":{"asks":{"op":"literal","value":"uses"},"contracts":{"op":"path","path":"reach.contracts"}}}
+     },
+     {
+      "name": "meets",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "through": {
+         "op": "unique",
+         "value": {
+          "op": "flat-map",
+          "from": {"op":"path","path":"uses.uses"},
+          "as": "u",
+          "value": {
+           "op": "if",
+           "when": {"op":"includes","in":{"op":"path","path":"reach.named"},"value":{"op":"path","from":"u","path":"feature"}},
+           "then": {"op":"array","items":[]},
+           "else": {"op":"array","items":[{"op":"path","from":"u","path":"feature"}]}
+          }
+         }
+        },
+        "features": {
+         "op": "flat-map",
+         "from": {
+          "op": "array",
+          "items": [
+           {
+            "op": "map",
+            "from": {"op":"path","path":"reach.named"},
+            "as": "n",
+            "value": {"op":"object","fields":{"feature":{"op":"path","from":"n","path":""},"why":{"op":"literal","value":"The change is named after it."}}}
+           },
+           {
+            "op": "map",
+            "from": {"op":"path","from":"through","path":""},
+            "as": "t",
+            "value": {
+             "op": "object",
+             "fields": {
+              "feature": {"op":"path","from":"t","path":""},
+              "why": {
+               "op": "join",
+               "value": {
+                "op": "array",
+                "items": [
+                 {"op":"literal","value":"It uses "},
+                 {
+                  "op": "join",
+                  "value": {
+                   "op": "map",
+                   "from": {
+                    "op": "unique",
+                    "value": {
+                     "op": "flat-map",
+                     "from": {"op":"path","path":"uses.uses"},
+                     "as": "u",
+                     "value": {
+                      "op": "if",
+                      "when": {"op":"equals","left":{"op":"path","from":"u","path":"feature"},"right":{"op":"path","from":"t","path":""}},
+                      "then": {"op":"array","items":[{"op":"path","from":"u","path":"contract"}]},
+                      "else": {"op":"array","items":[]}
+                     }
+                    }
+                   },
+                   "as": "k",
+                   "value": {
+                    "op": "join",
+                    "value": {
+                     "op": "array",
+                     "items": [
+                      {
+                       "op": "if",
+                       "when": {"op":"equals","left":{"op":"path","from":"kIndex","path":""},"right":{"op":"literal","value":0}},
+                       "then": {"op":"literal","value":""},
+                       "else": {"op":"literal","value":", "}
+                      },
+                      {"op":"path","from":"k","path":""}
+                     ]
+                    }
+                   }
+                  }
+                 },
+                 {"op":"literal","value":"."}
+                ]
+               }
+              }
+             }
+            }
+           }
+          ]
+         },
+         "as": "l",
+         "value": {"op":"path","from":"l","path":""}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "features": {"op":"path","from":"features","path":""},
+         "ids": {"op":"map","from":{"op":"path","from":"features","path":""},"as":"f","value":{"op":"path","from":"f","path":"feature"}}
+        }
+       }
+      }
+     },
+     {
+      "name": "holds",
+      "provider": "files",
+      "expression": {"op":"object","fields":{"asks":{"op":"literal","value":"holds"},"features":{"op":"path","path":"meets.ids"}}}
+     },
+     {
+      "name": "plan",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "fresh": {
+         "op": "filter",
+         "from": {"op":"path","path":"holds.checks"},
+         "as": "c",
+         "where": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"c","path":"last"},"right":{"op":"literal","value":"never"}},
+          "then": {"op":"literal","value":true},
+          "else": {"op":"equals","left":{"op":"path","from":"c","path":"last"},"right":{"op":"literal","value":"stopped"}}
+         }
+        },
+        "moved": {
+         "op": "filter",
+         "from": {"op":"path","path":"holds.checks"},
+         "as": "c",
+         "where": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","from":"c","path":"last"},"right":{"op":"literal","value":"never"}},
+            "then": {"op":"literal","value":true},
+            "else": {"op":"equals","left":{"op":"path","from":"c","path":"last"},"right":{"op":"literal","value":"stopped"}}
+           },
+           "right": {"op":"literal","value":false}
+          },
+          "then": {
+           "op": "if",
+           "when": {"op":"greater-than","left":{"op":"path","from":"c","path":"changed"},"right":{"op":"literal","value":0}},
+           "then": {"op":"literal","value":true},
+           "else": {
+            "op": "if",
+            "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"c","path":"starts"}},"right":{"op":"literal","value":0}},
+            "then": {"op":"greater-than","left":{"op":"length","value":{"op":"path","path":"changes.files"}},"right":{"op":"literal","value":0}},
+            "else": {"op":"literal","value":false}
+           }
+          },
+          "else": {"op":"literal","value":false}
+         }
+        },
+        "rows": {
+         "op": "flat-map",
+         "from": {
+          "op": "array",
+          "items": [
+           {
+            "op": "map",
+            "from": {"op":"path","from":"moved","path":""},
+            "as": "c",
+            "value": {
+             "op": "object",
+             "fields": {
+              "check": {"op":"path","from":"c","path":"check"},
+              "why": {
+               "op": "if",
+               "when": {"op":"greater-than","left":{"op":"path","from":"c","path":"changed"},"right":{"op":"literal","value":1}},
+               "then": {
+                "op": "join",
+                "value": {
+                 "op": "array",
+                 "items": [
+                  {"op":"literal","value":"It reads "},
+                  {"op":"path","from":"c","path":"such"},
+                  {"op":"literal","value":", which changed, and "},
+                  {"op":"subtract","left":{"op":"path","from":"c","path":"changed"},"right":{"op":"literal","value":1}},
+                  {"op":"literal","value":" more."}
+                 ]
+                }
+               },
+               "else": {
+                "op": "if",
+                "when": {"op":"greater-than","left":{"op":"path","from":"c","path":"changed"},"right":{"op":"literal","value":0}},
+                "then": {
+                 "op": "join",
+                 "value": {
+                  "op": "array",
+                  "items": [{"op":"literal","value":"It reads "},{"op":"path","from":"c","path":"such"},{"op":"literal","value":", which changed."}]
+                 }
+                },
+                "else": {
+                 "op": "join",
+                 "value": {
+                  "op": "array",
+                  "items": [
+                   {"op":"literal","value":"It starts "},
+                   {
+                    "op": "join",
+                    "value": {
+                     "op": "map",
+                     "from": {"op":"path","from":"c","path":"starts"},
+                     "as": "k",
+                     "value": {
+                      "op": "join",
+                      "value": {
+                       "op": "array",
+                       "items": [
+                        {
+                         "op": "if",
+                         "when": {"op":"equals","left":{"op":"path","from":"kIndex","path":""},"right":{"op":"literal","value":0}},
+                         "then": {"op":"literal","value":""},
+                         "else": {"op":"literal","value":", "}
+                        },
+                        {"op":"path","from":"k","path":""}
+                       ]
+                      }
+                     }
+                    }
+                   },
+                   {"op":"literal","value":", so what it reads isn't known."}
+                  ]
+                 }
+                }
+               }
+              },
+              "committed": {"op":"path","from":"c","path":"committed"}
+             }
+            }
+           },
+           {
+            "op": "map",
+            "from": {"op":"path","from":"fresh","path":""},
+            "as": "c",
+            "value": {
+             "op": "object",
+             "fields": {
+              "check": {"op":"path","from":"c","path":"check"},
+              "why": {
+               "op": "if",
+               "when": {"op":"equals","left":{"op":"path","from":"c","path":"last"},"right":{"op":"literal","value":"never"}},
+               "then": {"op":"literal","value":"It has never run in this copy."},
+               "else": {"op":"literal","value":"It ran out of time when it last ran."}
+              },
+              "committed": {"op":"path","from":"c","path":"committed"}
+             }
+            }
+           }
+          ]
+         },
+         "as": "l",
+         "value": {"op":"path","from":"l","path":""}
+        },
+        "picked": {"op":"map","from":{"op":"path","from":"rows","path":""},"as":"r","value":{"op":"path","from":"r","path":"check"}},
+        "cased": {
+         "op": "filter",
+         "from": {"op":"path","path":"holds.features"},
+         "as": "f",
+         "where": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"f","path":"cases"}},"right":{"op":"literal","value":0}}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "read": {"op":"equals","left":{"op":"path","path":"changes.read"},"right":{"op":"literal","value":true}},
+         "rows": {"op":"path","from":"rows","path":""},
+         "checks": {"op":"path","from":"picked","path":""},
+         "tried": {"op":"map","from":{"op":"path","from":"cased","path":""},"as":"f","value":{"op":"path","from":"f","path":"feature"}},
+         "tries": {
+          "op": "if",
+          "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"cased","path":""}},"right":{"op":"literal","value":0}},
+          "then": {"op":"literal","value":"YES"},
+          "else": {"op":"literal","value":"NO"}
+         },
+         "runs": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","path":"changes.read"},"right":{"op":"literal","value":true}},
+           "then": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"rows","path":""}},"right":{"op":"literal","value":0}},
+           "else": {"op":"literal","value":false}
+          },
+          "then": {"op":"literal","value":"YES"},
+          "else": {"op":"literal","value":"NO"}
+         },
+         "left": {
+          "op": "filter",
+          "from": {"op":"path","path":"holds.checks"},
+          "as": "c",
+          "where": {
+           "op": "equals",
+           "left": {"op":"includes","in":{"op":"path","from":"picked","path":""},"value":{"op":"path","from":"c","path":"check"}},
+           "right": {"op":"literal","value":false}
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "tried",
+      "provider": "run-scenario-circuit",
+      "when": {"op":"equals","left":{"op":"path","path":"plan.tries"},"right":{"op":"literal","value":"YES"}},
+      "expression": {"op":"object","fields":{"features":{"op":"path","path":"plan.tried"}}}
+     },
+     {
+      "name": "ran",
+      "provider": "check-runner",
+      "when": {"op":"equals","left":{"op":"path","path":"plan.runs"},"right":{"op":"literal","value":"YES"}},
+      "expression": {"op":"object","fields":{"checks":{"op":"path","path":"plan.checks"}}}
+     },
+     {
+      "name": "ended",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "met": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"plan.tries"},"right":{"op":"literal","value":"YES"}},
+         "then": {
+          "op": "map",
+          "from": {"op":"path","path":"tried.features"},
+          "as": "f",
+          "value": {
+           "op": "object",
+           "fields": {
+            "f": {"op":"path","from":"f","path":""},
+            "m": {
+             "op": "find",
+             "from": {"op":"path","path":"meets.features"},
+             "as": "m",
+             "where": {"op":"equals","left":{"op":"path","from":"m","path":"feature"},"right":{"op":"path","from":"f","path":"feature"}}
+            }
+           }
+          }
+         },
+         "else": {"op":"array","items":[]}
+        },
+        "cases": {
+         "op": "map",
+         "from": {"op":"path","from":"met","path":""},
+         "as": "x",
+         "value": {
+          "op": "object",
+          "fields": {
+           "feature": {"op":"path","from":"x","path":"f.feature"},
+           "why": {"op":"path","from":"x","path":"m.why"},
+           "ran": {"op":"path","from":"x","path":"f.ran"},
+           "failed": {"op":"path","from":"x","path":"f.failed"}
+          }
+         }
+        },
+        "checks": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"plan.runs"},"right":{"op":"literal","value":"YES"}},
+         "then": {
+          "op": "map",
+          "from": {"op":"path","path":"ran.checks"},
+          "as": "r",
+          "value": {
+           "op": "object",
+           "fields": {
+            "row": {
+             "op": "find",
+             "from": {"op":"path","path":"plan.rows"},
+             "as": "p",
+             "where": {"op":"equals","left":{"op":"path","from":"p","path":"check"},"right":{"op":"path","from":"r","path":"check"}}
+            },
+            "r": {"op":"path","from":"r","path":""}
+           }
+          }
+         },
+         "else": {"op":"array","items":[]}
+        },
+        "told": {
+         "op": "map",
+         "from": {"op":"path","from":"checks","path":""},
+         "as": "c",
+         "value": {
+          "op": "object",
+          "fields": {
+           "check": {"op":"path","from":"c","path":"r.check"},
+           "why": {"op":"path","from":"c","path":"row.why"},
+           "seconds": {"op":"path","from":"c","path":"r.seconds"},
+           "wrote": {"op":"path","from":"c","path":"r.wrote"},
+           "failing": {
+            "op": "filter",
+            "from": {"op":"path","from":"c","path":"r.failing"},
+            "as": "n",
+            "where": {
+             "op": "equals",
+             "left": {"op":"includes","in":{"op":"path","from":"c","path":"r.committed"},"value":{"op":"path","from":"n","path":""}},
+             "right": {"op":"literal","value":false}
+            }
+           },
+           "known": {
+            "op": "filter",
+            "from": {"op":"path","from":"c","path":"r.failing"},
+            "as": "n",
+            "where": {"op":"includes","in":{"op":"path","from":"c","path":"r.committed"},"value":{"op":"path","from":"n","path":""}}
+           }
+          }
+         }
+        },
+        "before": {
+         "op": "flat-map",
+         "from": {"op":"path","path":"plan.left"},
+         "as": "c",
+         "value": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"c","path":"last"},"right":{"op":"literal","value":"failed"}},
+          "then": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "check": {"op":"path","from":"c","path":"check"},
+              "why": {"op":"literal","value":"It failed when it last ran, and nothing it reads has changed since."},
+              "seconds": {"op":"literal","value":0},
+              "wrote": {"op":"array","items":[]},
+              "failing": {
+               "op": "filter",
+               "from": {"op":"path","from":"c","path":"failing"},
+               "as": "n",
+               "where": {
+                "op": "equals",
+                "left": {"op":"includes","in":{"op":"path","from":"c","path":"committed"},"value":{"op":"path","from":"n","path":""}},
+                "right": {"op":"literal","value":false}
+               }
+              },
+              "known": {
+               "op": "filter",
+               "from": {"op":"path","from":"c","path":"failing"},
+               "as": "n",
+               "where": {"op":"includes","in":{"op":"path","from":"c","path":"committed"},"value":{"op":"path","from":"n","path":""}}
+              }
+             }
+            }
+           ]
+          },
+          "else": {"op":"array","items":[]}
+         }
+        },
+        "all": {
+         "op": "flat-map",
+         "from": {"op":"array","items":[{"op":"path","from":"told","path":""},{"op":"path","from":"before","path":""}]},
+         "as": "l",
+         "value": {"op":"path","from":"l","path":""}
+        },
+        "badCases": {
+         "op": "filter",
+         "from": {"op":"path","from":"cases","path":""},
+         "as": "c",
+         "where": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"c","path":"failed"}},"right":{"op":"literal","value":0}}
+        },
+        "badChecks": {
+         "op": "filter",
+         "from": {"op":"path","from":"all","path":""},
+         "as": "c",
+         "where": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"c","path":"failing"}},"right":{"op":"literal","value":0}}
+        },
+        "press": {
+         "op": "flat-map",
+         "from": {"op":"path","path":"holds.features"},
+         "as": "f",
+         "value": {
+          "op": "map",
+          "from": {
+           "op": "filter",
+           "from": {"op":"path","from":"f","path":"cases"},
+           "as": "c",
+           "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"c","path":"press"}},"right":{"op":"literal","value":"string"}}
+          },
+          "as": "c",
+          "value": {
+           "op": "object",
+           "fields": {
+            "feature": {"op":"path","from":"f","path":"feature"},
+            "case": {"op":"path","from":"c","path":"label"},
+            "project": {"op":"path","from":"c","path":"project"},
+            "press": {"op":"path","from":"c","path":"press"}
+           }
+          }
+         }
+        },
+        "status": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"plan.read"},"right":{"op":"literal","value":false}},
+         "then": {"op":"literal","value":"NOT_READ"},
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"badCases","path":""}},"right":{"op":"literal","value":0}},
+           "then": {"op":"literal","value":true},
+           "else": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"badChecks","path":""}},"right":{"op":"literal","value":0}}
+          },
+          "then": {"op":"literal","value":"FAILED"},
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","path":"plan.runs"},"right":{"op":"literal","value":"YES"}},
+            "then": {"op":"literal","value":true},
+            "else": {"op":"equals","left":{"op":"path","path":"plan.tries"},"right":{"op":"literal","value":"YES"}}
+           },
+           "then": {"op":"literal","value":"HELD"},
+           "else": {"op":"literal","value":"NOTHING"}
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"change-checks.v1"},
+         "status": {"op":"path","from":"status","path":""},
+         "since": {"op":"path","path":"since"},
+         "says": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"NOT_READ"}},
+          "then": {"op":"path","path":"changes.says"},
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"FAILED"}},
+           "then": {
+            "op": "join",
+            "value": {
+             "op": "array",
+             "items": [
+              {
+               "op": "join",
+               "value": {
+                "op": "map",
+                "from": {
+                 "op": "flat-map",
+                 "from": {
+                  "op": "array",
+                  "items": [
+                   {"op":"map","from":{"op":"path","from":"badCases","path":""},"as":"c","value":{"op":"path","from":"c","path":"feature"}},
+                   {"op":"map","from":{"op":"path","from":"badChecks","path":""},"as":"c","value":{"op":"path","from":"c","path":"check"}}
+                  ]
+                 },
+                 "as": "l",
+                 "value": {"op":"path","from":"l","path":""}
+                },
+                "as": "k",
+                "value": {
+                 "op": "join",
+                 "value": {
+                  "op": "array",
+                  "items": [
+                   {
+                    "op": "if",
+                    "when": {"op":"equals","left":{"op":"path","from":"kIndex","path":""},"right":{"op":"literal","value":0}},
+                    "then": {"op":"literal","value":""},
+                    "else": {"op":"literal","value":", "}
+                   },
+                   {"op":"path","from":"k","path":""}
+                  ]
+                 }
+                }
+               }
+              },
+              {
+               "op": "if",
+               "when": {
+                "op": "equals",
+                "left": {
+                 "op": "add",
+                 "left": {"op":"length","value":{"op":"path","from":"badCases","path":""}},
+                 "right": {"op":"length","value":{"op":"path","from":"badChecks","path":""}}
+                },
+                "right": {"op":"literal","value":1}
+               },
+               "then": {"op":"literal","value":" no longer holds."},
+               "else": {"op":"literal","value":" no longer hold."}
+              }
+             ]
+            }
+           },
+           "else": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"NOTHING"}},
+            "then": {"op":"literal","value":"No case or check reads what changed."},
+            "else": {"op":"literal","value":null}
+           }
+          }
+         },
+         "changed": {"op":"map","from":{"op":"path","path":"changes.files"},"as":"f","value":{"op":"path","from":"f","path":"file"}},
+         "cases": {"op":"path","from":"cases","path":""},
+         "checks": {"op":"path","from":"told","path":""},
+         "failing": {
+          "op": "map",
+          "from": {"op":"path","from":"badChecks","path":""},
+          "as": "c",
+          "value": {"op":"object","fields":{"check":{"op":"path","from":"c","path":"check"},"failing":{"op":"path","from":"c","path":"failing"}}}
+         },
+         "known": {
+          "op": "flat-map",
+          "from": {"op":"path","from":"all","path":""},
+          "as": "c",
+          "value": {
+           "op": "if",
+           "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"c","path":"known"}},"right":{"op":"literal","value":0}},
+           "then": {"op":"array","items":[{"op":"object","fields":{"check":{"op":"path","from":"c","path":"check"},"failing":{"op":"path","from":"c","path":"known"}}}]},
+           "else": {"op":"array","items":[]}
+          }
+         },
+         "left": {"op":"length","value":{"op":"path","path":"plan.left"}},
+         "press": {"op":"path","from":"press","path":""}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {"id":"HELD","classification":"success","when":{"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"HELD"}}},
+     {"id":"NOTHING","classification":"success","when":{"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"NOTHING"}}},
+     {"id":"FAILED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"FAILED"}}},
+     {"id":"NOT_READ","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"NOT_READ"}}}
+    ],
+    "examples": [
+     {
+      "label": "Five checks that never ran here",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"never","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"never","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/input.test.mjs","last":"never","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"never","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"tools/estate-engineering/single-selection/package.test.mjs","last":"never","changed":0,"such":null,"starts":[],"failing":[],"committed":[]}
+        ]
+       },
+       "tried": null,
+       "ran": {
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {"check":"clients/api/author.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "seconds": 0.6,
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "wrote": []
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "seconds": 0.4,
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "wrote": ["tools/estate-engineering/single-selection/inputs/controller.sql","tools/estate-engineering/single-selection/candidate.json"]
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"HELD","check":{"left":0,"says":null,"since":"HEAD","status":"HELD"}}
+     },
+     {
+      "label": "A module three checks read",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[{"file":"clients/api/run-response.mjs","contracts":[],"features":[]}]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":1,"such":"clients/api/run-response.mjs","starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":1,"such":"clients/api/run-response.mjs","starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 1,
+          "such": "clients/api/run-response.mjs",
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": null,
+       "ran": {
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {"check":"clients/api/author.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "seconds": 0.6,
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "wrote": []
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"HELD","check":{"left":2,"says":null,"since":"HEAD","status":"HELD"}}
+     },
+     {
+      "label": "A change that breaks a check",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[{"file":"clients/api/auth.mjs","contracts":[],"features":[]}]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":1,"such":"clients/api/auth.mjs","starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":1,"such":"clients/api/auth.mjs","starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 1,
+          "such": "clients/api/auth.mjs",
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": null,
+       "ran": {
+        "checks": [
+         {
+          "check": "clients/api/auth.test.mjs",
+          "seconds": 0.2,
+          "failing": [
+           "password arguments are refused without echoing supplied values; only HTTPS accepted",
+           "desktop loopback exception is explicit, exact-origin and endpoint-scoped",
+           "login saves metadata-only profile, scopes secret to endpoint/realm/principal/session",
+           "whoami validates remotely and projects only safe session metadata",
+           "storage failure revokes issued session and reports incomplete login",
+           "replacement login revokes previous session before replacing protected credential",
+           "offline logout erases locally, retains user selection, reports unconfirmed remote revocation",
+           "cancellation submits no HTTP request and never selects machine authentication",
+           "expired or missing user session cannot fall back to an environment machine token",
+           "concurrent mutations cannot replace or revoke each other's saved session"
+          ],
+          "committed": [],
+          "wrote": []
+         },
+         {"check":"clients/api/author.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "seconds": 0.6,
+          "failing": [
+           "a retired machine credential alone requires login before connecting",
+           "large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"
+          ],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "wrote": []
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"FAILED","check":{"left":2,"says":"clients/api/auth.test.mjs, clients/api/input.test.mjs no longer hold.","since":"HEAD","status":"FAILED"}}
+     },
+     {
+      "label": "A contract two features use",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {
+        "read": true,
+        "says": null,
+        "files": [{"file":"live-circuit/circuit/agent/frontend/contracts/interface/kept-case.v1.schema.json","contracts":["kept-case.v1"],"features":[]}]
+       },
+       "uses": {
+        "uses": [
+         {"contract":"kept-case.v1","feature":"keep-run-as-case.v1","as":"returns"},
+         {"contract":"kept-case.v1","feature":"prove-cases-live.v1","as":"takes"},
+         {"contract":"kept-case.v1","feature":"prove-cases-live.v1","as":"returns"}
+        ]
+       },
+       "holds": {
+        "features": [
+         {
+          "feature": "keep-run-as-case.v1",
+          "cases": [
+           {"label":"A run of the map is kept","project":null,"press":null},
+           {"label":"The same run under another name","project":null,"press":null},
+           {"label":"The same case, run again","project":null,"press":null},
+           {"label":"A run that broke off","project":null,"press":null},
+           {"label":"A scenario that isn’t there","project":null,"press":null},
+           {"label":"A run from before the words changed","project":null,"press":null}
+          ]
+         },
+         {
+          "feature": "prove-cases-live.v1",
+          "cases": [
+           {"label":"Cases with and without a way","project":"Start check · cases","press":"Live cases"},
+           {"label":"The first of six cases","project":"Start check · cases","press":"Live cases, then Run 6 cases"},
+           {"label":"One case alone","project":"Start check · cases","press":"Live cases, then Run it beside A project with no case"},
+           {"label":"A case the feature names only","project":"Start check · cases","press":"Live cases, then Run it beside A project the feature names only"},
+           {"label":"Another outcome than the one held","project":"Start check · cases","press":"Live cases, then Run it beside A case held to another outcome"},
+           {
+            "label": "An old case takes the new run",
+            "project": "Start check · cases",
+            "press": "Live cases, then Run it beside An old case, then Record it beside An old case"
+           },
+           {"label":"A press no button says","project":"Start check · cases","press":"Live cases, then Run it beside A button that isn't there"},
+           {"label":"A project that isn't a test","project":"Start check · cases","press":"Live cases, then Run 6 cases, then wait for Not every case ended"},
+           {
+            "label": "A run that names another project of mine",
+            "project": "Start check · cases",
+            "press": "Live cases, then Run it beside A run that names my other project"
+           },
+           {"label":"A feature the app doesn't run","project":"Start check · api","press":"Live cases"}
+          ]
+         }
+        ],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": {"features":[{"feature":"keep-run-as-case.v1","ran":6,"failed":[]},{"feature":"prove-cases-live.v1","ran":10,"failed":[]}]},
+       "ran": null
+      },
+      "expect": {"outcome":"HELD","check":{"left":5,"says":null,"since":"HEAD","status":"HELD"}}
+     },
+     {
+      "label": "Only the feature named above the change",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[{"file":"live-circuit/circuit/agent/js/project-versions.js","contracts":[],"features":["hold-project-versions.v1"]}]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [
+         {
+          "feature": "hold-project-versions.v1",
+          "cases": [
+           {"label":"The first version from this device","project":null,"press":null},
+           {"label":"One change since","project":null,"press":null},
+           {"label":"Every file as it was","project":null,"press":null},
+           {"label":"A file MongoDB doesn’t hold","project":null,"press":null},
+           {"label":"Another version stands","project":null,"press":null},
+           {"label":"MongoDB doesn’t answer","project":null,"press":null},
+           {"label":"Moved again","project":null,"press":null},
+           {"label":"Three versions","project":null,"press":null},
+           {"label":"No version yet","project":null,"press":null},
+           {"label":"The runs couldn’t be read","project":null,"press":null},
+           {"label":"The version before","project":null,"press":null},
+           {"label":"A version with the same files","project":null,"press":null},
+           {"label":"A change in no version yet","project":null,"press":null},
+           {"label":"MongoDB doesn’t answer an open","project":null,"press":null}
+          ]
+         }
+        ],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": {"features":[{"feature":"hold-project-versions.v1","ran":14,"failed":[]}]},
+       "ran": null
+      },
+      "expect": {"outcome":"HELD","check":{"left":5,"says":null,"since":"HEAD","status":"HELD"}}
+     },
+     {
+      "label": "A failure the last commit has too",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {
+          "check": "clients/api/auth.test.mjs",
+          "last": "failed",
+          "changed": 1,
+          "such": "clients/api/auth.mjs",
+          "starts": [],
+          "failing": [
+           "password arguments are refused without echoing supplied values; only HTTPS accepted",
+           "desktop loopback exception is explicit, exact-origin and endpoint-scoped",
+           "login saves metadata-only profile, scopes secret to endpoint/realm/principal/session",
+           "whoami validates remotely and projects only safe session metadata",
+           "storage failure revokes issued session and reports incomplete login",
+           "replacement login revokes previous session before replacing protected credential",
+           "offline logout erases locally, retains user selection, reports unconfirmed remote revocation",
+           "cancellation submits no HTTP request and never selects machine authentication",
+           "expired or missing user session cannot fall back to an environment machine token",
+           "concurrent mutations cannot replace or revoke each other's saved session"
+          ],
+          "committed": []
+         },
+         {"check":"clients/api/author.test.mjs","last":"held","changed":1,"such":"clients/api/auth.mjs","starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 1,
+          "such": "clients/api/auth.mjs",
+          "starts": [],
+          "failing": [
+           "a retired machine credential alone requires login before connecting",
+           "large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"
+          ],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": null,
+       "ran": {
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {"check":"clients/api/author.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "seconds": 0.6,
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "wrote": []
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"HELD","check":{"left":2,"says":null,"since":"HEAD","status":"HELD"}}
+     },
+     {
+      "label": "A check that writes over four files",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[{"file":"tools/estate-engineering/single-selection/inputs/base-feature.feature","contracts":[],"features":[]}]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 1,
+          "such": "tools/estate-engineering/single-selection/inputs/base-feature.feature",
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": null,
+       "ran": {
+        "checks": [
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "seconds": 0.3,
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "wrote": [
+           "tools/estate-engineering/single-selection/inputs/workflow.feature",
+           "tools/estate-engineering/single-selection/inputs/workflow.json",
+           "tools/estate-engineering/single-selection/inputs/controller.sql",
+           "tools/estate-engineering/single-selection/candidate.json"
+          ]
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"HELD","check":{"left":4,"says":null,"since":"HEAD","status":"HELD"}}
+     },
+     {
+      "label": "Ten cases to press in the app",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[{"file":"live-circuit/circuit/agent/js/live-cases.js","contracts":[],"features":["prove-cases-live.v1"]}]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [
+         {
+          "feature": "prove-cases-live.v1",
+          "cases": [
+           {"label":"Cases with and without a way","project":"Start check · cases","press":"Live cases"},
+           {"label":"The first of six cases","project":"Start check · cases","press":"Live cases, then Run 6 cases"},
+           {"label":"One case alone","project":"Start check · cases","press":"Live cases, then Run it beside A project with no case"},
+           {"label":"A case the feature names only","project":"Start check · cases","press":"Live cases, then Run it beside A project the feature names only"},
+           {"label":"Another outcome than the one held","project":"Start check · cases","press":"Live cases, then Run it beside A case held to another outcome"},
+           {
+            "label": "An old case takes the new run",
+            "project": "Start check · cases",
+            "press": "Live cases, then Run it beside An old case, then Record it beside An old case"
+           },
+           {"label":"A press no button says","project":"Start check · cases","press":"Live cases, then Run it beside A button that isn't there"},
+           {"label":"A project that isn't a test","project":"Start check · cases","press":"Live cases, then Run 6 cases, then wait for Not every case ended"},
+           {
+            "label": "A run that names another project of mine",
+            "project": "Start check · cases",
+            "press": "Live cases, then Run it beside A run that names my other project"
+           },
+           {"label":"A feature the app doesn't run","project":"Start check · api","press":"Live cases"}
+          ]
+         }
+        ],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": {"features":[{"feature":"prove-cases-live.v1","ran":10,"failed":[]}]},
+       "ran": null
+      },
+      "expect": {"outcome":"HELD","check":{"left":5,"says":null,"since":"HEAD","status":"HELD"}}
+     },
+     {
+      "label": "A document no check reads",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[{"file":"docs/mongodb/intent.md","contracts":[],"features":[]}]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": null,
+       "ran": null
+      },
+      "expect": {"outcome":"NOTHING","check":{"left":5,"says":"No case or check reads what changed.","since":"HEAD","status":"NOTHING"}}
+     },
+     {
+      "label": "A commit this copy doesn't have",
+      "given": {"since":"no-such-commit"},
+      "answers": {
+       "changes": {"read":false,"says":"This copy has no commit named no-such-commit.","files":[]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 4,
+          "such": "tools/estate-engineering/single-selection/inputs/catalogue.sql",
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": null,
+       "ran": null
+      },
+      "expect": {"outcome":"NOT_READ","check":{"left":4,"says":"This copy has no commit named no-such-commit.","since":"no-such-commit","status":"NOT_READ"}}
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","since","says","changed","cases","checks","failing","known","left","press"],
+     "properties": {
+      "contractId": {"const":"change-checks.v1"},
+      "status": {"type":"string","enum":["HELD","NOTHING","FAILED","NOT_READ"]},
+      "since": {"type":"string"},
+      "says": {"type":["string","null"],"description":"Why it doesn't hold, or why nothing was run."},
+      "changed": {"type":"array","description":"Each file that changed.","items":{"type":"string"}},
+      "cases": {
+       "type": "array",
+       "description": "The features whose cases were run, with what reached each.",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feature","why","ran","failed"],
+        "properties": {"feature":{"type":"string"},"why":{"type":"string"},"ran":{"type":"integer","minimum":0},"failed":{"type":"array","items":{"type":"string"}}}
+       }
+      },
+      "checks": {
+       "type": "array",
+       "description": "The checks that were run, with the reason for each.",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check","why","seconds","wrote","failing","known"],
+        "properties": {
+         "check": {"type":"string"},
+         "why": {"type":"string"},
+         "seconds": {"type":"number","minimum":0},
+         "wrote": {"type":"array","description":"The repository's own files it wrote over. They were put back.","items":{"type":"string"}},
+         "failing": {"type":"array","items":{"type":"string"}},
+         "known": {"type":"array","items":{"type":"string"}}
+        }
+       }
+      },
+      "failing": {
+       "type": "array",
+       "description": "What the change broke, by the check that says so.",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check","failing"],
+        "properties": {"check":{"type":"string"},"failing":{"type":"array","items":{"type":"string"}}}
+       }
+      },
+      "known": {
+       "type": "array",
+       "description": "What failed in the last commit too.",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check","failing"],
+        "properties": {"check":{"type":"string"},"failing":{"type":"array","items":{"type":"string"}}}
+       }
+      },
+      "left": {"type":"integer","minimum":0,"description":"How many checks read nothing that changed."},
+      "press": {
+       "type": "array",
+       "description": "The cases to press in the app, and how.",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feature","case","project","press"],
+        "properties": {"feature":{"type":"string"},"case":{"type":"string"},"project":{"type":"string"},"press":{"type":"string"}}
+       }
+      }
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {"check-what-changed":{"says":"checkWhatChanged","source":"check-what-changed","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}}
+  },
+  "original": {
+   "kind": "library",
+   "call": "checkWhatChanged",
+   "async": true,
+   "out": {"checkWhatChanged":"check-what-changed"},
+   "construct": [{"port":"check-what-changed","type":"function","params":[{"name":"since","mode":"value"}]}]
+  }
+ }
+}

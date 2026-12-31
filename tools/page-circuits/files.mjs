@@ -1,6 +1,6 @@
 // What answers the page tools' circuits in this checkout: it reads the page, its line map, its SEJ and its features, and writes them back. Nothing
 // is decided here. Each circuit (./*.sej.json, compiled from ./features) decides what fits, where it stands and why it stops.
-//   answers() → { files, 'read-code-into-circuit', 'compile-gherkin', 'run-scenario-circuit' }, one press's providers by name
+//   answers(tool) → { files, 'read-code-into-circuit', 'compile-gherkin', 'run-scenario-circuit' }, one press's providers by name
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,8 @@ import { WORKED_OUT, featureOfGherkin } from '../../live-circuit/circuit/sej/js/
 import { applySejEdits } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 import { attachmentOf, linkedReader } from '../frontend-kernel/writing/linked.mjs';
+import { checkAnswers } from './checks.mjs';
+import { registerAnswers } from './registering.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)), CLIENT = 'live-circuit/circuit/', TOOLS = 'tools/page-circuits/';
 const SOURCE = CLIENT + 'retirement/agent/js/page.js', MAP = CLIENT + 'agent/frontend/data/interface/page.binding.json', PAGE = 'agent/js/page.sej.json';
@@ -38,9 +40,9 @@ function compiled(text) {
   const { feature, ...source } = applySejEdits({}, [{ source: spec.id, feature: spec }])[spec.id];
   return { spec, source };
 }
-/** The document a feature's circuit stands in, under the name the page already opens it by. */
-export function circuitOf(id) {
-  const file = featureFiles().get(id), { refused, spec, source } = file ? compiled(read(file)) : { refused: 'no feature has that name' };
+/** The document a feature's circuit stands in, under the name the page already opens it by. A feature not registered yet says where it stands. @param {string} id @param {string} [file] */
+export function circuitOf(id, file = featureFiles().get(id)) {
+  const { refused, spec, source } = file ? compiled(read(file)) : { refused: 'no feature has that name' };
   if (refused) return { refused };
   const dir = file.startsWith(TOOLS) ? TOOLS : CLIENT + 'agent/js/', feature = named(file);
   const has = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.sej.json')).map((f) => ({ f, doc: JSON.parse(read(dir + f)) })).find(({ doc }) => doc.feature === feature && !doc.of);
@@ -75,7 +77,10 @@ function told(ids, features = featuresOf()) {
 }
 const featuresIn = (scenarios) => scenarios.map((s) => s.split('#')[0]);
 
-export function answers() {
+/** @param {string} tool the tool that is pressed */
+export function answers(tool) {
+  if (tool === 'check-what-changed') return checkAnswers({ featureFiles, compiled });
+  if (tool === 'register-feature') return registerAnswers({ compiled, circuitOf });
   /** What this press has drafted and read, by the draft's digest. Nothing of it is a file until the circuit says so. */
   const drafts = new Map();
   const files = {

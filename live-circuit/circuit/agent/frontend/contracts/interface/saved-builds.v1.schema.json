@@ -1,0 +1,178 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/saved-builds.v1.json",
+ "title": "Saved project: what it answers",
+ "description": "What read-agent-project answers in “Build every project I changed”, as its recorded cases show it.",
+ "type": [
+  "null",
+  "object"
+ ],
+ "additionalProperties": false,
+ "required": [
+  "code"
+ ],
+ "properties": {
+  "code": {
+   "type": [
+    "null",
+    "string"
+   ]
+  },
+  "projects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "project",
+     "name",
+     "place",
+     "unread",
+     "feature",
+     "text",
+     "cases",
+     "asks",
+     "refused",
+     "files",
+     "bound",
+     "left",
+     "compiled",
+     "ran",
+     "gaps"
+    ],
+    "properties": {
+     "project": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "place": {
+      "type": "string"
+     },
+     "unread": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "feature": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "text": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "cases": {
+      "type": "number"
+     },
+     "asks": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "refused": {
+      "type": "null"
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "path",
+        "digest"
+       ],
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "digest": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "bound": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "left": {
+      "type": "number"
+     },
+     "compiled": {
+      "type": [
+       "null",
+       "object"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "status",
+       "input",
+       "run",
+       "why"
+      ],
+      "properties": {
+       "status": {
+        "type": "string"
+       },
+       "input": {
+        "type": "string"
+       },
+       "run": {
+        "type": "string"
+       },
+       "why": {
+        "type": [
+         "null",
+         "string"
+        ]
+       }
+      }
+     },
+     "ran": {
+      "type": [
+       "null",
+       "object"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "revision",
+       "held",
+       "of",
+       "first"
+      ],
+      "properties": {
+       "revision": {
+        "type": "string"
+       },
+       "held": {
+        "type": "number"
+       },
+       "of": {
+        "type": "number"
+       },
+       "first": {
+        "type": [
+         "null",
+         "string"
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ }
+}

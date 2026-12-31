@@ -110,7 +110,7 @@ export function projectReleases(on) {
     return rows.map((/** @type {any} */ r) => kept[r.runId] ?? (ended(r) ? null : receiptOf({ run: r.runId, at: r.admittedAt, input: null, state: 'running' }, null))).filter(Boolean);
   }
   /** @param {string} capabilityId */
-  function documentOf(capabilityId) {
+  function declaredDocument(capabilityId) {
     const was = documents.get(capabilityId);
     if (was) return was;
     const read = started(on.call, on.stream, hostAdmissionOf('read-declared-capability-document', W.commands.namespace, { namespaceId: W.commands.namespace, capabilityId, scenarioId: capabilityId })).then(({ output = null, code = null }) => {
@@ -163,7 +163,7 @@ export function projectReleases(on) {
       'prepare-capability-declaration': gives(async (step) => {
         show(id, { busy: sent ? screen(id).busy : words.writing });
         const { capabilityId, title, replaces } = step.request, namespace = W.commands.namespace;
-        const said = await prepareCapabilityDeclaration(from.circuit, from.feature, title, namespace, capabilityId, capabilityId, replaces, { 'read-declared-capability-document': (/** @type {any} */ s) => documentOf(s.capabilityId) });
+        const said = await prepareCapabilityDeclaration(from.circuit, from.feature, title, namespace, capabilityId, capabilityId, replaces, { 'read-declared-capability-document': (/** @type {any} */ s) => declaredDocument(s.capabilityId) });
         return { code: said.code, stands: said.replaces, changes: changesOf(said, held) };
       }),
       'apply-declared-change': applied((request) => hostAdmissionOf('apply-declared-change', W.commands.namespace, request)),
@@ -171,7 +171,7 @@ export function projectReleases(on) {
       'read-declared-capability-document': gives(async (step) => {
         show(id, { busy: words.readingBack });
         documents.delete(step.capabilityId);
-        const { document } = await documentOf(step.capabilityId), sentText = [...held.values()].find((r) => r.changeKind === 'content-artifact-change')?.payload.text;
+        const { document } = await declaredDocument(step.capabilityId), sentText = [...held.values()].find((r) => r.changeKind === 'content-artifact-change')?.payload.text;
         return { holds: document ? digestOf(document) : null, published: sentText ? digestOf(JSON.parse(sentText)) : null };
       }),
     };

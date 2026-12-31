@@ -70,6 +70,7 @@ Choose the estate capability workflow by what the caller needs.
   and shows how it was proved on the receipts of earlier releases.
 - [Prove my feature's cases live](maintenance/prove-cases-live-2026-12-31.md) runs and records a feature's cases in the app, and shows
   how the tool recorded its own.
+- [Build, register and check what changed](maintenance/build-register-check-2026-12-31.md) says how each was made and proved. Three steps of making a feature were done by hand: building its project, writing what the repository keeps of it, and choosing which checks to run. Each is now one press.
 - [Maintain a capability](maintenance/estate-capability-lifecycle.md) follows a failing visit through
   import, debugging, separate publication and activation, recovery and caller verification.
 - [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects

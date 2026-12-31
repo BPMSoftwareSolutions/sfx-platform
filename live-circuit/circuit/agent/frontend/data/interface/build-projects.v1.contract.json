@@ -1,0 +1,230 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A project has changed when its saved files differ from the ones its cases last ran on, or its feature differs from the one it last compiled. I can also choose features from my computer. Each goes to the project that holds that feature, or to a new project. Each project is opened in the app and built with the same presses I would make. What it came to is read from what the project kept. A project that was never built is listed and left alone, unless I choose it.",
+ "feature": "frontend/data/interface/build-projects.v1.feature",
+ "service": {
+  "id": "build-projects",
+  "title": "Build every project I changed",
+  "consumer": "An engineer",
+  "goal": "I never open each project to press the same buttons.",
+  "surface": "The list of projects in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Build what changed, App in a frame.",
+    "by": [
+     "ide-js",
+     "app-frame"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The estate answers with Saved project, API catalogue.",
+    "by": [
+     "read-agent-project",
+     "host-catalog-index"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It presses what is in Project code and changes nothing in the estate."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Build what changed",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "saved-builds.v1",
+    "listed-operations.v1",
+    "frame-build.v1"
+   ],
+   "produces": [
+    "projects-build-request.v1",
+    "projects-build.v1"
+   ],
+   "serves": [
+    "build-changed",
+    "cases-not-run",
+    "bring-features",
+    "new-project",
+    "bind-first",
+    "not-compiled",
+    "run-unfinished",
+    "case-fails",
+    "not-again",
+    "held-twice",
+    "not-read"
+   ],
+   "given": [
+    "I changed the feature of some projects since they were last built",
+    "a project compiled its feature and its cases never ran on the files it holds now",
+    "I choose feature files that my projects hold in an earlier form",
+    "I choose a feature that no project holds",
+    "a changed feature calls a provider of the estate that its project hasn't bound",
+    "the compiler refuses a changed feature",
+    "the estate's compile run ends without saying what it came to",
+    "a project compiles and one of its cases ends otherwise",
+    "every project's cases hold on the files it keeps",
+    "I choose a feature that two of my projects hold",
+    "one project can't be read"
+   ],
+   "when": [
+    "I press Build what changed",
+    "I open them in the list of projects",
+    "I open it in the list of projects",
+    "the project is built",
+    "its cases have run"
+   ],
+   "then": [
+    "Check the request against its contract."
+   ],
+   "never": [
+    "build a project that was never built, unless it is chosen",
+    "go on after I press Stop"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Saved project",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "projects-build-request.v1"
+   ],
+   "produces": [
+    "saved-builds.v1"
+   ],
+   "serves": [
+    "build-changed",
+    "cases-not-run",
+    "bring-features",
+    "new-project",
+    "bind-first",
+    "not-compiled",
+    "run-unfinished",
+    "case-fails",
+    "not-again",
+    "held-twice",
+    "not-read"
+   ],
+   "given": [
+    "I changed the feature of some projects since they were last built",
+    "a project compiled its feature and its cases never ran on the files it holds now",
+    "I choose feature files that my projects hold in an earlier form",
+    "I choose a feature that no project holds",
+    "a changed feature calls a provider of the estate that its project hasn't bound",
+    "the compiler refuses a changed feature",
+    "the estate's compile run ends without saying what it came to",
+    "a project compiles and one of its cases ends otherwise",
+    "every project's cases hold on the files it keeps",
+    "I choose a feature that two of my projects hold",
+    "one project can't be read"
+   ],
+   "when": [
+    "I press Build what changed",
+    "I open them in the list of projects",
+    "I open it in the list of projects",
+    "the project is built",
+    "its cases have run"
+   ],
+   "then": [
+    "Read what each project kept: its files by digest, the feature it last compiled, the files its cases last ran on, and what the coverage verifier says.",
+    "read again what that project kept."
+   ],
+   "never": [
+    "write to a project",
+    "take what a screen says for what a project kept"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "host-catalog-index",
+   "word": "API catalogue",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "projects-build-request.v1"
+   ],
+   "produces": [
+    "listed-operations.v1"
+   ],
+   "serves": [
+    "bind-first"
+   ],
+   "given": [
+    "a changed feature calls a provider of the estate that its project hasn't bound"
+   ],
+   "when": [
+    "the project is built"
+   ],
+   "then": [
+    "say which of them the API catalogue answers. Reading starts none of them."
+   ],
+   "never": [
+    "start what it lists"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "app-frame",
+   "word": "App in a frame",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "projects-build-request.v1"
+   ],
+   "produces": [
+    "frame-build.v1"
+   ],
+   "serves": [
+    "build-changed",
+    "cases-not-run",
+    "bring-features",
+    "new-project",
+    "bind-first",
+    "not-compiled",
+    "run-unfinished",
+    "case-fails"
+   ],
+   "given": [
+    "I changed the feature of some projects since they were last built",
+    "a project compiled its feature and its cases never ran on the files it holds now",
+    "I choose feature files that my projects hold in an earlier form",
+    "I choose a feature that no project holds",
+    "a changed feature calls a provider of the estate that its project hasn't bound",
+    "the compiler refuses a changed feature",
+    "the estate's compile run ends without saying what it came to",
+    "a project compiles and one of its cases ends otherwise"
+   ],
+   "when": [
+    "I press Build what changed",
+    "I open them in the list of projects",
+    "I open it in the list of projects",
+    "the project is built",
+    "its cases have run"
+   ],
+   "then": [
+    "open the project in the app and make each press in order, until one stops."
+   ],
+   "never": [
+    "press outside the project it was given",
+    "go on after a press that stopped"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

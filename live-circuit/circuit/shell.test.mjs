@@ -238,7 +238,7 @@ test('Maintenance and the API catalogue draw the shell framed: no brand, theme o
 // The coding agent draws the shell, its conversations in the shell's list, and only the conversation's own toolbar: no brand, theme,
 // rail or list of its own.
 test("the coding agent draws the shell, its conversations as the shell's list, and no brand, theme or side panel of its own", async () => {
-  const html = await text('agent.html'), js = await text('agent/js/page.js'), app = await text('agent/js/app.js');
+  const html = await text('agent.html'), js = await text('retirement/agent/js/page.js'), app = await text('agent/js/app.js');
   assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
   assert.doesNotMatch(html, /<header|<nav|<footer|<aside/);
   // The shell is mounted by the page's opening, at the agent's place: agent/opening.test.mjs opens it and reads the place it stands at.

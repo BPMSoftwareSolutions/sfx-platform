@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/frame-build.v1.json",
+ "title": "App in a frame: what it answers",
+ "description": "What app-frame answers in “Build every project I changed”, as its recorded cases show it.",
+ "type": [
+  "null",
+  "object"
+ ],
+ "additionalProperties": false,
+ "required": [
+  "code",
+  "press",
+  "project",
+  "seconds",
+  "says"
+ ],
+ "properties": {
+  "code": {
+   "type": [
+    "null",
+    "string"
+   ]
+  },
+  "press": {
+   "type": [
+    "null",
+    "string"
+   ]
+  },
+  "project": {
+   "type": "string"
+  },
+  "seconds": {
+   "type": [
+    "null",
+    "number"
+   ]
+  },
+  "says": {
+   "type": [
+    "null",
+    "string"
+   ]
+  }
+ }
+}

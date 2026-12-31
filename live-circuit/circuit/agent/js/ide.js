@@ -13,6 +13,7 @@ import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { problems } from '../../contract-check.js';
 import { contracts as held, W as A } from './data.js';
+import { buildsHtml } from './project-builds.js';
 import { MAKER, alikeHtml, listTargets, projectListHtml, sourceOf } from './project-list.js';
 import { resolutionPage } from './resolution-view.js';
 
@@ -170,7 +171,7 @@ export function ideChoose(D, S) {
     : projectListHtml(L.projects, S.form, L.note);
   const waits = L.openError ? `<p class="ed-note" role="alert">${esc(L.openError)}</p>`
     : D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
-  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${newProjectHtml(D, S)}${body}</section></div>`;
+  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${newProjectHtml(D, S)}${buildsHtml()}${body}</section></div>`;
 }
 
 /** What a project is kept with: the engineer's work, or the tests. An agent's is a test unless it says otherwise. */

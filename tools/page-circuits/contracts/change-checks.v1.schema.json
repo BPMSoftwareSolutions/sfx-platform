@@ -1,0 +1,210 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/change-checks.v1.json",
+ "title": "Check only what my change reaches: what it came to",
+ "description": "Each check says what it reads while it runs. It is run again only when something it read has changed since. A changed contract reaches every circuit that takes it or returns it, so the cases of those circuits are run too.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "since",
+  "says",
+  "changed",
+  "cases",
+  "checks",
+  "failing",
+  "known",
+  "left",
+  "press"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "change-checks.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "HELD",
+    "NOTHING",
+    "FAILED",
+    "NOT_READ"
+   ]
+  },
+  "since": {
+   "type": "string"
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why it doesn't hold, or why nothing was run."
+  },
+  "changed": {
+   "type": "array",
+   "description": "Each file that changed.",
+   "items": {
+    "type": "string"
+   }
+  },
+  "cases": {
+   "type": "array",
+   "description": "The features whose cases were run, with what reached each.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "feature",
+     "why",
+     "ran",
+     "failed"
+    ],
+    "properties": {
+     "feature": {
+      "type": "string"
+     },
+     "why": {
+      "type": "string"
+     },
+     "ran": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "failed": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "checks": {
+   "type": "array",
+   "description": "The checks that were run, with the reason for each.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "check",
+     "why",
+     "seconds",
+     "wrote",
+     "failing",
+     "known"
+    ],
+    "properties": {
+     "check": {
+      "type": "string"
+     },
+     "why": {
+      "type": "string"
+     },
+     "seconds": {
+      "type": "number",
+      "minimum": 0
+     },
+     "wrote": {
+      "type": "array",
+      "description": "The repository's own files it wrote over. They were put back.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "failing": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "known": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "failing": {
+   "type": "array",
+   "description": "What the change broke, by the check that says so.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "check",
+     "failing"
+    ],
+    "properties": {
+     "check": {
+      "type": "string"
+     },
+     "failing": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "known": {
+   "type": "array",
+   "description": "What failed in the last commit too.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "check",
+     "failing"
+    ],
+    "properties": {
+     "check": {
+      "type": "string"
+     },
+     "failing": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "left": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many checks read nothing that changed."
+  },
+  "press": {
+   "type": "array",
+   "description": "The cases to press in the app, and how.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "feature",
+     "case",
+     "project",
+     "press"
+    ],
+    "properties": {
+     "feature": {
+      "type": "string"
+     },
+     "case": {
+      "type": "string"
+     },
+     "project": {
+      "type": "string"
+     },
+     "press": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

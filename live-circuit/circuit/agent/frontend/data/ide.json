@@ -269,6 +269,92 @@
     "STOPPED": "You stopped it."
    }
   },
+  "builds": {
+   "title": "Build",
+   "changed": "Build what changed",
+   "changedAbout": "Save, compile, bind and run every case of each project I changed since it was last built.",
+   "picked": "Build",
+   "pickedAbout": "Build the projects I selected, those never built too.",
+   "choose": "Build features from files",
+   "chooseAbout": "Choose feature files. Each goes to the project that holds that feature, or to a new project, and is built.",
+   "kinds": ".feature",
+   "stop": "Stop",
+   "stopAbout": "End this project’s build and leave the ones after it.",
+   "close": "Close",
+   "project": "Project",
+   "state": "State",
+   "run": "Compile run",
+   "runAbout": "Open the run that compiled it.",
+   "took": "{n} s",
+   "running": "Building…",
+   "reading": "Reading my projects…",
+   "readingThem": "Reading my projects: {n} of {all}…",
+   "opening": "Opening {name}…",
+   "pressing": "{name}: {press}…",
+   "first": "First: {says}",
+   "line": "Line {line}: {says}",
+   "noProvider": "This scenario names no provider. Name them after its tag, as in @providers:files",
+   "compiler": {
+    "rowOpen": "This table row isn’t closed with |",
+    "rowCells": "This table row has {cells} cells; its table has {width}",
+    "undeclared": "This scenario names {provider}, which no provider row declares yet",
+    "noInput": "It names no input yet",
+    "noOutcomes": "It names no outcome yet",
+    "noProviders": "It names no provider yet"
+   },
+   "states": {
+    "BUILT": "Built. All {of} cases hold",
+    "STANDS": "Built already. All {of} cases hold",
+    "NEVER": "Never built",
+    "NO_CASES": "Compiled. It has no case yet",
+    "WAITS": "Waiting",
+    "NOT_COMPILED": "Doesn’t compile",
+    "FAILS": "{held} of {of} cases hold",
+    "UNCOVERED": "All {of} cases hold, and {gaps} inputs reach no outcome",
+    "STOPPED": "Stopped",
+    "UNREAD": "Not read",
+    "HELD_TWICE": "Two projects hold this feature, so neither was changed"
+   },
+   "quiet": {
+    "STANDS": {
+     "one": "{n} project is built already.",
+     "many": "{n} projects are built already."
+    },
+    "NEVER": {
+     "one": "{n} project was never built. Select it to build it.",
+     "many": "{n} projects were never built. Select them to build them."
+    },
+    "NO_CASES": {
+     "one": "{n} project compiles and has no case yet.",
+     "many": "{n} projects compile and have no case yet."
+    }
+   },
+   "ended": {
+    "AGAIN": "You stopped. The projects still waiting are as they were.",
+    "BUILT": "Every project that had changed is built.",
+    "UNCHANGED": "Nothing has changed since it was built.",
+    "NOT_BUILT": "Not every project is built.",
+    "NOT_READ": "My projects couldn’t be read. {code}"
+   },
+   "codes": {
+    "NOT_OPENED": "The project didn’t open.",
+    "NO_SUCH_BUTTON": "No button says “{press}”.",
+    "TWO_SAY_IT": "More than one button says “{press}”.",
+    "BUTTON_OFF": "“{press}” can’t be pressed.",
+    "NO_SUCH_FIELD": "No field for: {press}",
+    "LEFT_THE_PROJECT": "“{press}” left the project.",
+    "CIRCUIT_NOT_RUN": "“{press}” did nothing.",
+    "RUN_NOT_ENDED": "“{press}” didn’t end in time.",
+    "NOT_KEPT": "What “{press}” came to isn’t kept in the project yet.",
+    "STOPPED": "You stopped it.",
+    "NO_FEATURE": "It holds no feature to build.",
+    "NOT_READABLE": "Some of its files can’t be read.",
+    "NOT_ANSWERED": "It didn’t answer in 30 seconds. Select it to read it again.",
+    "CAPABILITY_NOT_FOUND": "The estate declares no {says}.",
+    "LIST_NOT_READ": "The list of projects isn’t there just now.",
+    "RUN_UNFINISHED": "The compile run didn’t end. Build it again."
+   }
+  },
   "release": {
    "window": "release",
    "title": "Release",

@@ -528,6 +528,12 @@
   .fk-pbar .fk-pb, .fk-psaid .fk-pb, .fk-alike > .fk-pb, .fk-plist > .fk-ns-go .fk-pb { border-color: var(--line2); }
   .fk-pb.is-main:not(:disabled) { border-color: var(--blue); color: var(--ink); }
   .fk-psaid { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 12px; font-size: 12px; color: var(--ink2); border-bottom: 1px solid var(--line); } .fk-psaid.is-error { color: var(--red); }
+  /* What each project came to when it was built (build-projects.v1), and the app beside it while one is. */
+  .fk-builds { flex: none; max-height: 60%; overflow: auto; padding: 8px 12px 10px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 20px; color: var(--ink2); }
+  .fk-builds header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .fk-builds header b { flex: 1; min-width: 8em; font-size: 14px; color: var(--ink); } .fk-builds header .fk-pb { border-color: var(--line2); }
+  .fk-builds p, .fk-builds ul { margin: 4px 0; padding: 0; list-style: none; } .fk-builds .is-wrong { color: var(--red); } .fk-builds small { font-size: 12px; } .fk-builds a { color: var(--blue); }
+  .fk-builds table { width: 100%; border-collapse: collapse; } .fk-builds :is(th, td) { padding: 4px 12px 4px 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .fk-builds thead th { color: var(--ink); font-size: 12px; } .fk-builds .fk-tfb { padding: 0; text-align: left; }
+  .fk-builds .lc-live { margin: 6px 0 10px; border: 1px solid var(--line2); border-radius: 8px; } .lc-frame { position: fixed; z-index: 6; border: 0; transform-origin: 0 0; pointer-events: none; }
   .fk-plist > .ed-note { margin: 10px 12px; } .fk-plist > .fk-ns-go { padding: 0 12px 10px; }
   .fk-pgh { display: flex; align-items: center; gap: 7px; width: 100%; padding: 8px 12px 4px; border: 0; background: none; color: var(--ink2); font: 12px Inter, system-ui, sans-serif; cursor: pointer; text-align: left; } .fk-pgh:hover { color: var(--ink); }
   .fk-pgh .ic { width: 13px; height: 13px; flex: none; } .fk-pgh small { color: var(--ink3); }

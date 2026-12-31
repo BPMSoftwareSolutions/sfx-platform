@@ -1,0 +1,152 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/projects-build.v1.json",
+ "title": "Build every project I changed: what it came to",
+ "description": "A project has changed when its saved files differ from the ones its cases last ran on, or its feature differs from the one it last compiled. I can also choose features from my computer. Each goes to the project that holds that feature, or to a new project. Each project is opened in the app and built with the same presses I would make. What it came to is read from what the project kept. A project that was never built is listed and left alone, unless I choose it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "built",
+  "rows"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "projects-build.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "AGAIN",
+    "BUILT",
+    "UNCHANGED",
+    "NOT_BUILT",
+    "NOT_READ"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why my projects couldn't be read."
+  },
+  "built": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many of the rows were built in this press."
+  },
+  "rows": {
+   "type": "array",
+   "description": "Each project: those built in this press first, then the rest as they stand.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "key",
+     "project",
+     "name",
+     "feature",
+     "state",
+     "says",
+     "press",
+     "run",
+     "held",
+     "of",
+     "gaps",
+     "seconds",
+     "tries"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "project": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "feature": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "BUILT",
+       "STANDS",
+       "NEVER",
+       "NO_CASES",
+       "WAITS",
+       "NOT_COMPILED",
+       "FAILS",
+       "UNCOVERED",
+       "STOPPED",
+       "UNREAD",
+       "HELD_TWICE"
+      ]
+     },
+     "says": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Why it doesn't compile, the first case that doesn't hold, or why it stopped."
+     },
+     "press": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The press it stopped at."
+     },
+     "run": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Its compile run."
+     },
+     "held": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "of": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "gaps": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Inputs that reach no outcome."
+     },
+     "seconds": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "tries": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many times it was opened in this press."
+     }
+    }
+   }
+  }
+ }
+}

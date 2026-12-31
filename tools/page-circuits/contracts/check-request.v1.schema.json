@@ -1,0 +1,22 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/check-request.v1.json",
+ "title": "Check only what my change reaches: what is asked",
+ "description": "What is given when the engineer checks a change.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "since"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "check-request.v1"
+  },
+  "since": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._/~^-]{0,119}$",
+   "description": "The commit the change starts from. HEAD is the last one in this copy."
+  }
+ }
+}

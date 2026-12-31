@@ -27,7 +27,7 @@ export async function applicationSource(id,files,project,library) {
   if (projectHandler(rule) !== 'application-source.js#applicationSource') throw Error('Unbound source download.');
   const manifest = JSON.parse(files['project.json']);
   if (manifest.project !== id || manifest.entry?.kind !== 'page' || !manifest.files?.length || !project?.origin)
-    throw Error('Save and assemble the application before downloading its sources.');
+    throw Error('Save and assemble the application before downloading its files.');
   await boundComponents(project);
   const tree = new Map();
   for (const [path,text] of Object.entries(library)) {

@@ -1,0 +1,95 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/register-request.v1.json",
+ "title": "Register a feature from its own text: what is asked",
+ "description": "What is given when the engineer registers features.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "features",
+  "record"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "register-request.v1"
+  },
+  "features": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 40,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z0-9-]+([.]v[0-9]+)?$",
+    "maxLength": 120
+   },
+   "description": "The features to register, each by its capability."
+  },
+  "record": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "title",
+    "on",
+    "says",
+    "projects"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$",
+     "maxLength": 80
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    },
+    "on": {
+     "type": "string",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600
+    },
+    "projects": {
+     "type": "array",
+     "maxItems": 40,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "feature",
+       "project",
+       "attempts"
+      ],
+      "properties": {
+       "feature": {
+        "type": "string",
+        "maxLength": 120
+       },
+       "project": {
+        "type": "string",
+        "pattern": "^[0-9a-f-]{36}$"
+       },
+       "attempts": {
+        "type": "array",
+        "maxItems": 400,
+        "items": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   },
+   "description": "The dated record they share: its name, title, day and opening words, and what each feature's project in Project code kept, newest first. Null when there is none yet."
+  }
+ }
+}

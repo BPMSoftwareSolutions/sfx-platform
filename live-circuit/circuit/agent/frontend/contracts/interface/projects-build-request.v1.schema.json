@@ -1,0 +1,183 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/projects-build-request.v1.json",
+ "title": "Build every project I changed: what is asked",
+ "description": "What is given when I press Build what changed, build the projects I selected, or choose features to build.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "only",
+  "brought",
+  "done"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "projects-build-request.v1"
+  },
+  "only": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "maxItems": 500,
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Za-z0-9-]{1,120}$"
+   },
+   "description": "The projects I chose in the list. Nothing when I pressed Build what changed."
+  },
+  "brought": {
+   "type": "array",
+   "maxItems": 60,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "feature",
+     "title",
+     "text",
+     "cases",
+     "asks",
+     "refused"
+    ],
+    "properties": {
+     "feature": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+([.]v[0-9]+)?$",
+      "maxLength": 120
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "text": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "cases": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "asks": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 120
+      }
+     },
+     "refused": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 600
+     }
+    }
+   },
+   "description": "The features I chose from my computer: each one's capability, its title, the digest of its text, its number of cases, the providers of the estate it calls, and why it doesn't compile."
+  },
+  "done": {
+   "type": "array",
+   "maxItems": 560,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "key",
+     "project",
+     "name",
+     "feature",
+     "state",
+     "says",
+     "press",
+     "run",
+     "held",
+     "of",
+     "gaps",
+     "seconds",
+     "tries"
+    ],
+    "properties": {
+     "key": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "project": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "feature": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "state": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "says": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 600
+     },
+     "press": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 300
+     },
+     "run": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80
+     },
+     "held": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "of": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "gaps": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "seconds": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "tries": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "description": "What each project came to so far in this press."
+  }
+ }
+}

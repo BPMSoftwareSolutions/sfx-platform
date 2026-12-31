@@ -1,0 +1,2565 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/register-feature.sej.json",
+ "feature": "tools/page-circuits/features/register-feature.v1.feature",
+ "module": {
+  "sources": {
+   "register-feature": {
+    "id": "register-feature",
+    "intent": "The feature's table of fields gives the request's schema, its answer row gives the result's, and its cases show what each provider answers. What the tables can't say is said in lines under them. They read: # Stands in: the window it is pressed in. # Boundary: what it doesn't do. # files: Feature tex",
+    "given": [
+     {
+      "name": "features",
+      "type": "array",
+      "schema": {"type":"array","minItems":1,"maxItems":40,"items":{"type":"string","pattern":"^[a-z0-9-]+([.]v[0-9]+)?$","maxLength":120}}
+     },
+     {
+      "name": "record",
+      "type": "object, null",
+      "schema": {
+       "type": ["object","null"],
+       "additionalProperties": false,
+       "required": ["name","title","on","says","projects"],
+       "properties": {
+        "name": {"type":"string","pattern":"^[a-z0-9-]+$","maxLength":80},
+        "title": {"type":"string","minLength":1,"maxLength":160},
+        "on": {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "says": {"type":"string","minLength":1,"maxLength":600},
+        "projects": {
+         "type": "array",
+         "maxItems": 40,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["feature","project","attempts"],
+          "properties": {
+           "feature": {"type":"string","maxLength":120},
+           "project": {"type":"string","pattern":"^[0-9a-f-]{36}$"},
+           "attempts": {"type":"array","maxItems":400,"items":{"type":"object"}}
+          }
+         }
+        }
+       }
+      }
+     }
+    ],
+    "steps": [
+     {
+      "name": "reads",
+      "provider": "files",
+      "expression": {"op":"object","fields":{"asks":{"op":"literal","value":"reads"},"features":{"op":"path","path":"features"}}}
+     },
+     {
+      "name": "words",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "refused": {
+         "op": "filter",
+         "from": {"op":"path","path":"reads.features"},
+         "as": "f",
+         "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"f","path":"refused"}},"right":{"op":"literal","value":"string"}}
+        },
+        "good": {
+         "op": "filter",
+         "from": {"op":"path","path":"reads.features"},
+         "as": "f",
+         "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"f","path":"refused"}},"right":{"op":"literal","value":"null"}}
+        },
+        "said": {
+         "op": "map",
+         "from": {"op":"path","from":"good","path":""},
+         "as": "f",
+         "value": {
+          "op": "object",
+          "fields": {
+           "id": {"op":"path","from":"f","path":"id"},
+           "rows": {
+            "op": "flat-map",
+            "from": {"op":"path","from":"f","path":"lines"},
+            "as": "l",
+            "value": {
+             "op": "map",
+             "from": {"op":"matches-all","value":{"op":"path","from":"l","path":""},"pattern":"^([a-z0-9.-]+): ([^,.]+)(?:, answers ([a-z0-9.-]+[a-z0-9]))?[.] *(.*)$"},
+             "as": "m",
+             "value": {
+              "op": "object",
+              "fields": {
+               "id": {"op":"path","from":"m","path":"groups.0"},
+               "word": {"op":"path","from":"m","path":"groups.1"},
+               "answers": {"op":"path","from":"m","path":"groups.2"},
+               "rest": {"op":"path","from":"m","path":"groups.3"}
+              }
+             }
+            }
+           },
+           "stands": {
+            "op": "flat-map",
+            "from": {"op":"path","from":"f","path":"lines"},
+            "as": "l",
+            "value": {
+             "op": "map",
+             "from": {"op":"matches-all","value":{"op":"path","from":"l","path":""},"pattern":"^Stands in: (.+)$"},
+             "as": "m",
+             "value": {"op":"path","from":"m","path":"groups.0"}
+            }
+           },
+           "boundary": {
+            "op": "flat-map",
+            "from": {"op":"path","from":"f","path":"lines"},
+            "as": "l",
+            "value": {
+             "op": "map",
+             "from": {"op":"matches-all","value":{"op":"path","from":"l","path":""},"pattern":"^Boundary: (.+)$"},
+             "as": "m",
+             "value": {"op":"path","from":"m","path":"groups.0"}
+            }
+           }
+          }
+         }
+        },
+        "each": {
+         "op": "map",
+         "from": {"op":"path","from":"good","path":""},
+         "as": "f",
+         "value": {
+          "op": "object",
+          "fields": {
+           "f": {"op":"path","from":"f","path":""},
+           "said": {
+            "op": "find",
+            "from": {"op":"path","from":"said","path":""},
+            "as": "s",
+            "where": {"op":"equals","left":{"op":"path","from":"s","path":"id"},"right":{"op":"path","from":"f","path":"id"}}
+           }
+          }
+         }
+        },
+        "page": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op":"path","from":"each","path":""},
+          "as": "x",
+          "where": {"op":"equals","left":{"op":"path","from":"x","path":"f.place"},"right":{"op":"literal","value":"page"}}
+         },
+         "as": "x",
+         "value": {
+          "op": "object",
+          "fields": {
+           "f": {"op":"path","from":"x","path":"f"},
+           "stands": {"op":"path","from":"x","path":"said.stands"},
+           "boundary": {"op":"path","from":"x","path":"said.boundary"},
+           "providers": {
+            "op": "map",
+            "from": {"op":"path","from":"x","path":"f.providers"},
+            "as": "p",
+            "value": {
+             "op": "object",
+             "fields": {
+              "p": {"op":"path","from":"p","path":""},
+              "first": {"op":"equals","left":{"op":"path","from":"pIndex","path":""},"right":{"op":"literal","value":0}},
+              "said": {
+               "op": "find",
+               "from": {"op":"path","from":"x","path":"said.rows"},
+               "as": "r",
+               "where": {"op":"equals","left":{"op":"path","from":"r","path":"id"},"right":{"op":"path","from":"p","path":"id"}}
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "nevers": {
+         "op": "map",
+         "from": {"op":"path","from":"page","path":""},
+         "as": "x",
+         "value": {
+          "op": "object",
+          "fields": {
+           "f": {"op":"path","from":"x","path":"f"},
+           "stands": {"op":"path","from":"x","path":"stands"},
+           "boundary": {"op":"path","from":"x","path":"boundary"},
+           "providers": {
+            "op": "map",
+            "from": {"op":"path","from":"x","path":"providers"},
+            "as": "q",
+            "value": {
+             "op": "object",
+             "fields": {
+              "p": {"op":"path","from":"q","path":"p"},
+              "first": {"op":"path","from":"q","path":"first"},
+              "said": {"op":"path","from":"q","path":"said"},
+              "never": {
+               "op": "if",
+               "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"q","path":"said"}},"right":{"op":"literal","value":"object"}},
+               "then": {
+                "op": "flat-map",
+                "from": {"op":"matches-all","value":{"op":"path","from":"q","path":"said.rest"},"pattern":"Never ([^.]+)[.]"},
+                "as": "m",
+                "value": {
+                 "op": "map",
+                 "from": {"op":"matches-all","value":{"op":"path","from":"m","path":"groups.0"},"pattern":"([^;]+)(?:; *|$)"},
+                 "as": "n",
+                 "value": {"op":"path","from":"n","path":"groups.0"}
+                }
+               },
+               "else": {"op":"array","items":[]}
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "asks": {
+         "op": "flat-map",
+         "from": {"op":"path","from":"nevers","path":""},
+         "as": "x",
+         "value": {
+          "op": "flat-map",
+          "from": {
+           "op": "array",
+           "items": [
+            {
+             "op": "if",
+             "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"x","path":"stands"}},"right":{"op":"literal","value":0}},
+             "then": {"op":"array","items":[]},
+             "else": {
+              "op": "array",
+              "items": [{"op":"object","fields":{"feature":{"op":"path","from":"x","path":"f.id"},"line":{"op":"literal","value":"# Stands in: "}}}]
+             }
+            },
+            {
+             "op": "if",
+             "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"x","path":"boundary"}},"right":{"op":"literal","value":0}},
+             "then": {"op":"array","items":[]},
+             "else": {"op":"array","items":[{"op":"object","fields":{"feature":{"op":"path","from":"x","path":"f.id"},"line":{"op":"literal","value":"# Boundary: "}}}]}
+            },
+            {
+             "op": "flat-map",
+             "from": {"op":"path","from":"x","path":"providers"},
+             "as": "q",
+             "value": {
+              "op": "if",
+              "when": {
+               "op": "if",
+               "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"q","path":"never"}},"right":{"op":"literal","value":0}},
+               "then": {
+                "op": "if",
+                "when": {"op":"path","from":"q","path":"first"},
+                "then": {"op":"literal","value":true},
+                "else": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"q","path":"said.answers"}},"right":{"op":"literal","value":"string"}}
+               },
+               "else": {"op":"literal","value":false}
+              },
+              "then": {"op":"array","items":[]},
+              "else": {
+               "op": "array",
+               "items": [
+                {
+                 "op": "object",
+                 "fields": {
+                  "feature": {"op":"path","from":"x","path":"f.id"},
+                  "line": {
+                   "op": "join",
+                   "value": {
+                    "op": "array",
+                    "items": [
+                     {"op":"literal","value":"# "},
+                     {"op":"path","from":"q","path":"p.id"},
+                     {
+                      "op": "if",
+                      "when": {"op":"path","from":"q","path":"first"},
+                      "then": {"op":"literal","value":": its name on the screen. Never …"},
+                      "else": {"op":"literal","value":": its name on the screen, answers a contract. Never …"}
+                     }
+                    ]
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          },
+          "as": "l",
+          "value": {"op":"path","from":"l","path":""}
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "refused": {"op":"path","from":"refused","path":""},
+         "good": {"op":"path","from":"good","path":""},
+         "page": {"op":"path","from":"nevers","path":""},
+         "asks": {"op":"path","from":"asks","path":""}
+        }
+       }
+      }
+     },
+     {
+      "name": "made",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "home": {
+         "op": "map",
+         "from": {"op":"path","path":"words.good"},
+         "as": "f",
+         "value": {
+          "op": "object",
+          "fields": {
+           "f": {"op":"path","from":"f","path":""},
+           "folder": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","from":"f","path":"place"},"right":{"op":"literal","value":"page"}},
+            "then": {"op":"literal","value":"live-circuit/circuit/agent/frontend/contracts/interface/"},
+            "else": {"op":"literal","value":"tools/page-circuits/contracts/"}
+           },
+           "base": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","from":"f","path":"place"},"right":{"op":"literal","value":"page"}},
+            "then": {"op":"literal","value":"https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/"},
+            "else": {"op":"literal","value":"https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/"}
+           }
+          }
+         }
+        },
+        "takes": {
+         "op": "map",
+         "from": {"op":"path","from":"home","path":""},
+         "as": "h",
+         "value": {
+          "op": "object",
+          "fields": {
+           "file": {
+            "op": "join",
+            "value": {"op":"array","items":[{"op":"path","from":"h","path":"folder"},{"op":"path","from":"h","path":"f.input"},{"op":"literal","value":".schema.json"}]}
+           },
+           "id": {"op":"path","from":"h","path":"f.input"},
+           "page": {"op":"equals","left":{"op":"path","from":"h","path":"f.place"},"right":{"op":"literal","value":"page"}},
+           "json": {
+            "op": "merge",
+            "values": [
+             {
+              "op": "object-from-entries",
+              "value": {
+               "op": "array",
+               "items": [
+                {
+                 "op": "object",
+                 "fields": {"key":{"op":"literal","value":"$schema"},"value":{"op":"literal","value":"https://json-schema.org/draft/2020-12/schema"}}
+                },
+                {
+                 "op": "object",
+                 "fields": {
+                  "key": {"op":"literal","value":"$id"},
+                  "value": {
+                   "op": "join",
+                   "value": {"op":"array","items":[{"op":"path","from":"h","path":"base"},{"op":"path","from":"h","path":"f.input"},{"op":"literal","value":".json"}]}
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             {
+              "op": "object",
+              "fields": {
+               "title": {"op":"join","value":{"op":"array","items":[{"op":"path","from":"h","path":"f.title"},{"op":"literal","value":": what is asked"}]}},
+               "description": {"op":"path","from":"h","path":"f.asked"},
+               "type": {"op":"literal","value":"object"},
+               "additionalProperties": {"op":"literal","value":false},
+               "required": {
+                "op": "flat-map",
+                "from": {
+                 "op": "array",
+                 "items": [
+                  {"op":"array","items":[{"op":"literal","value":"contractId"}]},
+                  {
+                   "op": "flat-map",
+                   "from": {"op":"path","from":"h","path":"f.fields"},
+                   "as": "x",
+                   "value": {
+                    "op": "if",
+                    "when": {"op":"path","from":"x","path":"required"},
+                    "then": {"op":"array","items":[{"op":"path","from":"x","path":"name"}]},
+                    "else": {"op":"array","items":[]}
+                   }
+                  }
+                 ]
+                },
+                "as": "l",
+                "value": {"op":"path","from":"l","path":""}
+               },
+               "properties": {
+                "op": "merge",
+                "values": [
+                 {"op":"object","fields":{"contractId":{"op":"object","fields":{"const":{"op":"path","from":"h","path":"f.input"}}}}},
+                 {
+                  "op": "object-from-entries",
+                  "value": {
+                   "op": "map",
+                   "from": {"op":"path","from":"h","path":"f.fields"},
+                   "as": "x",
+                   "value": {
+                    "op": "object",
+                    "fields": {
+                     "key": {"op":"path","from":"x","path":"name"},
+                     "value": {
+                      "op": "merge",
+                      "values": [{"op":"path","from":"x","path":"schema"},{"op":"object","fields":{"description":{"op":"path","from":"x","path":"says"}}}]
+                     }
+                    }
+                   }
+                  }
+                 }
+                ]
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        "ends": {
+         "op": "map",
+         "from": {"op":"path","from":"home","path":""},
+         "as": "h",
+         "value": {
+          "op": "object",
+          "fields": {
+           "file": {
+            "op": "join",
+            "value": {"op":"array","items":[{"op":"path","from":"h","path":"folder"},{"op":"path","from":"h","path":"f.result"},{"op":"literal","value":".schema.json"}]}
+           },
+           "id": {"op":"path","from":"h","path":"f.result"},
+           "page": {"op":"equals","left":{"op":"path","from":"h","path":"f.place"},"right":{"op":"literal","value":"page"}},
+           "json": {
+            "op": "merge",
+            "values": [
+             {
+              "op": "object-from-entries",
+              "value": {
+               "op": "array",
+               "items": [
+                {
+                 "op": "object",
+                 "fields": {"key":{"op":"literal","value":"$schema"},"value":{"op":"literal","value":"https://json-schema.org/draft/2020-12/schema"}}
+                },
+                {
+                 "op": "object",
+                 "fields": {
+                  "key": {"op":"literal","value":"$id"},
+                  "value": {
+                   "op": "join",
+                   "value": {"op":"array","items":[{"op":"path","from":"h","path":"base"},{"op":"path","from":"h","path":"f.result"},{"op":"literal","value":".json"}]}
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             {
+              "op": "object",
+              "fields": {
+               "title": {"op":"join","value":{"op":"array","items":[{"op":"path","from":"h","path":"f.title"},{"op":"literal","value":": what it came to"}]}},
+               "description": {"op":"path","from":"h","path":"f.about"}
+              }
+             },
+             {"op":"path","from":"h","path":"f.answer"}
+            ]
+           }
+          }
+         }
+        },
+        "answers": {
+         "op": "flat-map",
+         "from": {"op":"path","path":"words.page"},
+         "as": "x",
+         "value": {
+          "op": "flat-map",
+          "from": {"op":"path","from":"x","path":"providers"},
+          "as": "q",
+          "value": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"q","path":"said.answers"}},"right":{"op":"literal","value":"string"}},
+           "then": {
+            "op": "array",
+            "items": [
+             {
+              "op": "object",
+              "fields": {
+               "x": {"op":"path","from":"x","path":""},
+               "q": {"op":"path","from":"q","path":""},
+               "shape": {
+                "op": "find",
+                "from": {"op":"path","from":"x","path":"f.shapes"},
+                "as": "s",
+                "where": {"op":"equals","left":{"op":"path","from":"s","path":"provider"},"right":{"op":"path","from":"q","path":"p.id"}}
+               },
+               "held": {
+                "op": "find",
+                "from": {"op":"path","path":"reads.contracts"},
+                "as": "c",
+                "where": {"op":"equals","left":{"op":"path","from":"c","path":"id"},"right":{"op":"path","from":"q","path":"said.answers"}}
+               }
+              }
+             }
+            ]
+           },
+           "else": {"op":"array","items":[]}
+          }
+         }
+        },
+        "shown": {
+         "op": "flat-map",
+         "from": {"op":"path","from":"answers","path":""},
+         "as": "a",
+         "value": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"a","path":"shape"}},"right":{"op":"literal","value":"object"}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"a","path":"held"}},"right":{"op":"literal","value":"null"}},
+            "then": {"op":"literal","value":true},
+            "else": {"op":"path","from":"a","path":"held.derived"}
+           },
+           "else": {"op":"literal","value":false}
+          },
+          "then": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "file": {
+               "op": "join",
+               "value": {
+                "op": "array",
+                "items": [
+                 {"op":"literal","value":"live-circuit/circuit/agent/frontend/contracts/interface/"},
+                 {"op":"path","from":"a","path":"q.said.answers"},
+                 {"op":"literal","value":".schema.json"}
+                ]
+               }
+              },
+              "id": {"op":"path","from":"a","path":"q.said.answers"},
+              "page": {"op":"literal","value":true},
+              "json": {
+               "op": "merge",
+               "values": [
+                {
+                 "op": "object-from-entries",
+                 "value": {
+                  "op": "array",
+                  "items": [
+                   {
+                    "op": "object",
+                    "fields": {"key":{"op":"literal","value":"$schema"},"value":{"op":"literal","value":"https://json-schema.org/draft/2020-12/schema"}}
+                   },
+                   {
+                    "op": "object",
+                    "fields": {
+                     "key": {"op":"literal","value":"$id"},
+                     "value": {
+                      "op": "join",
+                      "value": {
+                       "op": "array",
+                       "items": [
+                        {"op":"literal","value":"https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/"},
+                        {"op":"path","from":"a","path":"q.said.answers"},
+                        {"op":"literal","value":".json"}
+                       ]
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "op": "object",
+                 "fields": {
+                  "title": {"op":"join","value":{"op":"array","items":[{"op":"path","from":"a","path":"q.said.word"},{"op":"literal","value":": what it answers"}]}},
+                  "description": {
+                   "op": "join",
+                   "value": {
+                    "op": "array",
+                    "items": [
+                     {"op":"literal","value":"What "},
+                     {"op":"path","from":"a","path":"q.p.id"},
+                     {"op":"literal","value":" answers in “"},
+                     {"op":"path","from":"a","path":"x.f.title"},
+                     {"op":"literal","value":"”, as its recorded cases show it."}
+                    ]
+                   }
+                  }
+                 }
+                },
+                {"op":"path","from":"a","path":"shape.schema"}
+               ]
+              }
+             }
+            }
+           ]
+          },
+          "else": {"op":"array","items":[]}
+         }
+        },
+        "schemas": {
+         "op": "flat-map",
+         "from": {"op":"array","items":[{"op":"path","from":"takes","path":""},{"op":"path","from":"ends","path":""},{"op":"path","from":"shown","path":""}]},
+         "as": "l",
+         "value": {"op":"path","from":"l","path":""}
+        },
+        "gives": {
+         "op": "map",
+         "from": {"op":"path","path":"words.page"},
+         "as": "x",
+         "value": {
+          "op": "object",
+          "fields": {
+           "x": {"op":"path","from":"x","path":""},
+           "answers": {
+            "op": "flat-map",
+            "from": {"op":"path","from":"x","path":"providers"},
+            "as": "q",
+            "value": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"q","path":"said.answers"}},"right":{"op":"literal","value":"string"}},
+             "then": {"op":"array","items":[{"op":"path","from":"q","path":"said.answers"}]},
+             "else": {"op":"array","items":[]}
+            }
+           }
+          }
+         }
+        },
+        "consumers": {
+         "op": "map",
+         "from": {"op":"path","from":"gives","path":""},
+         "as": "g",
+         "value": {
+          "op": "object",
+          "fields": {
+           "x": {"op":"path","from":"g","path":"x"},
+           "rows": {
+            "op": "map",
+            "from": {
+             "op": "filter",
+             "from": {"op":"path","from":"g","path":"x.providers"},
+             "as": "q",
+             "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"q","path":"said"}},"right":{"op":"literal","value":"object"}}
+            },
+            "as": "q",
+            "value": {
+             "op": "object",
+             "fields": {
+              "id": {"op":"path","from":"q","path":"p.id"},
+              "word": {"op":"path","from":"q","path":"said.word"},
+              "kind": {"op":"path","from":"q","path":"p.kind"},
+              "side": {
+               "op": "if",
+               "when": {
+                "op": "includes",
+                "in": {"op":"array","items":[{"op":"literal","value":"capability"},{"op":"literal","value":"platform"}]},
+                "value": {"op":"path","from":"q","path":"p.kind"}
+               },
+               "then": {"op":"literal","value":"backend"},
+               "else": {"op":"literal","value":"micro-frontend"}
+              },
+              "consumes": {
+               "op": "if",
+               "when": {"op":"path","from":"q","path":"first"},
+               "then": {
+                "op": "if",
+                "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"g","path":"answers"}},"right":{"op":"literal","value":0}},
+                "then": {
+                 "op": "if",
+                 "when": {"op":"equals","left":{"op":"path","from":"q","path":"p.id"},"right":{"op":"literal","value":"ide-js"}},
+                 "then": {"op":"path","from":"g","path":"answers"},
+                 "else": {
+                  "op": "flat-map",
+                  "from": {"op":"array","items":[{"op":"array","items":[{"op":"path","from":"g","path":"x.f.input"}]},{"op":"path","from":"g","path":"answers"}]},
+                  "as": "l",
+                  "value": {"op":"path","from":"l","path":""}
+                 }
+                },
+                "else": {"op":"array","items":[{"op":"path","from":"g","path":"x.f.input"}]}
+               },
+               "else": {"op":"array","items":[{"op":"path","from":"g","path":"x.f.input"}]}
+              },
+              "produces": {
+               "op": "if",
+               "when": {"op":"path","from":"q","path":"first"},
+               "then": {
+                "op": "if",
+                "when": {"op":"equals","left":{"op":"path","from":"q","path":"p.id"},"right":{"op":"literal","value":"ide-js"}},
+                "then": {"op":"array","items":[{"op":"path","from":"g","path":"x.f.input"},{"op":"path","from":"g","path":"x.f.result"}]},
+                "else": {"op":"array","items":[{"op":"path","from":"g","path":"x.f.result"}]}
+               },
+               "else": {
+                "op": "if",
+                "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"q","path":"said.answers"}},"right":{"op":"literal","value":"string"}},
+                "then": {"op":"array","items":[{"op":"path","from":"q","path":"said.answers"}]},
+                "else": {"op":"array","items":[]}
+               }
+              },
+              "serves": {
+               "op": "map",
+               "from": {
+                "op": "filter",
+                "from": {"op":"path","from":"g","path":"x.f.scenarios"},
+                "as": "s",
+                "where": {"op":"includes","in":{"op":"path","from":"s","path":"providers"},"value":{"op":"path","from":"q","path":"p.id"}}
+               },
+               "as": "s",
+               "value": {"op":"path","from":"s","path":"id"}
+              },
+              "given": {
+               "op": "unique",
+               "value": {
+                "op": "flat-map",
+                "from": {
+                 "op": "filter",
+                 "from": {"op":"path","from":"g","path":"x.f.scenarios"},
+                 "as": "s",
+                 "where": {"op":"includes","in":{"op":"path","from":"s","path":"providers"},"value":{"op":"path","from":"q","path":"p.id"}}
+                },
+                "as": "s",
+                "value": {"op":"path","from":"s","path":"given"}
+               }
+              },
+              "when": {
+               "op": "unique",
+               "value": {
+                "op": "flat-map",
+                "from": {
+                 "op": "filter",
+                 "from": {"op":"path","from":"g","path":"x.f.scenarios"},
+                 "as": "s",
+                 "where": {"op":"includes","in":{"op":"path","from":"s","path":"providers"},"value":{"op":"path","from":"q","path":"p.id"}}
+                },
+                "as": "s",
+                "value": {"op":"path","from":"s","path":"when"}
+               }
+              },
+              "then": {
+               "op": "unique",
+               "value": {
+                "op": "flat-map",
+                "from": {"op":"path","from":"q","path":"p.says"},
+                "as": "t",
+                "value": {
+                 "op": "map",
+                 "from": {"op":"matches-all","value":{"op":"path","from":"t","path":""},"pattern":"^(?:Only when [^,]+, )?(.+)$"},
+                 "as": "m",
+                 "value": {"op":"path","from":"m","path":"groups.0"}
+                }
+               }
+              },
+              "never": {"op":"path","from":"q","path":"never"},
+              "proven": {
+               "op": "object",
+               "fields": {
+                "by": {"op":"literal","value":"fixtures"},
+                "says": {"op":"literal","value":"Each case is a run kept from the app, and circuits.test.mjs runs it again."}
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "contracts": {
+         "op": "map",
+         "from": {"op":"path","from":"consumers","path":""},
+         "as": "c",
+         "value": {
+          "op": "object",
+          "fields": {
+           "file": {"op":"path","from":"c","path":"x.f.contract"},
+           "json": {
+            "op": "merge",
+            "values": [
+             {
+              "op": "object-from-entries",
+              "value": {
+               "op": "array",
+               "items": [
+                {
+                 "op": "object",
+                 "fields": {"key":{"op":"literal","value":"$schema"},"value":{"op":"literal","value":"frontend/contracts/interface-experience.schema.json"}}
+                }
+               ]
+              }
+             },
+             {
+              "op": "object",
+              "fields": {
+               "about": {"op":"path","from":"c","path":"x.f.about"},
+               "feature": {"op":"path","from":"c","path":"x.f.within"},
+               "service": {
+                "op": "object",
+                "fields": {
+                 "id": {"op":"path","from":"c","path":"x.f.circuit"},
+                 "title": {"op":"path","from":"c","path":"x.f.title"},
+                 "consumer": {"op":"path","from":"c","path":"x.f.who"},
+                 "goal": {"op":"path","from":"c","path":"x.f.goal"},
+                 "surface": {
+                  "op": "if",
+                  "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"c","path":"x.stands"}},"right":{"op":"literal","value":0}},
+                  "then": {"op":"path","from":"c","path":"x.stands.0"},
+                  "else": {"op":"literal","value":"Project code."}
+                 },
+                 "sides": {
+                  "op": "flat-map",
+                  "from": {"op":"array","items":[{"op":"literal","value":"micro-frontend"},{"op":"literal","value":"backend"}]},
+                  "as": "side",
+                  "value": {
+                   "op": "if",
+                   "when": {
+                    "op": "some",
+                    "from": {"op":"path","from":"c","path":"rows"},
+                    "as": "r",
+                    "where": {"op":"equals","left":{"op":"path","from":"r","path":"side"},"right":{"op":"path","from":"side","path":""}}
+                   },
+                   "then": {
+                    "op": "array",
+                    "items": [
+                     {
+                      "op": "object",
+                      "fields": {
+                       "side": {"op":"path","from":"side","path":""},
+                       "says": {
+                        "op": "join",
+                        "value": {
+                         "op": "array",
+                         "items": [
+                          {
+                           "op": "if",
+                           "when": {"op":"equals","left":{"op":"path","from":"side","path":""},"right":{"op":"literal","value":"backend"}},
+                           "then": {"op":"literal","value":"The estate answers with "},
+                           "else": {"op":"literal","value":"The page works with "}
+                          },
+                          {
+                           "op": "join",
+                           "value": {
+                            "op": "map",
+                            "from": {
+                             "op": "filter",
+                             "from": {"op":"path","from":"c","path":"rows"},
+                             "as": "r",
+                             "where": {"op":"equals","left":{"op":"path","from":"r","path":"side"},"right":{"op":"path","from":"side","path":""}}
+                            },
+                            "as": "r",
+                            "value": {
+                             "op": "join",
+                             "value": {
+                              "op": "array",
+                              "items": [
+                               {
+                                "op": "if",
+                                "when": {"op":"equals","left":{"op":"path","from":"rIndex","path":""},"right":{"op":"literal","value":0}},
+                                "then": {"op":"literal","value":""},
+                                "else": {"op":"literal","value":", "}
+                               },
+                               {"op":"path","from":"r","path":"word"}
+                              ]
+                             }
+                            }
+                           }
+                          },
+                          {"op":"literal","value":"."}
+                         ]
+                        }
+                       },
+                       "by": {
+                        "op": "map",
+                        "from": {
+                         "op": "filter",
+                         "from": {"op":"path","from":"c","path":"rows"},
+                         "as": "r",
+                         "where": {"op":"equals","left":{"op":"path","from":"r","path":"side"},"right":{"op":"path","from":"side","path":""}}
+                        },
+                        "as": "r",
+                        "value": {"op":"path","from":"r","path":"id"}
+                       }
+                      }
+                     }
+                    ]
+                   },
+                   "else": {"op":"array","items":[]}
+                  }
+                 },
+                 "boundaries": {
+                  "op": "join",
+                  "value": {
+                   "op": "array",
+                   "items": [
+                    {"op":"literal","value":"One logical service."},
+                    {
+                     "op": "join",
+                     "value": {
+                      "op": "map",
+                      "from": {"op":"path","from":"c","path":"x.boundary"},
+                      "as": "b",
+                      "value": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":" "},{"op":"path","from":"b","path":""}]}}
+                     }
+                    }
+                   ]
+                  }
+                 }
+                }
+               },
+               "consumers": {"op":"path","from":"c","path":"rows"}
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        "documents": {
+         "op": "flat-map",
+         "from": {
+          "op": "array",
+          "items": [
+           {
+            "op": "map",
+            "from": {"op":"path","from":"schemas","path":""},
+            "as": "s",
+            "value": {"op":"object","fields":{"file":{"op":"path","from":"s","path":"file"},"json":{"op":"path","from":"s","path":"json"}}}
+           },
+           {"op":"path","from":"contracts","path":""}
+          ]
+         },
+         "as": "l",
+         "value": {"op":"path","from":"l","path":""}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "starts": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"words.refused"}},"right":{"op":"literal","value":0}},
+           "then": {"op":"greater-than","left":{"op":"length","value":{"op":"path","path":"words.good"}},"right":{"op":"literal","value":0}},
+           "else": {"op":"literal","value":false}
+          },
+          "then": {"op":"literal","value":"YES"},
+          "else": {"op":"literal","value":"NO"}
+         },
+         "documents": {"op":"path","from":"documents","path":""},
+         "contracts": {
+          "op": "map",
+          "from": {"op":"filter","from":{"op":"path","from":"schemas","path":""},"as":"s","where":{"op":"path","from":"s","path":"page"}},
+          "as": "s",
+          "value": {"op":"object","fields":{"id":{"op":"path","from":"s","path":"id"},"file":{"op":"path","from":"s","path":"file"}}}
+         },
+         "bindings": {
+          "op": "map",
+          "from": {"op":"path","path":"words.page"},
+          "as": "x",
+          "value": {
+           "op": "object",
+           "fields": {
+            "feature": {"op":"path","from":"x","path":"f.within"},
+            "contract": {"op":"path","from":"x","path":"f.contract"},
+            "title": {"op":"path","from":"x","path":"f.title"},
+            "circuit": {"op":"path","from":"x","path":"f.circuit"}
+           }
+          }
+         },
+         "modules": {"op":"unique","value":{"op":"flat-map","from":{"op":"path","path":"words.good"},"as":"f","value":{"op":"path","from":"f","path":"modules"}}}
+        }
+       }
+      }
+     },
+     {
+      "name": "told",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "months": {
+         "op": "object",
+         "fields": {
+          "m01": {"op":"literal","value":"January"},
+          "m02": {"op":"literal","value":"February"},
+          "m03": {"op":"literal","value":"March"},
+          "m04": {"op":"literal","value":"April"},
+          "m05": {"op":"literal","value":"May"},
+          "m06": {"op":"literal","value":"June"},
+          "m07": {"op":"literal","value":"July"},
+          "m08": {"op":"literal","value":"August"},
+          "m09": {"op":"literal","value":"September"},
+          "m10": {"op":"literal","value":"October"},
+          "m11": {"op":"literal","value":"November"},
+          "m12": {"op":"literal","value":"December"}
+         }
+        },
+        "day": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"record"}},"right":{"op":"literal","value":"object"}},
+         "then": {
+          "op": "map",
+          "from": {"op":"matches-all","value":{"op":"path","path":"record.on"},"pattern":"^([0-9]+)-([0-9]+)-0?([0-9]+)$"},
+          "as": "d",
+          "value": {
+           "op": "join",
+           "value": {
+            "op": "array",
+            "items": [
+             {"op":"path","from":"d","path":"groups.2"},
+             {"op":"literal","value":" "},
+             {
+              "op": "lookup",
+              "value": {"op":"path","from":"months","path":""},
+              "path": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"m"},{"op":"path","from":"d","path":"groups.1"}]}}
+             },
+             {"op":"literal","value":" "},
+             {"op":"path","from":"d","path":"groups.0"}
+            ]
+           }
+          }
+         },
+         "else": {"op":"array","items":[]}
+        },
+        "projects": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"record"}},"right":{"op":"literal","value":"object"}},
+         "then": {"op":"path","path":"record.projects"},
+         "else": {"op":"array","items":[]}
+        },
+        "kept": {
+         "op": "map",
+         "from": {"op":"path","path":"words.good"},
+         "as": "f",
+         "value": {
+          "op": "object",
+          "fields": {
+           "f": {"op":"path","from":"f","path":""},
+           "p": {
+            "op": "find",
+            "from": {"op":"path","from":"projects","path":""},
+            "as": "p",
+            "where": {"op":"equals","left":{"op":"path","from":"p","path":"feature"},"right":{"op":"path","from":"f","path":"id"}}
+           }
+          }
+         }
+        },
+        "runs": {
+         "op": "map",
+         "from": {"op":"path","from":"kept","path":""},
+         "as": "k",
+         "value": {
+          "op": "object",
+          "fields": {
+           "f": {"op":"path","from":"k","path":"f"},
+           "p": {"op":"path","from":"k","path":"p"},
+           "compiled": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"k","path":"p"}},"right":{"op":"literal","value":"object"}},
+            "then": {
+             "op": "flat-map",
+             "from": {
+              "op": "filter",
+              "from": {"op":"path","from":"k","path":"p.attempts"},
+              "as": "a",
+              "where": {
+               "op": "if",
+               "when": {"op":"equals","left":{"op":"path","from":"a","path":"kind"},"right":{"op":"literal","value":"compile"}},
+               "then": {"op":"equals","left":{"op":"path","from":"a","path":"outcome"},"right":{"op":"literal","value":"COMPILED"}},
+               "else": {"op":"literal","value":false}
+              }
+             },
+             "as": "a",
+             "value": {
+              "op": "map",
+              "from": {
+               "op": "filter",
+               "from": {"op":"path","from":"a","path":"runs"},
+               "as": "r",
+               "where": {"op":"equals","left":{"op":"path","from":"r","path":"outcome"},"right":{"op":"literal","value":"COMPILED"}}
+              },
+              "as": "r",
+              "value": {"op":"path","from":"r","path":"run"}
+             }
+            },
+            "else": {"op":"array","items":[]}
+           },
+           "tried": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"k","path":"p"}},"right":{"op":"literal","value":"object"}},
+            "then": {
+             "op": "filter",
+             "from": {"op":"path","from":"k","path":"p.attempts"},
+             "as": "a",
+             "where": {"op":"equals","left":{"op":"path","from":"a","path":"kind"},"right":{"op":"literal","value":"fixtures"}}
+            },
+            "else": {"op":"array","items":[]}
+           }
+          }
+         }
+        },
+        "last": {
+         "op": "map",
+         "from": {"op":"path","from":"runs","path":""},
+         "as": "r",
+         "value": {
+          "op": "object",
+          "fields": {
+           "f": {"op":"path","from":"r","path":"f"},
+           "p": {"op":"path","from":"r","path":"p"},
+           "compiled": {
+            "op": "filter",
+            "from": {"op":"path","from":"r","path":"compiled"},
+            "as": "c",
+            "where": {"op":"equals","left":{"op":"path","from":"cIndex","path":""},"right":{"op":"literal","value":0}}
+           },
+           "tried": {
+            "op": "filter",
+            "from": {"op":"path","from":"r","path":"tried"},
+            "as": "t",
+            "where": {"op":"equals","left":{"op":"path","from":"tIndex","path":""},"right":{"op":"literal","value":0}}
+           }
+          }
+         }
+        },
+        "rows": {
+         "op": "map",
+         "from": {"op":"path","from":"last","path":""},
+         "as": "r",
+         "value": {
+          "op": "object",
+          "fields": {
+           "title": {"op":"path","from":"r","path":"f.title"},
+           "file": {"op":"path","from":"r","path":"f.file"},
+           "id": {"op":"path","from":"r","path":"f.id"},
+           "goal": {"op":"path","from":"r","path":"f.goal"},
+           "scenarios": {"op":"length","value":{"op":"path","from":"r","path":"f.scenarios"}},
+           "proved": {
+            "op": "length",
+            "value": {
+             "op": "filter",
+             "from": {"op":"path","from":"r","path":"f.scenarios"},
+             "as": "s",
+             "where": {"op":"greater-than","left":{"op":"path","from":"s","path":"cases"},"right":{"op":"literal","value":0}}
+            }
+           },
+           "cases": {"op":"path","from":"r","path":"f.cases"},
+           "project": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"r","path":"p"}},"right":{"op":"literal","value":"object"}},
+            "then": {"op":"path","from":"r","path":"p.project"},
+            "else": {"op":"literal","value":null}
+           },
+           "run": {
+            "op": "if",
+            "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"r","path":"compiled"}},"right":{"op":"literal","value":0}},
+            "then": {"op":"path","from":"r","path":"compiled.0"},
+            "else": {"op":"literal","value":null}
+           },
+           "held": {
+            "op": "if",
+            "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"r","path":"tried"}},"right":{"op":"literal","value":0}},
+            "then": {
+             "op": "length",
+             "value": {"op":"filter","from":{"op":"path","from":"r","path":"tried.0.fixtures"},"as":"x","where":{"op":"path","from":"x","path":"holds"}}
+            },
+            "else": {"op":"literal","value":null}
+           },
+           "of": {
+            "op": "if",
+            "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"r","path":"tried"}},"right":{"op":"literal","value":0}},
+            "then": {"op":"length","value":{"op":"path","from":"r","path":"tried.0.fixtures"}},
+            "else": {"op":"literal","value":null}
+           }
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "record": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"record"}},"right":{"op":"literal","value":"object"}},
+          "then": {
+           "op": "object",
+           "fields": {
+            "name": {"op":"path","path":"record.name"},
+            "title": {"op":"path","path":"record.title"},
+            "on": {"op":"path","path":"record.on"},
+            "day": {"op":"join","value":{"op":"path","from":"day","path":""}},
+            "says": {"op":"path","path":"record.says"},
+            "rows": {"op":"path","from":"rows","path":""}
+           }
+          },
+          "else": {"op":"literal","value":null}
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "writes",
+      "provider": "files",
+      "when": {"op":"equals","left":{"op":"path","path":"made.starts"},"right":{"op":"literal","value":"YES"}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "asks": {"op":"literal","value":"writes"},
+        "features": {"op":"map","from":{"op":"path","path":"words.good"},"as":"f","value":{"op":"path","from":"f","path":"id"}},
+        "documents": {"op":"path","path":"made.documents"},
+        "contracts": {"op":"path","path":"made.contracts"},
+        "bindings": {"op":"path","path":"made.bindings"},
+        "modules": {"op":"path","path":"made.modules"},
+        "record": {"op":"path","path":"told.record"}
+       }
+      }
+     },
+     {
+      "name": "ended",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "changed": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"made.starts"},"right":{"op":"literal","value":"YES"}},
+         "then": {"op":"path","path":"writes.changed"},
+         "else": {"op":"array","items":[]}
+        },
+        "status": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"made.starts"},"right":{"op":"literal","value":"NO"}},
+         "then": {"op":"literal","value":"STOPPED"},
+         "else": {
+          "op": "if",
+          "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","path":"words.asks"}},"right":{"op":"literal","value":0}},
+          "then": {"op":"literal","value":"INCOMPLETE"},
+          "else": {
+           "op": "if",
+           "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"changed","path":""}},"right":{"op":"literal","value":0}},
+           "then": {"op":"literal","value":"REGISTERED"},
+           "else": {"op":"literal","value":"AS_IT_WAS"}
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"registered-features.v1"},
+         "status": {"op":"path","from":"status","path":""},
+         "says": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"STOPPED"}},
+          "then": {
+           "op": "join",
+           "value": {
+            "op": "map",
+            "from": {"op":"path","path":"words.refused"},
+            "as": "f",
+            "value": {
+             "op": "join",
+             "value": {
+              "op": "array",
+              "items": [
+               {
+                "op": "if",
+                "when": {"op":"equals","left":{"op":"path","from":"fIndex","path":""},"right":{"op":"literal","value":0}},
+                "then": {"op":"literal","value":""},
+                "else": {"op":"literal","value":" "}
+               },
+               {"op":"path","from":"f","path":"id"},
+               {"op":"literal","value":": "},
+               {"op":"path","from":"f","path":"refused"},
+               {"op":"literal","value":"."}
+              ]
+             }
+            }
+           }
+          },
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"status","path":""},"right":{"op":"literal","value":"AS_IT_WAS"}},
+           "then": {"op":"literal","value":"Everything already says what the features say."},
+           "else": {"op":"literal","value":null}
+          }
+         },
+         "written": {"op":"path","from":"changed","path":""},
+         "needs": {"op":"path","path":"words.asks"}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {
+      "id": "REGISTERED",
+      "classification": "success",
+      "when": {"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"REGISTERED"}}
+     },
+     {
+      "id": "AS_IT_WAS",
+      "classification": "success",
+      "when": {"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"AS_IT_WAS"}}
+     },
+     {
+      "id": "INCOMPLETE",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"INCOMPLETE"}}
+     },
+     {"id":"STOPPED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"ended.status"},"right":{"op":"literal","value":"STOPPED"}}}
+    ],
+    "examples": [
+     {
+      "label": "A page feature nothing holds yet",
+      "given": {"features":["say-size.v1"],"record":null},
+      "answers": {
+       "reads": {
+        "features": [
+         {
+          "id": "say-size.v1",
+          "refused": null,
+          "file": "live-circuit/circuit/agent/frontend/data/interface/say-size.v1.feature",
+          "within": "frontend/data/interface/say-size.v1.feature",
+          "contract": "live-circuit/circuit/agent/frontend/data/interface/say-size.v1.contract.json",
+          "place": "page",
+          "circuit": "say-size",
+          "title": "Say the size of a number",
+          "who": "An engineer",
+          "goal": "A build has something to prove.",
+          "about": "Say the size of a number, the first large one too.",
+          "asked": "What is given when I ask for its size.",
+          "input": "say-size-request.v1",
+          "fields": [{"name":"number","says":"The number to look at.","required":true,"schema":{"type":"integer","minimum":0,"maximum":100}}],
+          "result": "say-size-answer.v1",
+          "answer": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["contractId","status"],
+           "properties": {"contractId":{"const":"say-size-answer.v1"},"status":{"type":"string","enum":["SMALL","LARGE"]}}
+          },
+          "providers": [{"id":"reader","kind":"module","says":["Read the number as it was typed."]}],
+          "scenarios": [
+           {"id":"small","given":["a number below 10"],"when":["I ask for its size"],"providers":["reader"],"cases":1},
+           {"id":"large","given":["a number of 10 or more"],"when":["I ask for its size"],"providers":["reader"],"cases":2}
+          ],
+          "cases": 3,
+          "lines": [
+           "Stands in: A field that takes a number.",
+           "Boundary: It says a size and changes nothing.",
+           "reader: Number field. Never take a number that was not typed."
+          ],
+          "shapes": [{"provider":"reader","schema":{"type":"object","additionalProperties":false,"required":["code"],"properties":{"code":{"type":"null"}}}}],
+          "modules": []
+         }
+        ],
+        "contracts": [
+         {"id":"system-one-answers.v1","derived":false},
+         {"id":"project-document.v1","derived":false},
+         {"id":"page-binding","derived":false},
+         {"id":"interface-experience","derived":false},
+         {"id":"active-host-catalog.v1","derived":false},
+         {"id":"agent-code-run.v1","derived":false},
+         {"id":"agent-conversation-list.v1","derived":false},
+         {"id":"agent-conversation-press.v1","derived":false},
+         {"id":"agent-conversation-view.v1","derived":false},
+         {"id":"agent-conversation.v1","derived":false},
+         {"id":"agent-declaration.v1","derived":false},
+         {"id":"agent-inspection.v1","derived":false},
+         {"id":"agent-occurrence.v1","derived":false},
+         {"id":"agent-program.v1","derived":false},
+         {"id":"agent-project-code.v1","derived":false},
+         {"id":"agent-proposal.v1","derived":false},
+         {"id":"agent-repository.v1","derived":false},
+         {"id":"capability-operations.v1","derived":false},
+         {"id":"circuit-catalog.v1","derived":false},
+         {"id":"console-file-conversion-request.v1","derived":false},
+         {"id":"console-file-conversion.v1","derived":false},
+         {"id":"conversion-inspection-request.v1","derived":false},
+         {"id":"conversion-inspection.v1","derived":false},
+         {"id":"convert-estate-capabilities-request.v1","derived":false},
+         {"id":"convert-estate-capabilities-result.v1","derived":false},
+         {"id":"executive-financial-report-request.v3","derived":false},
+         {"id":"executive-financial-report.v1","derived":false},
+         {"id":"executive-report-page-request.v1","derived":false},
+         {"id":"executive-report-page-result.v1","derived":false},
+         {"id":"frontend-turn","derived":false},
+         {"id":"host-catalog-list.v1","derived":false},
+         {"id":"page-address-request.v1","derived":false},
+         {"id":"page-address.v1","derived":false},
+         {"id":"held-document-request.v1","derived":false},
+         {"id":"held-document.v1","derived":false},
+         {"id":"read-answer-request.v1","derived":false},
+         {"id":"read-answer.v1","derived":false},
+         {"id":"page-run-request.v1","derived":false},
+         {"id":"page-run.v1","derived":false},
+         {"id":"prepare-conversion-candidate-request.v1","derived":false},
+         {"id":"prepare-conversion-candidate-result.v1","derived":false},
+         {"id":"place-code-steps-request.v1","derived":false},
+         {"id":"place-code-steps-result.v1","derived":false},
+         {"id":"bound-kernel-result.v1","derived":false},
+         {"id":"transform-resolve-action-set-result.v1","derived":false},
+         {"id":"extract-file-mechanics-result.v1","derived":false},
+         {"id":"project-store-v2-result.v1","derived":false},
+         {"id":"sql-database-reader-result.v1","derived":false},
+         {"id":"project-file-view.v1","derived":false},
+         {"id":"project-file.v1","derived":false},
+         {"id":"project-list-request.v1","derived":false},
+         {"id":"project-list.v1","derived":false},
+         {"id":"arrange-my-projects-result.v1","derived":false},
+         {"id":"project-versions-request.v1","derived":false},
+         {"id":"project-versions.v1","derived":false},
+         {"id":"keep-project-version-result.v1","derived":false},
+         {"id":"open-project-version-result.v1","derived":false},
+         {"id":"relate-project-files-request.v1","derived":false},
+         {"id":"contract-relationships.v1","derived":false},
+         {"id":"contract-review-request.v1","derived":false},
+         {"id":"contract-review.v1","derived":false},
+         {"id":"find-contract-uses-result.v1","derived":false},
+         {"id":"prepare-capability-declaration-request.v1","derived":false},
+         {"id":"prepare-capability-declaration-result.v1","derived":false},
+         {"id":"case-request.v1","derived":false},
+         {"id":"kept-case.v1","derived":false},
+         {"id":"live-cases-request.v1","derived":false},
+         {"id":"feature-cases.v1","derived":false},
+         {"id":"live-run.v1","derived":false},
+         {"id":"live-cases.v1","derived":false},
+         {"id":"project-release-request.v1","derived":false},
+         {"id":"project-release.v1","derived":false},
+         {"id":"declared-change-receipt.v1","derived":false},
+         {"id":"author-provider-result.v1","derived":false},
+         {"id":"read-declared-capability-document-result.v1","derived":false},
+         {"id":"find-project-request.v1","derived":false},
+         {"id":"found-projects.v1","derived":false},
+         {"id":"arrange-projects-request.v1","derived":false},
+         {"id":"arranged-projects.v1","derived":false},
+         {"id":"try-draft-request.v1","derived":false},
+         {"id":"tried-draft.v1","derived":false},
+         {"id":"open-saved-project-request.v1","derived":false},
+         {"id":"saved-project.v1","derived":false},
+         {"id":"project-place-request.v1","derived":false},
+         {"id":"project-place.v1","derived":false},
+         {"id":"project-start-request.v1","derived":false},
+         {"id":"project-start-result.v1","derived":false},
+         {"id":"read-public-source-file-result.v1","derived":false},
+         {"id":"read-public-source-repository-result.v1","derived":false},
+         {"id":"run-evidence.v1","derived":false},
+         {"id":"run-project-request.v1","derived":false},
+         {"id":"run-project-result.v1","derived":false},
+         {"id":"sej-conversion-kept.v1","derived":false},
+         {"id":"sej-conversion.v1","derived":false},
+         {"id":"stream","derived":false},
+         {"id":"projects-build-request.v1","derived":false},
+         {"id":"projects-build.v1","derived":false}
+        ]
+       },
+       "writes": {
+        "changed": [
+         "docs/features.md",
+         "live-circuit/circuit/agent/frontend/contracts/interface/say-size-answer.v1.schema.json",
+         "live-circuit/circuit/agent/frontend/contracts/interface/say-size-request.v1.schema.json",
+         "live-circuit/circuit/agent/frontend/data/interface/say-size.v1.contract.json",
+         "live-circuit/circuit/agent/js/say-size.sej.json",
+         "live-circuit/circuit/agent/registry.json",
+         "live-circuit/circuit/web-assets.mjs"
+        ]
+       }
+      },
+      "expect": {"outcome":"REGISTERED","check":{"says":null,"status":"REGISTERED"}}
+     },
+     {
+      "label": "A tool feature nothing holds yet",
+      "given": {"features":["tell-size.v1"],"record":null},
+      "answers": {
+       "reads": {
+        "features": [
+         {
+          "id": "tell-size.v1",
+          "refused": null,
+          "file": "tools/page-circuits/features/tell-size.v1.feature",
+          "within": "tools/page-circuits/features/tell-size.v1.feature",
+          "contract": "tools/page-circuits/features/tell-size.v1.contract.json",
+          "place": "tool",
+          "circuit": "tell-size",
+          "title": "Tell the size of a number",
+          "who": "An engineer",
+          "goal": "A build has something to prove.",
+          "about": "Say the size of a number, the first large one too.",
+          "asked": "What is given when I ask for its size.",
+          "input": "tell-size-request.v1",
+          "fields": [{"name":"number","says":"The number to look at.","required":true,"schema":{"type":"integer","minimum":0,"maximum":100}}],
+          "result": "tell-size-answer.v1",
+          "answer": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["contractId","status"],
+           "properties": {"contractId":{"const":"tell-size-answer.v1"},"status":{"type":"string","enum":["SMALL","LARGE"]}}
+          },
+          "providers": [{"id":"reader","kind":"module","says":["Read the number as it was typed."]}],
+          "scenarios": [
+           {"id":"small","given":["a number below 10"],"when":["I ask for its size"],"providers":["reader"],"cases":1},
+           {"id":"large","given":["a number of 10 or more"],"when":["I ask for its size"],"providers":["reader"],"cases":2}
+          ],
+          "cases": 3,
+          "lines": [],
+          "shapes": [{"provider":"reader","schema":{"type":"object","additionalProperties":false,"required":["code"],"properties":{"code":{"type":"null"}}}}],
+          "modules": []
+         }
+        ],
+        "contracts": [
+         {"id":"system-one-answers.v1","derived":false},
+         {"id":"project-document.v1","derived":false},
+         {"id":"page-binding","derived":false},
+         {"id":"interface-experience","derived":false},
+         {"id":"active-host-catalog.v1","derived":false},
+         {"id":"agent-code-run.v1","derived":false},
+         {"id":"agent-conversation-list.v1","derived":false},
+         {"id":"agent-conversation-press.v1","derived":false},
+         {"id":"agent-conversation-view.v1","derived":false},
+         {"id":"agent-conversation.v1","derived":false},
+         {"id":"agent-declaration.v1","derived":false},
+         {"id":"agent-inspection.v1","derived":false},
+         {"id":"agent-occurrence.v1","derived":false},
+         {"id":"agent-program.v1","derived":false},
+         {"id":"agent-project-code.v1","derived":false},
+         {"id":"agent-proposal.v1","derived":false},
+         {"id":"agent-repository.v1","derived":false},
+         {"id":"capability-operations.v1","derived":false},
+         {"id":"circuit-catalog.v1","derived":false},
+         {"id":"console-file-conversion-request.v1","derived":false},
+         {"id":"console-file-conversion.v1","derived":false},
+         {"id":"conversion-inspection-request.v1","derived":false},
+         {"id":"conversion-inspection.v1","derived":false},
+         {"id":"convert-estate-capabilities-request.v1","derived":false},
+         {"id":"convert-estate-capabilities-result.v1","derived":false},
+         {"id":"executive-financial-report-request.v3","derived":false},
+         {"id":"executive-financial-report.v1","derived":false},
+         {"id":"executive-report-page-request.v1","derived":false},
+         {"id":"executive-report-page-result.v1","derived":false},
+         {"id":"frontend-turn","derived":false},
+         {"id":"host-catalog-list.v1","derived":false},
+         {"id":"page-address-request.v1","derived":false},
+         {"id":"page-address.v1","derived":false},
+         {"id":"held-document-request.v1","derived":false},
+         {"id":"held-document.v1","derived":false},
+         {"id":"read-answer-request.v1","derived":false},
+         {"id":"read-answer.v1","derived":false},
+         {"id":"page-run-request.v1","derived":false},
+         {"id":"page-run.v1","derived":false},
+         {"id":"prepare-conversion-candidate-request.v1","derived":false},
+         {"id":"prepare-conversion-candidate-result.v1","derived":false},
+         {"id":"place-code-steps-request.v1","derived":false},
+         {"id":"place-code-steps-result.v1","derived":false},
+         {"id":"bound-kernel-result.v1","derived":false},
+         {"id":"transform-resolve-action-set-result.v1","derived":false},
+         {"id":"extract-file-mechanics-result.v1","derived":false},
+         {"id":"project-store-v2-result.v1","derived":false},
+         {"id":"sql-database-reader-result.v1","derived":false},
+         {"id":"project-file-view.v1","derived":false},
+         {"id":"project-file.v1","derived":false},
+         {"id":"project-list-request.v1","derived":false},
+         {"id":"project-list.v1","derived":false},
+         {"id":"arrange-my-projects-result.v1","derived":false},
+         {"id":"project-versions-request.v1","derived":false},
+         {"id":"project-versions.v1","derived":false},
+         {"id":"keep-project-version-result.v1","derived":false},
+         {"id":"open-project-version-result.v1","derived":false},
+         {"id":"relate-project-files-request.v1","derived":false},
+         {"id":"contract-relationships.v1","derived":false},
+         {"id":"contract-review-request.v1","derived":false},
+         {"id":"contract-review.v1","derived":false},
+         {"id":"find-contract-uses-result.v1","derived":false},
+         {"id":"prepare-capability-declaration-request.v1","derived":false},
+         {"id":"prepare-capability-declaration-result.v1","derived":false},
+         {"id":"case-request.v1","derived":false},
+         {"id":"kept-case.v1","derived":false},
+         {"id":"live-cases-request.v1","derived":false},
+         {"id":"feature-cases.v1","derived":false},
+         {"id":"live-run.v1","derived":false},
+         {"id":"live-cases.v1","derived":false},
+         {"id":"project-release-request.v1","derived":false},
+         {"id":"project-release.v1","derived":false},
+         {"id":"declared-change-receipt.v1","derived":false},
+         {"id":"author-provider-result.v1","derived":false},
+         {"id":"read-declared-capability-document-result.v1","derived":false},
+         {"id":"find-project-request.v1","derived":false},
+         {"id":"found-projects.v1","derived":false},
+         {"id":"arrange-projects-request.v1","derived":false},
+         {"id":"arranged-projects.v1","derived":false},
+         {"id":"try-draft-request.v1","derived":false},
+         {"id":"tried-draft.v1","derived":false},
+         {"id":"open-saved-project-request.v1","derived":false},
+         {"id":"saved-project.v1","derived":false},
+         {"id":"project-place-request.v1","derived":false},
+         {"id":"project-place.v1","derived":false},
+         {"id":"project-start-request.v1","derived":false},
+         {"id":"project-start-result.v1","derived":false},
+         {"id":"read-public-source-file-result.v1","derived":false},
+         {"id":"read-public-source-repository-result.v1","derived":false},
+         {"id":"run-evidence.v1","derived":false},
+         {"id":"run-project-request.v1","derived":false},
+         {"id":"run-project-result.v1","derived":false},
+         {"id":"sej-conversion-kept.v1","derived":false},
+         {"id":"sej-conversion.v1","derived":false},
+         {"id":"stream","derived":false},
+         {"id":"projects-build-request.v1","derived":false},
+         {"id":"projects-build.v1","derived":false},
+         {"id":"say-size-request.v1","derived":false},
+         {"id":"say-size-answer.v1","derived":false}
+        ]
+       },
+       "writes": {
+        "changed": [
+         "tools/page-circuits/contracts/tell-size-answer.v1.schema.json",
+         "tools/page-circuits/contracts/tell-size-request.v1.schema.json",
+         "tools/page-circuits/tell-size.sej.json"
+        ]
+       }
+      },
+      "expect": {"outcome":"REGISTERED","check":{"says":null,"status":"REGISTERED"}}
+     },
+     {
+      "label": "The same page feature again",
+      "given": {"features":["say-size.v1"],"record":null},
+      "answers": {
+       "reads": {
+        "features": [
+         {
+          "id": "say-size.v1",
+          "refused": null,
+          "file": "live-circuit/circuit/agent/frontend/data/interface/say-size.v1.feature",
+          "within": "frontend/data/interface/say-size.v1.feature",
+          "contract": "live-circuit/circuit/agent/frontend/data/interface/say-size.v1.contract.json",
+          "place": "page",
+          "circuit": "say-size",
+          "title": "Say the size of a number",
+          "who": "An engineer",
+          "goal": "A build has something to prove.",
+          "about": "Say the size of a number, the first large one too.",
+          "asked": "What is given when I ask for its size.",
+          "input": "say-size-request.v1",
+          "fields": [{"name":"number","says":"The number to look at.","required":true,"schema":{"type":"integer","minimum":0,"maximum":100}}],
+          "result": "say-size-answer.v1",
+          "answer": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["contractId","status"],
+           "properties": {"contractId":{"const":"say-size-answer.v1"},"status":{"type":"string","enum":["SMALL","LARGE"]}}
+          },
+          "providers": [{"id":"reader","kind":"module","says":["Read the number as it was typed."]}],
+          "scenarios": [
+           {"id":"small","given":["a number below 10"],"when":["I ask for its size"],"providers":["reader"],"cases":1},
+           {"id":"large","given":["a number of 10 or more"],"when":["I ask for its size"],"providers":["reader"],"cases":2}
+          ],
+          "cases": 3,
+          "lines": [
+           "Stands in: A field that takes a number.",
+           "Boundary: It says a size and changes nothing.",
+           "reader: Number field. Never take a number that was not typed."
+          ],
+          "shapes": [{"provider":"reader","schema":{"type":"object","additionalProperties":false,"required":["code"],"properties":{"code":{"type":"null"}}}}],
+          "modules": []
+         }
+        ],
+        "contracts": [
+         {"id":"system-one-answers.v1","derived":false},
+         {"id":"project-document.v1","derived":false},
+         {"id":"page-binding","derived":false},
+         {"id":"interface-experience","derived":false},
+         {"id":"active-host-catalog.v1","derived":false},
+         {"id":"agent-code-run.v1","derived":false},
+         {"id":"agent-conversation-list.v1","derived":false},
+         {"id":"agent-conversation-press.v1","derived":false},
+         {"id":"agent-conversation-view.v1","derived":false},
+         {"id":"agent-conversation.v1","derived":false},
+         {"id":"agent-declaration.v1","derived":false},
+         {"id":"agent-inspection.v1","derived":false},
+         {"id":"agent-occurrence.v1","derived":false},
+         {"id":"agent-program.v1","derived":false},
+         {"id":"agent-project-code.v1","derived":false},
+         {"id":"agent-proposal.v1","derived":false},
+         {"id":"agent-repository.v1","derived":false},
+         {"id":"capability-operations.v1","derived":false},
+         {"id":"circuit-catalog.v1","derived":false},
+         {"id":"console-file-conversion-request.v1","derived":false},
+         {"id":"console-file-conversion.v1","derived":false},
+         {"id":"conversion-inspection-request.v1","derived":false},
+         {"id":"conversion-inspection.v1","derived":false},
+         {"id":"convert-estate-capabilities-request.v1","derived":false},
+         {"id":"convert-estate-capabilities-result.v1","derived":false},
+         {"id":"executive-financial-report-request.v3","derived":false},
+         {"id":"executive-financial-report.v1","derived":false},
+         {"id":"executive-report-page-request.v1","derived":false},
+         {"id":"executive-report-page-result.v1","derived":false},
+         {"id":"frontend-turn","derived":false},
+         {"id":"host-catalog-list.v1","derived":false},
+         {"id":"page-address-request.v1","derived":false},
+         {"id":"page-address.v1","derived":false},
+         {"id":"held-document-request.v1","derived":false},
+         {"id":"held-document.v1","derived":false},
+         {"id":"read-answer-request.v1","derived":false},
+         {"id":"read-answer.v1","derived":false},
+         {"id":"page-run-request.v1","derived":false},
+         {"id":"page-run.v1","derived":false},
+         {"id":"prepare-conversion-candidate-request.v1","derived":false},
+         {"id":"prepare-conversion-candidate-result.v1","derived":false},
+         {"id":"place-code-steps-request.v1","derived":false},
+         {"id":"place-code-steps-result.v1","derived":false},
+         {"id":"bound-kernel-result.v1","derived":false},
+         {"id":"transform-resolve-action-set-result.v1","derived":false},
+         {"id":"extract-file-mechanics-result.v1","derived":false},
+         {"id":"project-store-v2-result.v1","derived":false},
+         {"id":"sql-database-reader-result.v1","derived":false},
+         {"id":"project-file-view.v1","derived":false},
+         {"id":"project-file.v1","derived":false},
+         {"id":"project-list-request.v1","derived":false},
+         {"id":"project-list.v1","derived":false},
+         {"id":"arrange-my-projects-result.v1","derived":false},
+         {"id":"project-versions-request.v1","derived":false},
+         {"id":"project-versions.v1","derived":false},
+         {"id":"keep-project-version-result.v1","derived":false},
+         {"id":"open-project-version-result.v1","derived":false},
+         {"id":"relate-project-files-request.v1","derived":false},
+         {"id":"contract-relationships.v1","derived":false},
+         {"id":"contract-review-request.v1","derived":false},
+         {"id":"contract-review.v1","derived":false},
+         {"id":"find-contract-uses-result.v1","derived":false},
+         {"id":"prepare-capability-declaration-request.v1","derived":false},
+         {"id":"prepare-capability-declaration-result.v1","derived":false},
+         {"id":"case-request.v1","derived":false},
+         {"id":"kept-case.v1","derived":false},
+         {"id":"live-cases-request.v1","derived":false},
+         {"id":"feature-cases.v1","derived":false},
+         {"id":"live-run.v1","derived":false},
+         {"id":"live-cases.v1","derived":false},
+         {"id":"project-release-request.v1","derived":false},
+         {"id":"project-release.v1","derived":false},
+         {"id":"declared-change-receipt.v1","derived":false},
+         {"id":"author-provider-result.v1","derived":false},
+         {"id":"read-declared-capability-document-result.v1","derived":false},
+         {"id":"find-project-request.v1","derived":false},
+         {"id":"found-projects.v1","derived":false},
+         {"id":"arrange-projects-request.v1","derived":false},
+         {"id":"arranged-projects.v1","derived":false},
+         {"id":"try-draft-request.v1","derived":false},
+         {"id":"tried-draft.v1","derived":false},
+         {"id":"open-saved-project-request.v1","derived":false},
+         {"id":"saved-project.v1","derived":false},
+         {"id":"project-place-request.v1","derived":false},
+         {"id":"project-place.v1","derived":false},
+         {"id":"project-start-request.v1","derived":false},
+         {"id":"project-start-result.v1","derived":false},
+         {"id":"read-public-source-file-result.v1","derived":false},
+         {"id":"read-public-source-repository-result.v1","derived":false},
+         {"id":"run-evidence.v1","derived":false},
+         {"id":"run-project-request.v1","derived":false},
+         {"id":"run-project-result.v1","derived":false},
+         {"id":"sej-conversion-kept.v1","derived":false},
+         {"id":"sej-conversion.v1","derived":false},
+         {"id":"stream","derived":false},
+         {"id":"projects-build-request.v1","derived":false},
+         {"id":"projects-build.v1","derived":false},
+         {"id":"say-size-request.v1","derived":false},
+         {"id":"say-size-answer.v1","derived":false}
+        ]
+       },
+       "writes": {"changed":[]}
+      },
+      "expect": {"outcome":"AS_IT_WAS","check":{"says":"Everything already says what the features say.","status":"AS_IT_WAS"}}
+     },
+     {
+      "label": "A provider that doesn't say what it never does",
+      "given": {"features":["say-size.v1"],"record":null},
+      "answers": {
+       "reads": {
+        "features": [
+         {
+          "id": "say-size.v1",
+          "refused": null,
+          "file": "live-circuit/circuit/agent/frontend/data/interface/say-size.v1.feature",
+          "within": "frontend/data/interface/say-size.v1.feature",
+          "contract": "live-circuit/circuit/agent/frontend/data/interface/say-size.v1.contract.json",
+          "place": "page",
+          "circuit": "say-size",
+          "title": "Say the size of a number",
+          "who": "An engineer",
+          "goal": "A build has something to prove.",
+          "about": "Say the size of a number, the first large one too.",
+          "asked": "What is given when I ask for its size.",
+          "input": "say-size-request.v1",
+          "fields": [{"name":"number","says":"The number to look at.","required":true,"schema":{"type":"integer","minimum":0,"maximum":100}}],
+          "result": "say-size-answer.v1",
+          "answer": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["contractId","status"],
+           "properties": {"contractId":{"const":"say-size-answer.v1"},"status":{"type":"string","enum":["SMALL","LARGE"]}}
+          },
+          "providers": [{"id":"reader","kind":"module","says":["Read the number as it was typed."]}],
+          "scenarios": [
+           {"id":"small","given":["a number below 10"],"when":["I ask for its size"],"providers":["reader"],"cases":1},
+           {"id":"large","given":["a number of 10 or more"],"when":["I ask for its size"],"providers":["reader"],"cases":2}
+          ],
+          "cases": 3,
+          "lines": ["Stands in: A field that takes a number.","Boundary: It says a size and changes nothing.","reader: Number field."],
+          "shapes": [{"provider":"reader","schema":{"type":"object","additionalProperties":false,"required":["code"],"properties":{"code":{"type":"null"}}}}],
+          "modules": []
+         }
+        ],
+        "contracts": [
+         {"id":"system-one-answers.v1","derived":false},
+         {"id":"project-document.v1","derived":false},
+         {"id":"page-binding","derived":false},
+         {"id":"interface-experience","derived":false},
+         {"id":"active-host-catalog.v1","derived":false},
+         {"id":"agent-code-run.v1","derived":false},
+         {"id":"agent-conversation-list.v1","derived":false},
+         {"id":"agent-conversation-press.v1","derived":false},
+         {"id":"agent-conversation-view.v1","derived":false},
+         {"id":"agent-conversation.v1","derived":false},
+         {"id":"agent-declaration.v1","derived":false},
+         {"id":"agent-inspection.v1","derived":false},
+         {"id":"agent-occurrence.v1","derived":false},
+         {"id":"agent-program.v1","derived":false},
+         {"id":"agent-project-code.v1","derived":false},
+         {"id":"agent-proposal.v1","derived":false},
+         {"id":"agent-repository.v1","derived":false},
+         {"id":"capability-operations.v1","derived":false},
+         {"id":"circuit-catalog.v1","derived":false},
+         {"id":"console-file-conversion-request.v1","derived":false},
+         {"id":"console-file-conversion.v1","derived":false},
+         {"id":"conversion-inspection-request.v1","derived":false},
+         {"id":"conversion-inspection.v1","derived":false},
+         {"id":"convert-estate-capabilities-request.v1","derived":false},
+         {"id":"convert-estate-capabilities-result.v1","derived":false},
+         {"id":"executive-financial-report-request.v3","derived":false},
+         {"id":"executive-financial-report.v1","derived":false},
+         {"id":"executive-report-page-request.v1","derived":false},
+         {"id":"executive-report-page-result.v1","derived":false},
+         {"id":"frontend-turn","derived":false},
+         {"id":"host-catalog-list.v1","derived":false},
+         {"id":"page-address-request.v1","derived":false},
+         {"id":"page-address.v1","derived":false},
+         {"id":"held-document-request.v1","derived":false},
+         {"id":"held-document.v1","derived":false},
+         {"id":"read-answer-request.v1","derived":false},
+         {"id":"read-answer.v1","derived":false},
+         {"id":"page-run-request.v1","derived":false},
+         {"id":"page-run.v1","derived":false},
+         {"id":"prepare-conversion-candidate-request.v1","derived":false},
+         {"id":"prepare-conversion-candidate-result.v1","derived":false},
+         {"id":"place-code-steps-request.v1","derived":false},
+         {"id":"place-code-steps-result.v1","derived":false},
+         {"id":"bound-kernel-result.v1","derived":false},
+         {"id":"transform-resolve-action-set-result.v1","derived":false},
+         {"id":"extract-file-mechanics-result.v1","derived":false},
+         {"id":"project-store-v2-result.v1","derived":false},
+         {"id":"sql-database-reader-result.v1","derived":false},
+         {"id":"project-file-view.v1","derived":false},
+         {"id":"project-file.v1","derived":false},
+         {"id":"project-list-request.v1","derived":false},
+         {"id":"project-list.v1","derived":false},
+         {"id":"arrange-my-projects-result.v1","derived":false},
+         {"id":"project-versions-request.v1","derived":false},
+         {"id":"project-versions.v1","derived":false},
+         {"id":"keep-project-version-result.v1","derived":false},
+         {"id":"open-project-version-result.v1","derived":false},
+         {"id":"relate-project-files-request.v1","derived":false},
+         {"id":"contract-relationships.v1","derived":false},
+         {"id":"contract-review-request.v1","derived":false},
+         {"id":"contract-review.v1","derived":false},
+         {"id":"find-contract-uses-result.v1","derived":false},
+         {"id":"prepare-capability-declaration-request.v1","derived":false},
+         {"id":"prepare-capability-declaration-result.v1","derived":false},
+         {"id":"case-request.v1","derived":false},
+         {"id":"kept-case.v1","derived":false},
+         {"id":"live-cases-request.v1","derived":false},
+         {"id":"feature-cases.v1","derived":false},
+         {"id":"live-run.v1","derived":false},
+         {"id":"live-cases.v1","derived":false},
+         {"id":"project-release-request.v1","derived":false},
+         {"id":"project-release.v1","derived":false},
+         {"id":"declared-change-receipt.v1","derived":false},
+         {"id":"author-provider-result.v1","derived":false},
+         {"id":"read-declared-capability-document-result.v1","derived":false},
+         {"id":"find-project-request.v1","derived":false},
+         {"id":"found-projects.v1","derived":false},
+         {"id":"arrange-projects-request.v1","derived":false},
+         {"id":"arranged-projects.v1","derived":false},
+         {"id":"try-draft-request.v1","derived":false},
+         {"id":"tried-draft.v1","derived":false},
+         {"id":"open-saved-project-request.v1","derived":false},
+         {"id":"saved-project.v1","derived":false},
+         {"id":"project-place-request.v1","derived":false},
+         {"id":"project-place.v1","derived":false},
+         {"id":"project-start-request.v1","derived":false},
+         {"id":"project-start-result.v1","derived":false},
+         {"id":"read-public-source-file-result.v1","derived":false},
+         {"id":"read-public-source-repository-result.v1","derived":false},
+         {"id":"run-evidence.v1","derived":false},
+         {"id":"run-project-request.v1","derived":false},
+         {"id":"run-project-result.v1","derived":false},
+         {"id":"sej-conversion-kept.v1","derived":false},
+         {"id":"sej-conversion.v1","derived":false},
+         {"id":"stream","derived":false},
+         {"id":"projects-build-request.v1","derived":false},
+         {"id":"projects-build.v1","derived":false},
+         {"id":"say-size-request.v1","derived":false},
+         {"id":"say-size-answer.v1","derived":false}
+        ]
+       },
+       "writes": {"changed":["live-circuit/circuit/agent/frontend/data/interface/say-size.v1.contract.json"]}
+      },
+      "expect": {"outcome":"INCOMPLETE","check":{"says":null,"status":"INCOMPLETE"}}
+     },
+     {
+      "label": "A name no feature has",
+      "given": {"features":["no-such-feature.v1"],"record":null},
+      "answers": {
+       "reads": {
+        "features": [{"id":"no-such-feature.v1","refused":"no feature has that name"}],
+        "contracts": [
+         {"id":"system-one-answers.v1","derived":false},
+         {"id":"project-document.v1","derived":false},
+         {"id":"page-binding","derived":false},
+         {"id":"interface-experience","derived":false},
+         {"id":"active-host-catalog.v1","derived":false},
+         {"id":"agent-code-run.v1","derived":false},
+         {"id":"agent-conversation-list.v1","derived":false},
+         {"id":"agent-conversation-press.v1","derived":false},
+         {"id":"agent-conversation-view.v1","derived":false},
+         {"id":"agent-conversation.v1","derived":false},
+         {"id":"agent-declaration.v1","derived":false},
+         {"id":"agent-inspection.v1","derived":false},
+         {"id":"agent-occurrence.v1","derived":false},
+         {"id":"agent-program.v1","derived":false},
+         {"id":"agent-project-code.v1","derived":false},
+         {"id":"agent-proposal.v1","derived":false},
+         {"id":"agent-repository.v1","derived":false},
+         {"id":"capability-operations.v1","derived":false},
+         {"id":"circuit-catalog.v1","derived":false},
+         {"id":"console-file-conversion-request.v1","derived":false},
+         {"id":"console-file-conversion.v1","derived":false},
+         {"id":"conversion-inspection-request.v1","derived":false},
+         {"id":"conversion-inspection.v1","derived":false},
+         {"id":"convert-estate-capabilities-request.v1","derived":false},
+         {"id":"convert-estate-capabilities-result.v1","derived":false},
+         {"id":"executive-financial-report-request.v3","derived":false},
+         {"id":"executive-financial-report.v1","derived":false},
+         {"id":"executive-report-page-request.v1","derived":false},
+         {"id":"executive-report-page-result.v1","derived":false},
+         {"id":"frontend-turn","derived":false},
+         {"id":"host-catalog-list.v1","derived":false},
+         {"id":"page-address-request.v1","derived":false},
+         {"id":"page-address.v1","derived":false},
+         {"id":"held-document-request.v1","derived":false},
+         {"id":"held-document.v1","derived":false},
+         {"id":"read-answer-request.v1","derived":false},
+         {"id":"read-answer.v1","derived":false},
+         {"id":"page-run-request.v1","derived":false},
+         {"id":"page-run.v1","derived":false},
+         {"id":"prepare-conversion-candidate-request.v1","derived":false},
+         {"id":"prepare-conversion-candidate-result.v1","derived":false},
+         {"id":"place-code-steps-request.v1","derived":false},
+         {"id":"place-code-steps-result.v1","derived":false},
+         {"id":"bound-kernel-result.v1","derived":false},
+         {"id":"transform-resolve-action-set-result.v1","derived":false},
+         {"id":"extract-file-mechanics-result.v1","derived":false},
+         {"id":"project-store-v2-result.v1","derived":false},
+         {"id":"sql-database-reader-result.v1","derived":false},
+         {"id":"project-file-view.v1","derived":false},
+         {"id":"project-file.v1","derived":false},
+         {"id":"project-list-request.v1","derived":false},
+         {"id":"project-list.v1","derived":false},
+         {"id":"arrange-my-projects-result.v1","derived":false},
+         {"id":"project-versions-request.v1","derived":false},
+         {"id":"project-versions.v1","derived":false},
+         {"id":"keep-project-version-result.v1","derived":false},
+         {"id":"open-project-version-result.v1","derived":false},
+         {"id":"relate-project-files-request.v1","derived":false},
+         {"id":"contract-relationships.v1","derived":false},
+         {"id":"contract-review-request.v1","derived":false},
+         {"id":"contract-review.v1","derived":false},
+         {"id":"find-contract-uses-result.v1","derived":false},
+         {"id":"prepare-capability-declaration-request.v1","derived":false},
+         {"id":"prepare-capability-declaration-result.v1","derived":false},
+         {"id":"case-request.v1","derived":false},
+         {"id":"kept-case.v1","derived":false},
+         {"id":"live-cases-request.v1","derived":false},
+         {"id":"feature-cases.v1","derived":false},
+         {"id":"live-run.v1","derived":false},
+         {"id":"live-cases.v1","derived":false},
+         {"id":"project-release-request.v1","derived":false},
+         {"id":"project-release.v1","derived":false},
+         {"id":"declared-change-receipt.v1","derived":false},
+         {"id":"author-provider-result.v1","derived":false},
+         {"id":"read-declared-capability-document-result.v1","derived":false},
+         {"id":"find-project-request.v1","derived":false},
+         {"id":"found-projects.v1","derived":false},
+         {"id":"arrange-projects-request.v1","derived":false},
+         {"id":"arranged-projects.v1","derived":false},
+         {"id":"try-draft-request.v1","derived":false},
+         {"id":"tried-draft.v1","derived":false},
+         {"id":"open-saved-project-request.v1","derived":false},
+         {"id":"saved-project.v1","derived":false},
+         {"id":"project-place-request.v1","derived":false},
+         {"id":"project-place.v1","derived":false},
+         {"id":"project-start-request.v1","derived":false},
+         {"id":"project-start-result.v1","derived":false},
+         {"id":"read-public-source-file-result.v1","derived":false},
+         {"id":"read-public-source-repository-result.v1","derived":false},
+         {"id":"run-evidence.v1","derived":false},
+         {"id":"run-project-request.v1","derived":false},
+         {"id":"run-project-result.v1","derived":false},
+         {"id":"sej-conversion-kept.v1","derived":false},
+         {"id":"sej-conversion.v1","derived":false},
+         {"id":"stream","derived":false},
+         {"id":"projects-build-request.v1","derived":false},
+         {"id":"projects-build.v1","derived":false},
+         {"id":"say-size-request.v1","derived":false},
+         {"id":"say-size-answer.v1","derived":false}
+        ]
+       },
+       "writes": null
+      },
+      "expect": {"outcome":"STOPPED","check":{"says":"no-such-feature.v1: no feature has that name.","status":"STOPPED"}}
+     },
+     {
+      "label": "Two tools, one of them never compiled",
+      "given": {
+       "features": ["check-what-changed.v1","tell-size.v1"],
+       "record": {
+        "name": "check-and-size",
+        "title": "Check what changed, and say a size",
+        "on": "2026-12-31",
+        "says": "Two tools of a checkout: one compiled in the estate, and one nobody has compiled yet.",
+        "projects": [
+         {
+          "feature": "check-what-changed.v1",
+          "project": "9cfa4042-354e-f9ea-049e-e9a9d32b13fe",
+          "attempts": [
+           {
+            "at": "2026-12-31T16:08:09.188Z",
+            "kind": "fixtures",
+            "status": "passed",
+            "stage": "fixtures",
+            "admitted": false,
+            "findings": [],
+            "runs": [],
+            "fixtures": [
+             {"label":"Five checks that never ran here","expected":"HELD","reached":"HELD","holds":true,"success":true},
+             {"label":"A module three checks read","expected":"HELD","reached":"HELD","holds":true,"success":true},
+             {"label":"A change that breaks a check","expected":"FAILED","reached":"FAILED","holds":true,"success":false},
+             {"label":"A contract two features use","expected":"HELD","reached":"HELD","holds":true,"success":true},
+             {"label":"Only the feature named above the change","expected":"HELD","reached":"HELD","holds":true,"success":true},
+             {"label":"A failure the last commit has too","expected":"HELD","reached":"HELD","holds":true,"success":true},
+             {"label":"A check that writes over four files","expected":"HELD","reached":"HELD","holds":true,"success":true},
+             {"label":"Ten cases to press in the app","expected":"HELD","reached":"HELD","holds":true,"success":true},
+             {"label":"A document no check reads","expected":"NOTHING","reached":"NOTHING","holds":true,"success":true},
+             {"label":"A commit this copy doesn't have","expected":"NOT_READ","reached":"NOT_READ","holds":true,"success":false}
+            ],
+            "revision": "sha256:786a755e982a6c46521af7ba6307b2dbde62375523d3e4a121eb7283e975398c"
+           },
+           {
+            "at": "2026-12-31T16:07:17.047Z",
+            "stage": "outcome",
+            "kind": "compile",
+            "input": "sha256:7a95ef7780adb363505308cced241bb6fa5a06479d383bf4a12722a8ff0b3397",
+            "admitted": true,
+            "runs": [
+             {
+              "step": "compile",
+              "provider": "compile-gherkin",
+              "run": "126bcd04-0afa-8ba6-bbfa-84574a9501ab",
+              "outcome": "COMPILED",
+              "reported": "COMPILED",
+              "declared": ["COMPILED","DOES_NOT_COMPILE","NOT_THAT_REVISION"],
+              "classification": "success",
+              "code": null
+             }
+            ],
+            "fixtures": [],
+            "compiler": "d766acdb4a337c25472bea49dcff3060dbf3738dfb5ac7bd80a9b823aa40ed08",
+            "scaffold": "sha256:204f812c317f35212307cbb38c8814f03be1edf0fd5e27b090910f4f23af8c9f",
+            "status": "passed",
+            "outcome": "COMPILED",
+            "findings": [],
+            "revision": "sha256:786a755e982a6c46521af7ba6307b2dbde62375523d3e4a121eb7283e975398c"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "answers": {
+       "reads": {
+        "features": [
+         {
+          "id": "check-what-changed.v1",
+          "refused": null,
+          "file": "tools/page-circuits/features/check-what-changed.v1.feature",
+          "within": "tools/page-circuits/features/check-what-changed.v1.feature",
+          "contract": "tools/page-circuits/features/check-what-changed.v1.contract.json",
+          "place": "tool",
+          "circuit": "check-what-changed",
+          "title": "Check only what my change reaches",
+          "who": "An engineer",
+          "goal": "I know in a minute whether the change holds, and never guess what to run.",
+          "about": "Each check says what it reads while it runs. It is run again only when something it read has changed since. A changed contract reaches every circuit that takes it or returns it, so the cases of those circuits are run too.",
+          "asked": "What is given when the engineer checks a change.",
+          "input": "check-request.v1",
+          "fields": [
+           {
+            "name": "since",
+            "says": "The commit the change starts from. HEAD is the last one in this copy.",
+            "required": true,
+            "schema": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._/~^-]{0,119}$"}
+           }
+          ],
+          "result": "change-checks.v1",
+          "answer": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["contractId","status","since","says","changed","cases","checks","failing","known","left","press"],
+           "properties": {
+            "contractId": {"const":"change-checks.v1"},
+            "status": {"type":"string","enum":["HELD","NOTHING","FAILED","NOT_READ"]},
+            "since": {"type":"string"},
+            "says": {"type":["string","null"],"description":"Why it doesn't hold, or why nothing was run."},
+            "changed": {"type":"array","description":"Each file that changed.","items":{"type":"string"}},
+            "cases": {
+             "type": "array",
+             "description": "The features whose cases were run, with what reached each.",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["feature","why","ran","failed"],
+              "properties": {"feature":{"type":"string"},"why":{"type":"string"},"ran":{"type":"integer","minimum":0},"failed":{"type":"array","items":{"type":"string"}}}
+             }
+            },
+            "checks": {
+             "type": "array",
+             "description": "The checks that were run, with the reason for each.",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["check","why","seconds","wrote","failing","known"],
+              "properties": {
+               "check": {"type":"string"},
+               "why": {"type":"string"},
+               "seconds": {"type":"number","minimum":0},
+               "wrote": {"type":"array","description":"The repository's own files it wrote over. They were put back.","items":{"type":"string"}},
+               "failing": {"type":"array","items":{"type":"string"}},
+               "known": {"type":"array","items":{"type":"string"}}
+              }
+             }
+            },
+            "failing": {
+             "type": "array",
+             "description": "What the change broke, by the check that says so.",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["check","failing"],
+              "properties": {"check":{"type":"string"},"failing":{"type":"array","items":{"type":"string"}}}
+             }
+            },
+            "known": {
+             "type": "array",
+             "description": "What failed in the last commit too.",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["check","failing"],
+              "properties": {"check":{"type":"string"},"failing":{"type":"array","items":{"type":"string"}}}
+             }
+            },
+            "left": {"type":"integer","minimum":0,"description":"How many checks read nothing that changed."},
+            "press": {
+             "type": "array",
+             "description": "The cases to press in the app, and how.",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["feature","case","project","press"],
+              "properties": {"feature":{"type":"string"},"case":{"type":"string"},"project":{"type":"string"},"press":{"type":"string"}}
+             }
+            }
+           }
+          },
+          "providers": [
+           {
+            "id": "files",
+            "kind": "module",
+            "says": [
+             "Read each file changed since the commit, the contract it defines and the features named above each change.",
+             "Find every circuit that takes or returns one of those contracts.",
+             "Read those features' cases, and for every check how it last ended and what it read then that is different now."
+            ]
+           },
+           {"id":"run-scenario-circuit","kind":"module","says":["Only when plan.tries is \"YES\", run each case of those features on the kernel."]},
+           {"id":"check-runner","kind":"module","says":["Only when plan.runs is \"YES\", run those checks side by side, and note what each one reads."]}
+          ],
+          "scenarios": [
+           {
+            "id": "run-readers",
+            "given": ["a check read one of the files I changed when it last ran"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files","run-scenario-circuit","check-runner"],
+            "cases": 2
+           },
+           {
+            "id": "contract-users",
+            "given": ["the change is to a contract that other circuits take or return"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files","run-scenario-circuit"],
+            "cases": 1
+           },
+           {
+            "id": "leave-alone",
+            "given": ["nothing a check read has changed since it last held"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files","check-runner"],
+            "cases": 1
+           },
+           {
+            "id": "first-time",
+            "given": ["a check has never run in this copy"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files","check-runner"],
+            "cases": 1
+           },
+           {
+            "id": "known-failure",
+            "given": ["a check failed the same way with nothing it reads changed since the last commit"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files","check-runner"],
+            "cases": 1
+           },
+           {
+            "id": "puts-back",
+            "given": ["a check writes over files of the repository while it runs"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files","check-runner"],
+            "cases": 1
+           },
+           {
+            "id": "press-in-app",
+            "given": ["a feature the change reaches says how its cases are reached in the app"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files"],
+            "cases": 1
+           },
+           {
+            "id": "nothing-reached",
+            "given": ["no check and no case reads what I changed"],
+            "when": ["the engineer checks the change"],
+            "providers": ["files"],
+            "cases": 1
+           },
+           {"id":"no-commit","given":["this copy has no commit of that name"],"when":["the engineer checks the change"],"providers":["files"],"cases":1}
+          ],
+          "cases": 10,
+          "lines": [],
+          "shapes": [
+           {
+            "provider": "files",
+            "schema": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [],
+             "properties": {
+              "read": {"type":"boolean"},
+              "says": {"type":["null","string"]},
+              "files": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file","contracts","features"],
+                "properties": {"file":{"type":"string"},"contracts":{"type":"array","items":{"type":"string"}},"features":{"type":"array","items":{"type":"string"}}}
+               }
+              },
+              "uses": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["contract","feature","as"],
+                "properties": {"contract":{"type":"string"},"feature":{"type":"string"},"as":{"type":"string"}}
+               }
+              },
+              "features": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["feature","cases"],
+                "properties": {
+                 "feature": {"type":"string"},
+                 "cases": {
+                  "type": "array",
+                  "items": {
+                   "type": "object",
+                   "additionalProperties": false,
+                   "required": ["label","project","press"],
+                   "properties": {"label":{"type":"string"},"project":{"type":["null","string"]},"press":{"type":["null","string"]}}
+                  }
+                 }
+                }
+               }
+              },
+              "checks": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["check","last","changed","such","starts","failing","committed"],
+                "properties": {
+                 "check": {"type":"string"},
+                 "last": {"type":"string"},
+                 "changed": {"type":"number"},
+                 "such": {"type":["null","string"]},
+                 "starts": {"type":"array"},
+                 "failing": {"type":"array","items":{"type":"string"}},
+                 "committed": {"type":"array","items":{"type":"string"}}
+                }
+               }
+              }
+             }
+            }
+           },
+           {
+            "provider": "run-scenario-circuit",
+            "schema": {
+             "type": ["null","object"],
+             "additionalProperties": false,
+             "required": ["features"],
+             "properties": {
+              "features": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["feature","ran","failed"],
+                "properties": {"feature":{"type":"string"},"ran":{"type":"number"},"failed":{"type":"array"}}
+               }
+              }
+             }
+            }
+           },
+           {
+            "provider": "check-runner",
+            "schema": {
+             "type": ["null","object"],
+             "additionalProperties": false,
+             "required": ["checks"],
+             "properties": {
+              "checks": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["check","seconds","failing","committed","wrote"],
+                "properties": {
+                 "check": {"type":"string"},
+                 "seconds": {"type":"number"},
+                 "failing": {"type":"array","items":{"type":"string"}},
+                 "committed": {"type":"array","items":{"type":"string"}},
+                 "wrote": {"type":"array","items":{"type":"string"}}
+                }
+               }
+              }
+             }
+            }
+           }
+          ],
+          "modules": []
+         },
+         {
+          "id": "tell-size.v1",
+          "refused": null,
+          "file": "tools/page-circuits/features/tell-size.v1.feature",
+          "within": "tools/page-circuits/features/tell-size.v1.feature",
+          "contract": "tools/page-circuits/features/tell-size.v1.contract.json",
+          "place": "tool",
+          "circuit": "tell-size",
+          "title": "Tell the size of a number",
+          "who": "An engineer",
+          "goal": "A build has something to prove.",
+          "about": "Say the size of a number, the first large one too.",
+          "asked": "What is given when I ask for its size.",
+          "input": "tell-size-request.v1",
+          "fields": [{"name":"number","says":"The number to look at.","required":true,"schema":{"type":"integer","minimum":0,"maximum":100}}],
+          "result": "tell-size-answer.v1",
+          "answer": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["contractId","status"],
+           "properties": {"contractId":{"const":"tell-size-answer.v1"},"status":{"type":"string","enum":["SMALL","LARGE"]}}
+          },
+          "providers": [{"id":"reader","kind":"module","says":["Read the number as it was typed."]}],
+          "scenarios": [
+           {"id":"small","given":["a number below 10"],"when":["I ask for its size"],"providers":["reader"],"cases":1},
+           {"id":"large","given":["a number of 10 or more"],"when":["I ask for its size"],"providers":["reader"],"cases":2}
+          ],
+          "cases": 3,
+          "lines": [],
+          "shapes": [{"provider":"reader","schema":{"type":"object","additionalProperties":false,"required":["code"],"properties":{"code":{"type":"null"}}}}],
+          "modules": []
+         }
+        ],
+        "contracts": [
+         {"id":"system-one-answers.v1","derived":false},
+         {"id":"project-document.v1","derived":false},
+         {"id":"page-binding","derived":false},
+         {"id":"interface-experience","derived":false},
+         {"id":"active-host-catalog.v1","derived":false},
+         {"id":"agent-code-run.v1","derived":false},
+         {"id":"agent-conversation-list.v1","derived":false},
+         {"id":"agent-conversation-press.v1","derived":false},
+         {"id":"agent-conversation-view.v1","derived":false},
+         {"id":"agent-conversation.v1","derived":false},
+         {"id":"agent-declaration.v1","derived":false},
+         {"id":"agent-inspection.v1","derived":false},
+         {"id":"agent-occurrence.v1","derived":false},
+         {"id":"agent-program.v1","derived":false},
+         {"id":"agent-project-code.v1","derived":false},
+         {"id":"agent-proposal.v1","derived":false},
+         {"id":"agent-repository.v1","derived":false},
+         {"id":"capability-operations.v1","derived":false},
+         {"id":"circuit-catalog.v1","derived":false},
+         {"id":"console-file-conversion-request.v1","derived":false},
+         {"id":"console-file-conversion.v1","derived":false},
+         {"id":"conversion-inspection-request.v1","derived":false},
+         {"id":"conversion-inspection.v1","derived":false},
+         {"id":"convert-estate-capabilities-request.v1","derived":false},
+         {"id":"convert-estate-capabilities-result.v1","derived":false},
+         {"id":"executive-financial-report-request.v3","derived":false},
+         {"id":"executive-financial-report.v1","derived":false},
+         {"id":"executive-report-page-request.v1","derived":false},
+         {"id":"executive-report-page-result.v1","derived":false},
+         {"id":"frontend-turn","derived":false},
+         {"id":"host-catalog-list.v1","derived":false},
+         {"id":"page-address-request.v1","derived":false},
+         {"id":"page-address.v1","derived":false},
+         {"id":"held-document-request.v1","derived":false},
+         {"id":"held-document.v1","derived":false},
+         {"id":"read-answer-request.v1","derived":false},
+         {"id":"read-answer.v1","derived":false},
+         {"id":"page-run-request.v1","derived":false},
+         {"id":"page-run.v1","derived":false},
+         {"id":"prepare-conversion-candidate-request.v1","derived":false},
+         {"id":"prepare-conversion-candidate-result.v1","derived":false},
+         {"id":"place-code-steps-request.v1","derived":false},
+         {"id":"place-code-steps-result.v1","derived":false},
+         {"id":"bound-kernel-result.v1","derived":false},
+         {"id":"transform-resolve-action-set-result.v1","derived":false},
+         {"id":"extract-file-mechanics-result.v1","derived":false},
+         {"id":"project-store-v2-result.v1","derived":false},
+         {"id":"sql-database-reader-result.v1","derived":false},
+         {"id":"project-file-view.v1","derived":false},
+         {"id":"project-file.v1","derived":false},
+         {"id":"project-list-request.v1","derived":false},
+         {"id":"project-list.v1","derived":false},
+         {"id":"arrange-my-projects-result.v1","derived":false},
+         {"id":"project-versions-request.v1","derived":false},
+         {"id":"project-versions.v1","derived":false},
+         {"id":"keep-project-version-result.v1","derived":false},
+         {"id":"open-project-version-result.v1","derived":false},
+         {"id":"relate-project-files-request.v1","derived":false},
+         {"id":"contract-relationships.v1","derived":false},
+         {"id":"contract-review-request.v1","derived":false},
+         {"id":"contract-review.v1","derived":false},
+         {"id":"find-contract-uses-result.v1","derived":false},
+         {"id":"prepare-capability-declaration-request.v1","derived":false},
+         {"id":"prepare-capability-declaration-result.v1","derived":false},
+         {"id":"case-request.v1","derived":false},
+         {"id":"kept-case.v1","derived":false},
+         {"id":"live-cases-request.v1","derived":false},
+         {"id":"feature-cases.v1","derived":false},
+         {"id":"live-run.v1","derived":false},
+         {"id":"live-cases.v1","derived":false},
+         {"id":"project-release-request.v1","derived":false},
+         {"id":"project-release.v1","derived":false},
+         {"id":"declared-change-receipt.v1","derived":false},
+         {"id":"author-provider-result.v1","derived":false},
+         {"id":"read-declared-capability-document-result.v1","derived":false},
+         {"id":"find-project-request.v1","derived":false},
+         {"id":"found-projects.v1","derived":false},
+         {"id":"arrange-projects-request.v1","derived":false},
+         {"id":"arranged-projects.v1","derived":false},
+         {"id":"try-draft-request.v1","derived":false},
+         {"id":"tried-draft.v1","derived":false},
+         {"id":"open-saved-project-request.v1","derived":false},
+         {"id":"saved-project.v1","derived":false},
+         {"id":"project-place-request.v1","derived":false},
+         {"id":"project-place.v1","derived":false},
+         {"id":"project-start-request.v1","derived":false},
+         {"id":"project-start-result.v1","derived":false},
+         {"id":"read-public-source-file-result.v1","derived":false},
+         {"id":"read-public-source-repository-result.v1","derived":false},
+         {"id":"run-evidence.v1","derived":false},
+         {"id":"run-project-request.v1","derived":false},
+         {"id":"run-project-result.v1","derived":false},
+         {"id":"sej-conversion-kept.v1","derived":false},
+         {"id":"sej-conversion.v1","derived":false},
+         {"id":"stream","derived":false},
+         {"id":"projects-build-request.v1","derived":false},
+         {"id":"projects-build.v1","derived":false},
+         {"id":"say-size-request.v1","derived":false},
+         {"id":"say-size-answer.v1","derived":false}
+        ]
+       },
+       "writes": {"changed":["docs/README.md","docs/evidence/README.md","docs/maintenance/check-and-size-2026-12-31.md"]}
+      },
+      "expect": {"outcome":"REGISTERED","check":{"says":null,"status":"REGISTERED"}}
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","says","written","needs"],
+     "properties": {
+      "contractId": {"const":"registered-features.v1"},
+      "status": {"type":"string","enum":["REGISTERED","AS_IT_WAS","INCOMPLETE","STOPPED"]},
+      "says": {"type":["string","null"],"description":"Why nothing was written."},
+      "written": {"type":"array","description":"Each file that was written.","items":{"type":"string"}},
+      "needs": {
+       "type": "array",
+       "description": "Each line a feature still needs.",
+       "items": {"type":"object","additionalProperties":false,"required":["feature","line"],"properties":{"feature":{"type":"string"},"line":{"type":"string"}}}
+      }
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {"register-feature":{"says":"registerFeature","source":"register-feature","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}}
+  },
+  "original": {
+   "kind": "library",
+   "call": "registerFeature",
+   "async": true,
+   "out": {"registerFeature":"register-feature"},
+   "construct": [{"port":"register-feature","type":"function","params":[{"name":"features","mode":"value"},{"name":"record","mode":"value"}]}]
+  }
+ }
+}

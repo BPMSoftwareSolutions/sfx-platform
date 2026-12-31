@@ -91,7 +91,7 @@ export function projectLiveCases(on) {
       'ide-js': gives(async (step) => { const { ok, says } = await on.holder.request(step.asked); return { says: ok ? null : says }; }),
       files,
       'app-frame': gives(async (step) => {
-        show(id, { running: step.case.label });
+        show(id, { running: step.case.label, busy: words.opening });
         const said = await app.run(step.case, (at) => show(id, { busy: fill(words.pressing, { press: at }) })), text = said.ran ? JSON.stringify(said.ran) : '';
         return { ...said, others: others.filter((/** @type {any} */ p) => text.includes(JSON.stringify(p.name))).length };
       }),

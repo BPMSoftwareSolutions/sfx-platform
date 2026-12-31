@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/registered-features.v1.json",
+ "title": "Register a feature from its own text: what it came to",
+ "description": "The feature's table of fields gives the request's schema, its answer row gives the result's, and its cases show what each provider answers. What the tables can't say is said in lines under them. They read: # Stands in: the window it is pressed in. # Boundary: what it doesn't do. # files: Feature text, answers feature-cases.v1. Never change a case that wasn’t named; write a case the kernel didn’t repeat. A line that is missing is asked for by name, and the rest is written.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "says",
+  "written",
+  "needs"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "registered-features.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "REGISTERED",
+    "AS_IT_WAS",
+    "INCOMPLETE",
+    "STOPPED"
+   ]
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing was written."
+  },
+  "written": {
+   "type": "array",
+   "description": "Each file that was written.",
+   "items": {
+    "type": "string"
+   }
+  },
+  "needs": {
+   "type": "array",
+   "description": "Each line a feature still needs.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "feature",
+     "line"
+    ],
+    "properties": {
+     "feature": {
+      "type": "string"
+     },
+     "line": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

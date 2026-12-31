@@ -907,16 +907,32 @@ bring its markup.
 
 ## Replace the page's circuits, one feature at a time
 
-Most of the page's circuits follow the code function by function. Four tools help one designed circuit take over a
-feature. Each is SEJ compiled from its own feature, and a project in Project code. Press each from the repository root:
+Most of the page's circuits follow the code function by function. Six tools help one designed circuit take over a
+feature. Each is SEJ compiled from its own feature, and a project in Project code. Press each from the repository root.
+The request is a file, or the JSON itself:
 
-`node --import ./tools/frontend-kernel/register.mjs tools/page-circuits/press.mjs <tool> <request.json> [ran.json]`
+`node --import ./tools/frontend-kernel/register.mjs tools/page-circuits/press.mjs <tool> <request> [ran.json]`
 
 1. **See what serves the feature.** [`map-feature-code`](../../../tools/page-circuits/features/map-feature-code.v1.feature)
    takes the feature's name. It lists the functions only this feature uses, the ones it shares and with what, the
    providers and shared values its lines use, and the scenarios no case proves.
-2. **Write the feature's rules, then its circuit.** `press.mjs --write <feature>` writes the circuit from the feature.
-   Then name the circuit in `web-assets.mjs`, so the page can load it.
+2. **Write the feature's rules, then register it.**
+   [`register-feature`](../../../tools/page-circuits/features/register-feature.v1.feature) takes
+   `{"features":["<feature>"],"record":null}`. It writes the circuit, the request's and the result's schemas, the
+   experience contract, the page's registry, the files the page serves and the list of features. Register again after each
+   change. The schema of what a provider answers comes from the recorded cases, so it is written once the feature has some.
+   - Tag the feature's module with `@capability:<feature>`, and register before another module imports it.
+   - What the tables can't say goes in comment lines under the feature's description. A line that is missing is asked for by name:
+
+     ```gherkin
+       # Stands in: The list of projects in Project code.
+       # Boundary: It presses what is in Project code and changes nothing in the estate.
+       # ide-js: Build what changed. Never go on after I press Stop.
+       # read-agent-project: Saved project, answers saved-builds.v1. Never write to a project.
+     ```
+   - With a `record`, it also writes the dated record and its links in the two indexes, from what each project kept. Words
+     you add to the record stay when it is written again.
+   - `press.mjs --write <feature>` writes only the circuit.
 3. **Put it in place.** [`replace-page-circuits`](../../../tools/page-circuits/features/replace-page-circuits.v1.feature)
    takes the ranges of `page.js` that go and what stands there instead. It writes the source with its links, the line
    map, the page's SEJ and the circuit together. If anything doesn't fit, it writes nothing and names the line. With no
@@ -931,8 +947,18 @@ feature. Each is SEJ compiled from its own feature, and a project in Project cod
    the same way. It refuses a run that holds a credential. To record in the client, set `globalThis.sejRan` before the
    press: `kernel/js/open-sej.js` hands it each circuit's input, answers and outcome. `globalThis.sejAsks` hears each
    run start. Nothing is recorded otherwise.
+5. **Check only what changed.** [`check-what-changed`](../../../tools/page-circuits/features/check-what-changed.v1.feature)
+   takes `{"since":"HEAD"}`. It plays the cases of each feature the change reaches, and runs the checks that read a file the
+   change touched. A changed contract reaches every feature that takes it, returns it or has a provider that does.
+   - Each check notes what it reads while it runs, in the ignored `artifacts/checks.json`. The first press in a checkout runs every check,
+     which takes about ten minutes. After that, a check runs only when something it read has changed.
+   - A failure the last commit has too is listed as `known`. Only a new one makes the change fail.
+   - It lists the cases that are left to press in the app.
+   - Changing `page.js` reaches most of the slow checks. Changing a feature, a contract or a module reaches few.
+6. **Build its project.** In Project code, press
+   [Build features from files](../../coding-agent/projects/README.md#build-every-project-you-changed) and choose the feature.
 
-The circuits decide. `tools/page-circuits/files.mjs` only reads and writes the checkout's files, and is JavaScript.
+The circuits decide. The modules beside them in `tools/page-circuits/` only read, write and run what the checkout holds, and are JavaScript.
 Their [contracts](../../../tools/page-circuits/contracts) stand beside them, and `circuits.test.mjs` checks them with every
 other circuit written from a feature. They work on the coding agent's page alone. Which lines a circuit takes over is
 still the engineer's decision.
