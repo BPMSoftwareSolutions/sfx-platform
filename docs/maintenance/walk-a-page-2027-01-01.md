@@ -15,7 +15,11 @@ offers and the words it shows. It reads and presses; it decides nothing and keep
 
 ## What it replaces
 
-Thirteen drivers written in `C:\Temp` over this work, about 30 KB, with three duplicate pairs.
+Thirteen drivers written in `C:\Temp` over this work, 29,994 bytes, with three duplicate pairs.
+**They were deleted on 1 January 2027**, and none is left. Every one of them imported `stagingToken`
+and `openClient` from this repository's own [`tools/frontend-kernel/page/client.mjs`](../../tools/frontend-kernel/page/client.mjs),
+which opens the signed-in application and is what every in-repo driver uses. That is the durable
+part, and it is already kept, so nothing durable went with them.
 
 | Script | What it does | Covered by |
 | --- | --- | --- |
@@ -196,6 +200,6 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
    declare it through `capability-authoring` or `capability-from-dsl`. The installed CLI's
    `capability author --dsl` submits the governed `capability-from-dsl` change.
 3. Walk a real page, and keep a case from it for each of the four scenarios that have none.
-4. Move the work onto the capability. The thirteen drivers are thin wrappers around this
-   repository's own `tools/frontend-kernel/page/client.mjs`, which opens the signed-in app and is
-   what every in-repo driver uses; nothing durable goes with them.
+4. Move the work onto the capability. The thirteen drivers are gone, so until the capability walks,
+   the app is driven by this repository's own drivers over
+   [`tools/frontend-kernel/page/client.mjs`](../../tools/frontend-kernel/page/client.mjs).
