@@ -1,0 +1,570 @@
+{
+  "id": "walk-a-page",
+  "intent": "The walk opens one address, waits for the control that says the screen is up, and presses each control in the order it is named. It presses nothing before that control is there, so no press lands on the wrong page. After each press it reads back the controls the screen then offers and the words it s",
+  "given": [
+    {
+      "name": "address",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 2048
+      }
+    },
+    {
+      "name": "ready",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 200
+      }
+    },
+    {
+      "name": "presses",
+      "type": "array",
+      "schema": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "name": "settle",
+      "type": "integer",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 180
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "asked",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "opens": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "path": "address"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              },
+              "then": {
+                "op": "greater-than",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "path": "ready"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": false
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": "YES"
+            },
+            "else": {
+              "op": "literal",
+              "value": "NO"
+            }
+          },
+          "address": {
+            "op": "path",
+            "path": "address"
+          },
+          "ready": {
+            "op": "path",
+            "path": "ready"
+          },
+          "presses": {
+            "op": "path",
+            "path": "presses"
+          },
+          "settle": {
+            "op": "path",
+            "path": "settle"
+          }
+        }
+      }
+    },
+    {
+      "name": "walked",
+      "provider": "sfx-application-walk-port.v1",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "asked.opens"
+        },
+        "right": {
+          "op": "literal",
+          "value": "YES"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "address": {
+            "op": "path",
+            "path": "asked.address"
+          },
+          "ready": {
+            "op": "path",
+            "path": "asked.ready"
+          },
+          "presses": {
+            "op": "path",
+            "path": "asked.presses"
+          },
+          "settle": {
+            "op": "path",
+            "path": "asked.settle"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "saw": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "walked.steps"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "array"
+              }
+            },
+            "then": {
+              "op": "path",
+              "path": "walked.steps"
+            },
+            "else": {
+              "op": "array",
+              "items": []
+            }
+          },
+          "stopped": {
+            "op": "find",
+            "from": {
+              "op": "path",
+              "from": "saw",
+              "path": ""
+            },
+            "as": "s",
+            "where": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "from": "s",
+                "path": "offered"
+              },
+              "right": {
+                "op": "literal",
+                "value": false
+              }
+            }
+          },
+          "state": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "asked.opens"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NO"
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": "REFUSED"
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "walked.answered"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "walked.ready"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": true
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "stopped",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "NOT_OFFERED"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": "WALKED"
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": "NOT_READY"
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": "UNAVAILABLE"
+              }
+            }
+          }
+        },
+        "value": {
+          "op": "object",
+          "fields": {
+            "contractId": {
+              "op": "literal",
+              "value": "walk-a-page-result.v1"
+            },
+            "status": {
+              "op": "path",
+              "from": "state",
+              "path": ""
+            },
+            "address": {
+              "op": "path",
+              "path": "asked.address"
+            },
+            "ready": {
+              "op": "path",
+              "path": "asked.ready"
+            },
+            "at": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "walked.answered"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              },
+              "then": {
+                "op": "path",
+                "path": "walked.at"
+              },
+              "else": {
+                "op": "literal",
+                "value": null
+              }
+            },
+            "opened": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "walked.answered"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              },
+              "then": {
+                "op": "path",
+                "path": "walked.opened"
+              },
+              "else": {
+                "op": "literal",
+                "value": null
+              }
+            },
+            "presses": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": "state",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "WALKED"
+                }
+              },
+              "then": {
+                "op": "path",
+                "from": "saw",
+                "path": ""
+              },
+              "else": {
+                "op": "array",
+                "items": []
+              }
+            },
+            "notOffered": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": "state",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "NOT_OFFERED"
+                }
+              },
+              "then": {
+                "op": "path",
+                "from": "stopped",
+                "path": ""
+              },
+              "else": {
+                "op": "literal",
+                "value": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "WALKED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "WALKED"
+        }
+      }
+    },
+    {
+      "id": "NOT_OFFERED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "NOT_OFFERED"
+        }
+      }
+    },
+    {
+      "id": "NOT_READY",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "NOT_READY"
+        }
+      }
+    },
+    {
+      "id": "REFUSED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "REFUSED"
+        }
+      }
+    },
+    {
+      "id": "UNAVAILABLE",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "UNAVAILABLE"
+        }
+      }
+    }
+  ],
+  "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractId",
+      "status",
+      "address",
+      "ready",
+      "at",
+      "opened",
+      "presses",
+      "notOffered"
+    ],
+    "properties": {
+      "contractId": {
+        "const": "walk-a-page-result.v1"
+      },
+      "status": {
+        "enum": [
+          "WALKED",
+          "NOT_OFFERED",
+          "NOT_READY",
+          "REFUSED",
+          "UNAVAILABLE"
+        ]
+      },
+      "address": {
+        "type": "string"
+      },
+      "ready": {
+        "type": "string"
+      },
+      "at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The address the screen stood at when it came up."
+      },
+      "opened": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The controls the screen offered and the words it showed when it came up."
+      },
+      "presses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "control",
+            "offered",
+            "controls",
+            "words"
+          ],
+          "properties": {
+            "control": {
+              "type": "string"
+            },
+            "offered": {
+              "type": "boolean"
+            },
+            "at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "controls": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "words": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "notOffered": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The press the screen did not offer, with the controls it did offer."
+      }
+    }
+  }
+}
+ 

@@ -77,6 +77,8 @@ Choose the estate capability workflow by what the caller needs.
   and retained runs behind the repair decisions.
 - [Migrate a SQL Server database to PostgreSQL](maintenance/postgres-migration-2027-01-01.md) records
   what is declared for the migration, what a live run proves today, and how the capability is verified.
+- [Walk A Page, and shared tools in SEJ](maintenance/walk-a-page-2027-01-01.md) names the thirteen
+  throwaway drivers one shared capability replaces, and what a live request through it answers today.
 
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
 is a defect in the guide.
