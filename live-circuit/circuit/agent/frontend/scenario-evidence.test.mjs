@@ -558,6 +558,22 @@ test('write-step: the engineer writes a rule no contract completes, and the step
   assert.deepEqual(sourceOf(back.D, back.s).steps, src.steps);
 });
 
+test('write-step: a written request that misses a field its port requires is still the step Write reopens', () => {
+  const { D, s } = whole(), at = 'circuits/read-public-source-repository.sej.json';
+  // The engineer's request stands as typed, so nothing in the step is left unwritten.
+  const short = type(D, s, 'revision', x => ({ ...x, expression: { ...x.expression, fields: Object.fromEntries(Object.entries(x.expression.fields).filter(([f]) => f !== 'method')) } }));
+  const src = sourceOf(D, short);
+  assert.equal(stepOf(src, 'revision').expression.fields.method, undefined);
+  assert.deepEqual(openOf(src, short.build.spec).map(x => [x.name, x.why]), [['revision.method', HTTP + ' requires it.']]);
+  assert.doesNotMatch(buildKeptFiles(D, short)[at], /"value": null/);
+  // Write reaches it from the circuit, and opens the step whole.
+  assert.match(shellHtml(D, apply(D, short, 'ide:open:' + at)), /data-t="build:write:revision"/);
+  const again = buildPress(D, short, 'write:revision');
+  assert.deepEqual(JSON.parse(again.build.writing.text), stepOf(src, 'revision'));
+  const full = type(D, short, 'revision', x => ({ ...x, expression: { ...x.expression, fields: { method: { op: 'literal', value: 'GET' }, ...x.expression.fields } } }));
+  assert.deepEqual(openOf(sourceOf(D, full), full.build.spec), []);
+});
+
 test('keep-provider-binding: a failed bind names each provider it could not bind and why', async () => {
   const rows = ['read-public-source-repository', 'project-store', HTTP].map((name, i) => ({ step: 's' + i, id: name, kind: 'capability' }));
   const r = await bindPorts(rows, async path => path.includes(HTTP) ? { status: 200, body: operations() }

@@ -1642,15 +1642,23 @@ function codeHtml(D, f, b, offers, site, ide) {
     circuit ? (dbg?.caught ? lineOf(dbg.caught.step) : b.pauses ? at : -1) : -1;
   const here = site ? [site.line, site.line] : circuit && b.writing ? (b.writing.condition ? [at, at] : groups[b.writing.group] ?? null) : null;
   const open = (/** @type {number} */ i) => circuit && /^\s*"value": null,?$/.test(source[i]);
-  // Each open expression marked; its group's first one carries what writes it.
+  // Each open expression marked; its group's first one carries what writes it. A group whose
+  // expressions are all written carries it on the group's own first line, so a step the build
+  // still reports as open is always the one the engineer can reopen.
   const fix = /** @type {Record<number, string>} */ ({});
   for (const o of circuit ? offers.filter((x) => x.kind !== 'fixture') : []) {
     const [a, z] = groups[o.group] ?? [-1, -1];
-    for (let i = a; i >= 0 && i <= z; i++) if (open(i)) { const t = fill(o.how === 'complete' ? W.complete : W.write, o); fix[i] = `<button type="button" class="ed-fix" data-t="build:edit:${esc(o.stage)}:${esc(o.group)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; break; }
+    let i = a;
+    for (; i >= 0 && i <= z && !open(i); i++);
+    if (a >= 0 && i > z) i = a;
+    if (i >= 0 && i <= z) { const t = fill(o.how === 'complete' ? W.complete : W.write, o); fix[i] = `<button type="button" class="ed-fix" data-t="build:edit:${esc(o.stage)}:${esc(o.group)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; }
   }
   if (D.takes && circuit && src) for (const x of openOf(src, b.spec)) {
     const [a, z] = (x.step && groups[x.step]) || [-1, -1];
-    for (let i = a; i >= 0 && i <= z; i++) if (fix[i]) break; else if (open(i)) { const t = fill(W.write, { group: x.step }) + ' · ' + x.why; fix[i] = `<button type="button" class="ed-fix" data-t="build:write:${esc(x.step)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; break; }
+    let i = a;
+    for (; i >= 0 && i <= z && !fix[i] && !open(i); i++);
+    if (a >= 0 && i > z) i = a;
+    if (i >= 0 && i <= z && !fix[i]) { const t = fill(W.write, { group: x.step }) + ' · ' + x.why; fix[i] = `<button type="button" class="ed-fix" data-t="build:write:${esc(x.step)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; }
   }
   const label = `${b.condition ? W.removeCondition : W.setCondition} · ${step}`;
   const mark = (/** @type {number} */ i) => {
