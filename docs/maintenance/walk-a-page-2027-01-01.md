@@ -889,6 +889,103 @@ some forty seconds before the first byte of the version is sent. It is correct �
 declared to read what the newest keeps answered — and it is by far the slowest part of keeping a
 version. A place where reads could be asked for together.
 
+## The estate's declaration is written from the feature
+
+Item 5 below said the estate's declaration had drifted from the canonical feature and that nothing
+wrote it from the feature, which is how it came to be written in the wrong scope in the first place.
+Both are now closed: the repository holds the rule that takes the feature to the declaration, and a
+check that fails when the two disagree.
+
+### What was out of step
+
+Three things, and only three. The input contract already matched the Background field for field,
+schema for schema, down to the words in its *what it is* column.
+
+| Where | The feature | The declaration as it stood |
+| --- | --- | --- |
+| `walk-a-page-result.v1`, each press | carries `done`, whether the step did what it was asked to do | named `control`, `offered`, `at`, `controls`, `words`, `does`, `text` and `picture`, and not `done` |
+| `answer.each` | carries each press's own `saw`, the walk's step at the same place in the order | carried no `saw`; each press was matched to the walk by looking its control up by name |
+| `answer.stopped` | reads `undone.saw.at` and `undone.saw.controls` | read them off a `hit` binding that existed only to look that control up again |
+
+### The rule that writes it
+
+[`declaration.mjs`](../../tools/estate-changes/walk-a-page/declaration.mjs) takes the circuit the
+feature compiles to and moves every path onto the two names an estate transformation sees: `input`,
+its predecessor's value, and `root`, the request. The page circuit holds every step's answer by step
+name, so `asked.why` becomes `why`, `asked.browser` becomes `wants`, and a bare `address` in the
+step handed the request becomes `root.address`.
+
+It states the only two places where the estate's shape is not the page's, and there is nothing else
+in it:
+
+1. The page circuit runs `walked` **when** `asked.opens` is `"YES"`. The estate has no per-operation
+   when, so `asked.opens` is the list the for-each runs over — one item for an admitted request, an
+   empty list for a refused one. The walk's answer then arrives as `input.0`.
+2. `answer` re-derives what `asked` decided from `root`, because a pipeline cannot reach past its
+   predecessor and a port carries no value of its own through.
+
+The declaration on disk is what that rule writes, byte for byte, and
+[`declaration.test.mjs`](../../tools/estate-changes/walk-a-page/declaration.test.mjs) is what says so.
+
+### Red first, and what the twelve cases could not see
+
+With the declaration as it stood, the check fails three times:
+
+```
+✖ the declared result contract is the one the feature answers with
+✖ the answer transformation is the feature's own rules, over the walk the estate hands it
+✖ a step is held to what its own press asked for, not to what some press of that name asked for
+```
+
+The first two are the drift itself. The third is the finding: **the twelve cases the feature
+declares all held on the drifted declaration.** Every press in them names its own control, so
+looking a press up by name and reading it off its own place in the order answer the same thing, and
+a contract that does not name `done` still accepts an answer that carries it. A check that only ran
+the cases would have reported the declaration in step when it was not — and it did, before the
+structural tests were added to it.
+
+So the check does both. Five tests compare the declaration's two transformations and its two
+contracts with the feature's own, which fails on any rule that differs whether or not a case catches
+it. Twelve run each case the feature declares through the declaration's expressions as the estate's
+pipeline runs them — `asked`, the for-each over the list it opens, then `answer` — and hold it to
+the case's every clause *and* to whether the walk should have been reached at all. Three more pin
+shapes no fixture covers: a control pressed twice and answered twice, a control pressed twice where
+the second press is the one that fails, and the one that tells the two rules apart — two fills of one
+field whose texts come back in the other order, where each text is somewhere in the walk and neither
+is at its own press.
+
+Twenty tests, 0.25 seconds. `artifacts/checks.json` records what it read: the feature, the circuit
+and the declaration. Any change to one of the three now picks this check.
+
+### Declared
+
+```
+capability author --dsl tools/estate-changes/walk-a-page/walk-a-page.capability
+  COMMITTED · COMPILED · REDECLARED · INSTALLED
+  source   sha256:236cc0a4aefc25a67f72e0b322203286f94eff36e27371b480bf7fa557a5388e
+  document sha256:d5bdb91ae8ff72b39f3ad08e853fa8be4149e3a724e5eb46ae2dd29213f9275e
+  scenario version 114810 · run 4412c77d
+```
+
+Then run on staging, on the selected revision:
+
+| The request | What came back | `walked` took |
+| --- | --- | --- |
+| `https://example.com/circuit/agent` | `REFUSED` · *Name the page's address in this application, such as /circuit/agent.* ([2b91c0e6](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2b91c0e6-b0a0-5d72-f65f-410e7662a680)) | 0.066 ms |
+| `/circuit/agent?frontend=project` | `NO_BROWSER` ([36bb163b](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=36bb163b-b4ab-171d-2572-4c6032670ebe)) | 5.42 ms |
+
+The guard still holds after the revision: eighty times the difference between a for-each that ran
+over an empty list and one that asked the provider.
+
+### What this did not close
+
+The `answer` rules cannot be shown to hold on staging, because nothing there can walk a page: the
+`walked` step still binds `sfx-application-walk-port.v1`, and every live run that reaches it answers
+`WALK_BROWSER_NOT_REALIZED`. The evidence that those rules are the feature's is the check, and the
+evidence that they answer a real walk is [the walk from Live preview](#walked-both-ways-from-live-preview),
+on the frontend kernel's host. That is the one declared difference left between the two, and that difference is
+[the walk port’s own](#the-walk-port-cant-walk-a-page), not a drift.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -905,10 +1002,13 @@ page has not got. The other eleven were written with the feature, so they show t
 that the host does. What shows the host does is the run above, which is not a fixture because the
 screen it walked reads back the person's own projects.
 
-**The checks did not run here.** `tools/page-circuits/reads.mjs` imports `registerHooks` from
-`node:module` to note what each check reads. The Node on this machine's path is v20.19.0, which does
-not export it, so all 233 checks answer the same `SyntaxError` whatever the change. This is the
-machine, not the change: `registerHooks` arrived in Node 22.15.
+**The checks run once Node 24 is on the path.** `tools/page-circuits/reads.mjs` imports
+`registerHooks` from `node:module` to note what each check reads, and `node` on this machine's path
+is v20.19.0, which does not export it — so with that Node all 233 checks answer the same
+`SyntaxError` whatever the change, and the 233 in `known` above are that, not the change.
+`registerHooks` arrived in Node 22.15. Putting `~/.unsloth/node` (v24.22.2) on the path first runs
+them: that is how the declaration check above ran, held in 0.4 s, and was recorded with the three
+files it reads.
 
 ## The walk port can't walk a page
 
@@ -964,11 +1064,11 @@ capability did not change that. Playwright also starts programs of its own from 
    `read-file`, `step-not-made` and `browser-i-name`. `take-picture` and `read-file` a page
    cannot keep at all and their cases are the refusals. `fill-field` and `browser-i-name` wait on
    a screen of this application whose controls hold none of the person's data.
-5. **Bring the estate's declaration back in step with the feature**, or withdraw it. Its
-   `walked` binds `sfx-application-walk-port.v1`, a provider the feature no longer names, and its
-   `answer` now re-derives by hand what the feature's `asked` step computes once. Nothing writes
-   this declaration from the feature; it was hand-derived, and that is how it came to be written in
-   the wrong scope.
+5. ~~**Bring the estate's declaration back in step with the feature.**~~ **Done** — the section
+   above. The repository holds the rule that writes it from the feature's own circuit and a check
+   that fails when the two disagree, and the revision is declared and run on staging. Its `walked`
+   still binds `sfx-application-walk-port.v1`, which is the one difference the feature and the
+   declaration are allowed, and it stands until something in the estate can drive a browser.
 6. ~~**The saved project carries its own copy.**~~ **Brought up to date** — the section above. It
    stands at generation 12, whose feature is byte-identical to this checkout, and it was walked
    from Live preview on staging. Nothing still keeps the two in step by itself, and the thing to
