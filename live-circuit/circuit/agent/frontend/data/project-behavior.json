@@ -78,7 +78,7 @@
     "proof":"converted-project.test.mjs",
     "routes":["/circuit/explorer","/circuit/experience"]
    },
-   "scenario":"run-experience","handler":"run-experience.js#experienceBinding","file":"experience/run.json",
+   "scenario":"run-experience","handler":"run-experience.js#experienceBinding","file":"experience/run.json","components":"experience/components/{capability}.json",
    "contractId":"project-run-experience.v1","renderer":"experience.js#createExperience",
    "label":"Run experience",
    "controls":{"scenario":"experience-controls","handler":"project-experience.js#generatePage","feature":"agent/frontend/data/interface/executive-report-ui.feature","capability":"generate-executive-financial-report"},

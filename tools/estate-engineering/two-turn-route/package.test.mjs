@@ -19,7 +19,7 @@ test('deterministic regeneration preserves every earlier packet and this candida
  const snapshots=new Map();
  for(const d of ['../modular','../session-state-repair','../structured-objective','../entry-recovery','.'])
   for(const f of fs.readdirSync(path.join(dir,d)))if(/\.sql$|^(manifest|candidate)\.json$/.test(f))snapshots.set(d+'/'+f,hash(read(d+'/'+f)));
- execFileSync(process.execPath,[path.join(dir,'build.mjs')]);
+ execFileSync(process.execPath,['--import',new URL('../../frontend-kernel/register.mjs',import.meta.url).href,path.join(dir,'build.mjs')]);
  for(const [p,h]of snapshots)assert.equal(hash(read(p)),h,p);
 });
 test('runtime selection is catalogue generic; EV2 remains a fixture only',()=>{

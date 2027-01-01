@@ -4,15 +4,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CIRCUIT, mine, moduleOf } from './compose.mjs';
-import { inventoryOf, inspect, nextStep, proofFile, verifyOutcomes } from './migration.mjs';
+import { inventoryOf, inspect, nextStep, verifyOutcomes } from './migration.mjs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { retire, checkDelta } from './retire.mjs';
 import { CIRCUIT_FILES, resolveModules } from '../../live-circuit/circuit/web-assets.mjs';
 
 const inventory = inventoryOf();
-const clock = await inspect(inventory.find(r => r.file === 'circuit/playback-clock.js'));
-const nav = await inspect(inventory.find(r => r.file === 'circuit/navigation.js'));
+// A recheck in both clients is kept on the machine that ran it (artifacts/), never in the checkout, and any change to a client's own files asks
+// for another. So what is held here is the receipt each document was retired on, and every other gate as it stands. `migrate.mjs status` says
+// whether this machine has rechecked them.
+const inspected = async file => { const row = await inspect(inventory.find(r => r.file === file)); return { ...row, receipt: row.proven, proven: true, stage: nextStep({ ...row, proven: true })[0] }; };
+const documentIn = row => JSON.parse(fs.readFileSync(path.join(CIRCUIT, row.relative.slice(0, -3) + '.sej.json'), 'utf8'));
+const clock = await inspected('circuit/playback-clock.js');
+const nav = await inspected('circuit/navigation.js');
 
 test('the inventory keeps its original identities across retirement and checks the approved caller', () => {
   assert.equal(inventory.length, mine('data/inventory.json').total.files);
@@ -20,7 +25,10 @@ test('the inventory keeps its original identities across retirement and checks t
   assert.equal(clock.stage, 'retired', clock.next);
   assert.equal(clock.sources, 10);
   assert.equal(clock.fixtures, 13);
-  for (const { relative } of [clock, nav]) {
+  for (const row of [clock, nav]) {
+    const { proof } = documentIn(row), { relative } = row;
+    assert.deepEqual([proof.file, proof.original, proof.writing, proof.boundary, proof.revision, proof.sources, proof.fixtures, proof.passed],
+      [row.file, row.digest, row.writing, row.boundary, row.revision, row.sources, row.fixtures, row.checks], 'the receipt it was retired on');
     const [file, type, body] = CIRCUIT_FILES.get('/circuit/' + relative);
     assert.equal(file, relative.slice(0, -3) + '.sej.json');
     assert.match(type, /javascript/);
@@ -69,12 +77,8 @@ function beforeMove(t, subject = clock) {
   const name = subject.relative, active = path.join(root, name), target = path.join(root, 'retirement', name);
   const caller = path.join(root, 'circuit-runtime.js');
   const output = active.slice(0, -3) + '.sej.json';
-  const doc = JSON.parse(fs.readFileSync(path.join(CIRCUIT, name.slice(0, -3) + '.sej.json')));
-  // Exercise the receipt that inspect qualified. A client recheck leaves the installed document unchanged.
-  if (doc.proof.fingerprint !== subject.fingerprint) {
-    assert.ok(subject.proven, subject.next);
-    doc.proof = JSON.parse(fs.readFileSync(proofFile(subject.module), 'utf8'));
-  }
+  // The move is tried in a tree of its own, on the document's own receipt standing for the inputs as they are now.
+  const kept = documentIn(subject), doc = { ...kept, proof: { ...kept.proof, fingerprint: subject.fingerprint } };
   fs.copyFileSync(path.join(CIRCUIT, 'retirement', name), active);
   fs.copyFileSync(path.join(CIRCUIT, 'circuit-runtime.js'), caller);
   const row = { ...subject, stage: 'retire', retired: false };

@@ -46,14 +46,14 @@ async function inFrame(page, c, io) {
     error: report ? report.error : last?.failed ? 'the page stopped at an error' : 'the page did not answer in time' };
 }
 
-/** The text of one of the frame's own files, its lines ended one way. @param {any} io @param {string} name @returns {Promise<string>} */
-const pinned = async (io, name) => (await io.served(`/circuit/kernel/js/${name}.js`)).replace(/\r\n/g, '\n');
+/** The text of one of the frame's own files, its lines ended one way. @param {any} io @param {string} path @returns {Promise<string>} */
+const pinned = async (io, path) => (await io.served(path)).replace(/\r\n/g, '\n');
 
 /** The bound kernel of an imported page: it runs the candidate's own circuits in the page's frame, a fresh one for each case, and says which steps
  * that frame does not run. @param {any} io */
 const boundKernel = (io) => async (/** @type {{ modules: any[], entry: string, markup: any[], cases: any[] }} */ { modules, entry, markup, cases }) => {
   const circuits = modules.flatMap((m) => Object.values(m.written.sources)), waits = circuits.some((s) => s.steps.some((/** @type {any} */ y) => y.provider === 'exchange'));
-  const page = { entry, modules, markup, ...pageHost(kernel, sha256(await pinned(io, 'controller')), waits), tracePage: true };
+  const page = { entry, modules, markup, ...pageHost(kernel, sha256(await pinned(io, '/circuit/kernel/js/controller.js')), waits), tracePage: true };
   const refused = circuits.flatMap((s) => refusedSteps(s).filter((y) => typeof y.expression.fields.name !== 'object')
     .map((y) => ({ circuit: s.id, step: y.name, says: String(y.expression.fields.name ?? y.expression.fields.action ?? y.provider) })));
   const done = [];
@@ -79,7 +79,7 @@ export async function placeSteps(D, io) {
   const { reading } = D.project, rules = { effects: reading.effects, reads: reading.reads, gestures: reading.gestures, answers: reading.answers };
   // Its rules and what the frame runs: a case kept later changes no decision, and a frame that runs more decides again.
   const { sources: written } = (await import('./place-code-steps.sej.json', { with: { type: 'json' } })).default.module;
-  const frame = await Promise.all(['page-policy', 'project-page'].map((name) => pinned(io, name)));
+  const frame = await Promise.all(['/circuit/kernel/js/page-policy.js', '/circuit/kernel/js/project-page.js'].map((path) => pinned(io, path)));
   const tool = sha256(canonical([Object.values(written).map(({ steps, outcomes }) => ({ steps, outcomes })), rules, frame.map(sha256)]));
   if (binding.decisions && had && sha256(had) === binding.decisions) {
     const was = JSON.parse(had);

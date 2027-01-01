@@ -219,8 +219,8 @@ test('feasibility: every figure that is not assumed links to a line that holds i
   for (const o of C.objectives) for (const e of o.feasibility.evidence.filter((x) => x.ref)) {
     const [file, line] = e.ref.split('#L');
     if (!exists(file)) { lost.push(`${o.id}: no ${file}`); continue; }
-    const at = fs.readFileSync(path.join(repoRoot, file), 'utf8').split(/\r?\n/)[Number(line) - 1] ?? '';
-    if (!at.includes(e.quote)) lost.push(`${o.id}: ${e.ref} does not hold "${e.quote}"`);
+    const rows = fs.readFileSync(path.join(repoRoot, file), 'utf8').split(/\r?\n/), now = rows.findIndex((r) => r.includes(e.quote)) + 1;
+    if (!(rows[Number(line) - 1] ?? '').includes(e.quote)) lost.push(`${o.id}: ${e.ref} does not hold "${e.quote}"${now ? `, which now stands at #L${now}` : ''}`);
   }
   assert.deepEqual(lost, []);
 });

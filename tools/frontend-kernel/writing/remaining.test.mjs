@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { closureOf } from '../../../live-circuit/circuit/agent/js/converted.js';
 import { CIRCUIT_FILES } from '../../../live-circuit/circuit/web-assets.mjs';
@@ -104,6 +105,9 @@ test('every listed file has a readable original, including those used only by th
   const missing = [];
   for (const [, file] of inventory({ includeRetired: true })) {
     const name = path.relative(CIRCUIT, file).split(path.sep).join('/');
+    // A page kept in parts is written from its features, never converted from its file, so nothing is read beside it (kernel/contracts.test.mjs).
+    const stands = CIRCUIT_FILES.get('/circuit/' + name.replace(/^retirement\//, ''))?.[0];
+    if (stands?.endsWith('.sej.json') && JSON.parse(readFileSync(path.join(CIRCUIT, stands), 'utf8')).parts) continue;
     const asset = CIRCUIT_FILES.get('/circuit/' + name);
     if (!asset || asset[0] !== name || !asset[1].includes('javascript')) missing.push(name);
   }

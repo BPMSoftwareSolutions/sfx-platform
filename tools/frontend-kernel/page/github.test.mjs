@@ -3,10 +3,9 @@ import { test } from 'node:test';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
-import { initial, targets, viewHtml } from '../../../live-circuit/circuit/agent/js/frontend.js';
 import { foldEdits } from '../../../live-circuit/circuit/agent/js/ide.js';
 import { projectFrom } from '../../../live-circuit/circuit/agent/js/project.js';
-import { githubRequest, githubSnapshot, matchingPage, entryOf, saveSnapshot, checkSnapshot } from '../../../live-circuit/circuit/agent/js/github-project.js';
+import { githubRequest, listRepository, githubSnapshot, matchingPage, entryOf, keepSnapshot } from '../../../live-circuit/circuit/agent/js/github-project.js';
 
 const contract = JSON.parse(await readFile(new URL('../../../live-circuit/circuit/agent/frontend/contracts/project.schema.json',import.meta.url)));
 const owner = 'Source-Owner', name = 'Drawing', url = 'https://github.com/' + owner + '/' + name;
@@ -16,25 +15,23 @@ const source = { capability:'read-public-source-file', repository:name, commit, 
 const repo = { capability:'read-public-source-repository', by:'github-git-trees', id:name, commit, taken:'2026-12-20',
   files:['README.md','.github/workflows/test.js',path,'test/index.test.ts','dist/index.js','vitest.config.ts'],
   copied:[], types:{}, operations:[], sites:[] };
-const index = { contractId:'host-catalog-list.v1', revision:'94@'+digest('manifest'), operations:[],
-  capabilities:[source.capability,repo.capability,'arrange-agent-conversation','send-agent-message','parse-frontend-syntax'] };
 const caller = 'src/main.js';
 const saved = { [path]:text, [caller]:'import { size } from "./index.js";\n', 'project.json':JSON.stringify({page:true,entry:caller}) };
 const current = () => {};
-function read({ file=source, tree=repo, catalogue=index, ...options }={}) {
+const inventory = tree => async request => {
+  assert.equal(request.subject,repo.capability);
+  assert.deepEqual(request.input, {organization:owner, repository:name});
+  return {runId:'inventory',output:tree};
+};
+// The two reads as project-start.js makes them: what the repository holds, then each script at that commit.
+async function read({ file=source, tree=repo, ...options }={}) {
   const call = async address => {
-    if (address === '/workspace/host-catalog/index') return {status:200,body:catalogue};
     const query = new URL(address, 'https://platform.invalid');
     assert.equal(query.pathname, '/workspace/public-source-files');
     assert.deepEqual(Object.fromEntries(query.searchParams),{ organization:owner,repository:name,commit,path });
     return {status:200,body:file};
   };
-  const run = async request => {
-    assert.equal(request.subject,repo.capability);
-    assert.deepEqual(request.input, {organization:owner, repository:name});
-    return {runId:'inventory',output:tree};
-  };
-  return githubSnapshot({url, call, run, current, progress:()=>{}, ...options});
+  return githubSnapshot(await listRepository(url,inventory(tree)),{call, current, progress:()=>{}, ...options});
 }
 
 test('URL is a public repository reference, never a target, grant or branch', () => {
@@ -72,47 +69,54 @@ test('explicit entries take precedence and ambiguous source roots stop', () => {
   assert.throws(()=>entryOf(files,'../other.mjs'),/GITHUB_ENTRY/);
 });
 
-test('inventory, publication, paths, entry and exact bytes are fail-closed',async()=>{
+test('the listing names the scripts, what stands beside them and a path that is unsafe, and tests and builds are left out',async()=>{
+  const listed = await listRepository(url,inventory({...repo,files:[...repo.files,'src/index.html']}));
+  assert.deepEqual([listed.paths,listed.beside,listed.unsafe,listed.inventory,listed.repo.commit],[[path],['src/index.html'],null,'inventory',commit]);
+  const odd = 'src/size of.js';
+  assert.equal((await listRepository(url,inventory({...repo,files:[path,odd]}))).unsafe,odd);
+  assert.deepEqual((await listRepository(url,inventory({...repo,files:['README.md']}))).paths,[]);
+});
+
+test('inventory, paths, entry and exact bytes are fail-closed',async()=>{
   for (const file of [{...source,commit:'0'.repeat(40)},{...source,path:'src/other.ts'},{...source,text:text+' '}]) {
     await assert.rejects(read({file}),/INVALID_FILE_RESULT|DIGEST_MISMATCH/);
   }
-  for (const tree of [{...repo,id:'other'},{...repo,files:[]},{...repo,files:[path,path]},{...repo,files:['a/../main.js']},
-    {...repo,files:Array.from({length:99},(_,i)=>i+'.js')}]) await assert.rejects(read({tree}));
-  await assert.rejects(read({catalogue:{...index,capabilities:[repo.capability]}}),/UNPUBLISHED/);
+  for (const tree of [{...repo,id:'other'},{...repo,files:[path,path]},{...repo,files:['a/../main.js']}]) await assert.rejects(read({tree}));
+  await assert.rejects(listRepository(url,async()=>({runId:'inventory',output:{status:'REFUSED',code:'NOT_PERMITTED'}})),/NOT_PERMITTED/);
   await assert.rejects(read({entry:'unknown.ts'}),/GITHUB_ENTRY/);
-  await assert.rejects(read({current:()=>{throw Error('left')},run:()=>assert.fail()}),/left/);
+  await assert.rejects(read({current:()=>{throw Error('left')},call:()=>assert.fail()}),/left/);
 });
 
-test('one saved edit restores exact source bytes, commit and entry before a run',async()=>{
-  const snapshot = await read(), store = [], D=dataOfKept();
+test('one saved edit restores exact source bytes, commit and entry',async()=>{
+  const snapshot = await read(), store = [], D=dataOfKept(), id='project-id';
   const run=async request=>{
     store.push(request);
-    return {runId:store.length===1?'project-id':'edit-id',output:{status:'KEPT',command:request.subject,project:request.input.project}};
+    return {runId:'edit-id',output:{status:'KEPT',command:request.subject,projectId:id,conversationId:'c-1'}};
   };
-  const id = await saveSnapshot(snapshot,{current,run,color:'blue',progress:()=>{}});
-  assert.deepEqual(store.map(x=>x.subject),['arrange-agent-conversation','send-agent-message']);
-  assert.equal(store[1].input.project,id);
-  const files = foldEdits({},store[1].input.edit);
-  const {P,refused}=projectFrom({projectId:id,name:snapshot.name},files,contract,D.X.kernels);
+  const edits = await keepSnapshot(snapshot,id,{current,run});
+  assert.deepEqual(store.map(x=>[x.subject,x.input.project,x.input.conversationId]),[['send-agent-message',id,null]]);
+  assert.deepEqual(store[0].input.edit,edits);
+  const {P,refused}=projectFrom({projectId:id,name:snapshot.name},foldEdits({},edits),contract,D.X.kernels);
   assert.deepEqual(refused,[]);
   assert.equal(P.texts[path],text);
-  checkSnapshot(snapshot,P,P.texts);
-  assert.throws(()=>checkSnapshot(snapshot,P,{...P.texts,[path]:'edited'}),/GITHUB_CHANGED/);
-  D.places={projects:[]}; D.projects[id]=P; D.adds=true; D.reads=true;
-  const picker=initial(D,{screen:'ide'}), screen=initial(D,{screen:'ide',project:id});
-  assert.ok(targets(D,picker).has('github:run'));
-  assert.match(viewHtml(D,picker),/GitHub repository URL/);
-  assert.ok(targets(D,screen).has('github:toggle'));
-  assert.match(viewHtml(D,screen),/Source-Owner\/Drawing · abc01234/);
-  D.github={open:true};
-  assert.ok(targets(D,screen).has('github:run'));
-  assert.match(viewHtml(D,screen),/Import and run/);
+  assert.deepEqual(JSON.parse(P.texts['project.json']),JSON.parse(snapshot.files['project.json']));
+  assert.deepEqual([snapshot.entry,snapshot.github.commit],[path,commit]);
 });
 
-test('refused creation or persistence never enables a conversion',async()=>{
+test('more than one save takes goes into the conversation the first one opened',async()=>{
+  const files = Object.fromEntries(Array.from({length:150},(_,i)=>['src/'+i+'.js','export const n = '+i+';\n'])), store = [];
+  const snapshot = {files,github:{organization:owner,repository:name,commit}};
+  const run = conversationId => async request => {
+    store.push(request.input);
+    return {runId:'edit-id',output:{status:'KEPT',command:request.subject,conversationId}};
+  };
+  assert.equal((await keepSnapshot(snapshot,'p',{current,run:run('c-1')})).length,150);
+  assert.deepEqual(store.map(x=>[x.edit.length,x.conversationId,x.project]),[[100,null,'p'],[50,'c-1',undefined]]);
+  await assert.rejects(keepSnapshot(snapshot,'p',{current,run:run(null)}),/NOT_KEPT/);
+});
+
+test('a refused save is never taken as kept',async()=>{
   const snapshot=await read();
-  for (const command of ['arrange-agent-conversation','send-agent-message']) {
-    const run=async request=>({runId:'p',output:{command:request.subject,project:request.input.project,status:request.subject===command?'REFUSED':'KEPT',code:'NOT_PERMITTED'}});
-    await assert.rejects(saveSnapshot(snapshot,{current,run,color:'blue',progress:()=>{}}),/NOT_PERMITTED/);
-  }
+  const run=async request=>({runId:'p',output:{command:request.subject,status:'REFUSED',code:'NOT_PERMITTED'}});
+  await assert.rejects(keepSnapshot(snapshot,'p',{current,run}),/NOT_PERMITTED/);
 });

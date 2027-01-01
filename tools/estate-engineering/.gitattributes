@@ -1,0 +1,3 @@
+# A delivered packet and its transcript are bound by digest, so their line endings are kept as they were recorded.
+*.sql -text whitespace=cr-at-eol
+*.txt -text whitespace=cr-at-eol

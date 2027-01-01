@@ -11,7 +11,7 @@
   "interface": {
    "type":"object","required":["report","inspector","circuit","experience"],"additionalProperties":false,
    "properties":{
-    "experience":{"type":"object","additionalProperties":false,"required":["scenario","handler","file","contractId","renderer","creation","label","request","loading","unavailable","controls","source","application","download","expand","restore"],"properties":{
+    "experience":{"type":"object","additionalProperties":false,"required":["scenario","handler","file","components","contractId","renderer","creation","label","request","loading","unavailable","controls","source","application","download","expand","restore"],"properties":{
      "controls":{"type":"object","additionalProperties":false,"required":["scenario","handler","feature","capability"],"properties":{
       "scenario":{"const":"experience-controls"},"handler":{"const":"project-experience.js#generatePage"},
       "feature":{"const":"agent/frontend/data/interface/executive-report-ui.feature"},"capability":{"const":"generate-executive-financial-report"}
@@ -32,7 +32,7 @@
      }},
      "expand":{"type":"string","minLength":1},"restore":{"type":"string","minLength":1},
      "scenario":{"const":"run-experience"},"handler":{"const":"run-experience.js#experienceBinding"},
-     "file":{"const":"experience/run.json"},"contractId":{"const":"project-run-experience.v1"},"renderer":{"const":"experience.js#createExperience"},
+     "file":{"const":"experience/run.json"},"components":{"const":"experience/components/{capability}.json"},"contractId":{"const":"project-run-experience.v1"},"renderer":{"const":"experience.js#createExperience"},
      "creation":{"type":"object","additionalProperties":false,"required":["feature","scenario","given","when","then","providers","implementation","proof","routes"],"properties":{
       "feature":{"const":"start-project.v1"},"scenario":{"const":"start-run-ui"},
       "given":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},

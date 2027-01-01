@@ -39,6 +39,8 @@ test('on every feature the design keeps and every way one is refused, the leaf a
   let compiledN = 0, refusedN = 0;
   for (const [name, text] of Object.entries(cases)) {
     const want = JSON.parse(JSON.stringify(compileOf(D, text)));
+    // A feature's own rules and cases (its `#@` rows) are read by the page from the same text (compileOf, ruleRows). The compiler answers without them.
+    if (want.spec) delete want.spec.ruleRows;
     assert.deepEqual(runLeaf(program(), { text, words }), want, name);
     if (want.spec) compiledN++; else refusedN++;
   }

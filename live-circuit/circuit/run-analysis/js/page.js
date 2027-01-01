@@ -186,10 +186,10 @@ const emblemsRead = () => (emblemArt ??= fetch('/circuit/console/registry.json')
  */
 async function circuitLoad(r) {
   const selection = { capability: r.cap, namespace: r.namespace ?? null };
-  const [doc, emblems] = await Promise.all([circuitRead(bodyRead, selection).catch(async (x) => {
-    throw (await unlistedRead(bodyRead, selection, x).catch(() => false)) ? Object.assign(new Error('CAPABILITY_NOT_FOUND'), { status: 404, code: 'CAPABILITY_NOT_FOUND' }) : x;
-  }), emblemsRead()]);
-  return circuitOf(doc, { catalogue: null, emblems, checks: D.cm['review-checks'] ?? null });
+  const [read, emblems] = await Promise.all([circuitRead(bodyRead, selection).then((doc) => ({ doc, refused: null }), async (x) => ({ doc: null,
+    refused: (await unlistedRead(bodyRead, selection, x).catch(() => false)) ? Object.assign(new Error('CAPABILITY_NOT_FOUND'), { status: 404, code: 'CAPABILITY_NOT_FOUND' }) : x })), emblemsRead()]);
+  if (read.refused) throw read.refused;
+  return circuitOf(read.doc, { catalogue: null, emblems, checks: D.cm['review-checks'] ?? null });
 }
 /** A loaded read's refusal, kept as the state keeps any. @param {any} r @param {any} x */
 const refusalOf = (r, x) => { const code = String(x?.code ?? (x?.status ? `HTTP_${x.status}` : 'API_UNREACHABLE')); return { key: r.key, state: C.catalogue.absent.includes(code) ? 'absent' : 'refused', code }; };

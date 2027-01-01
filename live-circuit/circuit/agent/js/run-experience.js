@@ -5,8 +5,11 @@ import { W } from './data.js';
 import { projectHandler } from './run-project.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { problems } from '../../contract-check.js';
+import { fill } from '../../sej/js/model.js';
 
 export const experience = W.projectBehavior.interface.experience;
+/** Where the project keeps a component's contract. @param {string} capability */
+const componentFile = (capability) => fill(experience.components, { capability });
 
 /** @param {string} path */
 export async function readApplicationSource(path) {
@@ -69,7 +72,7 @@ export async function experienceSources(binding,asset) {
   if (projectHandler(experience.source) !== 'run-experience.js#experienceSources') throw Error(experience.unavailable);
   const files = /** @type {Record<string,string>} */ ({});
   for (const component of binding.components) if (component.contract) {
-    const path = 'experience/components/'+component.capabilityId+'.json';
+    const path = componentFile(component.capabilityId);
     files[path] = JSON.stringify(component.contract,null,2)+'\n';
     delete component.contract;
     component.path = path;
@@ -109,7 +112,7 @@ export async function boundComponents(project) {
     delete binding.entry; delete binding.source;
     for (const [i,c] of binding.components.entries()) if (c.path) {
       const ref = expected.components[i]?.contract;
-      if (!ref || c.path !== 'experience/components/'+c.capabilityId+'.json') throw Error(experience.unavailable);
+      if (!ref || c.path !== componentFile(c.capabilityId)) throw Error(experience.unavailable);
       const doc = JSON.parse(checked(c.path,c.digest));
       const issue = problems(schema,doc)[0];
       if (issue || doc.capability !== c.capabilityId || canonical(doc.aligns) !== canonical(ref.aligns))

@@ -51,6 +51,46 @@
       "injects": ["design-state", "simulated-provider"],
       "says": "Discovery through the bound kernel, its project-observations.v1 answers patched by the test (consumer-bases.mjs, kernelOf).",
       "crosses": []
+    },
+    "debug": {
+      "injects": ["design-state", "simulated-provider"],
+      "says": "Debug's session on the design's verified and published document, its commands sent to the scenario runner's debugger, a fixture adapter answering every provider and every capture (consumer-bases.mjs, debugOf).",
+      "crosses": []
+    },
+    "code": {
+      "injects": ["design-state"],
+      "says": "The code reader on every file of the design's project, each file read by the product's own reader on this machine (consumer-bases.mjs, codeOf).",
+      "crosses": []
+    },
+    "coverage": {
+      "injects": ["design-state"],
+      "says": "The coverage verifier on the circuit the design's Build scene leaves (consumer-bases.mjs, coverOf).",
+      "crosses": []
+    },
+    "language": {
+      "injects": ["design-state", "simulated-provider"],
+      "says": "The Edit scene's own steps on the design's circuit, its fixtures run with the answers they recorded for each provider (consumer-bases.mjs, langOf).",
+      "crosses": []
+    },
+    "layout": {
+      "injects": ["design-state", "simulated-provider"],
+      "says": "The layout keeper's command on the design's Building arrangement, the test answering for what identity keeps (consumer-bases.mjs, layoutOf).",
+      "crosses": []
+    },
+    "assembly": {
+      "injects": ["design-state", "simulated-provider"],
+      "says": "The assembler's command on the request the design's Build scene ends with, the test answering for what identity keeps (consumer-bases.mjs, assemblyOf).",
+      "crosses": []
+    },
+    "gherkin": {
+      "injects": ["design-state"],
+      "says": "The Gherkin compiler's own parser on the feature the design's Build scene ends with (consumer-bases.mjs, gherkinOf).",
+      "crosses": []
+    },
+    "binding": {
+      "injects": ["design-state"],
+      "says": "The binder has no command yet, so none of its fixtures runs (consumer-bases.mjs, bindingOf).",
+      "crosses": []
     }
   },
   "plans": {

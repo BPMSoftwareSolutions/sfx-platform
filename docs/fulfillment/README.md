@@ -62,6 +62,16 @@ node tools/fulfillment/fulfillment.mjs project-code --verify   compute from the 
 node --test tools/fulfillment/fulfillment.test.mjs             the rules held to their cases, and every plan's ledger current
 ```
 
+The gate also reads the design replay's own record, which each machine makes for itself and Git ignores. Where it isn't there, or a scene
+changed since, make it first:
+
+```
+SFX_COVERAGE=scenario-resolution node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/resolution.test.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs scenario-resolution
+```
+
+The second command exits 1 until the plan's captures are taken too. The record is written all the same.
+
 The command prints the levels by kind. It exits 1 on a finding:
 - a failed case;
 - a case with no fixture, or a fixture with no result;

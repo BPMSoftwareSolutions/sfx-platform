@@ -49,6 +49,9 @@ function namedAbove(text, changed) {
   return [...found];
 }
 
+/** What the last commit is still known to fail: a failure the check has been seen without since is no longer the commit's. @param {any} was */
+const stood = (was) => (was?.committed ?? []).filter((/** @type {string} */ f) => was.failing.includes(f));
+
 /** @param {{ featureFiles: () => Map<string, string>, compiled: (text: string) => any }} own */
 export function checkAnswers({ featureFiles, compiled }) {
   const kept = () => (fs.existsSync(at(RECORD)) ? JSON.parse(fs.readFileSync(at(RECORD), 'utf8')) : {}), digest = digests();
@@ -124,7 +127,7 @@ export function checkAnswers({ featureFiles, compiled }) {
           const own = new Set(noted.filter((l) => l[0] === 'o').map((l) => l.replace(/^o \S+ /, '')));
           const during = (/** @type {string} */ l) => l[0] === 'f' && !own.has(l.slice(2)) && (fs.statSync(at(l.slice(2)), { throwIfNoEntry: false })?.mtimeMs ?? 0) > start;
           const asCommitted = !reads.some((l) => (l[0] === 'w' ? [...dirty].some((f) => f.startsWith(CLIENT)) : dirty.has(fileOf(l))));
-          said.set(check, { seconds: Math.round((Date.now() - start) / 100) / 10, failing, committed: asCommitted ? failing.filter((f) => f !== STOPPED) : (record[check]?.committed ?? []), wrote,
+          said.set(check, { seconds: Math.round((Date.now() - start) / 100) / 10, failing, committed: asCommitted ? failing.filter((f) => f !== STOPPED) : stood(record[check]), wrote,
             starts: [...new Set(noted.filter((l) => l[0] === 'x').map((l) => path.basename(l.slice(2))).filter((x) => x !== path.basename(process.execPath)))].sort(by), reads: Object.fromEntries(reads.sort(by).map((l) => [l, during(l) ? 'changed' : digest(l)])) });
           done(null);
         });

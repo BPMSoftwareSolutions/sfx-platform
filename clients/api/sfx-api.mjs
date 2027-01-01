@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { isatty } from 'node:tty';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
@@ -44,7 +45,8 @@ The installed command has no checkout, database or local kernel dependency.
 `;
 
 export function parseCommand(argv, { readStdin = () => {
-  if (process.stdin.isTTY) throw new Error('INPUT_STDIN_REQUIRED: pipe text to --input -.');
+  // Asking process.stdin would make the pipe non-blocking, and a read ahead of its writer would then fail with EAGAIN.
+  if (isatty(0)) throw new Error('INPUT_STDIN_REQUIRED: pipe text to --input -.');
   return fs.readFileSync(0, 'utf8');
 } } = {}) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {

@@ -61,10 +61,10 @@ test('the schema contains no application files and accepts a different declared 
 });
 
 test('the remaining console entries carry reproducible decisions and only proved repairs survive reload', async t => {
-  const files = inventory();
+  const files = inventory({includeRetired:true});
   const baseline = await linkedReader({revision:36});
   for(const [name,expected] of Object.entries(corpus)) await t.test(name, async () => {
-    const filePath = path.relative(CIRCUIT,files.get(name)).replaceAll('\\','/');
+    const filePath = path.relative(CIRCUIT,files.get(name)).replaceAll('\\','/').replace(/^retirement\//,'');
     const input = await inputOf(filePath);
     input.file.name = name;
     const code = Buffer.from(input.file.content,'base64').toString();

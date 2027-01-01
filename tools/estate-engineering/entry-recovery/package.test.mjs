@@ -13,7 +13,7 @@ test('delivered bytes and SQL metadata identities match the retained candidate',
 test('rebuilding the forward amendment preserves it and every prior delivered SQL packet',()=>{
  const paths=[...m.files.map(f=>f.file),'manifest.json','candidate.json','inputs/entry.sql','inputs/controller.sql','inputs/profile.json','resume-input.json','msft-resume-input.json'];
  for(const d of ['../modular','../session-state-repair','../structured-objective'])paths.push(d+'/manifest.json',...json(d+'/manifest.json').files.map(f=>d+'/'+f.file));
- const before=paths.map(p=>fs.readFileSync(path.join(dir,p)));execFileSync(process.execPath,[path.join(dir,'build.mjs')],{stdio:'pipe'});
+ const before=paths.map(p=>fs.readFileSync(path.join(dir,p)));execFileSync(process.execPath,['--import',new URL('../../frontend-kernel/register.mjs',import.meta.url).href,path.join(dir,'build.mjs')],{stdio:'pipe'});
  paths.forEach((p,i)=>assert.deepEqual(fs.readFileSync(path.join(dir,p)),before[i],p));
 });
 test('same original verification and separate original MSFT conversation are retained',()=>{

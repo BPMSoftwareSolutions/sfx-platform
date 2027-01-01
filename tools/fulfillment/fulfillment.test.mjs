@@ -1,6 +1,6 @@
 // The fulfillment gate's rules held to their cases (cases.json, contract: contracts/cases.schema.json), and each plan's kept evidence
 // held current with its rendering.   node --test tools/fulfillment/fulfillment.test.mjs
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
@@ -20,6 +20,9 @@ test('the rules and the cases hold to their contracts', () => {
   assert.deepEqual(problems(CS, CASES), []);
   assert.ok(L.includes(RULES.fulfilled));
   for (const s of Object.values(RULES.subjects)) for (const k of /** @type {any} */ (s).injects) assert.ok(RULES.injections[k], k);
+  // Every kind of fixture a plan's suites hold is one the rules describe: without it, the gate can't say how far a case reaches.
+  for (const { fixtures } of Object.values(RULES.plans).flatMap((/** @type {any} */ p) => p.suites)) for (const f of readdirSync(new URL(`../../${fixtures}/`, import.meta.url)).filter((x) => x.endsWith('.json')))
+    for (const { id, subject } of json(`../../${fixtures}/${f}`).fixtures) assert.ok(RULES.subjects[subject], `${f} ${id}: the rules don't describe the subject ${subject}`);
 });
 
 for (const c of CASES.cases) test(`${c.id}: ${c.says}`, () => {

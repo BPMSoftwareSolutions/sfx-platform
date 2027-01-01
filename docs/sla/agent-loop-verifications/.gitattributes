@@ -1,0 +1,2 @@
+# A retained read is bound by digest, so its line endings are kept as they were recorded.
+retained-turn-read.json -text whitespace=cr-at-eol

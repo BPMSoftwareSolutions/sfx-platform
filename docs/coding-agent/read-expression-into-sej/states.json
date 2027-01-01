@@ -10,16 +10,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\")",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -820,7 +820,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -941,22 +941,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -990,7 +990,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -1027,7 +1027,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -1163,11 +1163,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:312faf38af2baf49ed241980138cba0a685946a0104e7ded4307bb14fe1d9105",
+    "draft": "sha256:fdf46a3db8b40b039adbc64c4c45906470c47d6c08231c58879da35c6b938186",
     "status": "unchanged",
     "before": {
      "op": "equals",
@@ -1191,16 +1191,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/steps/order/expression/fields/totalCents",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "item.priceCents() * request.quantity() + 500",
-     "projection": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5"
+     "projection": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -2001,7 +2001,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -2122,22 +2122,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -2171,7 +2171,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -2208,7 +2208,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -2344,11 +2344,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/steps/order/expression/fields/totalCents",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c",
+    "draft": "sha256:acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba",
     "status": "changed",
     "before": {
      "op": "multiply",
@@ -2412,16 +2412,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/steps/order/expression/fields/totalCents",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "item.nothing() * request.quantity() + 500",
-     "projection": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5"
+     "projection": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -3222,7 +3222,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -3343,22 +3343,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -3392,7 +3392,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -3429,7 +3429,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -3565,11 +3565,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/steps/order/expression/fields/totalCents",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:1b10093290d23b106340fe852cc8559f8a2f93e0ed49b2e9188df2dd3ba5a685",
+    "draft": "sha256:ac1a3723c51bdf8c1ecce1296d8b6f582acef39b7e8a253f7d726d72e382de9e",
     "status": "refused",
     "before": {
      "op": "multiply",
@@ -3600,16 +3600,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/steps/order/expression/fields/totalCents",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "receipt.totalCents()",
-     "projection": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5"
+     "projection": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -4410,7 +4410,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -4531,22 +4531,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -4580,7 +4580,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -4617,7 +4617,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -4753,11 +4753,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/steps/order/expression/fields/totalCents",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:495fcffdd7aecd83ecf84ba435f84afc2b2aa9fb310ec7e4e89eba843ca3b4a4",
+    "draft": "sha256:29bc080fa004995460bea83b1b0726084a3bbdf3f1b1c6744d159f0323e54d34",
     "status": "refused",
     "before": {
      "op": "multiply",
@@ -4788,16 +4788,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "request.quantity()",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -5598,7 +5598,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -5719,22 +5719,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -5768,7 +5768,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -5805,7 +5805,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -5941,11 +5941,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:7ad30b5b05f4b55f36583da45a638c2c5ea620ed92da6896b2318a30c02f3ad0",
+    "draft": "sha256:333fe202b592a98cb6eeb0c6e0b82b8ab0f0cb1dd749b7413ea122d72eb653a3",
     "status": "refused",
     "before": {
      "op": "equals",
@@ -5976,16 +5976,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "1 < request.quantity() < 20",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -6786,7 +6786,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -6907,22 +6907,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -6956,7 +6956,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -6993,7 +6993,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -7129,11 +7129,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:8ec5ca4f3e8e8aa9e6f3418beca6f4a9db59309b8369b26e5f380146b5a713a3",
+    "draft": "sha256:6558028b1af96e6642daf31d821a07bfe37aea89a7a9840f648f5e0bd1f2795a",
     "status": "refused",
     "before": {
      "op": "equals",
@@ -7164,16 +7164,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > 20",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -7974,7 +7974,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -8095,22 +8095,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -8144,7 +8144,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -8181,7 +8181,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -8317,11 +8317,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:cd74b58262ef3e6f3df2c06ffada337e1cfdaf4ce75050eadf31c28ce98279f4",
+    "draft": "sha256:a23ce72bf7044d0778e35c3c11cab442ba3b88ba7435a6b6500081fc86dc98cd",
     "status": "changed",
     "before": {
      "op": "equals",
@@ -8407,16 +8407,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Math.abs(request.quantity()) > item.limit()",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -9217,7 +9217,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -9338,22 +9338,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -9387,7 +9387,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -9424,7 +9424,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -9560,11 +9560,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:d0bd85cf6069ff5ea582376aa6b10ead997c0f0558350bf64c2dea933273516f",
+    "draft": "sha256:87547dabb596df4eb225fceccdddb694e0a263f33a3fa522c191a863e3e00200",
     "status": "refused",
     "before": {
      "op": "equals",
@@ -9595,16 +9595,16 @@
     "contractId": "read-expression-into-sej-request.v1",
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\") || audit.flagged()",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -10405,7 +10405,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -10526,22 +10526,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -10575,7 +10575,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -10612,7 +10612,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -10748,11 +10748,11 @@
    },
    "page": {
     "contractId": "expression-change.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "draft": "sha256:6030e63b11fbc783029d0ef05dfcd988c431d8a32ddb405b35c1f7557d2aab43",
+    "draft": "sha256:91a38e83a2a0bbe15d84d1cd24dbdb90a0c5c8868bf41f991c933d95a8272384",
     "status": "refused",
     "before": {
      "op": "equals",
@@ -10783,7 +10783,7 @@
     "contractId": "verify-expression-projection-request.v1",
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -11187,11 +11187,11 @@
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:ffd82388b865639636d6c34e163db90c2fb4877f972be16219459a270f8f99cd",
+     "draft": "sha256:e0d51a676574c5901c6f3420c85297074ead8c8129f5ab60da54b04e514ca74d",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -11270,12 +11270,12 @@
     "runs": [
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-      "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
+      "run": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+      "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+      "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
       "visits": [
        {
         "id": "place-order",
@@ -11293,13 +11293,13 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01"
+           "sku": "TEE-02"
           },
           "answer": {
            "found": true,
-           "name": "Mug",
-           "priceCents": 1250,
-           "stock": 40,
+           "name": "T-shirt",
+           "priceCents": 2400,
+           "stock": 2,
            "limit": null
           },
           "provenance": "controlled"
@@ -11308,13 +11308,13 @@
           "provider": "orders-db/place-order",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01",
-           "quantity": 3,
-           "totalCents": 3750
+           "sku": "TEE-02",
+           "quantity": 1,
+           "totalCents": 2400
           },
           "answer": {
            "id": 1,
-           "totalCents": 3750
+           "totalCents": 2400
           },
           "provenance": "controlled"
          }
@@ -11327,8 +11327,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-        "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+        "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+        "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
         "visit": "place-order"
        }
       ]
@@ -11338,7 +11338,7 @@
       "run": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "invocation": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:b27ce71afe4ccf05b3577ee846f120ec9801b4786b8b2d7dbeb6d0de6103ea44",
       "visits": [
@@ -11400,12 +11400,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-      "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
+      "run": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+      "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+      "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
       "visits": [
        {
         "id": "place-order",
@@ -11442,8 +11442,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-        "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+        "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+        "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
         "visit": "place-order"
        }
       ]
@@ -11453,7 +11453,7 @@
       "run": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "invocation": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:27971f25fdb6275cadf26628e082e32379d0622ff6021162793c24e531b429e8",
       "visits": [
@@ -11500,12 +11500,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-      "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
+      "run": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+      "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+      "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
       "visits": [
        {
         "id": "place-order",
@@ -11522,7 +11522,7 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "HAT-09"
+           "sku": "AAA-00"
           },
           "answer": {
            "found": false,
@@ -11542,8 +11542,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-        "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+        "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+        "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
         "visit": "place-order"
        }
       ]
@@ -11553,7 +11553,7 @@
       "run": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "invocation": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:ffe826085a5dc081c0405a6bbf19f942e74c1b11826c0fc9e9f54e53876cc8bf",
       "visits": [
@@ -11586,12 +11586,12 @@
    "stored": {
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > item.limit()",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "circuit": {
      "id": "place-order",
@@ -11990,7 +11990,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -12111,22 +12111,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -12160,7 +12160,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -12197,7 +12197,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -12333,14 +12333,14 @@
    },
    "page": {
     "contractId": "expression-verification.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:3b8eb7aa21e0e6f312248f89df73c50e507ac0486bdde506f56da44cc8d3bc2b",
+    "change": "sha256:cc440f55cda29babc79c693ebc1f7fea23ad0bdca5a4360bcca13c8aa7f75cd1",
     "fixtures": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "expect": "PLACED",
       "reached": "PLACED",
       "holds": true
@@ -12378,7 +12378,7 @@
     ],
     "compared": [
      {
-      "fixture": "Three mugs",
+      "fixture": "One shirt",
       "native": false,
       "sej": false,
       "agree": true
@@ -12426,7 +12426,7 @@
     "contractId": "verify-expression-projection-request.v1",
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -12830,11 +12830,11 @@
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
+     "draft": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -12941,12 +12941,12 @@
     "runs": [
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-      "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
+      "run": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+      "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+      "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
       "visits": [
        {
         "id": "place-order",
@@ -12964,13 +12964,13 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01"
+           "sku": "TEE-02"
           },
           "answer": {
            "found": true,
-           "name": "Mug",
-           "priceCents": 1250,
-           "stock": 40,
+           "name": "T-shirt",
+           "priceCents": 2400,
+           "stock": 2,
            "limit": null
           },
           "provenance": "controlled"
@@ -12979,13 +12979,13 @@
           "provider": "orders-db/place-order",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01",
-           "quantity": 3,
-           "totalCents": 3750
+           "sku": "TEE-02",
+           "quantity": 1,
+           "totalCents": 2400
           },
           "answer": {
            "id": 1,
-           "totalCents": 3750
+           "totalCents": 2400
           },
           "provenance": "controlled"
          }
@@ -12998,8 +12998,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-        "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+        "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+        "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
         "visit": "place-order"
        }
       ]
@@ -13009,7 +13009,7 @@
       "run": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "invocation": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:b27ce71afe4ccf05b3577ee846f120ec9801b4786b8b2d7dbeb6d0de6103ea44",
       "visits": [
@@ -13071,12 +13071,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-      "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
+      "run": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+      "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+      "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
       "visits": [
        {
         "id": "place-order",
@@ -13113,8 +13113,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-        "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+        "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+        "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
         "visit": "place-order"
        }
       ]
@@ -13124,7 +13124,7 @@
       "run": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "invocation": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:27971f25fdb6275cadf26628e082e32379d0622ff6021162793c24e531b429e8",
       "visits": [
@@ -13171,12 +13171,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-      "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
+      "run": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+      "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+      "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
       "visits": [
        {
         "id": "place-order",
@@ -13193,7 +13193,7 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "HAT-09"
+           "sku": "AAA-00"
           },
           "answer": {
            "found": false,
@@ -13213,8 +13213,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-        "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+        "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+        "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
         "visit": "place-order"
        }
       ]
@@ -13224,7 +13224,7 @@
       "run": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "invocation": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:ffe826085a5dc081c0405a6bbf19f942e74c1b11826c0fc9e9f54e53876cc8bf",
       "visits": [
@@ -13257,12 +13257,12 @@
    "stored": {
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() * 1.0 / item.limit() > 1",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "circuit": {
      "id": "place-order",
@@ -13661,7 +13661,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -13782,22 +13782,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -13831,7 +13831,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -13868,7 +13868,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -14004,14 +14004,14 @@
    },
    "page": {
     "contractId": "expression-verification.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
+    "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
     "fixtures": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "expect": "PLACED",
       "reached": "PLACED",
       "holds": true
@@ -14049,7 +14049,7 @@
     ],
     "compared": [
      {
-      "fixture": "Three mugs",
+      "fixture": "One shirt",
       "native": false,
       "sej": false,
       "agree": true
@@ -14067,7 +14067,7 @@
       "agree": false,
       "first": {
        "pointer": "/outcomes/OVER_LIMIT/when/then/left",
-       "native": 1.2,
+       "native": 1.1,
        "sej": 1
       }
      },
@@ -14102,7 +14102,7 @@
     "contractId": "verify-expression-projection-request.v1",
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -14506,11 +14506,11 @@
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:cd74b58262ef3e6f3df2c06ffada337e1cfdaf4ce75050eadf31c28ce98279f4",
+     "draft": "sha256:a23ce72bf7044d0778e35c3c11cab442ba3b88ba7435a6b6500081fc86dc98cd",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -14589,12 +14589,12 @@
     "runs": [
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-      "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
+      "run": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+      "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+      "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
       "visits": [
        {
         "id": "place-order",
@@ -14612,13 +14612,13 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01"
+           "sku": "TEE-02"
           },
           "answer": {
            "found": true,
-           "name": "Mug",
-           "priceCents": 1250,
-           "stock": 40,
+           "name": "T-shirt",
+           "priceCents": 2400,
+           "stock": 2,
            "limit": null
           },
           "provenance": "controlled"
@@ -14627,13 +14627,13 @@
           "provider": "orders-db/place-order",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01",
-           "quantity": 3,
-           "totalCents": 3750
+           "sku": "TEE-02",
+           "quantity": 1,
+           "totalCents": 2400
           },
           "answer": {
            "id": 1,
-           "totalCents": 3750
+           "totalCents": 2400
           },
           "provenance": "controlled"
          }
@@ -14646,8 +14646,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-        "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+        "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+        "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
         "visit": "place-order"
        }
       ]
@@ -14657,7 +14657,7 @@
       "run": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "invocation": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:b27ce71afe4ccf05b3577ee846f120ec9801b4786b8b2d7dbeb6d0de6103ea44",
       "visits": [
@@ -14719,12 +14719,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-      "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
+      "run": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+      "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+      "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
       "visits": [
        {
         "id": "place-order",
@@ -14761,8 +14761,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-        "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+        "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+        "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
         "visit": "place-order"
        }
       ]
@@ -14772,7 +14772,7 @@
       "run": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "invocation": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:27971f25fdb6275cadf26628e082e32379d0622ff6021162793c24e531b429e8",
       "visits": [
@@ -14819,12 +14819,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-      "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
+      "run": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+      "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+      "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
       "visits": [
        {
         "id": "place-order",
@@ -14841,7 +14841,7 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "HAT-09"
+           "sku": "AAA-00"
           },
           "answer": {
            "found": false,
@@ -14861,8 +14861,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-        "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+        "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+        "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
         "visit": "place-order"
        }
       ]
@@ -14872,7 +14872,7 @@
       "run": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "invocation": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:ffe826085a5dc081c0405a6bbf19f942e74c1b11826c0fc9e9f54e53876cc8bf",
       "visits": [
@@ -14905,12 +14905,12 @@
    "stored": {
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() > 20",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "circuit": {
      "id": "place-order",
@@ -15309,7 +15309,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -15430,22 +15430,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -15479,7 +15479,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -15516,7 +15516,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -15652,14 +15652,14 @@
    },
    "page": {
     "contractId": "expression-verification.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:680851f54a4550969698e23ccb8188628a389b62f16bec2a3ed4503f903ff9db",
+    "change": "sha256:fd99ae45a928d157b9bb6bf9ad0ca9fcd7ff5c61a36b278e3b7f8d9737f3a991",
     "fixtures": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "expect": "PLACED",
       "reached": "PLACED",
       "holds": true
@@ -15697,7 +15697,7 @@
     ],
     "compared": [
      {
-      "fixture": "Three mugs",
+      "fixture": "One shirt",
       "native": false,
       "sej": false,
       "agree": true
@@ -15745,7 +15745,7 @@
     "contractId": "verify-expression-projection-request.v1",
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -16149,11 +16149,11 @@
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
+     "draft": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -16260,12 +16260,12 @@
     "runs": [
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-      "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
+      "run": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+      "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+      "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
       "visits": [
        {
         "id": "place-order",
@@ -16283,13 +16283,13 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01"
+           "sku": "TEE-02"
           },
           "answer": {
            "found": true,
-           "name": "Mug",
-           "priceCents": 1250,
-           "stock": 40,
+           "name": "T-shirt",
+           "priceCents": 2400,
+           "stock": 2,
            "limit": null
           },
           "provenance": "controlled"
@@ -16298,13 +16298,13 @@
           "provider": "orders-db/place-order",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01",
-           "quantity": 3,
-           "totalCents": 3750
+           "sku": "TEE-02",
+           "quantity": 1,
+           "totalCents": 2400
           },
           "answer": {
            "id": 1,
-           "totalCents": 3750
+           "totalCents": 2400
           },
           "provenance": "controlled"
          }
@@ -16317,8 +16317,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-        "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+        "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+        "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
         "visit": "place-order"
        }
       ]
@@ -16328,7 +16328,7 @@
       "run": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "invocation": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:b27ce71afe4ccf05b3577ee846f120ec9801b4786b8b2d7dbeb6d0de6103ea44",
       "visits": [
@@ -16390,12 +16390,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-      "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
+      "run": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+      "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+      "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
       "visits": [
        {
         "id": "place-order",
@@ -16432,8 +16432,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-        "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+        "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+        "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
         "visit": "place-order"
        }
       ]
@@ -16443,7 +16443,7 @@
       "run": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "invocation": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:27971f25fdb6275cadf26628e082e32379d0622ff6021162793c24e531b429e8",
       "visits": [
@@ -16490,12 +16490,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-      "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
+      "run": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+      "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+      "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
       "visits": [
        {
         "id": "place-order",
@@ -16512,7 +16512,7 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "HAT-09"
+           "sku": "AAA-00"
           },
           "answer": {
            "found": false,
@@ -16532,8 +16532,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-        "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+        "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+        "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
         "visit": "place-order"
        }
       ]
@@ -16543,7 +16543,7 @@
       "run": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "invocation": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:ffe826085a5dc081c0405a6bbf19f942e74c1b11826c0fc9e9f54e53876cc8bf",
       "visits": [
@@ -16576,12 +16576,12 @@
    "stored": {
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() * 1.0 / item.limit() > 1",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "circuit": {
      "id": "place-order",
@@ -16980,7 +16980,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -17101,22 +17101,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -17150,7 +17150,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -17187,7 +17187,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -17323,14 +17323,14 @@
    },
    "page": {
     "contractId": "expression-verification.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
+    "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
     "fixtures": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "expect": "PLACED",
       "reached": "PLACED",
       "holds": true
@@ -17368,7 +17368,7 @@
     ],
     "compared": [
      {
-      "fixture": "Three mugs",
+      "fixture": "One shirt",
       "native": false,
       "sej": false,
       "agree": true
@@ -17386,7 +17386,7 @@
       "agree": false,
       "first": {
        "pointer": "/outcomes/OVER_LIMIT/when/then/left",
-       "native": 1.2,
+       "native": 1.1,
        "sej": 1
       }
      },
@@ -17421,7 +17421,7 @@
     "contractId": "verify-expression-projection-request.v1",
     "projection": {
      "contractId": "expression-projection.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "language": "Java",
@@ -17825,11 +17825,11 @@
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
+     "draft": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -17936,12 +17936,12 @@
     "runs": [
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-      "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
+      "run": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+      "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+      "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
       "visits": [
        {
         "id": "place-order",
@@ -17959,13 +17959,13 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01"
+           "sku": "TEE-02"
           },
           "answer": {
            "found": true,
-           "name": "Mug",
-           "priceCents": 1250,
-           "stock": 40,
+           "name": "T-shirt",
+           "priceCents": 2400,
+           "stock": 2,
            "limit": null
           },
           "provenance": "controlled"
@@ -17974,13 +17974,13 @@
           "provider": "orders-db/place-order",
           "kernel": "node",
           "request": {
-           "sku": "MUG-01",
-           "quantity": 3,
-           "totalCents": 3750
+           "sku": "TEE-02",
+           "quantity": 1,
+           "totalCents": 2400
           },
           "answer": {
            "id": 1,
-           "totalCents": 3750
+           "totalCents": 2400
           },
           "provenance": "controlled"
          }
@@ -17993,8 +17993,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:56a5328214f9f00cadcb99e2f1d2cf6c922511e51b318fbed6af6d9601328d4b",
-        "inputRevision": "sha256:dd1f986b389669127a62fa01d96316eff38bee4c096e980c4fc823955a6f870b",
+        "invocation": "sha256:3f6d1479c85e6d687885d70a66d3de389aad36a696a0abe0d4acfa255c4b793e",
+        "inputRevision": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
         "visit": "place-order"
        }
       ]
@@ -18004,7 +18004,7 @@
       "run": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "invocation": "sha256:ae751ae5cd5e7ef7ef265abd24f3fb81cea0a9bdd6c46ab20544ffb27bf049ef",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:b27ce71afe4ccf05b3577ee846f120ec9801b4786b8b2d7dbeb6d0de6103ea44",
       "visits": [
@@ -18066,12 +18066,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-      "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
+      "run": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+      "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+      "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
       "visits": [
        {
         "id": "place-order",
@@ -18108,8 +18108,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:1a5f16cbe2282db87984d5d1d1841d746017e35cadbc30d110b4c21969e1229f",
-        "inputRevision": "sha256:7d41c64f566cb529518186691942238a81427738d1477d303e0674476e66f9df",
+        "invocation": "sha256:aabc529184866e24779d68920dab37373bd0a554406ecd43c499595cb7720a61",
+        "inputRevision": "sha256:afbdf68dca0f4998e22565127c569912974baefae687443df172b2c9982c3262",
         "visit": "place-order"
        }
       ]
@@ -18119,7 +18119,7 @@
       "run": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "invocation": "sha256:7d1ae8adae374fa24fefffafb5b47b42a130720bcac5a43606af5cd2b210ddb1",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:27971f25fdb6275cadf26628e082e32379d0622ff6021162793c24e531b429e8",
       "visits": [
@@ -18166,12 +18166,12 @@
      },
      {
       "contractId": "scenario-run.v1",
-      "run": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-      "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
+      "run": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+      "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
-      "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+      "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
       "visits": [
        {
         "id": "place-order",
@@ -18188,7 +18188,7 @@
           "provider": "orders-db/find-item",
           "kernel": "node",
           "request": {
-           "sku": "HAT-09"
+           "sku": "AAA-00"
           },
           "answer": {
            "found": false,
@@ -18208,8 +18208,8 @@
        {
         "seq": 0,
         "kind": "visit",
-        "invocation": "sha256:8f08cc731da864e9807148d87ea150abc104ca231c4c3ecee0ed38f12fba55b4",
-        "inputRevision": "sha256:38ea61950fa02947ab569b63fd90263e6399e4467ce2165d6311906610e6c64e",
+        "invocation": "sha256:9e8265d4f027ec379c53bcd783543e3a7dacbc9e444712a7c0c2f9c3d57fcace",
+        "inputRevision": "sha256:6f3dd6c4162e4ba5dee09bbfb9721131c308f996787a28d5dc1f53ee62e24b2f",
         "visit": "place-order"
        }
       ]
@@ -18219,7 +18219,7 @@
       "run": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "invocation": "sha256:f8489daad30bb3f79a31f61bd88cdd55c8dce92f7427b31a0f118134af912960",
       "mode": "fixture",
-      "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+      "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
       "circuit": "sha256:c7efabeb07294646521e8d2ee6ccdbd651a860f23b12bc1d3d092fbe37c3ca0b",
       "inputRevision": "sha256:ffe826085a5dc081c0405a6bbf19f942e74c1b11826c0fc9e9f54e53876cc8bf",
       "visits": [
@@ -18252,12 +18252,12 @@
    "stored": {
     "draft": {
      "contractId": "expression-draft.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
      "text": "Objects.equals(refusal, \"OVER_LIMIT\") && request.quantity() * 1.0 / item.limit() > 1",
-     "projection": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99"
+     "projection": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17"
     },
     "circuit": {
      "id": "place-order",
@@ -18656,7 +18656,7 @@
          "orders-db/place-order"
         ],
         "fixtures": [
-         "Three mugs",
+         "One shirt",
          "Ten pens, at the limit"
         ]
        },
@@ -18777,22 +18777,22 @@
      },
      "examples": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "given": {
-        "sku": "MUG-01",
-        "quantity": 3
+        "sku": "TEE-02",
+        "quantity": 1
        },
        "answers": {
         "item": {
          "found": true,
-         "name": "Mug",
-         "priceCents": 1250,
-         "stock": 40,
+         "name": "T-shirt",
+         "priceCents": 2400,
+         "stock": 2,
          "limit": null
         },
         "order": {
          "id": 1,
-         "totalCents": 3750
+         "totalCents": 2400
         }
        },
        "expect": {
@@ -18826,7 +18826,7 @@
        "label": "Pens past the limit",
        "given": {
         "sku": "PEN-03",
-        "quantity": 12
+        "quantity": 11
        },
        "answers": {
         "item": {
@@ -18863,7 +18863,7 @@
       {
        "label": "No such item",
        "given": {
-        "sku": "HAT-09",
+        "sku": "AAA-00",
         "quantity": 1
        },
        "answers": {
@@ -18999,14 +18999,14 @@
    },
    "page": {
     "contractId": "expression-verification.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
+    "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
     "fixtures": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "expect": "PLACED",
       "reached": "PLACED",
       "holds": true
@@ -19044,7 +19044,7 @@
     ],
     "compared": [
      {
-      "fixture": "Three mugs",
+      "fixture": "One shirt",
       "native": false,
       "sej": false,
       "agree": true
@@ -19062,7 +19062,7 @@
       "agree": false,
       "first": {
        "pointer": "/outcomes/OVER_LIMIT/when/then/left",
-       "native": 1.2,
+       "native": 1.1,
        "sej": 1
       }
      },
@@ -19490,7 +19490,7 @@
         "orders-db/place-order"
        ],
        "fixtures": [
-        "Three mugs",
+        "One shirt",
         "Ten pens, at the limit"
        ]
       },
@@ -19611,22 +19611,22 @@
     },
     "examples": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "given": {
-       "sku": "MUG-01",
-       "quantity": 3
+       "sku": "TEE-02",
+       "quantity": 1
       },
       "answers": {
        "item": {
         "found": true,
-        "name": "Mug",
-        "priceCents": 1250,
-        "stock": 40,
+        "name": "T-shirt",
+        "priceCents": 2400,
+        "stock": 2,
         "limit": null
        },
        "order": {
         "id": 1,
-        "totalCents": 3750
+        "totalCents": 2400
        }
       },
       "expect": {
@@ -19660,7 +19660,7 @@
       "label": "Pens past the limit",
       "given": {
        "sku": "PEN-03",
-       "quantity": 12
+       "quantity": 11
       },
       "answers": {
        "item": {
@@ -19697,7 +19697,7 @@
      {
       "label": "No such item",
       "given": {
-       "sku": "HAT-09",
+       "sku": "AAA-00",
        "quantity": 1
       },
       "answers": {
@@ -19832,7 +19832,7 @@
    },
    "page": {
     "contractId": "expression-projection.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
     "language": "Java",
@@ -20637,7 +20637,7 @@
         "orders-db/place-order"
        ],
        "fixtures": [
-        "Three mugs",
+        "One shirt",
         "Ten pens, at the limit"
        ]
       },
@@ -20758,22 +20758,22 @@
     },
     "examples": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "given": {
-       "sku": "MUG-01",
-       "quantity": 3
+       "sku": "TEE-02",
+       "quantity": 1
       },
       "answers": {
        "item": {
         "found": true,
-        "name": "Mug",
-        "priceCents": 1250,
-        "stock": 40,
+        "name": "T-shirt",
+        "priceCents": 2400,
+        "stock": 2,
         "limit": null
        },
        "order": {
         "id": 1,
-        "totalCents": 3750
+        "totalCents": 2400
        }
       },
       "expect": {
@@ -20807,7 +20807,7 @@
       "label": "Pens past the limit",
       "given": {
        "sku": "PEN-03",
-       "quantity": 12
+       "quantity": 11
       },
       "answers": {
        "item": {
@@ -20844,7 +20844,7 @@
      {
       "label": "No such item",
       "given": {
-       "sku": "HAT-09",
+       "sku": "AAA-00",
        "quantity": 1
       },
       "answers": {
@@ -20979,7 +20979,7 @@
    },
    "page": {
     "contractId": "expression-projection.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
     "language": "Java",
@@ -21780,7 +21780,7 @@
         "orders-db/place-order"
        ],
        "fixtures": [
-        "Three mugs",
+        "One shirt",
         "Ten pens, at the limit"
        ]
       },
@@ -21901,22 +21901,22 @@
     },
     "examples": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "given": {
-       "sku": "MUG-01",
-       "quantity": 3
+       "sku": "TEE-02",
+       "quantity": 1
       },
       "answers": {
        "item": {
         "found": true,
-        "name": "Mug",
-        "priceCents": 1250,
-        "stock": 40,
+        "name": "T-shirt",
+        "priceCents": 2400,
+        "stock": 2,
         "limit": null
        },
        "order": {
         "id": 1,
-        "totalCents": 3750
+        "totalCents": 2400
        }
       },
       "expect": {
@@ -21950,7 +21950,7 @@
       "label": "Pens past the limit",
       "given": {
        "sku": "PEN-03",
-       "quantity": 12
+       "quantity": 11
       },
       "answers": {
        "item": {
@@ -21987,7 +21987,7 @@
      {
       "label": "No such item",
       "given": {
-       "sku": "HAT-09",
+       "sku": "AAA-00",
        "quantity": 1
       },
       "answers": {
@@ -22122,7 +22122,7 @@
    },
    "page": {
     "contractId": "expression-projection.v1",
-    "revision": "sha256:9e896c56802f93119ba873d840ba54097410636c80e7596db3785388dc8da385",
+    "revision": "sha256:67822ad393d890fed06b4f9993b1c24031d9516bbd683e6e90c757c2f9863067",
     "circuit": "place-order",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
     "language": "Java",
@@ -22917,7 +22917,7 @@
         "orders-db/place-order"
        ],
        "fixtures": [
-        "Three mugs",
+        "One shirt",
         "Ten pens, at the limit"
        ]
       },
@@ -23038,22 +23038,22 @@
     },
     "examples": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "given": {
-       "sku": "MUG-01",
-       "quantity": 3
+       "sku": "TEE-02",
+       "quantity": 1
       },
       "answers": {
        "item": {
         "found": true,
-        "name": "Mug",
-        "priceCents": 1250,
-        "stock": 40,
+        "name": "T-shirt",
+        "priceCents": 2400,
+        "stock": 2,
         "limit": null
        },
        "order": {
         "id": 1,
-        "totalCents": 3750
+        "totalCents": 2400
        }
       },
       "expect": {
@@ -23087,7 +23087,7 @@
       "label": "Pens past the limit",
       "given": {
        "sku": "PEN-03",
-       "quantity": 12
+       "quantity": 11
       },
       "answers": {
        "item": {
@@ -23124,7 +23124,7 @@
      {
       "label": "No such item",
       "given": {
-       "sku": "HAT-09",
+       "sku": "AAA-00",
        "quantity": 1
       },
       "answers": {
@@ -23259,7 +23259,7 @@
    },
    "page": {
     "contractId": "expression-projection.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
     "language": "Java",
@@ -24064,7 +24064,7 @@
         "orders-db/place-order"
        ],
        "fixtures": [
-        "Three mugs",
+        "One shirt",
         "Ten pens, at the limit"
        ]
       },
@@ -24185,22 +24185,22 @@
     },
     "examples": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "given": {
-       "sku": "MUG-01",
-       "quantity": 3
+       "sku": "TEE-02",
+       "quantity": 1
       },
       "answers": {
        "item": {
         "found": true,
-        "name": "Mug",
-        "priceCents": 1250,
-        "stock": 40,
+        "name": "T-shirt",
+        "priceCents": 2400,
+        "stock": 2,
         "limit": null
        },
        "order": {
         "id": 1,
-        "totalCents": 3750
+        "totalCents": 2400
        }
       },
       "expect": {
@@ -24234,7 +24234,7 @@
       "label": "Pens past the limit",
       "given": {
        "sku": "PEN-03",
-       "quantity": 12
+       "quantity": 11
       },
       "answers": {
        "item": {
@@ -24271,7 +24271,7 @@
      {
       "label": "No such item",
       "given": {
-       "sku": "HAT-09",
+       "sku": "AAA-00",
        "quantity": 1
       },
       "answers": {
@@ -24406,7 +24406,7 @@
    },
    "page": {
     "contractId": "expression-projection.v1",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "profile": "sha256:aac77b73c08399573875dcec65c66717e44c757ce47bbbaf4211f96920b7cc40",
     "language": "Python",
@@ -25205,7 +25205,7 @@
         "orders-db/place-order"
        ],
        "fixtures": [
-        "Three mugs",
+        "One shirt",
         "Ten pens, at the limit"
        ]
       },
@@ -25326,22 +25326,22 @@
     },
     "examples": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "given": {
-       "sku": "MUG-01",
-       "quantity": 3
+       "sku": "TEE-02",
+       "quantity": 1
       },
       "answers": {
        "item": {
         "found": true,
-        "name": "Mug",
-        "priceCents": 1250,
-        "stock": 40,
+        "name": "T-shirt",
+        "priceCents": 2400,
+        "stock": 2,
         "limit": null
        },
        "order": {
         "id": 1,
-        "totalCents": 3750
+        "totalCents": 2400
        }
       },
       "expect": {
@@ -25375,7 +25375,7 @@
       "label": "Pens past the limit",
       "given": {
        "sku": "PEN-03",
-       "quantity": 12
+       "quantity": 11
       },
       "answers": {
        "item": {
@@ -25412,7 +25412,7 @@
      {
       "label": "No such item",
       "given": {
-       "sku": "HAT-09",
+       "sku": "AAA-00",
        "quantity": 1
       },
       "answers": {
@@ -25547,7 +25547,7 @@
    },
    "page": {
     "contractId": "expression-projection.v1",
-    "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
+    "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
     "circuit": "place-order",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
     "language": "Java",
@@ -26376,7 +26376,7 @@
         "orders-db/place-order"
        ],
        "fixtures": [
-        "Three mugs",
+        "One shirt",
         "Ten pens, at the limit"
        ]
       },
@@ -26497,22 +26497,22 @@
     },
     "examples": [
      {
-      "label": "Three mugs",
+      "label": "One shirt",
       "given": {
-       "sku": "MUG-01",
-       "quantity": 3
+       "sku": "TEE-02",
+       "quantity": 1
       },
       "answers": {
        "item": {
         "found": true,
-        "name": "Mug",
-        "priceCents": 1250,
-        "stock": 40,
+        "name": "T-shirt",
+        "priceCents": 2400,
+        "stock": 2,
         "limit": null
        },
        "order": {
         "id": 1,
-        "totalCents": 3750
+        "totalCents": 2400
        }
       },
       "expect": {
@@ -26546,7 +26546,7 @@
       "label": "Pens past the limit",
       "given": {
        "sku": "PEN-03",
-       "quantity": 12
+       "quantity": 11
       },
       "answers": {
        "item": {
@@ -26583,7 +26583,7 @@
      {
       "label": "No such item",
       "given": {
-       "sku": "HAT-09",
+       "sku": "AAA-00",
        "quantity": 1
       },
       "answers": {
@@ -26718,7 +26718,7 @@
    },
    "page": {
     "contractId": "expression-projection.v1",
-    "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+    "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
     "circuit": "place-order",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
     "language": "Java",
@@ -27130,18 +27130,18 @@
     "contractId": "apply-circuit-edit-request.v1",
     "request": {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/steps/order/expression/fields/totalCents",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/steps/order/expression/fields/totalCents",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c",
+     "draft": "sha256:acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba",
      "status": "changed",
      "before": {
       "op": "multiply",
@@ -27198,42 +27198,42 @@
     "verification": null,
     "decision": {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/steps/order/expression/fields/totalCents",
-     "change": "sha256:18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32",
+     "change": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
      "decision": "discard"
     }
    },
    "page": {
     "contractId": "circuit-language-edit-result.v1",
     "status": "UNCHANGED",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
-    "was": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+    "was": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/steps/order/expression/fields/totalCents",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32",
+    "change": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
     "documents": [
      {
       "contract": "expression-projection.v1",
-      "digest": "sha256:249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5",
-      "at": "projects/shop/expression-projection.v1/249ad39fbc5d806e930295e50424e52fbce54581694b49f768a5ac345dda3fa5.json"
+      "digest": "sha256:6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3",
+      "at": "projects/shop/expression-projection.v1/6b99b6028aa934fc65dee2aa00e20b4799a83aa90c49c8e1276dc033cec522f3.json"
      },
      {
       "contract": "expression-draft.v1",
-      "digest": "sha256:513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c",
-      "at": "projects/shop/expression-draft.v1/513a1cbc757560308d053c28932d7ebc49f97b3c5ffdc8b137718feb2567ba7c.json"
+      "digest": "sha256:acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba",
+      "at": "projects/shop/expression-draft.v1/acb6bd65ec48c4c4de13ee337cc362aebbf92ca68dabb0297b1e942aa6c58fba.json"
      },
      {
       "contract": "expression-change.v1",
-      "digest": "sha256:18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32",
-      "at": "projects/shop/expression-change.v1/18d7097f0694e31a50c8e4a837fd93c57372c6b13a3996173b144ebd67f17d32.json"
+      "digest": "sha256:a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb",
+      "at": "projects/shop/expression-change.v1/a1e0c4c45431eab09cf8328ba5780f84829da9c37755fde3dc3c74b2b03d73bb.json"
      },
      {
       "contract": "edit-decision.v1",
-      "digest": "sha256:9580b48ae42a5ba6305458e2059f033e808057ed59f5d25cb674046a3ec62800",
-      "at": "projects/shop/edit-decision.v1/9580b48ae42a5ba6305458e2059f033e808057ed59f5d25cb674046a3ec62800.json"
+      "digest": "sha256:e7557badf595a3ddceb28dd75276d2d656f2e10a40e3681a37665498b81b7f01",
+      "at": "projects/shop/edit-decision.v1/e7557badf595a3ddceb28dd75276d2d656f2e10a40e3681a37665498b81b7f01.json"
      }
     ],
     "handled": {
@@ -27255,18 +27255,18 @@
     "contractId": "apply-circuit-edit-request.v1",
     "request": {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
+     "draft": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -27344,14 +27344,14 @@
     },
     "verification": {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
      "fixtures": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "expect": "PLACED",
        "reached": "PLACED",
        "holds": true
@@ -27389,7 +27389,7 @@
      ],
      "compared": [
       {
-       "fixture": "Three mugs",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
@@ -27429,49 +27429,49 @@
     },
     "decision": {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
-     "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-     "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
      "decision": "accept"
     }
    },
    "page": {
     "contractId": "circuit-language-edit-result.v1",
     "status": "APPLIED",
-    "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
-    "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+    "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
+    "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-    "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+    "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+    "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
     "documents": [
      {
       "contract": "expression-projection.v1",
-      "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
-      "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
+      "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+      "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
      },
      {
       "contract": "expression-draft.v1",
-      "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
-      "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
+      "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+      "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
      },
      {
       "contract": "expression-change.v1",
-      "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-      "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
+      "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+      "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
      },
      {
       "contract": "expression-verification.v1",
-      "digest": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
-      "at": "projects/shop/expression-verification.v1/15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4.json"
+      "digest": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
+      "at": "projects/shop/expression-verification.v1/987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90.json"
      },
      {
       "contract": "edit-decision.v1",
-      "digest": "sha256:9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f",
-      "at": "projects/shop/edit-decision.v1/9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f.json"
+      "digest": "sha256:d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4",
+      "at": "projects/shop/edit-decision.v1/d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4.json"
      }
     ],
     "handled": {
@@ -27493,18 +27493,18 @@
     "contractId": "apply-circuit-edit-request.v1",
     "request": {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
+     "draft": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -27610,14 +27610,14 @@
     },
     "verification": {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
+     "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
      "fixtures": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "expect": "PLACED",
        "reached": "PLACED",
        "holds": true
@@ -27655,7 +27655,7 @@
      ],
      "compared": [
       {
-       "fixture": "Three mugs",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
@@ -27673,7 +27673,7 @@
        "agree": false,
        "first": {
         "pointer": "/outcomes/OVER_LIMIT/when/then/left",
-        "native": 1.2,
+        "native": 1.1,
         "sej": 1
        }
       },
@@ -27700,24 +27700,24 @@
     },
     "decision": {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
-     "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
-     "verification": "sha256:d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2",
+     "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+     "verification": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
      "decision": "accept"
     }
    },
    "page": {
     "contractId": "circuit-language-edit-result.v1",
     "status": "REFUSED",
-    "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
-    "was": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+    "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+    "was": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
-    "verification": "sha256:d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2",
+    "change": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+    "verification": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
     "refused": {
      "check": "fixture",
      "says": "Pens past the limit failed, and the two disagree at /outcomes/OVER_LIMIT/when/then/left.",
@@ -27727,28 +27727,28 @@
     "documents": [
      {
       "contract": "expression-projection.v1",
-      "digest": "sha256:8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99",
-      "at": "projects/shop/expression-projection.v1/8b281843fc680d74adc2f7ab1f8699aabf5356debc068832fed5cb58d557bd99.json"
+      "digest": "sha256:fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17",
+      "at": "projects/shop/expression-projection.v1/fc5a745536046afa1a5317159425706fd58c10f98fd4c3f4c14eb17a333d7e17.json"
      },
      {
       "contract": "expression-draft.v1",
-      "digest": "sha256:3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24",
-      "at": "projects/shop/expression-draft.v1/3ba879681e593d74986b34297e819ad2cea0bfa0e02e0c331f0af4ddf42f7b24.json"
+      "digest": "sha256:72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531",
+      "at": "projects/shop/expression-draft.v1/72c7404cad93b4e2ede1d8e468a6a21150f7982250f418b335aff341e7fb1531.json"
      },
      {
       "contract": "expression-change.v1",
-      "digest": "sha256:6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48",
-      "at": "projects/shop/expression-change.v1/6119b61d44b4f0bf1fda5560dac97db8ebc97848ac003ab847abd6b385853d48.json"
+      "digest": "sha256:3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d",
+      "at": "projects/shop/expression-change.v1/3b0af291af5d74228a6afa05819230b10ac33e52af42dbe9c228e690a3a8914d.json"
      },
      {
       "contract": "expression-verification.v1",
-      "digest": "sha256:d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2",
-      "at": "projects/shop/expression-verification.v1/d3e87528ae335fc81985b638a81b9a9ac530cda1b527693dbb3fee623db52ca2.json"
+      "digest": "sha256:83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6",
+      "at": "projects/shop/expression-verification.v1/83ad96d7d9d53c1d0aaf856592f7f2ab12c2f705c9f3ad90684da0c4fd7b9ec6.json"
      },
      {
       "contract": "edit-decision.v1",
-      "digest": "sha256:bc3af83a2fd90cf8960becaeee075f98005827d60fd0e518b078d7600eea4a5c",
-      "at": "projects/shop/edit-decision.v1/bc3af83a2fd90cf8960becaeee075f98005827d60fd0e518b078d7600eea4a5c.json"
+      "digest": "sha256:5e77288774853e764b46fce5dd73bd09c07bb913ecdbd570d81cae6ca72f7bd5",
+      "at": "projects/shop/edit-decision.v1/5e77288774853e764b46fce5dd73bd09c07bb913ecdbd570d81cae6ca72f7bd5.json"
      }
     ],
     "handled": {
@@ -27770,18 +27770,18 @@
     "contractId": "apply-circuit-edit-request.v1",
     "request": {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
+     "draft": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -27859,14 +27859,14 @@
     },
     "verification": {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
      "fixtures": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "expect": "PLACED",
        "reached": "PLACED",
        "holds": true
@@ -27904,7 +27904,7 @@
      ],
      "compared": [
       {
-       "fixture": "Three mugs",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
@@ -27944,49 +27944,49 @@
     },
     "decision": {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
-     "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-     "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
      "decision": "accept"
     }
    },
    "page": {
     "contractId": "circuit-language-edit-result.v1",
     "status": "APPLIED",
-    "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
-    "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+    "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
+    "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-    "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+    "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+    "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
     "documents": [
      {
       "contract": "expression-projection.v1",
-      "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
-      "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
+      "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+      "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
      },
      {
       "contract": "expression-draft.v1",
-      "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
-      "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
+      "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+      "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
      },
      {
       "contract": "expression-change.v1",
-      "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-      "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
+      "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+      "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
      },
      {
       "contract": "expression-verification.v1",
-      "digest": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
-      "at": "projects/shop/expression-verification.v1/15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4.json"
+      "digest": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
+      "at": "projects/shop/expression-verification.v1/987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90.json"
      },
      {
       "contract": "edit-decision.v1",
-      "digest": "sha256:9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f",
-      "at": "projects/shop/edit-decision.v1/9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f.json"
+      "digest": "sha256:d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4",
+      "at": "projects/shop/edit-decision.v1/d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4.json"
      }
     ],
     "handled": {
@@ -28008,18 +28008,18 @@
     "contractId": "apply-circuit-edit-request.v1",
     "request": {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
+     "draft": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -28097,14 +28097,14 @@
     },
     "verification": {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
+     "revision": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "change": "sha256:3b8eb7aa21e0e6f312248f89df73c50e507ac0486bdde506f56da44cc8d3bc2b",
+     "change": "sha256:cc440f55cda29babc79c693ebc1f7fea23ad0bdca5a4360bcca13c8aa7f75cd1",
      "fixtures": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "expect": "PLACED",
        "reached": "PLACED",
        "holds": true
@@ -28142,7 +28142,7 @@
      ],
      "compared": [
       {
-       "fixture": "Three mugs",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
@@ -28182,52 +28182,52 @@
     },
     "decision": {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
-     "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-     "verification": "sha256:a0d41a0c0c90d29788f3e18719c180d0771b910502fa503fc296e327ded08efd",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:d2043649dd6c5a5f8893b4428e8ab137b1d638c9c34d952b149ab67cc017d4cd",
      "decision": "accept"
     }
    },
    "page": {
     "contractId": "circuit-language-edit-result.v1",
     "status": "REFUSED",
-    "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
-    "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+    "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
+    "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-    "verification": "sha256:a0d41a0c0c90d29788f3e18719c180d0771b910502fa503fc296e327ded08efd",
+    "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+    "verification": "sha256:d2043649dd6c5a5f8893b4428e8ab137b1d638c9c34d952b149ab67cc017d4cd",
     "refused": {
      "check": "stale",
-     "says": "Verified on 20ae6f58c5, and the revision is now 5a9829e341.",
+     "says": "Verified on fface528d5, and the revision is now dc4650f1b4.",
      "revisions": {
-      "verified": "sha256:20ae6f58c5e92cce46b039c24fc1b2b06707a5bd6d47485bd51d6e42bd8bb152",
-      "current": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf"
+      "verified": "sha256:fface528d5611778b98204cec9cb26b4d7c9bb725be1000a96dada8a6158eeff",
+      "current": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728"
      }
     },
     "documents": [
      {
       "contract": "expression-projection.v1",
-      "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
-      "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
+      "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+      "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
      },
      {
       "contract": "expression-draft.v1",
-      "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
-      "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
+      "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+      "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
      },
      {
       "contract": "expression-change.v1",
-      "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-      "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
+      "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+      "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
      },
      {
       "contract": "edit-decision.v1",
-      "digest": "sha256:fb3298cbb63032978355fb5f5a55d343bbfd3d728b4305eeab68f8420f4b2686",
-      "at": "projects/shop/edit-decision.v1/fb3298cbb63032978355fb5f5a55d343bbfd3d728b4305eeab68f8420f4b2686.json"
+      "digest": "sha256:582555ab2f69504cabf13243e01f1540cd4d12a509d5c1983defa8c7e2fcb4b3",
+      "at": "projects/shop/edit-decision.v1/582555ab2f69504cabf13243e01f1540cd4d12a509d5c1983defa8c7e2fcb4b3.json"
      }
     ],
     "handled": {
@@ -28249,18 +28249,18 @@
     "contractId": "apply-circuit-edit-request.v1",
     "request": {
      "contractId": "circuit-language-edit-request.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8"
     },
     "change": {
      "contractId": "expression-change.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "draft": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
+     "draft": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
      "status": "changed",
      "before": {
       "op": "equals",
@@ -28338,14 +28338,14 @@
     },
     "verification": {
      "contractId": "expression-verification.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
      "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-     "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
      "fixtures": [
       {
-       "label": "Three mugs",
+       "label": "One shirt",
        "expect": "PLACED",
        "reached": "PLACED",
        "holds": true
@@ -28383,7 +28383,7 @@
      ],
      "compared": [
       {
-       "fixture": "Three mugs",
+       "fixture": "One shirt",
        "native": false,
        "sej": false,
        "agree": true
@@ -28423,49 +28423,49 @@
     },
     "decision": {
      "contractId": "edit-decision.v1",
-     "revision": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+     "revision": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
      "circuit": "place-order",
      "pointer": "/outcomes/OVER_LIMIT/when",
-     "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-     "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+     "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+     "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
      "decision": "accept"
     }
    },
    "page": {
     "contractId": "circuit-language-edit-result.v1",
     "status": "APPLIED",
-    "revision": "sha256:2e85e096d456484f491e8192a28bd9d5bb8ddaa636049baf419b7e54b6707bf7",
-    "was": "sha256:5a9829e341bd1b7ac60dc84b20bf4ae24cfb0146118b79d81abf1d9c59e026cf",
+    "revision": "sha256:8999175e6ffbd09b849f5ad03e2089bc2d36171881a9c89f6da82a2da124026f",
+    "was": "sha256:dc4650f1b4a2a268430dc5c88aa94f993140fba96b23618cfdf00dbf3dd9e728",
     "circuit": "place-order",
     "pointer": "/outcomes/OVER_LIMIT/when",
     "profile": "sha256:21df2ba95f35767baa24480071d1d891ed76bcada68b459c11daa92c1b422bd8",
-    "change": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-    "verification": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
+    "change": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+    "verification": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
     "documents": [
      {
       "contract": "expression-projection.v1",
-      "digest": "sha256:d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f",
-      "at": "projects/shop/expression-projection.v1/d532b8964095246f0da4a20584f28f192ecdbcfca615fc78a6676457e279549f.json"
+      "digest": "sha256:361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897",
+      "at": "projects/shop/expression-projection.v1/361a5c91b5d6a43e4df940d168e486aaf85b0857204dea19846947f4eccfb897.json"
      },
      {
       "contract": "expression-draft.v1",
-      "digest": "sha256:ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c",
-      "at": "projects/shop/expression-draft.v1/ff917484338ab15c95d583cac89961da80dd2023da1a8579756e7bbeb44b9c5c.json"
+      "digest": "sha256:9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862",
+      "at": "projects/shop/expression-draft.v1/9111556ef684df71deb1cadf1640dabbd8fed5cc5d1d292e979c870dd5d1a862.json"
      },
      {
       "contract": "expression-change.v1",
-      "digest": "sha256:68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378",
-      "at": "projects/shop/expression-change.v1/68457f7b921879280ce3143862e4d7f19a7f2ecebbd75b2ff85e92d6a1841378.json"
+      "digest": "sha256:90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018",
+      "at": "projects/shop/expression-change.v1/90f7b320359ab566df053df2bb6db3ab4cfc0a6b8eac7c1b395d645fc5a61018.json"
      },
      {
       "contract": "expression-verification.v1",
-      "digest": "sha256:15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4",
-      "at": "projects/shop/expression-verification.v1/15732c707461b559a6992f54ddd6bd969f17a0fa157cb93db3392eadeab42ed4.json"
+      "digest": "sha256:987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90",
+      "at": "projects/shop/expression-verification.v1/987ed3d33028472ee3da8401770d45f2c6b456befc38db7d49f0f843e45e7a90.json"
      },
      {
       "contract": "edit-decision.v1",
-      "digest": "sha256:9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f",
-      "at": "projects/shop/edit-decision.v1/9c0acc7286453d71d21cc0706b7758575575b0e87e9d03336e6f82f223f56a6f.json"
+      "digest": "sha256:d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4",
+      "at": "projects/shop/edit-decision.v1/d02a3ed76f469900b77ff1c0a7b0a84e765d294437273ab7f74e0250c821d1d4.json"
      }
     ],
     "handled": {

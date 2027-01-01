@@ -30,10 +30,10 @@ const corpus=[
   "workbench/page.js"
 ];
 test('each unresolved reading earns its own lesson including after a fresh load',async t=>{
-  const files=inventory(),converted={};
+  const files=inventory({includeRetired:true}),converted={};
   assert.equal(old.bundleDigest,'sha256:6b3eedc87bff0495aeb66b5f979cd1fabaa9afbb22b706100f2cadd3444f148f');
   for(const id of corpus) await t.test(id,async()=>{
-    const p=path.relative(CIRCUIT,files.get(id)).replaceAll('\\','/');
+    const p=path.relative(CIRCUIT,files.get(id)).replaceAll('\\','/').replace(/^retirement\//,'');
     const input=await inputOf(p);
     input.file.name=id;
     const code=Buffer.from(input.file.content,'base64').toString();

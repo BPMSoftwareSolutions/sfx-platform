@@ -1210,6 +1210,55 @@
        "ran": null
       },
       "expect": {"outcome":"NOT_READ","check":{"left":4,"says":"This copy has no commit named no-such-commit.","since":"no-such-commit","status":"NOT_READ"}}
+     },
+     {
+      "label": "A repaired failure, broken again",
+      "given": {"since":"HEAD"},
+      "answers": {
+       "changes": {"read":true,"says":null,"files":[{"file":"clients/api/sfx-api.mjs","contracts":[],"features":[]}]},
+       "uses": {"uses":[]},
+       "holds": {
+        "features": [],
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","last":"held","changed":1,"such":"clients/api/sfx-api.mjs","starts":[],"failing":[],"committed":[]},
+         {"check":"clients/api/author.test.mjs","last":"held","changed":1,"such":"clients/api/sfx-api.mjs","starts":[],"failing":[],"committed":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "last": "held",
+          "changed": 1,
+          "such": "clients/api/sfx-api.mjs",
+          "starts": [],
+          "failing": [],
+          "committed": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"]
+         },
+         {"check":"live-circuit/circuit/agent/kept.test.mjs","last":"held","changed":0,"such":null,"starts":[],"failing":[],"committed":[]},
+         {
+          "check": "tools/estate-engineering/single-selection/package.test.mjs",
+          "last": "failed",
+          "changed": 0,
+          "such": null,
+          "starts": [],
+          "failing": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"],
+          "committed": ["maintained SQL reproduces exact bytes and the native DSL contribution compiled"]
+         }
+        ]
+       },
+       "tried": null,
+       "ran": {
+        "checks": [
+         {"check":"clients/api/auth.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {"check":"clients/api/author.test.mjs","seconds":0.3,"failing":[],"committed":[],"wrote":[]},
+         {
+          "check": "clients/api/input.test.mjs",
+          "seconds": 0.6,
+          "failing": ["large input reaches HTTP unchanged through Node stdin and both installed Windows launchers"],
+          "committed": [],
+          "wrote": []
+         }
+        ]
+       }
+      },
+      "expect": {"outcome":"FAILED","check":{"left":2,"says":"clients/api/input.test.mjs no longer holds.","since":"HEAD","status":"FAILED"}}
      }
     ],
     "answer": {

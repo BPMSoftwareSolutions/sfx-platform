@@ -4,7 +4,8 @@
 //   No agent/js module holds, as a string literal, a language, an extension, a file path, a capability ID, a rule, a construct
 //   kind, an effect, a verdict or a way in that they name, nor any literal that holds a word of two or more words they name.
 //   A member of the page's own contracts is the page addressing a document it reads, whatever the evidence also calls it, and
-//   a glyph is the console sprite's (held below).
+//   a glyph is the console sprite's (held below). A provider of a circuit the module opens is the circuit's own name for what the
+//   module answers it with, declared by the circuit's interface contract and read from its SEJ.
 // The vocabulary: every construct kind, effect, verdict and way in the evidence names is one transform.json says, every operator
 // it declares answers one of its effects, and every glyph it and the evidence name is one of the console's sprite.
 import assert from 'node:assert/strict';
@@ -153,10 +154,16 @@ test('the evidence and the vocabulary name what the guard holds the modules to',
  */
 const pressesOf = (literals) => new Set(literals.flatMap((l) => /^([a-z][a-z-]*):$/.exec(l)?.[1] ?? []));
 
+/** The providers of the circuits a module opens and answers: every step of the SEJ it names that calls one. @param {string[]} literals */
+const answersOf = (literals) => new Set(literals.filter((l) => /^agent\/js\/[a-z-]+[.]sej[.]json$/.test(l)).flatMap((l) => {
+  const { module, parts } = JSON.parse(readFileSync(new URL('../' + l, here), 'utf8'));
+  return parts ? [] : Object.values(module.sources).flatMap((/** @type {any} */ s) => s.steps.flatMap((/** @type {any} */ step) => step.provider ?? []));
+}));
+
 for (const file of modules) test(`js/${file} holds no name or word the evidence or the vocabulary names`, async () => {
-  const found = [], literals = literalsOf(ownOf(await readFile(new URL(`js/${file}`, here), 'utf8'))), presses = pressesOf(literals);
+  const found = [], literals = literalsOf(ownOf(await readFile(new URL(`js/${file}`, here), 'utf8'))), presses = pressesOf(literals), answers = answersOf(literals);
   for (const l of literals) {
-    if (named.has(l) && !members.has(l) && !presses.has(l)) found.push(`${named.get(l)} ${JSON.stringify(l)}`);
+    if (named.has(l) && !members.has(l) && !presses.has(l) && !answers.has(l)) found.push(`${named.get(l)} ${JSON.stringify(l)}`);
     if (wordy(l)) for (const p of phrases) if (l.includes(p)) found.push(`a word the evidence names, ${JSON.stringify(p)}, in ${JSON.stringify(l)}`);
   }
   assert.deepEqual(found, []);

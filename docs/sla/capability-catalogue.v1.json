@@ -288,19 +288,19 @@
           {
             "claim": "Publishing drew after 194 s on the web, most of it the whole active read.",
             "class": "measured",
-            "ref": "docs/maintenance/README.md#L2587",
+            "ref": "docs/maintenance/README.md#L2591",
             "quote": "drew the same tab after 194 s"
           },
           {
             "claim": "Publishing read 18 receipts.",
             "class": "measured",
-            "ref": "docs/maintenance/README.md#L2584",
+            "ref": "docs/maintenance/README.md#L2588",
             "quote": "It read 18 receipts"
           },
           {
             "claim": "The page reads receipts four at first, then eight at a time.",
             "class": "code",
-            "ref": "docs/maintenance/README.md#L2577",
+            "ref": "docs/maintenance/README.md#L2581",
             "quote": "four at first, then eight at a time"
           },
           {
@@ -476,7 +476,7 @@
           {
             "claim": "Today a rollback verifies every candidate capability and fixture.",
             "class": "code",
-            "ref": "docs/sla/product-contract.md#L270",
+            "ref": "docs/sla/product-contract.md#L594",
             "quote": "publisher still verifies every candidate capability and fixture"
           },
           {

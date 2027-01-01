@@ -50,6 +50,9 @@ comparison. The next feature built from start to end will say what the phase tak
 - **A build said "Doesn't compile" when only saving had failed.** Staging answered 502 as the second of two projects was saved. The row now
   says it stopped, and why. Pressing again built only that one.
 - **The record named an older compile run.** The rule took the last one kept, and a project keeps the newest first.
+- **A repaired failure that came back was called known.** The record kept every failure an earlier commit had, even once its check had
+  held. Breaking the check again then read as HELD. A failure the check has been seen without since is no longer the commit's, and the run
+  that shows it is the case *A repaired failure, broken again*.
 
 ## What they don't do
 
@@ -59,6 +62,9 @@ comparison. The next feature built from start to end will say what the phase tak
 - Registering can't write the schema of what a provider answers until the feature has a recorded case.
 - Checking knows what a check reads only after it has run once in that checkout. A file no check opened is reached by none.
 - It lists what already failed in the last commit as known. When this was made, that was 39 tests in 19 files. Three were repaired with it.
+  A full run then counted 54 in 25 files. They were repaired at their causes the same day, and one is left: CAT-PAGES in
+  `tools/slo/capability-catalogue.test.mjs`. The API catalogue page reads every document at once, because the read of one document by its
+  digest (`read-document`) isn't published. The [capability catalogue contract](../sla/capability-catalogue.md) keeps that check red until the page stops.
 - A change to `page.js` still runs most of the slow checks, because most of them open the page.
 - Several checks run at once, so one that waits on a clock can fail on a busy machine. The last run named one such check. Alone, it held.
 - A project takes one feature. One that holds several is not built.

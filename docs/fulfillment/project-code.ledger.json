@@ -2,21 +2,148 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "b62eaeca5911e34f41cf69c27b1f5a34d2a4210e",
+  "commit": "b876625325110c952cbfd0d1e959e3f71faf2cbe",
   "changed": [
-   "docs/README.md",
-   "docs/frontend-kernel/contract-traceability-2026-12-22.md",
-   "tools/fulfillment/"
+   "clients/api/sfx-api.mjs",
+   "docs/capability-experience/evidence/321bffd5/export.json",
+   "docs/capability-experience/evidence/ebf2933f/export.json",
+   "docs/coding-agent/compile-gherkin/compile-gherkin.test.mjs",
+   "docs/coding-agent/read-expression-into-sej/states.json",
+   "docs/coding-agent/sej-expression-language-v1/language.mjs",
+   "docs/implementation-skills/coding-agent/README.md",
+   "docs/sla/agent-loop-verifications/.gitattributes",
+   "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/retained-turn-read.json",
+   "docs/sla/capability-catalogue.md",
+   "docs/sla/capability-catalogue.v1.json",
+   "docs/sla/primitive-inventory.v1.json",
+   "live-circuit/circuit/agent/frontend/contracts/project-behavior.schema.json",
+   "live-circuit/circuit/agent/frontend/data/project-behavior.json",
+   "live-circuit/circuit/agent/guard.test.mjs",
+   "live-circuit/circuit/agent/js/run-experience.js",
+   "live-circuit/circuit/agent/js/step-decisions.js",
+   "live-circuit/circuit/circuit-runtime.js",
+   "live-circuit/circuit/run-analysis/js/page.js",
+   "live-circuit/circuit/web-assets.mjs",
+   "tools/estate-engineering/.gitattributes",
+   "tools/estate-engineering/entry-recovery/package.test.mjs",
+   "tools/estate-engineering/entry-recovery/qualification/fixture-results.txt",
+   "tools/estate-engineering/outcome-contract/README.md",
+   "tools/estate-engineering/outcome-contract/inputs/controller.sql",
+   "tools/estate-engineering/outcome-contract/inputs/tool-selection.sql",
+   "tools/estate-engineering/outcome-contract/package.test.mjs",
+   "tools/estate-engineering/outcome-contract/qualification/fixture-results.txt",
+   "tools/estate-engineering/remove-state-revalidation/01-remove-state-revalidation.sql",
+   "tools/estate-engineering/remove-state-revalidation/inputs/controller.sql",
+   "tools/estate-engineering/session-state-repair/00-progress.sql",
+   "tools/estate-engineering/session-state-repair/02-create-state-reference.sql",
+   "tools/estate-engineering/session-state-repair/02a-install-state-reader.sql",
+   "tools/estate-engineering/session-state-repair/02b-install-state-writer.sql",
+   "tools/estate-engineering/session-state-repair/02c-install-state-validator.sql",
+   "tools/estate-engineering/session-state-repair/03-activate-controller-repair.sql",
+   "tools/estate-engineering/session-state-repair/04-readback.sql",
+   "tools/estate-engineering/session-state-repair/inputs/state-reader.sql",
+   "tools/estate-engineering/session-state-repair/inputs/state-reference-check.sql",
+   "tools/estate-engineering/session-state-repair/inputs/state-reference.sql",
+   "tools/estate-engineering/session-state-repair/inputs/state-validator.sql",
+   "tools/estate-engineering/session-state-repair/inputs/state-writer.sql",
+   "tools/estate-engineering/session-state-repair/qualification/fixture-results.txt",
+   "tools/estate-engineering/single-selection/01-retain-sources.sql",
+   "tools/estate-engineering/single-selection/inputs/controller.sql",
+   "tools/estate-engineering/single-selection/inputs/tool-selection.sql",
+   "tools/estate-engineering/single-selection/qualification/sql-parse.txt",
+   "tools/estate-engineering/structured-objective/README.md",
+   "tools/estate-engineering/structured-objective/package.test.mjs",
+   "tools/estate-engineering/structured-objective/qualification/fixture-results.txt",
+   "tools/estate-engineering/two-turn-route/README.md",
+   "tools/estate-engineering/two-turn-route/package.test.mjs",
+   "tools/frontend-kernel/migration.test.mjs",
+   "tools/frontend-kernel/page/fixtures/consumers/transformation-agent.json",
+   "tools/frontend-kernel/page/github.test.mjs",
+   "tools/frontend-kernel/writing/repair-transitions.test.mjs",
+   "tools/frontend-kernel/writing/schema-conversion.test.mjs",
+   "tools/fulfillment/fulfillment.test.mjs",
+   "tools/fulfillment/rules.json",
+   "tools/slo/capability-catalogue.test.mjs"
   ]
  },
  "experience": {
   "path": "live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json",
-  "sha256": "b7b5b364505b66385b79e075274be2c75a8aa783aaab7bbbb143858a115bb83b"
+  "sha256": "4dd52b0e31b3d339063afd0a83dd047b1c0a0a77bfb90a2223ca030ffa1704cd"
  },
  "replay": {
   "path": "docs/coverage/scenario-resolution.evidence.json",
-  "sha256": "fc54ebfe36440ddbc89df630ad02ba4de36dd36bf295b27aff68db6490548e05",
+  "sha256": "b75cb46db8d48c18103606a32c1e63ae0a01543fde11e5de6117715cab852577",
   "held": [
+   "build/new-project",
+   "build/write-feature",
+   "build/scaffold-circuit",
+   "build/bind-providers",
+   "build/complete-requests",
+   "build/write-conditions",
+   "build/inspect-step",
+   "build/refuse-feature",
+   "build/update-feature",
+   "build/keep-in-sync",
+   "build/cover-outcomes",
+   "build/settle-outcome",
+   "build/close-coverage",
+   "build/generate-fixtures",
+   "build/run-fixtures",
+   "build/debug-caught-fixture",
+   "build/repair-circuit",
+   "build/pause-on-condition",
+   "build/assemble-software",
+   "build/run-software",
+   "build/build-savings",
+   "arrange/slide-inspector",
+   "arrange/fold-again",
+   "arrange/slide-explorer",
+   "arrange/pin-open",
+   "arrange/dock-window",
+   "arrange/tab-windows",
+   "arrange/hide-window",
+   "arrange/flip-split",
+   "arrange/resize-split",
+   "arrange/auto-hide",
+   "arrange/split-editor",
+   "arrange/float-window",
+   "arrange/maximize-window",
+   "arrange/save-layout",
+   "arrange/reset-layout",
+   "arrange/apply-layout",
+   "arrange/arrange-savings",
+   "prove/write-backend",
+   "prove/admit-backend",
+   "prove/refuse-operator",
+   "prove/generate-adapters",
+   "prove/bind-database",
+   "prove/read-implementation",
+   "prove/generate-backend-fixtures",
+   "prove/run-every-kernel",
+   "prove/find-divergence",
+   "prove/repair-implementation",
+   "prove/prove-backend",
+   "prove/prove-projection",
+   "prove/write-frontend",
+   "prove/bind-backend",
+   "prove/run-frontend",
+   "prove/run-end-to-end",
+   "prove/prove-end-to-end",
+   "prove/proof-savings",
+   "language/read-projection",
+   "language/preserve-identity",
+   "language/replay-recorded",
+   "language/review-change",
+   "language/missing-answer",
+   "language/discard-change",
+   "language/reject-unsupported",
+   "language/protect-feature",
+   "language/missed-outcome",
+   "language/compare-values",
+   "language/hold-failed-draft",
+   "language/refuse-stale",
+   "language/accept-change",
+   "language/edit-savings",
    "transform/transform",
    "transform/browse-projects",
    "transform/open-circuit-file",
@@ -78,6 +205,11 @@
    "execute/review-execution",
    "debug/reproduce-issue",
    "debug/locate-divergence",
+   "debug/set-breakpoint",
+   "debug/condition-breakpoint",
+   "debug/debug-fixtures",
+   "debug/run-to-cursor",
+   "debug/watch-application",
    "debug/propose-fix",
    "debug/inspect-sej",
    "debug/assist-edit",
@@ -97,8 +229,24 @@
    "id": "consumer-fixtures",
    "files": [
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/apply-circuit-edit.json",
+     "sha256": "ff5527097bbf263ac74dcc8c1e31c809abcd933302d10c20ea91e1a80d9a9f69"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/assemble-software.json",
+     "sha256": "590c5564d4e0fcb13cf1a27100c96f4bb072d280331f26b82d78cfaaecd74e2e"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/bind-provider-port.json",
+     "sha256": "b2f70434978fac7b81f3cecb46d7362a4e567c000334e5d5929220a8bd2d9406"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/bound-kernel.json",
-     "sha256": "cb08075e3aba4300bcfd9b4bd0e15a41dfeb509bf1a97bf171dc23e7348425ba"
+     "sha256": "406375c5b76d4f8cd0dbb6de07fc7caa105ba998d607b3122e9d561f5d80e990"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/compile-gherkin.json",
+     "sha256": "c39456e3b58a5edbcf418cb3bbfa8ce7f88f8663937fb612049637ce603448fb"
     },
     {
      "path": "tools/frontend-kernel/page/fixtures/consumers/inference-model.json",
@@ -106,7 +254,15 @@
     },
     {
      "path": "tools/frontend-kernel/page/fixtures/consumers/invocation-join.json",
-     "sha256": "39574f1300ba368fb55174ad6038a14f7dd60d3471f42c42c82474a80b8f9646"
+     "sha256": "46fc2ec990cf227c08b3b059dc043664c8d518e38da26796e18e30fc9d77a651"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/keep-workspace-layout.json",
+     "sha256": "93e51230385896689561b5a7936d633c3f84ebf3fe156b818dccac30f11eb52d"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/project-sej-expression.json",
+     "sha256": "9503d1261a07ab4c3bc8c94298e150a6f3e1f65fb1e619c6fa2f4a87f6ac572e"
     },
     {
      "path": "tools/frontend-kernel/page/fixtures/consumers/propose-project-scenarios.json",
@@ -117,12 +273,20 @@
      "sha256": "ca8f81052a839ecd7a732740be39ebad9f7df2e933a896a4f37d8910376be410"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/read-code-into-circuit.json",
+     "sha256": "f4002182de2180dbe23b210eca4364dfffbd63b66542de05db00d8774dec20c2"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/read-expression-into-sej.json",
+     "sha256": "b62140f0ee0f0484214f924897c1f504000b973cb1784d727ac72171d142776b"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/resolve-scenario-obligation.json",
      "sha256": "681d5265592fce9f49c1564e0f4e799185fcd8d1ab80c1107378ae3858626b25"
     },
     {
      "path": "tools/frontend-kernel/page/fixtures/consumers/run-scenario-circuit.json",
-     "sha256": "f3948a9946966fd230dcd29ae655025469386f56c346f33f1830e93051620828"
+     "sha256": "60457a8db27bbfe1df358a590588255455af11889ba0066ebfcaa5608d38cc0f"
     },
     {
      "path": "tools/frontend-kernel/page/fixtures/consumers/scenarios-js.json",
@@ -130,7 +294,15 @@
     },
     {
      "path": "tools/frontend-kernel/page/fixtures/consumers/transformation-agent.json",
-     "sha256": "04b706a640e417f320b145666404d8d8eb807306df278dfdbf0e6358ba21298d"
+     "sha256": "645d9cbfe538f1f31a5e655c798b8cf39b34c962d0225f610e6380de12b8cf1b"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/verify-circuit-coverage.json",
+     "sha256": "0b585a2ea11167c1806ccf07c4cac50461bfd82f9a495a09c278f2cddab50d29"
+    },
+    {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/verify-expression-projection.json",
+     "sha256": "8414738685df75be9cce6603fc911a882fef905eda663710ec35799f21fbf117"
     },
     {
      "path": "tools/frontend-kernel/page/fixtures/consumers/verify-scenario.json",
@@ -141,12 +313,124 @@
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 162,
+   "ok": 243,
    "failed": 0,
-   "todo": 1
+   "todo": 4
   }
  ],
  "cases": [
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "apply-circuit-edit",
+   "clause": "/then/0",
+   "id": "apply-discarded",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "apply-circuit-edit",
+   "clause": "/then/1",
+   "id": "apply-verified-change",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "apply-circuit-edit",
+   "clause": "/then/2",
+   "id": "apply-failed-fixture",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "apply-circuit-edit",
+   "clause": "/then/3",
+   "id": "apply-counts-handled",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "apply-circuit-edit",
+   "clause": "/never/0",
+   "id": "apply-stale-verification",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "apply-circuit-edit",
+   "clause": "/never/1",
+   "id": "apply-never-runs",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "apply-circuit-edit",
+   "clause": "/never/2",
+   "id": "apply-never-assembles",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "assemble-software",
+   "clause": "/then/3",
+   "id": "assembly-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "assemble-software",
+   "clause": "/never/0",
+   "id": "assembly-fixture-failed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "assemble-software",
+   "clause": "/then/2",
+   "id": "assembly-fixture-unrun",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "assemble-software",
+   "clause": "/never/1",
+   "id": "assembly-uncovered",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "assemble-software",
+   "clause": "/never/3",
+   "id": "assembly-unkept",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "assemble-software",
+   "clause": "/never/4",
+   "id": "assembly-by-rule",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bind-provider-port",
+   "clause": "/then/0",
+   "id": "binding-base",
+   "result": "todo"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bind-provider-port",
+   "clause": "/then/1",
+   "id": "binding-profiled",
+   "result": "todo"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "bind-provider-port",
+   "clause": "/never/0",
+   "id": "binding-no-port",
+   "result": "todo"
+  },
   {
    "suite": "consumer-fixtures",
    "consumer": "bound-kernel",
@@ -188,6 +472,55 @@
    "clause": "/proven",
    "id": "kernel-other-contract",
    "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compile-gherkin",
+   "clause": "/then/0",
+   "id": "gherkin-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compile-gherkin",
+   "clause": "/then/0",
+   "id": "gherkin-row-open",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compile-gherkin",
+   "clause": "/then/0",
+   "id": "gherkin-row-cells",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compile-gherkin",
+   "clause": "/then/0",
+   "id": "gherkin-undeclared",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compile-gherkin",
+   "clause": "/then/0",
+   "id": "gherkin-no-input",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compile-gherkin",
+   "clause": "/then/5",
+   "id": "gherkin-same",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compile-gherkin",
+   "clause": "/then/1",
+   "id": "gherkin-scaffold",
+   "result": "todo"
   },
   {
    "suite": "consumer-fixtures",
@@ -380,6 +713,139 @@
   },
   {
    "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/5",
+   "id": "join-debug-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/5",
+   "id": "join-frame-other-step",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/5",
+   "id": "join-frame-other-case",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/5",
+   "id": "join-frame-other-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "invocation-join",
+   "clause": "/then/5",
+   "id": "join-frame-not-captured",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "keep-workspace-layout",
+   "clause": "/then/1",
+   "id": "layout-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "keep-workspace-layout",
+   "clause": "/then/0",
+   "id": "layout-another-mode",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "keep-workspace-layout",
+   "clause": "/then/2",
+   "id": "layout-reordered",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "keep-workspace-layout",
+   "clause": "/then/2",
+   "id": "layout-maximized",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "keep-workspace-layout",
+   "clause": "/never/0",
+   "id": "layout-another-engineer",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "keep-workspace-layout",
+   "clause": "/then/1",
+   "id": "layout-another-document",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "keep-workspace-layout",
+   "clause": "/never/1",
+   "id": "layout-no-model",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "project-sej-expression",
+   "clause": "/then/0",
+   "id": "projection-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "project-sej-expression",
+   "clause": "/then/1",
+   "id": "projection-selected-field",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "project-sej-expression",
+   "clause": "/then/2",
+   "id": "projection-opaque-node",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "project-sej-expression",
+   "clause": "/then/3",
+   "id": "projection-same-source",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "project-sej-expression",
+   "clause": "/never/0",
+   "id": "projection-by-rule",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "project-sej-expression",
+   "clause": "/never/1",
+   "id": "projection-after-apply",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "project-sej-expression",
+   "clause": "/never/2",
+   "id": "projection-current-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
    "consumer": "propose-project-scenarios",
    "clause": "/never/0",
    "id": "propose-base",
@@ -464,6 +930,118 @@
   },
   {
    "suite": "consumer-fixtures",
+   "consumer": "read-code-into-circuit",
+   "clause": "/then/1",
+   "id": "code-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-code-into-circuit",
+   "clause": "/then/0",
+   "id": "code-every-file",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-code-into-circuit",
+   "clause": "/then/1",
+   "id": "code-hole",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-code-into-circuit",
+   "clause": "/then/1",
+   "id": "code-unparsed",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-code-into-circuit",
+   "clause": "/then/3",
+   "id": "code-dot-folder",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-code-into-circuit",
+   "clause": "/never/1",
+   "id": "code-other-language",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-code-into-circuit",
+   "clause": "/never/0",
+   "id": "code-no-file-asked",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/then/0",
+   "id": "read-unchanged",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/then/0",
+   "id": "read-one-edit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/then/1",
+   "id": "read-member-undeclared",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/then/1",
+   "id": "read-step-not-answered",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/then/2",
+   "id": "read-wrong-type",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/then/2",
+   "id": "read-chained",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/never/0",
+   "id": "read-by-rule",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/never/1",
+   "id": "read-unsupported",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-expression-into-sej",
+   "clause": "/never/2",
+   "id": "read-undeclared-provider",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
    "consumer": "resolve-scenario-obligation",
    "clause": "/never/0",
    "id": "resolve-base",
@@ -509,7 +1087,7 @@
    "consumer": "run-scenario-circuit",
    "clause": "/never/0",
    "id": "project-mode-controlled-answer",
-   "result": "todo"
+   "result": "ok"
   },
   {
    "suite": "consumer-fixtures",
@@ -772,6 +1350,83 @@
   },
   {
    "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/then/7",
+   "id": "debug-session-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/7",
+   "id": "debug-condition-unknown-operator",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/7",
+   "id": "debug-condition-refused",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/7",
+   "id": "debug-condition-false",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/7",
+   "id": "debug-condition-not-true",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/7",
+   "id": "debug-continue-where-false",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/8",
+   "id": "debug-screen-other-case",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/8",
+   "id": "debug-screen-other-step",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/8",
+   "id": "debug-screen-other-revision",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/8",
+   "id": "debug-screen-other-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "run-scenario-circuit",
+   "clause": "/never/8",
+   "id": "debug-screen-not-captured",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
    "consumer": "scenarios-js",
    "clause": "/then/1",
    "id": "reader-transform-base",
@@ -852,6 +1507,20 @@
    "consumer": "transformation-agent",
    "clause": "/then/1",
    "id": "transform-without-competitor",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/1",
+   "id": "transform-steps-left-unplaced",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "transformation-agent",
+   "clause": "/then/1",
+   "id": "transform-every-step-placed",
    "result": "ok"
   },
   {
@@ -1125,6 +1794,97 @@
    "consumer": "transformation-agent",
    "clause": "/given/0",
    "id": "publish-request-authorization-without-pattern",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-circuit-coverage",
+   "clause": "/then/2",
+   "id": "coverage-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-circuit-coverage",
+   "clause": "/then/0",
+   "id": "coverage-compared-number",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-circuit-coverage",
+   "clause": "/then/1",
+   "id": "coverage-gap-named",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-circuit-coverage",
+   "clause": "/then/3",
+   "id": "coverage-same-circuit",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-circuit-coverage",
+   "clause": "/never/0",
+   "id": "coverage-by-rule",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-circuit-coverage",
+   "clause": "/never/1",
+   "id": "coverage-greatest-value",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-circuit-coverage",
+   "clause": "/never/2",
+   "id": "coverage-unbounded",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-expression-projection",
+   "clause": "/then/0",
+   "id": "verify-values-agree",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-expression-projection",
+   "clause": "/then/1",
+   "id": "verify-first-difference",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-expression-projection",
+   "clause": "/then/2",
+   "id": "verify-missed-fixture",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-expression-projection",
+   "clause": "/never/0",
+   "id": "verify-kernel-evaluates",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-expression-projection",
+   "clause": "/never/1",
+   "id": "verify-by-rule",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "verify-expression-projection",
+   "clause": "/never/2",
+   "id": "verify-revision-moved",
    "result": "ok"
   },
   {

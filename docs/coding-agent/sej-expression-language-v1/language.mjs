@@ -14,7 +14,9 @@
 //                   draft's pointer. It reads the circuit it is handed; where none is handed it names what it couldn't read (`unread`).
 //   native-values   the draft read again by the profile the change names, and on each fixture's input every node of its parse tree worked
 //                   out by the language's own rules (nativeValues, a recursion), in the order a run evaluates them (deepest first: a pointer taken apart); each node's SEJ
-//                   beside it, found by its pointer. Where no draft or circuit is handed it names what it couldn't read.
+//                   beside it, found by its pointer. An input is the fixture's given, each provider's recorded answer and what every
+//                   computed step before the change comes to, worked out by the same rules from the text the profile writes for it, so an
+//                   outcome that reads a step reads its value. Where no draft or circuit is handed it names what it couldn't read.
 //   project-circuit projectCircuit, in every profile Project code serves (pinned in the program, each by its digest): the circuit written by
 //                   the profile's forms (a recursion over its SEJ, templates filled), every range mapped to its pointer; then each
 //                   expression's range taken out of the text and read back by the same profile (readExpression), beside the node at its
@@ -65,8 +67,21 @@ const CALLS = {
   if (unread.length) return { unread, draft: null, circuit: null, refused: null, sej: null, fixtures: [] };
   const read = reader.readExpression(text.text, P.profile, seen, change.pointer);
   if (read.refused) return { unread, draft: text, circuit: seen.id, refused: read.refused, sej: null, fixtures: [] };
+  const written = reader.projectCircuit(seen, P.profile), trees = {};
+  const treeAt = (pointer) => (trees[pointer] ??= (() => {
+    const r = written.ranges.find((x) => x.pointer === pointer);
+    if (!r || written.ranges.some((x) => x.opaque === true && (x.pointer === pointer || x.pointer.startsWith(pointer + '/')))) return {};
+    return reader.readExpression(written.text.slice(r.from, r.to), P.profile, seen, pointer);
+  })());
+  const valueAt = (pointer, input) => { const { tree } = treeAt(pointer); return tree ? reader.nativeValues(tree, P.profile, input).values.get('') ?? null : undefined; };
+  const at = change.pointer.startsWith('/steps/') ? seen.steps.findIndex((s) => change.pointer.startsWith('/steps/' + s.name + '/')) : seen.steps.length;
+  const inputOf = (f) => seen.steps.slice(0, at).filter((s) => !s.provider).reduce((input, s) => {
+    const base = '/steps/' + s.name + '/expression', whole = valueAt(base, input), fields = s.expression.op === 'object' ? Object.keys(s.expression.fields) : [];
+    const value = whole === undefined && fields.length ? Object.fromEntries(fields.map((k) => [k, valueAt(base + '/fields/' + k, input)])) : whole;
+    return value === undefined ? input : { ...input, [s.name]: value };
+  }, { ...(f.given ?? {}), ...(f.answers ?? {}) });
   return { unread, draft: text, circuit: seen.id, refused: null, sej: read.sej, fixtures: seen.examples.map((f) => {
-    const input = { ...(f.given ?? {}), ...(f.answers ?? {}) }, { values, live } = reader.nativeValues(read.tree, P.profile, input);
+    const input = inputOf(f), { values, live } = reader.nativeValues(read.tree, P.profile, input);
     const order = [...live].sort((a, b) => b.split('/').length - a.split('/').length);
     return { label: f.label, given: f.given ?? {}, input, native: values.get('') ?? null, nodes: order.map((at) => ({ at, native: values.get(at) ?? null, sej: reader.nodeAt(read.sej, at) ?? null })) };
   }) };

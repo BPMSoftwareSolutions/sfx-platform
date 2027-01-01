@@ -57,7 +57,7 @@ unproved until owner installation and OV3 resumption. Local checks:
 
 ```powershell
 $env:NODE_OPTIONS = "--import=./tools/frontend-kernel/register.mjs"
-node tools/estate-engineering/outcome-contract/build.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/estate-engineering/outcome-contract/build.mjs
 node --test tools/estate-engineering/outcome-contract/package.test.mjs
 node tools/estate-engineering/check-maintenance.mjs
 ```

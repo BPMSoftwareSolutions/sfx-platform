@@ -38,7 +38,7 @@ Build and maintenance checks (offline text tooling):
 
 ```powershell
 $env:NODE_OPTIONS = "--import=./tools/frontend-kernel/register.mjs"
-node tools/estate-engineering/two-turn-route/build.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/estate-engineering/two-turn-route/build.mjs
 node --test tools/estate-engineering/two-turn-route/package.test.mjs
 node tools/estate-engineering/check-maintenance.mjs
 ```

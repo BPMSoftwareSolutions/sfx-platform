@@ -15,7 +15,7 @@ test('deterministic regeneration preserves new and completed packet bytes',()=>{
  const names=[...m.files.map(f=>f.file),'manifest.json','candidate.json','inputs/controller.sql','inputs/profile.json','resume-input.json'];
  const older=['../modular/manifest.json','../session-state-repair/manifest.json'].flatMap(n=>{const d=path.dirname(n);return [n,...json(n).files.map(f=>d+'/'+f.file)];});
  const all=[...names,...older],before=all.map(n=>fs.readFileSync(path.join(dir,n)));
- execFileSync(process.execPath,[path.join(dir,'build.mjs')],{stdio:'pipe'});
+ execFileSync(process.execPath,['--import',new URL('../../frontend-kernel/register.mjs',import.meta.url).href,path.join(dir,'build.mjs')],{stdio:'pipe'});
  all.forEach((n,i)=>assert.deepEqual(fs.readFileSync(path.join(dir,n)),before[i],n));
 });
 test('each mutation is an independently committed unit with exact readback',()=>{
