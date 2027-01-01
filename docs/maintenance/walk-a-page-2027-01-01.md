@@ -986,21 +986,80 @@ evidence that they answer a real walk is [the walk from Live preview](#walked-bo
 on the frontend kernel's host. That is the one declared difference left between the two, and that difference is
 [the walk port’s own](#the-walk-port-cant-walk-a-page), not a drift.
 
+## Two scenarios proved, on a screen that holds nobody's data
+
+`fill-field` and `browser-i-name` had no fixture. Both now have one, and each holds what the
+application's own walk answered.
+
+### Why they waited
+
+The walk reads back every control the screen offers and every word it shows. Walked on Project code —
+the screen the other fixtures use — that answer comes back carrying the person's own conversations:
+twenty-six `archive:<uuid>` controls and their titles in `words`. A fixture is committed and read by
+anyone, so it cannot hold that. The two scenarios were not blocked on the walk; they were blocked on a
+screen.
+
+**SideFX Foundry** (`/circuit/estate-foundry`) is such a screen. Everything on it is the product's own:
+its six views, its own prose about what a Foundry is for, and a prompt to connect a GitHub account.
+Nothing on it is anybody's. Walked read-only it offers `connect` and `view:estate`, `view:work`,
+`view:repository`, `view:inspect`, `view:modules` and `view:verify`; and from the Inspect view on, the
+repair agent's dock stands beside it, which is where the field is: `input:ask`, with `ask:go` beside it.
+
+### What each fixture holds
+
+| Fixture | The request | What the walk answered |
+| --- | --- | --- |
+| **The browser I named** (`browser-i-name`) | `/circuit/estate-foundry`, ready on `view:estate`, nothing pressed, **`browser: "mine"`** | `answered`, `ready`, `ranIn: "mine"`, at the Foundry page, the seven controls it offers and the words it shows |
+| **A field filled on Foundry** (`fill-field`) | ready on `view:inspect`, then press `view:inspect`, fill `input:ask` with *Filled on Foundry, then the next press*, press `view:modules` | three steps, each `offered` and `done`, the fill's `text` exactly the text asked for, and the words after each press |
+
+`browser-i-name` is the scenario where the browser is *named*: until now only the two failures named one
+(`fresh` and `chrome`), and no success did. It answers `ranIn: "mine"` because the frontend kernel's
+`walk` host is the browser it is already in — `fresh` and `desktop` are another provider's to realize,
+and that is the `browser-not-here` scenario, not this one.
+
+`fill-field`'s third press is what proves the second half of its Then: the next press is made after the
+fill, and it came back with the screen Modules shows.
+
+### Where the answers came from
+
+Evidence is never written by hand. Each `answers.walked` is what the application's own `walk` host
+answered, run in the signed-in browser on the staging release `0be6900b`: the host opens a window of its
+own, which a browser allows only behind a real press, so the press was real.
+
+The same fill then ran through the whole capability from **Live preview**, in the project, and came
+back `WALKED` with `ranIn: "mine"` and the field holding exactly the text — the field filled, the next
+press made, in the app.
+
+**A gap, named, not filled with a script.** Nothing in the product offers a walk's own answer where a
+person can take it as a fixture: Live preview shows the capability's result, and the result is not the
+provider's answer. So the recording was done by a temporary driver, which is not in this repository and
+is not to be rebuilt as one — closing that gap is product work. What a fixture needs is the answer a
+step gave, offered beside the step that gave it.
+
+### The saved project
+
+Its draft was brought up to date in the IDE — the feature editor read 26028 characters and now reads
+32913, the whole current file — and Compile feature was pressed. **Whether the version was kept is
+unverified:** `open-project-version` answered `UNAVAILABLE · MONGODB_REQUEST_REFUSED` on four reads over
+several minutes, while the estate's own reads answered normally (`read-declared-identities`, 928
+declarations) and Live preview went on running the project. The project store is refusing, and the
+generation cannot be read until it stops.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
-`check-what-changed` (`since d9160f2a`), which ran every case the change reaches:
+`check-what-changed`, which ran every case the change reaches:
 
 ```
-status HELD · walk-a-page 12 cases, 0 failed
+status HELD · walk-a-page 14 cases, 0 failed
 ```
 
-Twelve cases hold across ten scenarios. `fill-field`, `take-picture`, `read-file`,
-`step-not-made` and `browser-i-name` have none. Of the ten, one is recorded rather than authored:
-the `NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the
-page has not got. The other eleven were written with the feature, so they show the rules hold, not
-that the host does. What shows the host does is the run above, which is not a fixture because the
-screen it walked reads back the person's own projects.
+Fourteen cases hold across twelve scenarios. `take-picture`, `read-file` and
+`step-not-made` have none. Three of the fourteen are recorded rather than authored: the
+`NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the page
+has not got, and the two Foundry cases above hold what the `walk` host answered in the signed-in
+browser. The other eleven were written with the feature, so they show the rules hold, not that the
+host does.
 
 **The checks run once Node 24 is on the path.** `tools/page-circuits/reads.mjs` imports
 `registerHooks` from `node:module` to note what each check reads, and `node` on this machine's path
@@ -1060,10 +1119,11 @@ capability did not change that. Playwright also starts programs of its own from 
    refused at `asked` now, with its own reason, and nothing is opened — the section above. One of
    the review's points is not closed: `fresh`, `desktop`, pictures and files still wait on a
    provider that drives a browser from outside the page.
-4. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
-   `read-file`, `step-not-made` and `browser-i-name`. `take-picture` and `read-file` a page
-   cannot keep at all and their cases are the refusals. `fill-field` and `browser-i-name` wait on
-   a screen of this application whose controls hold none of the person's data.
+4. **Fixtures for the three scenarios that still have none** — `take-picture`, `read-file` and
+   `step-not-made`. `fill-field` and `browser-i-name` are **done** — the section above: both are
+   walked on SideFX Foundry, a screen of this application that holds nobody's data. `take-picture`
+   and `read-file` a page cannot do at all, so each case is the host's refusal and none of them ends
+   in a success; naming what a walk may ask a page for is the work, not a fixture.
 5. ~~**Bring the estate's declaration back in step with the feature.**~~ **Done** — the section
    above. The repository holds the rule that writes it from the feature's own circuit and a check
    that fails when the two disagree, and the revision is declared and run on staging. Its `walked`

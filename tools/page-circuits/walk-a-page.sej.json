@@ -613,6 +613,37 @@
       }
      },
      {
+      "label": "The browser I named",
+      "given": {"address":"/circuit/estate-foundry","ready":"[data-t=\"view:estate\"]","presses":[],"settle":3,"browser":"mine"},
+      "answers": {
+       "walked": {
+        "answered": true,
+        "ready": true,
+        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+        "opened": {
+         "controls": ["connect","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+         "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release 0be6900 Platform status"
+        },
+        "steps": [],
+        "code": null,
+        "ranIn": "mine"
+       }
+      },
+      "expect": {
+       "outcome": "WALKED",
+       "check": {
+        "status": "WALKED",
+        "why": null,
+        "address": "/circuit/estate-foundry",
+        "browser": "mine",
+        "ranIn": "mine",
+        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+        "presses": [],
+        "notOffered": null
+       }
+      }
+     },
+     {
       "label": "A browser this place has not got",
       "given": {"address":"/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":[],"settle":5,"browser":"fresh"},
       "answers": {"walked":{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_BROWSER_NOT_REALIZED","ranIn":null}},
@@ -633,6 +664,83 @@
         "opened": null,
         "presses": [],
         "notOffered": null
+       }
+      }
+     },
+     {
+      "label": "A field filled on Foundry",
+      "given": {
+       "address": "/circuit/estate-foundry",
+       "ready": "[data-t=\"view:inspect\"]",
+       "presses": ["view:inspect",{"does":"fill","name":"input:ask","text":"Filled on Foundry, then the next press"},"view:modules"],
+       "settle": 3,
+       "browser": "mine"
+      },
+      "answers": {
+       "walked": {
+        "answered": true,
+        "ready": true,
+        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+        "opened": {
+         "controls": ["connect","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+         "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release 0be6900 Platform status"
+        },
+        "steps": [
+         {
+          "control": "view:inspect",
+          "does": "press",
+          "offered": true,
+          "done": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+          "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Inspect Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release 0be6900 Platform status",
+          "text": null
+         },
+         {
+          "control": "input:ask",
+          "does": "fill",
+          "offered": true,
+          "done": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+          "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Inspect Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release 0be6900 Platform status",
+          "text": "Filled on Foundry, then the next press"
+         },
+         {
+          "control": "view:modules",
+          "does": "press",
+          "offered": true,
+          "done": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+          "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Modules Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. From one method to its modules Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release 0be6900 Platform status",
+          "text": null
+         }
+        ],
+        "code": null,
+        "ranIn": "mine"
+       }
+      },
+      "expect": {
+       "outcome": "WALKED",
+       "check": {
+        "status": "WALKED",
+        "why": null,
+        "ranIn": "mine",
+        "notOffered": null,
+        "presses.0.control": "view:inspect",
+        "presses.0.does": "press",
+        "presses.0.offered": true,
+        "presses.0.done": true,
+        "presses.1.control": "input:ask",
+        "presses.1.does": "fill",
+        "presses.1.offered": true,
+        "presses.1.done": true,
+        "presses.1.text": "Filled on Foundry, then the next press",
+        "presses.2.control": "view:modules",
+        "presses.2.does": "press",
+        "presses.2.offered": true,
+        "presses.2.done": true
        }
       }
      }

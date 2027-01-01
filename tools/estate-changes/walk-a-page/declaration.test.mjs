@@ -51,7 +51,9 @@ for (const one of feature.cases) {
   test(`the declaration answers the feature's case: ${one.label}`, () => {
     const { reached, answer } = walk(one);
     assert.equal(reached, one.outcome !== 'REFUSED', 'the walk ran');
-    for (const [name, value] of Object.entries(one.check)) assert.deepEqual(answer[name], value, name);
+    // A case names what it checks by path, as the kernel reads it.
+    const valueAt = (/** @type {string} */ path) => path.split('.').reduce((/** @type {any} */ v, k) => (v == null ? v : v[k]), answer);
+    for (const [path, value] of Object.entries(one.check)) assert.deepEqual(valueAt(path), value, path);
     assert.equal(answer.status, one.check.status);
   });
 }
