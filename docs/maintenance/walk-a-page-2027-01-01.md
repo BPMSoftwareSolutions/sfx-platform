@@ -70,9 +70,14 @@ part, and it is already kept, so nothing durable went with them.
 The circuit in Project code covers pressing and reading. Three more clauses retire the rest: **fill a
 named field with given text**, **keep a screenshot of the screen**, and **read back a named file's
 text**. They belong in the same capability, as presses and reads already do. They are
-[written in the repository](#the-three-clauses), and aren't in the project yet.
+[written in the repository](#the-three-clauses). Filling a field and reading a file are proved on
+real walks; a picture is the one of the three the page cannot take.
 
-## Where it is
+## Where it was, at the start of the day
+
+> Superseded by [How its cases stand](#how-its-cases-stand): fifteen scenarios, seventeen cases
+> holding across fourteen of them, and six outcomes. This section is kept as the state the rest of
+> the record starts from.
 
 The project holds the canonical feature and its compiled SEJ. Six scenarios, six fixtures, reaching
 all five outcomes: `WALKED`, `NOT_OFFERED`, `NOT_READY`, `REFUSED`, `UNAVAILABLE`. **Fixtures hold · 6 of 6.**
@@ -1306,12 +1311,22 @@ capability did not change that. Playwright also starts programs of its own from 
    that fails when the two disagree, and the revision is declared and run on staging. Its `walked`
    still binds `sfx-application-walk-port.v1`, which is the one difference the feature and the
    declaration are allowed, and it stands until something in the estate can drive a browser.
-6. ~~**The saved project carries its own copy.**~~ **Brought up to date** — the section above. It
-   stands at generation 12, whose feature is byte-identical to this checkout, and it was walked
-   from Live preview on staging. Nothing still keeps the two in step by itself, and the thing to
-   know is that a project has a draft and a kept version: the draft follows the engineer, and the
-   version is kept only when they pause after a save, so the IDE can show one feature while
+6. **The saved project carries its own copy, and it is behind again.** Generation 12's feature was
+   byte-identical to this checkout when it was brought up to date and walked from Live preview on
+   staging — the section above. Five cases have been added here since: the two Foundry cases, the
+   two `step-not-made` cases and `read-file`. Nothing keeps the two in step by itself, and the
+   thing to know is that a project has a draft and a kept version: the draft follows the engineer,
+   and the version is kept only when they pause after a save, so the IDE can show one feature while
    everyone else opens another.
+
+   Right now nobody can read it at all. `open-project-version` on generation 12 answers
+   `UNAVAILABLE · MONGODB_REQUEST_REFUSED`, seven reads across three hours, while
+   `read-declared-identities` answers `READ` with 928 declarations — so the estate and the host are
+   healthy and it is the project store that is refusing.
+7. **No run of this capability has been read in Run analysis.** The second of the seven checks in
+   the ticket asks for a live run opened on its own circuit there, with its provider observed and
+   never *Unmatched or missing*. The runs exist — `2b91c0e6` and `36bb163b` on staging, and the
+   walks from Live preview — and the reading has not been made. It is the cheapest thing left.
 
 ### Why 1 could not just be done
 
@@ -1365,7 +1380,11 @@ it. The expression built a value its own contract refused. Reading a second capa
 shape settled it in one run, and reading the graph first — 336 cells, every port and edge correct
 — had settled nothing.
 
-### Why 3 waits
+### Why 3 waited
+
+> Closed since. Four of the five were proved — the Foundry cases, the two `step-not-made` cases and
+> `read-file` — and `take-picture` alone is left, waiting on a provider. See
+> [How its cases stand](#how-its-cases-stand).
 
 `check-what-changed` ran every case the feature reaches on the frontend kernel: **`HELD`, 10
 cases, 0 failed**, across nine scenarios. The other five declare no fixture, and the reason has
