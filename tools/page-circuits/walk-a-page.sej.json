@@ -745,6 +745,96 @@
       }
      },
      {
+      "label": "A file read back by name",
+      "given": {
+       "address": "/circuit/estate-foundry",
+       "ready": "[data-t=\"view:inspect\"]",
+       "presses": [
+        "view:inspect",
+        {"does":"fill","name":"input:ask","text":"A file read back by name"},
+        {"does":"read","name":"input:ask"},
+        {"does":"read","name":"view:modules"}
+       ],
+       "settle": 3,
+       "browser": "mine"
+      },
+      "answers": {
+       "walked": {
+        "answered": true,
+        "ready": true,
+        "at": "https://127.0.0.1:57785/circuit/estate-foundry",
+        "opened": {
+         "controls": ["connect","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+         "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Estate Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status"
+        },
+        "steps": [
+         {
+          "control": "view:inspect",
+          "does": "press",
+          "offered": true,
+          "done": true,
+          "at": "https://127.0.0.1:57785/circuit/estate-foundry",
+          "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Inspect Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+          "text": null
+         },
+         {
+          "control": "input:ask",
+          "does": "fill",
+          "offered": true,
+          "done": true,
+          "at": "https://127.0.0.1:57785/circuit/estate-foundry",
+          "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Inspect Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+          "text": "A file read back by name"
+         },
+         {
+          "control": "input:ask",
+          "does": "read",
+          "offered": true,
+          "done": true,
+          "at": "https://127.0.0.1:57785/circuit/estate-foundry",
+          "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Inspect Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+          "text": "A file read back by name"
+         },
+         {
+          "control": "view:modules",
+          "does": "read",
+          "offered": true,
+          "done": true,
+          "at": "https://127.0.0.1:57785/circuit/estate-foundry",
+          "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Inspect Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send The Foundry agent is not available yet. Your question stays here. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+          "text": "Modules"
+         }
+        ],
+        "code": null,
+        "ranIn": "mine"
+       }
+      },
+      "expect": {
+       "outcome": "WALKED",
+       "check": {
+        "status": "WALKED",
+        "why": null,
+        "ranIn": "mine",
+        "notOffered": null,
+        "presses.1.does": "fill",
+        "presses.1.text": "A file read back by name",
+        "presses.1.done": true,
+        "presses.2.does": "read",
+        "presses.2.control": "input:ask",
+        "presses.2.text": "A file read back by name",
+        "presses.2.done": true,
+        "presses.3.does": "read",
+        "presses.3.control": "view:modules",
+        "presses.3.text": "Modules",
+        "presses.3.done": true
+       }
+      }
+     },
+     {
       "label": "A picture the page cannot take",
       "given": {
        "address": "/circuit/estate-foundry",
@@ -807,11 +897,11 @@
       }
      },
      {
-      "label": "A file the page cannot read",
+      "label": "A file the screen does not offer",
       "given": {
        "address": "/circuit/estate-foundry",
        "ready": "[data-t=\"view:inspect\"]",
-       "presses": ["view:inspect",{"does":"read","name":"input:ask"},"view:modules"],
+       "presses": ["view:inspect",{"does":"read","name":"input:no-such-file"},"view:modules"],
        "settle": 3,
        "browser": "mine"
       },
@@ -819,10 +909,10 @@
        "walked": {
         "answered": true,
         "ready": true,
-        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+        "at": "https://127.0.0.1:59640/circuit/estate-foundry",
         "opened": {
          "controls": ["connect","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
-         "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release 729bc01 Platform status"
+         "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Estate Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status"
         },
         "steps": [
          {
@@ -830,21 +920,20 @@
           "does": "press",
           "offered": true,
           "done": true,
-          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+          "at": "https://127.0.0.1:59640/circuit/estate-foundry",
           "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
-          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Inspect Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release 729bc01 Platform status",
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Inspect Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
           "text": null
          },
          {
-          "control": "input:ask",
+          "control": "input:no-such-file",
           "does": "read",
           "offered": false,
           "done": false,
-          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+          "at": "https://127.0.0.1:59640/circuit/estate-foundry",
           "controls": ["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"],
-          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Inspect Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release 729bc01 Platform status",
-          "text": null,
-          "says": "A page cannot read a file from the person's disk."
+          "words": "SideFX Search or jump to… Ctrl K Staging Dark Light Agent Ctrl J SideFX Foundry Inspect Nothing to inspect yet Open a repository at a specific commit to inspect its retained reconstruction. Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at. Send Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+          "text": null
          }
         ],
         "code": null,
@@ -857,7 +946,7 @@
         "status": "NOT_OFFERED",
         "why": null,
         "ranIn": "mine",
-        "notOffered.control": "input:ask",
+        "notOffered.control": "input:no-such-file",
         "notOffered.does": "read",
         "notOffered.offered": false,
         "presses.0.control": "view:inspect",

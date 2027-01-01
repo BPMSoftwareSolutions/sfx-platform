@@ -1117,21 +1117,113 @@ above — and **`walk-a-page-result.v1` has no place for it.** A press in the an
 between the provider and the answer, so a person is told *which* step did not come and never *why*.
 That is a clause the feature does not have yet, and it is worth one.
 
+## The read defect in the host, repaired
+
+The walk's `read` step answered *"A page cannot read a file from the person's disk"* and was never made.
+The feature says something else:
+
+> Given **the screen offers the file** the walk names
+> … I have the file's whole text, in the answer and nowhere else
+
+A file on a person's disk is not offered by a screen. By the feature a read names something the screen
+offers and comes back with the whole text it holds — and a page can do that. The host now does:
+
+```js
+} else if (does === 'read') {
+  // The file a read names is the one the screen offers, found as a fill finds its field: its whole text
+  // comes back as the screen holds it. Nothing of the person's disk is reached, and nothing is kept.
+  const el = controlOf(live(), name, 'data-form') ?? controlOf(live(), name, 'data-t');
+  if (el) { step.text = textOf(el); step.offered = true; }
+}
+```
+
+It finds the named thing exactly as `fill` finds its field, so one rule decides what a walk can reach. A
+read that names what the screen does not offer is still not made, and still stops the walk.
+
+### What a run caught that reading the code did not
+
+`textOf` was first written `String(el.value ?? el.textContent ?? '')`, and the first walk read
+`view:modules` back as `""`. **A button has a `value` of its own** — empty, and not what it says — so
+`??` never reached `textContent`. Only a field is read by value:
+
+```js
+const textOf = (el) => String(/^(input|textarea|select)$/i.test(el.tagName) ? el.value ?? '' : el.textContent ?? '');
+```
+
+The second walk read `"Modules"`. The cost of the mistake was one more turn of the whole re-pin, which
+is the reason to run the walk before believing the code.
+
+### What the change cost
+
+An edit to `hosts.js` changes its digest, and every converted module pins it at `parity.hosts`:
+**27 files re-pinned** — 24 `.sej.json` documents, `sej/data/kernels.json` (one profile per host), and the
+two `kernel/parity/*.json` records, which the parity run then rewrote itself, so the digest in them is
+one a run proved and not one that was typed.
+
+| Step | Result |
+| --- | --- |
+| `tools/frontend-kernel/parity.mjs` | both modules same on their mend revisions, real headless Chromium, `sha256:81d6b1db…` |
+| `tools/frontend-kernel/sources.mjs` | navigation 4 sources, playback-clock 10 |
+| `tools/frontend-kernel/fixtures.mjs` | 6 and 13 fixtures, every one held through the kernel |
+| `live-circuit/circuit/kernel/*.test.mjs` | 44 pass |
+| `deploy/frontend/*.test.mjs` | 23 pass |
+
+`kernel.json`'s own words for the host were brought with it: a walked page has "its controls pressed, its
+fields filled and its files read back in the order they are named".
+
+### The evidence
+
+Staging serves the host from the last frontend release, so the repaired one was run from **this
+checkout's own web image**, on a local HTTPS gateway against api-staging — the walk host the repository
+holds, in a real browser, on Foundry:
+
+| Step | `offered` | `done` | `text` |
+| --- | --- | --- | --- |
+| press `view:inspect` | ✓ | ✓ | — |
+| fill `input:ask` | ✓ | ✓ | *A file read back by name* |
+| **read** `input:ask` | ✓ | ✓ | *A file read back by name* |
+| **read** `view:modules` | ✓ | ✓ | *Modules* |
+
+Two reads, because a read answers the whole text whether the person put it there or the screen did. The
+walk ends `WALKED`, and that recording is `read-file`'s fixture, **A file read back by name**.
+
+### The fixture that held the defect
+
+`step-not-made`'s second fixture was *A file the page cannot read* — a record of the host refusing a read
+it should have made. With the repair it is no longer true, so it is replaced by **A file the screen does
+not offer**, recorded on the same repaired app: a read of `input:no-such-file`, not offered, not made,
+the walk stopped, and the press before it answered. The scenario stays proved, on a case that is still
+true.
+
+### Where it leaves the feature
+
+**Seventeen cases hold across fourteen scenarios. `take-picture` alone has none**, and it waits on the
+provider that drives a browser from outside the page, not on a fixture.
+
+Two things this does not settle:
+
+- **What counts as a file.** A read now answers the whole text of whatever the screen offers under that
+  name, a field or a heading alike. Whether `read-file` means a document the screen shows or any named
+  text is a question the feature does not answer; the case that tells them apart is a read of a control
+  that is plainly not a file, which today succeeds.
+- **Staging serves the old host** until the frontend release that carries this change. Until then the
+  estate's own runs and anything walked on `sidefx-web-staging` answer the refusal.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
 `check-what-changed`, which ran every case the change reaches:
 
 ```
-status HELD · walk-a-page 16 cases, 0 failed
+status HELD · walk-a-page 17 cases, 0 failed
 ```
 
-Sixteen cases hold across thirteen scenarios. `take-picture` and `read-file` have none,
-and the section above says what each waits on. Five of the sixteen are recorded rather than authored:
+Seventeen cases hold across fourteen scenarios. `take-picture` alone has none, and it waits on a
+provider, not a fixture. Six of the seventeen are recorded rather than authored:
 the `NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the page
-has not got, and the four Foundry cases hold what the `walk` host answered in the signed-in browser —
-two walks that were made, and two steps the page could not make. The other eleven were written with
-the feature, so they show the rules hold, not that the host does.
+has not got, and the five Foundry cases hold what the `walk` host answered in the signed-in browser — three walks
+that were made, a picture the page cannot take and a file the screen does not offer. The other eleven
+were written with the feature, so they show the rules hold, not that the host does.
 
 **The checks run once Node 24 is on the path.** `tools/page-circuits/reads.mjs` imports
 `registerHooks` from `node:module` to note what each check reads, and `node` on this machine's path
@@ -1191,11 +1283,10 @@ capability did not change that. Playwright also starts programs of its own from 
    refused at `asked` now, with its own reason, and nothing is opened — the section above. One of
    the review's points is not closed: `fresh`, `desktop`, pictures and files still wait on a
    provider that drives a browser from outside the page.
-4. **`take-picture` and `read-file` are the two scenarios still unproved**, and neither
-   waits on a fixture — the section above has both runs. A picture waits on the provider that drives a
-   browser from outside the page. A read waits on a screen of this application that offers a small
-   file, then a small repair to the host, which reads the step as the person's disk where the feature
-   says the screen offers the file. `fill-field`, `browser-i-name` and `step-not-made` are **done**.
+4. **`take-picture` is the one scenario still unproved**, and it waits on the provider that drives a
+   browser from outside the page, not on a fixture. `read-file` is **done** — the host read the step as
+   the person's disk where the feature says the screen offers the file, and that is repaired and proved
+   on a real walk. `fill-field`, `browser-i-name` and `step-not-made` are **done** too.
 5. ~~**Bring the estate's declaration back in step with the feature.**~~ **Done** — the section
    above. The repository holds the rule that writes it from the feature's own circuit and a check
    that fails when the two disagree, and the revision is declared and run on staging. Its `walked`

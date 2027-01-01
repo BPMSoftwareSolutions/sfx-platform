@@ -12,8 +12,8 @@
  *   timer    { set: { port, after } }    the port raised after that many milliseconds.                       → { id }
  *            { clear: id | null }        a timer set earlier, cleared.                                       → { cleared }
  *   walk     { address, ready, presses,   another page of this application, opened in a window beside this one where the person watches
- *              settle, browser }          it, its controls pressed and its fields filled in order, and what it then offers read back after
- *                                         each. Same origin only, and only the browser this page is already in.
+ *              settle, browser }          it, its controls pressed, its fields filled and its files read in order, and what it then offers
+ *                                         read back after each. Same origin only, and only the browser this page is already in.
  *                                                                    → { answered, ready, at, opened, steps, code, ranIn }
  *
  *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, walk }
@@ -83,6 +83,10 @@ const typeInto = (el, text) => {
   for (const kind of ['input', 'change']) el.dispatchEvent(new win.Event(kind, { bubbles: true }));
   return String(el.value ?? '');
 };
+
+/** The whole text a walked page holds under a name: what a field holds, or the words the screen shows there.
+ * A button has a `value` of its own, empty and not what it says, so only a field is read by value. @param {any} el */
+const textOf = (el) => String(/^(input|textarea|select)$/i.test(el.tagName) ? el.value ?? '' : el.textContent ?? '');
 
 /** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings]
  * @param {{ part?: boolean, signal?: AbortSignal, hold?: (task: Promise<any>) => void }} [mount] */
@@ -392,11 +396,14 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
           } else if (does === 'fill') {
             const el = controlOf(live(), name, 'data-form') ?? controlOf(live(), name, 'data-t');
             if (el) { step.text = typeInto(el, String(press.text ?? '')); step.offered = true; }
+          } else if (does === 'read') {
+            // The file a read names is the one the screen offers, found as a fill finds its field: its whole text
+            // comes back as the screen holds it. Nothing of the person's disk is reached, and nothing is kept.
+            const el = controlOf(live(), name, 'data-form') ?? controlOf(live(), name, 'data-t');
+            if (el) { step.text = textOf(el); step.offered = true; }
           } else {
-            // A page can neither picture another page nor read the person's disk: both want a browser driven from outside it.
-            step.says = does === 'picture'
-              ? 'A page cannot take a picture of another page. The person watching sees it instead.'
-              : "A page cannot read a file from the person's disk.";
+            // A page cannot picture another page: that wants a browser driven from outside it.
+            step.says = 'A page cannot take a picture of another page. The person watching sees it instead.';
           }
           // A step is done only where it did what was asked: a field must hold my text, or this is as far as the walk goes.
           step.done = step.offered && (does !== 'fill' || step.text === String(press.text ?? ''));

@@ -54,98 +54,98 @@
       "host": "embody",
       "profile": "node-page/embody",
       "entry": "kernel/js/hosts.js#embody",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "measure": {
       "kernel": "node-page",
       "host": "measure",
       "profile": "node-page/measure",
       "entry": "kernel/js/hosts.js#measure",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "clock": {
       "kernel": "node-page",
       "host": "clock",
       "profile": "node-page/clock",
       "entry": "kernel/js/hosts.js#clock",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "timer": {
       "kernel": "node-page",
       "host": "timer",
       "profile": "node-page/timer",
       "entry": "kernel/js/hosts.js#timer",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "chance": {
       "kernel": "node-page",
       "host": "chance",
       "profile": "node-page/chance",
       "entry": "kernel/js/hosts.js#chance",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "keep": {
       "kernel": "node-page",
       "host": "keep",
       "profile": "node-page/keep",
       "entry": "kernel/js/hosts.js#keep",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "address": {
       "kernel": "node-page",
       "host": "address",
       "profile": "node-page/address",
       "entry": "kernel/js/hosts.js#address",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "exchange": {
       "kernel": "node-page",
       "host": "exchange",
       "profile": "node-page/exchange",
       "entry": "kernel/js/hosts.js#exchange",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "stream": {
       "kernel": "node-page",
       "host": "stream",
       "profile": "node-page/stream",
       "entry": "kernel/js/hosts.js#stream",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "clipboard": {
       "kernel": "node-page",
       "host": "clipboard",
       "profile": "node-page/clipboard",
       "entry": "kernel/js/hosts.js#clipboard",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "download": {
       "kernel": "node-page",
       "host": "download",
       "profile": "node-page/download",
       "entry": "kernel/js/hosts.js#download",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "print": {
       "kernel": "node-page",
       "host": "print",
       "profile": "node-page/print",
       "entry": "kernel/js/hosts.js#print",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "file": {
       "kernel": "node-page",
       "host": "file",
       "profile": "node-page/file",
       "entry": "kernel/js/hosts.js#file",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     },
     "walk": {
       "kernel": "node-page",
       "host": "walk",
       "profile": "node-page/walk",
       "entry": "kernel/js/hosts.js#walk",
-      "digest": "sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca"
+      "digest": "sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2"
     }
   }
 }
