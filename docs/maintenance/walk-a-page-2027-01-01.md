@@ -163,7 +163,8 @@ then reaches the estate port and stops there:
 > Publish this circuit, then send it the request.
 
 So the request contract holds, the first step runs in the page, and only the step that calls the
-estate port waits on the capability being declared. This is the same wall
+estate port waits on the capability being declared. Declaring it is not enough, because
+[the port can't walk a page](#the-walk-port-cant-walk-a-page). The refusal itself is the same wall
 [the PostgreSQL reader meets](postgres-migration-2027-01-01.md), and it has the same answer: declare
 the capability through the admitted change kind `capability-authoring`.
 
@@ -731,6 +732,21 @@ screen it walked reads back the person's own projects.
 `node:module` to note what each check reads. The Node on this machine's path is v20.19.0, which does
 not export it, so all 233 checks answer the same `SyntaxError` whatever the change. This is the
 machine, not the change: `registerHooks` arrived in Node 22.15.
+
+## The walk port can't walk a page
+
+Its declarations were read from the estate on 1 January 2027, in [d2aa87f9](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d2aa87f9-d812-4688-b7a3-c64e1fe6f445) and
+[137870ef](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=137870ef-2090-4b97-96b7-53465dbdb51e). This is what its source says, and why
+the `walked` step now names [the frontend kernel's `walk` host](#the-walked-step-wired) instead.
+
+| What a walk needs | What the estate holds |
+| --- | --- |
+| A browser | The provider `sfx-application-walk` is Python that starts Chromium through Playwright. It names the library `python-playwright-v1`, which the estate doesn't hold. The image files in `sfx-api` name no browser |
+| To be signed in | It takes a session cookie from the vault. The circuit has no vault step, so it would open the page signed out |
+| To fill, picture and read | It only presses |
+
+Live runs of the declared capability agree: in each one that reached it, the walk step answered `WALK_BROWSER_NOT_REALIZED`. Declaring the
+capability did not change that. Playwright also starts programs of its own from files, and a run may not install or write a library.
 
 ## What isn't established
 

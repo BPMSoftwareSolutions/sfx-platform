@@ -16,9 +16,9 @@ The migration project has three of its four provider bindings. Its 12 cases use 
 provider answers. The [receipt-based comparison](#verify-separate-reader-runs)
 returns `COMPARED` for the one-table, six-table and bounded audit controls.
 The [range reconciler](#reconcile-count-ranges) passed its 14 cases. The
-[private rehearsal](#select-the-marker-provider) reached SQL Server with an empty
-ODBC login identifier. A separate compatible reference is needed for that path.
-The original C# reader still works. A fresh PostgreSQL check counted all
+[private rehearsal](#resolve-the-connection-format-inside-the-provider) now ends `CHECKED` with all
+five checks true, through the existing vault references. The original C# reader
+is unchanged. A fresh PostgreSQL check counted all
 59 application tables with zero rows. The live copy and full comparison remain open.
 
 [Compare the window](#compare-the-window) · [Prepare the tables](#prepare-and-rehearse-the-empty-tables) ·
@@ -637,9 +637,8 @@ returned `READ` for `sfx-identity` and 59 tables. Keep that working
 reference intact. The [selected database providers](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=cf1653ac-8abe-3d89-568a-f865cde7fb8e)
 and [vault operations](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=704ed40c-3499-651c-53fc-49c088537b28)
 did not identify a second ODBC source or a credential format adapter.
-The operator can supply a separate read-only ODBC vault reference for
-the same database. Use only its name. Verify the source database and
-repeat the private rehearsal before reading any application row.
+No second reference was needed. The [provider now resolves the format
+itself](#resolve-the-connection-format-inside-the-provider).
 
 The selected `read-credential-non-disclosure` input requires a sentinel
 and supplied channels. It cannot enumerate reference names. Do not
@@ -655,6 +654,59 @@ Maintenance showed six of six steps for SQL Server and eight of eight for
 PostgreSQL. The statement providers ran at cursors 20 and 150. The traces
 contained 29 and 345 events respectively with zero gaps and no connection
 string signatures. These controls establish the two reader paths only.
+
+### Resolve the connection format inside the provider
+
+The C# reader and the rehearsal open the same vault reference. That value uses
+the SqlClient setting names, and ODBC Driver 18 doesn't read `User ID`. The
+provider now renames the settings for ODBC inside its own boundary. The
+[repaired preparation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=dc8c8570-354a-c786-a8ce-b63e62bf418b) passed five of five after reopening.
+
+**The review refused it first.** `author-provider` ended
+[`INCOMPLETE` with `REFERENCE_REQUIRED`](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fa7af066-1062-d674-466f-f5b17d0779cd) because its credential check refused the
+word `password` anywhere. The declaration held only the setting name, inside a
+pattern. The owner approved a narrower check: a password with a value is still
+refused, and the bare name is allowed only as an alternative in a pattern.
+Everything the earlier check accepted is still accepted.
+
+[Author Provider](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=ead090a7-e406-d7e0-3dd1-00a47d9629a8&view=assembly) held 16 of 17 cases with the new case saved, and 17 of 17 after
+the repair and a reopen. Prepare Catalogue Steps rebuilt the selected document
+exactly from the earlier feature. Only the two copies of the check changed in the new one.
+
+| `author-provider` | Run | Digest |
+| --- | --- | --- |
+| Compile | [50b211ec](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=50b211ec-2c8b-38f9-9ba4-d905ffab8d9d) | feature `59128b6ce5e252d188d250d44f54b12c5d4d24df77df9b319ade147433fb3b7a` |
+| Publish | [5ee6c30d](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5ee6c30d-6c09-dfde-620a-b6c2ade6769a) | `c10900ca43f3991140ae0d31384fd91982efd6abafff2ea89d5c0b981e59d5aa` |
+| Activate | [61e5b728](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=61e5b728-0d49-f550-94a0-e4015e2baeab) | `624c40aef69f2af35697dbdc9738c90499c6b39ef587d0649b9764d6e4f367f6`, from `0d57e8ae…` |
+| Read back | [abc11364](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=abc11364-4058-4cf2-82da-3b17f502e8c5) | the published text |
+| Attach the feature | [634f9025](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=634f9025-a9d1-ef7f-303e-e93952f2cc75) | `COMMITTED` |
+| Refuse a marker password | [493c7517](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=493c7517-9db2-ba35-0153-e28d8f829561) | `REFERENCE_REQUIRED`, without the value |
+
+To recover the earlier check, activate `c6684c64972360d88f25da3d62215d80a40c498e3aafeca72e0b9ac36fb87be1`.
+The estate still keeps it. An [earlier publish](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ab9415e3-8c74-f219-5cd9-b42839598a12) ended
+`DECLARED_CHANGE_ENVELOPE_INVALID` and wrote nothing, because its payload was quoted twice.
+Enter the generated payload as it is.
+
+| Transfer provider and rehearsal | Run | Digest |
+| --- | --- | --- |
+| Review | [ea225411](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ea225411-0bdc-6e47-641c-92417ed1a1d0) | `81cebe3c6a571de5f3dc04e70ed8b2232ad6e47347421db2742f6805512b6cdd` |
+| Store | [407dc5c1](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=407dc5c1-e795-c45f-2b78-bb34233575f4) | the same digest and eight levels |
+| Dependency | [7c78934c](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7c78934c-f2de-4368-a66d-beabfc21c423) | `cbf704aaf1a4fa1f3570270d759062a459c5e516bc297b6892c02416fd6dea41` |
+| Provider | [c98d378c](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c98d378c-9faa-84d6-5963-976b565a4d2a) | `7fdbd319be1dcc0ad583473918d8d51adda5769294a2db940ffe80932bd9c6fa` |
+| Graph binding | [64233674](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=64233674-4fc3-cb6f-a78b-5fd9bc3c30cf) | `a1defedf478f4be2f83c458efb875b9b7463ba5d000971cc5af7cf5176c64ced` |
+| Read all three back | [94f5b660](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=94f5b660-c776-4a1d-87cf-b73b2773059b) | all three match, and the binding names the new provider |
+| Rehearsal compile, 4 of 4 | [89e803e1](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=89e803e1-150b-f719-c8a5-c9ff9625d793) | feature `f5b4f4396bb1f0f1bd213aa122084f2505d968903e04c54d56210e66640d81be` |
+| Rehearsal publish | [65252458](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=65252458-1ac6-6300-dba8-35e33da69922) | `595d07f4e71eb9064bcc9beb50c9acf43b9d607785a3d4683f09dfe107fd0b17` |
+| Rehearsal activate | [19cfc983](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=19cfc983-2a1b-ebd7-4939-da9cf25a3b9a) | `094c179359236147e2a9be8078f5900c37e646117640987566560261db86ad68`, [read back](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7ab53387-4e01-4676-97bb-0cb56456ad60) |
+
+**The [fresh rehearsal](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=aeabe191-b4ea-811a-6e0c-d656406626c3) ended `CHECKED`.** A generated value larger than a page
+arrived exactly. The interrupted page rolled back, the replay added nothing and
+the test tables were removed. Run analysis showed the run as whole, with 127
+events and no gaps. The decoded events held no marker, password or
+user ID value, connection URL or database host name. A [count-only check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=86236eaf-4a75-4de7-a96b-c1a25ca7735c) found
+none in the retained completion either. That check can't read the stored trace, which is
+compressed, so the decoded events are the evidence for it.
+This proves the private path with generated data. No identity row was read or copied.
 
 ### Reconcile count ranges
 
@@ -770,9 +822,10 @@ source snapshot. Require one complete, nonoverlapping set of ranges per table.
 Repeated receipts and a parent range replaced by its subranges cannot be counted twice.
 
 The missing `copy-postgres-window` binding stops the first row page. It needs a declared
-transfer that keeps the source and destination values inside the provider. Prove it with a
-nonsecret marker and a value larger than one page. Check that a failed page leaves the prior
-checkpoint unchanged. Each successful page must commit with its
+transfer that keeps the source and destination values inside the provider. The
+[rehearsal](#resolve-the-connection-format-inside-the-provider) proved that boundary with a nonsecret
+marker larger than one page, and that a failed page leaves the prior checkpoint unchanged. The
+provider is still `MARKER_ONLY` and has no operation that reads an identity table. Each successful page must commit with its
 `migration_checkpoint(name, copied)` progress. Verify the foreign keys, the row counts and
 the cutoff through `migrate-database-to-postgres`, then repeat the same window to verify
 idempotence. The schema rehearsal and creation are separate Project code runs.
