@@ -839,6 +839,162 @@
           }
         }
       }
+    },
+    {
+      "id": "walk",
+      "word": "Walk",
+      "glyph": "walkthrough",
+      "effect": "browser",
+      "api": "window.open, and the opened page's own elements",
+      "says": "Another page of this application, opened in a window beside this one where the person watches it: its controls pressed and its fields filled in the order they are named, and the controls it then offers and the words it shows read back after each. Only this application's own pages, only the browser this page is already in, and nothing of it is kept.",
+      "request": {
+        "type": "object",
+        "required": [
+          "address",
+          "ready"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "ready": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "presses": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": [
+                "string",
+                "object"
+              ],
+              "properties": {
+                "does": {
+                  "enum": [
+                    "fill",
+                    "picture",
+                    "read"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "settle": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "browser": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "answered",
+          "ready",
+          "at",
+          "opened",
+          "steps",
+          "code",
+          "ranIn"
+        ],
+        "properties": {
+          "answered": {
+            "type": "boolean"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "opened": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "control",
+                "offered",
+                "at",
+                "controls",
+                "words"
+              ],
+              "properties": {
+                "control": {
+                  "type": "string"
+                },
+                "offered": {
+                  "type": "boolean"
+                },
+                "at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "controls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "words": {
+                  "type": "string"
+                },
+                "does": {
+                  "enum": [
+                    "press",
+                    "fill",
+                    "picture",
+                    "read"
+                  ]
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "says": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ranIn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
     }
   ],
   "shapes": [

@@ -15,7 +15,7 @@
  * lighting every line it was found on beside its
  * rules; the circuit the shared engine draws from its SEJ with node-page over every host provider, a part's SEJ and spec on a click; the file
  * in colour by its members; its SEJ, a tab for each source and the strip of the last change; its ports; and parity as the headless browser
- * kept it (kernel/parity), its fixtures run through node-page (kernel/fixtures) and the live panes. Kernel is the loop, the thirteen host
+ * kept it (kernel/parity), its fixtures run through node-page (kernel/fixtures) and the live panes. Kernel is the loop, the fourteen host
  * providers and their contracts, how mechanics are detected, what code becomes, the operators and the manifest. The dock (the shell's panel
  * agent) is the coding agent's conversation about the file: the ask, the plan's four steps, each turn's edits marked by who wrote each form
  * (a rule, a plain read or the model), the needs as they are reached and the replacement.

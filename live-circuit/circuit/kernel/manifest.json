@@ -7,9 +7,9 @@
       "digest": "sha256:8e3d68813653712a8a36822c4ea7390d78dc82e4e9fbffb93ada846eab54a804",
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
+      "retired": "retirement/navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
-      "retired": "retirement/navigation.js"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
     },
     {
       "module": "navigation",
@@ -17,9 +17,9 @@
       "digest": "sha256:60c0815ac3565645b645f44c7c7fb463d5c5ebd779d777192cd2f54d34b37ee5",
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
+      "retired": "retirement/navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
-      "retired": "retirement/navigation.js"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
     },
     {
       "module": "navigation",
@@ -27,9 +27,9 @@
       "digest": "sha256:234a29e25e1ec0018e43dc825dcb879c55167ab7b70b96d7e3d9f80a93893d4b",
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
+      "retired": "retirement/navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
-      "retired": "retirement/navigation.js"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
     },
     {
       "module": "navigation",
@@ -37,9 +37,9 @@
       "digest": "sha256:678c7670aa51d88eadf7ee5a92ba8e9e11e2d31e5273ca12b0f48260228ae153",
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
+      "retired": "retirement/navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
-      "retired": "retirement/navigation.js"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
     },
     {
       "module": "playback-clock",

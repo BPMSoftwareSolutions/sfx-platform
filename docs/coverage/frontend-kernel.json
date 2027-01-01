@@ -7,7 +7,7 @@
       "sej-engine",
       "coding-agent"
     ],
-    "about": "The console's files run as SEJ on node-page with thirteen host providers, each file's mechanics detected and its SEJ written by rule, every form credited, held by parity and fixtures and replaced by digest in use-case order. A project is authored in the IDE and runs only as a revision. A converted file's inspection opens on what someone can do in it, drawn on the circuit; every line selects its SEJ; reviews and decisions are kept by revision."
+    "about": "The console's files run as SEJ on node-page with fourteen host providers, each file's mechanics detected and its SEJ written by rule, every form credited, held by parity and fixtures and replaced by digest in use-case order. A project is authored in the IDE and runs only as a revision. A converted file's inspection opens on what someone can do in it, drawn on the circuit; every line selects its SEJ; reviews and decisions are kept by revision."
   },
   "designs": [
     {
@@ -3912,7 +3912,7 @@
       "title": "Kernel: its loop, its host providers and their contracts, how mechanics are detected, what code becomes, its operators and its manifest",
       "surface": "frontend-kernel",
       "address": "/circuit/agent?frontend=kernel",
-      "reach": "Frontend kernel, then Kernel: the loop, the thirteen host providers each with its request and answer, every mechanic with its rules and what it becomes, the kinds read plainly and what the model does, what each effect becomes, the two operators, and every source the manifest pins.",
+      "reach": "Frontend kernel, then Kernel: the loop, the fourteen host providers each with its request and answer, every mechanic with its rules and what it becomes, the kinds read plainly and what the model does, what each effect becomes, the two operators, and every source the manifest pins.",
       "captures": [
         "frontend-kernel/kernel@web-dark-1600",
         "frontend-kernel/kernel@web-light-1600",

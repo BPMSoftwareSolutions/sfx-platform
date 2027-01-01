@@ -47,8 +47,8 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    comment, and nothing else of the file: no example, no value a run carried, and nothing at all when a line could hold a
    credential. Given names alone it guessed, and a wrong sentence passes every check, so read what it writes beside the code.
 4. **Nothing converted touches the page on its own.** A source draws only through `embody`, reads the time only through
-   `clock` and sets a timer only through `timer`. The thirteen hosts are embody, measure, clock, timer, chance, keep,
-   address, exchange, stream, clipboard, download, print and file. Each is resolved by its profile
+   `clock` and sets a timer only through `timer`. The fourteen hosts are embody, measure, clock, timer, chance, keep,
+   address, exchange, stream, clipboard, download, print, file and walk. Each is resolved by its profile
    (`node-page/<host>`), entry and code digest, with its request and answer held to its contracts.
 5. **A file leaves only when the browser says so.** Parity holds on every example at every step, and every outcome of
    every source is reached by a fixture through the kernel, run both by `fixtureRun` and by the shared engine's
@@ -59,7 +59,7 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    writer's boundary, and the kernel's hosts and contracts `kernel/data/kernel.json`. No module names a file, capability or
    source.
 7. **Every circuit stands its kernels.** `sej/data/kernels.json` gains `node-page` and a profile for each of the
-   thirteen hosts. So `kernelOfProvider` stands `node-page` above every host provider in every circuit the view draws,
+   fourteen hosts. So `kernelOfProvider` stands `node-page` above every host provider in every circuit the view draws,
    and every fixture run's resolution names it.
 8. **No frozen panels.** The file's page declares five panels (`agent/frontend/data/look.json`): `circuit`, `reveal`,
    `panes`, `code` and `parity`, each drawn with its handle by the one splitter. The dock is the shell's panel `agent`.

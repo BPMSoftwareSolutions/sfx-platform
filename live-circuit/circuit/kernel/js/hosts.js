@@ -11,8 +11,12 @@
  *   clock    { read: "now" }             the time, handed to the scenario that asks for it.                  → { now }
  *   timer    { set: { port, after } }    the port raised after that many milliseconds.                       → { id }
  *            { clear: id | null }        a timer set earlier, cleared.                                       → { cleared }
+ *   walk     { address, ready, presses,   another page of this application, opened in a window beside this one where the person watches
+ *              settle, browser }          it, its controls pressed and its fields filled in order, and what it then offers read back after
+ *                                         each. Same origin only, and only the browser this page is already in.
+ *                                                                    → { answered, ready, at, opened, steps, code, ranIn }
  *
- *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer }
+ *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, walk }
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import K from '../data/kernel.json' with { type: 'json' };
@@ -42,6 +46,34 @@ async function load(binding) {
 
 /** @param {Record<string, any>} entries @param {string} key */
 const own = (entries, key) => Object.hasOwn(entries, key) ? entries[key] : undefined;
+
+/** What a walked page offers a person: the controls it shows, and the words on it. @param {Document} page */
+const offering = page => ({
+  controls: [...new Set([...page.querySelectorAll('[data-t],[data-form]')]
+    .filter(el => el.getClientRects().length > 0)
+    .map(el => el.getAttribute('data-t') ?? el.getAttribute('data-form') ?? ''))].filter(Boolean).sort(),
+  words: (page.body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+});
+
+/** Something waited for, answering null once the time is up. @param {() => any} got @param {number} within */
+const waitFor = (got, within) => new Promise(resolve => {
+  const end = Date.now() + within;
+  const look = () => { const it = got(); if (it) resolve(it); else if (Date.now() >= end) resolve(null); else setTimeout(look, 100); };
+  look();
+});
+
+/** One control of a walked page, by the name the walk gave it. @param {Document} page @param {string} name @param {string} attribute */
+const controlOf = (page, name, attribute) => page.querySelector(`[${attribute}=${JSON.stringify(name)}]`);
+
+/** Text typed into a field of a walked page, as a person's typing reaches it, and what the field then holds. @param {any} el @param {string} text */
+const typeInto = (el, text) => {
+  const win = el.ownerDocument.defaultView;
+  const proto = win.HTMLTextAreaElement && el instanceof win.HTMLTextAreaElement ? win.HTMLTextAreaElement.prototype : win.HTMLInputElement.prototype;
+  const set = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+  if (set) set.call(el, text); else el.value = text;
+  for (const kind of ['input', 'change']) el.dispatchEvent(new win.Event(kind, { bubbles: true }));
+  return String(el.value ?? '');
+};
 
 /** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings]
  * @param {{ part?: boolean, signal?: AbortSignal, hold?: (task: Promise<any>) => void }} [mount] */
@@ -313,6 +345,63 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       }
       patch(root, req.view, root.namespaceURI === SVG);
       return { drawn: count(req.view), digest: sha256(canonical(req.view)) };
+    },
+    /** @param {{ address: string, ready: string, presses?: any[], settle?: number, browser?: string }} q */
+    async walk(q) {
+      const win = doc.defaultView;
+      if (!win) throw Error('Missing window');
+      const nothing = (/** @type {string} */ code) => ({ answered: false, ready: false, at: null, opened: null, steps: [], code, ranIn: null });
+      // This host is the browser it is already in. One of the walk's own, or the desktop client, is another provider's to realize.
+      if ((q.browser ?? 'mine') !== 'mine') return nothing('WALK_BROWSER_NOT_REALIZED');
+      let target;
+      // Only this application's own pages: another origin is not this application, and its document cannot be read from here.
+      try { target = new URL(q.address, win.location.href); } catch { return nothing('WALK_PAGE_NOT_REACHED'); }
+      if (target.origin !== win.location.origin) return nothing('WALK_PAGE_NOT_REACHED');
+      const settle = Math.min(Math.max(Math.trunc(Number(q.settle)) || 1, 1), 180) * 1000;
+      // Opened before anything is awaited, so the person's press still stands behind it.
+      const walked = win.open(target.href, 'sfx-walk');
+      if (!walked) return nothing('WALK_WINDOW_REFUSED');
+      const rest = (/** @type {number} */ ms) => new Promise(resolve => setTimeout(resolve, ms));
+      const at = () => { try { return walked.location.href; } catch { return null; } };
+      // Read afresh every time: the window answers for about:blank first, and the page it is sent to replaces that document.
+      const live = () => { try { return walked.document?.readyState === 'complete' && walked.location.href !== 'about:blank' ? walked.document : null; } catch { return null; } };
+      try {
+        const page = await waitFor(live, Math.max(settle, 30000));
+        if (!page) return nothing('WALK_PAGE_NOT_REACHED');
+        await rest(settle);
+        // Nothing is pressed before the control that says the screen is up is there, so no press lands on the wrong page.
+        const up = await waitFor(() => live()?.querySelector(q.ready), settle * 4);
+        if (!up) return { answered: true, ready: false, at: at(), opened: offering(live() ?? page), steps: [], code: null, ranIn: 'mine' };
+        const opened = offering(live()), steps = [];
+        for (const press of q.presses ?? []) {
+          const does = typeof press === 'string' ? 'press' : press.does;
+          const name = typeof press === 'string' ? press : (press.name ?? press.does);
+          const step = { control: name, does, offered: false, at: at(), controls: [], words: '', text: null };
+          if (does === 'press') {
+            const el = controlOf(live(), name, 'data-t');
+            if (el) { /** @type {any} */ (el).click(); step.offered = true; }
+          } else if (does === 'fill') {
+            const el = controlOf(live(), name, 'data-form') ?? controlOf(live(), name, 'data-t');
+            if (el) { step.text = typeInto(el, String(press.text ?? '')); step.offered = true; }
+          } else {
+            // A page can neither picture another page nor read the person's disk: both want a browser driven from outside it.
+            step.says = does === 'picture'
+              ? 'A page cannot take a picture of another page. The person watching sees it instead.'
+              : "A page cannot read a file from the person's disk.";
+          }
+          if (step.offered) await rest(settle);
+          Object.assign(step, { at: at() }, offering(live() ?? page));
+          steps.push(step);
+          // What the screen does not offer stops the walk and is named, with the controls it did offer.
+          if (!step.offered) break;
+        }
+        return { answered: true, ready: true, at: at(), opened, steps, code: null, ranIn: 'mine' };
+      } catch {
+        return nothing('WALK_PAGE_NOT_REACHED');
+      } finally {
+        // The walk keeps nothing.
+        walked.close();
+      }
     },
     /** @param {{ read: 'now' }} _req */
     clock(_req) { return { now: bindings.clock?.now ? bindings.clock.now() : performance.now() }; },

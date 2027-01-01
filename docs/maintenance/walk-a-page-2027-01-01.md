@@ -256,6 +256,51 @@ The walk step receives the ask step's output — the trace shows the edge
 provider already resolved, with `mine` filled in where the caller left it out. The declaration
 carries no expression on that step, and does not need one.
 
+## The fourteenth host
+
+Live preview refuses an estate port, the SDA runtime kernel realizes a declared dependency in memory
+and a browser is a binary, and the SFX platform owns the browser. One answer is left, and the
+frontend kernel already names the shape of it: **host providers for what only a browser can do**.
+There were thirteen. There are now fourteen.
+
+| | |
+| --- | --- |
+| Declared | `kernel/data/kernel.json`, `walk`, with its request and answer contracts |
+| Written | `kernel/js/hosts.js`, beside `embody`, `address`, `exchange`, `clock` and `timer` |
+| Profiled | `sej/data/kernels.json`, `node-page/walk`, entry `kernel/js/hosts.js#walk` |
+
+It opens one page of **this application** in a window beside the one the person is in, waits for the
+control that says the screen is up, presses and fills in the order named, and reads back the
+controls the screen then offers and the words it shows. Same origin only, because another origin is
+not this application and its document cannot be read. Only the browser the page is already in: asked
+for `fresh` or `desktop` it answers `WALK_BROWSER_NOT_REALIZED`, which is true rather than silent.
+It keeps nothing — the window is closed when the walk ends.
+
+**Proved in a real browser, 1 January 2027**, on this checkout's own web image at a local gateway
+against api-staging, by a press a person made:
+
+```
+answered true · ready true · code null · ranIn mine
+  press act:new-project            offered true   859 controls read back
+  fill  input:project              offered true   the field held "Walked by the host"
+  picture                          offered false  "A page cannot take a picture of another page."
+```
+
+**Two of the walk's clauses a page cannot keep.** A page can neither picture another page nor read a
+file from the person's disk; both want a browser driven from outside it. The host names each in
+plain words rather than failing quietly, and the walk stops there as it stops at any step the screen
+does not offer. The picture mattered for an engineer away from the machine; here the person is
+watching, which is what the picture was for.
+
+**What changing it costs, recorded because it is not obvious.** Every converted module pins the
+digest of `kernel/js/hosts.js`, so one edit to that file made 26 documents stale at once — and
+every tool that would re-prove them imports `web-assets.mjs`, which refuses to load while they are
+stale. The way through is to re-pin from the file's own digest, then run
+`tools/frontend-kernel/parity.mjs`, which proves every module in a real Chrome and records the
+digest it proved against; the pin is only honest once that run agrees with it. It did:
+`sha256:3db01fb8…`, Chromium 159, both modules *same* on their current revisions, then
+`sources.mjs` and `fixtures.mjs` clean, 44 kernel tests and 23 frontend deploy tests passing.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
