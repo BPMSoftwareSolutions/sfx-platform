@@ -1045,21 +1045,93 @@ several minutes, while the estate's own reads answered normally (`read-declared-
 declarations) and Live preview went on running the project. The project store is refusing, and the
 generation cannot be read until it stops.
 
+## A picture and a file: what the page answers, and why neither scenario is proved
+
+`take-picture` and `read-file` still have no fixture, and a fixture is not what either of them needs.
+Both were asked for and both were run; this is what came back, and what each one actually waits on.
+
+### The runs
+
+The application's own `walk` host, in the signed-in browser, asked on Foundry for a picture after a
+press, and then for a file:
+
+| The step asked for | `offered` | `done` | What the host said | Steps answered |
+| --- | --- | --- | --- | --- |
+| `{"does":"picture"}` | `false` | `false` | *A page cannot take a picture of another page. The person watching sees it instead.* | 2 of 3 — the press before it, then this |
+| `{"does":"read","name":"input:ask"}` | `false` | `false` | *A page cannot read a file from the person's disk.* | 2 of 3 |
+
+Each walk ends `NOT_OFFERED`, names the step that did not come, and stops there. A fixture whose
+outcome is a refusal does not prove a scenario whose Then is *"I have the picture"* or *"I have the
+file's whole text"*.
+
+### What each one waits on, and they are not the same thing
+
+**`take-picture` waits on a provider.** A page has no way to picture another page: the DOM of a
+same-origin window can be read, but nothing in a browser renders it to an image from inside another
+page. This is the walk's own answer, not a gap in the feature, and it is the same provider `fresh`
+and `desktop` wait on — [one that drives a browser from outside the page](#the-walk-port-cant-walk-a-page).
+Until that exists, the honest answer for a picture is the one the host gives.
+
+**`read-file` waits on a decision, and the feature has already made it.** The host reads the step as
+a file on the person's disk. The feature does not say that:
+
+> Given **the screen offers the file** the walk names
+> … I have the file's whole text, in the answer and nowhere else
+
+A file on a person's disk is not offered by a screen. By the feature, a read names a control the
+screen offers and comes back with the whole text it holds — which a page can do, and which the
+`fill` step already does in the other direction. **The host is wrong here, and the repair is small:**
+read the named control the way `fill` finds it, and answer its whole text.
+
+It is not made in this change, because **a repair with no fixture is not a repair**, and this
+application offers nowhere to take one from. Every control that holds text on a clean screen was read
+back and measured:
+
+- Project code's Build screen, with the feature open: **one** control holds a file, `input:build-feature`,
+  and it holds 32913 characters — this very feature. A fixture of this feature cannot hold this
+  feature, and the circuit beside it is generated from it, so both are self-referential.
+- The API catalogue's first screen: 23 controls hold text, **none** of them over 300 characters and
+  none a field or a document.
+- Foundry's Inspect view: the only field is the agent's dock, `input:ask`, and it is empty.
+
+So the work for `read-file` is, in order: a screen of this application that offers a small file, then
+the host repair, then the fixture. Naming that is the deliverable here, not a passing refusal.
+
+### What was proved instead
+
+`step-not-made` — *"Name a field, file or picture that did not come"* — is the scenario those two runs
+do prove, and it is now the scenario they are kept under. Its Then is exactly what they answered:
+
+> Then I see which one, and the walk is not said to be made
+> And nothing after it was pressed, and every step before it comes back
+
+Two fixtures, **A picture the page cannot take** and **A file the page cannot read**, each holding
+what the host answered. They pin today's behaviour in the canonical feature, where it is read by the
+kernel and by the estate's declaration, so if either step starts working the cases fail and say so.
+
+### A third thing the runs showed
+
+The host carries a reason for a step it could not make — `step.says`, the two sentences in the table
+above — and **`walk-a-page-result.v1` has no place for it.** A press in the answer names `control`,
+`offered`, `done`, `at`, `controls`, `words`, `does`, `text` and `picture`. The reason is dropped
+between the provider and the answer, so a person is told *which* step did not come and never *why*.
+That is a clause the feature does not have yet, and it is worth one.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
 `check-what-changed`, which ran every case the change reaches:
 
 ```
-status HELD · walk-a-page 14 cases, 0 failed
+status HELD · walk-a-page 16 cases, 0 failed
 ```
 
-Fourteen cases hold across twelve scenarios. `take-picture`, `read-file` and
-`step-not-made` have none. Three of the fourteen are recorded rather than authored: the
-`NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the page
-has not got, and the two Foundry cases above hold what the `walk` host answered in the signed-in
-browser. The other eleven were written with the feature, so they show the rules hold, not that the
-host does.
+Sixteen cases hold across thirteen scenarios. `take-picture` and `read-file` have none,
+and the section above says what each waits on. Five of the sixteen are recorded rather than authored:
+the `NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the page
+has not got, and the four Foundry cases hold what the `walk` host answered in the signed-in browser —
+two walks that were made, and two steps the page could not make. The other eleven were written with
+the feature, so they show the rules hold, not that the host does.
 
 **The checks run once Node 24 is on the path.** `tools/page-circuits/reads.mjs` imports
 `registerHooks` from `node:module` to note what each check reads, and `node` on this machine's path
@@ -1119,11 +1191,11 @@ capability did not change that. Playwright also starts programs of its own from 
    refused at `asked` now, with its own reason, and nothing is opened — the section above. One of
    the review's points is not closed: `fresh`, `desktop`, pictures and files still wait on a
    provider that drives a browser from outside the page.
-4. **Fixtures for the three scenarios that still have none** — `take-picture`, `read-file` and
-   `step-not-made`. `fill-field` and `browser-i-name` are **done** — the section above: both are
-   walked on SideFX Foundry, a screen of this application that holds nobody's data. `take-picture`
-   and `read-file` a page cannot do at all, so each case is the host's refusal and none of them ends
-   in a success; naming what a walk may ask a page for is the work, not a fixture.
+4. **`take-picture` and `read-file` are the two scenarios still unproved**, and neither
+   waits on a fixture — the section above has both runs. A picture waits on the provider that drives a
+   browser from outside the page. A read waits on a screen of this application that offers a small
+   file, then a small repair to the host, which reads the step as the person's disk where the feature
+   says the screen offers the file. `fill-field`, `browser-i-name` and `step-not-made` are **done**.
 5. ~~**Bring the estate's declaration back in step with the feature.**~~ **Done** — the section
    above. The repository holds the rule that writes it from the feature's own circuit and a check
    that fails when the two disagree, and the revision is declared and run on staging. Its `walked`
