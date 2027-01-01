@@ -1228,6 +1228,160 @@ Two things this does not settle:
   estate binds `sfx-application-walk-port.v1`, which cannot drive a browser at all, so a read asked for
   through the declared capability never reaches a screen to read.
 
+## The run, read on its own circuit in Run analysis
+
+The second of the ticket's seven checks asks for a live run opened on its own circuit in Run
+analysis, with the provider observed and never *Unmatched or missing*. It had never been made. It
+has now, on the signed-in staging app, release `21562edd`.
+
+**Finding the run.** `/circuit/run-analysis` opens on Runs · All history, 516 controls, the identity
+database in the tree. Searching `walk-a-page` finds nothing: the search matches a run's id, not its
+capability. Searching `36bb163b` finds one row:
+
+```
+2027-01-01 20:04:56.513 Z · 36bb163b · — · sidney · walk-a-page · Completed · — · Whole · 2.68 s · —
+```
+
+`open:36bb163b-b4ab-171d-2572-4c6032670ebe:run` opens it at `?run=<id>`, 1001 controls, `619 events
+· 16 chunks`, evidence **Whole**.
+
+**Its circuit.** The run's own circuit draws every operation of the declaration with what it did:
+
+| Part | State | Took |
+| --- | --- | --- |
+| `part:operation:asked` | Completed | 48 ms |
+| `part:operation:walked` | Completed | 5.4 ms |
+| `part:operation:answer` | Completed | 131 ms |
+
+5.4 ms is the same 5.422 ms the CLI reported for the walk step when the run was made, reached here
+through the page rather than the command line.
+
+**The provider, observed.** Pressing a part opens its lens beneath the circuit: what the declaration
+obliges on one side, what was observed on the other, and the cell's whole testimony. For `walked`:
+
+```json
+{ "operation": "walked", "kind": "other", "slot": null, "provider": null, "calls": null }
+```
+
+— and against it, cursor 204:
+
+```json
+{ "cellId": "cell:mechanic:walk-a-page.walked", "disposition": "completed",
+  "outcomeVariant": "SUCCESS", "durationMilliseconds": 5.422058999538422,
+  "providerProfileId": "sfx-application-walk" }
+```
+
+![The walked step's provider, on the run's own circuit in Run analysis](evidence/2027-01-01/walk-a-page-run-analysis-provider.png)
+
+The other two steps read the same way. `asked`, cursor 202: declared
+`"provider": "sda-authority-transformation-port.v1"`, observed `providerProfileId:
+"sda-semantic-value-graph-provider.v1"`, `SUCCESS`. `answer`, cursor 614: the same provider, and
+
+```json
+{ "outcomeContractId": "walk-a-page-result.v1", "outcomeVariant": "NO_BROWSER",
+  "disposition": "completed" }
+```
+
+So the run ends at a **declared outcome of `walk-a-page-result.v1`**, and every step **names the
+provider that answered it**. Nothing reads *Unmatched or missing*. **Check 2 holds.**
+
+### What it costs to read, and two things the page does not carry
+
+None of this is a blocker, and none of it was asked for by this ticket. It is written down because
+the next person reading a run will meet it.
+
+- **The view redraws while it loads.** 619 events arrive in 16 chunks, and the operations tree is
+  offered, then withdrawn, then offered again. Across seven visits the same part was offered at 6 s
+  and gone at 40 s, offered on one visit and absent on the next. A press that lands before the
+  circuit's layout carries the part is simply lost: the part takes its selected look and no lens
+  opens, with nothing to say the press went nowhere.
+- **Walk A Page cannot read this page reliably.** It presses once, after a fixed `settle`, and a
+  control that is not there is `NOT_OFFERED` — which is the true answer, but on a page that redraws
+  it is a race, not a reading. Pressing until the screen settles is a clause the capability does not
+  have and was not asked for. It is the first real case for one.
+- **The Runs grid's Outcome cell is empty** for this run — drawn as absence, which is right if the
+  grid's read does not carry it — while the run's own lens names `NO_BROWSER` two panels away.
+- **The declaration side of `walked` is blank**: `kind "other"`, `slot null`, `provider null`. The
+  lens reads `slot` and `provider` from the declared operation, and a port binding carries
+  `providerId` and `dependency` instead. The observed side names the provider, so nothing is lost
+  here; the declared column is the one that says nothing.
+
+### Read again in SQL, where it took one query
+
+The same workspace the API catalogue and Run analysis share (`/circuit/api-catalogue?view=sql`,
+**Execute**, `execute-estate-sql`) reads the identity database directly. Every run of this capability
+and the outcome it reached, in one statement:
+
+| run | status | contract | trace complete | cursors |
+| --- | --- | --- | --- | --- |
+| `36bb163b-b4ab-171d-2572-4c6032670ebe` | `NO_BROWSER` | `walk-a-page-result.v1` | 1 | 619 |
+| `2b91c0e6-b0a0-5d72-f65f-410e7662a680` | `REFUSED` | `walk-a-page-result.v1` | 1 | 619 |
+| `f337cc36-8664-5350-8ed5-996b9f81dd47` | `REFUSED` | `walk-a-page-result.v1` | 1 | 547 |
+| `82b5858b-0130-f269-0856-2a14e599f2da` | `NO_BROWSER` | `walk-a-page-result.v1` | 1 | 631 |
+| `4352a39b-99ba-f0d2-665b-b30dec2c0341` | `REFUSED` | `walk-a-page-result.v1` | 1 | 614 |
+
+```sql
+SELECT TOP 5 r.run_id, r.capability_id, JSON_VALUE(c.output_json, '$.status') AS status,
+       JSON_VALUE(c.output_json, '$.contractId') AS contract, c.trace_complete, c.latest_cursor
+FROM evidence.run r JOIN evidence.run_completion c ON c.run_id = r.run_id
+WHERE r.capability_id = 'walk-a-page' ORDER BY r.admitted_at DESC
+```
+
+So **the outcome is kept**, on every run, in `evidence.run_completion.output_json`. The Runs grid's
+empty Outcome cell is its own read, not an absence in the database. `evidence.run` carries
+`run_id, principal_id, session_id, capability_id, namespace_id, writer_id, admitted_at,
+flight_recording_id` and no outcome of its own.
+
+Two things about the workspace, for whoever uses it next. A statement whose result is large enough
+is refused with `execute-estate-sql did not run: HTTP_502. Nothing changed.` — an unbounded
+`INFORMATION_SCHEMA.TABLES` did it, and the same query with `TOP 60` and one projected column
+answered in 14 s. And the status bar names the database it actually used: `sfx-identity` for the
+identity reads above, `sidefx` for the estate reads below.
+
+### What the estate itself says about a browser
+
+The ticket recorded that no declared dependency visible from here realizes a browser, and that no
+read available then could list them: `read-declared-identities` answers `NO_MATCH` for
+`sidefx:dependencies` and `sidefx:providers` because it lists capabilities only, and
+`sql-database-reader` threw on every statement. The workspace reads the estate database directly,
+so the catalogue can now be enumerated rather than searched.
+
+It holds **223 providers**. Every one whose id could name something that drives a browser:
+
+```sql
+SELECT TOP 40 provider_id AS id FROM model.provider
+WHERE provider_id LIKE '%walk%' OR provider_id LIKE '%browser%' OR provider_id LIKE '%chrom%'
+   OR provider_id LIKE '%playwright%' OR provider_id LIKE '%driver%'
+   OR provider_id LIKE '%application%' OR provider_id LIKE '%desktop%' OR provider_id LIKE '%page%'
+```
+
+```
+python-markdown-page-libraries-v1
+sfx-application-walk
+```
+
+Two rows, one of them a Python library. **`sfx-application-walk` is the only declared provider in
+the estate that could drive a browser**, and this is now a reading of the whole table rather than a
+paged search. Its definition:
+
+| | |
+| --- | --- |
+| Name | *Open a page of the application at its own address, wait for the control that says the screen is up, and press each named control in order* |
+| Declaration profile | `sda-platform-capability-catalog.v1` |
+| Digest | `0xC2A8F3727709D8FB027102413AE2B89EA7B0ADAA977EE6912AE8533F6C5E241A` |
+
+It is declared under the **platform capability catalogue** profile, so what realizes it is whatever
+the catalogue runs it in — and that place has no browser, which is what
+`WALK_BROWSER_NOT_REALIZED` says in the provider's own words. No declaration can put a browser
+there: a browser is a binary, the runtime kernel realizes a declared dependency in memory inside its
+own boundary, and the product contract forbids reaching one by a kernel or image change.
+
+**So the question is answered, and it was the wrong question.** A browser is not something the
+estate can be made to have. It is something the person already has, and the place to reach it is
+the client they are looking at — which is what the frontend kernel's `walk` host does for `mine`.
+What is left for `fresh`, `desktop` and a picture is not a declaration. It is the one client of
+this repository that can open a window nobody is watching and photograph it: the desktop app.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -1323,10 +1477,10 @@ capability did not change that. Playwright also starts programs of its own from 
    `UNAVAILABLE · MONGODB_REQUEST_REFUSED`, seven reads across three hours, while
    `read-declared-identities` answers `READ` with 928 declarations — so the estate and the host are
    healthy and it is the project store that is refusing.
-7. **No run of this capability has been read in Run analysis.** The second of the seven checks in
-   the ticket asks for a live run opened on its own circuit there, with its provider observed and
-   never *Unmatched or missing*. The runs exist — `2b91c0e6` and `36bb163b` on staging, and the
-   walks from Live preview — and the reading has not been made. It is the cheapest thing left.
+7. ~~**No run of this capability has been read in Run analysis.**~~ **Done** — the section
+   above. Run `36bb163b` opened on its own circuit names `sfx-application-walk` on the walk step and
+   `walk-a-page-result.v1` / `NO_BROWSER` on the answer, and the same outcome is read for every run
+   of the capability in one SQL statement. Nothing reads *Unmatched or missing*.
 
 ### Why 1 could not just be done
 
