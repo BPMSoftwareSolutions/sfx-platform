@@ -51,8 +51,45 @@ all five outcomes: `WALKED`, `NOT_OFFERED`, `NOT_READY`, `REFUSED`, `UNAVAILABLE
 | [walk-a-page.feature](evidence/2027-01-01/walk-a-page.feature) | The canonical feature: 6 scenarios, 6 fixtures |
 | [walk-a-page.sej.json](evidence/2027-01-01/walk-a-page.sej.json) | Its compiled circuit: steps `asked → walked → answer` |
 
-`sfx-application-walk-port.v1` is declared in the estate and bound in the circuit, and the Live
-preview reports the capability **Ready**.
+`sfx-application-walk-port.v1` is named by the circuit's `walked` step, and the Live preview reports
+the capability **Ready**.
+
+**Declared and run on 1 January 2027.** `walk-a-page` is declared in the estate through the
+governed `capability-from-dsl` change the installed CLI submits, from
+[walk-a-page.capability](../../tools/estate-changes/walk-a-page/walk-a-page.capability), whose step
+expressions are taken verbatim from the compiled circuit the fixtures proved. Receipt `COMMITTED`,
+document digest `sha256:2f497b0014a3925feccd7c5aca4dcbf227f6739f64f4218527e15f0871042c67`.
+
+The circuit runs end to end in the estate, and run `61687d33` names the provider of every step:
+
+| Operation | Ran for | Provider observed |
+| --- | --- | --- |
+| `walk-a-page.asked` | 15.6 ms | `sda-semantic-value-graph-provider.v1` |
+| `walk-a-page.walked` | 2.0 ms | `sfx-application-walk` |
+| `walk-a-page.answer` | 28.7 ms | `sda-semantic-value-graph-provider.v1` |
+
+**The walk port has a provider, and it answers:**
+
+```json
+{answered:false,ready:false,at:null,opened:null,steps:[],code:WALK_BROWSER_NOT_REALIZED}
+```
+
+That is the provider's own code, in the shape the `walked` step expects, and it is the same class of
+answer as the Postgres reader's `POSTGRES_CREDENTIAL_ABSENT`: the provider executes on the kernel,
+and the thing it needs is not there. Naming `providerId` and a `dependency` of
+`sidefx:dependencies/sfx-application-walk` on the binding did not change it.
+
+**A correction, and why it matters.** An earlier revision of this record said nothing stood behind
+the port. That was wrong. The first declaration bound the walk step with `config: {expression}`,
+which is what a *transformation* takes; a port binding carries no expression. The estate bound it as
+an expression cell, never resolved the port's provider, and the empty provider slot in that trace was
+read here as proof of absence. It was proof of a malformed binding. The estate's engine was never a
+constraint either: it compiled `find`, `let` and `map` into real mechanics on the first try.
+
+**What is missing is one thing: a browser realized for `sfx-application-walk`.** The SDA runtime
+kernel realizes a declared dependency in memory inside its own boundary, and a browser is a binary
+rather than a library, so it cannot be declared in the way `cpython-wheel-memory-v1` realizes a
+Python wheel. Settling that is the whole of what remains.
 
 ## The three clauses
 
