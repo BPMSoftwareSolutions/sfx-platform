@@ -1215,8 +1215,12 @@ true.
 
 ### Where it leaves the feature
 
-**Seventeen cases hold across fourteen scenarios. `take-picture` alone has none**, and it waits on the
+**Seventeen cases hold across fourteen scenarios. `take-picture` alone has none**, and it waits on a
 provider that drives a browser from outside the page, not on a fixture.
+
+> Closed since: the desktop client is that provider, and `take-picture` has a case recorded from a
+> desktop walk. Eighteen cases hold across all fifteen scenarios — see
+> [The desktop opens the walk's window](#the-desktop-opens-the-walks-window-and-takes-the-picture).
 
 Two things this does not settle:
 
@@ -1382,21 +1386,146 @@ the client they are looking at — which is what the frontend kernel's `walk` ho
 What is left for `fresh`, `desktop` and a picture is not a declaration. It is the one client of
 this repository that can open a window nobody is watching and photograph it: the desktop app.
 
+## The desktop opens the walk's window, and takes the picture
+
+`fresh`, `desktop` and a picture of the screen all waited on the same thing: somewhere a browser
+could be had that is not the page the walk was asked from. The estate cannot be that place, and the
+section above settles why. The client the person is already looking at can.
+
+### First, what the desktop client actually did
+
+Not reasoned from the code — run. The same probe, the walk host called from a real press in a page
+of each client, asking for `mine` on `/circuit/estate-foundry`:
+
+| Client | Answer |
+| --- | --- |
+| Web, staging `21562edd` | `answered: true, ready: true`, seven controls offered, the walk made |
+| Desktop, from this checkout | `{"answered":false,"ready":false,"code":"WALK_WINDOW_REFUSED"}` |
+
+So **Walk A Page did not work in the desktop client at all** — not `fresh`, not `desktop`, not even
+the browser the page was already in. `desktop/src/main.mjs` gives every window
+`setWindowOpenHandler(… return { action: 'deny' })`, so `window.open` answers null there and always
+did. A page of the desktop may not open a window; only the client may.
+
+### What it does now
+
+The desktop opens the walk's window itself, over the bridge it already has
+(`window.sidefx.walk` → `desktop:walk`). `desktop` shows the window where the person watches it;
+`fresh` renders it off the screen, where nobody does. Either can be photographed, because whoever
+opened a window can photograph it — `webContents.capturePage()`, straight into the answer as the
+contract already describes it, *the screen as it stood, a PNG in base64*.
+
+Three things hold it inside its boundary:
+
+- **The walked window is never one of the app's own.** It is not added to `windows`, and the bridge
+  already refuses any caller that is not in that set, so a walked page cannot ask for a walk, a new
+  tab, the session or a dialog. It opens no windows of its own and navigates nowhere but this
+  application's pages.
+- **The walk keeps nothing and the window outlives it by nothing.** The handler destroys it in its
+  `finally`, whatever happened.
+- **The steps are not written twice.** `walkStep` and `walkOffering` are exported from the frontend
+  kernel's own `hosts.js`: the page calls them on the window it opened, and the desktop asks the
+  walked window to run the same two on itself. One rule decides what a control is, what a fill must
+  hold and what a read answers, wherever the walk happens.
+
+### A read no longer answers a password
+
+A walked screen can hold a password field, and `read` answered `el.value` for any field at all. A
+walk's answer is read by whoever asked for it, agents and models among them, and the platform's
+standing rule is that nothing they see holds a secret's value. A read of a password field now
+answers nothing and stops the walk, saying *A password is the person's own. A walk never reads one
+back.* — which is the `step-not-made` shape the feature already has for a file that does not come.
+
+### Proved on runs, in both clients
+
+In the desktop client, each browser a request may name, walking Foundry with a press, a picture and
+a press:
+
+| `browser` | `ranIn` | Steps | Picture |
+| --- | --- | --- | --- |
+| `mine` | `mine` | 3 of 3 done | PNG, 208,448 base64 characters |
+| `desktop` | `desktop` | 3 of 3 done | PNG, 208,476 base64 characters |
+| `fresh` | `fresh` | 3 of 3 done | PNG, 209,088 base64 characters |
+
+Each picture was written out and looked at: a real screen, the Foundry Inspect view as it stood.
+
+The web client is unchanged, checked twice — first on this checkout's own image at a local gateway,
+then on staging once the release went out:
+
+| `browser` | Answer |
+| --- | --- |
+| `mine` | Walked, and the picture step comes back not made: *A page cannot take a picture of another page. The person watching sees it instead.* |
+| `desktop` | `WALK_BROWSER_NOT_REALIZED` |
+| `fresh` | `WALK_BROWSER_NOT_REALIZED` |
+
+**Which browser a walk can have depends on the client it was asked from.** That is not a gap; it is
+what the feature says — *where that browser cannot be had it says so and presses nothing*.
+
+**Served.** Staging is at release `bea05257`, and `/circuit/kernel/js/hosts.js` comes back 28,085
+bytes, `sha256:0e84a0a3793ba4b59154588fe5a9d93bbc0cac5ade16e4fb01d8c3eaa0ac056d` — exactly the
+digest pinned in the twenty-seven files and proved by `parity.mjs` on a real kernel run.
+
+### Every scenario is proved
+
+`take-picture` has a case at last, recorded from a desktop walk, and the circuit was written from
+the feature by the rule (`press.mjs --write walk-a-page`), never by hand.
+
+```
+status HELD · walk-a-page 18 cases, 0 failed
+```
+
+**Eighteen cases hold across all fifteen scenarios, and the circuits check names none as unproven**
+for the first time.
+
+| Check | Result |
+| --- | --- |
+| `circuits.test.mjs` | 34 pass, 0 fail · walk-a-page 18 cases, nothing unproven |
+| `kernel/*.test.mjs` | 44 pass, 0 fail |
+| `deploy/frontend/*.test.mjs` | 23 pass, 0 fail |
+| `declaration.test.mjs` | 26 pass, 0 fail — the estate's declaration is still in step with the feature |
+| `parity.mjs` | both modules *same* on their mend revisions, real headless Chromium |
+| `sources.mjs`, `fixtures.mjs` | 4 and 10 sources; 6 and 13 fixtures, every one held through the kernel |
+| desktop `test/cli.mjs` | PASS |
+| desktop `frame.test.mjs` + `shell-parity.test.mjs` | 11 pass, 0 fail |
+| desktop `test/desktop.mjs` | `result: PASS`, 43 screens |
+
+### Two costs, named
+
+- **The `take-picture` case is 215 KB**, because a picture of a 1440×900 screen is, and a fixture
+  holds what the run answered rather than a shape of it. The feature went from 33 KB to 253 KB.
+  The circuits check still runs in 3.7 s, so nothing is broken by it; it is simply the largest
+  fixture in the repository by an order of magnitude.
+- **`check-what-changed` picked no checks for this change**, though `hosts.js` changed and several
+  checks read it. Its records for all 233 known checks were written by an earlier run under the
+  Node 20 on this machine's path, where every check answers the same `registerHooks` `SyntaxError`
+  before reading anything — so the reads it remembers are empty and nothing matches. It still ran
+  the feature's own cases and reported `HELD`. The suites above were run directly instead. The
+  records clear themselves the first time each check runs under Node 24.
+
+### What is not proved here
+
+The walk was made in the desktop client from a page, by the host, on a real run. It was **not**
+made from Project code's Live preview *in the desktop*, which is where an engineer would type a
+request naming `desktop` and watch the picture come back. That needs a desktop client signed in to
+the workspace, and the harness launches one with a fresh profile and no session. It is the person's
+sign-in, not a missing capability: every page of the walk above drew and answered.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
 `check-what-changed`, which ran every case the change reaches:
 
 ```
-status HELD · walk-a-page 17 cases, 0 failed
+status HELD · walk-a-page 18 cases, 0 failed
 ```
 
-Seventeen cases hold across fourteen scenarios. `take-picture` alone has none, and it waits on a
-provider, not a fixture. Six of the seventeen are recorded rather than authored:
+Eighteen cases hold across all fifteen scenarios, and none is named as unproven. Seven of the
+eighteen are recorded rather than authored:
 the `NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the page
-has not got, and the five Foundry cases hold what the `walk` host answered in the signed-in browser — three walks
-that were made, a picture the page cannot take and a file the screen does not offer. The other eleven
-were written with the feature, so they show the rules hold, not that the host does.
+has not got; five hold what the `walk` host answered in the signed-in web browser — three walks that
+were made, a picture the page cannot take and a file the screen does not offer; and the seventh holds
+what it answered in the desktop client, where a picture can be taken. The other eleven were written
+with the feature, so they show the rules hold, not that the host does.
 
 **The checks run once Node 24 is on the path.** `tools/page-circuits/reads.mjs` imports
 `registerHooks` from `node:module` to note what each check reads, and `node` on this machine's path
@@ -1453,13 +1582,15 @@ capability did not change that. Playwright also starts programs of its own from 
    the page refuses is no longer offered, a step that did not do what was asked stops the walk
    before the next effect, the answer keeps every step it made, and the estate no longer reaches the
    provider for a refused request. An external origin is
-   refused at `asked` now, with its own reason, and nothing is opened — the section above. One of
-   the review's points is not closed: `fresh`, `desktop`, pictures and files still wait on a
-   provider that drives a browser from outside the page.
-4. **`take-picture` is the one scenario still unproved**, and it waits on the provider that drives a
-   browser from outside the page, not on a fixture. `read-file` is **done** — the host read the step as
-   the person's disk where the feature says the screen offers the file, and that is repaired and proved
-   on a real walk. `fill-field`, `browser-i-name` and `step-not-made` are **done** too.
+   refused at `asked` now, with its own reason, and nothing is opened — the section above. The review's last open
+   point — `fresh`, `desktop`, pictures and files waiting on a provider that drives a browser from
+   outside the page — is closed too: the desktop client is that provider.
+4. ~~**`take-picture` is the one scenario still unproved.**~~ **Done** — the section above. The
+   provider that drives a browser from outside the page is the desktop client, which opens the
+   walk's window itself and photographs it. Every scenario of the feature is proved: 18 cases hold
+   and the circuits check names none as unproven. `fresh`, `desktop` and a picture are realized
+   there, and the web still answers `WALK_BROWSER_NOT_REALIZED` for the two browsers it has not got,
+   which is what the feature says it should.
 5. ~~**Bring the estate's declaration back in step with the feature.**~~ **Done** — the section
    above. The repository holds the rule that writes it from the feature's own circuit and a check
    that fails when the two disagree, and the revision is declared and run on staging. Its `walked`
@@ -1467,8 +1598,8 @@ capability did not change that. Playwright also starts programs of its own from 
    declaration are allowed, and it stands until something in the estate can drive a browser.
 6. **The saved project carries its own copy, and it is behind again.** Generation 12's feature was
    byte-identical to this checkout when it was brought up to date and walked from Live preview on
-   staging — the section above. Five cases have been added here since: the two Foundry cases, the
-   two `step-not-made` cases and `read-file`. Nothing keeps the two in step by itself, and the
+   staging — the section above. Six cases have been added here since: the two Foundry cases, the
+   two `step-not-made` cases, `read-file` and the desktop's `take-picture`. Nothing keeps the two in step by itself, and the
    thing to know is that a project has a draft and a kept version: the draft follows the engineer,
    and the version is kept only when they pause after a save, so the IDE can show one feature while
    everyone else opens another.
