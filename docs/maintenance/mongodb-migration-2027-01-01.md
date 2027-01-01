@@ -45,12 +45,21 @@ provider calls going to staging:
 {"sourceEstate":"sfx-estate-database","namespaceId":"sidefx:capabilities",
  "capabilityId":"adapt-job-market-intelligence-evidence",
  "expectedRevision":"sha256:525ff629eb9301ee0571ba0fdf966ec5ae67ee6dbfc81eb312d14746888a3560",
- "target":"sfx-project-store-mongodb","project":"mongo-migrate-6aec2013"}
+ "target":"sfx-project-store-mongodb","person":"<the signed-in person's principal id>",
+ "project":"mongo-migrate-6aec2013"}
 ```
 
 The circuit visited `pinned → source → graph → checked → kept → found →
-answer`. Every digest in its answer was read back from the run, not written by
-hand, and every one agrees with what the pilot recorded on 26 December 2026:
+answer → MIGRATED`, with `wrote` `KEPT`, `readBack` true and `bytes` 13,462.
+MongoDB holds the declaration at
+`<person>/mongo-migrate-6aec2013/estate.capability.declaration/sha256:ec8e375391a2…`.
+Sent again unchanged, the same circuit answered `ALREADY_HELD` with `wrote`
+`REUSED`, the same readback and the same 13,462 bytes: **the repeat does not
+duplicate the revision**. One capability wrote the bytes and a different one
+read them back.
+
+Every digest in the answer was read back from the run, not written by hand, and
+every one agrees with what the pilot recorded on 26 December 2026:
 
 | What the answer carried | Value | What the pilot names |
 | --- | --- | --- |
@@ -66,8 +75,9 @@ The estate read behind it is run `b95ed03f-34cb-b897-4285-4cf359fe0510`:
 `sha256:c8272715bdc7f028868bff4de6c58a8f7864a14d43935d08507cf5cbeaf4c158`,
 with `catalogCount` 929, `matchingCount` 1 and `returnedCount` 1. An earlier
 read of the same declaration is run `91d94f18-c6be-42d1-2460-c00474e134fb`.
-The readback is run `4cefc485-5caf-4ff4-f98d-26973aac4ae4`:
-`read-mongodb-document`, 17 of 17 steps, terminal `REFUSED`.
+Run `4cefc485-5caf-4ff4-f98d-26973aac4ae4` is `read-mongodb-document` refusing a
+well-formed but wrong caller, 17 of 17 steps, terminal `REFUSED` — the correct
+refusal, kept here because it is what the caller check is for.
 
 Checked separately against the pilot's own bytes: the graph is 13,462 bytes and
 digests to `ec8e375391a2…`, holds four scenarios, eight directional
@@ -75,22 +85,39 @@ relationships on `job-market-intelligence-adapter-record.v1` and four execution
 authorities; the fixtures are 6,585 bytes, digest `f0dfef28de3e…`, and name five
 root fixtures. That is what the issue asks to be reconciled, and it reconciles.
 
-## What stops the keep
+## Who the caller is, and where an engineer finds it
 
 `mongodb-document-store` takes `person` in its request, held to thirty-six
 characters of hexadecimal and dashes, and its declared check confirms it
 independently against the principal of the run making the call. The sibling
 capability states the rule plainly: *"The caller is the person whose run the API
-host recorded before it started. No request can name one."* So the value is not
-the engineer's to choose, and nothing the product shows gives it to them —
-Run analysis shows the principal's identifier (`sidney`) in **On behalf of**,
-not the `principal_id` the store compares. With a well-formed but wrong id the
-whole circuit runs and the readback refuses, which is the correct refusal.
+host recorded before it started. No request can name one."* So the request must
+name the principal's id, not its identifier: Run analysis shows the identifier
+in **On behalf of**, and a well-formed but wrong id runs the whole circuit and
+is refused at the readback.
 
-Until that id is supplied the keep cannot be made, and with it everything
-downstream of the keep — publication and activation in MongoDB, the cold
-invocation with the source estate unreachable, and recovery — is untested.
-Nothing above claims otherwise.
+The id is read in the API catalogue's SQL workspace
+(`/circuit/api-catalogue?view=sql`), which is how an engineer answers this for
+themselves. Choose **Identity SQL**, then:
+
+```sql
+SELECT TOP (20) * FROM [identity].[principal];
+```
+
+`identity` is a reserved word, so the brackets are required — without them the
+workspace answers `Msg 156 · Incorrect syntax near the keyword 'identity'`. The
+table gives `principal_id`, `realm`, `identifier` and `active`; the row whose
+`identifier` matches **On behalf of** carries the id the store compares. Run
+analysis's own SQL pane does not answer this: it has no database selected
+(`sfx-identity — No session`) and returns no rows.
+
+## What is still untested
+
+Publication and activation of the migrated revision in MongoDB, the cold
+invocation with the source estate unreachable, and withdrawal of the first
+selection. The declaration is held as a document in MongoDB and read back from
+it; nothing here claims it has been *selected* there, or that anything has yet
+executed from it.
 
 ## Findings
 
@@ -113,7 +140,8 @@ Nothing above claims otherwise.
 4. **`verify-circuit-coverage` is not declared**, so Check coverage cannot run:
    the inspector answers `{"Need":"cover","Met by":["verify-circuit-coverage"]}`.
 5. **`mongodb-document-store` admits only `keep` and `read`** in `operation`.
-   There is no caller operation to ask it who it thinks is asking.
+   There is no caller operation to ask it who it thinks is asking, so an
+   engineer reads the principal in the SQL workspace instead.
 
 Findings 1 and 2 are closed by `729bc017` and `c742f6e4`, each with a scenario
 in `live-circuit/circuit/agent/frontend/scenario-evidence.test.mjs`, both served
