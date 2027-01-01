@@ -79,6 +79,8 @@ Choose the estate capability workflow by what the caller needs.
   what is declared for the migration, what a live run proves today, and how the capability is verified.
 - [Walk A Page, and shared tools in SEJ](maintenance/walk-a-page-2027-01-01.md) names the thirteen
   throwaway drivers one shared capability replaces, and what a live request through it answers today.
+- [Migrate an estate capability to MongoDB](maintenance/mongodb-migration-2027-01-01.md) records the
+  reusable migrator, the digests a live run reconciles against the pilot, and what stops the keep.
 
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
 is a defect in the guide.
