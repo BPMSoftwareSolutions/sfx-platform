@@ -1,0 +1,74 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/walk-a-page-request.v1.json",
+ "title": "Walk a page of the application and see what each press showed: what is asked",
+ "description": "What is given when I ask for the page to be walked.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "address",
+  "ready",
+  "presses",
+  "settle"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walk-a-page-request.v1"
+  },
+  "address": {
+   "type": "string",
+   "minLength": 0,
+   "maxLength": 2048,
+   "description": "The page's own address in the application, with everything it names."
+  },
+  "ready": {
+   "type": "string",
+   "minLength": 0,
+   "maxLength": 200,
+   "description": "The control whose presence says the screen is up and may be pressed."
+  },
+  "presses": {
+   "type": "array",
+   "maxItems": 32,
+   "items": {
+    "type": [
+     "string",
+     "object"
+    ],
+    "minLength": 1,
+    "maxLength": 200,
+    "additionalProperties": false,
+    "required": [
+     "does"
+    ],
+    "properties": {
+     "does": {
+      "type": "string",
+      "enum": [
+       "fill",
+       "picture",
+       "read"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 200000
+     }
+    }
+   },
+   "description": "What to do, in order. A name alone is a control to press. Anything else says what it does: fill a field with text, take a picture, or read a file."
+  },
+  "settle": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 180,
+   "description": "Seconds to let each press settle before the screen is read."
+  }
+ }
+}

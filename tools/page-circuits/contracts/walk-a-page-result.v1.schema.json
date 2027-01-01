@@ -1,0 +1,124 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/walk-a-page-result.v1.json",
+ "title": "Walk a page of the application and see what each press showed: what it came to",
+ "description": "The walk opens one address, waits for the control that says the screen is up, and presses each control in the order it is named. It presses nothing before that control is there, so no press lands on the wrong page. After each press it reads back the controls the screen then offers and the words it shows. Between presses it can fill a named field, take a picture of the screen and read a named file. What the screen does not offer stops the walk and is named, with the controls it did offer. Pictures and text come back in the answer. The walk decides nothing and keeps nothing.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "why",
+  "address",
+  "ready",
+  "at",
+  "opened",
+  "presses",
+  "notOffered"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walk-a-page-result.v1"
+  },
+  "status": {
+   "enum": [
+    "WALKED",
+    "NOT_OFFERED",
+    "NOT_READY",
+    "REFUSED",
+    "UNAVAILABLE"
+   ]
+  },
+  "why": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "What the request must name, where it was refused."
+  },
+  "address": {
+   "type": "string"
+  },
+  "ready": {
+   "type": "string"
+  },
+  "at": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The address the screen stood at when it came up."
+  },
+  "opened": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The controls the screen offered and the words it showed when it came up."
+  },
+  "presses": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "control",
+     "offered",
+     "controls",
+     "words"
+    ],
+    "properties": {
+     "control": {
+      "type": "string"
+     },
+     "offered": {
+      "type": "boolean"
+     },
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "controls": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "words": {
+      "type": "string"
+     },
+     "does": {
+      "enum": [
+       "press",
+       "fill",
+       "picture",
+       "read"
+      ]
+     },
+     "text": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "What the field holds once it is filled, or the whole text of the file."
+     },
+     "picture": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The screen as it stood, a PNG in base64."
+     }
+    }
+   }
+  },
+  "notOffered": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The step that was not made, with the controls the screen did offer."
+  }
+ }
+}

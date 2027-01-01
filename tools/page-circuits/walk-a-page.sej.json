@@ -1,0 +1,596 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/walk-a-page.sej.json",
+ "feature": "tools/page-circuits/features/walk-a-page.feature",
+ "module": {
+  "sources": {
+   "walk-a-page": {
+    "id": "walk-a-page",
+    "intent": "The walk opens one address, waits for the control that says the screen is up, and presses each control in the order it is named. It presses nothing before that control is there, so no press lands on the wrong page. After each press it reads back the controls the screen then offers and the words it s",
+    "given": [
+     {"name":"address","type":"string","schema":{"type":"string","minLength":0,"maxLength":2048}},
+     {"name":"ready","type":"string","schema":{"type":"string","minLength":0,"maxLength":200}},
+     {
+      "name": "presses",
+      "type": "array",
+      "schema": {
+       "type": "array",
+       "maxItems": 32,
+       "items": {
+        "type": ["string","object"],
+        "minLength": 1,
+        "maxLength": 200,
+        "additionalProperties": false,
+        "required": ["does"],
+        "properties": {
+         "does": {"type":"string","enum":["fill","picture","read"]},
+         "name": {"type":"string","minLength":1,"maxLength":400},
+         "text": {"type":"string","maxLength":200000}
+        }
+       }
+      }
+     },
+     {"name":"settle","type":"integer","schema":{"type":"integer","minimum":1,"maximum":180}}
+    ],
+    "steps": [
+     {
+      "name": "asked",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "vague": {
+         "op": "find",
+         "from": {
+          "op": "filter",
+          "from": {"op":"path","path":"presses"},
+          "as": "p",
+          "where": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":""}},"right":{"op":"literal","value":"object"}}
+         },
+         "as": "p",
+         "where": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"p","path":"does"},"right":{"op":"literal","value":"fill"}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":"name"}},"right":{"op":"literal","value":"null"}},
+            "then": {"op":"literal","value":true},
+            "else": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":"text"}},"right":{"op":"literal","value":"null"}}
+           },
+           "else": {"op":"literal","value":false}
+          },
+          "then": {"op":"literal","value":true},
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","from":"p","path":"does"},"right":{"op":"literal","value":"read"}},
+           "then": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":"name"}},"right":{"op":"literal","value":"null"}},
+           "else": {"op":"literal","value":false}
+          }
+         }
+        },
+        "why": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"address"}},"right":{"op":"literal","value":0}},
+         "then": {"op":"literal","value":"Name the address of the page."},
+         "else": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"ready"}},"right":{"op":"literal","value":0}},
+          "then": {"op":"literal","value":"Name the control that says the screen is up."},
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"vague","path":""}},"right":{"op":"literal","value":"object"}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","from":"vague","path":"does"},"right":{"op":"literal","value":"fill"}},
+            "then": {"op":"literal","value":"A fill needs the field's name and its text."},
+            "else": {"op":"literal","value":"A read needs the file's name."}
+           },
+           "else": {"op":"literal","value":null}
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "opens": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"why","path":""}},"right":{"op":"literal","value":"null"}},
+          "then": {"op":"literal","value":"YES"},
+          "else": {"op":"literal","value":"NO"}
+         },
+         "why": {"op":"path","from":"why","path":""},
+         "address": {"op":"path","path":"address"},
+         "ready": {"op":"path","path":"ready"},
+         "presses": {"op":"path","path":"presses"},
+         "settle": {"op":"path","path":"settle"}
+        }
+       }
+      }
+     },
+     {
+      "name": "walked",
+      "provider": "sfx-application-walk-port.v1",
+      "when": {"op":"equals","left":{"op":"path","path":"asked.opens"},"right":{"op":"literal","value":"YES"}},
+      "expression": {
+       "op": "object",
+       "fields": {
+        "address": {"op":"path","path":"asked.address"},
+        "ready": {"op":"path","path":"asked.ready"},
+        "presses": {"op":"path","path":"asked.presses"},
+        "settle": {"op":"path","path":"asked.settle"}
+       }
+      }
+     },
+     {
+      "name": "answer",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "saw": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"walked.steps"}},"right":{"op":"literal","value":"array"}},
+         "then": {"op":"path","path":"walked.steps"},
+         "else": {"op":"array","items":[]}
+        },
+        "each": {
+         "op": "map",
+         "from": {"op":"path","path":"asked.presses"},
+         "as": "p",
+         "value": {
+          "op": "object",
+          "fields": {
+           "does": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":""}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"literal","value":"press"},
+            "else": {"op":"path","from":"p","path":"does"}
+           },
+           "name": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":""}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"path","from":"p","path":""},
+            "else": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":"name"}},"right":{"op":"literal","value":"string"}},
+             "then": {"op":"path","from":"p","path":"name"},
+             "else": {"op":"path","from":"p","path":"does"}
+            }
+           },
+           "text": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"p","path":""}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"literal","value":null},
+            "else": {"op":"path","from":"p","path":"text"}
+           },
+           "saw": {
+            "op": "find",
+            "from": {
+             "op": "filter",
+             "from": {"op":"path","from":"saw","path":""},
+             "as": "s",
+             "where": {"op":"equals","left":{"op":"path","from":"sIndex","path":""},"right":{"op":"path","from":"pIndex","path":""}}
+            },
+            "as": "s",
+            "where": {"op":"literal","value":true}
+           }
+          }
+         }
+        },
+        "undone": {
+         "op": "find",
+         "from": {"op":"path","from":"each","path":""},
+         "as": "e",
+         "where": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"e","path":"saw"}},"right":{"op":"literal","value":"null"}},
+          "then": {"op":"literal","value":true},
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","from":"e","path":"does"},"right":{"op":"literal","value":"fill"}},
+            "then": {
+             "op": "equals",
+             "left": {"op":"equals","left":{"op":"path","from":"e","path":"saw.text"},"right":{"op":"path","from":"e","path":"text"}},
+             "right": {"op":"literal","value":false}
+            },
+            "else": {"op":"literal","value":false}
+           },
+           "then": {"op":"literal","value":true},
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"path","from":"e","path":"does"},"right":{"op":"literal","value":"read"}},
+             "then": {
+              "op": "equals",
+              "left": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"e","path":"saw.text"}},"right":{"op":"literal","value":"string"}},
+              "right": {"op":"literal","value":false}
+             },
+             "else": {"op":"literal","value":false}
+            },
+            "then": {"op":"literal","value":true},
+            "else": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"path","from":"e","path":"does"},"right":{"op":"literal","value":"picture"}},
+             "then": {
+              "op": "equals",
+              "left": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"e","path":"saw.picture"}},"right":{"op":"literal","value":"string"}},
+              "right": {"op":"literal","value":false}
+             },
+             "else": {"op":"literal","value":false}
+            }
+           }
+          }
+         }
+        },
+        "refused": {
+         "op": "find",
+         "from": {"op":"path","from":"saw","path":""},
+         "as": "s",
+         "where": {"op":"equals","left":{"op":"path","from":"s","path":"offered"},"right":{"op":"literal","value":false}}
+        },
+        "stopped": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"refused","path":""}},"right":{"op":"literal","value":"object"}},
+         "then": {"op":"path","from":"refused","path":""},
+         "else": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"undone","path":""}},"right":{"op":"literal","value":"object"}},
+          "then": {
+           "op": "object",
+           "fields": {
+            "control": {"op":"path","from":"undone","path":"name"},
+            "does": {"op":"path","from":"undone","path":"does"},
+            "offered": {"op":"literal","value":false},
+            "at": {"op":"path","from":"undone","path":"saw.at"},
+            "controls": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"undone","path":"saw.controls"}},"right":{"op":"literal","value":"array"}},
+             "then": {"op":"path","from":"undone","path":"saw.controls"},
+             "else": {"op":"array","items":[]}
+            },
+            "words": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"undone","path":"saw.words"}},"right":{"op":"literal","value":"string"}},
+             "then": {"op":"path","from":"undone","path":"saw.words"},
+             "else": {"op":"literal","value":""}
+            }
+           }
+          },
+          "else": {"op":"literal","value":null}
+         }
+        },
+        "state": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","path":"asked.opens"},"right":{"op":"literal","value":"NO"}},
+         "then": {"op":"literal","value":"REFUSED"},
+         "else": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"walked.answered"},"right":{"op":"literal","value":true}},
+          "then": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","path":"walked.ready"},"right":{"op":"literal","value":true}},
+           "then": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"stopped","path":""}},"right":{"op":"literal","value":"object"}},
+            "then": {"op":"literal","value":"NOT_OFFERED"},
+            "else": {"op":"literal","value":"WALKED"}
+           },
+           "else": {"op":"literal","value":"NOT_READY"}
+          },
+          "else": {"op":"literal","value":"UNAVAILABLE"}
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"walk-a-page-result.v1"},
+         "status": {"op":"path","from":"state","path":""},
+         "why": {"op":"path","path":"asked.why"},
+         "address": {"op":"path","path":"asked.address"},
+         "ready": {"op":"path","path":"asked.ready"},
+         "at": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"walked.answered"},"right":{"op":"literal","value":true}},
+          "then": {"op":"path","path":"walked.at"},
+          "else": {"op":"literal","value":null}
+         },
+         "opened": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"walked.answered"},"right":{"op":"literal","value":true}},
+          "then": {"op":"path","path":"walked.opened"},
+          "else": {"op":"literal","value":null}
+         },
+         "presses": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"state","path":""},"right":{"op":"literal","value":"WALKED"}},
+          "then": {"op":"path","from":"saw","path":""},
+          "else": {"op":"array","items":[]}
+         },
+         "notOffered": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"state","path":""},"right":{"op":"literal","value":"NOT_OFFERED"}},
+          "then": {"op":"path","from":"stopped","path":""},
+          "else": {"op":"literal","value":null}
+         }
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {"id":"WALKED","classification":"success","when":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"WALKED"}}},
+     {
+      "id": "NOT_OFFERED",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"NOT_OFFERED"}}
+     },
+     {
+      "id": "NOT_READY",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"NOT_READY"}}
+     },
+     {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"REFUSED"}}},
+     {
+      "id": "UNAVAILABLE",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"UNAVAILABLE"}}
+     }
+    ],
+    "examples": [
+     {
+      "label": "Three presses on Project code",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": ["start:software","sej:reach:cli","project:create"],
+       "settle": 5
+      },
+      "answers": {
+       "walked": {
+        "answered": true,
+        "ready": true,
+        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+        "opened": {"controls":["act:new-project","projectName"],"words":"Project code"},
+        "steps": [
+         {
+          "control": "start:software",
+          "offered": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+          "controls": ["sej:reach:cli","sej:reach:api","projectName"],
+          "words": "What kind of software"
+         },
+         {
+          "control": "sej:reach:cli",
+          "offered": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+          "controls": ["project:create","projectName"],
+          "words": "A command"
+         },
+         {
+          "control": "project:create",
+          "offered": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&view=assembly",
+          "controls": ["build:interface:cli"],
+          "words": "Build"
+         }
+        ],
+        "code": null
+       }
+      },
+      "expect": {
+       "outcome": "WALKED",
+       "check": {
+        "status": "WALKED",
+        "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+        "ready": "[data-form=\"projectName\"]",
+        "notOffered": null
+       }
+      }
+     },
+     {
+      "label": "Open and read only",
+      "given": {"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":[],"settle":5},
+      "answers": {
+       "walked": {
+        "answered": true,
+        "ready": true,
+        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+        "opened": {"controls":["act:new-project","projectName"],"words":"Project code"},
+        "steps": [],
+        "code": null
+       }
+      },
+      "expect": {
+       "outcome": "WALKED",
+       "check": {"status":"WALKED","address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","presses":[],"notOffered":null}
+      }
+     },
+     {
+      "label": "A control on the wrong screen",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": ["start:software","build:compile"],
+       "settle": 5
+      },
+      "answers": {
+       "walked": {
+        "answered": true,
+        "ready": true,
+        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+        "opened": {"controls":["act:new-project","projectName"],"words":"Project code"},
+        "steps": [
+         {
+          "control": "start:software",
+          "offered": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+          "controls": ["sej:reach:cli","sej:reach:api","projectName"],
+          "words": "What kind of software"
+         },
+         {
+          "control": "build:compile",
+          "offered": false,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+          "controls": ["sej:reach:cli","sej:reach:api","projectName"],
+          "words": "What kind of software"
+         }
+        ],
+        "code": null
+       }
+      },
+      "expect": {
+       "outcome": "NOT_OFFERED",
+       "check": {
+        "status": "NOT_OFFERED",
+        "presses": [],
+        "notOffered": {
+         "control": "build:compile",
+         "offered": false,
+         "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+         "controls": ["sej:reach:cli","sej:reach:api","projectName"],
+         "words": "What kind of software"
+        }
+       }
+      }
+     },
+     {
+      "label": "The screen never ready",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=840bb551-0fac-035b-dd37-f6b532c1f794&view=assembly",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": ["build:compile"],
+       "settle": 5
+      },
+      "answers": {
+       "walked": {
+        "answered": true,
+        "ready": false,
+        "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=840bb551-0fac-035b-dd37-f6b532c1f794&view=assembly",
+        "opened": {"controls":[],"words":"Sign in to continue"},
+        "steps": [],
+        "code": null
+       }
+      },
+      "expect": {"outcome":"NOT_READY","check":{"status":"NOT_READY","presses":[],"notOffered":null}}
+     },
+     {
+      "label": "The application is silent",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": ["start:software"],
+       "settle": 5
+      },
+      "answers": {"walked":{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_PAGE_NOT_REACHED"}},
+      "expect": {"outcome":"UNAVAILABLE","check":{"status":"UNAVAILABLE","at":null,"opened":null,"presses":[],"notOffered":null}}
+     },
+     {
+      "label": "No address named",
+      "given": {"address":"","ready":"[data-form=\"projectName\"]","presses":["start:software"],"settle":5},
+      "answers": {},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","address":"","at":null,"opened":null,"presses":[],"notOffered":null}}
+     },
+     {
+      "label": "A fill with no text",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": ["start:software",{"does":"fill","name":"projectName"}],
+       "settle": 5
+      },
+      "answers": {"walked":null},
+      "expect": {
+       "outcome": "REFUSED",
+       "check": {
+        "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+        "at": null,
+        "notOffered": null,
+        "opened": null,
+        "ready": "[data-form=\"projectName\"]",
+        "status": "REFUSED",
+        "why": "A fill needs the field's name and its text."
+       }
+      }
+     },
+     {
+      "label": "A read with no file",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": [{"does":"read"}],
+       "settle": 5
+      },
+      "answers": {"walked":null},
+      "expect": {
+       "outcome": "REFUSED",
+       "check": {
+        "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+        "at": null,
+        "notOffered": null,
+        "opened": null,
+        "ready": "[data-form=\"projectName\"]",
+        "status": "REFUSED",
+        "why": "A read needs the file's name."
+       }
+      }
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","why","address","ready","at","opened","presses","notOffered"],
+     "properties": {
+      "contractId": {"const":"walk-a-page-result.v1"},
+      "status": {"enum":["WALKED","NOT_OFFERED","NOT_READY","REFUSED","UNAVAILABLE"]},
+      "why": {"type":["string","null"],"description":"What the request must name, where it was refused."},
+      "address": {"type":"string"},
+      "ready": {"type":"string"},
+      "at": {"type":["string","null"],"description":"The address the screen stood at when it came up."},
+      "opened": {"type":["object","null"],"description":"The controls the screen offered and the words it showed when it came up."},
+      "presses": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": ["control","offered","controls","words"],
+        "properties": {
+         "control": {"type":"string"},
+         "offered": {"type":"boolean"},
+         "at": {"type":["string","null"]},
+         "controls": {"type":"array","items":{"type":"string"}},
+         "words": {"type":"string"},
+         "does": {"enum":["press","fill","picture","read"]},
+         "text": {"type":["string","null"],"description":"What the field holds once it is filled, or the whole text of the file."},
+         "picture": {"type":["string","null"],"description":"The screen as it stood, a PNG in base64."}
+        }
+       }
+      },
+      "notOffered": {"type":["object","null"],"description":"The step that was not made, with the controls the screen did offer."}
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {"walk-a-page":{"says":"walkAPage","source":"walk-a-page","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}}
+  },
+  "original": {
+   "kind": "library",
+   "call": "walkAPage",
+   "async": true,
+   "out": {"walkAPage":"walk-a-page"},
+   "construct": [
+    {
+     "port": "walk-a-page",
+     "type": "function",
+     "params": [{"name":"address","mode":"value"},{"name":"ready","mode":"value"},{"name":"presses","mode":"value"},{"name":"settle","mode":"value"}]
+    }
+   ]
+  }
+ }
+}

@@ -30,9 +30,10 @@ Thirteen drivers written in `C:\Temp` over this work, about 30 KB, with three du
 | `pg-shot.mjs` | Keeps a screenshot after each press | needs *keep a screenshot* |
 | `pg-grab.mjs`, `pg-files.mjs` | Write out the text a named file shows | needs *read a named file* |
 
-Walk A Page as it stands covers pressing and reading. Three more clauses retire the rest: **fill a
+The circuit in Project code covers pressing and reading. Three more clauses retire the rest: **fill a
 named field with given text**, **keep a screenshot of the screen**, and **read back a named file's
-text**. They belong in the same capability, as presses and reads already do.
+text**. They belong in the same capability, as presses and reads already do. They are
+[written in the repository](#the-three-clauses), and aren't in the project yet.
 
 ## Where it is
 
@@ -48,6 +49,32 @@ all five outcomes: `WALKED`, `NOT_OFFERED`, `NOT_READY`, `REFUSED`, `UNAVAILABLE
 
 `sfx-application-walk-port.v1` is declared in the estate and bound in the circuit, and the Live
 preview reports the capability **Ready**.
+
+## The three clauses
+
+The [canonical feature](../../tools/page-circuits/features/walk-a-page.feature) now holds them, with its
+[circuit](../../tools/page-circuits/walk-a-page.sej.json), [request](../../tools/page-circuits/contracts/walk-a-page-request.v1.schema.json)
+and [result](../../tools/page-circuits/contracts/walk-a-page-result.v1.schema.json) written from it by rule. The two files
+above are the earlier revision, as Project code held it.
+
+A name alone in `presses` is still a control to press. Anything else says what it does:
+
+| Step | What it asks for | When it counts as made |
+| --- | --- | --- |
+| `{"does":"fill","name":"…","text":"…"}` | Put the text in the named field | The field holds exactly that text |
+| `{"does":"picture"}` | A picture of the screen as it stands | The picture came back in the answer |
+| `{"does":"read","name":"…"}` | The text of the named file | The text came back in the answer |
+
+- Pictures and text come back in the answer. No file is written.
+- A step that wasn't made ends the walk at `NOT_OFFERED`, and is named. The earlier rules answered `WALKED` when the port made
+  one press of two. Now every step asked for must come back.
+- A fill with no field or no text, or a read with no file, is `REFUSED` before the page is opened, and `why` says what to name.
+
+| Scenarios | Cases | What they rest on |
+| --- | --- | --- |
+| The first six | 6 hold | Answers written for the port with the feature. The port has not run, so none was recorded from a walk |
+| `step-says-too-little` | 2 hold | Real runs on the frontend kernel, which never reach the port |
+| `fill-field`, `take-picture`, `read-file`, `step-not-made` | None, so not proven | Each needs the port's answer from a real walk |
 
 ## What a live request shows
 
@@ -77,9 +104,18 @@ the capability through the admitted change kind `capability-authoring`.
 5. **The thirteen drivers are deleted**, and the work that used them uses the capability instead.
 6. **It keeps nothing and decides nothing.** No run writes a file, a project or a declaration.
 
+## What isn't established
+
+- **What the walk port does.** Its declaration is in the estate and wasn't read for this change. Nothing here shows that its
+  provider has a browser, can act as the signed-in person, or can fill, picture or read.
+- **Whether the drivers can go.** They are in `C:\Temp` on the machine they were written on, so they weren't read or deleted.
+- **Whether part of this is already covered.** [Live cases](prove-cases-live-2026-12-31.md) presses, types in a named field and waits
+  for words in the signed-in app. It works on test projects only, and gives back no picture and no text.
+
 ## What is left
 
-1. Add the three clauses — fill a named field, keep a screenshot, read a named file — to the
-   canonical feature, with a fixture for each outcome.
-2. Declare the capability with its operations through `capability-authoring`.
-3. Delete the thirteen drivers and move the work onto the capability.
+1. Read the declaration of `sfx-application-walk-port.v1` and its provider. Revise them if they can't make the three new steps.
+2. Bring the feature into the project, compile it in the estate and run its cases.
+3. Declare the capability with its operations through `capability-authoring`.
+4. Walk a real page, and keep a case from it for each of the four scenarios that have none.
+5. Delete the thirteen drivers and move the work onto the capability.
