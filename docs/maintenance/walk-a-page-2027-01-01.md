@@ -230,13 +230,62 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
 
 ## What is left
 
-1. Read what stands behind `sfx-application-walk-port.v1`: its provider, the mechanic bound to it,
-   and the language it runs in. Revise the port if it cannot fill, picture or read, since its
-   declared story covers pressing only.
-2. Write the declaration from the feature, with the three operations `asked → walked → answer`, and
-   declare it through `capability-authoring` or `capability-from-dsl`. The installed CLI's
-   `capability author --dsl` submits the governed `capability-from-dsl` change.
-3. Walk a real page, and keep a case from it for each of the four scenarios that have none.
-4. Move the work onto the capability. The thirteen drivers are gone, so until the capability walks,
-   the app is driven by this repository's own drivers over
-   [`tools/frontend-kernel/page/client.mjs`](../../tools/frontend-kernel/page/client.mjs).
+1. **Realize a browser for `sfx-application-walk`** — the one real blocker, and the thing the
+   opening of this record never named.
+2. **Fix the terminal wiring:** the run returns the walk step's answer rather than `answer`'s
+   `walk-a-page-result.v1`.
+3. **Fixtures for the four scenarios that have none** — `fill-field`, `take-picture`, `read-file`
+   and `step-not-made`. Each needs a real walk, so each waits on 1.
+
+### Why 1 could not just be done
+
+The provider is there and it runs. What it needs is not, and it could not be supplied from here.
+
+| Tried | Answer |
+| --- | --- |
+| Run the declared capability (`32105836`, `61687d33`) | `{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_BROWSER_NOT_REALIZED"}` |
+| Name `providerId: sfx-application-walk` and `dependency: sidefx:dependencies/sfx-application-walk` on the binding, redeclare (`COMMITTED`, digest `2f497b00…`) and run again | The same code, unchanged |
+| Search every platform capability for a browser — all 124 in `sidefx:platform-capabilities`, paged | The only match for walk/browser/chromium/playwright/driver is `sfx-application-walk-port.v1` itself |
+| `read-declared-identities` on `sidefx:dependencies` | `NO_MATCH` — it lists capabilities only (925), so the dependency catalogue cannot be enumerated with it |
+| `read-declared-identities` on `sidefx:providers` | `NO_MATCH`, same reason |
+| `sql-database-reader` on `sfx-estate-database`, to read the catalogue directly — even `SELECT 1` | *Exception has been thrown by the target of an invocation*, runs `30f8aa12`, `d8abde8b`, `40ba6822` |
+
+The code names what is missing, no declared dependency visible from here realizes it, and no
+available read lists the dependencies to find one. Guessing a name was tried once and changed
+nothing.
+
+Above that sits a design question this record cannot settle. The SDA runtime kernel realizes a
+declared dependency **in memory** inside its own boundary, and a browser is a binary rather than a
+library, so it cannot be declared the way `cpython-wheel-memory-v1` realizes a Python wheel, and the
+product contract forbids reaching it by a kernel or image change. Either something that already has
+a browser and the person's session hosts this provider, or a dependency exists that realizes one and
+is not visible from here.
+
+### Why 2 is open
+
+`walk-a-page.answer` runs, on `sda-semantic-value-graph-provider.v1`, with
+`outcomeContractId: walk-a-page-result.v1` and `outcomeVariant: VALUE` — and the caller is still
+handed the walk step's raw answer. The scenario's terminal is not taking `answer`'s value.
+
+### Why 3 waits
+
+`check-what-changed` ran every case the feature reaches on the frontend kernel: **`HELD`, 8 cases,
+0 failed**, across seven scenarios. The other four declare no fixture. A fixture is a real kernel
+execution with only its data mocked, and the data for these four *is* the port's answer, so they
+cannot be written honestly before 1. The six that exist were written with the feature rather than
+recorded from a walk, which is the same gap in milder form.
+
+### Two wrong turns, recorded so they are not repeated
+
+Not every delay was the estate's. These two were this work's own, and together they cost most of
+the time:
+
+- A first declaration bound the walk step with `config: {expression}`, which is what a
+  *transformation* takes; a port binding carries `providerId` and `dependency` and no expression.
+  The estate bound it as an expression cell, never resolved the port's provider, and the empty
+  `providerProfileId` in that trace was read as proof the port had none. It was proof of a malformed
+  binding. Correcting the shape made `sfx-application-walk` appear at once.
+- `read-capability-details` answers `NOT_FOUND` for capabilities that plainly exist, including
+  `sql-database-reader`, `sda-authority-transformation-port.v1` and
+  `sfx-postgres-statement-port.v1`. It is not evidence of absence. `read-declared-identities` is the
+  read that works.
