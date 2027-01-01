@@ -488,6 +488,103 @@ connection fields. The new case requires each native driver to take its
 own vault output directly. The original draft passed four of the five
 revised cases. No provider was stored by that review.
 
+### Select the marker provider
+
+The [revised compilation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=72ec47e9-59ac-c812-8eb3-2973503f45df)
+passed all five cases. Each driver takes its own opened reference directly.
+The [review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e1db871a-491b-6795-9d50-361116e4026c)
+returned `REVIEWED`. The separate [store](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=1f0a9859-ef80-2531-ee05-462d133238d3)
+returned `AUTHORED` for the same eight levels and digest
+`a4e3636bb30264d6d4f8529d26f44e01d0e923de8483e19d7c8b5eb9113e810a`.
+The provider can only generate test parts and use session-local PostgreSQL
+tables. It has no operation to read an identity table.
+
+| Committed change | Selected digest |
+| --- | --- |
+| [Dependency](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=311d59c4-fe65-47da-8def-8ec1de0a6c5d) | `55bd8c8932f02fffe587a70e43ee10a6a9321b5f08d0bdbf2acc49a4addc2df7` |
+| [Platform capability](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7a625027-641d-e642-480b-202be6a028c7) | `d41b683020da256f42e9e963aa289a482de1d2c485931aa7d3ba94d6de203c43` |
+| [Provider identity](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8299a25e-bf60-e57e-c242-3647e55b83e6) | `57f4d3cda44c234542963e757b5caf8aeba2d5461816c1796fe3781b5e4efec9` |
+| [Graph port binding](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=bc7a5708-aff5-9107-f617-2b73f0052580) | `566341900fab7ebeb11c39a8fdc63bd1f78f80b8aa5cec468f323a4a903a7e69` |
+
+The [selected definitions](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5446d2f7-1c58-ab30-2a46-d88dd701376b)
+matched the first three receipts. The [graph binding](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5577a060-9d1c-f647-6583-e13f367a8bce)
+matched the fourth and included the new port and provider digest.
+The previous graph port digest was
+`04abd002df5d822faf61f423fd362df4816ea4837b00ffaa45c85570636c29e3`.
+
+[Prepare Transfer Rehearsal](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=b9c3f864-c066-2d75-12a5-995ea94bbdc7&view=assembly)
+requires both selected revisions and `PROVE`. Its
+[initial compilation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=631a0fff-ce53-9723-0e9d-b12872e03e74)
+passed four preparation cases. A separate evaluation of its generated answer
+raised `OPERAND_NOT_PRIMITIVE` for both rollback results. The regression
+case requires structural equality of the five check results. It reduced the
+original score to three of four. This declaration was never published.
+
+The [revised compilation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=13033a9e-60ef-fcb0-792d-b1743768a6a4)
+passed four of four again after reopening the saved project. The answer
+rule returned `CHECKED` for five true checks and `UNAVAILABLE` when
+rollback was false. These checks exercised the rule with test inputs.
+The [publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fb75cda2-f08c-a473-014c-1c297c90f7df)
+retained 9,619 bytes at
+`452081206948b08d262d6f62be3d68b782a6e74fbd7ae09633ea5e382cbcb043`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=1cfb7bfe-45fc-5765-12b5-9aaf7c22dbe3)
+and [readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f34483cf-f650-a840-d8b2-a57719f40559)
+agreed on document digest
+`e688c0d1d1d023c902149de0251e8d75d1605f32ee17707af4149870c7291376`.
+Serializing the installed document reproduced the publication digest.
+The seventh of the eight operations calls `sfx-identity-window-transfer-port.v1`.
+
+The [first marker run](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e5421bf2-3e39-bc47-7c1e-22eb57811bb4)
+completed the loader at cursor 12 and the vault operations at 30 and 72.
+The provider failed at 74 when opening the source. ODBC reported `IM002`
+because the driver manager had no default driver. Run analysis showed
+**Unmatched or missing**. The 77 events had zero gaps. Neither the marker
+nor connection string signatures were found in those events or the single
+[retained completion](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=989d4d47-b480-1784-72d4-498469933a17).
+This run failed before the marker query. It cannot establish privacy during
+transfer, cleanup or recovery. The new case for explicit driver selection
+reproduced the missing selection at four of five.
+
+The [amendment](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0a0a104c-7702-a58d-3a8d-a586c7cfb044)
+uses the declared ODBC Driver 18 name at the connection boundary.
+The five preparation cases passed. The generator reproduced the previous
+declaration digest before proposing a change. Both the
+[review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9651cfe1-249e-586e-f2c5-3b879ee9d450)
+and [store](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e9b357ad-8675-d4a3-e4b1-07c60b9dc8ed)
+returned `0b17902075b365716aaac6ec00d4622626e764e38fcb791470ca70824993635f`.
+The [dependency](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e2f8bbd2-11d9-44a2-4d51-85083efedba0)
+committed at `a203c477460e1b77fa17d5eb980f07c1f50f7680501c7eee7c2bfc87f0c5edf2`.
+The platform capability was unchanged.
+The [provider revision](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fb756402-5d07-fca3-588b-f9f770f5ddb3)
+returned `24355f0437e9ded0c2db541b9205cd5a7775f9b42a67ab57826eed20683b5436`.
+The [port revision](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b306cbd8-9d62-0e16-6f9a-94840fb1dae6)
+returned `9b12e0670b5379c11975bfd0aaecedf5c551a46223566d4e98d82bdf3f6cf7ca`.
+Both prior digests agreed with the selections in the table.
+The [independent read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ecea3dd8-bfc3-5a23-c87d-920fe906fd80)
+matched all three updated definitions and confirmed the port references
+the new provider digest.
+
+### Reconcile count ranges
+
+[Reconcile Postgres Ranges](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=24e2b016-c7dd-8bf1-0bb5-13a3294d9032&view=assembly)
+[compiled](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7efb506f-65d9-3d91-be2f-7aa882e45387).
+All 14 fixtures held in Project code. An independent replay reached all four
+outcomes without coverage gaps. The caller supplies the approved table list,
+snapshot, UTC end and verification round. Each retained comparison must
+carry its run ID and agree with that scope. The project does not authenticate
+the receipts itself. That check belongs to the caller that retrieves them.
+
+| Result | What the operator sees |
+| --- | --- |
+| `VERIFIED` | All 18 intervals of every planned table are covered exactly once. Whole tables count once. An empty table needs a receipt too. |
+| `INCOMPLETE` | Missing intervals to resume. The answer withholds partial totals. |
+| `REFUSED` | A repeated ID, overlapping parent and child, invalid range, incomplete reader, unknown table or changed scope. |
+| `MISMATCH` | Complete totals with a difference in any range or an excluded target row. Two differences that cancel still fail. |
+
+The cases exercise the decision with supplied receipts. Live reconciliation
+still requires the two reader results for the same frozen source and the
+complete plan, followed by a fresh round after the second copy.
+
 ## Original estate declarations
 
 Each receipt COMMITTED on 2026-12-31 and read back independently.
