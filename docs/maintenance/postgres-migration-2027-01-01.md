@@ -13,7 +13,9 @@ The corrected live plan covers all 59 tables. The reader confirmed `neondb` on N
 The [empty schema check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=962ffe4d-2f20-69b5-352b-8b7cf8375947)
 found the 59 tables and one checkpoint table after creation.
 The migration project has three of its four provider bindings. Its 12 cases use mocked
-provider answers. The live copy and the full comparison remain open.
+provider answers. The [receipt-based comparison](#verify-separate-reader-runs)
+now returns `COMPARED` in Maintenance for the one-table, six-table and
+bounded audit controls. The live copy and the full comparison remain open.
 
 [Compare the window](#compare-the-window) · [Prepare the tables](#prepare-and-rehearse-the-empty-tables) ·
 [Transfer evidence](#migration-project) · [Remaining checks](#what-is-still-open)
@@ -264,6 +266,122 @@ records those edges for `invoke-scenario`. A repair must preserve both guards an
 the correct request to each reader. Verify that rejected input reaches neither reader
 and a failed source read cannot reach the destination.
 
+### Bounded counts and reader selection
+
+The [comparison project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=2595308a-e8ea-32b4-162e-2d4bf600b6b5&view=assembly)
+reproduced six missing range checks on the
+[old rules](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7ae94c78-bab3-de2d-4901-6db28629d0b0).
+Seven of 13 cases held. All 13 held after the
+[repair](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8eeb51fb-05c5-e5e5-15e0-994a0b9fa55d)
+and again after reopening revision
+`278100a0aed85ed5fb8254c92d8509278fc95ba2db4061a64f8878fe0e59e92d`.
+The optional `plan.range` selects one table and two boundary numbers.
+The query includes the lower key and excludes the upper key. An empty boundary
+leaves that end open. The first and last ranges include unusual run IDs and
+any destination keys outside the observed source limits.
+
+Both readers ran independently in Project code at the original cutoff of
+2027-01-01 06:11:05 UTC. These are controls against empty target tables.
+
+| Selection | Eligible source | Target | Excluded target |
+| --- | ---: | ---: | ---: |
+| Audit ID at least 1,114,112 | [17,329](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=3f3e3e21-b0ec-e1a3-dc8d-4a3a52211592) | [0](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=961a3d19-3115-3c7d-e83d-ba93b46810ce) | 0 |
+| Call-chain snapshot with run ID before `0` | [0](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=16030f95-4758-39a0-ef8f-d83c64f57aa2) | [0](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=89d08de1-8e4f-f93b-8f05-7c4cc50379e9) | 0 |
+| Run table | [9,278](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9091b294-41fc-9abb-bf2f-ac03adc7b687) | [0](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=110734da-9427-27fd-320f-10b59987d7d6) | 0 |
+
+The audit traces contained 29 and 345 events respectively. Both had zero gaps
+and no connection string signatures. The [previous document read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=09b70259-6e86-b5e5-108f-de8ee4728289)
+still reported seven operations while [the active scenario](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9e44b4a0-ea36-8b97-c201-4df5665b94c1)
+had five. The recovery selection was the five-operation document published in `9326782c`.
+
+The release project reproduced the missing reader dependencies at four of five cases.
+All five held after adding separate flight-count controls. The
+[publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f0ea0756-8eec-f50f-d440-70c5699aaa62)
+returned `4f9cf432566e24b40c99d07a1ae76c52729db24245bdc453ac0775488f2fdfd6`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c84ba66d-a1d3-3521-4f52-ab5ec855297c)
+and [readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e2e30f38-afcd-7fdd-cf55-71c579a32cef)
+agreed on `989e5acc9707cc069f9758042d3436f0b4dd413c7ac7630fe83612902f3e6cab`.
+Serializing the readback reproduced the published digest. The
+[invocation closure](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=332dfa05-81a0-e6fb-564a-b6e9077f8a17)
+showed 114811 calling 114257 and 114812 calling 114803. Root 114809
+still reached only itself. In the [one-table replay](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=05c6967d-3ba6-9f73-c752-dc9546e7eb93)
+SQL Server returned `READ` at 819 and the guard completed at 2478.
+The PostgreSQL loader still required Python in a C# call. Declaring dependencies
+on sibling scenarios did not route the root's guarded call.
+
+### Verify separate reader runs
+
+The [fresh six-table source read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=352fe3d6-3ecf-eab3-02ce-4ac5e9ad7abb)
+returned 9,278 runs, three principals and zero flights, bindings, handoffs and
+call-chain snapshots. The [target read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b40c3e07-176c-e0b7-aad9-43425490b06d)
+returned zero rows and zero exclusions for each table.
+
+The [evidence shape](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c81963b9-6725-c75d-4550-03ac96f8a74f)
+and [digest check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0dbb3e1c-7676-7fe3-bbba-8f117a4a4f36)
+showed the canonical request digest on both completed reader runs.
+Replaying the compiled audit range request reproduced each digest.
+The [pinned lookup](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5f1440d9-ec57-8946-97e2-3941ab4c5a9d)
+returned the PostgreSQL audit aggregate only for its run ID and request digest.
+It also required the reader identity, namespace, target, result contract,
+complete trace, nonpartial completion and `ANSWERED`. The first missing match
+produced a null result that the CLI could not read. With an explicit fallback,
+[the same audit ID paired with the call-chain digest](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=47856e30-72e2-4733-b1ee-7e533fd57fb4)
+returned `UNAVAILABLE` with no rows.
+
+The [release project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=fa2ed4d8-cecd-f98f-876f-1fb632205061&view=assembly)
+reproduced the missing receipt binding at four of five cases. The
+[new compilation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2fc94ef3-d0ff-aee8-37b6-8097ce1478f7)
+passed all five cases, including after reopening. Only the `available`
+and `answer` bindings changed. For this version, run the two readers in
+Project code and supply the returned PostgreSQL run ID in `plan.receipt`
+in Maintenance. Keep the same scope, ordered tables and range. The estate
+counts the source again. The lookup uses the exact request the compiled
+comparison made for the target. This verifies request identity. A read of
+a mutable database still needs a common snapshot for acceptance.
+
+[Publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d3fbfd1b-1a91-9e14-b3fa-2677ac44ff08)
+returned `b88de82420aac25521b08c060c028255304e6dbb3a8ad3122b8bc593c00d9bf9`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f4cfeca6-efb3-a6b7-cdb2-983a519d91e9)
+and [readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ef774107-7753-714c-29d8-b809cadc9bae)
+agreed on `99656a7dd09e04df337948bf423953e78ca9a5958e3f8233b1440ea6b61297ac`.
+Serializing the selected document reproduced the published digest.
+
+The [first receipt-based replay](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d1b176a6-510c-2c3b-f022-321db40401ba)
+observed the source at 819 and the matching target receipt at 2091.
+The dispatcher at 2098 returned the result without the separate `original`
+field. The answer at 3008 therefore returned `UNAVAILABLE`. The event check
+found no gaps or connection string signatures. The
+[combined result shape](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ca96c47f-4c3d-7aa9-75cc-4a216b567ffe)
+was checked separately by passing the earlier source aggregate in the
+parameter and returning it inside the matching receipt.
+
+The release rule now reads `0.result.value.0.original`. Only the two
+bindings above changed. The [publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e64fb46a-831e-c247-b622-187c465b2bec)
+returned `aa2c72a3753f15f44d3d90730acbbc1dbf8dde3e195e84f1047f78bc255cc8bd`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=623950cf-5086-f1c3-0d13-95a6452f0520)
+and [readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8ce27d7a-b7bc-6f49-1b5c-ec342ac5f4f6)
+agreed on `929d35341a81e3cb7cb98f9687cb8331ed628723ba0ce9d15f8414343351cdec`.
+The installed document reproduced the artifact digest. The
+[same request](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c35c9c78-5e2b-6d42-f813-4df0597a795b)
+reached `COMPARED` at 3016 with 9,278 eligible runs, zero copied and zero
+excluded. Both SQL statements returned `READ` at 819 and 2091. The latter
+read the [independent Neon result](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=110734da-9427-27fd-320f-10b59987d7d6).
+The CLI saw 3,017 events without gaps or connection string signatures.
+Maintenance displayed the right outcome alongside “0 of 5 steps ran”.
+Use the trace for the observed calls.
+
+| Estate replay | Result | Observation |
+| --- | --- | --- |
+| [Six tables](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=1a06b73a-1651-6d7b-7ea3-736604260f9c) | `COMPARED` | The six counts and exclusions agreed with the independent control above. |
+| [First audit range with the last range's receipt](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f70907aa-cc6d-ccf3-22f4-702977a1ba40) | `UNAVAILABLE` | The comparison withheld every count. |
+| [Reversed range](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=715d69bf-d948-ae99-cb5f-7e691ec7b870) | `REFUSED` | Neither statement provider ran. |
+| [Last audit range with the same receipt](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=878de376-8fc0-1551-2542-b3e45a0d32cc) | `COMPARED` | 17,340 eligible, zero copied, zero excluded. |
+
+All four CLI event checks found zero gaps and zero connection string signatures.
+The last range gained 11 eligible audit rows since the earlier 17,329 count
+despite the identical UTC window. Both reads used the writable source.
+Do not combine these controls into snapshot totals.
+
 ### Prepare and rehearse the empty tables
 
 [Prepare Identity Tables](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=d8adff72-537e-2e02-2645-eb4938a89dae&view=assembly)
@@ -336,6 +454,39 @@ found it in the retained output. This rules out using the ordinary reader respon
 the private row channel. The [selected identities](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fc65fda7-d419-18ab-c5a7-131f3936d599)
 included separate statement providers. The search did not identify a provider that holds
 both connections and returns only a checkpoint receipt.
+
+### Private transfer contract
+
+The [copy project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=d762de12-5290-9b31-60d4-9c9b45b34fe6&view=assembly)
+[compiled](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=68be7ac4-fdff-58c9-57dc-bb0d7564f72b)
+and passed 11 fixtures across five outcomes. The cases include oversized data,
+both interruption points, a repeat with zero writes, wrong snapshot, missing
+constraint and a diagnostic that must stay out of the answer. The provider
+answers are mocked. The binder reported `CAPABILITY_NOT_FOUND` for
+`sfx-identity-window-transfer-port.v1`. No live row transfer was attempted.
+
+The [source catalogue](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a3f988f0-2f9a-0cd4-4b36-b689573e73eb)
+showed 59 tables, no existing database snapshot, no temporal tables, no change
+tracking and no CDC. A [second check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5b3f932d-2a8c-b826-0078-30a30617058e)
+confirmed snapshot isolation, a primary key on every table and two computed columns.
+A new transaction on that writable source can see another version of the same rows.
+A fixed UTC cutoff alone cannot identify a repeatable snapshot.
+
+The [provider qualification project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=643ae844-0d07-38cc-e1ee-5296b5807c77&view=assembly)
+[compiled](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=79330099-35ef-7836-1c83-2d449f2b81b9)
+and passed 11 cases against mocked answers. It requires 59 completed
+tables and 51 validated relationships before returning `COMMITTED`.
+The [namespace check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=896ebed0-12fa-43bb-6162-5c2d288769c1)
+found no existing transfer provider, port or copy capability under the proposed IDs.
+
+[Prepare Identity Transfer](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=96d019d2-109a-7180-13f3-8221e7cf6f6e&view=assembly)
+prepares a marker-only provider. The first
+[compilation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=cf4ef4d6-2a69-f8f1-f7e3-aaa88a038d1a)
+passed five preparation cases. The [authoring review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=640e6ba5-a24e-a9d6-77b5-78873c1221fb)
+ended `INCOMPLETE` with `REFERENCE_REQUIRED`. The provider draft parsed
+connection fields. The new case requires each native driver to take its
+own vault output directly. The original draft passed four of the five
+revised cases. No provider was stored by that review.
 
 ## Original estate declarations
 
@@ -417,10 +568,11 @@ change to the target name.
 
 ## What is still open
 
-The two readers work on separate runs. A single declared comparison still needs a
-verified way to invoke each reader in its own language and to finish the large source
-counts within the available time. Reconcile the document read with the running selection
-before using it as a recovery reference.
+The [separate-reader checks](#verify-separate-reader-runs) establish a way to
+compare the counts using an independent PostgreSQL receipt. The migration caller
+still needs to coordinate the receipts across the complete plan and the same
+source snapshot. Require one complete, nonoverlapping set of ranges per table.
+Repeated receipts and a parent range replaced by its subranges cannot be counted twice.
 
 The missing `copy-postgres-window` binding stops the first row page. It needs a declared
 transfer that keeps the source and destination values inside the provider. Prove it with a
