@@ -458,6 +458,117 @@ like a broken change and is not one. The same machine's `registerHooks` gap (Nod
 stops `tools/page-circuits/reads.mjs` and all 233 repository checks. A newer Node is already on this
 machine.
 
+## The terminal wiring in the estate, repaired
+
+The estate's copy handed callers the walk step's raw answer. It now hands them
+`walk-a-page-result.v1`, and the repair was not where the record expected it.
+
+### It was never the terminal
+
+The run was read first, against the runbook's step 1, and the declared graph turned out to be
+correct in every part. Run `00490094-18f1-893c-77d9-6b53ea2abf7c`, 443 events, graph
+`sha256:f1535003…`, 336 cells and 381 edges:
+
+| | |
+| --- | --- |
+| Sequence | `asked` → `walked` → `answer` |
+| Return edge | `edge:return:walk-a-page`, `cell:mechanic:walk-a-page.answer` → `cell:scenario:walk-a-page` |
+| `answer` outcome port | `walk-a-page-result.v1` |
+| Scenario outcome port | `walk-a-page-result.v1`, the six real variants, each classified |
+
+So nothing in the wiring was missing. The discriminator was another capability: **the same grammar,
+the same `scenario … root terminal`, a five-operation pipeline ending in an
+`sda-authority-transformation-port.v1` answer** — `check-mongodb-library` — returns its answer's
+whole value:
+
+```json
+{"contractId":"check-mongodb-library-result.v1","status":"LOADED","pymongo":"4.20.3",
+ "compiled":true,"dnspython":"2.9.2","roundTrip":{"marker":"walk-a-page terminal check"}}
+```
+
+The terminal works. The expression was wrong.
+
+### Two names, and this file knew neither
+
+A transformation in the estate sees exactly two names: **`input`**, its predecessor's value, and
+**`root`**, the capability's own request. Every other estate declaration in this repository says
+which one it means — `fetch-public-file` 1 `root` and 3 `input`, `check-mongodb-library` 2 and 5,
+`keep-public-file` 12 and 7. `walk-a-page` was the only one with a bare `{"op":"path","path":"…"}`,
+and it had 27 of them:
+
+| Operation | Bare paths | Resolved against | Held |
+| --- | --- | --- | --- |
+| `asked` | 10 — `address`, `ready`, `presses`, `settle`, `browser` | `input`, which for the first operation **is** the request | correct, by coincidence of position |
+| `answer` | 17 — `walked.answered`, `walked.code`, `walked.steps`, `asked.opens`, `asked.why`, … | `input`, which is the **walk's** value | nothing: neither `walked` nor `asked` is a key of it |
+
+All seventeen were null. `state` fell through to `UNAVAILABLE`, and the value it built —
+`address`, `ready` and `browser` all null against a contract that requires strings — could not be
+returned, so the run handed back the predecessor's.
+
+`asked.*` and `walked.*` are the **page circuit's** names. There, every step's answer is in scope by
+step name, which is why Live preview has always returned this capability's whole result. The estate
+is a pipeline. The declaration had been hand-derived from the feature in the page's scope and never
+run past its first step.
+
+### What the repair had to do, and what it cost
+
+`answer` needs three things `asked` computed: `opens`, `why` and the normalized `browser`. A
+pipeline cannot reach back past its predecessor, and a port cannot carry a value through — so all
+three are now **re-derived inside `answer` from `root`**, by the same rules `asked` applies. That
+duplication is forced by the estate's capability model, and it is the gap this repair names: an
+operation's input is its predecessor's value and the root request, and nothing else.
+
+`asked`'s ten paths were made explicit as `root` in the same change. For the first operation that
+is the same value; it stops this file being the one that leaves its source unsaid.
+
+### The runs
+
+Published with `capability author --dsl`: `COMMITTED`, `INSTALLED`, `REDECLARED`, document digest
+`sha256:fd701a3ff1703e65a085849490ba6b8cd0352173f9ac68627f3bfc40996fa1bd`, source digest
+`sha256:8cd987c754aa81bc348bef76ecde648cbb6a1ee4b3e40a5e573bcf9885acb6ed`, scenario version
+`114810`.
+
+Both failing cases were kept and re-run first.
+
+| Request | Before | After | Run |
+| --- | --- | --- | --- |
+| `address: ""`, `browser: "fresh"` | `{"answered":false,…,"code":"WALK_NOTHING_ASKED"}` — no refusal at all | `REFUSED` · *Name the address of the page.* | `3b71de3d` (was `c1c6911a`) |
+| the agent page, `browser: "fresh"` | `{"answered":false,…,"code":"WALK_BROWSER_NOT_REALIZED"}` | `NO_BROWSER`, `browser: "fresh"`, `ranIn: null` | `6cb325b6` (was `00490094`) |
+| `browser: "teapot"` | — | `REFUSED` · *Name the browser as mine, fresh or desktop.* | `f2c024fe` |
+| `ready: ""` | — | `REFUSED` · *Name the control that says the screen is up.* | `8b398797` |
+| a fill with no text | — | `REFUSED` · *A fill needs the field's name and its text.* | `e19d7ada` |
+| a read with no file named | — | `REFUSED` · *A read needs the file's name.* | `2d06be30` |
+| `browser` left out | — | `NO_BROWSER`, `browser: "mine"` — the default resolves | `3d3bcf3f` |
+
+Every refusal reason the feature holds is now reached from the estate, and the variant reaches the
+caller as a declared one. Run `3b71de3d` read back:
+
+| Cell | Variant | Contract |
+| --- | --- | --- |
+| `cell:mechanic:walk-a-page.asked` | `SUCCESS` | `semantic-value.v1` |
+| `cell:mechanic:walk-a-page.walked` | `SUCCESS` | `semantic-value.v1` |
+| `cell:mechanic:walk-a-page.answer` | **`REFUSED`** | `walk-a-page-result.v1` |
+| `cell:scenario:walk-a-page` | **`REFUSED`** | `walk-a-page-result.v1` |
+| `execution-outcome-returned.v1` | **`REFUSED`** | — |
+
+Before the repair that last line read `SUCCESS`, a variant the scenario does not declare, and
+carried no value.
+
+### What this repair did not close
+
+**The walk still runs when the request is refused.** `cell:mechanic:walk-a-page.walked` reports
+`SUCCESS` on run `3b71de3d`, where the feature guards that step — *Only when `asked.opens` is
+`"YES"`*. The DSL grammar has no per-operation guard; the nearest declared construct is
+`keep-public-file`'s `kind for-each port … over changes max 1`, which runs an operation once per
+item of a list and so not at all for an empty one. The answer is correct either way, because `state`
+tests `opens` first and the port refuses a bad request on its own, but the estate's copy performs
+an effect the feature forbids. It is named here, not closed: it restructures `asked`'s output and
+`answer`'s input, and would put the repair just proved at risk.
+
+**No check in this repository reads the estate's declaration.** `check-what-changed` answers
+`NOTHING` — *No case or check reads what changed* — for a change to the DSL. Its only evidence is
+the live runs above.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -501,15 +612,21 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
 ## What is left
 
 1. ~~**Let Project code run a host.**~~ **Done**, and walked from Live preview — the section above.
-2. **Fix the terminal wiring in the estate's copy:** an estate run returns the walk step's answer
-   rather than `answer`'s `walk-a-page-result.v1`, so a caller there never sees `status`,
-   `browser` or `ranIn`. The page returns it correctly, so this is the estate's alone.
+2. ~~**Fix the terminal wiring in the estate's copy.**~~ **Done** — the section above. The
+   terminal was never the fault: `answer` addressed `asked.*` and `walked.*`, names the page
+   circuit has and the estate does not, and it now reads `input` and `root`. Every refusal reason
+   is reached from the estate and the declared variant reaches the caller. Two things it did not
+   close are named there: the walk still runs on a refused request, and no check in this
+   repository reads the declaration.
 3. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
    `read-file`, `step-not-made` and `browser-i-name`. `take-picture` and `read-file` a page
    cannot keep at all and their cases are the refusals. `fill-field` and `browser-i-name` wait on
    a screen of this application whose controls hold none of the person's data.
-4. **Bring the estate's declaration back in step with the feature**, or withdraw it. It answers
-   callers correctly today and names a provider the feature no longer does.
+4. **Bring the estate's declaration back in step with the feature**, or withdraw it. Its
+   `walked` binds `sfx-application-walk-port.v1`, a provider the feature no longer names, and its
+   `answer` now re-derives by hand what the feature's `asked` step computes once. Nothing writes
+   this declaration from the feature; it was hand-derived, and that is how it came to be written in
+   the wrong scope.
 5. **The saved project carries its own copy.** Walk A Page in the app held a feature two revisions
    behind this repository's, and it was brought up to date by hand in the IDE. Nothing keeps the
    two in step, and a project whose feature is stale shows the wrong inputs, fixtures and provider
@@ -559,11 +676,13 @@ product contract forbids reaching it by a kernel or image change. Either somethi
 a browser and the person's session hosts this provider, or a dependency exists that realizes one and
 is not visible from here.
 
-### Why 2 is open
+### How 2 was read wrong at first
 
-`walk-a-page.answer` runs, on `sda-semantic-value-graph-provider.v1`, with
-`outcomeContractId: walk-a-page-result.v1` and `outcomeVariant: VALUE` — and the caller is still
-handed the walk step's raw answer. The scenario's terminal is not taking `answer`'s value.
+'The scenario's terminal is not taking `answer`'s value' is what this record said, from
+`outcomeVariant: VALUE` on the answer cell and a raw answer at the caller. The terminal was taking
+it. The expression built a value its own contract refused. Reading a second capability of the same
+shape settled it in one run, and reading the graph first — 336 cells, every port and edge correct
+— had settled nothing.
 
 ### Why 3 waits
 
