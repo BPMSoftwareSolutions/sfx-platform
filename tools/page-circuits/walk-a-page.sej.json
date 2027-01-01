@@ -140,7 +140,7 @@
      },
      {
       "name": "walked",
-      "provider": "sfx-application-walk-port.v1",
+      "provider": "walk",
       "when": {"op":"equals","left":{"op":"path","path":"asked.opens"},"right":{"op":"literal","value":"YES"}},
       "expression": {
        "op": "object",
@@ -587,16 +587,16 @@
       }
      },
      {
-      "label": "Asked from a place with no browser",
+      "label": "A browser this place has not got",
       "given": {
        "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
        "ready": "[data-form=\"projectName\"]",
        "presses": [],
        "settle": 5,
-       "browser": "mine"
+       "browser": "fresh"
       },
-      "answers": {"walked":{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_BROWSER_NOT_REALIZED"}},
-      "expect": {"outcome":"NO_BROWSER","check":{"status":"NO_BROWSER","browser":"mine","ranIn":null,"at":null,"opened":null,"presses":[],"notOffered":null}}
+      "answers": {"walked":{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_BROWSER_NOT_REALIZED","ranIn":null}},
+      "expect": {"outcome":"NO_BROWSER","check":{"status":"NO_BROWSER","browser":"fresh","ranIn":null,"at":null,"opened":null,"presses":[],"notOffered":null}}
      },
      {
       "label": "A browser not known",

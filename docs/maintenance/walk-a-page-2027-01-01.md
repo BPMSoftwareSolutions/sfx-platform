@@ -84,8 +84,9 @@ all five outcomes: `WALKED`, `NOT_OFFERED`, `NOT_READY`, `REFUSED`, `UNAVAILABLE
 | [walk-a-page.feature](evidence/2027-01-01/walk-a-page.feature) | The canonical feature: 6 scenarios, 6 fixtures |
 | [walk-a-page.sej.json](evidence/2027-01-01/walk-a-page.sej.json) | Its compiled circuit: steps `asked → walked → answer` |
 
-`sfx-application-walk-port.v1` is named by the circuit's `walked` step, and the Live preview reports
-the capability **Ready**.
+The `walked` step named the estate port `sfx-application-walk-port.v1` then, and Live preview
+reported the capability **Ready**. It names the frontend kernel's `walk` host now; the section
+[The walked step, wired](#the-walked-step-wired) records the change and what it cost.
 
 **Declared and run on 1 January 2027.** `walk-a-page` is declared in the estate through the
 governed `capability-from-dsl` change the installed CLI submits, from
@@ -301,6 +302,77 @@ digest it proved against; the pin is only honest once that run agrees with it. I
 `sha256:3db01fb8…`, Chromium 159, both modules *same* on their current revisions, then
 `sources.mjs` and `fixtures.mjs` clean, 44 kernel tests and 23 frontend deploy tests passing.
 
+## The walked step, wired
+
+The host existed and nothing called it. `walked` still asked the estate for a browser the estate
+has not got. One row of the canonical feature moved, and the circuit was written from it again:
+
+| | Was | Is |
+| --- | --- | --- |
+| provider | `sfx-application-walk-port.v1` | `walk` |
+| kind | `platform` | `host` |
+| spec | `sfx-application-walk-port.v1` | `kernel/data/kernel.json#walk` |
+
+Eleven `@providers` tags moved with it, and
+[`press.mjs --write walk-a-page`](../../tools/page-circuits/press.mjs) wrote
+[the circuit](../../tools/page-circuits/walk-a-page.sej.json) again: two lines, the step's
+`"provider"`. Nothing else changed — the `#@map` rows already sent the host exactly what its
+declared request takes, and `answer`'s rules already read exactly what its declared answer gives.
+
+**The whole circuit ran in a real browser, 1 January 2027**, on this checkout's own web image at a
+local gateway against api-staging: `runSource` on the frontend kernel, `asked` and `answer` worked
+out by the circuit's own rules, `walked` answered by `hostsOf(document).walk`, and nothing mocked.
+
+```
+called: [{"step":"walked","provider":"walk"}]
+outcome: WALKED
+  asked:  value
+  walked: call walk · request holds [] · answer holds []
+  answer: value
+status WALKED · browser mine · ranIn mine · at …/circuit/agent?frontend=project
+  press act:new-project     offered true   863 controls
+  fill  input:project       offered true   the field held "Walked by the circuit"
+  press act:cancel-project  offered true   859 controls
+```
+
+`request holds []` and `answer holds []` are the kernel's own words for *this call matched the
+contracts the host declares*. The call is bound by declaration, not by a name the page happens to
+know.
+
+A first run of the same circuit named a field the screen does not offer and ended `NOT_OFFERED`,
+with the 863 controls it did offer. That is the capability working, not failing.
+
+**One fixture had to change, and the reason is the point.** The `NO_BROWSER` case asked for
+`browser: "mine"` and answered `WALK_BROWSER_NOT_REALIZED`, because the estate port said that to
+every request. The host does not: `mine` is the one browser a page has, so the host walks in it.
+What the host cannot have is `fresh` or `desktop`. The case is now
+**A browser this place has not got**, `browser: "fresh"`, and its answer is copied from the circuit
+run that gave it — `outcome: NO_BROWSER`, `ranIn: null`, nothing pressed.
+
+**Two fixtures could not be recorded from these runs.** A real walk of Project code reads back that
+screen's 863 controls, and most of them are the person's own projects by id. A fixture is
+committed, so `browser-i-name` and `fill-field` still wait — not on a browser now, but on a screen
+of this application that holds none of the person's data.
+
+**The estate's copy is now behind the feature.** `walk-a-page` is published in the estate and still
+binds `sfx-application-walk`, so every caller outside a browser still gets `NO_BROWSER` — the same
+answer the feature gives, reached by a provider the feature no longer names. Bringing the
+declaration back in step is an estate change of its own and has not been made.
+
+**Live preview still will not run it, and the rule has moved.** It barred the step as an estate port
+before; it bars it as an unbound provider now. `run-page.v1.feature` decides this in one line:
+
+```
+#@rule ready.barred = find(open.calls,c,equals(equals(c.kind,"capability"),false))
+```
+
+Every call that is not a **capability** is barred, so a host is barred with the rest. Admitting one
+is a change to Project code itself, in three places: that rule, the `calls` `page-provider.js`
+builds from the feature's rows, and `resolve`, which today sends every step to the estate. The
+kernel is already ready for it — `sej/data/kernels.json` keys a profile by the provider's id and
+names the `host` that realizes it, so which place a step runs in is declared, not written in. That
+is a feature of the IDE with its own scenarios, and it is item 1 below.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -311,10 +383,11 @@ status HELD · walk-a-page 10 cases, 0 failed
 ```
 
 Ten cases hold across nine scenarios. `fill-field`, `take-picture`, `read-file`,
-`step-not-made` and `browser-i-name` have none, and each needs the port's answer from a real
-walk. Of the ten, one is recorded rather than authored: the `NO_BROWSER` case holds the answer run
-`61687d33` actually gave. The other nine were written with the feature, so they show the rules
-hold, not that the port does.
+`step-not-made` and `browser-i-name` have none. Of the ten, one is recorded rather than authored:
+the `NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the
+page has not got. The other nine were written with the feature, so they show the rules hold, not
+that the host does. What shows the host does is the run above, which is not a fixture because the
+screen it walked reads back the person's own projects.
 
 **The checks did not run here.** `tools/page-circuits/reads.mjs` imports `registerHooks` from
 `node:module` to note what each check reads. The Node on this machine's path is v20.19.0, which does
@@ -342,16 +415,21 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
 
 ## What is left
 
-1. **Realize a browser for `sfx-application-walk`** — the one real blocker. Project code's live
-   circuit has now been tried and is not the way: it refuses estate ports by a declared rule. The
-   two answers left are a provider hosted where a browser and the person's session already are, and
-   a frontend-kernel host for what only a browser can do. They are different answers and the choice
-   between them is the owner's, not this record's.
-2. **Fix the terminal wiring:** the run returns the walk step's answer rather than `answer`'s
-   `walk-a-page-result.v1`, so the engineer never sees `status`, `browser` or `ranIn`.
+1. **Let Project code run a host.** The walk happens in the browser now, and the engineer still
+   cannot press Run and watch it: Live preview bars every call that is not a capability. Three
+   places decide it — `ready.barred` in `run-page.v1.feature`, the `calls` `page-provider.js`
+   builds, and its `resolve`, which sends every step to the estate. The declaration already says
+   which place realizes a provider, so none of it needs a name written in. This is the ticket's own
+   goal and it is the work that is left.
+2. **Fix the terminal wiring:** the estate run returns the walk step's answer rather than
+   `answer`'s `walk-a-page-result.v1`, so a caller there never sees `status`, `browser` or
+   `ranIn`. The frontend kernel returns `answer`'s value correctly, so this is the estate's copy.
 3. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
-   `read-file`, `step-not-made` and `browser-i-name`. Each needs a real walk, so each waits
-   on 1.
+   `read-file`, `step-not-made` and `browser-i-name`. `take-picture` and `read-file` a page
+   cannot keep at all and their cases are the refusals. `fill-field` and `browser-i-name` wait on
+   a screen of this application whose controls hold none of the person's data.
+4. **Bring the estate's declaration back in step with the feature**, or withdraw it. It answers
+   callers correctly today and names a provider the feature no longer does.
 
 ### Why 1 could not just be done
 
@@ -406,11 +484,13 @@ handed the walk step's raw answer. The scenario's terminal is not taking `answer
 ### Why 3 waits
 
 `check-what-changed` ran every case the feature reaches on the frontend kernel: **`HELD`, 10
-cases, 0 failed**, across nine scenarios. The other five declare no fixture. A fixture is a real
-kernel execution with only its data mocked, and the data for these five *is* the port's answer, so
-they cannot be written honestly before 1. Nine of the ten that exist were written with the feature
-rather than recorded from a walk, which is the same gap in milder form; the tenth, `NO_BROWSER`,
-holds what run `61687d33` answered.
+cases, 0 failed**, across nine scenarios. The other five declare no fixture, and the reason has
+changed. It was that no walk could be made; a walk can be made now. It is that a fixture is
+committed and a real walk of Project code reads back 863 controls, most of them the person's own
+projects by id. `take-picture` and `read-file` need no walk at all — a page can do neither, and
+each case is the refusal the host gives. `fill-field` and `browser-i-name` need a screen of this
+application that holds none of the person's data. Nine of the ten cases that exist were written
+with the feature rather than recorded from a walk, which is the same gap in milder form.
 
 ### Two wrong turns, recorded so they are not repeated
 

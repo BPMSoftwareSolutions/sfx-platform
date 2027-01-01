@@ -24,12 +24,12 @@ Feature: Walk a page of the application and see what each press showed
       | REFUSED     | failure        | The request named no address or no ready control, or a step says too little. I see why. The page was never opened.               | answer.status is "REFUSED"     |
       | UNAVAILABLE | failure        | The application did not answer at that address.                                                                                  | answer.status is "UNAVAILABLE" |
     And it calls its providers
-      | step   | provider                             | kind     | takes                                    | spec                                 | what it is asked for                                                                                                                                                                      |
-      | asked  | sda-authority-transformation-port.v1 | platform | address, ready, presses, settle, browser | sda-authority-transformation-port.v1 | Check the request names an address, a ready control and a browser it knows, and that each step says enough to be made.                                                                    |
-      | walked | sfx-application-walk-port.v1         | platform | address, ready, presses, settle, browser | sfx-application-walk-port.v1         | Only when asked.opens is "YES", open the address as the signed-in person in the browser asked for, wait for the ready control, and make each step in order: press, fill, picture or read. |
-      | answer | sda-authority-transformation-port.v1 | platform | asked, walked                            | sda-authority-transformation-port.v1 | Check that each step was made, then say what the screen showed after it, or why the walk stopped.                                                                                         |
+      | step   | provider                             | kind     | takes                                    | spec                                 | what it is asked for                                                                                                                                              |
+      | asked  | sda-authority-transformation-port.v1 | platform | address, ready, presses, settle, browser | sda-authority-transformation-port.v1 | Check the request names an address, a ready control and a browser it knows, and that each step says enough to be made.                                            |
+      | walked | walk                                 | host     | address, ready, presses, settle, browser | kernel/data/kernel.json#walk         | Only when asked.opens is "YES", open the address in the browser asked for, wait for the ready control, and make each step in order: press, fill, picture or read. |
+      | answer | sda-authority-transformation-port.v1 | platform | asked, walked                            | sda-authority-transformation-port.v1 | Check that each step was made, then say what the screen showed after it, or why the walk stopped.                                                                 |
 
-  @scenario:walk-every-press @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:walk-every-press @providers:sda-authority-transformation-port.v1,walk
   Scenario: Press every control the walk names
     Given the screen comes up and offers each control when its turn comes
     When I ask for the page to be walked
@@ -39,7 +39,7 @@ Feature: Walk a page of the application and see what each press showed
       | fixture                       |
       | Three presses on Project code |
 
-  @scenario:open-and-read @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:open-and-read @providers:sda-authority-transformation-port.v1,walk
   Scenario: Open a page and read it without pressing anything
     Given the walk names no press
     When I ask for the page to be walked
@@ -49,7 +49,7 @@ Feature: Walk a page of the application and see what each press showed
       | fixture            |
       | Open and read only |
 
-  @scenario:control-not-offered @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:control-not-offered @providers:sda-authority-transformation-port.v1,walk
   Scenario: Name a control the screen does not offer
     Given the screen comes up but does not offer one of the controls
     When I ask for the page to be walked
@@ -59,7 +59,7 @@ Feature: Walk a page of the application and see what each press showed
       | fixture                       |
       | A control on the wrong screen |
 
-  @scenario:screen-never-ready @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:screen-never-ready @providers:sda-authority-transformation-port.v1,walk
   Scenario: Say when the screen never comes up
     Given the ready control never appears at that address
     When I ask for the page to be walked
@@ -69,7 +69,7 @@ Feature: Walk a page of the application and see what each press showed
       | fixture                |
       | The screen never ready |
 
-  @scenario:address-silent @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:address-silent @providers:sda-authority-transformation-port.v1,walk
   Scenario: Say when the application does not answer
     Given the application does not answer at that address
     When I ask for the page to be walked
@@ -89,13 +89,13 @@ Feature: Walk a page of the application and see what each press showed
       | fixture          |
       | No address named |
 
-  @scenario:browser-i-name @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:browser-i-name @providers:sda-authority-transformation-port.v1,walk
   Scenario: Walk in the browser I name
     Given I name the browser the walk is to happen in
     When I ask for the page to be walked
     Then the walk happens in that browser, and I see which one it was
 
-  @scenario:browser-not-here @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:browser-not-here @providers:sda-authority-transformation-port.v1,walk
   Scenario: Say when the browser I asked for is not here
     Given the browser I named cannot be had where the walk was asked from
     When I ask for the page to be walked
@@ -103,7 +103,7 @@ Feature: Walk a page of the application and see what each press showed
 
     Examples: the fixtures that prove it
       | fixture                            |
-      | Asked from a place with no browser |
+      | A browser this place has not got   |
 
   @scenario:browser-not-known @providers:sda-authority-transformation-port.v1
   Scenario: Refuse a browser the walk does not know
@@ -115,25 +115,25 @@ Feature: Walk a page of the application and see what each press showed
       | fixture             |
       | A browser not known |
 
-  @scenario:fill-field @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:fill-field @providers:sda-authority-transformation-port.v1,walk
   Scenario: Fill a named field before the next press
     Given the screen offers the field the walk names
     When I ask for the page to be walked
     Then I see that the field holds exactly my text, and the next press is made after it
 
-  @scenario:take-picture @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:take-picture @providers:sda-authority-transformation-port.v1,walk
   Scenario: Take a picture of the screen
     Given the walk asks for a picture after a press
     When I ask for the page to be walked
     Then I have the picture of the screen as it stood then, in the answer and nowhere else
 
-  @scenario:read-file @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:read-file @providers:sda-authority-transformation-port.v1,walk
   Scenario: Read back the text of a named file
     Given the screen offers the file the walk names
     When I ask for the page to be walked
     Then I have the file's whole text, in the answer and nowhere else
 
-  @scenario:step-not-made @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
+  @scenario:step-not-made @providers:sda-authority-transformation-port.v1,walk
   Scenario: Name a field, file or picture that did not come
     Given a field does not hold my text, or a file or a picture does not come back
     When I ask for the page to be walked
@@ -176,5 +176,5 @@ Feature: Walk a page of the application and see what each press showed
     #@case {"label":"No address named","given":{"address":"","ready":"[data-form=\"projectName\"]","presses":["start:software"],"settle":5},"answers":{},"outcome":"REFUSED","check":{"status":"REFUSED","address":"","at":null,"opened":null,"presses":[],"notOffered":null}}
     #@case {"label":"A fill with no text","given":{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":["start:software",{"does":"fill","name":"projectName"}],"settle":5},"answers":{"walked":null},"outcome":"REFUSED","check":{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","at":null,"notOffered":null,"opened":null,"ready":"[data-form=\"projectName\"]","status":"REFUSED","why":"A fill needs the field's name and its text."}}
     #@case {"label":"A read with no file","given":{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":[{"does":"read"}],"settle":5},"answers":{"walked":null},"outcome":"REFUSED","check":{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","at":null,"notOffered":null,"opened":null,"ready":"[data-form=\"projectName\"]","status":"REFUSED","why":"A read needs the file's name."}}
-    #@case {"label":"Asked from a place with no browser","given":{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":[],"settle":5,"browser":"mine"},"answers":{"walked":{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_BROWSER_NOT_REALIZED"}},"outcome":"NO_BROWSER","check":{"status":"NO_BROWSER","browser":"mine","ranIn":null,"at":null,"opened":null,"presses":[],"notOffered":null}}
+    #@case {"label":"A browser this place has not got","given":{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":[],"settle":5,"browser":"fresh"},"answers":{"walked":{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_BROWSER_NOT_REALIZED","ranIn":null}},"outcome":"NO_BROWSER","check":{"status":"NO_BROWSER","browser":"fresh","ranIn":null,"at":null,"opened":null,"presses":[],"notOffered":null}}
     #@case {"label":"A browser not known","given":{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":[],"settle":5,"browser":"chrome"},"answers":{"walked":null},"outcome":"REFUSED","check":{"status":"REFUSED","browser":"chrome","why":"Name the browser as mine, fresh or desktop.","ranIn":null,"at":null,"opened":null,"presses":[],"notOffered":null}}
