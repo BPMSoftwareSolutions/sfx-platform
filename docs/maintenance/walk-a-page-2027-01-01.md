@@ -712,19 +712,121 @@ One thing to know when reading a trace here: **a cell's presence is not its invo
 `providerProfileId` off the `walked` testimony says the step is bound to that provider and nothing
 about whether it ran.
 
+## An address that leaves this application is refused, not unavailable
+
+The review's table called `UNAVAILABLE` for an external origin *consistent with the host
+restriction*. It is not honest. `UNAVAILABLE` says **the application did not answer at that
+address**, and the application was never asked: the walk host refuses another origin before it opens
+anything, and its one code `WALK_PAGE_NOT_REACHED` carried both that refusal and a page that
+genuinely did not come, so `answer` could not tell them apart.
+
+### Where it can be decided
+
+`asked` has no browser, so it cannot know which origin this application is served at — and nothing
+in this repository declares one. What it can decide is the address itself. The walk opens a page of
+the application it is already in, so the address it can admit is the page's own address in this
+application: a path.
+
+```
+#@rule asked.here = matches(address,"/(?:[^/\\\t\n\r].*)?")
+```
+
+A slash, then anything that does not begin with another slash, a backslash, a tab, a newline or a
+carriage return. That makes the same-origin invariant **structural** rather than a check after the
+fact: an address that passes cannot resolve anywhere but the origin the walk is already in, whatever
+a caller sends. Each excluded character is a way out of it — `//host` is protocol-relative; the URL
+parser reads `\` as `/` for an http scheme, so `/\host` is the same trick; and it removes tab, LF and
+CR from an address wherever they appear, so `/<tab>//host` becomes `//host`.
+
+The refusal is *Name the page's address in this application, such as /circuit/agent.*
+
+### What a person now gets
+
+Run on the frontend kernel, through `press.mjs walk-a-page`:
+
+| Asked for | Before | Now |
+| --- | --- | --- |
+| `https://example.com/circuit/agent` | admitted, and reached the walk — `UNAVAILABLE` in a browser | `REFUSED` · *Name the page's address in this application, such as /circuit/agent.* |
+| `//example.com/circuit/agent` | reached the walk | `REFUSED` |
+| `/<tab>//example.com/circuit/agent` | reached the walk | `REFUSED` |
+| `circuit/agent` | resolved against whatever page asked | `REFUSED` |
+| `/circuit/agent?frontend=project` | walked | walked |
+| `/circuit/agent?name=a b` | walked | walked |
+| `/` | walked | walked |
+| `""` | `REFUSED` · *Name the address of the page.* | unchanged |
+
+It also closes a trap the review could not see from outside. An engineer signed in to a local
+gateway who pasted the staging address used to get `UNAVAILABLE` from a perfectly healthy
+application. The address now names the page, and the walk opens it in the application the engineer
+is already in, whichever that is.
+
+**The host keeps its own origin guard.** It is the host's own invariant, it is what a direct caller
+meets, and it is the backstop if a circuit's rule is ever wrong. `WALK_PAGE_NOT_REACHED` now means
+only what the outcome says: the page did not come.
+
+### Red first
+
+Two cases were added to `address-not-here`, the scenario that names the refusal. With the rule
+taken back out and the cases left in, `Another application` answered
+
+```
++ actual - expected
++ 'UNAVAILABLE'
+- 'REFUSED'
+```
+
+— the review's finding, reproduced in a committed case. With the rule in, twelve cases hold and
+none fail.
+
+### In the estate
+
+`asked` and `answer` both carry the same `here` binding; `answer` re-derives `why` from `root`, as
+the terminal-wiring section records, so the rule is written twice by the same necessity. Published
+`COMMITTED` · `COMPILED` · `REDECLARED` · `INSTALLED`, document digest
+`sha256:487b1e4d885cb0a90e7ec3934d4fa598f2defd391e26c80826914017c93a1dfe`, source digest
+`sha256:e96981edf729bae5d2d3f3df32bf6b7f77c8eec698b9a82757bcee9e665ffb74`, scenario version
+`114810`.
+
+This is the first `op: matches` in any declaration in this repository. **The estate admits it**, and
+the runs say so:
+
+| Request | Before | After | Run |
+| --- | --- | --- | --- |
+| `https://example.com/circuit/agent` | `NO_BROWSER`, no `why` (run `d69cd196`) | `REFUSED` · *Name the page's address in this application, such as /circuit/agent.* | `6d6f4152` |
+| `//example.com/circuit/agent` | — | `REFUSED`, same reason | `4352a39b` |
+| `/circuit/agent?frontend=project` | — | `NO_BROWSER` — unchanged; the estate has no browser | `82b5858b` |
+| `""` | `REFUSED` · *Name the address of the page.* | unchanged | `f337cc36` |
+
+From the estate the external origin had been answering `NO_BROWSER`, not `UNAVAILABLE`: with no
+browser anywhere near it, the provider refused first and the address was never judged. It is judged
+now, before anything is reached. The guard holds with it — `cell:mechanic:walk-a-page.walked` took
+**0.043 ms** on the refused request (`6d6f4152`) against **3.045 ms** on the admitted one
+(`82b5858b`), which is the same contrast the guard section records.
+
+One reading to avoid, beside the one recorded there: the cell labels in a run's events
+(`TRUE`, `FALSE`, `VALUE`) are **not** the values the run computed. `bindings.known.when` reads
+`FALSE` on a request whose browser resolved to `mine`, where the comparison is plainly true. What
+the run computed is the answer it returned and how long each cell took.
+
+### What this did not change
+
+The walk host's code, its kernel declaration and every document pinned to it: untouched. The change
+is one rule in the canonical feature, the circuit written from it, the request contract's wording
+and the same rule in the estate's two transformations.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
-`check-what-changed` (`since a05cd86f`), which ran every case the change reaches:
+`check-what-changed` (`since d9160f2a`), which ran every case the change reaches:
 
 ```
-status HELD · walk-a-page 10 cases, 0 failed
+status HELD · walk-a-page 12 cases, 0 failed
 ```
 
-Ten cases hold across nine scenarios. `fill-field`, `take-picture`, `read-file`,
+Twelve cases hold across ten scenarios. `fill-field`, `take-picture`, `read-file`,
 `step-not-made` and `browser-i-name` have none. Of the ten, one is recorded rather than authored:
 the `NO_BROWSER` case holds what the wired circuit answered when it was asked for a browser the
-page has not got. The other nine were written with the feature, so they show the rules hold, not
+page has not got. The other eleven were written with the feature, so they show the rules hold, not
 that the host does. What shows the host does is the run above, which is not a fixture because the
 screen it walked reads back the person's own projects.
 
@@ -779,10 +881,10 @@ capability did not change that. Playwright also starts programs of its own from 
 3. **Press safety**, from the review of 1 January 2027, is **done** — the section above. A control
    the page refuses is no longer offered, a step that did not do what was asked stops the walk
    before the next effect, the answer keeps every step it made, and the estate no longer reaches the
-   provider for a refused request. Two of the review's points are
-   not closed: an external origin still answers `UNAVAILABLE` rather than its own refusal, and
-   `fresh`, `desktop`, pictures and files still wait on a provider that drives a browser from
-   outside the page.
+   provider for a refused request. An external origin is
+   refused at `asked` now, with its own reason, and nothing is opened — the section above. One of
+   the review's points is not closed: `fresh`, `desktop`, pictures and files still wait on a
+   provider that drives a browser from outside the page.
 4. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
    `read-file`, `step-not-made` and `browser-i-name`. `take-picture` and `read-file` a page
    cannot keep at all and their cases are the refusals. `fill-field` and `browser-i-name` wait on

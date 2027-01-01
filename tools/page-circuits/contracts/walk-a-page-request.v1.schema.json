@@ -20,7 +20,7 @@
    "type": "string",
    "minLength": 0,
    "maxLength": 2048,
-   "description": "The page's own address in the application, with everything it names."
+   "description": "The page's own address in this application, beginning with a slash, with everything it names."
   },
   "ready": {
    "type": "string",
