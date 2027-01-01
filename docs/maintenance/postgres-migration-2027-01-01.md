@@ -13,9 +13,9 @@ The corrected live plan covers all 59 tables. The reader confirmed `neondb` on N
 The [empty schema check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=962ffe4d-2f20-69b5-352b-8b7cf8375947)
 found the 59 tables and one checkpoint table after creation.
 The [real copy](#copy-the-rows-in-resumable-batches) is built and its features are saved in
-Project code. **It is not released.** The estate still selects the marker-only provider, and
-`copy-postgres-window` is not in the estate. The copy also needs a point-in-time restore of
-`sfx-identity` to read from. The [private rehearsal](#resolve-the-connection-format-inside-the-provider) now ends `CHECKED` with all
+Project code. The provider, rehearsal, copy, comparison and `migrate-database-to-postgres` are
+[released to staging](#release-the-copy-to-staging). The copy still needs a point-in-time
+restore of `sfx-identity` to read from. The [private rehearsal](#resolve-the-connection-format-inside-the-provider) now ends `CHECKED` with all
 five checks true, through the existing vault references. The original C# reader
 is unchanged. A fresh PostgreSQL check counted all
 59 application tables with zero rows. The live copy and full comparison remain open.
@@ -774,8 +774,7 @@ that had nothing left to write, so `VERIFIED` also shows that a repeated copy ch
 The new cases were saved against the old rules first. The old rules column shows how many held then.
 One transfer provider case was added after the first 15 held.
 
-The [provider review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d1245ad3-3e9a-0da2-2395-817015d4e9fb) ended `REVIEWED` in the app. The proposed
-dependency is `10bc1c645af0aafe98d4e91c20835a1fa84cd5165e954dcde2a5d4b495e7fdc7`. A review stores nothing.
+The [provider review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d1245ad3-3e9a-0da2-2395-817015d4e9fb) ended `REVIEWED` in the app. A review stores nothing.
 
 **These checks used local databases, not the estate.** SQL Server 2022 held generated rows in the
 59 real tables, and PostgreSQL 18 held the tables the plan creates.
@@ -795,6 +794,81 @@ The live source is slower than the local one. Counting its four heaviest tables 
 of its disk capacity for about 90 seconds, and [one of them](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=4f8e515f-1350-4798-8f38-46a76702d042)
 passed the reader's 30-second limit. That is why the count resumes. A restore on a larger tier
 would copy faster.
+
+### Release the copy to staging
+
+The owner approved this release on 1 January 2027. Each change below ended `COMMITTED`, and each
+document read back the same as the one published.
+
+| Change | Run | Result |
+| --- | --- | --- |
+| Store the provider | [0de9f9ee](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0de9f9ee-f602-9eda-1331-e595647cdbb5) | `5783a1c45b3a635504fd4d01e3dc71e838313bc6ac71441182477125e3ae8923`, as reviewed |
+| Dependency | [15b3c7cb](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=15b3c7cb-49c2-48b2-5d0d-26c670654601) | `ce533fae7d3f5d3536f866b5420cae33416a103813d1bc80db7251e82a1fcddc` |
+| Provider | [8e9f7485](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8e9f7485-8d23-7f8e-32dd-f17d8092e738) | `7b52bcc5ae15fdbc60622afd623fd3e4d2796a3576fdb647230552b0789a35af` |
+| Graph binding | [2b70cabd](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2b70cabd-68b5-72ed-1b8d-a3e305088a8d) | `8e25ecc9e9e5d1632ea4a3666084264e3d049b280ed5aff4cde8ed9db742171c` |
+| Port capability | [351ec016](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=351ec016-ace4-abc9-aab2-fefd3cc0d134) | `9be0b392f8d79d8d48e5a31b9adf42f70fc39351bd6390a703c35660d78d194f` |
+| Read all four back | [d2d9acdc](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d2d9acdc-55b1-42ef-835b-d626255ca81c) | all four match, and the binding names the new provider |
+| Rehearsal compile, 4 of 4 | [0a0c551c](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0a0c551c-1c11-8926-c5c9-0f7d44ccf455) | 3 of 4 with the [old pins](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ee6937c6-0cf2-162e-5bce-d7f1f61b041a) |
+| Rehearsal publish | [06e95160](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=06e95160-c2a8-e2fb-8bc6-a941ed12ec7d) | `cca5f428c322de8e784c3558697a1aa102c9609fcabc70145a1c0429c09e987d` |
+| Rehearsal activate | [7647fc7f](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7647fc7f-e607-5c4c-8cd8-b8ebd883187a) | `97bcf8bcf1d511ce9e71594e0f8af4986058a35060d801e99017d23ea6473bae`, [read back](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=cd5956e2-7d68-48a0-9946-f5b93604cb42) |
+| Fresh rehearsal | [cbab5c46](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=cbab5c46-a392-dc4d-7cc3-d3a09eab0c2d) | `CHECKED`, 127 events, no gaps and no connection value |
+| Copy compile on its bound revision | [ff6d08a8](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ff6d08a8-b908-bf40-6e0e-96f6dafb61e7) | 19 of 19 |
+| Copy publish | [674ac8f6](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=674ac8f6-d2d3-6b4b-7634-e114aa038aa8) | `a2ce4a1148d33e8d6dbf7ffef285f4ac6046459b704ac4d62b0577310b916419` |
+| Copy activate | [816978f1](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=816978f1-9bcb-59a0-ed7b-b4dbec2a51f9) | `0cef10349382773a77e73614e04573e601c2e8bc1b77747fda24a4d26588c823`, [read back](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c6adc829-51e5-4727-bedf-e33107383103) |
+| Comparison compile on its bound revision | [b0946122](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b0946122-1689-ac27-b48e-5cf8b9dafe78) | 13 of 13 |
+| Comparison publish | [d6b26713](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d6b26713-9cff-1f75-2f70-e7480fe572bd) | `6329ef05b62367c414ffead093e5f407de8fbd0640b2501373293bb6764be664` |
+| Comparison activate | [59c45281](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=59c45281-6bb4-900e-2c8b-94c1380d11b6) | `3c885bc64b0a0d74feba9610fe56707e41120d7db1a121f0232730a1d45fb5d4`, [read back](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=4be800a2-c1f7-4509-8e3a-08a92156c4df) |
+| Migration compile on its bound revision | [bdda2079](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=bdda2079-e027-c535-b715-81cb40cf0911) | 19 of 19 |
+| Migration publish | [d9af9500](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d9af9500-e36b-ee32-8885-31d5d58b9902) | `97847b43500b0ac77bedf16b051a23f2843c939bab35d91a202aa15c1b91e80a` |
+| Migration activate | [5f0c26aa](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5f0c26aa-2635-10db-db64-d04f00e5a92c) | `a101a70e8d182bfbf2dde805d29e5e0986d7c088a66e806dda03391e2db651a4`, [read back](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8e5cacc8-c751-4743-a24a-195b1cc81a63) |
+
+The port capability's text should have been declared before the provider. It was declared after the
+binding instead. The read back came last and shows that all four selections still hold.
+
+**The first copy activation failed and changed nothing.** The [publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f97ad279-6772-0a5d-a7d4-573a6c7c7b02) committed,
+then [activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5cb8c5ea-2c0f-e03d-5a14-4b31e698df97) ended `CAPABILITY_DOCUMENT_OUTCOME_VARIANTS_NOT_READ_STATUSES`.
+The estate reads the first status in a plain list as the only success, and the copy has three:
+`PROVED`, `COMMITTED` and `COUNTED`. Prepare Postgres Declaration now gives each status its own
+branch when a result has several successes, as the MongoDB store does. The new case held
+[8 of 9](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=eadea06b-44a1-a9df-3ad0-7f53e9d4c51a) on the old rule and [9 of 9](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0430da3e-a794-c0aa-4309-c3b8ba580b49) on the new one. Only the copy's status list changed.
+
+| Stop checked on staging | Result |
+| --- | --- |
+| [Copy from the live database](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=53d4ec14-b8b2-3ff0-8979-c32afc69eb4a) | `REFUSED`, nothing written. The vault, open and transfer steps had nothing to run on. |
+| [Compare with the live database](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7409e35a-ce8f-9867-5570-e46aeddffb71) | `REFUSED`, no counts. |
+| [Migrate from the live database](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8f9d9e83-7ad3-99ba-ac3b-5469a46cc77a) | `REFUSED`. No other capability was called. |
+| [Migrate with an empty plan](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0ad262c8-5110-3fe7-3bb6-ad26808ef094) | `UNAVAILABLE`. It read the target's name and never called the copy. |
+| [Migrate from a restore that does not exist](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c276cba8-aa37-caa6-5ccc-41a46d59ab5d) | `INCOMPLETE` with `SOURCE_NOT_OPENED`. Nothing was written and nothing was compared. |
+
+**Two leftover scenarios were removed before the migration.** The earlier comparison declared
+`check-source-flight-count` and `check-replica-flight-count` as diagnostic controls. The estate keeps
+a scenario until it is removed, so the comparison still had three inputs and Project code couldn't
+bind the migration to one. A [search of the estate](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=1b7b6bf6-d1cb-4474-810a-6d30870a8363)
+found no use of either outside the comparison. The owner approved removing both, and
+`model-remove-capability-scenario` removed [the first](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=20ffaa14-4e41-c26c-3c96-fdca9c8724e7) and [the second](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=df4265f2-7bfc-50fb-dea3-d770dc6d7232).
+Their history is kept. To bring them back, activate
+`aa2c72a3753f15f44d3d90730acbbc1dbf8dde3e195e84f1047f78bc255cc8bd`.
+
+**The first migration activation failed and changed nothing.** The [publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=87dadbad-5d12-a63d-b78a-cf6d6497ebd6) committed,
+then [activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fb869fff-1549-8224-2670-0f2e91a1a523) ended `SCENARIO_INVOKED_CAPABILITY_NOT_DECLARED`.
+A nested call returns only its own result, so that document passed what it already knew to two more
+scenarios of its own. The estate looks for a capability with the scenario's name, so a capability
+can't enter its own second scenario. Prepare Postgres Declaration now builds one scenario. Beside each
+later call it asks `probe-for-each-echo`, which the estate already had, to return what is known so far.
+The corrected case held [8 of 9](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=3850729e-4b54-195d-85ba-f880f16ee701) on the old rules and [9 of 9](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=35a174bb-a074-e2b5-c06e-d39306da9250) on the new ones.
+
+**The second activation committed, but its stops ended in the wrong outcome.** The [publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=97033831-83c6-507f-5b4f-5a0006f9509b)
+and [activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b0f9f528-7c5c-b66c-036a-fb7b04942d07) held. An [empty plan](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fd29e287-ef3a-8995-094b-5b647172dbc7) should end `UNAVAILABLE` and a
+[missing restore](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=60742574-906e-42bb-8ade-1c21a0d4b502) should end `INCOMPLETE`. Both ended `MISMATCH`, and neither wrote a row.
+The echo declares a list as its result, but it [returns the whole request](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=6cce4a24-5428-42da-8ccc-36d0ce0fc77a) with the list inside.
+The local check had assumed the list. The migration now reads either form, and the local check covers both.
+The corrected case held [8 of 9](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0883c471-ab2e-663e-0e46-be23c6ae08dd), then [9 of 9](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2e608e38-7827-3467-d40d-e7f90f756eac). The migration rows in both
+tables above are from the third activation. No earlier migration text works, so there is none to go back to.
+
+Keep `probe-for-each-echo` declared. The migration stops without it.
+
+To recover the earlier provider, declare the dependency, provider and binding listed under
+[the connection repair](#resolve-the-connection-format-inside-the-provider), then activate the rehearsal published there.
 
 ## Original estate declarations
 
@@ -882,9 +956,7 @@ change to the target name.
 2. **The source count is decided.** Check 3 above names `sql-database-reader`. That reader opens only
    the live database, which keeps changing. On 1 January 2027 the owner accepted the count that the
    transfer provider takes from the restore. `postgres-database-reader` still counts the target.
-3. **The release.** Store the provider, then declare its dependency, identity and port binding. Publish and
-   activate `copy-postgres-window` with that dependency's digest, then the comparison, then the
-   migration. Update the rehearsal's two pinned digests in the same release.
+3. **The release is done.** The copy, the comparison and the migration are selected on staging.
 4. **The live runs.** Make the plan, rehearse, then send the same migration request until it ends
    `VERIFIED`. Scan every run for credentials, keys and row values.
 
