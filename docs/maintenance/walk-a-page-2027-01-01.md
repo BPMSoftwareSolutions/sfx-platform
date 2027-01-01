@@ -1187,6 +1187,19 @@ holds, in a real browser, on Foundry:
 Two reads, because a read answers the whole text whether the person put it there or the screen did. The
 walk ends `WALKED`, and that recording is `read-file`'s fixture, **A file read back by name**.
 
+### Served, and walked again on staging
+
+The frontend release that carries it went out with the change (`21562edd`, *Frontend image*, success in
+two minutes). Staging now serves `/circuit/kernel/js/hosts.js` at
+**`sha256:81d6b1db1d4eefeb2cc93dd48ff89ab6696b2d6b2da02ed768ddf7a0ea5457c2`** — the digest the parity run
+proved and the 27 files pin — and `healthz` answers release `21562edd`.
+
+The same four steps were then walked on staging from **Live preview**, through the whole capability:
+`WALKED`, `ranIn: "mine"`, at `https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry`, each
+step offered and done, `input:ask` read back as *A file read back by name* and `view:modules` as
+*Modules*. So the sentence above about staging serving the old host was true for about two minutes and is
+not any more.
+
 ### The fixture that held the defect
 
 `step-not-made`'s second fixture was *A file the page cannot read* — a record of the host refusing a read
@@ -1206,8 +1219,9 @@ Two things this does not settle:
   name, a field or a heading alike. Whether `read-file` means a document the screen shows or any named
   text is a question the feature does not answer; the case that tells them apart is a read of a control
   that is plainly not a file, which today succeeds.
-- **Staging serves the old host** until the frontend release that carries this change. Until then the
-  estate's own runs and anything walked on `sidefx-web-staging` answer the refusal.
+- **The estate's own walk still answers the refusal.** The repair is the frontend kernel's host; the
+  estate binds `sfx-application-walk-port.v1`, which cannot drive a browser at all, so a read asked for
+  through the declared capability never reaches a screen to read.
 
 ## How its cases stand
 
