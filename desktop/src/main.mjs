@@ -95,6 +95,70 @@ else app.whenReady().then(async () => {
     return w;
   }
 
+  // ---------------------------------------------------------------------------------- a walk of another of its pages
+  // A page asks for another page of this application to be opened and walked: each control pressed, field filled, file
+  // read and picture taken in the order they are named, and the controls the screen then offers and the words it shows
+  // read back after each. The window is the walk's own and it closes it — `desktop` shows it where the person watches,
+  // `fresh` renders it off the screen where nobody does. The page that asked is never touched and nothing is kept.
+  // The steps are made by the frontend kernel's own rule, so the walk is the same one wherever it happens.
+  const KERNEL = '/circuit/kernel/js/hosts.js';
+  const nowhere = code => ({ answered: false, ready: false, at: null, opened: null, steps: [], code, ranIn: null });
+  async function walkPage(q) {
+    let url;
+    try { url = new URL(String(q?.address ?? ''), host.origin); } catch { return nowhere('WALK_PAGE_NOT_REACHED'); }
+    if (!pageAllowed(host.origin, url.href)) return nowhere('WALK_PAGE_NOT_REACHED');
+    const wants = q?.browser ?? 'mine';
+    if (!['mine', 'fresh', 'desktop'].includes(wants)) return nowhere('WALK_BROWSER_NOT_REALIZED');
+    const settle = Math.min(Math.max(Math.trunc(Number(q?.settle)) || 1, 1), 180) * 1000;
+    const presses = Array.isArray(q?.presses) ? q.presses.slice(0, 32) : [];
+    const watched = wants !== 'fresh';
+    // The walked window is not one of the app's: it is never added to `windows`, so the bridge refuses everything it
+    // asks and it cannot ask for a walk of its own.
+    const w = new BrowserWindow({ width: 1440, height: 900, show: false, title: 'SideFX', backgroundColor: '#06111f',
+      icon: path.join(desktopRoot, 'resources/sidefx.png'),
+      webPreferences: { preload: path.join(desktopRoot, 'src/preload.cjs'), contextIsolation: true, sandbox: true,
+        nodeIntegration: false, webSecurity: true, session: isolated, offscreen: !watched } });
+    w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    w.webContents.on('will-navigate', (event, to) => { if (!pageAllowed(host.origin, to)) event.preventDefault(); });
+    const rest = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const run = js => w.webContents.executeJavaScript(js, true);
+    const inKernel = call => run(`import(${JSON.stringify(KERNEL)}).then(m => m.${call})`);
+    const at = () => w.webContents.getURL();
+    const offering = () => inKernel('walkOffering(document)');
+    try {
+      await w.loadURL(url.href);
+      if (watched) w.show();
+      await rest(settle);
+      // Nothing is pressed before the control that says the screen is up is there, so no press lands on the wrong page.
+      const up = await run(`new Promise(resolve => { const end = Date.now() + ${settle * 4};
+        const look = () => { try { if (document.querySelector(${JSON.stringify(String(q?.ready ?? ''))})) return resolve(true); } catch { return resolve(false); }
+          if (Date.now() >= end) resolve(false); else setTimeout(look, 100); }; look(); })`);
+      if (!up) return { answered: true, ready: false, at: at(), opened: await offering(), steps: [], code: null, ranIn: wants };
+      const opened = await offering(), steps = [];
+      for (const press of presses) {
+        const step = await inKernel(`walkStep(document, ${JSON.stringify(press)})`);
+        if (step.does === 'picture') {
+          // Only whoever opened the window can photograph it. It comes back in the answer and is kept nowhere.
+          const shot = await w.webContents.capturePage();
+          const picture = shot.isEmpty() ? null : shot.toPNG().toString('base64');
+          if (picture) { step.picture = picture; step.offered = true; delete step.says; }
+          step.done = !!picture;
+        }
+        if (step.offered) await rest(settle);
+        Object.assign(step, { at: at() }, await offering());
+        steps.push(step);
+        // A step that did not do what was asked stops the walk, so no effect follows it.
+        if (!step.done) break;
+      }
+      return { answered: true, ready: true, at: at(), opened, steps, code: null, ranIn: wants };
+    } catch {
+      return nowhere('WALK_PAGE_NOT_REACHED');
+    } finally {
+      // The walk keeps nothing, and its window outlives it by nothing.
+      if (!w.isDestroyed()) w.destroy();
+    }
+  }
+
   // ------------------------------------------------------------------------------------------- the bridge
   const handle = (name, fn) => ipcMain.handle(`desktop:${name}`, async (event, arg) => {
     const w = BrowserWindow.fromWebContents(event.sender);
@@ -124,6 +188,7 @@ else app.whenReady().then(async () => {
   handle('login', async credentials => { await identity.login(credentials); await verify(); if (!verified) throw new Error(refused ?? 'SESSION_VERIFICATION_REQUIRED'); return status(); });
   handle('logout', async () => { verified = false; refused = 'LOGIN_REQUIRED'; return identity.logout(); });
   handle('preference', ({ key, value } = {}) => value === undefined ? preferences.get(key) : preferences.set(key, value).then(() => value));
+  handle('walk', walkPage);
   handle('open-tab', href => {
     const url = new URL(String(href), host.origin);
     if (!pageAllowed(host.origin, url.href)) throw new Error('ADDRESS_INVALID');

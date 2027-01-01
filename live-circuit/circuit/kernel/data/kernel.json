@@ -845,8 +845,8 @@
       "word": "Walk",
       "glyph": "walkthrough",
       "effect": "browser",
-      "api": "window.open, and the opened page's own elements",
-      "says": "Another page of this application, opened in a window beside this one where the person watches it: its controls pressed, its fields filled and its files read back in the order they are named, and the controls it then offers and the words it shows read back after each. Only this application's own pages, only the browser this page is already in, and nothing of it is kept.",
+      "api": "window.open, the desktop client's own windows, and the opened page's own elements",
+      "says": "Another page of this application, opened in a window of its own — beside this one where the person watches it, or, in the desktop client, one it shows or renders where nobody does: its controls pressed, its fields filled, its files read back and its screen photographed in the order they are named, and the controls it then offers and the words it shows read back after each. Only this application's own pages, only a browser this page can reach, and nothing of it is kept.",
       "apart": "The window it opens is its own, and it closes it. It reads and presses nothing of the page that called it, draws nothing into it and keeps nothing, so a project's circuit may call it while the engineer works in the page.",
       "request": {
         "type": "object",

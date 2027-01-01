@@ -88,6 +88,51 @@ const typeInto = (el, text) => {
  * A button has a `value` of its own, empty and not what it says, so only a field is read by value. @param {any} el */
 const textOf = (el) => String(/^(input|textarea|select)$/i.test(el.tagName) ? el.value ?? '' : el.textContent ?? '');
 
+/** What a walked page offers a person, for whoever is making the walk: the page's own reading of itself.
+ * The desktop asks the walked page for this across its bridge, so one rule answers in both. @param {Document} page */
+export const walkOffering = (page) => offering(page);
+
+/** Whether a step did what it was asked to do. A field must hold exactly the walk's text, a read must come back with
+ * text, and a picture must come back as a picture; anything else did what it was asked by being offered at all.
+ * @param {any} step @param {any} press */
+export const walkDone = (step, press) => {
+  if (!step.offered) return false;
+  if (step.does === 'fill') return step.text === String(press?.text ?? '');
+  if (step.does === 'picture') return typeof step.picture === 'string';
+  return true;
+};
+
+/** One step of a walk, made in the page it is given: a control pressed, a field filled with the walk's own text, or a
+ * named file read back as the screen holds it. Nothing of the person's disk is reached and nothing is kept. A picture
+ * is not one of them — a page cannot photograph another page — so it comes back not made, with what it would take,
+ * for a caller that can take one to answer in its place. @param {Document} page @param {any} press */
+export function walkStep(page, press) {
+  const does = typeof press === 'string' ? 'press' : press.does;
+  const name = typeof press === 'string' ? press : (press.name ?? press.does);
+  /** @type {any} */
+  const step = { control: name, does, offered: false, done: false, text: null };
+  if (does === 'press') {
+    const el = controlOf(page, name, 'data-t');
+    if (el) { /** @type {any} */ (el).click(); step.offered = true; }
+  } else if (does === 'fill') {
+    const el = controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t');
+    if (el) { step.text = typeInto(el, String(press.text ?? '')); step.offered = true; }
+  } else if (does === 'read') {
+    // The file a read names is the one the screen offers, found as a fill finds its field: its whole text
+    // comes back as the screen holds it. Nothing of the person's disk is reached, and nothing is kept.
+    const el = /** @type {any} */ (controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t'));
+    // A password field holds the person's own secret, and a walk's answer is read by whoever asked for it,
+    // agents and models among them. It is never read back: the walk stops here and says why.
+    if (el && /^password$/i.test(String(el.type ?? ''))) step.says = 'A password is the person\'s own. A walk never reads one back.';
+    else if (el) { step.text = textOf(el); step.offered = true; }
+  } else {
+    // A page cannot picture another page: that wants a window whoever opened it can photograph.
+    step.says = 'A page cannot take a picture of another page. The person watching sees it instead.';
+  }
+  step.done = walkDone(step, press);
+  return step;
+}
+
 /** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings]
  * @param {{ part?: boolean, signal?: AbortSignal, hold?: (task: Promise<any>) => void }} [mount] */
 export function hostsOf(doc, bindings = {}, mount = {}) {
@@ -364,8 +409,18 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       const win = doc.defaultView;
       if (!win) throw Error('Missing window');
       const nothing = (/** @type {string} */ code) => ({ answered: false, ready: false, at: null, opened: null, steps: [], code, ranIn: null });
-      // This host is the browser it is already in. One of the walk's own, or the desktop client, is another provider's to realize.
-      if ((q.browser ?? 'mine') !== 'mine') return nothing('WALK_BROWSER_NOT_REALIZED');
+      const wants = q.browser ?? 'mine';
+      if (!['mine', 'fresh', 'desktop'].includes(wants)) return nothing('WALK_BROWSER_NOT_REALIZED');
+      // In the desktop client the walk's window is the client's to open: a page there may not open one at all, and
+      // only the client can keep a window nobody is watching or photograph the screen. It answers in this same shape.
+      const client = /** @type {any} */ (win).sidefx;
+      if (typeof client?.walk === 'function') {
+        const answered = await client.walk({ address: q.address, ready: q.ready, presses: q.presses ?? [], settle: q.settle, browser: wants }).catch(() => null);
+        if (!answered) return nothing('WALK_PAGE_NOT_REACHED');
+        return answered.ok ? answered.value : nothing(answered.error ?? 'WALK_PAGE_NOT_REACHED');
+      }
+      // Otherwise this host is the browser it is already in, and that is the only one it can be.
+      if (wants !== 'mine') return nothing('WALK_BROWSER_NOT_REALIZED');
       let target;
       // Only this application's own pages: another origin is not this application, and its document cannot be read from here.
       try { target = new URL(q.address, win.location.href); } catch { return nothing('WALK_PAGE_NOT_REACHED'); }
@@ -384,29 +439,11 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
         await rest(settle);
         // Nothing is pressed before the control that says the screen is up is there, so no press lands on the wrong page.
         const up = await waitFor(() => live()?.querySelector(q.ready), settle * 4);
-        if (!up) return { answered: true, ready: false, at: at(), opened: offering(live() ?? page), steps: [], code: null, ranIn: 'mine' };
+        if (!up) return { answered: true, ready: false, at: at(), opened: offering(live() ?? page), steps: [], code: null, ranIn: wants };
         const opened = offering(live()), steps = [];
         for (const press of q.presses ?? []) {
-          const does = typeof press === 'string' ? 'press' : press.does;
-          const name = typeof press === 'string' ? press : (press.name ?? press.does);
-          const step = { control: name, does, offered: false, done: false, at: at(), controls: [], words: '', text: null };
-          if (does === 'press') {
-            const el = controlOf(live(), name, 'data-t');
-            if (el) { /** @type {any} */ (el).click(); step.offered = true; }
-          } else if (does === 'fill') {
-            const el = controlOf(live(), name, 'data-form') ?? controlOf(live(), name, 'data-t');
-            if (el) { step.text = typeInto(el, String(press.text ?? '')); step.offered = true; }
-          } else if (does === 'read') {
-            // The file a read names is the one the screen offers, found as a fill finds its field: its whole text
-            // comes back as the screen holds it. Nothing of the person's disk is reached, and nothing is kept.
-            const el = controlOf(live(), name, 'data-form') ?? controlOf(live(), name, 'data-t');
-            if (el) { step.text = textOf(el); step.offered = true; }
-          } else {
-            // A page cannot picture another page: that wants a browser driven from outside it.
-            step.says = 'A page cannot take a picture of another page. The person watching sees it instead.';
-          }
-          // A step is done only where it did what was asked: a field must hold my text, or this is as far as the walk goes.
-          step.done = step.offered && (does !== 'fill' || step.text === String(press.text ?? ''));
+          // The same step the desktop makes when it walks a window of its own: one rule, wherever the walk happens.
+          const step = { ...walkStep(live() ?? page, press), at: at(), controls: [], words: '' };
           if (step.offered) await rest(settle);
           Object.assign(step, { at: at() }, offering(live() ?? page));
           steps.push(step);
@@ -414,7 +451,7 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
           // with the controls the screen did offer. Nothing after it is pressed, so no effect follows a step that failed.
           if (!step.done) break;
         }
-        return { answered: true, ready: true, at: at(), opened, steps, code: null, ranIn: 'mine' };
+        return { answered: true, ready: true, at: at(), opened, steps, code: null, ranIn: wants };
       } catch {
         return nothing('WALK_PAGE_NOT_REACHED');
       } finally {
