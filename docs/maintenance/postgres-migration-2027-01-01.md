@@ -12,17 +12,17 @@ The staging reader and planner have separate publication and activation receipts
 The corrected live plan covers all 59 tables. The reader confirmed `neondb` on Neon.
 The [empty schema check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=962ffe4d-2f20-69b5-352b-8b7cf8375947)
 found the 59 tables and one checkpoint table after creation.
-The migration project has three of its four provider bindings. Its 12 cases use mocked
-provider answers. The [receipt-based comparison](#verify-separate-reader-runs)
-returns `COMPARED` for the one-table, six-table and bounded audit controls.
-The [range reconciler](#reconcile-count-ranges) passed its 14 cases. The
-[private rehearsal](#resolve-the-connection-format-inside-the-provider) now ends `CHECKED` with all
+The [real copy](#copy-the-rows-in-resumable-batches) is built and its features are saved in
+Project code. **It is not released.** The estate still selects the marker-only provider, and
+`copy-postgres-window` is not in the estate. The copy also needs a point-in-time restore of
+`sfx-identity` to read from. The [private rehearsal](#resolve-the-connection-format-inside-the-provider) now ends `CHECKED` with all
 five checks true, through the existing vault references. The original C# reader
 is unchanged. A fresh PostgreSQL check counted all
 59 application tables with zero rows. The live copy and full comparison remain open.
 
 [Compare the window](#compare-the-window) · [Prepare the tables](#prepare-and-rehearse-the-empty-tables) ·
-[Transfer evidence](#migration-project) · [Remaining checks](#what-is-still-open)
+[Transfer evidence](#migration-project) · [Copy the rows](#copy-the-rows-in-resumable-batches) ·
+[Remaining checks](#what-is-still-open)
 
 ## Which rows belong in the copy
 
@@ -735,6 +735,67 @@ showed `replica` skipped after the source returned an empty set for one
 requested table. The fixture returned `UNAVAILABLE` with no counts. An
 explicit count of zero remains valid.
 
+### Copy the rows in resumable batches
+
+The owner approved these choices before the copy was built.
+
+| Question | Decision |
+| --- | --- |
+| Which source | A point-in-time restore of `sfx-identity` on the same server. Its restore time is the end of the window. A copy or a count of the live database is refused. |
+| One run or several | The plan, the rehearsal, each batch and the check are separate runs. The restore name, the window end and the rehearsal receipt link them. |
+| How a long copy goes on | A run stops after 500 pages or 90 seconds and ends `INCOMPLETE`. The same request goes on from the last committed page. |
+
+A page holds up to 256 rows or 1 MB. The page and its row count in
+`public.migration_checkpoint` commit together. That count, in key order, is the place to go on
+from, so no key is stored or returned. A value over 524,288 bytes crosses in parts, and both sides
+must hash the same before its page commits. Every run keeps at least one page, so a slow source
+still moves on. The foreign keys go on once every table is complete.
+
+The caller supplies the plan, so the provider holds the 30-day rules itself. A plan that drops,
+moves or adds one ends `WINDOW_RULE_REFUSED` before a row is read. The rehearsal receipt covers
+the provider version, restore, window and plan. Any other combination ends `PROOF_ABSENT`.
+
+`copy-postgres-window` also counts the restore, a table at a time. It keeps each finished count
+beside the checkpoint and goes on the same way. `compare-postgres-window` asks for that count, then
+asks `postgres-database-reader` for the target's rows beside it. Both run in Python, so one run
+makes the comparison. It replaces the run ID lookup and the [count ranges](#reconcile-count-ranges).
+`migrate-database-to-postgres` copies one batch for each request. It compares only after a request
+that had nothing left to write, so `VERIFIED` also shows that a repeated copy changes nothing.
+
+| Project | Old rules | New rules | Run |
+| --- | --- | --- | --- |
+| [Copy Postgres Window](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=d762de12-5290-9b31-60d4-9c9b45b34fe6&view=assembly) | 9 of 19 | 19 of 19 | [769fda8c](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=769fda8c-3603-0dcc-c610-6a2fa524cd44) |
+| [Identity Window Transfer Provider](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=643ae844-0d07-38cc-e1ee-5296b5807c77&view=assembly) | 4 of 15 | 16 of 16 | [03fa2edd](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=03fa2edd-ea63-3aa2-41a1-7d30005c548f) |
+| [Prepare Identity Transfer](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=96d019d2-109a-7180-13f3-8221e7cf6f6e&view=assembly) | 4 of 6 | 6 of 6 | [3242dc2c](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=3242dc2c-3e0c-29eb-5eae-75d4de0a96e8) |
+| [Compare Postgres Window](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=2595308a-e8ea-32b4-162e-2d4bf600b6b5&view=assembly) | 7 of 13 | 13 of 13 | [da90b1e8](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=da90b1e8-a2b9-5c2a-c5c7-225eb713a4ef) |
+| [Migrate Database to Postgres](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=08e32e03-f74d-9150-7a5c-7904df4232e7&view=assembly) | 9 of 19 | 19 of 19 | [f82e6871](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f82e6871-4b27-058f-a518-31783b099f52) |
+| [Prepare Postgres Declaration](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=fa2ed4d8-cecd-f98f-876f-1fb632205061&view=assembly) | 4 of 7, then 6 of 8 | 8 of 8 | [434f5224](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=434f5224-5976-e7fa-347b-945e6baeee53) |
+
+The new cases were saved against the old rules first. The old rules column shows how many held then.
+One transfer provider case was added after the first 15 held.
+
+The [provider review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d1245ad3-3e9a-0da2-2395-817015d4e9fb) ended `REVIEWED` in the app. The proposed
+dependency is `10bc1c645af0aafe98d4e91c20835a1fa84cd5165e954dcde2a5d4b495e7fdc7`. A review stores nothing.
+
+**These checks used local databases, not the estate.** SQL Server 2022 held generated rows in the
+59 real tables, and PostgreSQL 18 held the tables the plan creates.
+
+| Check | Result |
+| --- | --- |
+| Copy in batches, then repeat | Five requests wrote 3,516 rows. The sixth wrote nothing and ended `VERIFIED` for all 59 tables. |
+| Every value | The source and the copy agreed row by row. An earlier revision also agreed over 112,401 rows, including one value of 27.8 MB. |
+| Interrupted before and after a commit | The next request went on without skipping or repeating a row. |
+| Three copies at once | Each row was counted once. |
+| A row removed from the target | The comparison showed it in its own table, and the migration no longer verified. |
+| A weakened plan | Five changed window rules were refused for the rehearsal, the copy and the count. |
+| An independent count | The comparison's earlier source statement counted the same rows as the provider in all 59 tables. |
+| The release documents | The SDA kernel's own evaluator ran their steps in order. A refused request opened no vault reference. |
+
+The live source is slower than the local one. Counting its four heaviest tables together used most
+of its disk capacity for about 90 seconds, and [one of them](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=4f8e515f-1350-4798-8f38-46a76702d042)
+passed the reader's 30-second limit. That is why the count resumes. A restore on a larger tier
+would copy faster.
+
 ## Original estate declarations
 
 Each receipt COMMITTED on 2026-12-31 and read back independently.
@@ -815,17 +876,18 @@ change to the target name.
 
 ## What is still open
 
-The [separate-reader checks](#verify-separate-reader-runs) establish a way to
-compare the counts using an independent PostgreSQL receipt. The migration caller
-still needs to coordinate the receipts across the complete plan and the same
-source snapshot. Require one complete, nonoverlapping set of ranges per table.
-Repeated receipts and a parent range replaced by its subranges cannot be counted twice.
+1. **The restore.** Create a point-in-time restore of `sfx-identity` on the same server. Record its
+   database name and its restore time in UTC. Neither is a secret. Check that the existing vault
+   reference can open it.
+2. **The source count is decided.** Check 3 above names `sql-database-reader`. That reader opens only
+   the live database, which keeps changing. On 1 January 2027 the owner accepted the count that the
+   transfer provider takes from the restore. `postgres-database-reader` still counts the target.
+3. **The release.** Store the provider, then declare its dependency, identity and port binding. Publish and
+   activate `copy-postgres-window` with that dependency's digest, then the comparison, then the
+   migration. Update the rehearsal's two pinned digests in the same release.
+4. **The live runs.** Make the plan, rehearse, then send the same migration request until it ends
+   `VERIFIED`. Scan every run for credentials, keys and row values.
 
-The missing `copy-postgres-window` binding stops the first row page. It needs a declared
-transfer that keeps the source and destination values inside the provider. The
-[rehearsal](#resolve-the-connection-format-inside-the-provider) proved that boundary with a nonsecret
-marker larger than one page, and that a failed page leaves the prior checkpoint unchanged. The
-provider is still `MARKER_ONLY` and has no operation that reads an identity table. Each successful page must commit with its
-`migration_checkpoint(name, copied)` progress. Verify the foreign keys, the row counts and
-the cutoff through `migrate-database-to-postgres`, then repeat the same window to verify
-idempotence. The schema rehearsal and creation are separate Project code runs.
+To recover before the copy starts, select the provider revision listed under
+[the connection repair](#resolve-the-connection-format-inside-the-provider). The copy only adds
+rows to the target and never writes to the source.
