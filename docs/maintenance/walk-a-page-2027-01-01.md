@@ -814,6 +814,81 @@ The walk host's code, its kernel declaration and every document pinned to it: un
 is one rule in the canonical feature, the circuit written from it, the request contract's wording
 and the same rule in the estate's two transformations.
 
+## The saved project, brought up to date and walked
+
+Item 6 said the project carries its own copy of the feature and nothing keeps the two in step. That
+is true, and from inside the IDE it is not what it looked like from outside.
+
+### Two states, not one
+
+A project in Project code has a **draft** — the engineer's saves, read back on any device — and a
+**kept version**, in MongoDB by digest, which `open-project-version` reads. They are not the same
+thing, and only one of them is what anybody else can open.
+
+On the morning of 1 January the draft was brought up to date by hand and the walk was driven from
+it. The browser was closed when the walk ended. **A version is kept only once a save is confirmed
+and the engineer pauses** — `hold-project-versions.v1`, and `PAUSE` in `agent/js/project-versions.js`
+is fifteen seconds. No pause ever happened, so nothing was kept:
+
+| | Generation 10, where it stood | Generation 12, where it stands |
+| --- | --- | --- |
+| Feature | 106 lines: no `browser`, no fill, picture or read | 197 lines, byte-identical to this checkout |
+| `walked` binds | `sfx-application-walk-port.v1`, a platform port | `walk`, the frontend kernel's host |
+| Outcomes | 5 | 6 |
+| Fixtures | 6 | 12 |
+
+So the IDE had been showing a project three changes newer than the one anyone else could open, and
+neither said so. That is the drift item 6 names; the part that was invisible is **which of the two
+you are looking at**.
+
+### Bringing it up to date
+
+In Project code on staging, release `0be6900b`: open `features/walk-a-page.feature`, put this
+checkout's text in, press **Compile feature** — twelve fixtures, six variants,
+`DECLARED PROVIDER walk × 1` — and pause. The bar said `Keeping a version…`, then **Version 12**.
+Read back with `open-project-version`: generation 12, `sha256:6be7fd4e…`, the feature byte-identical
+to this checkout, the circuit carrying the `walk` host and the `matches` rule, and the old
+`bindings/sfx-application-walk-port.v1.json` gone from the manifest.
+
+The first try kept generation 11 with one character of mine in it: a space typed at the end of a
+table row to make a save, which the backspace after it did not remove. Generation 12 replaced the
+text whole and is exact. Keystrokes into that editor are not reliable — set the text and let the
+page save it.
+
+### Walked, both ways, from Live preview
+
+![An address outside this application, refused in Live preview](evidence/2027-01-01/walk-a-page-preview-refused.png)
+
+`asked → answer → REFUSED`, and **`walked` is not in the trail**. The new rule refused the address,
+the walk provider was never reached and nothing was opened. That is the same guard the estate gets
+from `for-each`, here on the screen where a person can see it.
+
+![The walk from Live preview](evidence/2027-01-01/walk-a-page-preview-walked.png)
+
+`asked → walked → answer → WALKED`, `ranIn: mine`. A window opened beside the IDE, was walked, and
+closed.
+
+| Step | Offered | Done | Read back |
+| --- | --- | --- | --- |
+| press `act:new-project` | yes | yes | 4 controls |
+| fill `input:project` | yes | yes | held *Walked after the address rule* exactly; 534 controls |
+| press `act:cancel-project` | yes | yes | 530 controls |
+
+**The address is what proves the change.** The request named `/circuit/agent?frontend=project`; the
+answer's `at` is `https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project`. The
+path resolved against the application the engineer was already in. The same request on a local
+gateway walks the local one, which is the trap that used to answer `UNAVAILABLE`.
+
+The head stood at generation 12 afterwards, unmoved by the run.
+
+### What the keep costs
+
+Before a version is kept the page reads its own history of `keep-project-version`:
+`/workspace/retained-runs`, and then **each run's output one at a time** — about a hundred reads and
+some forty seconds before the first byte of the version is sent. It is correct — `run-reads` is
+declared to read what the newest keeps answered — and it is by far the slowest part of keeping a
+version. A place where reads could be asked for together.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -894,10 +969,12 @@ capability did not change that. Playwright also starts programs of its own from 
    `answer` now re-derives by hand what the feature's `asked` step computes once. Nothing writes
    this declaration from the feature; it was hand-derived, and that is how it came to be written in
    the wrong scope.
-6. **The saved project carries its own copy.** Walk A Page in the app held a feature two revisions
-   behind this repository's, and it was brought up to date by hand in the IDE. Nothing keeps the
-   two in step, and a project whose feature is stale shows the wrong inputs, fixtures and provider
-   until someone compiles it again.
+6. ~~**The saved project carries its own copy.**~~ **Brought up to date** — the section above. It
+   stands at generation 12, whose feature is byte-identical to this checkout, and it was walked
+   from Live preview on staging. Nothing still keeps the two in step by itself, and the thing to
+   know is that a project has a draft and a kept version: the draft follows the engineer, and the
+   version is kept only when they pause after a save, so the IDE can show one feature while
+   everyone else opens another.
 
 ### Why 1 could not just be done
 
