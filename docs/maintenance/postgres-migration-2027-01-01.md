@@ -9,8 +9,14 @@
 The goal of [issue 99](https://github.com/BPMSoftwareSolutions/sfx-platform/issues/99) is to copy
 `sfx-identity` from SQL Server to `sfx-identity-postgres` on Neon. **No rows have been copied.**
 The staging reader and planner have separate publication and activation receipts.
-The corrected live plan covers all 59 tables. The migration project has two of its four
-provider bindings. The database name and the copy remain unverified.
+The corrected live plan covers all 59 tables. The reader confirmed `neondb` on Neon.
+The [empty schema check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=962ffe4d-2f20-69b5-352b-8b7cf8375947)
+found the 59 tables and one checkpoint table after creation.
+The migration project has three of its four provider bindings. Its 12 cases use mocked
+provider answers. The live copy and the full comparison remain open.
+
+[Compare the window](#compare-the-window) · [Prepare the tables](#prepare-and-rehearse-the-empty-tables) ·
+[Transfer evidence](#migration-project) · [Remaining checks](#what-is-still-open)
 
 ## Which rows belong in the copy
 
@@ -144,18 +150,169 @@ Two fresh requests received run IDs
 and [b5afc00b](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b5afc00b-ec94-57b9-1201-674c62e182bb).
 The first trace initially showed admission only. Both Run analysis pages then reported
 `IDENTITY_UNAVAILABLE`. Following the runs returned a SQL Server lock timeout (1222) and
-a session interruption. Resume the existing traces before judging the binary client's import
-or connection. Neither error identifies a PostgreSQL outcome.
+a session interruption. After recovery, `7852afe5` showed an exit after 30 seconds
+without a provider visit. Neither error identifies a PostgreSQL outcome.
+
+The [fresh Maintenance probe](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a8081321-6ae7-760c-bb8b-0fea9200e500)
+sent `SELECT current_database() AS db` and returned `ANSWERED` with one row, `neondb`.
+Run analysis matched the selected reader and showed the completed statement. The CLI recorded
+`postgres-client-statement` at cursor 150 and `ANSWERED` at 344. The 345 events showed
+no gaps or connection string signatures. The [fresh blank control](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=07d614b0-b876-5950-2fdd-01c43b7ebe8e)
+returned `REFUSED` with zero affected rows.
+The [catalogue check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=febbafa0-0d99-0345-ff09-8898e2cd1085)
+returned PostgreSQL 18.7, permission to create in `neondb`, zero visible user tables and zero
+checkpoint tables. Both the successful reader and corrected planner traces matched the declarations
+in Maintenance once those reads finished.
+
+### Compare the window
+
+[Compare Postgres Window](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=2595308a-e8ea-32b4-162e-2d4bf600b6b5&view=assembly)
+[compiled](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2bb8b670-a37c-230c-608f-9a64fdfa7219)
+and passed six cases on reopening with both readers bound. The saved feature digest is
+`7855e3ad71a05057c9ee8e8da7572e114ba25a222746278e6ac1841c21cfccda`.
+The saved circuit digest is `00fd381546677f11d8a7f9f883d31cd267ceed231484908e32f0bd9b042348f9`.
+The project compares by table name. It counts eligible rows on SQL Server and counts both
+total and excluded rows on PostgreSQL. The caller must check all three numbers.
+Matching totals can hide a missing recent row and an extra old row.
+
+In Project code the [source](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b020980b-6745-3880-f18c-29da7bacec04)
+returned 9,278 runs for the 30 days ending at 06:11:05 UTC.
+The [destination](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e4dcfbe8-edd3-ec24-a92a-fb7a2b878b7e)
+returned `NOT_RUN` before the tables existed. The project returned `UNAVAILABLE` with no counts.
+
+The declaration project initially refused the new two-reader case. All five cases held
+after it checked both bindings and prepared both guarded calls.
+[Publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9326782c-d6c1-0767-395e-8fba377d80d1)
+returned `388050c9496649ec8d1e248f1b5b5d43c3568b6a48d54211ef433861364d5d2d`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d7cb00f2-63c4-33b8-15ea-57e9d99a0620)
+selected version 5273374. The [independent read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=464bcff8-9eb7-282e-a429-a563b6469448)
+agreed on `cba3c69fc1e68d36059d33a380aaf25943c3cf97c2a3b865d9bb09fa877b344f`
+and reproduced the published digest on serialization. The selected operations were
+`asked → original → available → replica → answer`.
+
+The [first Maintenance call](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=94aa9be4-9fa3-195c-6745-a964923d8947)
+reached the source result and finished `available` at cursor 1118. The nested PostgreSQL
+read stopped at `PROVIDER_LANGUAGE_UNAVAILABLE`. The parent ran in C# and
+`cpython-wheel-memory-v1` requires Python. Run analysis matched the selected declaration.
+Project code called the readers in separate runs, so that check could not expose this failure.
+
+With the tables created, Project code compared
+[9,278 eligible runs](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=42fea9be-b22e-5515-ddf4-1be06f5e755c)
+with [zero copied and zero excluded](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=bf28e53f-2635-9296-3798-a6d0d52e1133).
+This established that the difference reached the caller. The release project reproduced the
+missing loader at four of five cases, then passed all five with `parts` and `loaded` before
+the two reads. The [intermediate publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=20d121d0-a06a-d5fe-2cec-26e2560d6bd1)
+returned `dc41122daffa45de30d45a0a798bfa56f3237a0a90bdfe95cc6b8bbaac988893`.
+It was withheld from activation when the [full plan](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d57a7ba0-7143-89fb-52c0-945667d2ea0b)
+exposed a [collation conflict](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f235b0f6-7de2-45c1-2d68-a4145414eff5).
+The [column check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5de2d220-0c3c-05e9-7a3b-ec67377c1e99)
+showed `Latin1_General_100_BIN2` on the three call-chain run keys. The other run keys
+used `SQL_Latin1_General_CP1_CI_AS`. The source query now uses the binary collation
+when matching calls, chunks and snapshots to runs.
+
+The [new compilation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5c19d18f-1304-4cba-2229-106b56bd1a16)
+passed seven cases with the two readers bound. The feature digest is
+`7cd792c61b6dae3839bcd046ad818badda6a5f32e4de375d4e32217e03e52e40`
+and the circuit digest is `5d18bae35439afa2d583eae200dcea209a2b441cd7391e21fef3120350e92480`.
+The [same full plan](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c9af5b61-76f1-225b-1fc1-0bcf0f5c292b)
+and [one retry](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8e66757b-d7a1-e07e-e818-a2744b7a2ed5)
+timed out at the SQL Server reader. The [index check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=dd03144b-6d95-f277-0687-5c31f5a2aee2)
+showed about 1.13 million audit rows with an index on `audit_id` only. A
+[four-table check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=07971632-1ae3-db97-b03c-ef3940019a00)
+using index seeks on the trace, call chain and completion also timed out. These observations
+do not isolate the cause. Full reconciliation still needs bounded reads over the same snapshot.
+
+In Project code a six-table [SQL Server read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=6286c803-617e-9eeb-99a1-78898031b03c)
+and [PostgreSQL read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=8362dd6d-eb65-95e9-2066-905319c023a7)
+returned `COMPARED` for the same fixed window. The source had 9,278 runs and three principals.
+It had zero eligible flight recordings, worker flight bindings, handoffs and call-chain snapshots.
+The snapshot query exercised the binary join. All six target counts and exclusion counts were
+zero. This was a control against empty tables. It did not establish post-copy agreement.
+
+The [revised publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9775dc85-a106-b13b-b432-1c85176ef8da)
+returned `f5507e6db3afa5ab4cb84a9433f9cc3ac191b2e1256874d378bba0fa5055da5e`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c7037a0a-c466-7da6-ddd9-6c6730debd94)
+and [readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=6d32964e-3344-8937-65f3-7eb848b45aa2)
+agree on `52fc14f68d001c4f6b0c8415331ecd3feaef72d6b8ce48451329fd49fdc4fe66`.
+The readback reproduced the published digest. Maintenance and the installed document
+showed `parts` and `loaded` before the five comparison operations.
+
+The first submission reported `KERNEL_DELIVERY_FAILED` without a run ID. On a fresh
+[Maintenance run](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=65d8db1c-d885-b92d-0d11-9ab91c71a230)
+the Python loader completed at 12 and `asked` completed at 308. The nested source read
+then failed because `sql-server-client-statement` requires C#. Choosing Python for the
+parent lost the previously working source read.
+
+The [recovery receipt](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=39553247-635f-549b-927e-59f6daa81630)
+restored the original comparison digest `cba3c69fc1e68d36059d33a380aaf25943c3cf97c2a3b865d9bb09fa877b344f`.
+The [first document read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=350d25d2-2bb5-e93f-31cd-7de0949ac0bb)
+and [second read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=81d819f5-9293-cf17-7d82-ddc87c0b8961)
+still reported the seven-operation digest. The published operations and a reopened
+Maintenance circuit showed the five operations of scenario version 114809.
+The [recovery check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d3f54fc6-b5c8-ffa9-268c-49f8cecc8132)
+confirmed the SQL Server provider returned `READ` at cursor 499 and `available` completed
+at 1166. The nested PostgreSQL call again failed at the Python loader. The original
+comparison selection cannot complete both reads. The mixed-collation repair remains in
+Project code. Keep these qualifications separate from the successful direct reader runs.
+
+The [selected scenario's invocation closure](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=6ae2872a-7569-0e33-cd04-c7e94863960b)
+contained only scenario 114809 at depth zero. The selected operations use guarded
+`for-each` calls through `generic-capability-invocation.v1`. Neither reader appeared in
+that closure. The [view](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a84ff13f-b008-c6f9-5fd7-cc408900c6fe)
+follows scenario invocations. The [declaration rule](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=59c647dc-35a9-fc4f-2133-69e6b218795f)
+records those edges for `invoke-scenario`. A repair must preserve both guards and carry
+the correct request to each reader. Verify that rejected input reaches neither reader
+and a failed source read cannot reach the destination.
+
+### Prepare and rehearse the empty tables
+
+[Prepare Identity Tables](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=d8adff72-537e-2e02-2645-eb4938a89dae&view=assembly)
+[compiled](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d9648e89-93b3-9657-bb89-9d7166cc2df2)
+and passed eight cases covering five outcomes. It calls the full identity planner and checks
+the source, target, schemas, names, column types and expected table count. Creation uses
+plain `CREATE SCHEMA` and `CREATE TABLE` so a pre-existing object stops the transaction.
+The checkpoint belongs in `public`. A retry on an initialized database must read it
+and verify the definitions before resuming.
+
+The [review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a4d90e43-a00e-cde3-ef77-56e0f4dee5f2)
+and [rehearsal plan](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0cc0170b-6b5d-56d9-1d8f-ae7011d635ea)
+produced the same definition digest
+`dfa5f9ee6d2707760b3ff23f4e312c2eb9c0c21daed13ae0c621595b0fdcb733`.
+The statement created six schemas, 59 tables with 434 columns, three additional unique keys
+and one checkpoint table. It added 51 foreign keys and ended with `ROLLBACK`.
+The [PostgreSQL reader](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c587f59f-aa6a-fb72-246e-ca9f3f363722)
+returned `ANSWERED` and Project code showed `REHEARSED`. The event check saw the
+statement provider at 150, the terminal outcome at 344, zero gaps and no connection
+string signatures.
+
+After rehearsal a [fresh catalogue query](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=45dc7d57-d63f-d54a-692d-b7a11e7fd27b)
+found zero user tables, zero checkpoints and none of the six schemas.
+The [creation plan](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5d558df8-6abc-8419-fdd8-9c7fe3a3cd77)
+had the same definition digest. The [creation request](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=05d6b605-cfa0-8f96-50d8-772a14b18329)
+returned `ANSWERED` and the project returned `CREATED`. The [catalogue readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=962ffe4d-2f20-69b5-352b-8b7cf8375947)
+counted 60 user tables including the one checkpoint, six schemas, 434 application columns,
+59 primary keys and three additional unique keys. The foreign key count was zero as planned.
+The 51 constraints still need to be applied and verified after the rows are present.
+Do not repeat creation to resume a copy.
 
 ### Migration project
 
 [Migrate Database to Postgres](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=08e32e03-f74d-9150-7a5c-7904df4232e7&view=assembly)
 [compiled](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=24a3ad83-0c37-7c35-dcae-30d78fe7ff7e)
 and passed 11 decision cases covering five outcomes with provider answers mocked.
-The binder saved two of four providers, the reader and planner. It reported
-`copy-postgres-window` and `compare-postgres-window` absent. The project has no live
+The first two bindings were the reader and planner. Binding `compare-postgres-window`
+exposed five cases that supplied only `at` where the comparison requires `schema` and `table`
+as well. The binder still reported `copy-postgres-window` absent. The project has no live
 copy or reconciliation proof. Its second-run case supplies a zero-write result as input.
 Idempotence still requires two real runs over the same window.
+
+The missing-coordinates case reached `copied` before the repair. Checking a pattern on a
+missing field then failed inside `prepared`. The guard now checks both fields are strings
+before it matches the names and confirms `at`. The case returned `UNAVAILABLE` without a
+copy call. All 12 decisions held on the
+[recompiled guard](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=3de743ce-3db4-ce3b-8bcb-b1c424b4e068).
+Independent replay found five outcomes and no coverage gaps in the saved circuit
+`db3aa0e1bf1cc8dddd789bebea4efb7aea44064fe056b6529d053cc16a326997`.
 
 For the earlier cutoff, a [size-only check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a854c4ea-7e7a-d1e7-0648-1b3d77a00e9c)
 found 9,227 completions for runs without a flight. Their `output_json` alone occupied
@@ -170,6 +327,15 @@ Returning identity rows through that channel would persist a second copy in evid
 Prove the transfer boundary with a nonsecret marker before handling classified rows.
 Check the parent and child requests, answers, trace and retained completion for the marker.
 Use the readers for counts and return only progress and verification results from the transfer.
+
+The [nonsecret marker probe](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=90abdf8d-6918-7ce5-f76e-1a31d6902c08)
+assembled a test string inside SQL Server. The joined marker appeared at the statement
+provider at cursor 20 and the scenario at 22. A separate
+[completion check](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f663af1d-4d25-a638-9214-3eaf4f423a8e)
+found it in the retained output. This rules out using the ordinary reader response as
+the private row channel. The [selected identities](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fc65fda7-d419-18ab-c5a7-131f3936d599)
+included separate statement providers. The search did not identify a provider that holds
+both connections and returns only a checkpoint receipt.
 
 ## Original estate declarations
 
@@ -246,11 +412,20 @@ only inside a published capability. Publish this circuit, then send it the reque
    days; every other table is copied whole.
 6. **No credential is disclosed.** No run's request, answer or evidence holds a connection string.
 
-`SELECT current_database()` on the first successful live run settles whether the data source's
-declared `database: "neondb"` is right; the declaration is revised if it disagrees.
+The database name matches the data source declaration. The first successful read required no
+change to the target name.
 
 ## What is still open
 
-Confirm the target database, then prove table creation, resumable pages, foreign keys and
-verification through `migrate-database-to-postgres`. Each page must commit with its
-`migration_checkpoint(name, copied)` progress. Keep classified rows out of visible evidence.
+The two readers work on separate runs. A single declared comparison still needs a
+verified way to invoke each reader in its own language and to finish the large source
+counts within the available time. Reconcile the document read with the running selection
+before using it as a recovery reference.
+
+The missing `copy-postgres-window` binding stops the first row page. It needs a declared
+transfer that keeps the source and destination values inside the provider. Prove it with a
+nonsecret marker and a value larger than one page. Check that a failed page leaves the prior
+checkpoint unchanged. Each successful page must commit with its
+`migration_checkpoint(name, copied)` progress. Verify the foreign keys, the row counts and
+the cutoff through `migrate-database-to-postgres`, then repeat the same window to verify
+idempotence. The schema rehearsal and creation are separate Project code runs.
