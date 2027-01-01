@@ -871,6 +871,15 @@ Circuit and Circuit view against Scenario run. Float, resize, dock and select ea
 same receipt and result remain, and that the next input clears them. The file and drawing checks alone
 do not establish execution or behavioral equivalence.
 
+Live preview admits a call of kind `capability` and a call of kind `host`, and nothing else. A host is admitted by two
+declarations, never by a name in code: `sej/data/kernels.json` gives the provider a profile designating `node-page` and
+names the host that realizes it, and `kernel/data/kernel.json` says of that host why it answers `apart` from the page it
+was called from. `apartHostOf` in `agent/js/page-provider.js` reads both; the kernel then holds the request and the
+answer to the host's own contracts, no estate read is made for the step, and the engineer is not told to bind it. An
+estate port is still refused and says to publish the circuit. The walk host is the one host that says `apart`: do not
+add another without a reason the declaration can carry, because a host that touches this page can break the IDE out
+from under the engineer and look like a fault in their own circuit.
+
 What a project is made from, when it opens and why there is none is decided by Start a project's own circuit,
 `agent/js/start-project.sej.json`, the same way. `agent/js/project-start.js` answers its providers in the page.
 

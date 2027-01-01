@@ -62,7 +62,8 @@
     "changed-page",
     "project-run",
     "run-request",
-    "explain-run"
+    "explain-run",
+    "run-host"
    ],
    "given": [
     "a build whose files match its manifest, or a converted capability"
@@ -108,7 +109,8 @@
     "watch-request",
     "explain-run",
     "provider-input",
-    "provider-answer"
+    "provider-answer",
+    "run-host"
    ],
    "given": [
     "an entry, its bindings and the engineer’s input"
@@ -154,7 +156,8 @@
     "run-request",
     "watch-request",
     "provider-input",
-    "provider-answer"
+    "provider-answer",
+    "run-host"
    ],
    "given": [
     "the output of the run on the screen"

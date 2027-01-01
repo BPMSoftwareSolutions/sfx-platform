@@ -131,6 +131,12 @@
           "says": {
             "type": "string"
           },
+          "apart": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "Why this host answers without touching the page it was called from, so a project's own circuit may call it where the engineer is working. A host that says nothing here is called only by the page that owns it."
+          },
           "request": {
             "type": "object"
           },

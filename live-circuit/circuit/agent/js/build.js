@@ -40,7 +40,7 @@ import { coverageOf, inputWords } from '../../sej/js/coverage.js';
 import { trialsOf, recordedRunOf, fixturesOf, leastOf } from '../../sej/js/paths.js';
 import { preview } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
-import { formOf, formInput } from './page-provider.js';
+import { apartHostOf, formOf, formInput } from './page-provider.js';
 import { reportInterface, reportMode } from './report-page.js';
 import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -439,8 +439,9 @@ function admittedBy(schema) {
   const least = schema.pattern ? leastOf(schema.pattern) : null;
   return least != null && !validate(schema, least).length ? [least] : [];
 }
-/** The providers a circuit calls that no port binds. @param {any} src @returns {string[]} */
-export const unboundOf = (src) => (src ? providersOf(src).filter((id) => !(src.providers ?? []).some((/** @type {any} */ p) => p.id === id)) : []);
+/** The providers a circuit calls that nothing binds. A provider the frontend kernel answers apart from this page is bound by the kernel's
+ * own declaration of it, so it is not among them and the engineer is not told to bind it. @param {any} src @returns {string[]} */
+export const unboundOf = (src) => (src ? providersOf(src).filter((id) => !(src.providers ?? []).some((/** @type {any} */ p) => p.id === id) && !apartHostOf(id)) : []);
 /**
  * A kept circuit as the compiler now writes it: a call to the transformation port, which older revisions wrote for a step the project works
  * out itself, has its provider taken away, and what was kept open, or a call's condition it doesn't hold, takes what the scaffold now writes
@@ -475,8 +476,9 @@ const keptOf = (D, src) => (src?.providers ? { ...src, providers: src.providers.
 /** A world's short digest, the key its runs are kept under. @param {any} D @param {any} w */
 const worldKey = (D, w) => short(sha256(canonical(worldOf(D, w))));
 
-/** The port a step's provider is bound by. @param {any} src @param {any} st */
-const portOf = (src, st) => src.providers?.find((/** @type {any} */ p) => p.id === st?.provider) ?? null;
+/** The port a step's provider is bound by: the one the project keeps, or the contracts of the host the frontend kernel answers it with.
+ * @param {any} src @param {any} st */
+const portOf = (src, st) => src.providers?.find((/** @type {any} */ p) => p.id === st?.provider) ?? (st?.provider ? apartHostOf(st.provider) : null);
 /** A step's request fields still to write: those the scaffold left open, and those its port's request contract requires that it doesn't hold. @param {any} src @param {string} step */
 function fieldsOf(src, step) {
   const st = src.steps.find((/** @type {any} */ x) => x.name === step), fields = st?.expression?.fields ?? {};

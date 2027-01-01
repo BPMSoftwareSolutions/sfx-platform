@@ -49,7 +49,11 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
 4. **Nothing converted touches the page on its own.** A source draws only through `embody`, reads the time only through
    `clock` and sets a timer only through `timer`. The fourteen hosts are embody, measure, clock, timer, chance, keep,
    address, exchange, stream, clipboard, download, print, file and walk. Each is resolved by its profile
-   (`node-page/<host>`), entry and code digest, with its request and answer held to its contracts.
+   (`node-page/<host>`), entry and code digest, with its request and answer held to its contracts. A host belongs to the
+   page that owns it unless it says `apart` — why it answers without touching the page it was called from. Only a host
+   that says it may be called by a project's own circuit in Project code's Live preview, and only `walk` says it: the
+   window it opens is its own and it closes it. Admitting a host anywhere is these two declarations and never a name
+   written into code: the profile designating `node-page` and naming the host, and the host saying `apart`.
 5. **A file leaves only when the browser says so.** Parity holds on every example at every step, and every outcome of
    every source is reached by a fixture through the kernel, run both by `fixtureRun` and by the shared engine's
    `fixtureRunOf` on `node-page`. The adjacent SEJ document pins its own sources and

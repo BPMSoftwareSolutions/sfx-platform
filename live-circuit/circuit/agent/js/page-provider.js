@@ -10,6 +10,8 @@ import { contracts } from './data.js';
 import { WORKED_OUT } from '../../sej/js/feature.js';
 import { outcomeReceipt } from '../../sej/js/estate-fixtures.js';
 import { openSej } from '../../kernel/js/open-sej.js';
+import { KERNELS } from '../../sej/js/kernels.js';
+import FRONTEND from '../../kernel/data/kernel.json' with { type: 'json' };
 
 const contract = contracts.get('frontend/contracts/project-page.schema.json');
 const scalar = new Set(['string', 'number', 'integer', 'boolean']);
@@ -215,6 +217,20 @@ async function estatePlatformPort(id, catalog, read) {
 export const estateProviders = (rows) => rows.filter((r, i) => ['capability', 'platform'].includes(r.kind) && r.id !== WORKED_OUT
   && rows.findIndex(x => x.id === r.id && x.kind === r.kind) === i).map(({ id, kind }) => ({ id, kind }));
 
+/**
+ * The port a provider stands as when the frontend kernel answers it here, and nothing stands as one unless two declarations say so:
+ * `sej/data/kernels.json` gives the provider a profile designating this kernel and names the `host` that realizes it, and
+ * `kernel/data/kernel.json` says of that host why it answers **apart** from the page it was called from. A host that says nothing there is
+ * the page's own and no project's circuit reaches it, so admitting one is a declaration and never a name written in here.
+ * @param {string} provider @returns {{ id: string, host: string, apart: string, request: any, answer: any, profile: any } | null}
+ */
+export function apartHostOf(provider) {
+  const profile = KERNELS.profiles?.[provider];
+  if (!profile || profile.kernel !== FRONTEND.kernel.id || !profile.host) return null;
+  const host = FRONTEND.hosts.find((/** @type {any} */ h) => h.id === profile.host);
+  return host?.apart ? { id: provider, host: host.id, apart: host.apart, request: host.request, answer: host.answer, profile } : null;
+}
+
 /** Every provider a feature calls, each resolved on its own, so a failure names the provider it belongs to. One the estate does not declare
  * is `missing` and stays unbound; one that was bound before, or whose read failed, is `failed`. `rest` names every row no estate read bound,
  * for the active catalogue to answer where it lists one. @param {any[]} rows the feature's provider rows @param {(path:string)=>Promise<any>} read
@@ -330,17 +346,37 @@ const PROVIDER_WAIT = 90000;
  * @param {any} page @param {string} text @param {any} io */
 export async function runRequest(page, text, io) {
   const src = page.source, log = Object.assign(io.log ?? {}, { stage: 'input', step: null, provider: null, runs: [], answers: {} });
-  const portOf = (/** @type {string} */ id) => src.providers?.find((/** @type {any} */ p) => p.id === id), ends = new Map(), estate = estateReads(io.read);
+  // A provider the estate declares stands as the port the project bound; one the frontend kernel answers apart from this page stands as its
+  // host's declared contracts. Neither is chosen here: both come from a declaration read above.
+  const portOf = (/** @type {string} */ id) => src.providers?.find((/** @type {any} */ p) => p.id === id) ?? apartHostOf(id) ?? undefined;
+  const ends = new Map(), estate = estateReads(io.read);
   /** @type {any} */ let given = null, result = null;
   const lacks = /** @type {string[]} */ ([]);
   try { given = requestGiven(src, text); } catch (e) { lacks.push(/** @type {Error} */ (e).message); }
   const calls = src.steps.filter((/** @type {any} */ st) => st.provider).map((/** @type {any} */ st) => {
+    // The kernel answers a host here, so there is no estate revision to hold it to and no input contract to bind: its own contracts are the binding.
+    if (apartHostOf(st.provider)) return { step: st.name, provider: st.provider, kind: 'host', digest: null, input: null, result: null };
     const port = portOf(st.provider), row = page.providers.find((/** @type {any} */ p) => p.step === st.name && p.id === st.provider);
     return { step: st.name, provider: st.provider, kind: port && (row?.kind === 'platform' || (port.request && port.answer && /^[a-z][a-z0-9-]{0,199}$/.test(st.provider))) ? row?.kind ?? null : null,
       digest: port?.definitionDigest ?? null, input: port?.inputContract ?? null, result: port?.resultContract ?? port?.answer?.properties?.contractId?.const ?? null };
   });
+  /** A step the frontend kernel answers in this page: the host runs and nothing else does. There is no estate read, no admission and no run
+   * id, because there is no run but this one. `portOf` hands the kernel the host's own declared contracts, so the kernel holds the request
+   * and the answer to them as it holds an estate port's. @param {any} step @param {any} request */
+  async function resolveHere(step, request) {
+    const { provider, name } = step, event = { name, provider }, host = apartHostOf(provider);
+    Object.assign(log, { stage: 'call', step: name, provider });
+    await io.observe({ ...event, phase: 'call' });
+    const { hostsOf } = await import('../../kernel/js/hosts.js');
+    const answer = await hostsOf(io.document ?? document)[host.host](request);
+    log.stage = 'answer';
+    log.answers[name] = answer;
+    await io.observe({ ...event, phase: 'answer' });
+    return { answer };
+  }
   /** @param {any[]} bound @param {any} step @param {any} request */
   async function resolve(bound, step, request) {
+    if (apartHostOf(step.provider)) return resolveHere(step, request);
     const { provider, name } = step, event = { name, provider }, port = portOf(provider), { input, scenario, digest } = estate.bound(bound, name);
     Object.assign(log, { stage: 'declaration', step: name, provider });
     await io.observe({ ...event, phase: 'call' });

@@ -77,8 +77,8 @@
             "expression": {
               "op": "let",
               "bindings": {
-                "barred": {
-                  "op": "find",
+                "estate": {
+                  "op": "filter",
                   "from": {
                     "op": "path",
                     "path": "open.calls"
@@ -87,18 +87,64 @@
                   "where": {
                     "op": "equals",
                     "left": {
+                      "op": "path",
+                      "from": "c",
+                      "path": "kind"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "capability"
+                    }
+                  }
+                },
+                "barred": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "path": "open.calls"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "if",
+                    "when": {
                       "op": "equals",
                       "left": {
-                        "op": "path",
-                        "from": "c",
-                        "path": "kind"
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "kind"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "capability"
+                        }
                       },
                       "right": {
                         "op": "literal",
-                        "value": "capability"
+                        "value": false
                       }
                     },
-                    "right": {
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "kind"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "host"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
                       "op": "literal",
                       "value": false
                     }
@@ -241,6 +287,11 @@
                     "from": "stopped",
                     "path": ""
                   },
+                  "estate": {
+                    "op": "path",
+                    "from": "estate",
+                    "path": ""
+                  },
                   "asks": {
                     "op": "if",
                     "when": {
@@ -287,7 +338,8 @@
                             "op": "length",
                             "value": {
                               "op": "path",
-                              "path": "open.calls"
+                              "from": "estate",
+                              "path": ""
                             }
                           },
                           "right": {
@@ -397,7 +449,7 @@
               "fields": {
                 "calls": {
                   "op": "path",
-                  "path": "open.calls"
+                  "path": "ready.estate"
                 }
               }
             }
@@ -774,7 +826,7 @@
                   "op": "map",
                   "from": {
                     "op": "path",
-                    "path": "open.calls"
+                    "path": "ready.estate"
                   },
                   "as": "c",
                   "value": {
@@ -2278,6 +2330,152 @@
                 "run": null,
                 "outcome": null,
                 "says": "Check capabilityId · is not string"
+              }
+            }
+          },
+          {
+            "label": "A host answers in the page",
+            "given": {
+              "project": "840bb551-0fac-035b-dd37-f6b532c1f794",
+              "runs": "request",
+              "circuit": "walk-a-page",
+              "given": {
+                "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+                "ready": "[data-t=\"act:new-project\"]",
+                "presses": [],
+                "settle": 5,
+                "browser": "fresh"
+              }
+            },
+            "answers": {
+              "open": {
+                "lacks": [],
+                "calls": [
+                  {
+                    "step": "walked",
+                    "provider": "walk",
+                    "kind": "host",
+                    "digest": null,
+                    "input": null,
+                    "result": null
+                  }
+                ],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "WALKED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_OFFERED",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "NOT_READY",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "NO_BROWSER",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "REFUSED",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "UNAVAILABLE",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "run": {
+                "run": null,
+                "outcome": "NO_BROWSER",
+                "says": null,
+                "stage": "outcome",
+                "step": "walked",
+                "provider": "walk"
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "run": null,
+                "outcome": "NO_BROWSER",
+                "says": null
+              }
+            }
+          },
+          {
+            "label": "An estate port is still refused",
+            "given": {
+              "project": "840bb551-0fac-035b-dd37-f6b532c1f794",
+              "runs": "request",
+              "circuit": "walk-a-page",
+              "given": {
+                "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+                "ready": "[data-t=\"act:new-project\"]",
+                "presses": [],
+                "settle": 5,
+                "browser": "fresh"
+              }
+            },
+            "answers": {
+              "open": {
+                "lacks": [],
+                "calls": [
+                  {
+                    "step": "walked",
+                    "provider": "sfx-application-walk-port.v1",
+                    "kind": "platform",
+                    "digest": null,
+                    "input": null,
+                    "result": null
+                  }
+                ],
+                "keeps": [],
+                "outcomes": [
+                  {
+                    "id": "WALKED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_OFFERED",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "NOT_READY",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "NO_BROWSER",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "REFUSED",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "UNAVAILABLE",
+                    "classification": "failure"
+                  }
+                ]
+              },
+              "display": {
+                "opens": "nothing"
+              }
+            },
+            "expect": {
+              "outcome": "UNAVAILABLE",
+              "check": {
+                "status": "UNAVAILABLE",
+                "run": null,
+                "outcome": null,
+                "says": "sfx-application-walk-port.v1 is an estate port, and a port runs only inside a published capability. Publish this circuit, then send it the request."
               }
             }
           }

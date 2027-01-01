@@ -359,19 +359,104 @@ binds `sfx-application-walk`, so every caller outside a browser still gets `NO_B
 answer the feature gives, reached by a provider the feature no longer names. Bringing the
 declaration back in step is an estate change of its own and has not been made.
 
-**Live preview still will not run it, and the rule has moved.** It barred the step as an estate port
-before; it bars it as an unbound provider now. `run-page.v1.feature` decides this in one line:
+**Live preview would not run it yet.** It barred the step as an estate port before; it barred it as
+an unbound provider after. The next section is how that was settled.
+
+## Live preview runs it
+
+Live preview admitted one kind of call: a **capability**. `run-page.v1.feature` said so in one line,
+and it barred an estate port and a frontend-kernel host alike.
 
 ```
 #@rule ready.barred = find(open.calls,c,equals(equals(c.kind,"capability"),false))
 ```
 
-Every call that is not a **capability** is barred, so a host is barred with the rest. Admitting one
-is a change to Project code itself, in three places: that rule, the `calls` `page-provider.js`
-builds from the feature's rows, and `resolve`, which today sends every step to the estate. The
-kernel is already ready for it — `sej/data/kernels.json` keys a profile by the provider's id and
-names the `host` that realizes it, so which place a step runs in is declared, not written in. That
-is a feature of the IDE with its own scenarios, and it is item 1 below.
+### What admits a host, and what must not
+
+A host that can reach the page the engineer is working in could break the IDE out from under them,
+and it would look like a fault in their own circuit. So the line is not *which host* but *what a host
+answers apart from*, and it is declared rather than written in. A host is admitted by **two
+declarations and no name in code**:
+
+| | |
+| --- | --- |
+| `sej/data/kernels.json` | gives the provider a profile designating `node-page` and names the `host` that realizes it |
+| `kernel/data/kernel.json` | says of that host why it answers `apart` from the page it was called from |
+
+`apart` is new, and optional: a host that says nothing there belongs to the page that owns it and no
+project's circuit reaches it. Of the fourteen, `walk` is the only one that says it — *"The window it
+opens is its own, and it closes it. It reads and presses nothing of the page that called it, draws
+nothing into it and keeps nothing."* `embody` draws into a document and `address` moves one, so
+neither does, and the rule does not have to name them.
+
+Because the profile is keyed by the **provider's id** and names the host separately, a later feature
+can call the same host under another provider name by adding a profile — no code changes for that
+either.
+
+### The change
+
+| Where | What |
+| --- | --- |
+| `kernel/contracts/kernel.schema.json` | `apart`, an optional reason on any host |
+| `kernel/data/kernel.json` | `walk` says it |
+| `run-page.v1.feature` | the scenario `run-host`, the rule that admits a host, `ready.estate`, and two cases |
+| `agent/js/page-provider.js` | `apartHostOf`, the call's `kind`, and `resolveHere` — the host runs and no estate read is made |
+| `agent/js/build.js` | a host is not an unbound provider, and its contracts are checked as a port's are |
+
+The rules downstream now work off `ready.estate`, the capability calls alone, so a host call reaches
+no estate read, no admission and no binding check. The kernel holds its request and its answer to the
+host's own declared contracts, exactly as it holds an estate port's — `portOf` hands it those
+contracts, so the binding is the declaration and nothing is taken on trust.
+
+**The fixture was red first.** `A host answers in the page` was written before the rule changed, put
+back to the old rule, and run: it failed and named itself. With the new rule it holds, and
+`An estate port is still refused` holds beside it, so the admission did not open the gate it was not
+meant to.
+
+### Walked from Project code, 1 January 2027
+
+The engineer's own path, on this checkout's web image at a local gateway against api-staging. The
+project's canonical feature was brought up to date in the IDE and **Compile feature** pressed — it
+came back with five inputs including `browser`, ten fixtures, six variants and
+`DECLARED PROVIDER walk × 1`. Then **Run**, this request typed into Live preview, and **Send request**:
+
+```json
+{"address": ".../circuit/agent?frontend=project", "ready": "[data-t=\"act:new-project\"]",
+ "presses": ["act:new-project", {"does": "fill", "name": "input:project", "text": "Walked from Live preview"}, "act:cancel-project"],
+ "settle": 2, "browser": "mine"}
+```
+
+A window opened beside the IDE, was walked, and closed. **Scenario run: `asked → walked → answer →
+WALKED`**, and the Response panel held the whole `walk-a-page-result.v1`:
+
+```
+status WALKED · browser mine · ranIn mine
+  press act:new-project     offered true
+  fill  input:project       offered true   the field held "Walked from Live preview"
+  press act:cancel-project  offered true
+```
+
+Asked for `"browser": "fresh"` it answered `NO_BROWSER` in the same place, with `ranIn: null` and
+nothing pressed.
+
+**This also settles the terminal wiring in the page.** Live preview hands back `answer`'s
+`walk-a-page-result.v1` with its `status`, `browser` and `ranIn`, not the walk step's raw answer. The
+estate's copy still does the latter, so that item is the estate's alone.
+
+### What the checks say
+
+| | |
+| --- | --- |
+| `agent/frontend/`, `agent/circuits`, `kernel/` on Node 24 | **557 pass, 0 fail** |
+| `run-page.v1` cases | 9 ran, 0 failed — `run-host` is no longer among the unproven |
+| `deploy/frontend/` | 23 pass, 0 fail |
+| `check-discovery.mjs` | 403 documents, 17 evidence checksums |
+
+**Run the suites on Node 24, not this machine's Node.** The default here is v20.19.0, and
+`Map.groupBy` arrived in Node 21: on Node 20 eleven of these suites fail on that alone, which reads
+like a broken change and is not one. The same machine's `registerHooks` gap (Node 22.15) is what
+stops `tools/page-circuits/reads.mjs` and all 233 repository checks. A newer Node is already on this
+machine.
 
 ## How its cases stand
 
@@ -415,21 +500,20 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
 
 ## What is left
 
-1. **Let Project code run a host.** The walk happens in the browser now, and the engineer still
-   cannot press Run and watch it: Live preview bars every call that is not a capability. Three
-   places decide it — `ready.barred` in `run-page.v1.feature`, the `calls` `page-provider.js`
-   builds, and its `resolve`, which sends every step to the estate. The declaration already says
-   which place realizes a provider, so none of it needs a name written in. This is the ticket's own
-   goal and it is the work that is left.
-2. **Fix the terminal wiring:** the estate run returns the walk step's answer rather than
-   `answer`'s `walk-a-page-result.v1`, so a caller there never sees `status`, `browser` or
-   `ranIn`. The frontend kernel returns `answer`'s value correctly, so this is the estate's copy.
+1. ~~**Let Project code run a host.**~~ **Done**, and walked from Live preview — the section above.
+2. **Fix the terminal wiring in the estate's copy:** an estate run returns the walk step's answer
+   rather than `answer`'s `walk-a-page-result.v1`, so a caller there never sees `status`,
+   `browser` or `ranIn`. The page returns it correctly, so this is the estate's alone.
 3. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
    `read-file`, `step-not-made` and `browser-i-name`. `take-picture` and `read-file` a page
    cannot keep at all and their cases are the refusals. `fill-field` and `browser-i-name` wait on
    a screen of this application whose controls hold none of the person's data.
 4. **Bring the estate's declaration back in step with the feature**, or withdraw it. It answers
    callers correctly today and names a provider the feature no longer does.
+5. **The saved project carries its own copy.** Walk A Page in the app held a feature two revisions
+   behind this repository's, and it was brought up to date by hand in the IDE. Nothing keeps the
+   two in step, and a project whose feature is stale shows the wrong inputs, fixtures and provider
+   until someone compiles it again.
 
 ### Why 1 could not just be done
 
