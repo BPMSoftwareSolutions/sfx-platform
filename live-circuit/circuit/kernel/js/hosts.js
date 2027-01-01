@@ -48,9 +48,18 @@ async function load(binding) {
 const own = (entries, key) => Object.hasOwn(entries, key) ? entries[key] : undefined;
 
 /** What a walked page offers a person: the controls it shows, and the words on it. @param {Document} page */
+/** On the screen as a person sees it: laid out, and not hidden by the page. @param {any} el */
+const onScreen = (el) => el.getClientRects().length > 0
+  && (typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }) : true);
+
+/** What the screen offers a person: on the screen, and not refused by the page. A control the page refuses is not offered,
+ * however plainly it is drawn, so reading it and acting on it answer the same. @param {any} el */
+const offers = (el) => !!el && onScreen(el) && !el.disabled && !el.readOnly
+  && el.getAttribute('aria-disabled') !== 'true' && !el.closest('[disabled],fieldset:disabled,[aria-disabled="true"]');
+
 const offering = page => ({
   controls: [...new Set([...page.querySelectorAll('[data-t],[data-form]')]
-    .filter(el => el.getClientRects().length > 0)
+    .filter(offers)
     .map(el => el.getAttribute('data-t') ?? el.getAttribute('data-form') ?? ''))].filter(Boolean).sort(),
   words: (page.body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
 });
@@ -63,7 +72,7 @@ const waitFor = (got, within) => new Promise(resolve => {
 });
 
 /** One control of a walked page, by the name the walk gave it. @param {Document} page @param {string} name @param {string} attribute */
-const controlOf = (page, name, attribute) => page.querySelector(`[${attribute}=${JSON.stringify(name)}]`);
+const controlOf = (page, name, attribute) => { const el = page.querySelector(`[${attribute}=${JSON.stringify(name)}]`); return offers(el) ? el : null; };
 
 /** Text typed into a field of a walked page, as a person's typing reaches it, and what the field then holds. @param {any} el @param {string} text */
 const typeInto = (el, text) => {
@@ -376,7 +385,7 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
         for (const press of q.presses ?? []) {
           const does = typeof press === 'string' ? 'press' : press.does;
           const name = typeof press === 'string' ? press : (press.name ?? press.does);
-          const step = { control: name, does, offered: false, at: at(), controls: [], words: '', text: null };
+          const step = { control: name, does, offered: false, done: false, at: at(), controls: [], words: '', text: null };
           if (does === 'press') {
             const el = controlOf(live(), name, 'data-t');
             if (el) { /** @type {any} */ (el).click(); step.offered = true; }
@@ -389,11 +398,14 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
               ? 'A page cannot take a picture of another page. The person watching sees it instead.'
               : "A page cannot read a file from the person's disk.";
           }
+          // A step is done only where it did what was asked: a field must hold my text, or this is as far as the walk goes.
+          step.done = step.offered && (does !== 'fill' || step.text === String(press.text ?? ''));
           if (step.offered) await rest(settle);
           Object.assign(step, { at: at() }, offering(live() ?? page));
           steps.push(step);
-          // What the screen does not offer stops the walk and is named, with the controls it did offer.
-          if (!step.offered) break;
+          // What the screen does not offer, and a step that did not do what was asked, stop the walk here and are named
+          // with the controls the screen did offer. Nothing after it is pressed, so no effect follows a step that failed.
+          if (!step.done) break;
         }
         return { answered: true, ready: true, at: at(), opened, steps, code: null, ranIn: 'mine' };
       } catch {

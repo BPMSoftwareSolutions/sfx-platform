@@ -569,6 +569,110 @@ an effect the feature forbids. It is named here, not closed: it restructures `as
 `NOTHING` — *No case or check reads what changed* — for a change to the DSL. Its only evidence is
 the live runs above.
 
+## Offered means a person could act on it
+
+A review on the ticket, 1 January 2027, ran the compiled SEJ, the frontend kernel and the walk host
+against a controlled application and found four faults. All four hold, and all four come from one
+sentence that was not true of the code:
+
+> `offered` meant *the control was there*, not *a person could act on it*.
+
+`controlOf` was a bare `querySelector`. It found a control the page refuses — disabled, or drawn out
+of sight — pressed it, and reported `offered: true`. `.click()` is a no-op on a disabled control, so
+the walk recorded a success that never happened; on a hidden one the handler fires, so the walk
+performed an action nobody could have performed. `offering`, which lists what the screen offers,
+already filtered on `getClientRects().length > 0` — so the host disagreed with itself: a control
+could be absent from `controls` and still pressable by name.
+
+### What the real application says
+
+Both versions of the host were loaded into a page of this application at a local gateway and their
+predicates run over the same live screen. The code under test was cut out of each `hosts.js` by its
+own text, not retyped.
+
+| The project page | As it was | As it is |
+| --- | --- | --- |
+| Elements carrying a name | 1000 | 1000 |
+| Called **offered** | 859 | **527** |
+| A person could not act on 332 of them | — | drawn but not visible: `getClientRects()` answers 1 while `checkVisibility()` answers false |
+
+On the new-project dialog the count is 863 against 530, and among the 333 is **`act:create-project`,
+`disabled: true`** — the control an engineer automating this application would press first.
+
+So the 863 controls this record reported earlier were not 863 controls a person could press. The
+honest number is 530.
+
+### The walk, both ways, on the same three presses
+
+`act:new-project`, then `act:create-project`, which the page refuses, then `act:cancel-project`:
+
+| Step | As it was | As it is |
+| --- | --- | --- |
+| `act:new-project` | `offered: true` | `offered: true`, `done: true` |
+| `act:create-project` | **`offered: true`** — pressed, nothing happened | **`offered: false`, `done: false`** |
+| `act:cancel-project` | **pressed** | **never reached** |
+| Steps made | 3 of 3 | 2 of 3 |
+| The circuit would answer | `WALKED` | `NOT_OFFERED`, naming `act:create-project` |
+
+The old host pressed Cancel after a press that did nothing, and the walk was called a success. That
+is the review's first finding and its third at once: an action followed a step that had already
+failed.
+
+### What changed
+
+**One predicate, used by both halves of the host.** `onScreen` is laid-out and not hidden
+(`getClientRects()` and `checkVisibility()`); `offers` is `onScreen` and not refused by the page —
+not `disabled`, not `readOnly`, not `aria-disabled`, and not inside anything that is. `offering`
+filters on it and `controlOf` returns nothing for a control that fails it, so reading the screen and
+acting on it answer the same.
+
+**A step carries `done`.** Offered says the screen offered it; `done` says it did what was asked — for
+a fill, that the field holds the text asked for. The loop now breaks on `!step.done` rather than
+`!step.offered`, so a fill the field rejected stops the walk **before** the next press, instead of
+being found afterwards by `answer.undone` with the next effect already performed. `done` is declared
+in the host's answer (`kernel/data/kernel.json`) and in the feature's answer contract.
+
+**The answer keeps every step it made.** `answer.presses` was
+`if(equals(state,"WALKED"),saw,[])` — so a walk that stopped returned `presses: []` and threw away
+every press that had succeeded, along with the screen each reached. It is now `saw`, whatever the
+walk came to. The host had always returned them; the circuit discarded them.
+
+That last fault was pinned by a committed fixture. *"A control on the wrong screen"* asserted
+`"presses":[]` after a successful first press. The fixture was red before the rule changed, and its
+expectation was taken from the run, not written:
+
+```
+  presses: [ { control: start:software,  offered: true,  … "What kind of software" },
+             { control: build:compile,   offered: false, … "What kind of software" } ]
+  notOffered: { control: build:compile, … }
+```
+
+### Where the clauses went
+
+The scenarios already said *offered*; they did not say what it meant. `control-not-offered` now reads
+"does not offer one of the controls, **or shows one where a person could not press it**" and "**every
+press I made before it comes back with it**". `step-not-made` gains "**nothing after it was pressed,
+and every step before it comes back**". The `walked` step's caption defines offered and says a failed
+step stops the walk. No scenario was added: a control the page refuses **is** a control not offered,
+and a second scenario whose circuit behaves identically would be implementation granularity setting
+architectural granularity.
+
+### Checks
+
+`hosts.js` changed, so the 27 documents pinning its digest were repinned to
+`sha256:a53edf5d45f7e178c8291b56abaf8ac3ba1fd56bc876e9e64bfb974e653dd4ca` and re-proved in that
+order ([the procedure](../implementation-skills/frontend-kernel/README.md)): `parity.mjs` on real
+headless Chromium wrote that same digest as the one it proved against, then `sources.mjs`,
+`fixtures.mjs` — "every one held through the kernel" — then the suites.
+
+| | |
+| --- | --- |
+| `walk-a-page` cases | **10 hold, 0 failed** |
+| `kernel/` | 44 pass, 0 fail |
+| `deploy/frontend/` | 23 pass, 0 fail |
+| `workbench/` | 176 pass, 0 fail |
+| `sej/` | 95 pass, 0 fail |
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -618,16 +722,22 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
    is reached from the estate and the declared variant reaches the caller. Two things it did not
    close are named there: the walk still runs on a refused request, and no check in this
    repository reads the declaration.
-3. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
+3. **Press safety**, from the review of 1 January 2027, is **done** — the section above. A control
+   the page refuses is no longer offered, a step that did not do what was asked stops the walk
+   before the next effect, and the answer keeps every step it made. Two of the review's points are
+   not closed: an external origin still answers `UNAVAILABLE` rather than its own refusal, and
+   `fresh`, `desktop`, pictures and files still wait on a provider that drives a browser from
+   outside the page.
+4. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
    `read-file`, `step-not-made` and `browser-i-name`. `take-picture` and `read-file` a page
    cannot keep at all and their cases are the refusals. `fill-field` and `browser-i-name` wait on
    a screen of this application whose controls hold none of the person's data.
-4. **Bring the estate's declaration back in step with the feature**, or withdraw it. Its
+5. **Bring the estate's declaration back in step with the feature**, or withdraw it. Its
    `walked` binds `sfx-application-walk-port.v1`, a provider the feature no longer names, and its
    `answer` now re-derives by hand what the feature's `asked` step computes once. Nothing writes
    this declaration from the feature; it was hand-derived, and that is how it came to be written in
    the wrong scope.
-5. **The saved project carries its own copy.** Walk A Page in the app held a feature two revisions
+6. **The saved project carries its own copy.** Walk A Page in the app held a feature two revisions
    behind this repository's, and it was brought up to date by hand in the IDE. Nothing keeps the
    two in step, and a project whose feature is stale shows the wrong inputs, fixtures and provider
    until someone compiles it again.

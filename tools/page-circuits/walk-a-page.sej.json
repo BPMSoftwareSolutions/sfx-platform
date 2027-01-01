@@ -347,12 +347,7 @@
           "then": {"op":"path","path":"walked.opened"},
           "else": {"op":"literal","value":null}
          },
-         "presses": {
-          "op": "if",
-          "when": {"op":"equals","left":{"op":"path","from":"state","path":""},"right":{"op":"literal","value":"WALKED"}},
-          "then": {"op":"path","from":"saw","path":""},
-          "else": {"op":"array","items":[]}
-         },
+         "presses": {"op":"path","from":"saw","path":""},
          "notOffered": {
           "op": "if",
           "when": {"op":"equals","left":{"op":"path","from":"state","path":""},"right":{"op":"literal","value":"NOT_OFFERED"}},
@@ -494,7 +489,22 @@
        "outcome": "NOT_OFFERED",
        "check": {
         "status": "NOT_OFFERED",
-        "presses": [],
+        "presses": [
+         {
+          "control": "start:software",
+          "offered": true,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+          "controls": ["sej:reach:cli","sej:reach:api","projectName"],
+          "words": "What kind of software"
+         },
+         {
+          "control": "build:compile",
+          "offered": false,
+          "at": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+          "controls": ["sej:reach:cli","sej:reach:api","projectName"],
+          "words": "What kind of software"
+         }
+        ],
         "notOffered": {
          "control": "build:compile",
          "offered": false,
@@ -645,6 +655,7 @@
         "properties": {
          "control": {"type":"string"},
          "offered": {"type":"boolean"},
+         "done": {"type":"boolean","description":"Whether the step did what it was asked to do. A step that did not stops the walk."},
          "at": {"type":["string","null"]},
          "controls": {"type":"array","items":{"type":"string"}},
          "words": {"type":"string"},
