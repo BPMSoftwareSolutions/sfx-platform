@@ -1660,6 +1660,17 @@ function codeHtml(D, f, b, offers, site, ide) {
     if (a >= 0 && i > z) i = a;
     if (i >= 0 && i <= z && !fix[i]) { const t = fill(W.write, { group: x.step }) + ' · ' + x.why; fix[i] = `<button type="button" class="ed-fix" data-t="build:write:${esc(x.step)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; }
   }
+  // Every step of a built circuit is reopened from the circuit: its Write stands on the group's own
+  // first line wherever nothing nearer already stands in that group.
+  if (D.takes && circuit && src) for (const st of src.steps ?? []) {
+    const [a, z] = groups[st.name] ?? [-1, -1];
+    if (a < 0) continue;
+    let held = false;
+    for (let i = a; i <= z; i++) if (fix[i]) { held = true; break; }
+    if (held) continue;
+    const t = fill(W.write, { group: st.name });
+    fix[a] = `<button type="button" class="ed-fix" data-t="build:write:${esc(st.name)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`;
+  }
   const label = `${b.condition ? W.removeCondition : W.setCondition} · ${step}`;
   const mark = (/** @type {number} */ i) => {
     const name = names.get(i), words = D.surface.workspace.words;

@@ -572,6 +572,10 @@ test('write-step: a written request that misses a field its port requires is sti
   assert.deepEqual(JSON.parse(again.build.writing.text), stepOf(src, 'revision'));
   const full = type(D, short, 'revision', x => ({ ...x, expression: { ...x.expression, fields: { method: { op: 'literal', value: 'GET' }, ...x.expression.fields } } }));
   assert.deepEqual(openOf(sourceOf(D, full), full.build.spec), []);
+  // Nothing is open now, and each step is still reopened from the circuit, once.
+  const shown = shellHtml(D, apply(D, full, 'ide:open:' + at));
+  for (const step of ['revision', 'tree', 'inventory'])
+    assert.equal(shown.split(`data-t="build:write:${step}"`).length - 1, 1, step);
 });
 
 test('keep-provider-binding: a failed bind names each provider it could not bind and why', async () => {
