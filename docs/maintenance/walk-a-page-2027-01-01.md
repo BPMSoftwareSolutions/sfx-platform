@@ -29,11 +29,22 @@ an ordinary tool of the repair, the same as a person clicking. What `AGENTS.md` 
 capability comes to replace those temporary scripts, so using one to reach the place where it is
 retired is not a contradiction.
 
-**The browser is very likely the engineer's own.** Because the engineer must see the walk happen,
-what realizes a browser for `sfx-application-walk` is not obviously something the runtime kernel
-conjures off to one side. It is more likely the browser already open in front of the person,
-reached through Project code's live circuit. That reading is to be tested before any new dependency
-is declared.
+**The browser was thought to be the engineer's own, and that has now been tried.** Because the
+engineer must see the walk happen, it seemed likely that what realizes a browser for
+`sfx-application-walk` is the one already open in front of the person, reached through Project
+code's live circuit, rather than something the runtime kernel conjures off to one side. The project
+was opened, a request typed into Live preview and sent. The app refused it in its own words:
+
+> `sfx-application-walk-port.v1` is an estate port, and a port runs only inside a published
+> capability. Publish this circuit, then send it the request.
+
+That is a declared rule, not a gap:
+[`run-page.v1.feature`](../../live-circuit/circuit/agent/frontend/data/interface/run-page.v1.feature)
+refuses any step whose kind is `platform`. Live preview runs a project's SEJ on the frontend kernel
+in the page; an estate port runs in the estate. So the engineer's own browser is not reached this
+way, and the reading is closed. What remains is either a provider hosted where a browser and the
+person's session already are, or a frontend-kernel host for what only a browser can do — and those
+are different answers, not two names for one.
 
 ## What it replaces
 
@@ -215,19 +226,50 @@ holds no mechanic and no port binding.
 | `capability observe sfx-application-walk-port.v1` | `CELL_EXECUTION_FAILED: ADMISSION_INVALID` — a port with no scenario admits no run, which is the same wall stated another way |
 | `sql-database-reader` on `sfx-estate-database`, even `SELECT 1` | *Exception has been thrown by the target of an invocation* — runs `30f8aa12`, `d8abde8b`, `40ba6822`. Not pursued; these reads are separate from this capability |
 
+## The browser is named, not fixed
+
+The walk had no say in where it happened, and the only answer anyone got back,
+`WALK_BROWSER_NOT_REALIZED`, was folded into `UNAVAILABLE` as though the application had not
+answered. Which browser a walk happens in is now the engineer's to name, in the request:
+
+| `browser` | What it asks for |
+| --- | --- |
+| `mine` | The browser already open in front of me. Left out, this is what it means. |
+| `fresh` | One the walk opens for itself, with nobody watching. |
+| `desktop` | The installed desktop client. |
+
+A name the walk does not know is refused in plain words before the page is opened — *Name the
+browser as mine, fresh or desktop.* A browser that cannot be had where the walk was asked from is
+its own outcome, **`NO_BROWSER`**, no longer silence from the application. The answer carries
+`browser`, which was asked for, and `ranIn`, which the walk ran in where it says so.
+
+Three steps of the scene carry it: walking in the browser I name, saying when it is not here, and
+refusing one it does not know.
+
+The four artifacts are written from one another rather than kept in step by hand: the circuit from
+the feature by rule (`press.mjs --write`), both contract schemas from the circuit, and the estate
+declaration from both. Declared at capability version `5273375`, document
+`sha256:4855c5d3…`, source `sha256:11b59915…`.
+
+The walk step receives the ask step's output — the trace shows the edge
+`…walk-a-page.asked:1 → cell:mechanic:walk-a-page.walked`, admitted — so the browser reaches the
+provider already resolved, with `mine` filled in where the caller left it out. The declaration
+carries no expression on that step, and does not need one.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
 `check-what-changed` (`since a05cd86f`), which ran every case the change reaches:
 
 ```
-status HELD · walked 8 cases, 0 failed
+status HELD · walk-a-page 10 cases, 0 failed
 ```
 
-Eight cases hold across seven scenarios. `fill-field`, `take-picture`, `read-file` and
-`step-not-made` still have none, and each needs the port's answer from a real walk. The cases of the
-first six were written with the feature, not recorded from a walk, so they show the rules hold, not
-that the port does.
+Ten cases hold across nine scenarios. `fill-field`, `take-picture`, `read-file`,
+`step-not-made` and `browser-i-name` have none, and each needs the port's answer from a real
+walk. Of the ten, one is recorded rather than authored: the `NO_BROWSER` case holds the answer run
+`61687d33` actually gave. The other nine were written with the feature, so they show the rules
+hold, not that the port does.
 
 **The checks did not run here.** `tools/page-circuits/reads.mjs` imports `registerHooks` from
 `node:module` to note what each check reads. The Node on this machine's path is v20.19.0, which does
@@ -236,34 +278,35 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
 
 ## What isn't established
 
-- **What the walk port's provider answers, or whether it has one.** Its declaration is read now, and
-  the reading shows a capability with no scenario, no feature, and no mechanic in its graph. Nothing
-  read here shows a provider behind it, and nothing read here shows there is none: no read reached
-  the estate's provider bindings. This matters more than the rest, because the declaration of
-  Walk A Page has to say what `answer` makes of `walked`, and that cannot be written until what
-  `walked` answers is known.
+- ~~**What the walk port's provider answers, or whether it has one.**~~ **Settled.** The provider is
+  `sfx-application-walk`; it runs, completes and answers. Runs `32105836`, `61687d33`,
+  `45d3a5cb` and `2ca52e8a` all show
+  `providerProfileId: sfx-application-walk`, disposition `completed`, variant `SUCCESS`, and the
+  answer `{"answered":false,…,"code":"WALK_BROWSER_NOT_REALIZED"}`. The earlier reading of an empty
+  `providerProfileId` was a malformed binding of this work's own making, recorded below.
 - **Whether the SDA runtime kernel can walk a page at all.** Its conformant languages are Node,
   Python, C# and Java, and a declared dependency is realized in memory within the kernel's boundary.
   A browser is not a library. Whether a provider of this port drives a browser somewhere else, or
   does not exist, is the open question above, and it is the one to settle before declaring.
-- **Whether the declaration can carry the feature's rules.** Deciding that every step was made means
-  reading each step of `presses` in turn. The estate expression forms this repository has used are
-  `literal`, `path`, `object`, `if`, `equals`, `structural-equals`, `type`, `refuse`, `parse-json`,
-  `let`, `length`, `json-canonical`, `includes` and `array`; none of them reads a list item by item,
-  and iteration appears instead as the operation kind `for-each`. That is a census of what has been
-  used here, not of what the engine offers, and it was not read from the engine.
+- ~~**Whether the declaration can carry the feature's rules.**~~ **Settled, and the doubt was
+  misplaced.** The estate compiled the rules whole on the first declaration, iteration included:
+  the captured graph holds `mechanic:find.v1`, `mechanic:filter.v1`, `mechanic:map.v1` and
+  `mechanic:let.v1` among the 284 cells of `graph:walk-a-page`. The census of expression forms in
+  this repository was a census of this repository, never of the engine, and should not have been
+  read as a limit.
 
 ## What is left
 
-1. **Realize a browser for `sfx-application-walk`** — the one real blocker, and the thing the
-   opening of this record never named. **Try the engineer's own browser first**, by running the
-   capability from Project code's live circuit rather than headlessly through the CLI, which is how
-   every run below was made. A provider that has to be watched is unlikely to want a browser the
-   person cannot see.
+1. **Realize a browser for `sfx-application-walk`** — the one real blocker. Project code's live
+   circuit has now been tried and is not the way: it refuses estate ports by a declared rule. The
+   two answers left are a provider hosted where a browser and the person's session already are, and
+   a frontend-kernel host for what only a browser can do. They are different answers and the choice
+   between them is the owner's, not this record's.
 2. **Fix the terminal wiring:** the run returns the walk step's answer rather than `answer`'s
-   `walk-a-page-result.v1`.
-3. **Fixtures for the four scenarios that have none** — `fill-field`, `take-picture`, `read-file`
-   and `step-not-made`. Each needs a real walk, so each waits on 1.
+   `walk-a-page-result.v1`, so the engineer never sees `status`, `browser` or `ranIn`.
+3. **Fixtures for the five scenarios that have none** — `fill-field`, `take-picture`,
+   `read-file`, `step-not-made` and `browser-i-name`. Each needs a real walk, so each waits
+   on 1.
 
 ### Why 1 could not just be done
 
@@ -282,12 +325,25 @@ The code names what is missing, no declared dependency visible from here realize
 available read lists the dependencies to find one. Guessing a name was tried once and changed
 nothing.
 
-**One surface has not been tried, and it is the one this record now calls for.** Every run above was
-made headlessly, with `sfx-api capability observe` from the command line, with no browser anywhere
-near it. The capability has never been run from Project code's live circuit, in the web app, with a
-person watching. If what realizes the browser is the engineer's own session, that is the only place
-it could have worked, and `WALK_BROWSER_NOT_REALIZED` is the right answer to a request sent from a
-place with no browser in it.
+**The remaining surface has now been tried, and it is closed.** Every CLI run above was made
+headlessly, with no browser near it, so the capability was opened in Project code instead — the
+project found by name in the live list, reached by its own link, **Run** pressed, this request typed
+into Live preview and sent:
+
+```json
+{"address":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+ "ready":"[data-t=\"act:new-project\"]","presses":[],"settle":5}
+```
+
+The app answered, in the Response panel, the scenario run and on the circuit:
+
+> `sfx-application-walk-port.v1` is an estate port, and a port runs only inside a published
+> capability. Publish this circuit, then send it the request.
+
+Live preview runs a project's SEJ on the frontend kernel, in the page. An estate port runs in the
+estate. Publishing the circuit sends the request back to the estate, which is where every run above
+already went. So the engineer's own browser is not reached through Live preview, and no amount of
+typing into it will change that.
 
 Above that sits a design question this record cannot settle. The SDA runtime kernel realizes a
 declared dependency **in memory** inside its own boundary, and a browser is a binary rather than a
@@ -304,11 +360,12 @@ handed the walk step's raw answer. The scenario's terminal is not taking `answer
 
 ### Why 3 waits
 
-`check-what-changed` ran every case the feature reaches on the frontend kernel: **`HELD`, 8 cases,
-0 failed**, across seven scenarios. The other four declare no fixture. A fixture is a real kernel
-execution with only its data mocked, and the data for these four *is* the port's answer, so they
-cannot be written honestly before 1. The six that exist were written with the feature rather than
-recorded from a walk, which is the same gap in milder form.
+`check-what-changed` ran every case the feature reaches on the frontend kernel: **`HELD`, 10
+cases, 0 failed**, across nine scenarios. The other five declare no fixture. A fixture is a real
+kernel execution with only its data mocked, and the data for these five *is* the port's answer, so
+they cannot be written honestly before 1. Nine of the ten that exist were written with the feature
+rather than recorded from a walk, which is the same gap in milder form; the tenth, `NO_BROWSER`,
+holds what run `61687d33` answered.
 
 ### Two wrong turns, recorded so they are not repeated
 

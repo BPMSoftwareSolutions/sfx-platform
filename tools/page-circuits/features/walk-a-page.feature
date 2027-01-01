@@ -95,11 +95,6 @@ Feature: Walk a page of the application and see what each press showed
     When I ask for the page to be walked
     Then the walk happens in that browser, and I see which one it was
 
-    Examples: the fixtures that prove it
-      | fixture                      |
-      | Watched in my own browser    |
-      | Unwatched in a fresh browser |
-
   @scenario:browser-not-here @providers:sda-authority-transformation-port.v1,sfx-application-walk-port.v1
   Scenario: Say when the browser I asked for is not here
     Given the browser I named cannot be had where the walk was asked from
