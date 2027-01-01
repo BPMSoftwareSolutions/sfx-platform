@@ -13,6 +13,28 @@ project or name the gap. Never fill the gap with a script."*
 says the screen is up, press each named control in order, and read back the controls the screen then
 offers and the words it shows. It reads and presses; it decides nothing and keeps nothing.
 
+## How this gets built, and where
+
+**In the web app, on the Project code page, the way a software engineer works.** Walk A Page is
+opened as a project in the Project code IDE, its circuit is changed there, and it is run from there
+with inputs typed into the live circuit. This is not work for a background process or an agent
+running headlessly somewhere — the whole point of the capability is that a person can watch it.
+
+Two things follow that are easy to get backwards.
+
+**Temporary scripts to walk the page are fine while this is being built.** An engineer fixing the
+Walk A Page project in the app needs to get to its screens, and a script that presses for them is
+an ordinary tool of the repair, the same as a person clicking. What `AGENTS.md` forbids is a
+*finished* step, fixture, hand-off or declaration that depends on one. The goal is exactly that the
+capability comes to replace those temporary scripts, so using one to reach the place where it is
+retired is not a contradiction.
+
+**The browser is very likely the engineer's own.** Because the engineer must see the walk happen,
+what realizes a browser for `sfx-application-walk` is not obviously something the runtime kernel
+conjures off to one side. It is more likely the browser already open in front of the person,
+reached through Project code's live circuit. That reading is to be tested before any new dependency
+is declared.
+
 ## What it replaces
 
 Thirteen drivers written in `C:\Temp` over this work, 29,994 bytes, with three duplicate pairs.
@@ -144,6 +166,9 @@ the capability through the admitted change kind `capability-authoring`.
    `NOT_OFFERED` with that control and the controls the screen did offer.
 5. **The thirteen drivers are deleted**, and the work that used them uses the capability instead.
 6. **It keeps nothing and decides nothing.** No run writes a file, a project or a declaration.
+7. **An engineer sees it walk.** Walk A Page is opened in the Project code IDE, custom inputs are
+   typed into its live circuit, it is run from there, and the person watches a page actually being
+   walked. This is the acceptance that matters: until someone has seen it, none of the rest counts.
 
 ## What the estate holds, read on 1 January 2027
 
@@ -231,7 +256,10 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
 ## What is left
 
 1. **Realize a browser for `sfx-application-walk`** — the one real blocker, and the thing the
-   opening of this record never named.
+   opening of this record never named. **Try the engineer's own browser first**, by running the
+   capability from Project code's live circuit rather than headlessly through the CLI, which is how
+   every run below was made. A provider that has to be watched is unlikely to want a browser the
+   person cannot see.
 2. **Fix the terminal wiring:** the run returns the walk step's answer rather than `answer`'s
    `walk-a-page-result.v1`.
 3. **Fixtures for the four scenarios that have none** — `fill-field`, `take-picture`, `read-file`
@@ -253,6 +281,13 @@ The provider is there and it runs. What it needs is not, and it could not be sup
 The code names what is missing, no declared dependency visible from here realizes it, and no
 available read lists the dependencies to find one. Guessing a name was tried once and changed
 nothing.
+
+**One surface has not been tried, and it is the one this record now calls for.** Every run above was
+made headlessly, with `sfx-api capability observe` from the command line, with no browser anywhere
+near it. The capability has never been run from Project code's live circuit, in the web app, with a
+person watching. If what realizes the browser is the engineer's own session, that is the only place
+it could have worked, and `WALK_BROWSER_NOT_REALIZED` is the right answer to a request sent from a
+place with no browser in it.
 
 Above that sits a design question this record cannot settle. The SDA runtime kernel realizes a
 declared dependency **in memory** inside its own boundary, and a browser is a binary rather than a
