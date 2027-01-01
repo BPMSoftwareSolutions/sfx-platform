@@ -14,8 +14,12 @@ The [empty schema check](https://sidefx-web-staging.azurewebsites.net/circuit/ru
 found the 59 tables and one checkpoint table after creation.
 The migration project has three of its four provider bindings. Its 12 cases use mocked
 provider answers. The [receipt-based comparison](#verify-separate-reader-runs)
-now returns `COMPARED` in Maintenance for the one-table, six-table and
-bounded audit controls. The live copy and the full comparison remain open.
+returns `COMPARED` for the one-table, six-table and bounded audit controls.
+The [range reconciler](#reconcile-count-ranges) passed its 14 cases. The
+[private rehearsal](#select-the-marker-provider) reached SQL Server with an empty
+ODBC login identifier. A separate compatible reference is needed for that path.
+The original C# reader still works. A fresh PostgreSQL check counted all
+59 application tables with zero rows. The live copy and full comparison remain open.
 
 [Compare the window](#compare-the-window) · [Prepare the tables](#prepare-and-rehearse-the-empty-tables) ·
 [Transfer evidence](#migration-project) · [Remaining checks](#what-is-still-open)
@@ -564,6 +568,94 @@ The [independent read](https://sidefx-web-staging.azurewebsites.net/circuit/run-
 matched all three updated definitions and confirmed the port references
 the new provider digest.
 
+The old rehearsal guard refused the new revisions at three of four cases.
+The [updated guard](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2226c723-8bf3-bd98-16cb-b722b366dd88)
+passed all four after reopening. It now refuses either old pin. Only the
+dependency digest changed in the generated document. The [publication](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=e5454f4a-0d35-a6cf-4a12-9d325ae72089)
+retained 9,619 bytes at
+`6853c1518185ab4574dbfb3a6ae2f8b1d921e69ec28dfce484ca175a989dc882`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=11e1ff66-eac1-7946-ef4c-c66d89e25bc6)
+and [readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b33c3e83-dc5d-37c5-a432-9414d62f83d5)
+agreed on `20b158d244901d44314150de3089265f0d77c07d66770918ff67770597d130b8`.
+The selected document reproduced the published digest.
+
+The [same request with the driver selected](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2c794b4c-5da6-748e-245f-b0bf401ce491)
+cleared `IM002`. At cursor 74 Driver 18 rejected `MultipleActiveResultSets`
+with `08001`. The [driver’s option rules](https://learn.microsoft.com/en-us/sql/connect/odbc/dsn-connection-string-attribute?view=sql-server-ver15)
+specify `Yes` or `No` for that attribute. The check inspected the name only.
+The 77 events had no gaps. Neither the marker nor connection string
+signatures appeared in those events or the [retained completion](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=700a0c59-2ee4-ebde-0c0f-a698b4ffdbeb).
+An earlier read before completion returned no rows and provided no evidence
+about the output. The [data source read](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fe1386ad-ac50-242c-7ba6-54b8248b39ec)
+identified the two approved identity data sources. Security did not publish
+the list of other vault references. Keep the source reference unchanged.
+
+The earlier provider passed four of five with the new option case. The
+[revised preparation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b9f0a57b-08f6-fd5c-cd40-b940cd926935)
+passed all five. It translates boolean spellings for
+`MultipleActiveResultSets`, `MultiSubnetFailover`, `Encrypt` and
+`TrustServerCertificate` inside the native provider. Eight additional
+checks on the generated patterns used public option strings. They covered
+mixed case, already valid settings, quoted and braced text, unrelated
+fields and strict encryption. No vault read supplied those checks.
+
+The [review](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=57ff74b6-4d98-7fcf-83d0-8b4ee633ad67)
+and [store](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=fb8bfa0e-4d82-7453-b199-d33005cb9a7b)
+agreed on the eight levels and the provider declaration digest
+`98466f4e578c9ebc617337c9d57b1a37faa8373356ee75d20e578117cc081a96`.
+The [dependency](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=24996f63-c4a6-aa4b-0958-d036de29d57d)
+committed at `0afaa8ea89efe651580e5d964ad760deb938b6077d74a5675fa5f024d3803cb1`.
+The [provider](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f6605365-c11a-f164-615b-bb27537534d1)
+committed at `11cb62be5c1f3af2c90b3970e5b2e7ab46865e3e872d031427abb346691c2f42`.
+The [graph binding](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a02526c4-1700-fb28-19ab-e351831bef5e)
+committed at `79ae6aedca9794f2e82b70e500d5b3ecc584adeb69f26019c550941c105cf130`.
+The [independent readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9dc22f29-ec2b-e6ea-fda0-01d65636165d)
+confirmed all three digests and the provider pin on the binding.
+
+The [release compilation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9a42c009-329a-d489-3957-234682381ba0)
+passed four cases after the prior guard refused the latest revision.
+Only the dependency pin changed in the [published artifact](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=daeeac95-c35b-b186-40e8-ddbe69067dc5).
+Its digest was `f1f07b09985088bbeec8ae614bda7bcec4f25ba03b5fb03a927d19abefd919cb`.
+[Activation](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=68391a1b-2bc3-c058-7c89-e95fee025a7f)
+and [readback](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=dd7da81c-ca64-86e8-f339-4b4f060df659)
+agreed on `593f6b0a768b83c89c41490b9a46ca8ef5fc3641e271ae0066f8fe0986dcd084`.
+The eight selected operations reproduced the publication digest.
+All four release cases held again after reopening.
+
+The [fresh rehearsal](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5c3f8539-dd22-afe7-1ee9-2e0f5079f573)
+cleared both earlier driver errors. SQL Server then rejected the ODBC
+login with SQLSTATE `28000` and error `18456`. The login identifier was
+empty. The provider stopped at cursor 74 before the marker query.
+Maintenance showed seven of eight steps. Run analysis showed
+**Unmatched or missing**. The 77 events had zero gaps. The marker and
+connection string signature checks were negative there and in the
+[retained completion](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=18b6bcf4-f062-28fb-e0da-09272de73925).
+Do not retry the same login.
+
+The [C# control](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=85db0f8b-518d-10bf-63a5-a31fc161c0c0)
+returned `READ` for `sfx-identity` and 59 tables. Keep that working
+reference intact. The [selected database providers](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=cf1653ac-8abe-3d89-568a-f865cde7fb8e)
+and [vault operations](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=704ed40c-3499-651c-53fc-49c088537b28)
+did not identify a second ODBC source or a credential format adapter.
+The operator can supply a separate read-only ODBC vault reference for
+the same database. Use only its name. Verify the source database and
+repeat the private rehearsal before reading any application row.
+
+The selected `read-credential-non-disclosure` input requires a sentinel
+and supplied channels. It cannot enumerate reference names. Do not
+supply a real secret as a sentinel or send raw identity rows to a checker.
+
+The [PostgreSQL control](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=69d1bdec-d85f-b3e3-fcc1-b08be37f46cc)
+returned `ANSWERED` for `neondb`. It counted every table in the six
+planned schemas. All 59 returned a count, with zero application rows,
+zero populated tables, zero checkpoints and zero foreign keys. This
+establishes the empty destination after the three attempts. It cannot
+establish agreement after a copy.
+Maintenance showed six of six steps for SQL Server and eight of eight for
+PostgreSQL. The statement providers ran at cursors 20 and 150. The traces
+contained 29 and 345 events respectively with zero gaps and no connection
+string signatures. These controls establish the two reader paths only.
+
 ### Reconcile count ranges
 
 [Reconcile Postgres Ranges](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=24e2b016-c7dd-8bf1-0bb5-13a3294d9032&view=assembly)
@@ -584,6 +676,12 @@ the receipts itself. That check belongs to the caller that retrieves them.
 The cases exercise the decision with supplied receipts. Live reconciliation
 still requires the two reader results for the same frozen source and the
 complete plan, followed by a fresh round after the second copy.
+
+A separate replay of `Source count absent` in
+[Compare Postgres Window](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=2595308a-e8ea-32b4-162e-2d4bf600b6b5&view=assembly)
+showed `replica` skipped after the source returned an empty set for one
+requested table. The fixture returned `UNAVAILABLE` with no counts. An
+explicit count of zero remains valid.
 
 ## Original estate declarations
 
