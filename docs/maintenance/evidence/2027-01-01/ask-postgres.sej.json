@@ -1,0 +1,465 @@
+{
+  "id": "ask-postgres",
+  "intent": "The statement runs on the connection the vault opens for the data source the request names. The connection string is never part of the request, never part of the answer, and never shown. A statement that answers with rows comes back with those rows; one that changes rows comes back with how many it ",
+  "given": [
+    {
+      "name": "dataSource",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 200
+      }
+    },
+    {
+      "name": "statement",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 100000
+      }
+    },
+    {
+      "name": "rows",
+      "type": "integer",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "asked",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "runs": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "path": "dataSource"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              },
+              "then": {
+                "op": "greater-than",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "path": "statement"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": false
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": "YES"
+            },
+            "else": {
+              "op": "literal",
+              "value": "NO"
+            }
+          },
+          "dataSource": {
+            "op": "path",
+            "path": "dataSource"
+          },
+          "statement": {
+            "op": "path",
+            "path": "statement"
+          },
+          "rows": {
+            "op": "path",
+            "path": "rows"
+          }
+        }
+      }
+    },
+    {
+      "name": "ran",
+      "provider": "sfx-postgres-statement-port.v1",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "asked.runs"
+        },
+        "right": {
+          "op": "literal",
+          "value": "YES"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "dataSource": {
+            "op": "path",
+            "path": "asked.dataSource"
+          },
+          "statement": {
+            "op": "path",
+            "path": "asked.statement"
+          },
+          "rows": {
+            "op": "path",
+            "path": "asked.rows"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "saw": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "ran.rows"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "array"
+              }
+            },
+            "then": {
+              "op": "path",
+              "path": "ran.rows"
+            },
+            "else": {
+              "op": "array",
+              "items": []
+            }
+          },
+          "changed": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "ran.affected"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "number"
+              }
+            },
+            "then": {
+              "op": "path",
+              "path": "ran.affected"
+            },
+            "else": {
+              "op": "literal",
+              "value": 0
+            }
+          },
+          "state": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "asked.runs"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NO"
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": "REFUSED"
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "ran.answered"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "ANSWERED"
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "ran.code"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "POSTGRES_STATEMENT_REFUSED"
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": "NOT_RUN"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": "UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "value": {
+          "op": "object",
+          "fields": {
+            "contractId": {
+              "op": "literal",
+              "value": "ask-postgres-result.v1"
+            },
+            "status": {
+              "op": "path",
+              "from": "state",
+              "path": ""
+            },
+            "dataSource": {
+              "op": "path",
+              "path": "asked.dataSource"
+            },
+            "rows": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": "state",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "ANSWERED"
+                }
+              },
+              "then": {
+                "op": "path",
+                "from": "saw",
+                "path": ""
+              },
+              "else": {
+                "op": "array",
+                "items": []
+              }
+            },
+            "affected": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": "state",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "ANSWERED"
+                }
+              },
+              "then": {
+                "op": "path",
+                "from": "changed",
+                "path": ""
+              },
+              "else": {
+                "op": "literal",
+                "value": 0
+              }
+            },
+            "code": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": "state",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "ANSWERED"
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": null
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "ran.code"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "string"
+                  }
+                },
+                "then": {
+                  "op": "path",
+                  "path": "ran.code"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "ANSWERED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "ANSWERED"
+        }
+      }
+    },
+    {
+      "id": "REFUSED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "REFUSED"
+        }
+      }
+    },
+    {
+      "id": "NOT_RUN",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "NOT_RUN"
+        }
+      }
+    },
+    {
+      "id": "UNAVAILABLE",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "UNAVAILABLE"
+        }
+      }
+    }
+  ],
+  "answer": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractId",
+      "status",
+      "dataSource",
+      "rows",
+      "affected",
+      "code"
+    ],
+    "properties": {
+      "contractId": {
+        "const": "ask-postgres-result.v1"
+      },
+      "status": {
+        "enum": [
+          "ANSWERED",
+          "REFUSED",
+          "NOT_RUN",
+          "UNAVAILABLE"
+        ]
+      },
+      "dataSource": {
+        "type": "string"
+      },
+      "rows": {
+        "type": "array",
+        "description": "The rows the database answered with."
+      },
+      "affected": {
+        "type": "integer",
+        "description": "How many rows the statement changed."
+      },
+      "code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Why the statement was not run."
+      }
+    }
+  }
+}
+ 

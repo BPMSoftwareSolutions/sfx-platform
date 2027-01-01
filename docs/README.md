@@ -75,6 +75,8 @@ Choose the estate capability workflow by what the caller needs.
   import, debugging, separate publication and activation, recovery and caller verification.
 - [Store Credential on staging](maintenance/store-credential-2026-12-30.md) links the saved projects
   and retained runs behind the repair decisions.
+- [Migrate a SQL Server database to PostgreSQL](maintenance/postgres-migration-2027-01-01.md) records
+  what is declared for the migration, what a live run proves today, and how the capability is verified.
 
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
 is a defect in the guide.
