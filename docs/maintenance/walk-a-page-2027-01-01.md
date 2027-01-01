@@ -673,6 +673,44 @@ headless Chromium wrote that same digest as the one it proved against, then `sou
 | `workbench/` | 176 pass, 0 fail |
 | `sej/` | 95 pass, 0 fail |
 
+## The walk no longer runs on a refused request
+
+The estate had no guard. The feature's `walked` step says *Only when `asked.opens` is "YES"*, and
+the estate's copy ran the provider whatever the request said — it refused a bad one on its own, so
+the answer was right, but the effect was performed. The DSL grammar has no per-operation `when`.
+
+The construct that expresses it is already declared and proven in `keep-public-file`:
+**`kind for-each port … over <list> max 1`** runs an operation once per item of a list, and so not at
+all for an empty one. Three changes:
+
+- `asked.opens` is now the list the walk runs over — one request when the request is admitted,
+  none when it is refused — rather than the words `"YES"`/`"NO"`.
+- `walked` is `kind for-each port walk-a-page-walked over opens max 1`.
+- `answer` reads the walk through one binding, `walked = input.0`, because a for-each answers an
+  array. Where the array puts a platform port's answer is not declared anywhere that can be read, so
+  it was made one line to correct, published, and found by running.
+
+### The evidence is the duration, not the cell
+
+The captured graph shows `cell:mechanic:walk-a-page.walked` with `authority=operation:for-each`, and
+its testimony still carries `providerProfileId: sfx-application-walk` on **both** paths — that names
+the binding, not an invocation. The trace emits no per-iteration record for a platform port, so what
+tells the two apart is how long the cell took, on the same input before and after:
+
+| | `walked` |
+| --- | --- |
+| Before the guard, the empty address | **1.612 ms** (run `c1c6911a`) |
+| After the guard, the empty address | **0.068 ms** (run `6d09ed32`) |
+| After the guard, a real address | **6.368 ms** (run `16d53559`) |
+
+A cell that reaches a provider cannot do it in 0.068 ms, and the admitted path still takes as long as
+it did. The answers are unchanged: `REFUSED` with *Name the address of the page.*, and `NO_BROWSER`
+for a place with no browser.
+
+One thing to know when reading a trace here: **a cell's presence is not its invocation.** Reading
+`providerProfileId` off the `walked` testimony says the step is bound to that provider and nothing
+about whether it ran.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -724,7 +762,8 @@ machine, not the change: `registerHooks` arrived in Node 22.15.
    repository reads the declaration.
 3. **Press safety**, from the review of 1 January 2027, is **done** — the section above. A control
    the page refuses is no longer offered, a step that did not do what was asked stops the walk
-   before the next effect, and the answer keeps every step it made. Two of the review's points are
+   before the next effect, the answer keeps every step it made, and the estate no longer reaches the
+   provider for a refused request. Two of the review's points are
    not closed: an external origin still answers `UNAVAILABLE` rather than its own refusal, and
    `fresh`, `desktop`, pictures and files still wait on a provider that drives a browser from
    outside the page.
