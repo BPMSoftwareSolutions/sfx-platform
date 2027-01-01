@@ -69,6 +69,12 @@
    "minimum": 1,
    "maximum": 180,
    "description": "Seconds to let each press settle before the screen is read."
+  },
+  "browser": {
+   "type": "string",
+   "minLength": 0,
+   "maxLength": 40,
+   "description": "Which browser the walk happens in: \"mine\" the one already open in front of me, \"fresh\" one of its own, or \"desktop\" the installed app. Left out, it is \"mine\"."
   }
  }
 }

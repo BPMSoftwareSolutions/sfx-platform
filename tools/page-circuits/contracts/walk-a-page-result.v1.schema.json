@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/walk-a-page-result.v1.json",
  "title": "Walk a page of the application and see what each press showed: what it came to",
- "description": "The walk opens one address, waits for the control that says the screen is up, and presses each control in the order it is named. It presses nothing before that control is there, so no press lands on the wrong page. After each press it reads back the controls the screen then offers and the words it shows. Between presses it can fill a named field, take a picture of the screen and read a named file. What the screen does not offer stops the walk and is named, with the controls it did offer. Pictures and text come back in the answer. The walk decides nothing and keeps nothing.",
+ "description": "The walk opens one address, waits for the control that says the screen is up, and presses each control in the order it is named. It presses nothing before that control is there, so no press lands on the wrong page. After each press it reads back the controls the screen then offers and the words it shows. Between presses it can fill a named field, take a picture of the screen and read a named file. What the screen does not offer stops the walk and is named, with the controls it did offer. Pictures and text come back in the answer. The walk happens in the browser the request names — the one already open in front of me, a fresh one of its own, or the desktop app — and where that browser cannot be had it says so and presses nothing. The walk decides nothing and keeps nothing.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -11,6 +11,8 @@
   "why",
   "address",
   "ready",
+  "browser",
+  "ranIn",
   "at",
   "opened",
   "presses",
@@ -25,6 +27,7 @@
     "WALKED",
     "NOT_OFFERED",
     "NOT_READY",
+    "NO_BROWSER",
     "REFUSED",
     "UNAVAILABLE"
    ]
@@ -41,6 +44,17 @@
   },
   "ready": {
    "type": "string"
+  },
+  "browser": {
+   "type": "string",
+   "description": "The browser I asked the walk to happen in."
+  },
+  "ranIn": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The browser it did happen in, where the walk says so."
   },
   "at": {
    "type": [

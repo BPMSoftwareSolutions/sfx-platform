@@ -30,7 +30,8 @@
        }
       }
      },
-     {"name":"settle","type":"integer","schema":{"type":"integer","minimum":1,"maximum":180}}
+     {"name":"settle","type":"integer","schema":{"type":"integer","minimum":1,"maximum":180}},
+     {"name":"browser","type":"string","schema":{"type":"string","minLength":0,"maxLength":40},"required":false}
     ],
     "steps": [
      {
@@ -38,6 +39,28 @@
       "expression": {
        "op": "let",
        "bindings": {
+        "wants": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"browser"}},"right":{"op":"literal","value":"null"}},
+          "then": {"op":"literal","value":true},
+          "else": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"browser"}},"right":{"op":"literal","value":0}}
+         },
+         "then": {"op":"literal","value":"mine"},
+         "else": {"op":"path","path":"browser"}
+        },
+        "known": {
+         "op": "if",
+         "when": {"op":"equals","left":{"op":"path","from":"wants","path":""},"right":{"op":"literal","value":"mine"}},
+         "then": {"op":"literal","value":true},
+         "else": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","from":"wants","path":""},"right":{"op":"literal","value":"fresh"}},
+          "then": {"op":"literal","value":true},
+          "else": {"op":"equals","left":{"op":"path","from":"wants","path":""},"right":{"op":"literal","value":"desktop"}}
+         }
+        },
         "vague": {
          "op": "find",
          "from": {
@@ -79,14 +102,19 @@
           "then": {"op":"literal","value":"Name the control that says the screen is up."},
           "else": {
            "op": "if",
-           "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"vague","path":""}},"right":{"op":"literal","value":"object"}},
-           "then": {
+           "when": {"op":"equals","left":{"op":"path","from":"known","path":""},"right":{"op":"literal","value":false}},
+           "then": {"op":"literal","value":"Name the browser as mine, fresh or desktop."},
+           "else": {
             "op": "if",
-            "when": {"op":"equals","left":{"op":"path","from":"vague","path":"does"},"right":{"op":"literal","value":"fill"}},
-            "then": {"op":"literal","value":"A fill needs the field's name and its text."},
-            "else": {"op":"literal","value":"A read needs the file's name."}
-           },
-           "else": {"op":"literal","value":null}
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"vague","path":""}},"right":{"op":"literal","value":"object"}},
+            "then": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"path","from":"vague","path":"does"},"right":{"op":"literal","value":"fill"}},
+             "then": {"op":"literal","value":"A fill needs the field's name and its text."},
+             "else": {"op":"literal","value":"A read needs the file's name."}
+            },
+            "else": {"op":"literal","value":null}
+           }
           }
          }
         }
@@ -104,7 +132,8 @@
          "address": {"op":"path","path":"address"},
          "ready": {"op":"path","path":"ready"},
          "presses": {"op":"path","path":"presses"},
-         "settle": {"op":"path","path":"settle"}
+         "settle": {"op":"path","path":"settle"},
+         "browser": {"op":"path","from":"wants","path":""}
         }
        }
       }
@@ -119,7 +148,8 @@
         "address": {"op":"path","path":"asked.address"},
         "ready": {"op":"path","path":"asked.ready"},
         "presses": {"op":"path","path":"asked.presses"},
-        "settle": {"op":"path","path":"asked.settle"}
+        "settle": {"op":"path","path":"asked.settle"},
+        "browser": {"op":"path","path":"asked.browser"}
        }
       }
      },
@@ -281,7 +311,12 @@
            },
            "else": {"op":"literal","value":"NOT_READY"}
           },
-          "else": {"op":"literal","value":"UNAVAILABLE"}
+          "else": {
+           "op": "if",
+           "when": {"op":"equals","left":{"op":"path","path":"walked.code"},"right":{"op":"literal","value":"WALK_BROWSER_NOT_REALIZED"}},
+           "then": {"op":"literal","value":"NO_BROWSER"},
+           "else": {"op":"literal","value":"UNAVAILABLE"}
+          }
          }
         }
        },
@@ -293,6 +328,13 @@
          "why": {"op":"path","path":"asked.why"},
          "address": {"op":"path","path":"asked.address"},
          "ready": {"op":"path","path":"asked.ready"},
+         "browser": {"op":"path","path":"asked.browser"},
+         "ranIn": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"type","value":{"op":"path","path":"walked.ranIn"}},"right":{"op":"literal","value":"string"}},
+          "then": {"op":"path","path":"walked.ranIn"},
+          "else": {"op":"literal","value":null}
+         },
          "at": {
           "op": "if",
           "when": {"op":"equals","left":{"op":"path","path":"walked.answered"},"right":{"op":"literal","value":true}},
@@ -333,6 +375,11 @@
       "id": "NOT_READY",
       "classification": "failure",
       "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"NOT_READY"}}
+     },
+     {
+      "id": "NO_BROWSER",
+      "classification": "failure",
+      "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"NO_BROWSER"}}
      },
      {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"REFUSED"}}},
      {
@@ -538,18 +585,56 @@
         "why": "A read needs the file's name."
        }
       }
+     },
+     {
+      "label": "Asked from a place with no browser",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": [],
+       "settle": 5,
+       "browser": "mine"
+      },
+      "answers": {"walked":{"answered":false,"ready":false,"at":null,"opened":null,"steps":[],"code":"WALK_BROWSER_NOT_REALIZED"}},
+      "expect": {"outcome":"NO_BROWSER","check":{"status":"NO_BROWSER","browser":"mine","ranIn":null,"at":null,"opened":null,"presses":[],"notOffered":null}}
+     },
+     {
+      "label": "A browser not known",
+      "given": {
+       "address": "https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project",
+       "ready": "[data-form=\"projectName\"]",
+       "presses": [],
+       "settle": 5,
+       "browser": "chrome"
+      },
+      "answers": {"walked":null},
+      "expect": {
+       "outcome": "REFUSED",
+       "check": {
+        "status": "REFUSED",
+        "browser": "chrome",
+        "why": "Name the browser as mine, fresh or desktop.",
+        "ranIn": null,
+        "at": null,
+        "opened": null,
+        "presses": [],
+        "notOffered": null
+       }
+      }
      }
     ],
     "answer": {
      "type": "object",
      "additionalProperties": false,
-     "required": ["contractId","status","why","address","ready","at","opened","presses","notOffered"],
+     "required": ["contractId","status","why","address","ready","browser","ranIn","at","opened","presses","notOffered"],
      "properties": {
       "contractId": {"const":"walk-a-page-result.v1"},
-      "status": {"enum":["WALKED","NOT_OFFERED","NOT_READY","REFUSED","UNAVAILABLE"]},
+      "status": {"enum":["WALKED","NOT_OFFERED","NOT_READY","NO_BROWSER","REFUSED","UNAVAILABLE"]},
       "why": {"type":["string","null"],"description":"What the request must name, where it was refused."},
       "address": {"type":"string"},
       "ready": {"type":"string"},
+      "browser": {"type":"string","description":"The browser I asked the walk to happen in."},
+      "ranIn": {"type":["string","null"],"description":"The browser it did happen in, where the walk says so."},
       "at": {"type":["string","null"],"description":"The address the screen stood at when it came up."},
       "opened": {"type":["object","null"],"description":"The controls the screen offered and the words it showed when it came up."},
       "presses": {
@@ -588,7 +673,13 @@
     {
      "port": "walk-a-page",
      "type": "function",
-     "params": [{"name":"address","mode":"value"},{"name":"ready","mode":"value"},{"name":"presses","mode":"value"},{"name":"settle","mode":"value"}]
+     "params": [
+      {"name":"address","mode":"value"},
+      {"name":"ready","mode":"value"},
+      {"name":"presses","mode":"value"},
+      {"name":"settle","mode":"value"},
+      {"name":"browser","mode":"value"}
+     ]
     }
    ]
   }
