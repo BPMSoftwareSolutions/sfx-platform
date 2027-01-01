@@ -104,18 +104,98 @@ the capability through the admitted change kind `capability-authoring`.
 5. **The thirteen drivers are deleted**, and the work that used them uses the capability instead.
 6. **It keeps nothing and decides nothing.** No run writes a file, a project or a declaration.
 
+## What the estate holds, read on 1 January 2027
+
+`sfx-application-walk-port.v1` **is declared**, and this is the first time its declaration was read.
+`read-declared-identities` answered `READ` against a catalogue of 924 capabilities:
+
+| What | Value |
+| --- | --- |
+| Namespace | `sidefx:platform-capabilities` |
+| Capability version | `5273365` |
+| Definition digest | `sha256:622448f021fadc4673aaed365a95596ac06f20ee6bd1c64515c7b4e2f3bfecc8` |
+| Feature | `sfx-application-walk-port.v1` |
+| Scenarios | none: `scenarioCount` 0, `rootScenarioCount` 0 |
+
+Its user story, as the estate holds it:
+
+> **a project owner** — Open a page of the application at its own address, wait for the control that
+> says the screen is up, and press each named control in order → the controls the screen offered and
+> the words it showed after each press.
+
+Two things follow. The port is real, so the circuit's binding is not a name for nothing. And the port
+as declared **covers pressing only**: its story says nothing of filling a field, taking a picture or
+reading a file, so the three clauses the feature now holds reach past what the port was declared to do.
+
+`convert-estate-capabilities` read it beside `sfx-postgres-statement-port.v1` and
+`sda-authority-transformation-port.v1` and answered `PARTLY_CONVERTED`, naming the same gap for the
+walk port and the Postgres port:
+
+> `NO_SCENARIO` — It is a provider port. It has no scenario to run.
+
+`sda-authority-transformation-port.v1` converted whole, with a feature naming its provider
+(`scenario_kernel.adapters.SemanticTransformationEngine`) and its mechanics (`event-port-invocation`,
+`authority-driven-transformation`). Neither of the other two carries a feature, and the graph of each
+holds no mechanic and no port binding.
+
+### The reads that were tried
+
+| Read | Answer |
+| --- | --- |
+| `read-declared-identities` on the port | `READ`, the row above |
+| `read-declared-identities` on `sidefx:providers` | `NO_MATCH`: it lists capabilities, not providers |
+| `convert-estate-capabilities` on three ports | `PARTLY_CONVERTED`, `NO_SCENARIO` for the two ports |
+| `read-capability-details` on the port | `NOT_FOUND` — and also for `sql-database-reader`, `sda-authority-transformation-port.v1` and `sfx-postgres-statement-port.v1`, which are all declared, so this reading answers `NOT_FOUND` where it cannot read, and settles nothing |
+| `capability observe sfx-application-walk-port.v1` | `CELL_EXECUTION_FAILED: ADMISSION_INVALID` — a port with no scenario admits no run, which is the same wall stated another way |
+| `sql-database-reader` on `sfx-estate-database`, even `SELECT 1` | *Exception has been thrown by the target of an invocation* — runs `30f8aa12`, `d8abde8b`, `40ba6822`. Not pursued; these reads are separate from this capability |
+
+## How its cases stand
+
+The repository's revision of the feature was run on the frontend kernel through
+`check-what-changed` (`since a05cd86f`), which ran every case the change reaches:
+
+```
+status HELD · walked 8 cases, 0 failed
+```
+
+Eight cases hold across seven scenarios. `fill-field`, `take-picture`, `read-file` and
+`step-not-made` still have none, and each needs the port's answer from a real walk. The cases of the
+first six were written with the feature, not recorded from a walk, so they show the rules hold, not
+that the port does.
+
+**The checks did not run here.** `tools/page-circuits/reads.mjs` imports `registerHooks` from
+`node:module` to note what each check reads. The Node on this machine's path is v20.19.0, which does
+not export it, so all 233 checks answer the same `SyntaxError` whatever the change. This is the
+machine, not the change: `registerHooks` arrived in Node 22.15.
+
 ## What isn't established
 
-- **What the walk port does.** Its declaration is in the estate and wasn't read for this change. Nothing here shows that its
-  provider has a browser, can act as the signed-in person, or can fill, picture or read.
-- **Whether the drivers can go.** They are in `C:\Temp` on the machine they were written on, so they weren't read or deleted.
-- **Whether part of this is already covered.** [Live cases](prove-cases-live-2026-12-31.md) presses, types in a named field and waits
-  for words in the signed-in app. It works on test projects only, and gives back no picture and no text.
+- **What the walk port's provider answers, or whether it has one.** Its declaration is read now, and
+  the reading shows a capability with no scenario, no feature, and no mechanic in its graph. Nothing
+  read here shows a provider behind it, and nothing read here shows there is none: no read reached
+  the estate's provider bindings. This matters more than the rest, because the declaration of
+  Walk A Page has to say what `answer` makes of `walked`, and that cannot be written until what
+  `walked` answers is known.
+- **Whether the SDA runtime kernel can walk a page at all.** Its conformant languages are Node,
+  Python, C# and Java, and a declared dependency is realized in memory within the kernel's boundary.
+  A browser is not a library. Whether a provider of this port drives a browser somewhere else, or
+  does not exist, is the open question above, and it is the one to settle before declaring.
+- **Whether the declaration can carry the feature's rules.** Deciding that every step was made means
+  reading each step of `presses` in turn. The estate expression forms this repository has used are
+  `literal`, `path`, `object`, `if`, `equals`, `structural-equals`, `type`, `refuse`, `parse-json`,
+  `let`, `length`, `json-canonical`, `includes` and `array`; none of them reads a list item by item,
+  and iteration appears instead as the operation kind `for-each`. That is a census of what has been
+  used here, not of what the engine offers, and it was not read from the engine.
 
 ## What is left
 
-1. Read the declaration of `sfx-application-walk-port.v1` and its provider. Revise them if they can't make the three new steps.
-2. Bring the feature into the project, compile it in the estate and run its cases.
-3. Declare the capability with its operations through `capability-authoring`.
-4. Walk a real page, and keep a case from it for each of the four scenarios that have none.
-5. Delete the thirteen drivers and move the work onto the capability.
+1. Read what stands behind `sfx-application-walk-port.v1`: its provider, the mechanic bound to it,
+   and the language it runs in. Revise the port if it cannot fill, picture or read, since its
+   declared story covers pressing only.
+2. Write the declaration from the feature, with the three operations `asked → walked → answer`, and
+   declare it through `capability-authoring` or `capability-from-dsl`. The installed CLI's
+   `capability author --dsl` submits the governed `capability-from-dsl` change.
+3. Walk a real page, and keep a case from it for each of the four scenarios that have none.
+4. Move the work onto the capability. The thirteen drivers are thin wrappers around this
+   repository's own `tools/frontend-kernel/page/client.mjs`, which opens the signed-in app and is
+   what every in-repo driver uses; nothing durable goes with them.
