@@ -921,10 +921,51 @@
                         "from": "p",
                         "path": "projectId"
                       },
-                      "start": {
-                        "op": "path",
-                        "from": "p",
-                        "path": "start"
+                      "kind": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "p",
+                              "path": "start"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "empty"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "p",
+                                "path": "source"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "language"
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "p",
+                          "path": "start"
+                        }
                       },
                       "place": {
                         "op": "path",
@@ -973,6 +1014,10 @@
                       {
                         "op": "literal",
                         "value": "software"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "language"
                       },
                       {
                         "op": "literal",
@@ -1034,7 +1079,7 @@
                               "left": {
                                 "op": "path",
                                 "from": "s",
-                                "path": "start"
+                                "path": "kind"
                               },
                               "right": {
                                 "op": "path",
@@ -2339,6 +2384,7 @@
                   "id": {
                     "enum": [
                       "software",
+                      "language",
                       "repository",
                       "estate",
                       "run",

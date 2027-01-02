@@ -1,0 +1,223 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/walkthrough-result.v1.json",
+ "title": "Where a walkthrough ends",
+ "description": "The walkthrough agent’s answer: COMPLETED with every step and who made it, CANCELLED by the engineer with the steps kept, or STOPPED where the screen showed something else than a step expected.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "walkthrough",
+  "mode",
+  "steps",
+  "seen",
+  "runs",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walkthrough-result.v1"
+  },
+  "status": {
+   "enum": [
+    "COMPLETED",
+    "CANCELLED",
+    "STOPPED"
+   ],
+   "description": "COMPLETED: Every step is made and the screen showed what each one expected. CANCELLED: The engineer stopped it. Every step made is kept. STOPPED: A step showed something else than it expected. Nothing it was about to save was saved."
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by its id."
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough, by its id."
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "show",
+    "teach",
+    "assist",
+    "do"
+   ],
+   "description": "How much the agent did, as the engineer last chose it."
+  },
+  "steps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "by",
+     "expected",
+     "observed"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$",
+      "description": "The step, by its id."
+     },
+     "by": {
+      "type": "string",
+      "enum": [
+       "agent",
+       "engineer"
+      ],
+      "description": "Who made it."
+     },
+     "expected": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "What the step expected."
+     },
+     "observed": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "What the screen showed."
+     }
+    }
+   },
+   "description": "Every step made, in order."
+  },
+  "seen": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contract",
+    "digest"
+   ],
+   "properties": {
+    "contract": {
+     "const": "walkthrough-observation.v1"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "description": "The last observation, by digest."
+  },
+  "runs": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^(run|live)-[0-9]{4}$"
+   },
+   "description": "The runs the steps made."
+  },
+  "refused": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "check",
+    "says"
+   ],
+   "properties": {
+    "check": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,79}$",
+     "description": "What didn’t hold."
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Why, in one sentence."
+    }
+   },
+   "description": "What stopped it, when it didn’t succeed."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each pair of values compared, one beside the other."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each line, mark or chapter written where it belongs."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each name, type or contract checked."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each step followed to the revision or the source it came from."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each case that reached its expected outcome."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each document kept by digest."
+    }
+   },
+   "description": "What the scene handled, read from its own record: the Saves tile’s counts."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "COMPLETED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "project",
+     "walkthrough",
+     "mode",
+     "steps",
+     "seen",
+     "runs"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "enum": [
+       "STOPPED"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "refused"
+    ]
+   }
+  }
+ ]
+}

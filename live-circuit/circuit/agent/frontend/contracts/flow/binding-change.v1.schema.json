@@ -1,0 +1,121 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/binding-change.v1.json",
+ "title": "Every line a binding would write",
+ "description": "The binding generator’s answer before it writes anything: the files it would change or add, each by digest before and after, the rules’ revision that wrote them, and what stands in the way. Inserting it writes exactly these lines.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "capability",
+  "revision",
+  "rules",
+  "files",
+  "findings"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "binding-change.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by its id."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The exact revision, by digest."
+  },
+  "rules": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*-r[0-9]+$",
+   "maxLength": 80,
+   "description": "The language’s binding rules, by revision."
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "before",
+     "after",
+     "lines"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The file, by its path in the project."
+     },
+     "before": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The file as it stands, by digest, or null for a new one."
+     },
+     "after": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The file as it would be, by digest."
+     },
+     "lines": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The lines it adds."
+     }
+    }
+   },
+   "description": "Each file it would write."
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "name",
+     "in"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "dependency",
+       "access",
+       "version"
+      ],
+      "description": "What is missing."
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The library, authority or version, by name."
+     },
+     "in": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Where it is missing from."
+     }
+    }
+   },
+   "description": "What stands in the way. An empty list means it can be inserted."
+  }
+ }
+}

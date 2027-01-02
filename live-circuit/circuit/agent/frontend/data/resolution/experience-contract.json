@@ -3,14 +3,14 @@
  "about": "The engineer’s experience is the first upstream contract. The .feature file owns the canonical feature and every step’s Given, When and Then. The feature below is its checked projection. The service and all downstream consumers, including the agent and its models, refer to the same scenario identities.",
  "service": {
   "id": "repository-transformation",
-  "title": "Build software, then transform, verify, publish, execute and debug a repository’s canonical features",
+  "title": "Build, integrate and contribute software in your own language, then transform, verify, publish, execute and debug a repository’s canonical features",
   "consumer": "An engineer",
-  "goal": "I build software myself from a new SEJ project, my agent included, every circuit proved on its fixtures. My agent transforms my repository into canonical features and scenario circuits. I browse the original files and the SEJ project, verify with fixtures, publish the verified files and watch the circuit run. I edit SEJ, step across calls and verify a fix against the same case.",
+  "goal": "I start in the language I already use: I find a capability from my code, call it, run my application and turn a rule of mine into a capability. I build software from a new SEJ project, my agent included. My agent transforms my repository, and I verify, publish, execute and debug its circuits. An agent walks me through any of it when I ask.",
   "surface": "Project code in the SideFX IDE. Keep the collapsible Explorer beside the editor, Assembly and Rules. Track the selected circuit without leaving the active view. Arrange every window.",
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "A new project starts empty: its features typed first, painted as typed, compiled into SEJ and completed from the bound contracts. The explorer separates the read-only import from editable SEJ, one file per circuit with its feature, fixtures and calls. Edit with IntelliSense, run a fixture, compare the UI or terminal and step between files. Every window is the engineer’s to arrange.",
+    "says": "The engineer’s own Java, C#, Node or Python source, or a new project’s features, stands beside the circuit in focus. The explorer separates the read-only import from editable SEJ, one file per circuit. Edit with IntelliSense, run a fixture, compare the application and step between files. Every other window opens only when a step needs it, and each is the engineer’s to arrange.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -18,12 +18,14 @@
      "scenarios-sej-js",
      "invocation-join",
      "sej-editor",
-     "workspace-layout-js"
+     "workspace-layout-js",
+     "native-project-js",
+     "record-walkthrough"
     ]
    },
    {
     "side": "backend",
-    "says": "Build compiles each feature into SEJ in step with it, binds every provider by its port, covers every input and generates its fixtures and adapters, all by rule. The agent transforms the code and accounts for every behavior. On approval the catalogue declares the features and stores their circuits by digest. The kernels run the published circuit and verify repairs in isolation first.",
+    "says": "By rule, features compile into SEJ, providers bind by port, typed calls and adapters are written and a rule in native code is read into SEJ. The agent transforms the code and accounts for every behavior. On approval the catalogue stores each circuit by digest. The kernels run it on its fixtures first, and a walkthrough acts only inside what the engineer approved.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -50,7 +52,18 @@
      "verify-expression-projection",
      "apply-circuit-edit",
      "admit-sej-program",
-     "compare-kernel-runs"
+     "compare-kernel-runs",
+     "open-native-project",
+     "resolve-language-service",
+     "find-capability",
+     "generate-capability-binding",
+     "build-native-project",
+     "admit-capability-run",
+     "read-native-rule",
+     "compare-native-results",
+     "guide-walkthrough",
+     "walk-page",
+     "export-walkthrough-video"
     ]
    }
   ],
@@ -4508,6 +4521,2579 @@
     "outcomeContract": "scenario-debug-result.v1",
     "purpose": "Start from a failed check or an unexpected execution, keeping its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything, then trace the first divergence through its operation, provider, binding and original source. If it can’t be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers, and apply a reviewed fix only to a separate working revision, keeping the original evidence. The affected consumers are every scenario whose circuit calls the repaired circuit through a declared call, and every case that reaches the changed operation. Rerun the same fixture and those consumers through their bound kernels and show both results. A rerun always runs: no kept evidence or earlier run stands in for it, even at a digest seen before. Any missed check keeps the issue open and blocks publication; a verified fix returns to Publish. Work in the SEJ project beside the feature and imported code, with IntelliSense, diagnostics and editable SEJ. Step into a declared call, over a local operation and out to the caller. Set a breakpoint on any operation, with or without a condition: an SEJ expression over the circuit’s inputs and earlier steps, evaluated by the kernel on the frame’s values. Continue runs to the next breakpoint whose condition holds, run to cursor to the operation under the cursor, and debugging every fixture runs each in turn; with no breakpoint reached, debugging pauses on entry. A breakpoint is never part of the SEJ or its digest. Keep the application beside the paused step: its screen, or a command-line project’s terminal, as the steps before it left it. Keep the file, line, input, provider, returned values, call stack and circuit position in step, a later visit to the same provider distinct, and the explorer beside the debugger on each step’s file; hiding it keeps the paused frame and edits."
    }
+  },
+  {
+   "scene": "start",
+   "feature": {
+    "id": "open-native-project.v1",
+    "title": "Open a project in the engineer’s own language",
+    "story": {
+     "as": "an engineer",
+     "want": "to open and edit a project in the language I already use",
+     "soThat": "I can start from my own code and know which files are mine to change."
+    },
+    "input": {
+     "contract": "native-project-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The project to open, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "language",
+       "type": "string",
+       "says": "The language its source is written in.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "native-project-opened",
+     "responsibility": "Open the engineer’s project in its own language and read what each file depends on."
+    },
+    "outcomes": [
+     {
+      "id": "OPENED",
+      "classification": "success",
+      "says": "The project is open and every edit the engineer made is as they left it.",
+      "decidedBy": {
+       "step": "open",
+       "path": "status",
+       "is": "OPENED"
+      }
+     },
+     {
+      "id": "UNOPENED",
+      "classification": "failure",
+      "says": "The project or its language can’t be read. The answer names the file and why.",
+      "decidedBy": {
+       "step": "open",
+       "path": "status",
+       "is": "UNOPENED"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "open",
+      "id": "open-native-project",
+      "kind": "capability",
+      "takes": [
+       "native-project-request.v1",
+       "native-source-context.v1"
+      ],
+      "spec": "open-native-project",
+      "says": "Open the project, or write a new one from its language’s template."
+     },
+     {
+      "step": "read",
+      "id": "resolve-language-service",
+      "kind": "capability",
+      "takes": [
+       "native-project-request.v1"
+      ],
+      "spec": "resolve-language-service",
+      "says": "Read the file’s namespace, imports and dependencies by its language’s rules."
+     },
+     {
+      "step": "project",
+      "id": "project-sej-expression",
+      "kind": "capability",
+      "takes": [
+       "native-source-context.v1"
+      ],
+      "spec": "project-sej-expression",
+      "says": "Write a circuit in the project’s language, read-only."
+     },
+     {
+      "step": "edit",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "native-source-context.v1",
+       "native-project-result.v1",
+       "expression-projection.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Show each file, keep every edit until it’s saved and mark what’s read-only."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "open-existing",
+      "title": "Open a project",
+      "given": [
+       "the engineer has projects in more than one language"
+      ],
+      "when": [
+       "the project opener opens the one they pick"
+      ],
+      "then": [
+       "the code workspace shows its main file, ready to edit"
+      ],
+      "providers": [
+       "open-native-project",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "read-context",
+      "title": "Read what a file depends on",
+      "given": [
+       "a source file is open"
+      ],
+      "when": [
+       "the language service reads it"
+      ],
+      "then": [
+       "the code workspace shows its namespace and imports and what the project depends on"
+      ],
+      "providers": [
+       "resolve-language-service",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "edit-source",
+      "title": "Edit your own source",
+      "given": [
+       "the file belongs to the engineer’s own project"
+      ],
+      "when": [
+       "they type in it"
+      ],
+      "then": [
+       "the code workspace keeps the edit and marks the file unsaved"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "create-project",
+      "title": "Write a new project",
+      "given": [
+       "the engineer wants a project in another language"
+      ],
+      "when": [
+       "the project opener writes one from that language’s template"
+      ],
+      "then": [
+       "the code workspace opens its main file"
+      ],
+      "providers": [
+       "open-native-project",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "switch-language",
+      "title": "Look at other languages",
+      "given": [
+       "two more projects are in other languages"
+      ],
+      "when": [
+       "the language service reads each one the engineer switches to"
+      ],
+      "then": [
+       "the code workspace shows the imports and packages that language uses"
+      ],
+      "providers": [
+       "resolve-language-service",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "return-unsaved",
+      "title": "Come back to an unsaved edit",
+      "given": [
+       "a file was left with an edit nobody saved"
+      ],
+      "when": [
+       "the engineer goes back to its project"
+      ],
+      "then": [
+       "the code workspace shows the edit as they left it"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "compare-projection",
+      "title": "Tell source from a projection",
+      "given": [
+       "a circuit can be read in the engineer’s language too"
+      ],
+      "when": [
+       "the language projector writes it"
+      ],
+      "then": [
+       "the code workspace opens it read-only, apart from the source they edit"
+      ],
+      "providers": [
+       "project-sej-expression",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "open-savings",
+      "title": "See what opening it this way saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "native-project-result.v1",
+    "purpose": "A native project holds the engineer’s own source in Java, C#, Node or Python. The project opener opens one they have or writes a new one from a template. The language service reads each file by its language’s rules: its namespace, its imports and what the project depends on. An edit stays in the file until the engineer saves it, whichever project they look at in between. A circuit written in a language is a projection: it is read-only here and is edited as a circuit, never as source."
+   }
+  },
+  {
+   "scene": "discover",
+   "feature": {
+    "id": "discover-capability.v1",
+    "title": "Find a capability from the code that needs it",
+    "story": {
+     "as": "an engineer",
+     "want": "to find a capability from the line that needs it",
+     "soThat": "I can choose one by what it does and who may call it."
+    },
+    "input": {
+     "contract": "capability-search-request.v1",
+     "fields": [
+      {
+       "name": "words",
+       "type": "string",
+       "says": "What the engineer typed, in plain words.",
+       "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      },
+      {
+       "name": "language",
+       "type": "string",
+       "says": "The language of the file the call goes in.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+       }
+      },
+      {
+       "name": "scopes",
+       "type": "array",
+       "says": "The sources to search.",
+       "schema": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+         "type": "string",
+         "enum": [
+          "local",
+          "projects",
+          "catalogue",
+          "estate"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "capability-sought",
+     "responsibility": "Find the capabilities that do what the engineer typed and show each one’s contract before they choose."
+    },
+    "outcomes": [
+     {
+      "id": "SELECTED",
+      "classification": "success",
+      "says": "The engineer chose one capability at one version.",
+      "decidedBy": {
+       "step": "choose",
+       "path": "status",
+       "is": "SELECTED"
+      }
+     },
+     {
+      "id": "UNMATCHED",
+      "classification": "success",
+      "says": "No capability does what they asked for.",
+      "decidedBy": {
+       "step": "choose",
+       "path": "status",
+       "is": "UNMATCHED"
+      }
+     },
+     {
+      "id": "UNAVAILABLE",
+      "classification": "failure",
+      "says": "A source couldn’t be searched. The answer names it.",
+      "decidedBy": {
+       "step": "choose",
+       "path": "status",
+       "is": "UNAVAILABLE"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "find",
+      "id": "find-capability",
+      "kind": "capability",
+      "takes": [
+       "capability-search-request.v1"
+      ],
+      "spec": "find-capability",
+      "says": "Search every source in scope for the words and answer each match by identity and version."
+     },
+     {
+      "step": "choose",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "capability-candidates.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Take the words at the caret, show each match’s contract and keep the one chosen."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "search-at-caret",
+      "title": "Search from the caret",
+      "given": [
+       "the engineer types what they need where the call goes"
+      ],
+      "when": [
+       "the capability finder searches every source for it"
+      ],
+      "then": [
+       "the code workspace lists each match by identity and version"
+      ],
+      "providers": [
+       "find-capability",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "narrow-sources",
+      "title": "Narrow the sources",
+      "given": [
+       "matches come from more than one source"
+      ],
+      "when": [
+       "the engineer turns two of them off in the capability finder"
+      ],
+      "then": [
+       "the code workspace lists only what the others hold"
+      ],
+      "providers": [
+       "find-capability",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "resolve-same-name",
+      "title": "Tell two with the same name apart",
+      "given": [
+       "two matches have the same name"
+      ],
+      "when": [
+       "the engineer opens each one in the capability finder"
+      ],
+      "then": [
+       "the code workspace shows what that version takes and answers"
+      ],
+      "providers": [
+       "find-capability",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "inspect-authority",
+      "title": "See what it asks for",
+      "given": [
+       "calling it needs an authority"
+      ],
+      "when": [
+       "the engineer opens its authority"
+      ],
+      "then": [
+       "the code workspace shows who grants it and what every call changes"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "inspect-provider",
+      "title": "See what it calls",
+      "given": [
+       "its circuit stands beside the code"
+      ],
+      "when": [
+       "the engineer opens one of the providers it calls"
+      ],
+      "then": [
+       "the code workspace shows what that step sends, in SEJ"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "inspect-usage",
+      "title": "See it used",
+      "given": [
+       "another project already calls it"
+      ],
+      "when": [
+       "the engineer opens that usage"
+      ],
+      "then": [
+       "the code workspace shows the file and the line that makes the call"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "search-elsewhere",
+      "title": "Search for something else",
+      "given": [
+       "some of the work is outside the engineer’s own application"
+      ],
+      "when": [
+       "the capability finder searches for it the same way"
+      ],
+      "then": [
+       "the code workspace shows the authority each match asks for"
+      ],
+      "providers": [
+       "find-capability",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "choose-capability",
+      "title": "Choose one",
+      "given": [
+       "the engineer has compared the matches"
+      ],
+      "when": [
+       "they choose one at its version in the capability finder"
+      ],
+      "then": [
+       "the code workspace keeps its identity and revision for this project"
+      ],
+      "providers": [
+       "find-capability",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "find-savings",
+      "title": "See what finding it this way saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "capability-selection.v1",
+    "purpose": "The engineer writes what they need in plain words where the call goes. The capability finder searches four sources: the SEJ open in this workspace, the other projects they may read, the API capability catalogue and the estate. Every match is an identity at a version, so two with the same name are never confused. What it takes, answers, asks for and changes is read from its contract, and a usage is a line of another project that calls it. Choosing one writes nothing yet."
+   }
+  },
+  {
+   "scene": "integrate",
+   "feature": {
+    "id": "integrate-capability.v1",
+    "title": "Call a capability from the engineer’s own code",
+    "story": {
+     "as": "an engineer",
+     "want": "to see a binding before it’s written and take it back out if I change my mind",
+     "soThat": "my project only ever holds lines I’ve seen."
+    },
+    "input": {
+     "contract": "capability-binding-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The project the call goes in, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "language",
+       "type": "string",
+       "says": "The language the call is written in.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+       }
+      },
+      {
+       "name": "capability",
+       "type": "string",
+       "says": "The capability to call, by its identity.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+        "maxLength": 120
+       }
+      },
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The exact revision to call, by digest.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "capability-binding-asked",
+     "responsibility": "Show the typed call a project needs in its own language and write it once the engineer accepts it."
+    },
+    "outcomes": [
+     {
+      "id": "BOUND",
+      "classification": "success",
+      "says": "The project calls exactly this revision, and every line written is one the engineer saw.",
+      "decidedBy": {
+       "step": "bind",
+       "path": "status",
+       "is": "BOUND"
+      }
+     },
+     {
+      "id": "UNBOUND",
+      "classification": "failure",
+      "says": "A dependency, an authority or a contract stands in the way. The project is as it was.",
+      "decidedBy": {
+       "step": "bind",
+       "path": "status",
+       "is": "UNBOUND"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "bind",
+      "id": "generate-capability-binding",
+      "kind": "capability",
+      "takes": [
+       "capability-binding-request.v1",
+       "capability-selection.v1"
+      ],
+      "spec": "generate-capability-binding",
+      "says": "Work out every line the project needs, name what stands in the way and write only what’s missing."
+     },
+     {
+      "step": "follow",
+      "id": "resolve-language-service",
+      "kind": "capability",
+      "takes": [
+       "binding-change.v1"
+      ],
+      "spec": "resolve-language-service",
+      "says": "Follow the symbol the engineer is on to where it’s defined."
+     },
+     {
+      "step": "edit",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "native-source-context.v1",
+       "binding-change.v1",
+       "capability-binding-result.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Show the change before it’s written, insert it, take it back out and open what a symbol leads to."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "preview-binding",
+      "title": "Preview the binding",
+      "given": [
+       "the engineer chose a capability for this project"
+      ],
+      "when": [
+       "the binding generator works out the lines it needs"
+      ],
+      "then": [
+       "the code workspace shows them and what stands in the way, before writing any"
+      ],
+      "providers": [
+       "generate-capability-binding",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "recover-dependency",
+      "title": "Add a missing dependency",
+      "given": [
+       "the project doesn’t declare the library the call needs"
+      ],
+      "when": [
+       "the engineer adds it and the binding generator works the change out again"
+      ],
+      "then": [
+       "the code workspace shows its lines too"
+      ],
+      "providers": [
+       "generate-capability-binding",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "recover-access",
+      "title": "Ask for a missing authority",
+      "given": [
+       "calling the capability needs an authority the project doesn’t hold"
+      ],
+      "when": [
+       "its owner grants it and the binding generator checks again"
+      ],
+      "then": [
+       "the code workspace offers the change to insert"
+      ],
+      "providers": [
+       "generate-capability-binding",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "insert-binding",
+      "title": "Insert the call",
+      "given": [
+       "nothing is left in the way"
+      ],
+      "when": [
+       "the engineer inserts the change in the code workspace"
+      ],
+      "then": [
+       "their own file makes the call, typed in their language"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "undo-binding",
+      "title": "Take it back out",
+      "given": [
+       "the engineer changes their mind"
+      ],
+      "when": [
+       "they undo the change in the code workspace"
+      ],
+      "then": [
+       "every file is back to what it held before"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "regenerate-binding",
+      "title": "Generate it again",
+      "given": [
+       "the engineer has put the change back"
+      ],
+      "when": [
+       "the binding generator runs a second time"
+      ],
+      "then": [
+       "the code workspace shows nothing left to write and no import written twice"
+      ],
+      "providers": [
+       "generate-capability-binding",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "follow-definition",
+      "title": "Go to its definition",
+      "given": [
+       "their own file now makes the call"
+      ],
+      "when": [
+       "the language service follows it"
+      ],
+      "then": [
+       "the code workspace opens the typed call at the line that makes it"
+      ],
+      "providers": [
+       "resolve-language-service",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "follow-source",
+      "title": "Go to its source, contract and circuit",
+      "given": [
+       "the definition names the capability it calls"
+      ],
+      "when": [
+       "the language service follows it to the source and the contract"
+      ],
+      "then": [
+       "the code workspace opens each one read-only and lights the circuit"
+      ],
+      "providers": [
+       "resolve-language-service",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "compare-contract",
+      "title": "See a newer contract",
+      "given": [
+       "a newer version of the capability is out"
+      ],
+      "when": [
+       "the binding generator compares its contract with the one this project calls"
+      ],
+      "then": [
+       "the code workspace shows the field it adds"
+      ],
+      "providers": [
+       "generate-capability-binding",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "keep-version",
+      "title": "Stay on your version",
+      "given": [
+       "the engineer doesn’t need what the newer one adds"
+      ],
+      "when": [
+       "they stay on theirs in the code workspace"
+      ],
+      "then": [
+       "the project goes on calling the same revision"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "bind-savings",
+      "title": "See what generating it saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "capability-binding-result.v1",
+    "purpose": "The binding generator writes the typed call a project needs in its own language: one file for the contract and one edit at each place the project uses it, every line credited to the rule that writes it. It writes nothing while a finding stands. A missing dependency is added by the engineer, and a missing authority is granted only by its owner. Generating again writes only what the project lacks, so no import stands twice. The call keeps the exact revision it was written for until the engineer moves it."
+   }
+  },
+  {
+   "scene": "run",
+   "feature": {
+    "id": "run-native-client.v1",
+    "title": "Build, run and debug the application that calls a capability",
+    "story": {
+     "as": "an engineer",
+     "want": "to run my own application against a capability and debug it in both places",
+     "soThat": "I know what each outcome does in my code before anything real happens."
+    },
+    "input": {
+     "contract": "native-run-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The project that makes the call, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "capability",
+       "type": "string",
+       "says": "The capability it calls, by its identity.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+        "maxLength": 120
+       }
+      },
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The exact revision it calls, by digest.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      },
+      {
+       "name": "fixture",
+       "type": "string",
+       "says": "The case to run, by its name.",
+       "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       }
+      },
+      {
+       "name": "mode",
+       "type": "string",
+       "says": "On the case’s recorded answers, or live.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "FIXTURE",
+         "LIVE"
+        ]
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "native-client-run",
+     "responsibility": "Build the engineer’s client, run one case of the capability it calls and show what the client does with the outcome."
+    },
+    "outcomes": [
+     {
+      "id": "REACHED",
+      "classification": "success",
+      "says": "The run reached an outcome and the client’s own code took it.",
+      "decidedBy": {
+       "step": "run",
+       "path": "status",
+       "is": "REACHED"
+      }
+     },
+     {
+      "id": "UNHANDLED",
+      "classification": "failure",
+      "says": "The run reached an outcome the client has no code for.",
+      "decidedBy": {
+       "step": "run",
+       "path": "status",
+       "is": "UNHANDLED"
+      }
+     },
+     {
+      "id": "UNBUILT",
+      "classification": "failure",
+      "says": "The client doesn’t build. Nothing ran.",
+      "decidedBy": {
+       "step": "run",
+       "path": "status",
+       "is": "UNBUILT"
+      }
+     },
+     {
+      "id": "UNADMITTED",
+      "classification": "failure",
+      "says": "A live run wasn’t approved. Nothing ran.",
+      "decidedBy": {
+       "step": "run",
+       "path": "status",
+       "is": "UNADMITTED"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "build",
+      "id": "build-native-project",
+      "kind": "capability",
+      "takes": [
+       "native-run-request.v1"
+      ],
+      "spec": "build-native-project",
+      "says": "Compile the project with the call in it and answer what it built."
+     },
+     {
+      "step": "admit",
+      "id": "admit-capability-run",
+      "kind": "platform",
+      "takes": [
+       "native-run-request.v1"
+      ],
+      "spec": "admit-capability-run",
+      "says": "Admit one live run of exactly this revision on exactly this input, once it’s approved."
+     },
+     {
+      "step": "run",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "takes": [
+       "native-run-request.v1",
+       "native-build.v1",
+       "run-admission.v1"
+      ],
+      "spec": "run-scenario-circuit",
+      "says": "Run the case through the circuit’s kernels and keep every call it made."
+     },
+     {
+      "step": "show",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "native-build.v1",
+       "run-admission.v1",
+       "scenario-run.v1",
+       "native-run-result.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Show each case, the line the client took it on and how every run was made."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "build-client",
+      "title": "Build the client",
+      "given": [
+       "the project makes the call"
+      ],
+      "when": [
+       "the project builder builds it"
+      ],
+      "then": [
+       "the code workspace lists the cases it can run"
+      ],
+      "providers": [
+       "build-native-project",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "run-case",
+      "title": "Run a case",
+      "given": [
+       "a case holds the answers its providers recorded"
+      ],
+      "when": [
+       "the scenario runner runs it through the circuit"
+      ],
+      "then": [
+       "the code workspace shows the outcome and the line of the client that took it"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "unhandled-outcome",
+      "title": "Find an outcome nobody handles",
+      "given": [
+       "the client has no code for one of the outcomes"
+      ],
+      "when": [
+       "the scenario runner reaches it"
+      ],
+      "then": [
+       "the code workspace stops on the engineer’s own line that raised it"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "step-into-source",
+      "title": "Step into the capability",
+      "given": [
+       "a run stopped on one of the engineer’s own lines"
+      ],
+      "when": [
+       "they step into the call"
+      ],
+      "then": [
+       "the code workspace opens the condition in the circuit that decided the outcome"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "step-back-out",
+      "title": "Step back out",
+      "given": [
+       "the reason is on the screen"
+      ],
+      "when": [
+       "they step back out"
+      ],
+      "then": [
+       "the code workspace returns to the same line of their file"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "handle-outcome",
+      "title": "Handle it",
+      "given": [
+       "their client now says what to do with that outcome"
+      ],
+      "when": [
+       "the project builder builds it and the scenario runner runs the same case again"
+      ],
+      "then": [
+       "the code workspace shows the client’s own message"
+      ],
+      "providers": [
+       "build-native-project",
+       "run-scenario-circuit",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "request-live",
+      "title": "Ask for a live test",
+      "given": [
+       "every run so far used recorded answers"
+      ],
+      "when": [
+       "the engineer asks run admission for a live test"
+      ],
+      "then": [
+       "the code workspace shows exactly what would run and runs nothing yet"
+      ],
+      "providers": [
+       "admit-capability-run",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "admit-live",
+      "title": "Approve exactly that run",
+      "given": [
+       "that one run is approved"
+      ],
+      "when": [
+       "run admission lets it through and the scenario runner runs it once"
+      ],
+      "then": [
+       "the code workspace shows the receipt and what changed"
+      ],
+      "providers": [
+       "admit-capability-run",
+       "run-scenario-circuit",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "tell-runs-apart",
+      "title": "Tell kept from new",
+      "given": [
+       "runs of both kinds are kept"
+      ],
+      "when": [
+       "the engineer compares them"
+      ],
+      "then": [
+       "the code workspace tells the runs on recorded answers from the one that was live"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "client-savings",
+      "title": "See what running it here saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "native-run-result.v1",
+    "purpose": "The project builder compiles the engineer’s client with the call in it. Each case holds an input and the answers its providers recorded, so running one reaches a real outcome and changes nothing. An outcome the client has no code for stops at the line that raised it. A live test is a request of its own: it names the revision, the input, the authority and what it changes, and it runs once, only after the engineer approves it. Every run is kept with the revision it called and whether it was live."
+   }
+  },
+  {
+   "scene": "contribute",
+   "feature": {
+    "id": "contribute-native-rule.v1",
+    "title": "Turn a rule in the engineer’s own code into a capability",
+    "story": {
+     "as": "an engineer",
+     "want": "to turn a rule I wrote into a capability without writing it again",
+     "soThat": "other projects can use the same rule."
+    },
+    "input": {
+     "contract": "rule-extraction-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The project the rule is written in, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "file",
+       "type": "string",
+       "says": "The file that holds the rule.",
+       "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      },
+      {
+       "name": "lines",
+       "type": "array",
+       "says": "The first and last line of its method.",
+       "schema": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      {
+       "name": "language",
+       "type": "string",
+       "says": "The language it is written in.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "native-rule-contributed",
+     "responsibility": "Read each branch of the engineer’s method into SEJ and account for every statement in it."
+    },
+    "outcomes": [
+     {
+      "id": "EXTRACTED",
+      "classification": "success",
+      "says": "Every branch is in SEJ and every other statement is listed as staying in the method.",
+      "decidedBy": {
+       "step": "read",
+       "path": "status",
+       "is": "EXTRACTED"
+      }
+     },
+     {
+      "id": "UNREAD",
+      "classification": "failure",
+      "says": "A branch can’t be read yet. The answer names its range and why.",
+      "decidedBy": {
+       "step": "read",
+       "path": "status",
+       "is": "UNREAD"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "compare",
+      "id": "find-capability",
+      "kind": "capability",
+      "takes": [
+       "rule-extraction-request.v1"
+      ],
+      "spec": "find-capability",
+      "says": "Try the closest capability on the engineer’s cases and name what it asks for that they don’t hold."
+     },
+     {
+      "step": "read",
+      "id": "read-native-rule",
+      "kind": "capability",
+      "takes": [
+       "rule-extraction-request.v1"
+      ],
+      "spec": "read-native-rule",
+      "says": "Read each branch into SEJ by the language’s profile, or answer the range it can’t read."
+     },
+     {
+      "step": "show",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "capability-candidates.v1",
+       "rule-reading.v1",
+       "rule-extraction-result.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Keep the method, the canonical feature, the SEJ and the circuit in view and in step."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "write-rule",
+      "title": "Write the rule",
+      "given": [
+       "the engineer’s application has to decide something"
+      ],
+      "when": [
+       "they write the decision in their own language"
+      ],
+      "then": [
+       "the code workspace keeps it in their file, one branch for each answer"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "compare-reuse",
+      "title": "Try what already exists",
+      "given": [
+       "a capability in the catalogue looks close"
+      ],
+      "when": [
+       "the capability finder tries it on the engineer’s own cases"
+      ],
+      "then": [
+       "the code workspace shows what it needs that those cases don’t hold"
+      ],
+      "providers": [
+       "find-capability",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "extract-rule",
+      "title": "Extract the rule",
+      "given": [
+       "nothing that exists fits"
+      ],
+      "when": [
+       "the rule reader reads each branch of the method"
+      ],
+      "then": [
+       "the code workspace draws its circuit, with the SEJ before and after"
+      ],
+      "providers": [
+       "read-native-rule",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "find-unread",
+      "title": "Go to what wasn’t converted",
+      "given": [
+       "the rule reader left a branch unread"
+      ],
+      "when": [
+       "the engineer goes to it"
+      ],
+      "then": [
+       "the code workspace marks the exact characters and counts the branches left"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "rewrite-branch",
+      "title": "Rewrite that branch",
+      "given": [
+       "the engineer writes the branch another way"
+      ],
+      "when": [
+       "the rule reader reads the method again"
+      ],
+      "then": [
+       "the code workspace shows every branch in SEJ"
+      ],
+      "providers": [
+       "read-native-rule",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "follow-outcome",
+      "title": "Follow one outcome through them all",
+      "given": [
+       "a rule now has a method and a circuit"
+      ],
+      "when": [
+       "the engineer selects an outcome on the circuit"
+      ],
+      "then": [
+       "the code workspace lights its line and opens its scenario and SEJ"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "keep-native",
+      "title": "Leave the rest where it is",
+      "given": [
+       "a statement in the method decides nothing"
+      ],
+      "when": [
+       "the engineer keeps it there"
+      ],
+      "then": [
+       "the code workspace accounts for every line of the method"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "rule-savings",
+      "title": "See what extracting it saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "rule-extraction-result.v1",
+    "purpose": "The engineer’s method is the source and the rule reader never changes it. Each branch that answers an outcome is read by the language’s profile into that outcome’s condition in SEJ, under a canonical feature that says what the rule is for. A branch that uses something the profile doesn’t name is left unread, at its exact range, and the answer counts it. Every other statement stays in the method. What is already in the catalogue is tried on the engineer’s cases first, so a rule is extracted only when nothing fits."
+   }
+  },
+  {
+   "scene": "release",
+   "feature": {
+    "id": "publish-native-rule.v1",
+    "title": "Verify a rule against the engineer’s code and publish it",
+    "story": {
+     "as": "an engineer",
+     "want": "to prove the capability answers what my code answers before I publish it",
+     "soThat": "nobody gets a rule that differs from mine."
+    },
+    "input": {
+     "contract": "rule-publication-request.v1",
+     "fields": [
+      {
+       "name": "capability",
+       "type": "string",
+       "says": "The capability to publish, by its identity.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+        "maxLength": 120
+       }
+      },
+      {
+       "name": "version",
+       "type": "string",
+       "says": "The version it is published at.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"
+       }
+      },
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The exact revision approved, by digest.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      },
+      {
+       "name": "scope",
+       "type": "string",
+       "says": "The authority publishing asks for.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "native-rule-published",
+     "responsibility": "Compare the engineer’s method with its circuit and publish only the revision they agree on, once the engineer approves it."
+    },
+    "outcomes": [
+     {
+      "id": "PUBLISHED",
+      "classification": "success",
+      "says": "The approved revision is stored by its digest and can be called from other projects.",
+      "decidedBy": {
+       "step": "publish",
+       "path": "status",
+       "is": "PUBLISHED"
+      }
+     },
+     {
+      "id": "UNPUBLISHED",
+      "classification": "failure",
+      "says": "The comparison doesn’t hold, the revision moved on or the approval is missing. Nothing was stored.",
+      "decidedBy": {
+       "step": "publish",
+       "path": "status",
+       "is": "UNPUBLISHED"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "compare",
+      "id": "compare-native-results",
+      "kind": "capability",
+      "takes": [
+       "rule-publication-request.v1"
+      ],
+      "spec": "compare-native-results",
+      "says": "Run the method and the circuit on every case and boundary, and name the condition they part at."
+     },
+     {
+      "step": "publish",
+      "id": "publish-project-scenarios",
+      "kind": "capability",
+      "takes": [
+       "rule-publication-request.v1",
+       "native-comparison.v1"
+      ],
+      "spec": "publish-project-scenarios",
+      "says": "Store the approved revision by its digest and answer its receipt."
+     },
+     {
+      "step": "show",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "native-comparison.v1",
+       "publication-receipt.v1",
+       "rule-publication-result.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Show both answers on each case, keep a case that parts them and ask for the approval."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "compare-results",
+      "title": "Compare your code with the circuit",
+      "given": [
+       "every case names the answer it expects"
+      ],
+      "when": [
+       "the result comparer runs the engineer’s method and the circuit on each one"
+      ],
+      "then": [
+       "the code workspace shows both answers side by side"
+      ],
+      "providers": [
+       "compare-native-results",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "find-mismatch",
+      "title": "Find where they part",
+      "given": [
+       "the engineer’s method now has a wrong boundary"
+      ],
+      "when": [
+       "the result comparer tries the inputs either side of it"
+      ],
+      "then": [
+       "the code workspace shows where the answers part and the condition behind it"
+      ],
+      "providers": [
+       "compare-native-results",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "retain-mismatch",
+      "title": "Keep that case",
+      "given": [
+       "the two answers part on an input no case holds"
+      ],
+      "when": [
+       "the engineer keeps it as a case"
+      ],
+      "then": [
+       "the code workspace runs it on every later revision"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "block-stale",
+      "title": "Stop a revision nobody verified",
+      "given": [
+       "a case was added and the boundary put right"
+      ],
+      "when": [
+       "they ask the publisher to publish"
+      ],
+      "then": [
+       "the code workspace blocks it and shows the revision verified beside this one"
+      ],
+      "providers": [
+       "publish-project-scenarios",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "verify-again",
+      "title": "Verify it again",
+      "given": [
+       "this revision now holds the kept case"
+      ],
+      "when": [
+       "the result comparer runs every case again"
+      ],
+      "then": [
+       "the code workspace shows the two agree on all of them"
+      ],
+      "providers": [
+       "compare-native-results",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "review-publication",
+      "title": "Review what you’d publish",
+      "given": [
+       "this is the revision that was verified"
+      ],
+      "when": [
+       "the engineer asks the publisher to publish"
+      ],
+      "then": [
+       "the code workspace shows the authority it needs and what it changes, and stores nothing yet"
+      ],
+      "providers": [
+       "publish-project-scenarios",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "approve-revision",
+      "title": "Approve exactly that revision",
+      "given": [
+       "publishing needs an authority the engineer holds"
+      ],
+      "when": [
+       "they approve that one revision and the publisher stores it"
+      ],
+      "then": [
+       "the code workspace opens its receipt"
+      ],
+      "providers": [
+       "publish-project-scenarios",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "release-savings",
+      "title": "See what verifying it here saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "rule-publication-result.v1",
+    "purpose": "The engineer’s method and its circuit are two ways of working out one rule. The result comparer runs both on every case, and at the inputs either side of every number a condition compares, so a boundary nobody wrote a case for still shows. Where they part, it names the condition. A kept case is part of the revision from then on. The publisher takes only the revision the comparison holds on: a change to the method, the circuit or its cases makes it stale. Approval names one revision by digest and its receipt says where it’s kept."
+   }
+  },
+  {
+   "scene": "reuse",
+   "feature": {
+    "id": "reuse-capability.v1",
+    "title": "Use a published capability in another project",
+    "story": {
+     "as": "an engineer",
+     "want": "to call a capability somebody else published from my own language",
+     "soThat": "the same rule runs everywhere and nobody writes it twice."
+    },
+    "input": {
+     "contract": "capability-reuse-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The second project, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "language",
+       "type": "string",
+       "says": "The language that project is written in.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+       }
+      },
+      {
+       "name": "capability",
+       "type": "string",
+       "says": "The published capability, by its identity.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+        "maxLength": 120
+       }
+      },
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The exact revision to call, by digest.",
+       "schema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "capability-reused",
+     "responsibility": "Call a published capability from a second project at the revision that was approved and prove both answer alike."
+    },
+    "outcomes": [
+     {
+      "id": "REUSED",
+      "classification": "success",
+      "says": "The second project called the published revision on every case and ran nothing live.",
+      "decidedBy": {
+       "step": "show",
+       "path": "status",
+       "is": "REUSED"
+      }
+     },
+     {
+      "id": "UNREUSED",
+      "classification": "failure",
+      "says": "The pin, the call or a case doesn’t hold. The project is as it was.",
+      "decidedBy": {
+       "step": "show",
+       "path": "status",
+       "is": "UNREUSED"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "find",
+      "id": "find-capability",
+      "kind": "capability",
+      "takes": [
+       "capability-reuse-request.v1"
+      ],
+      "spec": "find-capability",
+      "says": "Find the published capability at the version and revision its receipt names."
+     },
+     {
+      "step": "bind",
+      "id": "generate-capability-binding",
+      "kind": "capability",
+      "takes": [
+       "capability-selection.v1",
+       "capability-reuse-request.v1"
+      ],
+      "spec": "generate-capability-binding",
+      "says": "Write its typed call in the project’s own language."
+     },
+     {
+      "step": "build",
+      "id": "build-native-project",
+      "kind": "capability",
+      "takes": [
+       "binding-change.v1"
+      ],
+      "spec": "build-native-project",
+      "says": "Compile the second project with the call in it."
+     },
+     {
+      "step": "run",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "takes": [
+       "native-build.v1"
+      ],
+      "spec": "run-scenario-circuit",
+      "says": "Run each case on recorded answers and keep the revision it called."
+     },
+     {
+      "step": "show",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "capability-candidates.v1",
+       "binding-change.v1",
+       "capability-binding-result.v1",
+       "native-build.v1",
+       "scenario-run.v1",
+       "native-run-result.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Pin the version, show each run and trace it to the revision published."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "find-published",
+      "title": "Find what was published",
+      "given": [
+       "a second project is written in another language"
+      ],
+      "when": [
+       "the capability finder searches from its code"
+      ],
+      "then": [
+       "the code workspace lists the capability another project published"
+      ],
+      "providers": [
+       "find-capability",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "pin-version",
+      "title": "Pin its version",
+      "given": [
+       "the engineer chose the capability"
+      ],
+      "when": [
+       "they pin the version they want"
+      ],
+      "then": [
+       "the code workspace keeps this project on that one revision"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "insert-typed-call",
+      "title": "Insert its typed call",
+      "given": [
+       "the project is pinned to one revision"
+      ],
+      "when": [
+       "the binding generator writes its call in this project’s language"
+      ],
+      "then": [
+       "the code workspace puts it where the engineer typed what they needed"
+      ],
+      "providers": [
+       "generate-capability-binding",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "run-reused-cases",
+      "title": "Run its cases",
+      "given": [
+       "its cases came with the capability"
+      ],
+      "when": [
+       "the project builder finishes and the scenario runner runs them"
+      ],
+      "then": [
+       "the code workspace shows the answers the first project’s method gives"
+      ],
+      "providers": [
+       "build-native-project",
+       "run-scenario-circuit",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "trace-revision",
+      "title": "Trace both runs",
+      "given": [
+       "each run kept the revision it called"
+      ],
+      "when": [
+       "the engineer traces them"
+      ],
+      "then": [
+       "the code workspace shows one revision behind both and nothing run live"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "see-languages",
+      "title": "See it in other languages",
+      "given": [
+       "other projects are written in other languages"
+      ],
+      "when": [
+       "the binding generator writes its call for each of them"
+      ],
+      "then": [
+       "the code workspace shows every line they’d get at the same revision"
+      ],
+      "providers": [
+       "generate-capability-binding",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "reuse-savings",
+      "title": "See what reusing it saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "capability-reuse-result.v1",
+    "purpose": "A published capability is found like any other, by what it does, and pinned at one version. The pin is a revision by digest, so the second project calls exactly what was approved in the first. Its call is written in the second project’s own language by the same binding generator. Its cases run on recorded answers, so proving the reuse changes nothing in the world. Every run keeps the revision it called, and a trace reads them back."
+   }
+  },
+  {
+   "scene": "direct",
+   "feature": {
+    "id": "direct-walkthrough.v1",
+    "title": "Watch an agent do the work and direct it",
+    "story": {
+     "as": "an engineer",
+     "want": "to watch an agent do this work and take over when I want to",
+     "soThat": "I learn it, check it and stay in charge of it."
+    },
+    "input": {
+     "contract": "walkthrough-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The project the walkthrough works in, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "walkthrough",
+       "type": "string",
+       "says": "The walkthrough to follow, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+       }
+      },
+      {
+       "name": "mode",
+       "type": "string",
+       "says": "How much the agent does.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "show",
+         "teach",
+         "assist",
+         "do"
+        ]
+       }
+      },
+      {
+       "name": "approved",
+       "type": "boolean",
+       "says": "Whether the engineer approved what it may press.",
+       "schema": {
+        "type": "boolean"
+       }
+      },
+      {
+       "name": "allows",
+       "type": "array",
+       "says": "What it may do, each in the engineer’s words.",
+       "schema": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       }
+      },
+      {
+       "name": "never",
+       "type": "array",
+       "says": "What it never does.",
+       "schema": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "walkthrough-asked",
+     "responsibility": "Make or teach each step of the walkthrough through the controls a person uses and stop where the screen shows something else."
+    },
+    "outcomes": [
+     {
+      "id": "COMPLETED",
+      "classification": "success",
+      "says": "Every step is made and the screen showed what each one expected.",
+      "decidedBy": {
+       "step": "guide",
+       "path": "status",
+       "is": "COMPLETED"
+      }
+     },
+     {
+      "id": "CANCELLED",
+      "classification": "success",
+      "says": "The engineer stopped it. Every step made is kept.",
+      "decidedBy": {
+       "step": "guide",
+       "path": "status",
+       "is": "CANCELLED"
+      }
+     },
+     {
+      "id": "STOPPED",
+      "classification": "failure",
+      "says": "A step showed something else than it expected. Nothing it was about to save was saved.",
+      "decidedBy": {
+       "step": "guide",
+       "path": "status",
+       "is": "STOPPED"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "guide",
+      "id": "guide-walkthrough",
+      "kind": "agent",
+      "takes": [
+       "walkthrough-request.v1",
+       "walkthrough-observation.v1"
+      ],
+      "spec": "guide-walkthrough",
+      "says": "Name the next step and what it expects, and go on, wait or stop on what the screen shows."
+     },
+     {
+      "step": "walk",
+      "id": "walk-page",
+      "kind": "platform",
+      "takes": [
+       "walkthrough-step.v1"
+      ],
+      "spec": "walk-page",
+      "says": "Press and type into the page’s own controls and read back what it shows."
+     },
+     {
+      "step": "direct",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "walkthrough-step.v1",
+       "walkthrough-observation.v1",
+       "walkthrough-result.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Ask for the walkthrough, show each step’s expected and observed state and take every command the engineer gives."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "choose-guidance",
+      "title": "Choose how much it does",
+      "given": [
+       "the engineer hasn’t asked for any help yet"
+      ],
+      "when": [
+       "they ask the walkthrough agent to teach them"
+      ],
+      "then": [
+       "the code workspace lists every step it would take and makes none"
+      ],
+      "providers": [
+       "guide-walkthrough",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "approve-scope",
+      "title": "Approve what it may press",
+      "given": [
+       "a list says what the walkthrough may do and never does"
+      ],
+      "when": [
+       "the engineer approves that list"
+      ],
+      "then": [
+       "the code workspace lets the walkthrough agent press those controls and no others"
+      ],
+      "providers": [
+       "native-project-js",
+       "guide-walkthrough"
+      ]
+     },
+     {
+      "id": "teach-step",
+      "title": "Make a step yourself",
+      "given": [
+       "teaching means the engineer does the work"
+      ],
+      "when": [
+       "the engineer makes the step it names"
+      ],
+      "then": [
+       "the code workspace marks that step as theirs"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "watch-step",
+      "title": "Watch it type",
+      "given": [
+       "they can hand the work over at any point"
+      ],
+      "when": [
+       "the page walker makes the next step in the page’s own controls"
+      ],
+      "then": [
+       "the code workspace shows the expected result beside the real one"
+      ],
+      "providers": [
+       "walk-page",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "pause-walkthrough",
+      "title": "Pause it",
+      "given": [
+       "nothing stops the page walker between steps"
+      ],
+      "when": [
+       "the engineer pauses it"
+      ],
+      "then": [
+       "the code workspace waits before the next step"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "cancel-walkthrough",
+      "title": "Cancel it",
+      "given": [
+       "sometimes the engineer wants to stop early"
+      ],
+      "when": [
+       "they cancel the walkthrough"
+      ],
+      "then": [
+       "the code workspace keeps every step already made"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "resume-walkthrough",
+      "title": "Resume it",
+      "given": [
+       "some of its steps are already made"
+      ],
+      "when": [
+       "the walkthrough agent resumes"
+      ],
+      "then": [
+       "the code workspace goes on from the first step nobody made"
+      ],
+      "providers": [
+       "guide-walkthrough",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "block-save",
+      "title": "Stop before a wrong save",
+      "given": [
+       "a field drops part of what was typed into it"
+      ],
+      "when": [
+       "the page walker reads the field back"
+      ],
+      "then": [
+       "the code workspace stops it before anything is saved"
+      ],
+      "providers": [
+       "walk-page",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "take-over",
+      "title": "Fix it yourself",
+      "given": [
+       "the walkthrough has stopped"
+      ],
+      "when": [
+       "the engineer takes over and fixes the field"
+      ],
+      "then": [
+       "the code workspace saves it and marks that step as theirs"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "hand-back",
+      "title": "Hand it back",
+      "given": [
+       "the field now holds what was expected"
+      ],
+      "when": [
+       "the engineer hands it back and the page walker makes the remaining steps"
+      ],
+      "then": [
+       "the code workspace shows every step held and nothing live"
+      ],
+      "providers": [
+       "walk-page",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "walk-savings",
+      "title": "See what the walkthrough saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "walkthrough-result.v1",
+    "purpose": "Nothing is guided until the engineer asks. A walkthrough is a list of steps, and each step presses and types into the same controls a person uses and names the one thing the screen must show after it. The engineer approves what may be pressed, and nothing outside it is. A step that shows something else stops the walkthrough before anything is saved. Cancelling keeps every step already made, and resuming goes on from the first one that isn’t. Each step is kept with who made it."
+   }
+  },
+  {
+   "scene": "record",
+   "feature": {
+    "id": "record-walkthrough.v1",
+    "title": "Record a walkthrough and review it",
+    "story": {
+     "as": "an engineer",
+     "want": "to record a walkthrough and check it against what really ran",
+     "soThat": "I can show somebody else without doing the work again."
+    },
+    "input": {
+     "contract": "recording-request.v1",
+     "fields": [
+      {
+       "name": "project",
+       "type": "string",
+       "says": "The project the walkthrough worked in, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "maxLength": 80
+       }
+      },
+      {
+       "name": "walkthrough",
+       "type": "string",
+       "says": "The walkthrough to record, by its id.",
+       "schema": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+       }
+      },
+      {
+       "name": "source",
+       "type": "string",
+       "says": "What is captured.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "workspace",
+         "screen"
+        ]
+       }
+      },
+      {
+       "name": "masks",
+       "type": "array",
+       "says": "The fields masked before the first frame, each by its id.",
+       "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      {
+       "name": "captions",
+       "type": "boolean",
+       "says": "Whether captions are on.",
+       "schema": {
+        "type": "boolean"
+       }
+      },
+      {
+       "name": "narration",
+       "type": "boolean",
+       "says": "Whether each caption is spoken.",
+       "schema": {
+        "type": "boolean"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "walkthrough-recorded",
+     "responsibility": "Record a finished walkthrough with every classified value masked, tie each chapter to its run and export the video."
+    },
+    "outcomes": [
+     {
+      "id": "RECORDED",
+      "classification": "success",
+      "says": "Every step has its chapter, the video is exported and nothing was sent anywhere.",
+      "decidedBy": {
+       "step": "export",
+       "path": "status",
+       "is": "RECORDED"
+      }
+     },
+     {
+      "id": "UNRECORDED",
+      "classification": "failure",
+      "says": "The capture was refused or never finished. The chapters made are kept.",
+      "decidedBy": {
+       "step": "export",
+       "path": "status",
+       "is": "UNRECORDED"
+      }
+     }
+    ],
+    "providers": [
+     {
+      "step": "record",
+      "id": "record-walkthrough",
+      "kind": "module",
+      "takes": [
+       "recording-request.v1"
+      ],
+      "spec": "record-walkthrough",
+      "says": "Ask for the capture, mask every classified value and keep a chapter for each step."
+     },
+     {
+      "step": "export",
+      "id": "export-walkthrough-video",
+      "kind": "capability",
+      "takes": [
+       "recording.v1"
+      ],
+      "spec": "export-walkthrough-video",
+      "says": "Write the video, its captions and its chapters as files on the engineer’s machine."
+     },
+     {
+      "step": "review",
+      "id": "native-project-js",
+      "kind": "module",
+      "takes": [
+       "recording.v1",
+       "walkthrough-video.v1",
+       "recording-result.v1"
+      ],
+      "spec": "native-project-js",
+      "says": "Show the frame, the captions and the run behind each chapter."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "choose-capture",
+      "title": "Choose what’s captured",
+      "given": [
+       "the walkthrough is finished"
+      ],
+      "when": [
+       "the engineer chooses what the screen recorder captures"
+      ],
+      "then": [
+       "the code workspace shows one frame as it would look and captures nothing"
+      ],
+      "providers": [
+       "record-walkthrough",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "recover-denied",
+      "title": "Recover from a refusal",
+      "given": [
+       "the browser refuses the first request"
+      ],
+      "when": [
+       "the screen recorder answers that it was refused"
+      ],
+      "then": [
+       "the code workspace says nothing was captured and offers to ask again"
+      ],
+      "providers": [
+       "record-walkthrough",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "preview-masking",
+      "title": "See what’s masked",
+      "given": [
+       "an account and a secret reference are in the frame"
+      ],
+      "when": [
+       "the screen recorder masks both before the first frame"
+      ],
+      "then": [
+       "the code workspace shows them covered and lets the engineer cover more"
+      ],
+      "providers": [
+       "record-walkthrough",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "keep-interrupted",
+      "title": "Keep what was recorded",
+      "given": [
+       "a recording has already started"
+      ],
+      "when": [
+       "sharing stops and the screen recorder stops with it"
+      ],
+      "then": [
+       "the code workspace keeps every chapter already made"
+      ],
+      "providers": [
+       "record-walkthrough",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "carry-on",
+      "title": "Carry on",
+      "given": [
+       "some chapters are kept"
+      ],
+      "when": [
+       "the screen recorder carries on from the next step"
+      ],
+      "then": [
+       "the code workspace shows a chapter for every step at its time"
+      ],
+      "providers": [
+       "record-walkthrough",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "review-captions",
+      "title": "Rewrite a caption",
+      "given": [
+       "each chapter takes its caption from its step"
+      ],
+      "when": [
+       "the engineer rewrites one and turns narration on"
+      ],
+      "then": [
+       "the code workspace shows the new words under that chapter"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "jump-to-evidence",
+      "title": "Go from a time to its run",
+      "given": [
+       "a chapter shows a run"
+      ],
+      "when": [
+       "the engineer jumps to its time"
+      ],
+      "then": [
+       "the code workspace opens that run’s evidence"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "replay-recording",
+      "title": "Play it back",
+      "given": [
+       "the recording is whole"
+      ],
+      "when": [
+       "the engineer plays it back"
+      ],
+      "then": [
+       "the code workspace starts no run"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "export-video",
+      "title": "Export the video",
+      "given": [
+       "the engineer has reviewed it"
+      ],
+      "when": [
+       "the video producer writes the video, its captions and its chapters"
+      ],
+      "then": [
+       "the code workspace lists each file and uploads none"
+      ],
+      "providers": [
+       "export-walkthrough-video",
+       "native-project-js"
+      ]
+     },
+     {
+      "id": "record-savings",
+      "title": "See what recording it saved",
+      "given": [
+       "each step of this was recorded"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the code workspace counts the work that nobody did by hand"
+      ],
+      "providers": [
+       "native-project-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "recording-result.v1",
+    "purpose": "Nothing is captured until the engineer starts the recording, and a browser’s refusal captures nothing. Every classified value is masked before the first frame, and the engineer may mask more but never less. Each step of the walkthrough is a chapter at its time, its caption taken from the step. A chapter opens the evidence of the run it shows. Playing a recording back reads what was kept and calls nothing. Exporting writes files on the engineer’s machine, and publishing them anywhere is a separate act of theirs."
+   }
   }
  ],
  "consumers": [
@@ -4983,17 +7569,24 @@
     "project-scenarios.v1",
     "scenario-verification.v1",
     "feature-obligation.v1",
-    "working-project.v1"
+    "working-project.v1",
+    "rule-publication-request.v1",
+    "native-comparison.v1"
    ],
    "produces": [
-    "published-scenarios.v1"
+    "published-scenarios.v1",
+    "publication-receipt.v1",
+    "rule-publication-result.v1"
    ],
    "serves": [
     "publish",
     "persist-features",
     "inspect-publication",
     "publish-binding",
-    "publish-savings"
+    "publish-savings",
+    "block-stale",
+    "review-publication",
+    "approve-revision"
    ],
    "given": [
     "features the verifier verified, and the engineer’s approval"
@@ -5007,7 +7600,8 @@
     "PUBLISHED is answered only when every stored digest read back matches",
     "each object is written to cloud storage only where absent, at projects/{project}/{kind}/{digest}.json, read back, and its receipt kept in published-scenarios.v1",
     "the approver is the signed-in engineer the run’s admission records; otherwise, or on a stale verification or a read-back digest that differs, it answers UNPUBLISHED with the reason",
-    "what it handled is counted in its outcome’s handled, from its own record"
+    "what it handled is counted in its outcome’s handled, from its own record",
+    "a rule read from the engineer’s own code is stored only at the revision its comparison holds on and its approval names, and publication-receipt.v1 says where by digest; otherwise UNPUBLISHED names both revisions"
    ],
    "never": [
     "publish a scenario with a fixture that misses its outcome, or a revision whose verification is stale",
@@ -5034,12 +7628,16 @@
     "software-manifest.v1",
     "expression-change.v1",
     "end-to-end-proof-request.v1",
-    "fixture-generation.v1"
+    "fixture-generation.v1",
+    "native-run-request.v1",
+    "native-build.v1",
+    "run-admission.v1"
    ],
    "produces": [
     "scenario-run.v1",
     "run-output.v1",
-    "debug-pause.v1"
+    "debug-pause.v1",
+    "native-run-result.v1"
    ],
    "serves": [
     "execute",
@@ -5071,7 +7669,12 @@
     "prove-projection",
     "run-frontend",
     "run-end-to-end",
-    "prove-end-to-end"
+    "prove-end-to-end",
+    "run-case",
+    "unhandled-outcome",
+    "handle-outcome",
+    "admit-live",
+    "run-reused-cases"
    ],
    "given": [
     "a run request: a circuit by its content digest, its mode, the fixture and the input by its digest",
@@ -5096,7 +7699,8 @@
     "the project’s interface runs in the kernel its binding names, a page on node-page in a sandboxed frame of its own and a command on node, and what it shows the user is run-output.v1",
     "for an edited working file it runs the content the working project names by digest, never the published copy",
     "Run opens the assembled entry on its bound kernel by digest, even after reopening the project, and renders a page in Live preview without running fixtures or using recorded answers",
-    "a candidate edit is replayed on every fixture with the answers its providers recorded, and a request that differs from the one recorded is left unanswered"
+    "a candidate edit is replayed on every fixture with the answers its providers recorded, and a request that differs from the one recorded is left unanswered",
+    "a case run for the engineer’s own client keeps the revision it called and the line of the client that took the outcome, in native-run-result.v1, and a live one runs once under the admission that names it"
    ],
    "never": [
     "substitute a controlled answer in project mode, mock an internal call or a kernel in fixture mode, or count a trial as verification",
@@ -5881,7 +8485,8 @@
    "consumes": [
     "circuit-language-edit-request.v1",
     "sej-source",
-    "circuit-language-edit-result.v1"
+    "circuit-language-edit-result.v1",
+    "native-source-context.v1"
    ],
    "produces": [
     "expression-projection.v1"
@@ -5889,7 +8494,8 @@
    "serves": [
     "read-projection",
     "accept-change",
-    "prove-projection"
+    "prove-projection",
+    "compare-projection"
    ],
    "given": [
     "a working revision, a circuit in it, the expression selected by its named pointer and a language profile, each by digest"
@@ -6111,6 +8717,615 @@
    "proven": {
     "by": "fixtures",
     "says": "Runs that agree compare as AGREE, the implementation before its repair parts at the pointer the comparer names, and the proof of the revision is held to end-to-end-proof-result.v1, each comparison to kernel-comparison.v1."
+   }
+  },
+  {
+   "id": "native-project-js",
+   "word": "code workspace",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "native-source-context.v1",
+    "native-project-result.v1",
+    "expression-projection.v1",
+    "capability-candidates.v1",
+    "binding-change.v1",
+    "capability-binding-result.v1",
+    "native-build.v1",
+    "run-admission.v1",
+    "scenario-run.v1",
+    "native-run-result.v1",
+    "rule-reading.v1",
+    "rule-extraction-result.v1",
+    "native-comparison.v1",
+    "publication-receipt.v1",
+    "rule-publication-result.v1",
+    "walkthrough-step.v1",
+    "walkthrough-observation.v1",
+    "walkthrough-result.v1",
+    "recording.v1",
+    "walkthrough-video.v1",
+    "recording-result.v1"
+   ],
+   "produces": [
+    "native-project-request.v1",
+    "capability-search-request.v1",
+    "capability-selection.v1",
+    "capability-binding-request.v1",
+    "native-run-request.v1",
+    "rule-extraction-request.v1",
+    "rule-publication-request.v1",
+    "capability-reuse-request.v1",
+    "capability-reuse-result.v1",
+    "walkthrough-request.v1",
+    "recording-request.v1"
+   ],
+   "serves": [
+    "open-existing",
+    "read-context",
+    "edit-source",
+    "create-project",
+    "switch-language",
+    "return-unsaved",
+    "compare-projection",
+    "open-savings",
+    "search-at-caret",
+    "narrow-sources",
+    "resolve-same-name",
+    "inspect-authority",
+    "inspect-provider",
+    "inspect-usage",
+    "search-elsewhere",
+    "choose-capability",
+    "find-savings",
+    "preview-binding",
+    "recover-dependency",
+    "recover-access",
+    "insert-binding",
+    "undo-binding",
+    "regenerate-binding",
+    "follow-definition",
+    "follow-source",
+    "compare-contract",
+    "keep-version",
+    "bind-savings",
+    "build-client",
+    "run-case",
+    "unhandled-outcome",
+    "step-into-source",
+    "step-back-out",
+    "handle-outcome",
+    "request-live",
+    "admit-live",
+    "tell-runs-apart",
+    "client-savings",
+    "write-rule",
+    "compare-reuse",
+    "extract-rule",
+    "find-unread",
+    "rewrite-branch",
+    "follow-outcome",
+    "keep-native",
+    "rule-savings",
+    "compare-results",
+    "find-mismatch",
+    "retain-mismatch",
+    "block-stale",
+    "verify-again",
+    "review-publication",
+    "approve-revision",
+    "release-savings",
+    "find-published",
+    "pin-version",
+    "insert-typed-call",
+    "run-reused-cases",
+    "trace-revision",
+    "see-languages",
+    "reuse-savings",
+    "choose-guidance",
+    "approve-scope",
+    "teach-step",
+    "watch-step",
+    "pause-walkthrough",
+    "cancel-walkthrough",
+    "resume-walkthrough",
+    "block-save",
+    "take-over",
+    "hand-back",
+    "walk-savings",
+    "choose-capture",
+    "recover-denied",
+    "preview-masking",
+    "keep-interrupted",
+    "carry-on",
+    "review-captions",
+    "jump-to-evidence",
+    "replay-recording",
+    "export-video",
+    "record-savings"
+   ],
+   "given": [
+    "the engineer’s own projects, each file as they left it, and the capabilities they may read"
+   ],
+   "when": [
+    "the engineer opens, edits, searches, previews, inserts, builds, runs, verifies, publishes, asks for a walkthrough or asks for a recording"
+   ],
+   "then": [
+    "the file worked in and the circuit in focus stand side by side, and a tool window opens only when a step has something for it",
+    "an edit stays unsaved in its file until the engineer saves it, whichever project or window they look at in between",
+    "source the engineer owns is editable and every projection and reference is marked read-only",
+    "every binding is shown line by line with the rule behind each one before it’s written, and can be taken back out whole",
+    "a live run, a publication, a walkthrough’s scope and a recording each wait for an approval that names exactly what it covers",
+    "every run says whether it used recorded answers or was live, and names the revision it called",
+    "every control carries a stable hook, the same one whether a person, a walkthrough or a test presses it"
+   ],
+   "never": [
+    "write a line into the engineer’s file they haven’t seen",
+    "run anything live, publish, or capture a screen without its own approval",
+    "show a projection as source the engineer can edit"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test presses every control at every step of the nine scenes, each document it sends held to its contract."
+   }
+  },
+  {
+   "id": "open-native-project",
+   "word": "project opener",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "native-project-request.v1",
+    "native-source-context.v1"
+   ],
+   "produces": [
+    "native-project-result.v1"
+   ],
+   "serves": [
+    "open-existing",
+    "create-project"
+   ],
+   "given": [
+    "a project by its id and the language its source is written in"
+   ],
+   "when": [
+    "the engineer opens a project they have or creates one from a template"
+   ],
+   "then": [
+    "the project opens on its main file with every file named by digest",
+    "a new project is written from its language’s template, each file held to the template’s contract, under a name its language admits",
+    "OPENED is answered only when the language service has read its main file; otherwise UNOPENED names the file and why"
+   ],
+   "never": [
+    "change a file of a project it opens",
+    "call a model: it writes by template"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each language’s template writes a project that builds on its own toolchain, its result held to native-project-result.v1."
+   }
+  },
+  {
+   "id": "resolve-language-service",
+   "word": "language service",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "native-project-request.v1",
+    "binding-change.v1"
+   ],
+   "produces": [
+    "native-source-context.v1"
+   ],
+   "serves": [
+    "read-context",
+    "switch-language",
+    "follow-definition",
+    "follow-source"
+   ],
+   "given": [
+    "a project’s files as they stand, unsaved edits included, and its language"
+   ],
+   "when": [
+    "a file is opened or changed, and when the engineer follows a symbol"
+   ],
+   "then": [
+    "its namespace, its imports and its project’s dependencies are read by that language’s own service",
+    "a symbol is followed to where it’s defined, and a typed call to the capability, version and revision it names",
+    "the answer names the files it read by digest"
+   ],
+   "never": [
+    "change a file",
+    "guess a symbol it can’t resolve: it answers that it can’t"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each language’s fixtures name what a file’s service must read, its answer held to native-source-context.v1."
+   }
+  },
+  {
+   "id": "find-capability",
+   "word": "capability finder",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "capability-search-request.v1",
+    "rule-extraction-request.v1",
+    "capability-reuse-request.v1"
+   ],
+   "produces": [
+    "capability-candidates.v1"
+   ],
+   "serves": [
+    "search-at-caret",
+    "narrow-sources",
+    "resolve-same-name",
+    "search-elsewhere",
+    "choose-capability",
+    "compare-reuse",
+    "find-published"
+   ],
+   "given": [
+    "the words the engineer typed, their project’s language and the sources in scope"
+   ],
+   "when": [
+    "the engineer types what they need at the caret or in the finder, or asks what already exists for a rule of theirs"
+   ],
+   "then": [
+    "the SEJ open here, the projects they may read, the API capability catalogue and the estate are searched together and each match names its source",
+    "every match is an identity at a version with its revision by digest, so two with one name are two matches",
+    "each one names the authority it asks for and whether this project holds it",
+    "tried on the engineer’s cases, a match names what it needs that they don’t hold"
+   ],
+   "never": [
+    "list a capability the engineer may not read",
+    "choose for them"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures hold two capabilities with one name, a source turned off and a source that can’t be reached, each answer held to capability-candidates.v1."
+   }
+  },
+  {
+   "id": "generate-capability-binding",
+   "word": "binding generator",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "capability-binding-request.v1",
+    "capability-selection.v1",
+    "capability-reuse-request.v1"
+   ],
+   "produces": [
+    "binding-change.v1",
+    "capability-binding-result.v1"
+   ],
+   "serves": [
+    "preview-binding",
+    "recover-dependency",
+    "recover-access",
+    "regenerate-binding",
+    "compare-contract",
+    "insert-typed-call",
+    "see-languages"
+   ],
+   "given": [
+    "a project’s files, a capability at a revision by digest and its language’s binding rules by revision"
+   ],
+   "when": [
+    "the engineer previews a binding, generates it again or compares a newer contract"
+   ],
+   "then": [
+    "one typed file for the contract and one edit at each place the project uses it are worked out, every line credited to its rule",
+    "a dependency the project doesn’t declare, an authority it doesn’t hold and a contract that changed are findings, and nothing is written while one stands",
+    "run again on the same files it writes nothing",
+    "the call names the exact revision, so a newer version changes nothing until the engineer moves to it"
+   ],
+   "never": [
+    "call a model: it writes by rule",
+    "grant an authority: only its owner does",
+    "write an import or a field twice"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each language’s binding is written, compiled on its own toolchain and written again with nothing to add, its change held to binding-change.v1."
+   }
+  },
+  {
+   "id": "build-native-project",
+   "word": "project builder",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "native-run-request.v1",
+    "binding-change.v1"
+   ],
+   "produces": [
+    "native-build.v1"
+   ],
+   "serves": [
+    "build-client",
+    "handle-outcome",
+    "run-reused-cases"
+   ],
+   "given": [
+    "a project’s files by digest and its language’s toolchain by version"
+   ],
+   "when": [
+    "the engineer builds, and before a case runs on files that changed"
+   ],
+   "then": [
+    "the project is compiled with its language’s own toolchain in isolation",
+    "native-build.v1 names the files it built by digest and the capability revision they call",
+    "an error names its file and line"
+   ],
+   "never": [
+    "run a build on files other than the ones it names"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "A project that builds and one that doesn’t are built in each language, each answer held to native-build.v1."
+   }
+  },
+  {
+   "id": "admit-capability-run",
+   "word": "run admission",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "native-run-request.v1"
+   ],
+   "produces": [
+    "run-admission.v1"
+   ],
+   "serves": [
+    "request-live",
+    "admit-live"
+   ],
+   "given": [
+    "one live run asked for: a capability at a revision, its input by digest and the authority it needs"
+   ],
+   "when": [
+    "the engineer approves that run"
+   ],
+   "then": [
+    "the run is admitted through the existing run admission, once, for exactly that revision and input",
+    "run-admission.v1 names the run, the revision, the input and the authority it was approved under"
+   ],
+   "never": [
+    "admit a run nobody approved",
+    "admit another revision or input under the same approval"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "An approved run is admitted once, and a second one under the same approval is refused, each held to run-admission.v1."
+   }
+  },
+  {
+   "id": "read-native-rule",
+   "word": "rule reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "rule-extraction-request.v1"
+   ],
+   "produces": [
+    "rule-reading.v1",
+    "rule-extraction-result.v1"
+   ],
+   "serves": [
+    "extract-rule",
+    "rewrite-branch"
+   ],
+   "given": [
+    "the lines of the engineer’s method, the canonical feature it carries out and its language’s profile by digest"
+   ],
+   "when": [
+    "the engineer extracts a rule or reads it again after an edit"
+   ],
+   "then": [
+    "each branch that answers an outcome is read into that outcome’s condition in SEJ, each at its line and pointer",
+    "a branch the profile can’t read is left at its exact range with why, and counted",
+    "every other statement is listed as staying in the method, so every line is accounted for"
+   ],
+   "never": [
+    "change the engineer’s method",
+    "approximate what it can’t read",
+    "call a model: it reads by rule"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "A method read whole and one with an unread branch are held to rule-reading.v1, and each condition read is worked out beside the method on every case."
+   }
+  },
+  {
+   "id": "compare-native-results",
+   "word": "result comparer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "rule-publication-request.v1",
+    "rule-extraction-result.v1"
+   ],
+   "produces": [
+    "native-comparison.v1"
+   ],
+   "serves": [
+    "compare-results",
+    "find-mismatch",
+    "verify-again"
+   ],
+   "given": [
+    "the engineer’s method and its circuit, each by digest, and the cases kept with them"
+   ],
+   "when": [
+    "the engineer verifies, and again each time either one changes"
+   ],
+   "then": [
+    "both are run on every case and at the inputs either side of every number a condition compares",
+    "where the two part, the case, both answers and the condition’s pointer are named",
+    "native-comparison.v1 names the exact method and circuit it holds for"
+   ],
+   "never": [
+    "count a case neither one answers as a pass",
+    "carry a result over to another revision"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "A method with a wrong boundary no case holds is caught at that boundary, each answer held to native-comparison.v1."
+   }
+  },
+  {
+   "id": "guide-walkthrough",
+   "word": "walkthrough agent",
+   "kind": "agent",
+   "side": "backend",
+   "consumes": [
+    "walkthrough-request.v1",
+    "walkthrough-observation.v1"
+   ],
+   "produces": [
+    "walkthrough-step.v1",
+    "walkthrough-result.v1"
+   ],
+   "serves": [
+    "choose-guidance",
+    "approve-scope",
+    "resume-walkthrough"
+   ],
+   "given": [
+    "a walkthrough, how much the engineer asked it to do and the list they approved"
+   ],
+   "when": [
+    "the engineer asks for it, and after each step’s observation"
+   ],
+   "then": [
+    "the next step names the controls it uses and the one thing the page must show after it",
+    "it goes on only when the page shows that, and stops before the press that saves when a field holds something else",
+    "it waits, steps, hands over, cancels and resumes as the engineer says, and every step made is kept with who made it",
+    "the result names every step, who made it, and what was expected and seen"
+   ],
+   "never": [
+    "act before the engineer asks and approves",
+    "press a control the approved list leaves out",
+    "run anything live, grant an authority, publish or upload",
+    "see a secret’s value: it holds only its reference"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Its loop is played with a field that drops what was typed, a cancel and a takeover, each step held to walkthrough-step.v1 and its end to walkthrough-result.v1."
+   }
+  },
+  {
+   "id": "walk-page",
+   "word": "page walker",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "walkthrough-step.v1"
+   ],
+   "produces": [
+    "walkthrough-observation.v1"
+   ],
+   "serves": [
+    "watch-step",
+    "block-save",
+    "hand-back"
+   ],
+   "given": [
+    "one step: the controls it uses by their hooks, what it types and what it expects"
+   ],
+   "when": [
+    "the walkthrough agent hands it a step the engineer’s list allows"
+   ],
+   "then": [
+    "it presses and types into the page’s own controls, each key shown as it lands",
+    "it reads the control back before the press that saves, and answers what the page shows beside what was expected",
+    "paused in the middle of a step, it puts back what that step had begun"
+   ],
+   "never": [
+    "call the service behind a control instead of pressing it",
+    "press a hook the page isn’t showing"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Each step is made on the rendered page through the hooks a person uses, its observation held to walkthrough-observation.v1."
+   }
+  },
+  {
+   "id": "record-walkthrough",
+   "word": "screen recorder",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "recording-request.v1",
+    "walkthrough-result.v1"
+   ],
+   "produces": [
+    "recording.v1"
+   ],
+   "serves": [
+    "choose-capture",
+    "recover-denied",
+    "preview-masking",
+    "keep-interrupted",
+    "carry-on"
+   ],
+   "given": [
+    "a finished walkthrough, what the engineer chose to capture and the fields of the frame with their classes"
+   ],
+   "when": [
+    "the engineer asks for the capture, starts it or carries on after it stopped"
+   ],
+   "then": [
+    "the browser asks the engineer, and a refusal captures nothing and can be asked again",
+    "every classified value is masked before the first frame",
+    "each step is a chapter at its time with its caption, and a capture that stops keeps the chapters made",
+    "recording.v1 holds the chapters, the masks and the breaks, never a masked value"
+   ],
+   "never": [
+    "capture before the engineer starts it",
+    "let a classified value into a frame",
+    "start a run"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "A refused request, a stopped capture and a frame with two classified values are played, the recording held to recording.v1."
+   }
+  },
+  {
+   "id": "export-walkthrough-video",
+   "word": "video producer",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "recording.v1"
+   ],
+   "produces": [
+    "walkthrough-video.v1",
+    "recording-result.v1"
+   ],
+   "serves": [
+    "export-video"
+   ],
+   "given": [
+    "a whole recording, its captions as the engineer left them and whether they’re spoken"
+   ],
+   "when": [
+    "the engineer exports it"
+   ],
+   "then": [
+    "the video is written at full size with its captions and chapters as files of their own",
+    "a spoken caption is measured against the narration’s rules before it’s spoken",
+    "walkthrough-video.v1 names each file by digest and the recording it came from"
+   ],
+   "never": [
+    "upload or publish a file",
+    "start a run"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "A recording with narration on and one with captions off are exported, each file named by digest in walkthrough-video.v1."
    }
   }
  ]

@@ -1,0 +1,72 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/walkthrough-video.v1.json",
+ "title": "A recording exported",
+ "description": "What the video producer wrote: the video, its captions and its chapters, each by digest, at one size. Exporting writes files and sends none: an upload is the engineer’s own, apart from this.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "recording",
+  "files",
+  "width",
+  "height",
+  "seconds",
+  "uploaded"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walkthrough-video.v1"
+  },
+  "recording": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The recording it was made from, by digest."
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "digest"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The file."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The file, by digest."
+     }
+    }
+   },
+   "description": "Each file written."
+  },
+  "width": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The width of a frame."
+  },
+  "height": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The height of a frame."
+  },
+  "seconds": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How long it plays."
+  },
+  "uploaded": {
+   "const": false,
+   "description": "Exporting never uploads."
+  }
+ }
+}

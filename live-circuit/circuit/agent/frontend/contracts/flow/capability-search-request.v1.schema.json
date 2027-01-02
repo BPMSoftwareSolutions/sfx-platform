@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/capability-search-request.v1.json",
+ "title": "Search for a capability",
+ "description": "What the engineer typed where the call goes, the file’s language and the sources to search.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "words",
+  "language",
+  "scopes"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "capability-search-request.v1"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "What the engineer typed, in plain words."
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "The language of the file the call goes in."
+  },
+  "scopes": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "enum": [
+     "local",
+     "projects",
+     "catalogue",
+     "estate"
+    ]
+   },
+   "description": "The sources to search."
+  }
+ }
+}

@@ -44,6 +44,26 @@ The counts describe that plan and the checks recorded here. For an individual fi
 | 8. Open a document as a circuit | Every converted file's document opens in the Frontend kernel view, checked by the code the boot uses. [What it shows and what loading found](#a-document-opens-as-a-circuit). | Open Files, then any file in the state *SEJ document*. |
 | 9. Convert the remaining files | The plan listed 179 more files after the two pilots. It put page startup first, including exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. |
 
+## The engineer's own language, adopted January 1, 2027
+
+**Adoption record · January 1, 2027.** Kept as each step lands. [Issue 102](https://github.com/BPMSoftwareSolutions/sfx-platform/issues/102)
+asks that developers adopt SideFX in the language they know. The design was read once, as the specification, and is written
+into this repository's own source. No file here reads, links or pins it. [Work in your own language](own-language.md) is the
+current guide.
+
+| Step | What happened | Where to check or continue |
+| --- | --- | --- |
+| 1. The workspace and its nine scenes | Each scene has one canonical feature, its 82 steps are that feature's scenarios, and each replays from kept evidence with the nine scenes before it. | [Evidence](../coverage/scenario-resolution.evidence.json): 230 of 230 steps hold across the eighteen scenes, and 162 web pictures were taken with no console error and nothing admitted. |
+| 2. A project of the engineer's own | New project offers each language. The project is made, opened, typed in, saved and reopened at Project code's own address, with no example in it. This was checked in a browser with the workspace's reads controlled. Nobody has done it signed in yet. | `native-project.test.mjs`, then the owner's walk |
+| 3. What must never happen | The checks found two faults, and both are mended. A binding could be written while a finding stood, and a rule could be stored without its approval. Neither was offered on screen. | `native-project.test.mjs` |
+| 4. The providers | `native-project-js` is served. The other twelve aren't built or published, so no step that needs one runs in a project of the engineer's own. | [Needs](../request-scenario-resolution-backends-2026-12-21.md) |
+| 5. The live walk | Not started. It waits on step 4. | The owner |
+
+The coverage gate is not complete. Its 126 desktop pictures weren't taken: the window they need is 12 points taller
+than that Mac leaves between its menu bar and its Dock. With the Dock hidden they can be taken. Two of its rules also fail on scenes that stood before this work. The assembly and rules
+panels have no handle on their edge, and a provider that runs on all four kernels is drawn with four wires where the rule
+expects one.
+
 ## Repository transformation, adopted December 22
 
 **Adoption record · December 22, 2026.** Kept as each step lands.

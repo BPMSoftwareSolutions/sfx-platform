@@ -279,3 +279,12 @@ test('the platform\'s runtime serves a need only where the page runs it: never t
   const misplaced = servedOf({ needs: NEEDS, experience: XP, active: null, runs: new Set(others) });
   for (const n of NEEDS.filter((/** @type {any} */ x) => x.by.some((/** @type {string} */ id) => others.includes(id)))) assert.ok(!misplaced.served.includes(n.id), `${n.id} is served by no page run of a capability, an agent or a model`);
 });
+
+test('a need is served by a module only once the page holds it', () => {
+  const unbuilt = NEEDS.filter((/** @type {any} */ n) => n.unbuilt), { served, missing } = servedOf({ needs: NEEDS, experience: XP, active: new Set(NEEDS.flatMap((/** @type {any} */ n) => n.by)), runs: new Set(kinds.keys()) });
+  for (const n of unbuilt) {
+    for (const id of n.unbuilt) assert.ok(n.by.includes(id) && kinds.get(id) === 'module', `${n.id} names ${id}, which is no module of its own`);
+    assert.ok(!served.includes(n.id) && n.unbuilt.every((/** @type {string} */ id) => missing[n.id].includes(id)), n.id);
+  }
+  for (const n of NEEDS.filter((/** @type {any} */ x) => !x.unbuilt && x.by.length && x.by.every((/** @type {string} */ id) => kinds.get(id) === 'module'))) assert.ok(served.includes(n.id), n.id);
+});

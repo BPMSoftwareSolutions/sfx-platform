@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/recording.v1.json",
+ "title": "A walkthrough recorded",
+ "description": "What the screen recorder kept: a chapter for every step at its time, its caption, what was masked before the first frame and where the capture broke off. In this design it is simulated and says so: no screen is captured.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "walkthrough",
+  "chapters",
+  "masks",
+  "breaks",
+  "seconds",
+  "simulated"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "recording.v1"
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough, by its id."
+  },
+  "chapters": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "at",
+     "caption"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$",
+      "description": "The step, by its id."
+     },
+     "at": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The second it starts at."
+     },
+     "caption": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "What the caption says."
+     }
+    }
+   },
+   "description": "Each step’s chapter, in order."
+  },
+  "masks": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]{0,79}$"
+   },
+   "description": "The fields masked before the first frame."
+  },
+  "breaks": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "description": "The seconds the capture broke off at and was continued from."
+  },
+  "seconds": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How long it is."
+  },
+  "simulated": {
+   "type": "boolean",
+   "description": "True in this design, where nothing is captured."
+  }
+ }
+}

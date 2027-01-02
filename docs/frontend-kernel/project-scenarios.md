@@ -155,7 +155,7 @@ node tools/frontend-kernel/check-project-captures.mjs
 ~~~
 
 The [Project code map](../coverage/scenario-resolution.json) is the design's map as adopted, byte
-for byte: 73 beats ending on 15 screens, 70 captures and 21 adopted contracts. The adoption commit
+for byte: 230 beats ending on 63 screens, 288 captures and 33 adopted contracts. The adoption commit
 names the design commit it was read at; no file here does. The Project code map and the
 [frontend kernel map](../coverage/frontend-kernel.json) pin the same kernel document.
 The resolver runs on `node`. The `embody` profile selects `node-page`, and a callee

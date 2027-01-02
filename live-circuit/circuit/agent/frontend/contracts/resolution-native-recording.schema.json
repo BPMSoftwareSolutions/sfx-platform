@@ -1,0 +1,216 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-native-recording.json",
+ "title": "How a walkthrough is recorded, masked and exported",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "window",
+  "denies",
+  "interrupts",
+  "status",
+  "says",
+  "sources",
+  "fields",
+  "frame",
+  "export"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "window": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "denies": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "interrupts": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "status": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80,
+    "pattern": "^[a-z][a-z0-9-]*$"
+   }
+  },
+  "says": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   }
+  },
+  "sources": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "glyph",
+     "about"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "glyph": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+     }
+    }
+   }
+  },
+  "fields": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "class",
+     "sample",
+     "masked",
+     "locked"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "class": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "sample": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "masked": {
+      "type": "boolean"
+     },
+     "locked": {
+      "type": "boolean"
+     }
+    },
+    "if": {
+     "properties": {
+      "locked": {
+       "const": true
+      }
+     }
+    },
+    "then": {
+     "properties": {
+      "masked": {
+       "const": true
+      },
+      "sample": {
+       "const": ""
+      }
+     }
+    },
+    "description": "A classified value is always masked, and its value is never written here."
+   }
+  },
+  "frame": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "lines"
+   ],
+   "properties": {
+    "lines": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "export": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "width",
+    "height",
+    "files"
+   ],
+   "properties": {
+    "width": {
+     "type": "integer"
+    },
+    "height": {
+     "type": "integer"
+    },
+    "files": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "name"
+      ],
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "when": {
+        "enum": [
+         "captions",
+         "narration"
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

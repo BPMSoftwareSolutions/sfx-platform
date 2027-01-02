@@ -1,0 +1,119 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-native-projects.json",
+ "title": "The engineer’s own projects, each in its language",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "projects"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "projects": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "name",
+     "language",
+     "framework",
+     "namespace",
+     "dir",
+     "type",
+     "scope",
+     "entry",
+     "manifest",
+     "files"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "language": {
+      "enum": [
+       "java",
+       "csharp",
+       "node",
+       "python"
+      ]
+     },
+     "framework": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "namespace": {
+      "type": "string",
+      "minLength": 1
+     },
+     "dir": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "minLength": 1
+     },
+     "scope": {
+      "type": "string",
+      "minLength": 1
+     },
+     "entry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "manifest": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "files": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "path",
+        "language"
+       ],
+       "properties": {
+        "path": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 200
+        },
+        "language": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80,
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

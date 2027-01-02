@@ -14,6 +14,8 @@ import { draftStands } from './project-draft.js';
 import { PAGE_LINKS } from './page-project.js';
 import { DECLARED, projectFrom } from './project.js';
 import { buildOpened, docsAt, projectCommands, projectExperience, projectFilesOf, projectInputShape, savedTransformation, servedTo } from './project-experience.js';
+import { nativeOpened } from './native-project.js';
+import { typedAt } from './project-file-presses.js';
 import { openWorkspace } from './project-files.js';
 import { PROVIDERS, bindingOf } from './project-verbs.js';
 import * as resolution from './resolution-view.js';
@@ -124,8 +126,9 @@ export function projectPlace(on) {
     if (current()) void holder.outcome(ended);
     return { ...at, ended };
   }
-  /** Whether a project's own manifest is Build's, the frontend kernel's declaration, or neither. @param {Record<string, string>} draft */
-  const manifestOf = (draft) => (projectFilesOf(draft).build ? 'BUILD' : draft[DECLARED] ? 'DECLARED' : 'NONE');
+  /** Whether a project's own manifest is Build's, names the language it is written in, is the frontend kernel's declaration, or is none of
+   * them. @param {Record<string, string>} draft */
+  const manifestOf = (draft) => { const { build, native } = projectFilesOf(draft); return build ? 'BUILD' : native ? 'LANGUAGE' : draft[DECLARED] ? 'DECLARED' : 'NONE'; };
   const under = (/** @type {Record<string, string>} */ all, /** @type {string} */ folder) => Object.fromEntries(Object.entries(all).filter(([f]) => f.startsWith(folder)));
 
   // @capability:open-saved-project.v1 @scenario:open-in-build @scenario:open-converted @scenario:open-run-application @scenario:open-saved-feature
@@ -135,7 +138,7 @@ export function projectPlace(on) {
    * project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay plays, from what was read and nothing else.
    * @param {any} at @param {any} data @param {any} holds @param {string | null} view @param {() => any} heldPage */
   function laidOut(at, data, holds, view, heldPage) {
-    const { record, kept } = at, self = at.of ?? record, { build, declared } = projectFilesOf(at.draft), holding = (/** @type {string} */ what) => holds[what] === 'YES';
+    const { record, kept } = at, self = at.of ?? record, { build, native, declared } = projectFilesOf(at.draft), holding = (/** @type {string} */ what) => holds[what] === 'YES';
     // A project made in Build keeps Build's manifest where the frontend kernel keeps its declaration: never read as one, never stripped.
     const { P, refused } = projectFrom(self, declared, contracts.get('frontend/contracts/project.schema.json'), data.cm.x.kernels);
     if (refused.length) kept.issues.set(DECLARED, `${DECLARED} requires a valid project declaration. Correct ${refused.join(', ')} and save again.`);
@@ -149,7 +152,7 @@ export function projectPlace(on) {
     const { code } = projectFilesOf({ ...mine, ...ide.files });
     // The import pins its files by digest: its commit names the revision only while every one of them stands.
     const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
-    const X = at.X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build, estate: holding('estate') });
+    const X = at.X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin, build, native, estate: holding('estate') });
     const inputs = data.places.projects.filter((/** @type {any} */ p) => p.projectId !== P.id && !p.draftOf && !p.archived && !p.repository?.repo).map((/** @type {any} */ p) => ({ id: p.projectId, name: p.name }));
     // An imported repository cannot grant itself a provider binding: only a change the project keeps can.
     Object.assign(X, { fileIssues: kept.issues, inputProjects: inputs, projectInputShape, keeping: at.waiting ? at.page.D.keeping : undefined, snapshot: { base: at.base, files: kept.files }, repository: self.repository?.repo ?? P.id,
@@ -170,6 +173,8 @@ export function projectPlace(on) {
     const estate = at.estate = holding('estate') ? (X.estateProject = estateWorkspace(X, kept.files[ESTATE_FILE], kept.files)) : null;
     // Reopened from the files it keeps, its feature and SEJ included; one that keeps only its manifest opens named and reached as the engineer
     // chose when it was made. The estate workspace's own files, named by its pins, are never read as Build's.
+    // @capability:open-saved-project.v1 @scenario:open-own-language
+    if (native) at.state = nativeOpened(X, at.state, typedAt(record.projectId));
     if (build) at.state = buildOpened(X, at.state, estate ? Object.fromEntries(Object.entries(code).filter(([f]) => f === wp.manifest || !(f in estate.files))) : code, (y) => resolution.namedBuild(X, y, P.name, build.interface));
     if (estate) {
       const face = { ...openWorkspace(X, wp.manifest), expanded: [wp.features, wp.circuits] };

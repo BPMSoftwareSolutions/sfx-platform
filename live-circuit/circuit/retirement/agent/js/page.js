@@ -1512,8 +1512,8 @@ async function projectVerb(D, verb, recover = false) {
   //   calls assemble-software → software-build-result.v1, software-manifest.v1
   //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
   //   calls project-store → project-document.v1
-  //   calls publish-project-scenarios → published-scenarios.v1
-  //   calls run-scenario-circuit → debug-pause.v1, run-output.v1, scenario-run.v1
+  //   calls publish-project-scenarios → publication-receipt.v1, published-scenarios.v1, rule-publication-result.v1
+  //   calls run-scenario-circuit → debug-pause.v1, native-run-result.v1, run-output.v1, scenario-run.v1
   //   calls transformation-agent → repository-transformation-result.v1, scenario-repair.v1
   //   calls verify-scenario → observation-request.v1, scenario-debug-result.v1, scenario-verification.v1
   const invoke = async (/** @type {any} */ request) => {
@@ -1668,24 +1668,50 @@ const codeOf = (err) => String(err instanceof Error ? err.message : err);
 // @capability:edit-circuit-in-language.v1 (circuit-language-edit-request.v1 → circuit-language-edit-result.v1) @scenario:read-projection
 //   @scenario:accept-change @scenario:preserve-identity @scenario:review-change @scenario:reject-unsupported @scenario:protect-feature
 //   @scenario:compare-values @scenario:discard-change @scenario:hold-failed-draft @scenario:refuse-stale
+// @capability:contribute-native-rule.v1 (rule-extraction-request.v1 → rule-extraction-result.v1) @scenario:compare-reuse @scenario:extract-rule
+//   @scenario:rewrite-branch
+// @capability:direct-walkthrough.v1 (walkthrough-request.v1 → walkthrough-result.v1) @scenario:choose-guidance @scenario:approve-scope
+//   @scenario:resume-walkthrough
+// @capability:discover-capability.v1 (capability-search-request.v1 → capability-selection.v1) @scenario:search-at-caret @scenario:narrow-sources
+//   @scenario:resolve-same-name @scenario:search-elsewhere @scenario:choose-capability
+// @capability:integrate-capability.v1 (capability-binding-request.v1 → capability-binding-result.v1) @scenario:preview-binding
+//   @scenario:recover-dependency @scenario:recover-access @scenario:regenerate-binding @scenario:follow-definition @scenario:follow-source
+//   @scenario:compare-contract
+// @capability:open-native-project.v1 (native-project-request.v1 → native-project-result.v1) @scenario:open-existing @scenario:read-context
+//   @scenario:create-project @scenario:switch-language
+// @capability:publish-native-rule.v1 (rule-publication-request.v1 → rule-publication-result.v1) @scenario:compare-results @scenario:find-mismatch
+//   @scenario:verify-again
+// @capability:record-walkthrough.v1 (recording-request.v1 → recording-result.v1) @scenario:export-video
+// @capability:reuse-capability.v1 (capability-reuse-request.v1 → capability-reuse-result.v1) @scenario:find-published @scenario:insert-typed-call
+//   @scenario:run-reused-cases @scenario:see-languages
+// @capability:run-native-client.v1 (native-run-request.v1 → native-run-result.v1) @scenario:build-client @scenario:handle-outcome
 //   calls admit-sej-program → program-admission.v1
 //   calls apply-circuit-edit → circuit-language-edit-result.v1
 //   calls assemble-software → software-build-result.v1, software-manifest.v1
 //   calls bind-feature-obligation → feature-obligation.v1
 //   calls bind-provider-port → sej-source
+//   calls build-native-project → native-build.v1
 //   calls compare-kernel-runs → end-to-end-proof-result.v1, kernel-comparison.v1
+//   calls compare-native-results → native-comparison.v1
 //   calls compile-gherkin → feature-spec, sej-source
 //   calls declare-feature-obligation → feature-obligation.v1, feature-spec
 //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
+//   calls export-walkthrough-video → recording-result.v1, walkthrough-video.v1
+//   calls find-capability → capability-candidates.v1
 //   calls generate-adapters → adapter-generation.v1
+//   calls generate-capability-binding → binding-change.v1, capability-binding-result.v1
 //   calls generate-fixtures → fixture-generation.v1
+//   calls guide-walkthrough → walkthrough-result.v1, walkthrough-step.v1
 //   calls keep-workspace-layout → workspace-layout.v1
+//   calls open-native-project → native-project-result.v1
 //   calls project-sej-expression → expression-projection.v1
 //   calls propose-project-scenarios → observation-request.v1, project-scenarios.v1
-//   calls publish-project-scenarios → published-scenarios.v1
+//   calls publish-project-scenarios → publication-receipt.v1, published-scenarios.v1, rule-publication-result.v1
 //   calls read-agent-project → agent-project-code.v1
 //   calls read-code-into-circuit → project-facts.v1, sej-source
 //   calls read-expression-into-sej → expression-change.v1
+//   calls read-native-rule → rule-extraction-result.v1, rule-reading.v1
+//   calls resolve-language-service → native-source-context.v1
 //   calls resolve-scenario-obligation → project-resolution.v1
 //   calls retain-scenario-identity → accepted-identity.v1
 //   calls run-reads → run-evidence.v1
@@ -3144,6 +3170,7 @@ if (FRONTEND) {
   // @capability:debug-scenario-circuit.v1 (scenario-debug-request.v1 → scenario-debug-result.v1) @scenario:edit-sej @scenario:condition-breakpoint
   // @capability:build-software.v1 (software-build-request.v1 → software-build-result.v1) @scenario:write-feature
   // @capability:run-page.v1 (page-run-request.v1 → page-run.v1) @scenario:run-converted
+  // @capability:open-native-project.v1 (native-project-request.v1 → native-project-result.v1) @scenario:edit-source
   for (const node of [root, dockSurface]) {
     node.addEventListener('input', e => {
       const el = /** @type {HTMLInputElement} */ (e.target);
@@ -3166,6 +3193,13 @@ if (FRONTEND) {
         if (!e.repeat) projectPress('build:submit-page');
         return;
       }
+      // @capability:open-native-project.v1 (native-project-request.v1 → native-project-result.v1) @scenario:edit-source
+      // @capability:run-native-client.v1 (native-run-request.v1 → native-run-result.v1) @scenario:build-client @scenario:step-into-source
+      //   @scenario:step-back-out
+      // @capability:integrate-capability.v1 (capability-binding-request.v1 → capability-binding-result.v1) @scenario:follow-definition
+      //   @scenario:undo-binding
+      const own = resolution.nativeKey(fk.D.resolution, fk.S.resolution, e, el.dataset.form);
+      if (own) { e.preventDefault(); if (!e.repeat) projectPress(own); return; }
       // @capability:transform-repository.v1 (repository-transformation-request.v1 → repository-transformation-result.v1) @scenario:hide-explorer
       //   @scenario:restore-explorer
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); projectPress('explorer'); }

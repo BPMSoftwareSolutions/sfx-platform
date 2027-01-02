@@ -8,6 +8,7 @@ A project is for a piece of work. A try, a check or a variant of that work isn't
 | --- | --- |
 | Go back to something | Type part of its name, or its repository, above the list. The latest changed is first in each group. |
 | Start something | Type its name or its repository in **New project**. Projects like it show under the field, ready to open. |
+| Start in your own language | Choose Java, C#, Node or Python in **New project**. A small project is written for you and opens on its main file. It stands under *In your own language*. [What works there today](../../frontend-kernel/own-language.md). |
 | Try a change | Open the project and press **Try in a draft**. **Keep** puts the changed files in the project. **Drop** archives the draft and leaves the project as it was. |
 | Check that something works | Choose **Test projects** under *Keep it with*. Use one test project for each kind of check, and change it in place. |
 | Clear the list | Press **Select**, tick the projects, then **Archive**. **Undo** takes it back. An archived project still opens at its address, and its runs stay. |

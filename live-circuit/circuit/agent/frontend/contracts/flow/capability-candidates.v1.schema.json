@@ -1,0 +1,77 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/capability-candidates.v1.json",
+ "title": "The capabilities that match",
+ "description": "The capability finder’s answer to one search: every match by identity, version and revision, the source it came from and whether the project may call it. Two with the same name are two matches.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "words",
+  "candidates"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "capability-candidates.v1"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The words searched for."
+  },
+  "candidates": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "identity",
+     "version",
+     "revision",
+     "source",
+     "scope",
+     "allowed"
+    ],
+    "properties": {
+     "identity": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+      "maxLength": 120,
+      "description": "The capability, by its identity."
+     },
+     "version": {
+      "type": "string",
+      "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$",
+      "description": "Its version."
+     },
+     "revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The exact revision, by digest."
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "local",
+       "projects",
+       "catalogue",
+       "estate"
+      ],
+      "description": "The source that holds it."
+     },
+     "scope": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$",
+      "description": "The authority it asks for."
+     },
+     "allowed": {
+      "type": "boolean",
+      "description": "Whether the project holds that authority."
+     }
+    }
+   },
+   "description": "Every match, the best first."
+  }
+ }
+}

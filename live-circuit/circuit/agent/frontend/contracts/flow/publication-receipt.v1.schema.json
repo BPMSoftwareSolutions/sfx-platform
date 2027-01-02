@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/publication-receipt.v1.json",
+ "title": "A rule stored by its digest",
+ "description": "What the scenario publisher kept: the version and the exact revision, where the document store holds it and how many cases held when it was approved. In this design it is simulated and says so: nothing is stored anywhere.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "capability",
+  "version",
+  "revision",
+  "at",
+  "cases",
+  "simulated"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "publication-receipt.v1"
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "version": {
+   "type": "string",
+   "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$",
+   "description": "The version published."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The revision stored, by digest."
+  },
+  "at": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "Where the document store keeps it."
+  },
+  "cases": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The cases that held when it was approved."
+  },
+  "simulated": {
+   "type": "boolean",
+   "description": "True in this design, where nothing is stored."
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/capability-binding-request.v1.json",
+ "title": "Bind a capability in a project",
+ "description": "The project, its language and the exact capability revision to call.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "language",
+  "capability",
+  "revision"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "capability-binding-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project the call goes in, by its id."
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "The language the call is written in."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability to call, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The exact revision to call, by digest."
+  }
+ }
+}

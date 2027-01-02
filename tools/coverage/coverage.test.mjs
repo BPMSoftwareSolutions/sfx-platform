@@ -24,11 +24,13 @@ const NAMED = {
   'coding-agent': 'sha256:655241a1a08ec4219ac2ae95d75537357e896e06fcf657e9eee38a4c71e33625',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
-  'frontend-kernel': 'sha256:b9ca94a65c876fee72af9aa61c4cb27cb63d6182d34ad0f5e4eb49ec0f31f83b',
+  // Its fourteenth host, walk, is counted since f82ea914.
+  'frontend-kernel': 'sha256:4112ef6f83dbb99bc3afc5e6a89d16c1679c6b9b7b83ffaa1050cd3f2a6840fe',
   // Formal verification's map is the one its plan names, at the design commit its adoption commit names.
   'formal-verification': 'sha256:2566d18220e7820f899574ab83b6023dbb7e8bae6274138b4f47a1f16c70705e',
-  // Repository transformation's plan uses the frontend kernel document for Project code; its map is its plan's at c1530750 (December 23).
-  'scenario-resolution': 'sha256:e561fb7594a6cfebb2ecedd67a35a9d9f436f6251c42564a64d882f1ef3fbc76',
+  // Repository transformation's plan uses the frontend kernel document for Project code; its map is its plan's at f5d1e15e (January 1), where
+  // Project code in the engineer's own language adds its nine scenes.
+  'scenario-resolution': 'sha256:0693f3b28ecf15b065fbad440dde851b3bc0ec7fe5ee7d5753100146441f98d0',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';

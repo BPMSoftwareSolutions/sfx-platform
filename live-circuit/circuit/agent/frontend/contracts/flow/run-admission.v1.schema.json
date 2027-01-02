@@ -1,0 +1,52 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/run-admission.v1.json",
+ "title": "One live run, approved",
+ "description": "The run admission’s receipt for one live run: exactly this revision, on exactly this input, under one scope, approved by the engineer. It admits nothing else. In the product it is the answer of POST /runs; in this design it is simulated and says so.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "run",
+  "capability",
+  "revision",
+  "input",
+  "scope",
+  "simulated"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "run-admission.v1"
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^(run|live)-[0-9]{4}$",
+   "description": "The run admitted."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The exact revision, by digest."
+  },
+  "input": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The input approved, by digest."
+  },
+  "scope": {
+   "type": "string",
+   "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$",
+   "description": "The authority it runs under."
+  },
+  "simulated": {
+   "type": "boolean",
+   "description": "True in this design, where nothing is run."
+  }
+ }
+}

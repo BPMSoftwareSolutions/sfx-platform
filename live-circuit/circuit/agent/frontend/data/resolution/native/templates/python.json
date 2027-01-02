@@ -1,0 +1,40 @@
+{
+ "$schema": "frontend/contracts/resolution-native-template.schema.json",
+ "language": "python",
+ "word": "Python · FastAPI",
+ "files": [
+  {
+   "path": "pyproject.toml",
+   "language": "toml",
+   "role": "manifest",
+   "lines": [
+    "[project]",
+    "name = \"{name}\"",
+    "version = \"1.0.0\"",
+    "requires-python = \">=3.12\"",
+    "dependencies = [",
+    "  \"fastapi>=0.115\",",
+    "]"
+   ]
+  },
+  {
+   "path": "src/{package}/main.py",
+   "language": "python",
+   "role": "entry",
+   "lines": [
+    "\"\"\"What happens to a message.\"\"\"",
+    "from dataclasses import dataclass",
+    "",
+    "",
+    "@dataclass(frozen=True)",
+    "class Message:",
+    "    text: str",
+    "",
+    "",
+    "def handle(message: Message) -> str:",
+    "    # Call a capability here.",
+    "    return \"Nothing was done.\""
+   ]
+  }
+ ]
+}

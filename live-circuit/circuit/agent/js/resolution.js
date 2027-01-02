@@ -275,10 +275,13 @@ export function resolverOf(D) {
       ...(s.accepted[t.action] ? { accepted: s.accepted[t.action] } : {}),
     };
   }
+  /** A declaration's own text, worked out once: a run is kept by what it was given, never by a digest no one reads. @type {WeakMap<object, string>} */
+  const texts = new WeakMap();
+  const written = (/** @type {any} */ d) => { if (!texts.has(d)) texts.set(d, canonical(d)); return /** @type {string} */ (texts.get(d)); };
   /** The resolver run on facts and declarations, through the catalogue's kernel. @param {any} facts @param {any[]} decls */
   function run(facts, decls) {
     const src = D.resolver, given = { facts, declarations: decls, project: P.id };
-    return once(`run|${sha256(canonical(given))}`, () => {
+    return once(`run|${canonical(facts)}|${decls.map(written).join('|')}`, () => {
       const r = fixtureRunOf(src, { label: facts.action ?? 'facts', given }, { kernels: D.cm.kernels, kernel: D.ruleset.kernel });
       return { run: r, disposition: r.outcome, ids: r.result?.ids ?? [], candidates: r.result?.candidates ?? [], verdicts: r.result?.verdicts ?? [] };
     });

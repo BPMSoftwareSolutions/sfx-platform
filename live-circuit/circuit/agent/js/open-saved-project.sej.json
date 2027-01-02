@@ -6,7 +6,7 @@
     "sources": {
       "open-saved-project": {
         "id": "open-saved-project",
-        "intent": "A project keeps its changes, and what was made from them: Build’s files, estate capabilities, a run’s application, a transformation. One decision covers what is read, what it opens as and what is read once it stands.",
+        "intent": "A project keeps its changes, and what was made from them: Build’s files, files in my own language, estate capabilities, a run’s application, a transformation. One decision covers what is read, what it opens as and what is read once it stands.",
         "given": [
           {
             "name": "project",
@@ -1010,6 +1010,28 @@
                       "value": "NO"
                     }
                   },
+                  "language": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "device.manifest"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "LANGUAGE"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
                   "binding": {
                     "op": "if",
                     "when": {
@@ -1411,8 +1433,26 @@
                         "value": "BUILD"
                       },
                       "else": {
-                        "op": "literal",
-                        "value": "ITS CODE"
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "holds.language"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "YES"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "ITS OWN LANGUAGE"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "ITS CODE"
+                        }
                       }
                     }
                   },
@@ -1453,14 +1493,32 @@
                           }
                         },
                         "then": {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "path": "holds.estate"
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "holds.estate"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "NO"
+                            }
                           },
-                          "right": {
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "holds.language"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "NO"
+                            }
+                          },
+                          "else": {
                             "op": "literal",
-                            "value": "NO"
+                            "value": false
                           }
                         },
                         "else": {
@@ -3129,6 +3187,7 @@
               ],
               "enum": [
                 "ITS CODE",
+                "ITS OWN LANGUAGE",
                 "BUILD",
                 "THE ESTATE",
                 "BUILD BESIDE THE ESTATE",

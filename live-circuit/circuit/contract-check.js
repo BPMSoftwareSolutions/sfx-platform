@@ -21,6 +21,8 @@ const FORMATS={
     const days=[31,y%4===0&&(y%100!==0||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][mo-1];
     return mo>=1 && mo<=12 && d>=1 && d<=days && h<=23 && mi<=59 && s<=60 && oh<=23 && om<=59;
   },
+  // A pattern a document carries, as the page compiles it: read line by line.
+  regex:v=>{ try { new RegExp(v,'m'); return true; } catch { return false; } },
 };
 const patterns=new Map();
 const regex=p=>{ if(!patterns.has(p)) patterns.set(p,new RegExp(p,'u')); return patterns.get(p); };

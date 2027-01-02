@@ -1,0 +1,164 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/capability-binding-result.v1.json",
+ "title": "Where a binding ends",
+ "description": "The binding generator’s answer: BOUND with the revision the project now calls and the lines written, or UNBOUND naming what stands in the way, the project as it was.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "capability",
+  "revision",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "capability-binding-result.v1"
+  },
+  "status": {
+   "enum": [
+    "BOUND",
+    "UNBOUND"
+   ],
+   "description": "BOUND: The project calls exactly this revision, and every line written is one the engineer saw. UNBOUND: A dependency, an authority or a contract stands in the way. The project is as it was."
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by its id."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The exact revision, by digest."
+  },
+  "files": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The files changed or added."
+  },
+  "lines": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The lines written."
+  },
+  "duplicated": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The lines written twice when it was generated again."
+  },
+  "refused": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "check",
+    "says"
+   ],
+   "properties": {
+    "check": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,79}$",
+     "description": "What didn’t hold."
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Why, in one sentence."
+    }
+   },
+   "description": "What stopped it, when it didn’t succeed."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each pair of values compared, one beside the other."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each line, mark or chapter written where it belongs."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each name, type or contract checked."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each step followed to the revision or the source it came from."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each case that reached its expected outcome."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each document kept by digest."
+    }
+   },
+   "description": "What the scene handled, read from its own record: the Saves tile’s counts."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "BOUND"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "project",
+     "capability",
+     "revision",
+     "files",
+     "lines",
+     "duplicated"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "enum": [
+       "UNBOUND"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "refused"
+    ]
+   }
+  }
+ ]
+}

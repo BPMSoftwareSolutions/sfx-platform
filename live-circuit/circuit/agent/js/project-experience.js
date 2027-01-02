@@ -40,6 +40,7 @@ import { STOP_CASES, isStopCase, buildFiles, canonicalBuild, workingRevision, as
 import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptFiles, buildFeaturePath, buildCircuitPath, buildHeld, editRunDocs, reopenBuild, reopenProject, compileOf, projectData } from './build.js';
 import { buildPort, providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
+import { nativeData, nativeProjectIn, nativeScene } from './native-project.js';
 import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
 /** An import is a public GitHub repository at a full commit (github-project.js), so a pinned file's lines are reviewed at its permanent link. */
@@ -94,18 +95,21 @@ export async function runProjectSnapshot(snapshot, reach, io) {
   return { ...snapshot, count: Object.keys(files).length + count,
     filesForProject: (/** @type {string} */ id) => reach ? { ...files,...page(id) } : files };
 }
+/** A project's files less the manifest that names it. @param {Record<string, any>} files */
+export const withoutManifest = (files) => without(files, MANIFEST);
 /** A project's files less one path. @param {Record<string, any>} files @param {string} path */
 const without = (files, path) => Object.fromEntries(Object.entries(files).filter(([p]) => p !== path));
 /**
  * A project's files, as the page reads them: whether the file at Build's manifest path is Build's manifest (buildProjectOf), the files the
  * Frontend kernel reads its declaration from (all but Build's manifest, which is never a declaration), and the project's code (the
  * Frontend kernel's declaration left out, Build's manifest kept). Every place the page reads a project's files asks this, so a Build
- * manifest is never read as a declaration, nor stripped from the code. @param {Record<string, any>} files
- * @returns {{ build: { interface: string } | null, declared: Record<string, any>, code: Record<string, any> }}
+ * manifest is never read as a declaration, nor stripped from the code. Neither is the manifest of a project in the engineer's own language
+ * (native-project.js): it names the project, and is no file of theirs. @param {Record<string, any>} files
+ * @returns {{ build: { interface: string } | null, native: { language: string, named: string } | null, declared: Record<string, any>, code: Record<string, any> }}
  */
 export function projectFilesOf(files) {
-  const build = buildProjectOf(files[MANIFEST]);
-  return { build, declared: build ? without(files, MANIFEST) : files, code: build ? files : without(files, DECLARED) };
+  const build = buildProjectOf(files[MANIFEST]), native = build ? null : nativeProjectIn(files);
+  return { build, native, declared: build || native ? without(files, MANIFEST) : files, code: build ? files : without(files, DECLARED) };
 }
 
 /** Only project-shaped contracts offer the picker. In particular a request with an unrelated
@@ -439,9 +443,10 @@ const editLanguage = () => {
 /**
  * @param {{ id: string, name: string, glyph: string, entry: string | null, code: Record<string, string>,
  *   from: { repo: string | null, commit: string, sources: { path: string, digest: string }[] } | null, build?: { interface: string } | null,
- *   active?: Set<string> | null }} p the project as the page read it: its code, the import that pinned its files, if any, and, for a
- *   project made in Build, how its user reaches it (its manifest, buildProjectOf); and the ids the active catalogue lists, where it was
- *   read (null until it is: then nothing listed is served)
+ *   native?: { language: string, named: string } | null, estate?: boolean, active?: Set<string> | null }} p the project as the page read it:
+ *   its code, the import that pinned its files, if any, and, for a project made in Build, how its user reaches it (its manifest,
+ *   buildProjectOf), or for one in the engineer's own language, which (native-project.js); and the ids the active catalogue lists, where it
+ *   was read (null until it is: then nothing listed is served)
  */
 export function projectExperience(p) {
   const surface = A.resolutionSurface, paths = surface.workspace.paths, L = A.languages.languages;
@@ -466,6 +471,8 @@ export function projectExperience(p) {
   // A project of converted estate capabilities can hold Build content of its own: Build runs there on the frontend kernel as in any Build
   // project, so its runners and kernel are served before the first page is authored (run-page.v1 build-beside-estate).
   const builds = build ?? (p.estate ? buildScene() : null);
+  // One in the engineer's own language opens in the code workspace, on its files and nothing else.
+  const own = p.native ? nativeScene() : null;
   // The catalogue's commands Transform takes: every capability or agent of the experience contract that a need of its scene names.
   const catalogued = new Set(A.resolutionExperience.consumers.filter((/** @type {any} */ c) => ['capability', 'agent'].includes(c.kind)).map((/** @type {any} */ c) => c.id));
   const takes = [...new Set(needs.filter((/** @type {any} */ n) => n.beats.some((/** @type {string} */ b) => b.startsWith(`${scene}#`))).flatMap((/** @type {any} */ n) => n.by).filter((/** @type {string} */ id) => catalogued.has(id)))];
@@ -499,8 +506,10 @@ export function projectExperience(p) {
     // It opens on its entry file, from the repository, with nothing done: no file at all where the project names none it holds.
     scenes: { [scene]: { id: scene, start: { view: surface.views[0].id, rev: rev.id, file: entry ? `${paths.repository}/${entry}` : '' }, chapters: [] },
       // Build's project is named by the id identity issued it under (build-project.v1 project).
-      ...(builds ? { [builds]: { id: builds, start: { build: p.id, dock: true }, chapters: [] } } : {}) },
-    start: build ?? scene,
+      ...(builds ? { [builds]: { id: builds, start: { build: p.id, dock: true }, chapters: [] } } : {}),
+      ...(own ? { [own]: { id: own, start: { native: true }, chapters: [] } } : {}) },
+    ...(p.native ? { native: nativeData({ id: p.id, name: p.name, ...p.native, files: code }) } : {}),
+    start: build ?? own ?? scene,
     shell: { places: N.places, bar: N.bar, status: N.status, session: N.session, trail: N.trail, dock: N.dock, rail: N.rail },
   }, p.active ?? null);
 }

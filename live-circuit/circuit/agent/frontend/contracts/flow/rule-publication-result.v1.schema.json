@@ -1,0 +1,183 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/rule-publication-result.v1.json",
+ "title": "Where publishing a rule ends",
+ "description": "The scenario publisher’s answer: PUBLISHED with the revision, its receipt and the comparison it was approved on, or UNPUBLISHED naming what didn’t hold. Nothing is stored on UNPUBLISHED.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "capability",
+  "version",
+  "revision",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "rule-publication-result.v1"
+  },
+  "status": {
+   "enum": [
+    "PUBLISHED",
+    "UNPUBLISHED"
+   ],
+   "description": "PUBLISHED: The approved revision is stored by its digest and can be called from other projects. UNPUBLISHED: The comparison doesn’t hold, the revision moved on or the approval is missing. Nothing was stored."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "version": {
+   "type": "string",
+   "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$",
+   "description": "The version published."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The revision approved, by digest."
+  },
+  "receipt": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contract",
+    "digest"
+   ],
+   "properties": {
+    "contract": {
+     "const": "publication-receipt.v1"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "description": "The receipt, by digest."
+  },
+  "comparison": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contract",
+    "digest"
+   ],
+   "properties": {
+    "contract": {
+     "const": "native-comparison.v1"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "description": "The comparison it was approved on, by digest."
+  },
+  "refused": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "check",
+    "says"
+   ],
+   "properties": {
+    "check": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,79}$",
+     "description": "What didn’t hold."
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Why, in one sentence."
+    }
+   },
+   "description": "What stopped it, when it didn’t succeed."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each pair of values compared, one beside the other."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each line, mark or chapter written where it belongs."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each name, type or contract checked."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each step followed to the revision or the source it came from."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each case that reached its expected outcome."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each document kept by digest."
+    }
+   },
+   "description": "What the scene handled, read from its own record: the Saves tile’s counts."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "PUBLISHED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "capability",
+     "version",
+     "revision",
+     "receipt",
+     "comparison"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "enum": [
+       "UNPUBLISHED"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "refused"
+    ]
+   }
+  }
+ ]
+}

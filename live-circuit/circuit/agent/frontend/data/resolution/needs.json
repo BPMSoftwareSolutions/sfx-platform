@@ -309,7 +309,10 @@
     "publish#publish/persist-features",
     "publish#moved/publish-binding",
     "publish#publish/inspect-publication",
-    "publish#moved/publish-savings"
+    "publish#moved/publish-savings",
+    "release#repair/block-stale",
+    "release#publish/review-publication",
+    "release#publish/approve-revision"
    ]
   },
   {
@@ -349,7 +352,12 @@
     "prove#kernels/prove-projection",
     "prove#frontend/run-frontend",
     "prove#frontend/run-end-to-end",
-    "prove#frontend/prove-end-to-end"
+    "prove#frontend/prove-end-to-end",
+    "run#run/run-case",
+    "run#run/unhandled-outcome",
+    "run#debug/handle-outcome",
+    "run#live/admit-live",
+    "reuse#use/run-reused-cases"
    ]
   },
   {
@@ -539,7 +547,8 @@
    "beats": [
     "language#read/read-projection",
     "language#accept/accept-change",
-    "prove#kernels/prove-projection"
+    "prove#kernels/prove-projection",
+    "start#projection/compare-projection"
    ]
   },
   {
@@ -626,6 +635,263 @@
    ],
    "beats": [
     "build#ship/assemble-software"
+   ]
+  },
+  {
+   "id": "native-workspace",
+   "title": "The code workspace in Project code: editors for Java, C#, Node and Python source beside the circuit in focus, with a finder, a binding preview, cases, a walkthrough and a recording as tool windows, each action on a stable hook. It holds every unsaved edit across projects and marks each projection read-only.",
+   "for": "sfx-platform",
+   "by": [
+    "native-project-js"
+   ],
+   "beats": [
+    "start#open/open-existing",
+    "start#open/read-context",
+    "start#open/edit-source",
+    "start#switch/create-project",
+    "start#switch/switch-language",
+    "start#switch/return-unsaved",
+    "start#projection/compare-projection",
+    "start#projection/open-savings",
+    "discover#ask/search-at-caret",
+    "discover#ask/narrow-sources",
+    "discover#ask/resolve-same-name",
+    "discover#look/inspect-authority",
+    "discover#look/inspect-provider",
+    "discover#look/inspect-usage",
+    "discover#choose/search-elsewhere",
+    "discover#choose/choose-capability",
+    "discover#choose/find-savings",
+    "integrate#preview/preview-binding",
+    "integrate#preview/recover-dependency",
+    "integrate#preview/recover-access",
+    "integrate#insert/insert-binding",
+    "integrate#insert/undo-binding",
+    "integrate#insert/regenerate-binding",
+    "integrate#follow/follow-definition",
+    "integrate#follow/follow-source",
+    "integrate#newer/compare-contract",
+    "integrate#newer/keep-version",
+    "integrate#newer/bind-savings",
+    "run#run/build-client",
+    "run#run/run-case",
+    "run#run/unhandled-outcome",
+    "run#debug/step-into-source",
+    "run#debug/step-back-out",
+    "run#debug/handle-outcome",
+    "run#live/request-live",
+    "run#live/admit-live",
+    "run#live/tell-runs-apart",
+    "run#live/client-savings",
+    "contribute#write/write-rule",
+    "contribute#write/compare-reuse",
+    "contribute#extract/extract-rule",
+    "contribute#extract/find-unread",
+    "contribute#extract/rewrite-branch",
+    "contribute#step/follow-outcome",
+    "contribute#step/keep-native",
+    "contribute#step/rule-savings",
+    "release#compare/compare-results",
+    "release#compare/find-mismatch",
+    "release#compare/retain-mismatch",
+    "release#repair/block-stale",
+    "release#repair/verify-again",
+    "release#publish/review-publication",
+    "release#publish/approve-revision",
+    "release#publish/release-savings",
+    "reuse#find/find-published",
+    "reuse#find/pin-version",
+    "reuse#use/insert-typed-call",
+    "reuse#use/run-reused-cases",
+    "reuse#use/trace-revision",
+    "reuse#languages/see-languages",
+    "reuse#languages/reuse-savings",
+    "direct#ask/choose-guidance",
+    "direct#ask/approve-scope",
+    "direct#ask/teach-step",
+    "direct#watch/watch-step",
+    "direct#watch/pause-walkthrough",
+    "direct#watch/cancel-walkthrough",
+    "direct#watch/resume-walkthrough",
+    "direct#take/block-save",
+    "direct#take/take-over",
+    "direct#take/hand-back",
+    "direct#take/walk-savings",
+    "record#allow/choose-capture",
+    "record#allow/recover-denied",
+    "record#allow/preview-masking",
+    "record#record/keep-interrupted",
+    "record#record/carry-on",
+    "record#review/review-captions",
+    "record#review/jump-to-evidence",
+    "record#review/replay-recording",
+    "record#export/export-video",
+    "record#export/record-savings"
+   ]
+  },
+  {
+   "id": "native-projects",
+   "title": "Open a repository’s project by id and language, and write a new one from a template for Java, C#, Node and Python, each template a document under its contract and proven by building what it writes. Answers native-project-result.v1. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "open-native-project"
+   ],
+   "beats": [
+    "start#open/open-existing",
+    "start#switch/create-project"
+   ]
+  },
+  {
+   "id": "language-services",
+   "title": "A language service for Java, C#, Node and Python, each run where the project’s files are and read through one contract (native-source-context.v1): namespace, imports, dependencies and the definition behind a symbol, over files with unsaved edits.",
+   "for": "sfx-platform",
+   "by": [
+    "resolve-language-service"
+   ],
+   "beats": [
+    "start#open/read-context",
+    "start#switch/switch-language",
+    "integrate#follow/follow-definition",
+    "integrate#follow/follow-source"
+   ]
+  },
+  {
+   "id": "capability-finder",
+   "title": "Search for a capability by plain words over four sources in one answer: the SEJ of the open projects, the projects the engineer may read, the published catalogue and the estate’s declarations. Each match carries its identity, version, revision by digest, authority, effects and real usages (capability-candidates.v1). A source that can’t be read is named, never dropped.",
+   "for": "API capability catalogue",
+   "by": [
+    "find-capability"
+   ],
+   "beats": [
+    "discover#ask/search-at-caret",
+    "discover#ask/narrow-sources",
+    "discover#ask/resolve-same-name",
+    "discover#choose/search-elsewhere",
+    "discover#choose/choose-capability",
+    "contribute#write/compare-reuse",
+    "reuse#find/find-published"
+   ]
+  },
+  {
+   "id": "typed-bindings",
+   "title": "Write a capability’s typed call into a Java, C#, Node or Python project by rule, each language’s rules a document by revision. It answers every line with its rule, every finding, and nothing on a second run (binding-change.v1). It calls the capability through a client library published for each language, which sends the run through the existing admission.",
+   "for": "API capability catalogue",
+   "by": [
+    "generate-capability-binding"
+   ],
+   "beats": [
+    "integrate#preview/preview-binding",
+    "integrate#preview/recover-dependency",
+    "integrate#preview/recover-access",
+    "integrate#insert/regenerate-binding",
+    "integrate#newer/compare-contract",
+    "reuse#use/insert-typed-call",
+    "reuse#languages/see-languages"
+   ]
+  },
+  {
+   "id": "native-builds",
+   "title": "Build a Java, C#, Node or Python project in isolation on its own toolchain by version and answer native-build.v1 by the digest of its files, each error at its file and line.",
+   "for": "sfx-platform",
+   "by": [
+    "build-native-project"
+   ],
+   "beats": [
+    "run#run/build-client",
+    "run#debug/handle-outcome",
+    "reuse#use/run-reused-cases"
+   ]
+  },
+  {
+   "id": "live-run-approval",
+   "title": "A live run asked for from native code goes through the run admission that exists today (POST /runs), with the engineer’s approval naming its exact revision, input and authority. No new operation is needed: the client library sends the same admission.",
+   "for": "sfx-platform",
+   "by": [
+    "admit-capability-run"
+   ],
+   "beats": [
+    "run#live/request-live",
+    "run#live/admit-live"
+   ]
+  },
+  {
+   "id": "rule-reader",
+   "title": "Read a method’s branches into SEJ by the language’s profile, the one that reads an edited projection back. It answers each condition at its line and pointer, each range it can’t read and every statement that stays (rule-reading.v1). Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "read-native-rule"
+   ],
+   "beats": [
+    "contribute#extract/extract-rule",
+    "contribute#extract/rewrite-branch"
+   ]
+  },
+  {
+   "id": "native-comparison",
+   "title": "Run the engineer’s compiled method and its circuit side by side on every case and at every boundary of every condition, and answer native-comparison.v1 naming both by digest and the first condition they part at. Published by digest, proven by fixtures.",
+   "for": "API capability catalogue",
+   "by": [
+    "compare-native-results"
+   ],
+   "beats": [
+    "release#compare/compare-results",
+    "release#compare/find-mismatch",
+    "release#repair/verify-again"
+   ]
+  },
+  {
+   "id": "walkthrough-agent",
+   "title": "An agent loop that makes or teaches a walkthrough’s steps from its data, inside the approved list, waiting on each observation before the next step (walkthrough-step.v1). Every person’s command reaches it between two steps, and its steps are kept so it resumes where it stopped.",
+   "for": "sfx-platform",
+   "by": [
+    "guide-walkthrough"
+   ],
+   "beats": [
+    "direct#ask/choose-guidance",
+    "direct#ask/approve-scope",
+    "direct#watch/resume-walkthrough"
+   ]
+  },
+  {
+   "id": "page-walker",
+   "title": "The page walker sfx-platform #100 (Walk A Page) builds, driven by this design’s hooks: press, type a key at a time, read a control back before the press that saves, and answer walkthrough-observation.v1. A pause puts a half-made step back.",
+   "for": "sfx-platform",
+   "by": [
+    "walk-page"
+   ],
+   "beats": [
+    "direct#watch/watch-step",
+    "direct#take/block-save",
+    "direct#take/hand-back"
+   ]
+  },
+  {
+   "id": "walkthrough-recording",
+   "title": "Record a walkthrough in the browser with the screen capture the browser offers: a refusal and a stopped capture each recovered, every classified field of the page covered before the first frame, and a chapter for each step tied to its run (recording.v1).",
+   "for": "sfx-platform",
+   "by": [
+    "record-walkthrough"
+   ],
+   "unbuilt": [
+    "record-walkthrough"
+   ],
+   "beats": [
+    "record#allow/choose-capture",
+    "record#allow/recover-denied",
+    "record#allow/preview-masking",
+    "record#record/keep-interrupted",
+    "record#record/carry-on"
+   ]
+  },
+  {
+   "id": "walkthrough-video",
+   "title": "Write a recording as a video ready for YouTube: 1920 by 1080, its captions and its chapters in files of their own, narration spoken only from captions that hold the narration’s rules, each file by digest (walkthrough-video.v1). Publishing it is the engineer’s own act and no part of this.",
+   "for": "sfx-platform",
+   "by": [
+    "export-walkthrough-video"
+   ],
+   "beats": [
+    "record#export/export-video"
    ]
   }
  ]

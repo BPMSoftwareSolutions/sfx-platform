@@ -1,0 +1,125 @@
+{
+ "$schema": "frontend/contracts/resolution-native-binding.schema.json",
+ "about": "How the binding generator writes a capability into a Python project: one module for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "language": "python",
+ "revision": "python-binding-r1",
+ "file": {
+  "path": "src/{dir}/capabilities/{snake}.py",
+  "lines": [
+   {
+    "rule": "identity",
+    "text": "\"\"\"{intent}\"\"\""
+   },
+   {
+    "rule": "client",
+    "text": "from dataclasses import dataclass"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "from sidefx_client import runs"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "identity",
+    "text": "CAPABILITY = \"{identity}@{version}\""
+   },
+   {
+    "rule": "identity",
+    "text": "REVISION = \"{revision}\""
+   },
+   {
+    "rule": "outcomes",
+    "text": "OUTCOMES = ({outcomes})",
+    "each": "outcome",
+    "item": "\"{id}\"",
+    "join": ", "
+   },
+   {
+    "rule": "outcomes",
+    "text": ""
+   },
+   {
+    "rule": "input",
+    "text": ""
+   },
+   {
+    "rule": "input",
+    "text": "@dataclass(frozen=True)"
+   },
+   {
+    "rule": "input",
+    "text": "class Request:"
+   },
+   {
+    "rule": "input",
+    "text": "{fields}",
+    "each": "field",
+    "item": "    {snake_name}: {type}",
+    "join": "\n"
+   },
+   {
+    "rule": "input",
+    "text": ""
+   },
+   {
+    "rule": "run",
+    "text": ""
+   },
+   {
+    "rule": "run",
+    "text": "def run(request: Request):"
+   },
+   {
+    "rule": "run",
+    "text": "    return runs.run(CAPABILITY, REVISION, request)"
+   }
+  ]
+ },
+ "dependency": {
+  "rule": "dependency",
+  "name": "sidefx-client",
+  "unless": "\"sidefx-client",
+  "before": "^\\]$",
+  "lines": [
+   "  \"sidefx-client>=1.0\","
+  ]
+ },
+ "edits": [
+  {
+   "rule": "import",
+   "unless": "from {namespace}.capabilities import {snake}",
+   "after": "^from dataclasses import dataclass$",
+   "lines": [
+    "",
+    "from {namespace}.capabilities import {snake}"
+   ]
+  },
+  {
+   "rule": "call",
+   "unless": "{snake}.run(",
+   "replace": "Call a capability here",
+   "through": "^\\s*return ",
+   "lines": [
+    "    result = {snake}.run({snake}.Request({args}))",
+    "    match result.outcome:",
+    "{arms}",
+    "        case refused:",
+    "            raise RuntimeError(refused)"
+   ]
+  }
+ ],
+ "argument": "{scope}.{snake_name}",
+ "arm": "        case \"{id}\":\n            return \"{id}\"",
+ "armed": "case\\s+\"([A-Z_]+)\":\\s*\\n\\s*return\\s+(.+)",
+ "unarmed": "case refused:",
+ "raises": "RuntimeError: {id}",
+ "call": "{snake}.run(",
+ "follows": "def run"
+}

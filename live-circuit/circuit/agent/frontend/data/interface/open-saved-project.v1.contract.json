@@ -54,6 +54,7 @@
     "project-not-found",
     "changes-unread",
     "open-in-build",
+    "open-own-language",
     "open-converted",
     "open-run-application",
     "open-last-transformation",
@@ -98,6 +99,7 @@
     "stand-on-import",
     "open-just-made",
     "open-in-build",
+    "open-own-language",
     "open-converted",
     "open-run-application"
    ],
@@ -203,6 +205,7 @@
     "stand-on-import",
     "changes-unread",
     "open-in-build",
+    "open-own-language",
     "open-converted",
     "open-run-application"
    ],

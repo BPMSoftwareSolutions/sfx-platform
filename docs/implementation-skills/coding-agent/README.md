@@ -835,6 +835,21 @@ The [clause and export checks](../../../live-circuit/circuit/agent/frontend/star
 The [debugger checks](../../../live-circuit/circuit/agent/frontend/request-debug.test.mjs) change bindings and exercise unavailable data and failure navigation.
 The [signed-in check](../../../live-circuit/circuit/agent/frontend/run-project.staging.test.mjs) compares the saved page feature, receipt and live evidence, opens the matching editor and exercises a breakpoint. Run it with `SFX_CHECK_RUN_PROJECT=1`. It makes no live admission.
 
+### The engineer's own language (January 1, 2027)
+
+[Work in your own language](../../frontend-kernel/own-language.md) says what works, what each step waits for and where it is
+written. When you change it:
+
+- Change the scenario first, in its feature under `frontend/data/resolution/features/`, then the branch linked to it. The last
+  test of `native-project.test.mjs` fails on a scenario with no branch, and on a link to a scenario that isn't there.
+- Put words, keys and rules in `frontend/data/resolution/native.json`, and a language in its template and binding. A module
+  that names one of them as a literal fails `resolution-guard.test.mjs`.
+- Keep `nat:` and `nat-` hook names as they are. The walkthrough and the page walker press them by name.
+- When a provider is served, its need stops being named by itself. If the provider is a module of the page's own, remove it
+  from the need's `unbuilt` in `needs.json` in the same change.
+- After changing a module the page imports, press the page's circuits again
+  ([how](#replace-the-pages-circuits-one-feature-at-a-time)) with no changes.
+
 ### Qualify the shared Project code editor
 
 Every project follows [view-project-file.v1](../../../live-circuit/circuit/agent/frontend/data/interface/view-project-file.v1.feature).

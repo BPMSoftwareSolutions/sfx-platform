@@ -136,6 +136,42 @@
   {
    "file": "frontend/data/resolution/languages/csharp.json",
    "as": "resolutionLanguageCsharp"
+  },
+  {
+   "file": "frontend/data/resolution/native.json",
+   "as": "resolutionNative"
+  },
+  {
+   "file": "frontend/data/resolution/native/templates/java.json",
+   "as": "resolutionNativeTemplateJava"
+  },
+  {
+   "file": "frontend/data/resolution/native/templates/csharp.json",
+   "as": "resolutionNativeTemplateCsharp"
+  },
+  {
+   "file": "frontend/data/resolution/native/templates/node.json",
+   "as": "resolutionNativeTemplateNode"
+  },
+  {
+   "file": "frontend/data/resolution/native/templates/python.json",
+   "as": "resolutionNativeTemplatePython"
+  },
+  {
+   "file": "frontend/data/resolution/native/bindings/java.json",
+   "as": "resolutionNativeBindingJava"
+  },
+  {
+   "file": "frontend/data/resolution/native/bindings/csharp.json",
+   "as": "resolutionNativeBindingCsharp"
+  },
+  {
+   "file": "frontend/data/resolution/native/bindings/node.json",
+   "as": "resolutionNativeBindingNode"
+  },
+  {
+   "file": "frontend/data/resolution/native/bindings/python.json",
+   "as": "resolutionNativeBindingPython"
   }
  ],
  "contracts": [
@@ -275,16 +311,65 @@
   "frontend/contracts/flow/adapter-generation.v1.schema.json",
   "frontend/contracts/flow/adapter-recipe.v1.schema.json",
   "frontend/contracts/flow/fixture-generation.v1.schema.json",
-  "../sej/contracts/adapter-recipe.schema.json"
+  "../sej/contracts/adapter-recipe.schema.json",
+  "frontend/contracts/flow/binding-change.v1.schema.json",
+  "frontend/contracts/flow/capability-binding-request.v1.schema.json",
+  "frontend/contracts/flow/capability-binding-result.v1.schema.json",
+  "frontend/contracts/flow/capability-candidates.v1.schema.json",
+  "frontend/contracts/flow/capability-reuse-request.v1.schema.json",
+  "frontend/contracts/flow/capability-reuse-result.v1.schema.json",
+  "frontend/contracts/flow/capability-search-request.v1.schema.json",
+  "frontend/contracts/flow/capability-selection.v1.schema.json",
+  "frontend/contracts/flow/native-build.v1.schema.json",
+  "frontend/contracts/flow/native-comparison.v1.schema.json",
+  "frontend/contracts/flow/native-project-request.v1.schema.json",
+  "frontend/contracts/flow/native-project-result.v1.schema.json",
+  "frontend/contracts/flow/native-run-request.v1.schema.json",
+  "frontend/contracts/flow/native-run-result.v1.schema.json",
+  "frontend/contracts/flow/native-source-context.v1.schema.json",
+  "frontend/contracts/flow/publication-receipt.v1.schema.json",
+  "frontend/contracts/flow/recording-request.v1.schema.json",
+  "frontend/contracts/flow/recording-result.v1.schema.json",
+  "frontend/contracts/flow/recording.v1.schema.json",
+  "frontend/contracts/flow/rule-extraction-request.v1.schema.json",
+  "frontend/contracts/flow/rule-extraction-result.v1.schema.json",
+  "frontend/contracts/flow/rule-publication-request.v1.schema.json",
+  "frontend/contracts/flow/rule-publication-result.v1.schema.json",
+  "frontend/contracts/flow/rule-reading.v1.schema.json",
+  "frontend/contracts/flow/run-admission.v1.schema.json",
+  "frontend/contracts/flow/walkthrough-observation.v1.schema.json",
+  "frontend/contracts/flow/walkthrough-request.v1.schema.json",
+  "frontend/contracts/flow/walkthrough-result.v1.schema.json",
+  "frontend/contracts/flow/walkthrough-step.v1.schema.json",
+  "frontend/contracts/flow/walkthrough-video.v1.schema.json",
+  "frontend/contracts/resolution-native-binding.schema.json",
+  "frontend/contracts/resolution-native-colour.schema.json",
+  "frontend/contracts/resolution-native-index.schema.json",
+  "frontend/contracts/resolution-native-projects.schema.json",
+  "frontend/contracts/resolution-native-recording.schema.json",
+  "frontend/contracts/resolution-native-rule.schema.json",
+  "frontend/contracts/resolution-native-template.schema.json",
+  "frontend/contracts/resolution-native-walk.schema.json",
+  "frontend/contracts/resolution-native.schema.json",
+  "frontend/contracts/resolution-native-words.schema.json"
  ],
  "features": [
   "frontend/data/resolution/features/arrange-workspace.v1.feature",
   "frontend/data/resolution/features/build-software.v1.feature",
+  "frontend/data/resolution/features/contribute-native-rule.v1.feature",
   "frontend/data/resolution/features/debug-scenario-circuit.v1.feature",
+  "frontend/data/resolution/features/direct-walkthrough.v1.feature",
+  "frontend/data/resolution/features/discover-capability.v1.feature",
   "frontend/data/resolution/features/edit-circuit-in-language.v1.feature",
   "frontend/data/resolution/features/execute-scenario-circuit.v1.feature",
+  "frontend/data/resolution/features/integrate-capability.v1.feature",
+  "frontend/data/resolution/features/open-native-project.v1.feature",
   "frontend/data/resolution/features/prove-capability-end-to-end.v1.feature",
+  "frontend/data/resolution/features/publish-native-rule.v1.feature",
   "frontend/data/resolution/features/publish-repository.v1.feature",
+  "frontend/data/resolution/features/record-walkthrough.v1.feature",
+  "frontend/data/resolution/features/reuse-capability.v1.feature",
+  "frontend/data/resolution/features/run-native-client.v1.feature",
   "frontend/data/resolution/features/transform-repository.v1.feature",
   "frontend/data/resolution/features/verify-repository.v1.feature"
  ],

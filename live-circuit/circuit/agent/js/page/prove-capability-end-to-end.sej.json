@@ -26,7 +26,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -42,6 +49,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -80,6 +97,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -90,6 +108,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -174,7 +199,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -190,6 +222,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -228,6 +270,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -238,6 +281,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -431,7 +481,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -447,6 +504,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -485,6 +552,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -495,6 +563,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -624,7 +699,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -640,6 +722,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -678,6 +770,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -688,6 +781,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -780,7 +880,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -796,6 +903,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -834,6 +951,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -844,6 +962,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -933,7 +1058,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -949,6 +1081,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -987,6 +1129,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -997,6 +1140,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -1081,7 +1231,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -1097,6 +1254,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -1135,6 +1302,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -1145,6 +1313,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -1229,7 +1404,14 @@
        "write-feature"
       ]
      },
+     "contribute-native-rule.v1": {"request":"rule-extraction-request.v1","outcome":"rule-extraction-result.v1","scenarios":["compare-reuse","extract-rule","rewrite-branch"]},
      "debug-scenario-circuit.v1": {"request":"scenario-debug-request.v1","outcome":"scenario-debug-result.v1","scenarios":["apply-fix","propose-fix"]},
+     "direct-walkthrough.v1": {"request":"walkthrough-request.v1","outcome":"walkthrough-result.v1","scenarios":["approve-scope","choose-guidance","resume-walkthrough"]},
+     "discover-capability.v1": {
+      "request": "capability-search-request.v1",
+      "outcome": "capability-selection.v1",
+      "scenarios": ["choose-capability","narrow-sources","resolve-same-name","search-at-caret","search-elsewhere"]
+     },
      "edit-circuit-in-language.v1": {
       "request": "circuit-language-edit-request.v1",
       "outcome": "circuit-language-edit-result.v1",
@@ -1245,6 +1427,16 @@
        "reject-unsupported",
        "review-change"
       ]
+     },
+     "integrate-capability.v1": {
+      "request": "capability-binding-request.v1",
+      "outcome": "capability-binding-result.v1",
+      "scenarios": ["compare-contract","follow-definition","follow-source","preview-binding","recover-access","recover-dependency","regenerate-binding"]
+     },
+     "open-native-project.v1": {
+      "request": "native-project-request.v1",
+      "outcome": "native-project-result.v1",
+      "scenarios": ["create-project","open-existing","read-context","switch-language"]
      },
      "open-saved-project.v1": {
       "request": "open-saved-project-request.v1",
@@ -1283,6 +1475,7 @@
        "write-frontend"
       ]
      },
+     "publish-native-rule.v1": {"request":"rule-publication-request.v1","outcome":"rule-publication-result.v1","scenarios":["compare-results","find-mismatch","verify-again"]},
      "publish-repository.v1": {
       "request": "scenario-publication-request.v1",
       "outcome": "published-scenarios.v1",
@@ -1293,6 +1486,13 @@
       "outcome": "read-answer.v1",
       "scenarios": ["read-answered","read-departs","read-not-published","read-refused","read-unreachable"]
      },
+     "record-walkthrough.v1": {"request":"recording-request.v1","outcome":"recording-result.v1","scenarios":["export-video"]},
+     "reuse-capability.v1": {
+      "request": "capability-reuse-request.v1",
+      "outcome": "capability-reuse-result.v1",
+      "scenarios": ["find-published","insert-typed-call","run-reused-cases","see-languages"]
+     },
+     "run-native-client.v1": {"request":"native-run-request.v1","outcome":"native-run-result.v1","scenarios":["build-client","handle-outcome"]},
      "run-page.v1": {"request":"page-run-request.v1","outcome":"page-run.v1","scenarios":["build-beside-estate","reopen-beside-estate","reopen-page","watch-interactions"]},
      "run-project.v1": {"request":"run-project-request.v1","outcome":"run-project-result.v1","scenarios":["automatic-fixtures","run-experience"]},
      "start-project.v1": {"request":"project-start-request.v1","outcome":"project-start-result.v1","scenarios":["one-way-in","reopen-estate","start-estate"]},
@@ -1379,73 +1579,73 @@
   },
   "trace": {
    "agent-page-now-11": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"take-1"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1698,"at":"completion-2"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1698,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"take-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1724,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1724,"at":"answer"}
    ],
    "agent-page-stand": [
-    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1698,"at":"when-1"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1698,"at":"value-2"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"keep-3"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"keep-4"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1698,"at":"when-5"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"read-6"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1698,"at":"value-7"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1698,"at":"when-8"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"read-9"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1698,"at":"value-10"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1698,"at":"test-11"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1698,"at":"when-12"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"read-13"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"read-14"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"read-15"},
-    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"static-16"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1698,"at":"when-17"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1698,"at":"value-18"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1698,"at":"keep-19"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1698,"at":"answer"}
+    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1724,"at":"when-1"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1724,"at":"value-2"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"keep-3"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"keep-4"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1724,"at":"when-5"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"read-6"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1724,"at":"value-7"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1724,"at":"when-8"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"read-9"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1724,"at":"value-10"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1724,"at":"test-11"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1724,"at":"when-12"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"read-13"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"read-14"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"read-15"},
+    {"form":"port:static","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"static-16"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1724,"at":"when-17"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1724,"at":"value-18"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1724,"at":"keep-19"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1724,"at":"answer"}
    ],
    "agent-page-turn": [
-    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"when-1"},
-    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1699,"at":"value-2"},
-    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"test-3"},
-    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"when-4"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"take-5"},
-    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"operate-6"},
-    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"keep-7"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"take-8"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"completion-9"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1699,"at":"answer"}
+    {"form":"op:structural-equals","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"when-1"},
+    {"form":"op:if","by":"rule","rule":"controller-value","n":41,"of":"normalization","line":1725,"at":"value-2"},
+    {"form":"op:if","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"test-3"},
+    {"form":"op:path","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"when-4"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"take-5"},
+    {"form":"port:operate","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"operate-6"},
+    {"form":"port:keep","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"keep-7"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"take-8"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"completion-9"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1725,"at":"answer"}
    ],
    "agent-page-docked": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"take-1"},
-    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"method-2"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"completion-3"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1699,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"take-1"},
+    {"form":"port:method","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"method-2"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"completion-3"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1725,"at":"answer"}
    ],
    "agent-page-list-7": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"take-1"},
-    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"read-2"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"completion-3"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1699,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"take-1"},
+    {"form":"port:read","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"read-2"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"completion-3"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1725,"at":"answer"}
    ],
    "agent-page-listing": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"take-1"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"completion-2"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1699,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"take-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1725,"at":"answer"}
    ],
    "agent-page-born-2": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1699,"at":"take-1"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1699,"at":"completion-2"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1699,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1725,"at":"take-1"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1725,"at":"completion-2"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1725,"at":"answer"}
    ],
    "agent-page-shared": [
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1700,"at":"take-1"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1700,"at":"take-2"},
-    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1700,"at":"take-3"},
-    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1700,"at":"record-4"},
-    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1700,"at":"completion-5"},
-    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1700,"at":"answer"}
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1726,"at":"take-1"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1726,"at":"take-2"},
+    {"form":"port:take","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1726,"at":"take-3"},
+    {"form":"port:record","by":"rule","rule":"controller-binding","n":41,"of":"boundary","line":1726,"at":"record-4"},
+    {"form":"op:object","by":"rule","rule":"controller-test","n":41,"of":"branch","line":1726,"at":"completion-5"},
+    {"form":"answer","by":"rule","rule":"controller-port","n":41,"of":"boundary","line":1726,"at":"answer"}
    ]
   }
  }

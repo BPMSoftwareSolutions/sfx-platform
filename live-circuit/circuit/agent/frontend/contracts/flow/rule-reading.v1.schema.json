@@ -1,0 +1,114 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/rule-reading.v1.json",
+ "title": "A native rule as SEJ",
+ "description": "What the rule reader read of a method: each branch it read with the SEJ pointer it became, each it couldn’t with its exact range, and each statement that stays in the method because it isn’t part of the decision. Reading the same source answers the same SEJ.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "file",
+  "native",
+  "capability",
+  "revision",
+  "read",
+  "unread",
+  "stays"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "rule-reading.v1"
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The source file, by its path in the project."
+  },
+  "native": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The method as read, by digest."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The SEJ it became, by digest."
+  },
+  "read": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "line",
+     "pointer"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The line in the file."
+     },
+     "pointer": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 200,
+      "description": "The SEJ it became, by pointer."
+     }
+    }
+   },
+   "description": "Each branch read."
+  },
+  "unread": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "line",
+     "from",
+     "to",
+     "code"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The line in the file."
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The first column of the range."
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The column after its last."
+     },
+     "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$",
+      "description": "Why it couldn’t be read."
+     }
+    }
+   },
+   "description": "Each range that couldn’t be read."
+  },
+  "stays": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "description": "Each line that stays in the method."
+  }
+ }
+}

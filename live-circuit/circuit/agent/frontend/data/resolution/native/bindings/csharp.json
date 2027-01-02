@@ -1,0 +1,134 @@
+{
+ "$schema": "frontend/contracts/resolution-native-binding.schema.json",
+ "about": "How the binding generator writes a capability into a C# project: one class for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "language": "csharp",
+ "revision": "csharp-binding-r1",
+ "file": {
+  "path": "Capabilities/{Type}.cs",
+  "lines": [
+   {
+    "rule": "client",
+    "text": "using SideFX.Client;"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "package",
+    "text": "namespace {namespace}.Capabilities;"
+   },
+   {
+    "rule": "package",
+    "text": ""
+   },
+   {
+    "rule": "identity",
+    "text": "/// <summary>{intent}</summary>"
+   },
+   {
+    "rule": "identity",
+    "text": "public sealed class {Type}(CapabilityRuns runs)"
+   },
+   {
+    "rule": "identity",
+    "text": "{"
+   },
+   {
+    "rule": "identity",
+    "text": "    public const string Capability = \"{identity}@{version}\";"
+   },
+   {
+    "rule": "identity",
+    "text": "    public const string Revision = \"{revision}\";"
+   },
+   {
+    "rule": "identity",
+    "text": ""
+   },
+   {
+    "rule": "input",
+    "text": "    public record Request({fields});",
+    "each": "field",
+    "item": "{type} {Name}",
+    "join": ", "
+   },
+   {
+    "rule": "outcomes",
+    "text": "    public enum Outcome { {outcomes} }",
+    "each": "outcome",
+    "item": "{id}",
+    "join": ", "
+   },
+   {
+    "rule": "answer",
+    "text": "    public record Result(Outcome Outcome, {answers});",
+    "each": "answer",
+    "item": "{type} {Name}",
+    "join": ", ",
+    "none": "    public record Result(Outcome Outcome);"
+   },
+   {
+    "rule": "answer",
+    "text": ""
+   },
+   {
+    "rule": "run",
+    "text": "    public Result Run(Request request) => runs.Run<Result>(Capability, Revision, request);"
+   },
+   {
+    "rule": "identity",
+    "text": "}"
+   }
+  ]
+ },
+ "dependency": {
+  "rule": "dependency",
+  "name": "SideFX.Client",
+  "unless": "Include=\"SideFX.Client\"",
+  "before": "^  </ItemGroup>",
+  "lines": [
+   "    <PackageReference Include=\"SideFX.Client\" Version=\"1.0.0\" />"
+  ]
+ },
+ "edits": [
+  {
+   "rule": "import",
+   "unless": "using {namespace}.Capabilities;",
+   "before": "^",
+   "lines": [
+    "using {namespace}.Capabilities;"
+   ]
+  },
+  {
+   "rule": "inject",
+   "unless": "{Type} {var}",
+   "swap": {
+    "from": "\\(ILogger<(\\w+)> log\\)|\\(\\)$",
+    "to": "({Type} {var})"
+   },
+   "lines": []
+  },
+  {
+   "rule": "call",
+   "unless": "{var}.Run(",
+   "replace": "Call a capability here",
+   "through": "^\\s*return ",
+   "lines": [
+    "        var result = {var}.Run(new {Type}.Request({args}));",
+    "        return result.Outcome switch",
+    "        {",
+    "{arms}",
+    "            _ => throw new InvalidOperationException(result.Outcome.ToString()),",
+    "        };"
+   ]
+  }
+ ],
+ "argument": "{scope}.{Name}",
+ "arm": "            {Type}.Outcome.{id} => \"{id}\",",
+ "armed": "\\.Outcome\\.([A-Z_]+)\\s*=>\\s*(.+),",
+ "unarmed": "_ => throw",
+ "raises": "System.InvalidOperationException: {id}",
+ "call": "{var}.Run(",
+ "follows": "record Result"
+}

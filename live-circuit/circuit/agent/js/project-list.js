@@ -9,6 +9,7 @@ import { hostAdmissionOf, started } from '../../workbench/js/runs.js';
 import { icon } from '../../workbench/js/lens.js';
 import { openSej } from '../../kernel/js/open-sej.js';
 import { W } from './data.js';
+import { nativeLanguages } from './native-project.js';
 import { buildActs, buildTargets } from './project-builds.js';
 
 const words = W.frontendIde.projects, L = words.list, codeOf = (/** @type {any} */ err) => String(err?.message ?? err);
@@ -20,11 +21,11 @@ export const MAKER = (() => {
   try { if (by) sessionStorage.setItem('sfx.project.by', by); return sessionStorage.getItem('sfx.project.by') === 'agent' ? 'agent' : 'person'; } catch { return by === 'agent' ? 'agent' : 'person'; }
 })();
 /** What a project would start from, as it is kept and compared. @param {any} asked */
-export function sourceOf({ start, repository, run, capabilities, interface: reach }) {
+export function sourceOf({ start, repository, run, capabilities, interface: reach, language }) {
   if (start === 'repository') return /github\.com\/([^/\s]+\/[^/\s#?]+)/i.exec(repository ?? '')?.[1].replace(/\.git$/i, '').toLowerCase() ?? null;
   if (start === 'run') return run?.slice(0, 8) ?? null;
   if (start === 'estate') return capabilities?.map((/** @type {any} */ c) => c.capabilityId).sort().join(', ').slice(0, 400) || null;
-  return start === 'software' ? reach ?? null : null;
+  return (start === 'software' ? reach : start === 'empty' ? language : null) ?? null;
 }
 
 // ---- as the engineer left them
@@ -97,7 +98,7 @@ let circuit = null;
 let last = { key: '', projects: null, answer: null };
 /** The finder, opened once. It calls no provider, so it answers at once from then on. A page that can't open it lists the projects as they were read. */
 export const finds = async () => { try { circuit ??= await openSej('agent/js/find-project.sej.json'); } catch { /* listed as read */ } };
-// @capability:find-project.v1 @scenario:group-by-kind @scenario:place-older @scenario:search-projects @scenario:keep-tests-apart @scenario:show-alike
+// @capability:find-project.v1 @scenario:group-by-kind @scenario:group-by-language @scenario:place-older @scenario:search-projects @scenario:keep-tests-apart @scenario:show-alike
 //   @scenario:drafts-inside
 /** The projects in their groups, or null until the finder is open. @param {any[]} projects @param {any} [form] @param {string | null} [source] */
 export function found(projects, form = {}, source = null) {
@@ -130,13 +131,15 @@ function ago(p) {
 }
 /** Whether a change to a project can be kept: what was said before is read. @param {any[]} projects */
 export const offers = (projects) => projects.some((p) => typeof p.archived === 'boolean');
-const head = (/** @type {string} */ id) => (words.start[id] ? { word: words.start[id].word, glyph: words.start[id].glyph } : { word: L[id], glyph: id === 'tests' ? 'flask' : id === 'archived' ? 'archive' : 'folder' });
+const head = (/** @type {string} */ id) => ({ word: L[id] ?? words.start[id].word, glyph: words.start[id]?.glyph ?? (id === 'tests' ? 'flask' : id === 'archived' ? 'archive' : 'folder') });
+/** What the language a project started in is called, as New project called it. @param {string} id */
+const inLanguage = (id) => nativeLanguages().find((x) => x.id === id)?.word ?? id;
 /** Tests and archived projects stand folded until they are opened or searched. @param {any} f @param {string} id */
 const openAt = (f, id) => f.folds?.[id] ?? (!!f.projectFind?.trim() || !['tests', 'archived'].includes(id));
 const flat = (/** @type {any[]} */ projects) => ({ status: 'LISTED', places: [], groups: [{ id: 'other', projects: projects.map((p) => ({ projectId: p.projectId, drafts: [] })) }], shown: projects.length, alike: { projects: [], more: 0 } });
 const openRow = (/** @type {any} */ p, /** @type {string} */ glyph) => `<button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(words.open, { name: p.name }))}">${icon(glyph)}<span>${esc(p.name)}</span></button>`;
 
-// @capability:find-project.v1 @scenario:group-by-kind @scenario:search-projects @scenario:keep-tests-apart @scenario:drafts-inside
+// @capability:find-project.v1 @scenario:group-by-kind @scenario:group-by-language @scenario:search-projects @scenario:keep-tests-apart @scenario:drafts-inside
 // @capability:arrange-projects.v1 @scenario:archive-projects @scenario:restore-projects @scenario:rename-project @scenario:sort-tests @scenario:changes-unread
 /** The list: what finds a project, what is said of the last change, and the groups. @param {any[]} projects @param {any} f the form @param {any} note */
 export function projectListHtml(projects, f = {}, note = null) {
@@ -144,7 +147,7 @@ export function projectListHtml(projects, f = {}, note = null) {
   const place = new Map(F.places.map((/** @type {any} */ p) => [p.projectId, p]));
   /** @param {any} at @param {string} group @returns {string} */
   const row = ({ projectId: id, drafts = [] }, group) => {
-    const p = byId.get(id), on = picked?.includes(id), from = place.get(id)?.source;
+    const p = byId.get(id), on = picked?.includes(id), from = group === 'language' ? inLanguage(place.get(id).source) : place.get(id)?.source;
     if (f.renaming === id) return `<li class="fk-tf fk-pr"><input class="fk-prename" type="text" maxlength="60" data-form="projectRename" data-t="input:project-rename" value="${esc(f.projectRename)}" aria-label="${esc(fill(L.renameField, { name: p.name }))}">
       <span class="fk-pacts is-on">${btn('projects:name', 'check', L.save)}${btn('projects:keep', 'x', L.keep)}</span></li>`;
     const tick = picked ? `<button type="button" class="fk-ptick" role="checkbox" aria-checked="${!!on}" data-t="projects:pick:${esc(id)}" aria-label="${esc(fill(L.selectOne, { name: p.name }))}">${on ? icon('check') : ''}</button>` : '';

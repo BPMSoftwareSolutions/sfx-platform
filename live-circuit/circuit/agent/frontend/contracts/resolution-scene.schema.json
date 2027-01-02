@@ -208,6 +208,10 @@
     "prove": {
      "type": "boolean",
      "description": "The scene proves its project on every kernel and builds the frontend that calls it: the proof window opens once the backend's feature compiles (js/prove.js)."
+    },
+    "native": {
+     "type": "boolean",
+     "description": "The scene works in the engineer’s own language: it opens on their projects with nothing open yet (js/native.js)."
     }
    }
   },
@@ -350,6 +354,30 @@
             "type": "string",
             "minLength": 1,
             "description": "The part a key is pressed on."
+           },
+           "over": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Typed over this text, which the field holds exactly once: selected first, then replaced."
+           },
+           "stop": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "at",
+             "press"
+            ],
+            "description": "A press that plays something (a walkthrough) is stopped while it plays: once the step named is made, this part is pressed.",
+            "properties": {
+             "at": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+             },
+             "press": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
            }
           }
          }
@@ -551,6 +579,10 @@
     "proven": {
      "type": "boolean",
      "description": "Whether the proof ends proven: every kernel agreeing on every backend fixture, every projection agreeing with its kernel and every end-to-end case showing the same on every kernel."
+    },
+    "native": {
+     "type": "boolean",
+     "description": "Whether a scene in the engineer’s own language ends on its feature’s success outcome: the result it hands on holds its outcome contract (js/native.js natResult)."
     }
    }
   }

@@ -1,0 +1,178 @@
+{
+ "$schema": "frontend/contracts/resolution-native-binding.schema.json",
+ "about": "How the binding generator writes a capability into a Java project: one class for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "language": "java",
+ "revision": "java-binding-r1",
+ "file": {
+  "path": "src/main/java/{dir}/capabilities/{Type}.java",
+  "lines": [
+   {
+    "rule": "package",
+    "text": "package {namespace}.capabilities;"
+   },
+   {
+    "rule": "package",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "import io.sidefx.client.CapabilityRuns;"
+   },
+   {
+    "rule": "client",
+    "text": "import org.springframework.stereotype.Component;"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "identity",
+    "text": "/** {intent} */"
+   },
+   {
+    "rule": "client",
+    "text": "@Component"
+   },
+   {
+    "rule": "identity",
+    "text": "public final class {Type} {"
+   },
+   {
+    "rule": "identity",
+    "text": "    public static final String CAPABILITY = \"{identity}@{version}\";"
+   },
+   {
+    "rule": "identity",
+    "text": "    public static final String REVISION = \"{revision}\";"
+   },
+   {
+    "rule": "identity",
+    "text": ""
+   },
+   {
+    "rule": "input",
+    "text": "    public record Request({fields}) {}",
+    "each": "field",
+    "item": "{type} {name}",
+    "join": ", "
+   },
+   {
+    "rule": "outcomes",
+    "text": "    public enum Outcome { {outcomes} }",
+    "each": "outcome",
+    "item": "{id}",
+    "join": ", "
+   },
+   {
+    "rule": "answer",
+    "text": "    public record Result(Outcome outcome, {answers}) {}",
+    "each": "answer",
+    "item": "{type} {name}",
+    "join": ", ",
+    "none": "    public record Result(Outcome outcome) {}"
+   },
+   {
+    "rule": "answer",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private final CapabilityRuns runs;"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    public {Type}(CapabilityRuns runs) {"
+   },
+   {
+    "rule": "client",
+    "text": "        this.runs = runs;"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "run",
+    "text": "    public Result run(Request request) {"
+   },
+   {
+    "rule": "run",
+    "text": "        return runs.run(CAPABILITY, REVISION, request, Result.class);"
+   },
+   {
+    "rule": "run",
+    "text": "    }"
+   },
+   {
+    "rule": "identity",
+    "text": "}"
+   }
+  ]
+ },
+ "dependency": {
+  "rule": "dependency",
+  "name": "io.sidefx:sidefx-client",
+  "unless": "<artifactId>sidefx-client</artifactId>",
+  "before": "^  </dependencies>",
+  "lines": [
+   "    <dependency>",
+   "      <groupId>io.sidefx</groupId>",
+   "      <artifactId>sidefx-client</artifactId>",
+   "      <version>1.0.0</version>",
+   "    </dependency>"
+  ]
+ },
+ "edits": [
+  {
+   "rule": "import",
+   "unless": "import {namespace}.capabilities.{Type};",
+   "after": "^package .*;$",
+   "lines": [
+    "",
+    "import {namespace}.capabilities.{Type};"
+   ]
+  },
+  {
+   "rule": "inject",
+   "unless": "private final {Type} {var};",
+   "after": "^public class .*\\{$",
+   "lines": [
+    "    private final {Type} {var};",
+    "",
+    "    public {Entry}({Type} {var}) {",
+    "        this.{var} = {var};",
+    "    }",
+    ""
+   ]
+  },
+  {
+   "rule": "call",
+   "unless": "{var}.run(",
+   "replace": "Call a capability here",
+   "through": "^\\s*return ",
+   "lines": [
+    "        var result = {var}.run(new {Type}.Request({args}));",
+    "        return switch (result.outcome()) {",
+    "{arms}",
+    "            default -> throw new IllegalStateException(result.outcome().name());",
+    "        };"
+   ]
+  }
+ ],
+ "argument": "{scope}.{name}()",
+ "arm": "            case {id} -> \"{id}\";",
+ "armed": "case\\s+([A-Z_]+)\\s*->\\s*(.+);",
+ "unarmed": "default -> throw",
+ "raises": "java.lang.IllegalStateException: {id}",
+ "call": "{var}.run(",
+ "follows": "record Result"
+}

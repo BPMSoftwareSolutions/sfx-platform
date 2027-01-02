@@ -127,6 +127,10 @@ export const valuesOf = (L) => /** @type {string} */ (Object.keys(L).find((id) =
 /** The profile a capability's specification is written in (languages.json `specification`). @param {any} L @returns {string} */
 export const specificationOf = (L) => /** @type {string} */ (Object.keys(L).find((id) => L[id].specification));
 
+/** Whether a language keeps a word for itself, as its grammar reads it alone: a keyword, or a type of its own written in lower case.
+ * @param {any} L @param {string} language @param {string} word */
+export const reservedIn = (L, language, word) => tokensOf(L, language, word)[0].some((t) => t.role === 'keyword' || (t.role === 'type' && word === word.toLowerCase()));
+
 /** A value as pretty JSON, or a text in the language named, as a block. @param {any} L @param {any} v @param {string} [language] */
 export const codeOf = (L, v, language = valuesOf(L)) => textOf(L, language, language === valuesOf(L) ? JSON.stringify(v, null, 2) ?? 'null' : String(v));
 

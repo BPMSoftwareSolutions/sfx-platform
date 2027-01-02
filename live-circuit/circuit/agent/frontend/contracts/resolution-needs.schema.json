@@ -57,6 +57,17 @@
        "maxLength": 80
       }
      },
+     "unbuilt": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 80
+      },
+      "description": "The modules of the page's own it names that the page doesn't hold yet. Nothing else says so of a module, which no catalogue lists."
+     },
      "beats": {
       "type": "array",
       "minItems": 1,

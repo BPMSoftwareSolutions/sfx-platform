@@ -24,7 +24,7 @@
     "REOPENED",
     "REFUSED"
    ],
-   "description": "OPENED: Identity made the project and it opened in Build, Transform or the debugger. REOPENED: An agent’s test project that starts the same way was already there. It opened, and none was made. REFUSED: The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again."
+   "description": "OPENED: Identity made the project and it opened in Build, Transform, the code workspace or the debugger. REOPENED: An agent’s test project that starts the same way was already there. It opened, and none was made. REFUSED: The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again."
   },
   "project": {
    "type": [
@@ -39,9 +39,10 @@
     "build",
     "transform",
     "debugger",
+    "code",
     null
    ],
-   "description": "Where it opened: Build for new software and a run’s user interface, Transform for a repository or an empty project, the debugger for converted estate capabilities. Null for a test opened again: it opens where it stands."
+   "description": "Where it opened: Build for new software and a run’s user interface, Transform for a repository or an empty project, the code workspace for a project in Java, C#, Node or Python, the debugger for converted estate capabilities. Null for a test opened again: it opens where it stands."
   },
   "code": {
    "type": [
@@ -78,7 +79,8 @@
       "enum": [
        "build",
        "transform",
-       "debugger"
+       "debugger",
+       "code"
       ]
      },
      "code": {

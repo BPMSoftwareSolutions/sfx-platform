@@ -6,7 +6,7 @@
     "sources": {
       "start-project": {
         "id": "start-project",
-        "intent": "Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities converts the ones I select, and those they call, into one project",
+        "intent": "Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Java, C#, Node and Python each write a small project of their own, and it opens in th",
         "given": [
           {
             "name": "name",
@@ -90,6 +90,24 @@
             }
           },
           {
+            "name": "language",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "java",
+                "csharp",
+                "node",
+                "python",
+                null
+              ]
+            },
+            "required": false
+          },
+          {
             "name": "source",
             "type": "string",
             "schema": {
@@ -163,6 +181,10 @@
                     "run": {
                       "op": "path",
                       "path": "run"
+                    },
+                    "language": {
+                      "op": "path",
+                      "path": "language"
                     },
                     "source": {
                       "op": "path",
@@ -2588,8 +2610,29 @@
                       "value": "debugger"
                     },
                     "else": {
-                      "op": "literal",
-                      "value": "transform"
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "language"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "code"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "transform"
+                      }
                     }
                   }
                 }
@@ -3655,6 +3698,7 @@
                 "build",
                 "transform",
                 "debugger",
+                "code",
                 null
               ]
             },
@@ -3727,6 +3771,10 @@
             },
             {
               "name": "run",
+              "mode": "value"
+            },
+            {
+              "name": "language",
               "mode": "value"
             },
             {

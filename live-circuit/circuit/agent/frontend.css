@@ -953,6 +953,8 @@
   .stage.sr-stage.sr-arranged { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
   .sr-arranged > .wl { grid-area: 1 / 1; }
   .wl-body > :is(.ed-explorer, .ag-dock, .sr-page, .sr-project, .ed-layout, .sej-strip) { flex: 1 1 auto; min-height: 0; height: auto; border: 0; border-radius: 0; }
+  /* A strip in a window takes no room under it. */
+  .wl-body > .sej-strip { margin-bottom: 0; }
   .wl-body > .ag-dock { grid-column: auto; grid-row: auto; }
   .wl-body > .sr-page.sr-win { gap: 8px; padding: 8px 10px; }
   /* The IDE's panes: what the engineer works on and nothing that only reports. A toolbar of commands, each a provider's action, flat as an
@@ -1573,6 +1575,17 @@
   .sr-dock .rp-list { grid-template-columns: minmax(0, 1fr); }
   .sr-dock .rp-item, .sr-dock .rp-item > *, .sr-dock .sr-ev { min-width: 0; }
   .sr-dock .sr-q { overflow-wrap: anywhere; }
+  /* What a scene saves, on its two bars: each label and count over a bar as long as its count, then what was not done by hand. */
+  .sr-gain { display: grid; gap: 12px; margin: 12px 0 14px; }
+  .sr-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 10px; font-size: 13px; }
+  .sr-bar > span { color: var(--ink2); }
+  .sr-bar > b { font-weight: 600; }
+  .sr-bar > i { grid-area: 2 / 1 / auto / -1; width: var(--sr-w); height: 8px; border-radius: 2px; background: var(--green); }
+  .sr-bar.tone-amber > i { background: var(--amber); }
+  .sr-gainl { display: grid; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; font-size: 13px; color: var(--ink2); }
+  .sr-gainl > li { display: flex; align-items: flex-start; gap: 8px; }
+  .sr-gainl .ic { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--blue); }
+  .sr-evidence > .sr-proc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 0; font-size: 12px; color: var(--ink3); }
   /* An evidence head keeps its title whole: the line under it takes what room is left and wraps, and the title shrinks only when it alone is wider. */
   .sr-ev-h > b { flex: 0 1 auto; min-width: 0; }
   .sr-ev-h > small { flex: 1 1 0; min-width: 0; }
@@ -1581,7 +1594,7 @@
   .app.sr-editing { grid-template-rows: 44px 40px minmax(0,1fr); }
   .sr-editing .sr-execution, .ed-layout, .ed-layout * { min-width: 0; box-sizing: border-box; }
   /* The editor's type and rows, in the file workspace and in Build's project editor alike. */
-  .ed-layout, .sr-building {
+  .ed-layout, .sr-building, .sr-native {
     --ed-font: Consolas, "Cascadia Mono", monospace;
     --ed-side: color-mix(in srgb, var(--panel) 65%, var(--bg));
     --ed-selected: color-mix(in srgb, var(--blue) 15%, var(--panel));
@@ -1738,8 +1751,8 @@
   .ed-main > footer > span:first-child { margin-right: auto; color: var(--blue); }
 
   /* The editor's palette, wherever an editor paints code: Transform's editor and Build's project editor alike. */
-  .ed-layout, .sr-bcode { --accent-light: #92d6fa; --gold: #e6ad91; --muted: #98a8c1; --danger: #b8d89f; --orchid: #daa4e8; --accent-3: #eadb9f; }
-  :scope[data-theme="light"] :is(.ed-layout, .sr-bcode) { --accent-light: #085dae; --gold: #983f25; --muted: #59728a; --danger: #24742d; --orchid: #812397; --accent-3: #745000; }
+  .ed-layout, .sr-bcode, .sr-ncode, .sr-ncodes, .sr-nframe { --accent-light: #92d6fa; --gold: #e6ad91; --muted: #98a8c1; --danger: #b8d89f; --orchid: #daa4e8; --accent-3: #eadb9f; }
+  :scope[data-theme="light"] :is(.ed-layout, .sr-bcode, .sr-ncode, .sr-ncodes, .sr-nframe) { --accent-light: #085dae; --gold: #983f25; --muted: #59728a; --danger: #24742d; --orchid: #812397; --accent-3: #745000; }
   /* The roles only code draws (a type, an annotation such as a Gherkin tag) take their colours on the painted lines alone, so a pass mark beside them keeps the shell's green. */
   .ed-paint { --accent-2: #c3abf8; --green: #7fd8c4; }
   :scope[data-theme="light"] .ed-paint { --accent-2: #5b3fb0; --green: #0b7363; }
@@ -1976,6 +1989,117 @@
   .sr-pnotice { margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line2); font-size: 15px; overflow-wrap: anywhere; }
   .sr-pnotice.tone-green { border-color: var(--green); color: var(--green); }
   .sr-pnotice.tone-amber { border-color: var(--amber); color: var(--amber); }
+
+  /* Project code in the engineer's own language (js/native-draw.js): an editor for each file, the circuit in focus beside it, and under them the
+     tool a step opens (the finder, the binding, the cases, the walkthrough, the recording), each a flat toolbar over rows of code and values. */
+  .sr-nfile, .sr-npane { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); }
+  .sr-nfile > .sr-ncode { flex: 1 1 auto; background: var(--bg); }
+  .sr-ncode .ed-text textarea:focus-visible { outline: 0; }
+  .sr-ncode:focus-within { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 55%, transparent); }
+  .sr-ncode .ed-pc { background: color-mix(in srgb, var(--red) 20%, transparent); }
+  .sr-ncode .ed-gutter .ed-pc { box-shadow: inset 3px 0 var(--red); color: var(--ink); }
+  .sr-ncode .ed-line.ed-open { text-decoration: none; }
+  .sr-ncode .ed-gutter .ed-open { box-shadow: inset 3px 0 var(--amber); color: var(--ink); }
+  .sr-ncode mark { color: inherit; background: color-mix(in srgb, var(--amber) 30%, transparent); outline: 1px solid var(--amber); border-radius: 2px; }
+  /* A file to read: the code scrolls as one block, its gutter with it. */
+  .sr-output > .sr-nread { overflow: auto; grid-template-rows: auto; background: var(--ed-side); scrollbar-width: thin; }
+  .sr-nread .ed-text, .sr-nread .ed-gutter { overflow: visible; }
+  .sr-nread .ed-paint { position: static; width: auto; overflow: visible; }
+  .sr-npane > .sr-nbody { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .sr-nbody > .ed-note, .sr-native .wl-body > .ed-note { margin: 0; }
+  .sr-sep { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--line2); }
+  /* A row: what it is, then its values, on as many lines as they need. */
+  .sr-nlist { display: grid; align-content: start; min-width: 0; }
+  .sr-nrow { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 12px; width: 100%; min-width: 0; min-height: 30px; padding: 4px 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  .sr-nrow .ic { width: 15px; height: 15px; flex: none; color: var(--blue); }
+  .sr-nrow > b { font-weight: 600; }
+  .sr-nrow > :is(b, span, code, em) { min-width: 0; overflow-wrap: anywhere; }
+  .sr-nrow > span { color: var(--ink2); flex: 1 1 18ch; }
+  .sr-nrow > em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ink3); }
+  .sr-native :is(.sr-nrow, .sr-nsel, .sr-nalert, .sr-nask, .sr-nt, .sr-ndiff) code { font: 12px/1.5 var(--ed-font); overflow-wrap: anywhere; }
+  .sr-native .sr-nt code { overflow-wrap: normal; }
+  .sr-nrow:hover { background: var(--panel); }
+  .sr-nrow.on { background: var(--ed-selected); box-shadow: inset 3px 0 var(--blue); }
+  :is(.sr-nrow, .sr-nlink):focus-visible { outline: 1px solid var(--blue); outline-offset: -1px; }
+  .sr-nlink { display: inline; padding: 0; border: 0; background: none; color: var(--blue); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+  .sr-nlink:hover { text-decoration: underline; }
+  .sr-nlink.on { color: var(--ink); font-weight: 600; }
+  /* What the row selected takes, answers, asks for and changes. */
+  .sr-nsel { padding: 8px 12px 8px 39px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--ed-selected) 45%, transparent); min-width: 0; }
+  .sr-nsel .sr-nrow { padding-left: 0; border-bottom: 0; }
+  .sr-nsel > .sr-q, .sr-nbody > .sr-q, .sr-nrec .sr-q { margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+  :is(.sr-nbody > .sr-q, .sr-nrec .sr-q) { padding: 0 12px; }
+  :is(.sr-nsel, .sr-nask) > dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0; font-size: 13px; }
+  :is(.sr-nsel, .sr-nask) dt { color: var(--ink2); }
+  :is(.sr-nsel, .sr-nask) dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .sr-nfind { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 220px; min-width: 150px; max-width: 380px; }
+  .sr-nfind .ic { width: 15px; height: 15px; flex: none; color: var(--ink3); }
+  :is(.sr-nfind, .sr-npin) input, .sr-ncap { width: 100%; min-width: 0; font: 13px/1.4 var(--ed-font); color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 4px 8px; }
+  :is(.sr-nfind, .sr-npin) input:focus-visible, .sr-ncap:focus-visible { outline: 1px solid var(--blue); outline-offset: 0; }
+  .sr-npin { padding: 10px 12px; max-width: 420px; }
+  /* What stands in the way, its remedy beside it. */
+  .sr-nalert { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 7px 12px; font-size: 13px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--amber) 12%, var(--bg)); box-shadow: inset 3px 0 var(--amber); min-width: 0; }
+  .sr-nfile > .sr-nalert { border-top: 1px solid var(--line); border-bottom: 0; }
+  .sr-nalert .ic { width: 15px; height: 15px; flex: none; color: var(--amber); }
+  .sr-nalert > span { flex: 1 1 24ch; min-width: 0; color: var(--ink2); overflow-wrap: anywhere; }
+  .sr-nalert > b { overflow-wrap: anywhere; }
+  .sr-nalert .sr-cmd { margin-left: auto; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 45%, transparent); }
+  .sr-nnote { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
+  .sr-nnote .ic { width: 15px; height: 15px; flex: none; color: var(--blue); }
+  /* A change as the lines it writes, each beside the rule that wrote it. */
+  .sr-ndiff { min-width: 0; border-bottom: 1px solid var(--line); }
+  .sr-ndiff > .sr-strip-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 7px 12px; font-size: 13px; }
+  .sr-ndiff > .sr-strip-h .ic { width: 15px; height: 15px; color: var(--blue); }
+  .sr-ndiff > .sr-strip-h small { margin-left: auto; color: var(--ink2); font-weight: 400; }
+  .sr-ncodes { --accent-2: #c3abf8; --green-code: #7fd8c4; padding-bottom: 4px; min-width: 0; }
+  .sr-dl { display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, max-content); align-items: baseline; gap: 0 10px; padding: 0 12px; }
+  .sr-dl > i { font: 13px var(--ed-font); font-style: normal; color: var(--ink3); text-align: center; }
+  .sr-dl > code { white-space: pre-wrap; color: var(--ink); }
+  .sr-dl > small { color: var(--ink3); font-size: 11px; max-width: 34ch; overflow-wrap: anywhere; text-align: right; }
+  .sr-add { background: color-mix(in srgb, var(--green) 10%, transparent); }
+  .sr-add > i { color: var(--green); }
+  .sr-del { background: color-mix(in srgb, var(--red) 11%, transparent); }
+  .sr-del > i { color: var(--red); }
+  /* One live run, or one revision to publish, asked for and approved. */
+  .sr-nask { display: grid; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); background: var(--panel); box-shadow: inset 3px 0 var(--blue); min-width: 0; }
+  .sr-nask > b { font-size: 14px; overflow-wrap: anywhere; }
+  .sr-nask > small { color: var(--ink2); }
+  .sr-nask .act { height: 32px; padding: 0 12px; font-size: 13px; }
+  .sr-nt td .ic { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--ink3); }
+  .sr-nt { table-layout: auto; font-size: 13px; }
+  /* A step's mark stands beside its name, never over it. */
+  .sr-nt td:first-child:has(> .sr-nlink) { min-width: 21ch; }
+  .sr-nt :is(th, td) { padding: 5px 12px; }
+  .sr-nt th { white-space: nowrap; overflow-wrap: normal; }
+  .sr-nt tr.off { background: color-mix(in srgb, var(--red) 10%, transparent); }
+  .sr-nt tr.live { background: color-mix(in srgb, var(--blue) 9%, transparent); }
+  .sr-nt tr.here { background: var(--ed-selected); }
+  .sr-nbad { color: var(--red); }
+  /* The recording: one frame as it would be captured, and its chapters beside it. */
+  .sr-nrec { display: grid; grid-template-columns: minmax(200px, 38%) minmax(0, 1fr); gap: 12px; align-items: start; padding: 0 0 8px 12px; min-width: 0; }
+  .sr-nrec > div { min-width: 0; }
+  .sr-nframe { margin: 10px 0 0; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); overflow: hidden; min-width: 0; }
+  .sr-nframe-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 5px 8px; font-size: 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .sr-nframe .sr-nframe-code { position: static; width: auto; padding: 6px 8px; font-size: 11px; line-height: 17px; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sr-nframe-code .ed-line { min-height: 17px; width: auto; }
+  .sr-nframe > figcaption { padding: 6px 10px; text-align: center; font-size: 13px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); overflow-wrap: anywhere; }
+  .sr-nmask { padding: 0 6px; border-radius: 3px; font-size: 12px; color: var(--ink2); }
+  .sr-nmask.on { color: var(--ink3); background: repeating-linear-gradient(135deg, var(--line2) 0 5px, transparent 5px 10px); outline: 1px solid var(--line2); }
+  /* Every action and every clause stays in view however narrow its window: a toolbar takes another row, a clause another line. */
+  .sr-native .sr-cbar { flex-wrap: wrap; row-gap: 0; overflow: visible; }
+  .sr-native .sr-cbar > .sr-cbar-end { flex-wrap: wrap; flex: 0 1 auto; justify-content: flex-end; }
+  .sr-native .sr-scen :is(.gk-line, .gk-row) { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 6ch; text-indent: -6ch; }
+  .sr-native .wl-tabw { flex: none; max-width: 34ch; }
+  .sr-native .wl-tab small { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+  .sr-native .ed-folder.expanded .ic { transform: none; }
+  .sr-native .wl-body > .sr-strip { padding: 8px 12px; overflow: auto; }
+  /* Where the agent is acting, as it acts. */
+  .sr-native .is-agent { outline: 2px solid var(--violet, var(--blue)); outline-offset: 1px; }
+  @media (max-width: 900px) {
+    .sr-nrec { grid-template-columns: minmax(0, 1fr); padding-right: 12px; }
+    .sr-dl { grid-template-columns: 18px minmax(0, 1fr); }
+    .sr-dl > small { grid-column: 2; text-align: left; max-width: none; }
+  }
 }
 @keyframes sr-flow { to { stroke-dashoffset: -34; } }
 /* End of deterministic scenario resolution */
@@ -1998,11 +2122,6 @@
   .sr-ev-h b { flex: 1; }
   .sr-ev-h small { flex-basis: 100%; color: var(--ink2); }
   .sr-ev { margin-block: 10px; }
-  .sr-bar { display: grid; gap: 8px; grid-template-columns: 52px minmax(20px,1fr) auto; align-items: center; margin-block: 5px; }
-  .sr-bar i { width: var(--sr-w); background: var(--amber); height: 6px; border-radius: 4px; }
-  .sr-bar.tone-green i { background: var(--green); }
-  .sr-gainl { display: grid; gap: 5px; list-style: none; padding: 0; margin: 12px 0; }
-  .sr-gainl li { display: flex; align-items: center; gap: 5px; }
   .sr-ev pre { max-width: 100%; overflow: auto; }
   .sr-talk { display: grid; gap: 8px; grid-template-columns: minmax(0,1fr); }
   .sr-ask { width: 100%; resize: vertical; }

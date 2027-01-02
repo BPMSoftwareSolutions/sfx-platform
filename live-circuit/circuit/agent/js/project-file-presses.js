@@ -12,6 +12,7 @@ import { W } from './data.js';
 import { estateChoices, recordedDebugInput, repairEdit, repairWorkspace, rerunRepair } from './estate-project.js';
 import { foldEdits, projectChangeProblem, projectSaveProblem, readProjectCode } from './ide.js';
 import { bindPorts, compileSavedFeature, estateProviders } from './page-provider.js';
+import { nativeChanges, typedOf } from './native-project.js';
 import { DECLARED } from './project.js';
 import { buildChanges, portsWith, savedProjectInput, transformRequestOf } from './project-experience.js';
 import { bufferOf, openWorkspace } from './project-files.js';
@@ -30,6 +31,17 @@ const savesTo = (D) => D.savesTo ?? D.project.id;
 const kept = (id, what) => { try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.${what}`) ?? 'null'); } catch { return null; } };
 /** How many files this device has written and the project doesn't keep yet. @param {string} id */
 export const unkeptAt = (id) => Object.keys(kept(id, 'unkept') ?? {}).length;
+// @capability:open-native-project.v1 @scenario:edit-source @scenario:return-unsaved
+/** What this device had no room for stands on the page alone. @type {Map<string, Record<string, string>>} */
+const typing = new Map();
+/** What is typed in a project of the engineer's own and not saved, by file: this device keeps it until they save it. @param {string} id @returns {Record<string, string>} */
+export const typedAt = (id) => typing.get(id) ?? kept(id, 'typed') ?? {};
+/** @param {string} id @param {Record<string, string>} files */
+function setTyped(id, files) {
+  const text = JSON.stringify(files), key = `sfx.project.${id}.typed`;
+  if (text === JSON.stringify(typedAt(id))) return;
+  try { if (text === '{}') localStorage.removeItem(key); else localStorage.setItem(key, text); typing.delete(id); } catch { typing.set(id, files); }
+}
 const OPEN = { wrong: null, view: null, saved: null, left: null, reads: null, chosen: null, pinned: null, calls: [] };
 
 /** @param {any} on the page: what is on its screen (`now`), and what it reads, runs, holds and draws with */
@@ -173,11 +185,13 @@ export function projectFilePresses(on) {
     const id = on.now()?.S.ide?.project, one = on.born().get(id);
     if (id && !onWay.has(id)) void (one?.code ? on.makeAgain(one.asked, id) : keepWritten(id));
   }
-  /** Every file Build keeps for a live project that a press changed, kept as any written file is, so a reload reopens it where it was. Opening it
-   * keeps nothing, and neither does the design's replay. @param {any} D @param {any} s */
+  /** Every file Build keeps for a live project that a press changed, kept as any written file is, so a reload reopens it where it was. A project
+   * in the engineer's own language keeps only what they saved. Opening it keeps nothing, and neither does the design's replay.
+   * @param {any} D @param {any} s */
   function keepBuild(D, s) {
-    if (!s.build || !D.takes) return;
-    const { kept, changed } = buildChanges(D, s, D.keptBuild ?? null), id = savesTo(D);
+    if (!(s.build || s.nat) || !D.takes) return;
+    const { kept, changed } = (s.nat ? nativeChanges : buildChanges)(D, s, D.keptBuild ?? null), id = savesTo(D);
+    if (s.nat) setTyped(id, typedOf(D, s));
     D.keptBuild = kept;
     if (!Object.keys(changed).length) return;
     setUnkept(id, { ...unkeptOf(id), ...changed });

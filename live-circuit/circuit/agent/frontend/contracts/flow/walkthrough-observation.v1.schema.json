@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/walkthrough-observation.v1.json",
+ "title": "What the screen showed",
+ "description": "The page walker’s answer to one step: what was expected beside what the screen showed. Where they differ the walkthrough stops there, before the step’s own keeping press.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "walkthrough",
+  "step",
+  "expected",
+  "observed",
+  "holds"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walkthrough-observation.v1"
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough, by its id."
+  },
+  "step": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The step, by its id."
+  },
+  "expected": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The value the step expected."
+  },
+  "observed": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "The value the screen showed."
+  },
+  "holds": {
+   "type": "boolean",
+   "description": "Whether they are the same."
+  }
+ }
+}

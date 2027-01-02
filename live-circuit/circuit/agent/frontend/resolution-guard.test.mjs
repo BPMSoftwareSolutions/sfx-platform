@@ -13,8 +13,9 @@ import { bundle } from './resolution-design.mjs';
 const D = bundle(), R = ctx(D);
 const AGENT = new URL('../', import.meta.url);
 /** The modules the guard reads: Project code's resolution, its editor and workspace, the engine's experience reader, and the consumers that
- * draw its experience: the console's layout (each scenario's chip and the assembly), the IDE, the project's scenarios, Build, Edit and Prove. */
-const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js', '../sej/js/visual.js', '../console-layout.js', 'js/ide.js', 'js/scenarios.js', 'js/build.js', 'js/language.js', 'js/prove.js'];
+ * draw its experience: the console's layout (each scenario's chip and the assembly), the IDE, the project's scenarios, Build, Edit, Prove and
+ * the workspace in the engineer's own language. */
+const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js', '../sej/js/visual.js', '../console-layout.js', 'js/ide.js', 'js/scenarios.js', 'js/build.js', 'js/language.js', 'js/prove.js', 'js/native.js', 'js/native-walk.js', 'js/native-draw.js'];
 /** The IDE still names its glyphs by the sprite, not by a role in glyphs.json: the glyph rule holds every other module, and the IDE once its
  * glyphs are roles. */
 const GLYPHED = MODULES.filter((f) => f !== 'js/ide.js');
@@ -71,8 +72,9 @@ function ownNames() {
   const circuit = JSON.parse(fs.readFileSync(new URL('../console/contracts/circuit.schema.json', AGENT), 'utf8'));
   const lights = /cm-lt-\(([a-z|]+)\)/.exec(circuit.$defs.drawing.properties.lights.items.properties.values.pattern);
   assert.ok(lights, 'the console\'s circuit contract fixes the phases a part is lit in');
-  const clicks = Object.values(D.scenes).flatMap((/** @type {any} */ sc) => sc.chapters.flatMap((/** @type {any} */ ch) => ch.beats.flatMap((/** @type {any} */ b) => b.do ?? [])))
-    .map((/** @type {any} */ d) => d.click).filter((/** @type {any} */ c) => typeof c === 'string' && c.startsWith('build:'))
+  const pressed = Object.values(D.scenes).flatMap((/** @type {any} */ sc) => sc.chapters.flatMap((/** @type {any} */ ch) => ch.beats.flatMap((/** @type {any} */ b) => b.do ?? [])))
+    .map((/** @type {any} */ d) => d.click).filter((/** @type {any} */ c) => typeof c === 'string');
+  const clicks = pressed.filter((/** @type {string} */ c) => c.startsWith('build:'))
     // A part a scene clicks is pressed as the page presses it (resolution-view.js press): the circuit's fixtures part runs every fixture.
     .map((/** @type {string} */ c) => (c === 'build:part:fixtures' ? 'run-fixtures' : c.slice(6).split(':')[0]));
   return {
@@ -80,6 +82,9 @@ function ownNames() {
     // press that runs a provider waits on, by the id the needs data fixes for it (a need may share a scenario's name, as generate-fixtures
     // does). Its toolbar holds no tiles since the design's 1e3cfd13, so no kind of a tile's is its own.
     'js/build.js': new Set([...clicks, ...D.needs.map((/** @type {any} */ n) => n.id)]),
+    // The native workspace's own: each press by the name its scenes press (a press may share a scenario's name, as keep-native does), and the
+    // need each press waits on, as Build's.
+    'js/native.js': new Set([...pressed.filter((/** @type {string} */ c) => c.startsWith('nat:')).map((/** @type {string} */ c) => c.slice(4).split(':')[0]), ...D.needs.map((/** @type {any} */ n) => n.id)]),
     // The console's parts: each drawn by its kind, as each view tones the kinds it draws (console/data/views.json), and lit in a phase its
     // circuit contract fixes.
     '../console-layout.js': new Set([...Object.values(consoleViews.tones).flatMap((t) => Object.keys(t)), ...lights[1].split('|')]),

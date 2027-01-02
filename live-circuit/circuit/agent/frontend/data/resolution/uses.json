@@ -55,6 +55,60 @@
    "scene": "debug",
    "title": "Debug a failing scenario and verify a fix",
    "intent": "Reproduce an unexpected result, locate the first divergence in the circuit and source, inspect and apply the agent’s proposed fix in isolation, then rerun the unchanged case and all affected checks."
+  },
+  {
+   "id": "start",
+   "title": "Open a project in your own language",
+   "intent": "The engineer opens a project they already have or writes a new one from a template, in Java, C#, Node or Python. The language service reads each file’s namespace, imports and dependencies, an unsaved edit is still there when they come back to it, and a circuit written in their language opens read-only, apart from the source they edit.",
+   "scene": "start"
+  },
+  {
+   "id": "discover",
+   "title": "Find a capability from your code",
+   "intent": "The engineer types what they need where the call goes. The capability finder searches the SEJ open here, their other projects, the API catalogue and the estate, and tells two matches with the same name apart by identity and version. They read its authority, providers and a real usage before choosing it, then look for cloud work the same way.",
+   "scene": "discover"
+  },
+  {
+   "id": "integrate",
+   "title": "Call a capability from your code",
+   "intent": "The binding generator shows every line it would write before it writes one, and what stands in the way: a client library the project doesn’t declare and an authority it doesn’t hold. The engineer fixes both, inserts the call, takes it back out and puts it in again with nothing written twice. Then they follow it to its source, contract and circuit, and stay on their version when a newer one changes the contract.",
+   "scene": "integrate"
+  },
+  {
+   "id": "run",
+   "title": "Build, run and debug your own application",
+   "intent": "The project builder builds the engineer’s own client and the scenario runner runs its cases on recorded answers. A case the client has no code for stops on the engineer’s own line, and stepping into the call opens the condition in the circuit that decided it. They handle it and run it again, then ask for one live test, which runs only once they’ve approved exactly that run.",
+   "scene": "run"
+  },
+  {
+   "id": "contribute",
+   "title": "Turn your own rule into a capability",
+   "intent": "The engineer writes a rule in their own language and tries the closest capability on their cases before extracting anything. The rule reader reads each branch into SEJ, marks the exact range it can’t read and counts what’s left. Once they rewrite that branch, their code, the canonical feature, the SEJ and the circuit describe one rule, and a statement that decides nothing stays in their method.",
+   "scene": "contribute"
+  },
+  {
+   "id": "release",
+   "title": "Verify your rule and publish it",
+   "intent": "The result comparer runs the engineer’s method and the circuit side by side on every case and at every boundary no case holds. When the two part, the case is kept so every later revision runs it. Publishing is blocked while the revision on screen isn’t the one that was verified, and the engineer approves exactly one revision, by digest, before anything is stored.",
+   "scene": "release"
+  },
+  {
+   "id": "reuse",
+   "title": "Use it again in another project",
+   "intent": "An engineer in a second project, in another language, finds the published capability from their own code, pins its version and inserts its typed call. Both cases run on recorded answers and trace to the revision that was published, with no live run. The same capability’s call is written for the other languages too.",
+   "scene": "reuse"
+  },
+  {
+   "id": "direct",
+   "title": "Watch the agent do it, and direct it",
+   "intent": "The engineer asks for a walkthrough and chooses how much the agent does: show me, teach me, assist me or do it for me. They approve what it may press before it presses anything. Each step shows what was expected beside what the screen shows, they can pause, step, cancel, resume or take over at any point, and a field that doesn’t hold what was typed stops it before anything is saved.",
+   "scene": "direct"
+  },
+  {
+   "id": "record",
+   "title": "Record the walkthrough and review it",
+   "intent": "The engineer asks for a recording, chooses what it captures and sees what’s masked before the first frame. A refused request and a broken capture each keep what was done and offer the way on. Each step is a chapter with its caption, a chapter opens the evidence of its run, playing it back runs nothing, and the video is exported to their own machine for them to publish.",
+   "scene": "record"
   }
  ]
 }

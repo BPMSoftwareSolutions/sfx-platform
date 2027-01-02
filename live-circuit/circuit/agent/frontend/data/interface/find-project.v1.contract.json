@@ -33,6 +33,7 @@
    ],
    "serves": [
     "group-by-kind",
+    "group-by-language",
     "place-older",
     "search-projects",
     "keep-tests-apart",

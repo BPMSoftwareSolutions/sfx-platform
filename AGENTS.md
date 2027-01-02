@@ -250,6 +250,14 @@ through the declarations that provide it and their results. Never require a sepa
   agent and its models included, holds a consumer contract. Each scene's steps are the scenarios of its own `.feature`
   file, captioned from them with their providers named and every clause shown on the screen; the feature settles every
   question. The view state is `agent/js/resolution-view.js`, replayed by `agent/frontend/resolution.test.mjs`.
+- An engineer also starts a project in the language they know, Java, C#, Node or Python
+  ([guide](docs/frontend-kernel/own-language.md)). Nine scenes hold it (`start`, `discover`, `integrate`, `run`, `contribute`,
+  `release`, `reuse`, `direct` and `record`), one canonical feature each. The workspace is `agent/js/native.js`,
+  `native-walk.js` and `native-draw.js`, pure, and a project of the engineer's own is `native-project.js`. A language is a
+  template, a binding and a row of `native.json`, never code. The `nat:` and `nat-` hooks are fixed, because people, keys and
+  the page walker share them. Each scenario is linked above the branch that answers it. A press whose provider isn't served
+  names its need, and the replay's example never reaches a project. A live run and a publication are each approved apart, for
+  one exact revision, by the signed-in engineer and never by an agent. `native-project.test.mjs` holds what must never happen.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the
   console's evidence model. Its spec reveals, findings, strips, fixture runs, the repair agent's dock and splitters

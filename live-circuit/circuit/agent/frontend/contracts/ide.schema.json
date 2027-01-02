@@ -227,13 +227,17 @@
      "additionalProperties": false,
      "required": [
       "software",
+      "language",
       "repository",
       "estate",
       "run",
       "empty"
      ],
-     "description": "Each start, in the order offered: what it is called, its glyph, where it opens and what it is.",
+     "description": "Each start, in the order offered: what it is called, its glyph, where it opens and what it is. A language’s words name it where {language} stands, once for each a project can start in.",
      "properties": {
+      "language": {
+       "$ref": "#/properties/projects/properties/start/properties/software"
+      },
       "estate": {
        "$ref": "#/properties/projects/properties/start/properties/software"
       },
@@ -671,6 +675,7 @@
       "noMatch",
       "clear",
       "other",
+      "language",
       "tests",
       "archived",
       "show",
@@ -717,6 +722,9 @@
        "$ref": "#/$defs/words"
       },
       "other": {
+       "$ref": "#/$defs/words"
+      },
+      "language": {
        "$ref": "#/$defs/words"
       },
       "tests": {

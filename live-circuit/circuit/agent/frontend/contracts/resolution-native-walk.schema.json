@@ -1,0 +1,331 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-native-walk.json",
+ "title": "A walkthrough the agent makes through the workspace’s own hooks",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "id",
+  "window",
+  "project",
+  "type",
+  "press",
+  "hold",
+  "status",
+  "says",
+  "by",
+  "modes",
+  "scope",
+  "steps"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "window": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "project": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[A-Za-z0-9-]{1,80}$"
+  },
+  "type": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "press": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "hold": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "status": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80,
+    "pattern": "^[a-z][a-z0-9-]*$"
+   }
+  },
+  "says": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   }
+  },
+  "by": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "agent",
+    "engineer"
+   ],
+   "properties": {
+    "agent": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "engineer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    }
+   }
+  },
+  "modes": {
+   "type": "array",
+   "minItems": 4,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "glyph",
+     "about",
+     "plays",
+     "teaches"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "glyph": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+     },
+     "plays": {
+      "type": "boolean"
+     },
+     "teaches": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "scope": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "allows",
+    "never"
+   ],
+   "properties": {
+    "allows": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     }
+    },
+    "never": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     }
+    }
+   }
+  },
+  "steps": {
+   "type": "array",
+   "minItems": 3,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "says",
+     "seconds",
+     "does",
+     "expects"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+     },
+     "seconds": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "does": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "oneOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "press"
+         ],
+         "properties": {
+          "press": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "type",
+          "text"
+         ],
+         "properties": {
+          "type": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 80,
+           "pattern": "^input:nat-[a-z]+$"
+          },
+          "text": {
+           "type": "string",
+           "minLength": 1
+          },
+          "after": {
+           "type": "string",
+           "minLength": 1
+          },
+          "lands": {
+           "type": "string",
+           "minLength": 1,
+           "description": "What the field holds once the agent has typed, where it isn’t what was typed."
+          }
+         }
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "keeps",
+          "press"
+         ],
+         "properties": {
+          "keeps": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "fact",
+            "value",
+            "field",
+            "window"
+           ],
+           "properties": {
+            "fact": {
+             "type": "string",
+             "minLength": 1
+            },
+            "value": {
+             "type": "string",
+             "minLength": 1
+            },
+            "field": {
+             "type": "string",
+             "minLength": 1
+            },
+            "window": {
+             "type": "string",
+             "minLength": 1,
+             "description": "The tool window that holds the field, brought to the front for the engineer who takes over."
+            }
+           }
+          },
+          "press": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        }
+       ]
+      }
+     },
+     "expects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "fact",
+       "value"
+      ],
+      "properties": {
+       "fact": {
+        "type": "string",
+        "minLength": 1
+       },
+       "value": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     },
+     "evidence": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

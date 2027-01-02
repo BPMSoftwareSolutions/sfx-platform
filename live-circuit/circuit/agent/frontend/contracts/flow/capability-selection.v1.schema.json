@@ -1,0 +1,163 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/capability-selection.v1.json",
+ "title": "The capability chosen",
+ "description": "Where a search ends: SELECTED with one identity at one version and revision, UNMATCHED, or UNAVAILABLE naming the source. Choosing writes nothing to the project.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "from",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "capability-selection.v1"
+  },
+  "status": {
+   "enum": [
+    "SELECTED",
+    "UNMATCHED",
+    "UNAVAILABLE"
+   ],
+   "description": "SELECTED: The engineer chose one capability at one version. UNMATCHED: No capability does what they asked for. UNAVAILABLE: A source couldn’t be searched. The answer names it."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "version": {
+   "type": "string",
+   "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$",
+   "description": "The version chosen."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The exact revision, by digest."
+  },
+  "from": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contract",
+    "digest"
+   ],
+   "properties": {
+    "contract": {
+     "const": "capability-candidates.v1"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "description": "The matches it was chosen from, by digest."
+  },
+  "refused": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "check",
+    "says"
+   ],
+   "properties": {
+    "check": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,79}$",
+     "description": "What didn’t hold."
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Why, in one sentence."
+    }
+   },
+   "description": "What stopped it, when it didn’t succeed."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each pair of values compared, one beside the other."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each line, mark or chapter written where it belongs."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each name, type or contract checked."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each step followed to the revision or the source it came from."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each case that reached its expected outcome."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each document kept by digest."
+    }
+   },
+   "description": "What the scene handled, read from its own record: the Saves tile’s counts."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "SELECTED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "capability",
+     "version",
+     "revision",
+     "from"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "enum": [
+       "UNAVAILABLE"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "refused"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/rule-extraction-result.v1.json",
+ "title": "Where extracting a rule ends",
+ "description": "The rule reader’s answer: EXTRACTED once every branch is in SEJ and every other statement is listed as staying in the method, or UNREAD naming the range that couldn’t be read and why.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "capability",
+  "reading",
+  "handled"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "rule-extraction-result.v1"
+  },
+  "status": {
+   "enum": [
+    "EXTRACTED",
+    "UNREAD"
+   ],
+   "description": "EXTRACTED: Every branch is in SEJ and every other statement is listed as staying in the method. UNREAD: A branch can’t be read yet. The answer names its range and why."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The SEJ extracted, by digest."
+  },
+  "reading": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contract",
+    "digest"
+   ],
+   "properties": {
+    "contract": {
+     "const": "rule-reading.v1"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "description": "The reading it rests on, by digest."
+  },
+  "native": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The statements that stay in the method."
+  },
+  "unread": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The ranges that couldn’t be read."
+  },
+  "refused": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "check",
+    "says"
+   ],
+   "properties": {
+    "check": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,79}$",
+     "description": "What didn’t hold."
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Why, in one sentence."
+    }
+   },
+   "description": "What stopped it, when it didn’t succeed."
+  },
+  "handled": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "compared",
+    "placed",
+    "checked",
+    "traced",
+    "proved",
+    "stored"
+   ],
+   "properties": {
+    "compared": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each pair of values compared, one beside the other."
+    },
+    "placed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each line, mark or chapter written where it belongs."
+    },
+    "checked": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each name, type or contract checked."
+    },
+    "traced": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each step followed to the revision or the source it came from."
+    },
+    "proved": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each case that reached its expected outcome."
+    },
+    "stored": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Each document kept by digest."
+    }
+   },
+   "description": "What the scene handled, read from its own record: the Saves tile’s counts."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "EXTRACTED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "capability",
+     "revision",
+     "reading",
+     "native",
+     "unread"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "enum": [
+       "UNREAD"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "refused"
+    ]
+   }
+  }
+ ]
+}

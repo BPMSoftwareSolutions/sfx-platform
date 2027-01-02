@@ -14,6 +14,7 @@ import { icon } from '../../workbench/js/lens.js';
 import { problems } from '../../contract-check.js';
 import { contracts as held, W as A } from './data.js';
 import { buildsHtml } from './project-builds.js';
+import { nativeLanguages } from './native-project.js';
 import { MAKER, alikeHtml, listTargets, projectListHtml, sourceOf } from './project-list.js';
 import { resolutionPage } from './resolution-view.js';
 
@@ -177,9 +178,14 @@ export function ideChoose(D, S) {
 /** What a project is kept with: the engineer's work, or the tests. An agent's is a test unless it says otherwise. */
 const PURPOSES = ['work', 'test'];
 const purposeOf = (/** @type {any} */ f) => (PURPOSES.includes(f?.purpose) ? f.purpose : MAKER === 'agent' ? 'test' : 'work');
+// @capability:start-project.v1 @scenario:start-language
+/** The languages a project can start in, each by its id. @type {Map<string, { id: string, word: string }>} */
+const LANGUAGES = new Map(nativeLanguages().map((l) => [l.id, l]));
 /** The starts New project offers, in order (start-project.v1.feature): new software only where Build draws a project of the engineer's
- * own, then a public GitHub repository, estate capabilities, a run, then empty. @param {any} D */
-const startsOf = (D) => ['software', 'repository', 'estate', 'run', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
+ * own, then each language a project can start in, a public GitHub repository, estate capabilities, a run, then empty. @param {any} D */
+const startsOf = (D) => ['software', ...LANGUAGES.keys(), 'repository', 'estate', 'run', 'empty'].filter((id) => id !== 'software' || D.sejOffered);
+/** A start as New project says it: a language by its own name, over the words every language shares. @param {any} W @param {string} id */
+const startWords = (W, id) => { const l = LANGUAGES.get(id); return l ? { ...W.start.language, word: fill(W.start.language.word, { language: l.word }), about: fill(W.start.language.about, { language: l.word }) } : W.start[id]; };
 /** A pasted Explorer link supplies only the ID. The active workspace supplies the run, including its capability and namespace.
  * @param {any} f */
 function runEntered(f) {
@@ -220,7 +226,9 @@ export function startRequest(D, S) {
   if (startWaits(D, S) !== null) return null;
   const f = S.form ?? {}, start = startOf(D, S);
   const capabilities = start === 'estate' ? picked(D, f).map((/** @type {any} */ c) => c.pin) : [];
-  const asked = { name: String(f.projectName ?? '').trim() || null, start, capabilities, interface: start === 'software' ? f.sejReach : runUi(D, f) ? 'ui' : null,
+  // A language writes the first files of a project that starts with none.
+  const language = LANGUAGES.has(/** @type {string} */ (start)) ? start : null;
+  const asked = { name: String(f.projectName ?? '').trim() || null, start: language ? 'empty' : start, language, capabilities, interface: start === 'software' ? f.sejReach : runUi(D, f) ? 'ui' : null,
     repository: start === 'repository' ? String(f.repoUrl).trim() : null, run: start === 'run' ? runEntered(f) : null };
   return { ...asked, source: sourceOf(asked), purpose: purposeOf(f), maker: MAKER };
 }
@@ -264,11 +272,11 @@ function newProjectHtml(D, S) {
   const busy = D.making === true || !!gh.busy, off = busy ? ' disabled' : '', again = typeof D.making === 'string', waits = startWaits(D, S);
   const name = `<label class="fk-ns-name"><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(f.projectName ?? '')}" placeholder="${esc(start === 'repository' ? W.named : W.name)}" aria-label="${esc(W.name)}"${off}></label>`;
   // What it would start from, while that is typed or chosen: a project of the engineer's that started from it is shown under the name.
-  const source = sourceOf({ start, repository: f.repoUrl, run: runEntered(f), capabilities: picked(D, f).map((/** @type {any} */ c) => c.pin) });
+  const source = sourceOf({ start: LANGUAGES.has(start ?? '') ? 'empty' : start, language: LANGUAGES.has(start ?? '') ? start : null, repository: f.repoUrl, run: runEntered(f), capabilities: picked(D, f).map((/** @type {any} */ c) => c.pin) });
   const alike = busy ? '' : alikeHtml(D.places?.projects ?? [], f, source);
   const kept = `<div class="fk-ns-more"><span>${esc(W.purpose.label)}</span><span class="seg" role="radiogroup" aria-label="${esc(W.purpose.label)}">${PURPOSES.map((id) => `<button type="button" class="seg-b${purposeOf(f) === id ? ' on' : ''}" data-t="purpose:${id}" role="radio" aria-checked="${purposeOf(f) === id}"${id === 'test' ? ` title="${esc(W.purpose.testAbout)}"` : ''}${off}>${icon(id === 'test' ? 'flask' : 'folder')}<span>${esc(W.purpose[id])}</span></button>`).join('')}</span></div>`;
   const opts = startsOf(D).map((id) => {
-    const o = id === 'run' && runUi(D, f) ? { ...W.start.run, opens: W.start.software.opens } : W.start[id], on = start === id;
+    const o = id === 'run' && runUi(D, f) ? { ...W.start.run, opens: W.start.software.opens } : startWords(W, id), on = start === id;
     return `<button type="button" class="fk-ns-o${on ? ' on' : ''}" data-t="start:${id}" role="radio" aria-checked="${on}" title="${esc(o.about)}"${off}>${icon(o.glyph)}<span class="fk-ns-w">${esc(o.word)}</span><small>${esc(o.opens)}</small></button>`;
   }).join('');
   const starts = `<div class="fk-ns-s" role="radiogroup" aria-label="${esc(W.starts)}"><span class="fk-ns-l">${esc(W.starts)}</span>${opts}</div>`;
@@ -282,7 +290,7 @@ function newProjectHtml(D, S) {
         ? `<div class="fk-ns-more fk-ns-repo">${field('runId', W.runId)}${D.sejOffered
           ? `<label class="fk-ns-reuse"><input type="checkbox" data-form="runUi"${f.runUi === true ? ' checked' : ''}${off}>${esc(W.runUi)}</label>` : ''}</div>`
         : '';
-  const note = start ? `<p class="fk-ns-note">${esc(runUi(D, f) ? W.runUiAbout : W.start[start].about)}</p>` : '';
+  const note = start ? `<p class="fk-ns-note">${esc(runUi(D, f) ? W.runUiAbout : startWords(W, start).about)}</p>` : '';
   const go = `<div class="fk-ns-go">${btn('project:create', `${icon('plus')}<span>${esc(again ? W.again : W.create)}</span>`, 'act primary', '', busy || waits !== null)}${waits ? `<small class="fk-waits">${esc(fill(W.waits.said, { what: waits }))}</small>` : ''}</div>`;
   const making = D.making === true ? `<p class="ed-note" role="status">${icon('stopwatch')}<span>${esc(D.makingSays || W.creating)}</span></p>`
     : again ? `<p class="ed-note is-red" role="alert">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';

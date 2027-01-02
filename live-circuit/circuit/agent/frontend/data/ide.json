@@ -52,6 +52,12 @@
     "opens": "Opens in Build",
     "about": "Build software its user reaches by a command line, a user interface, an API or an agent."
    },
+   "language": {
+    "word": "{language}",
+    "glyph": "braces",
+    "opens": "Opens in the code workspace",
+    "about": "Start in the language you already use. A small {language} project is written for you, and every file is yours to change."
+   },
    "repository": {
     "word": "A GitHub repository",
     "glyph": "download",
@@ -476,6 +482,7 @@
    "noMatch": "No project holds every word of “{search}”.",
    "clear": "Show every project",
    "other": "Projects",
+   "language": "In your own language",
    "tests": "Test projects",
    "archived": "Archived",
    "show": "Show {group}",

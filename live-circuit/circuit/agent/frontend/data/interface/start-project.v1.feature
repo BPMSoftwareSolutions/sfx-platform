@@ -4,7 +4,7 @@ Feature: Start a project in Project code
   I want one way to start a project, saying what it starts from
   So that I know what I am making before I press Create, and where it opens.
 
-  Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Estate capabilities converts the ones I select, and those they call, into one project that keeps their Gherkin, SEJ and fixtures. A run converts every estate capability its kept evidence reached the same way, and the project records the run. Create says what it waits for. Each project keeps what it starts from, whether it is work or a test and who made it, and an agent opens its test again before it makes another. Identity issues the project ID. If creation fails I can see why and try again with my choices intact.
+  Project code lists my projects beside New project. New software opens in Build with its manifest. A GitHub repository opens in Transform at its commit. Empty opens in Transform for code I bring from a conversation. Java, C#, Node and Python each write a small project of their own, and it opens in the code workspace. Estate capabilities converts the ones I select, and those they call, into one project that keeps their Gherkin, SEJ and fixtures. A run converts every estate capability its kept evidence reached the same way, and the project records the run. Create says what it waits for. Each project keeps what it starts from, whether it is work or a test and who made it, and an agent opens its test again before it makes another. Identity issues the project ID. If creation fails I can see why and try again with my choices intact.
 
   Background:
     Given the input project-start-request.v1
@@ -15,13 +15,14 @@ Feature: Start a project in Project code
       | interface    | string            | How users reach new software, ui for a run with a user interface, or null.                         | {"type":["string","null"],"enum":["cli","ui","api","agent",null]}                                                          |
       | repository   | string            | The public GitHub repository's address, at a full commit if given; null for any other start.       | {"type":["string","null"],"maxLength":300}                                                                                 |
       | run          | string            | The run ID entered or read from an Explorer link, or null for any other start.                     | {"type":["string","null"],"pattern":"^[A-Za-z0-9-]{8,80}$"}                                                                |
+      | language     | string (optional) | The language its first files are written in, or null for a project that starts with none.          | {"type":["string","null"],"enum":["java","csharp","node","python",null]}                                                   |
       | source       | string (optional) | What it would start from, as the project keeps it: a repository, a run, its capabilities, or null. | {"type":["string","null"],"maxLength":400}                                                                                 |
       | purpose      | string (optional) | Whether the project is my work or a test. Work when it isn’t said.                                 | {"type":"string","enum":["work","test"]}                                                                                   |
       | maker        | string (optional) | Whether a person or an agent makes it. A person when it isn’t said.                                | {"type":"string","enum":["person","agent"]}                                                                                |
     When Start a project in Project code: make the project the form says, from what it starts from, and open it where that start opens.
     Then it ends at one of its outcomes in project-start-result.v1
       | outcome  | classification | what it means                                                                                               | decided by                 |
-      | OPENED   | success        | Identity made the project and it opened in Build, Transform or the debugger.                                | ended.status is "OPENED"   |
+      | OPENED   | success        | Identity made the project and it opened in Build, Transform, the code workspace or the debugger.            | ended.status is "OPENED"   |
       | REOPENED | success        | An agent’s test project that starts the same way was already there. It opened, and none was made.           | ended.status is "REOPENED" |
       | REFUSED  | failure        | The project couldn't be made or read. Say why in New project, keep what was typed, and offer Make it again. | ended.status is "REFUSED"  |
     And it calls its providers
@@ -204,6 +205,13 @@ Feature: Start a project in Project code
     When the engineer presses Create
     Then identity makes the project, and it opens in Transform for code brought from a conversation
 
+  @scenario:start-language @providers:ide-js,arrange-agent-conversation
+  Scenario: Start in the language I already use
+    Given I have named a new project and chosen Java, C#, Node or Python
+    When I press Create
+    Then identity makes the project, and its first files are written in that language
+    And it opens in the code workspace on its main file
+
   @scenario:record-purpose @providers:ide-js,arrange-agent-conversation,arrange-my-projects
   Scenario: A project records what it is for
     Given I have named a new project and chosen what it starts from
@@ -247,7 +255,7 @@ Feature: Start a project in Project code
     And what I typed stays in the form
     And no project is made
 
-    #@map form.asked = {contractId:"project-start-request.v1",name:name,start:start,capabilities:capabilities,interface:interface,repository:repository,run:run,source:source,purpose:purpose,maker:maker}
+    #@map form.asked = {contractId:"project-start-request.v1",name:name,start:start,capabilities:capabilities,interface:interface,repository:repository,run:run,language:language,source:source,purpose:purpose,maker:maker}
     #@rule look = {looks:if(and(equals(type(form.says),"null"),equals(purpose,"test"),equals(maker,"agent")),"YES","NO")}
     #@map tests.start = start
     #@rule begin.again = find(if(equals(type(tests.projects),"array"),tests.projects,[]),t,and(equals(t.start,start),equals(t.source,source)))
@@ -285,14 +293,14 @@ Feature: Start a project in Project code
     #@map saved.project = make.project
     #@map listed.project = make.project
     #@rule came.stopped = find([ready.stopped,made.stopped,keep.code,saved.code,if(equals(saved.same,"NO"),if(equals(start,"repository"),"GITHUB_CHANGED","ESTATE_PROJECT_CHANGED"),null),listed.code,if(and(equals(start,"repository"),equals(listed.listed,"NO")),"PROJECT_NOT_LISTED",null)],x,equals(type(x),"string"))
-    #@rule came.place = if(or(equals(start,"software"),equals(type(interface),"string")),"build",if(or(equals(start,"estate"),equals(start,"run")),"debugger","transform"))
+    #@rule came.place = if(or(equals(start,"software"),equals(type(interface),"string")),"build",if(or(equals(start,"estate"),equals(start,"run")),"debugger",if(equals(type(language),"string"),"code","transform")))
     #@rule came = {stopped:stopped,project:if(equals(type(begin.opens),"string"),begin.opens,if(equals(type(made.stopped),"string"),null,make.project)),opens:if(or(equals(type(stopped),"string"),equals(type(begin.opens),"string")),null,place),notes:if(and(equals(type(stopped),"null"),equals(type(begin.opens),"null")),"YES","NO")}
     #@map opened.project = if(equals(type(begin.opens),"string"),begin.opens,make.project)
     #@map opened.stopped = came.stopped
     #@map noted.projects = [make.project]
     #@map noted.change = merge({start:start,purpose:if(equals(type(purpose),"string"),purpose,"work"),maker:if(equals(type(maker),"string"),maker,"person")},if(equals(type(source),"string"),{source:source},{}))
     #@rule ended = {contractId:"project-start-result.v1",status:if(equals(type(came.stopped),"string"),"REFUSED",if(equals(type(begin.opens),"string"),"REOPENED","OPENED")),project:came.project,opens:came.opens,code:came.stopped,noted:if(equals(came.notes,"NO"),null,if(equals(noted.status,"KEPT"),"YES","NO"))}
-    #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","project","opens","code","noted"],"properties":{"contractId":{"const":"project-start-result.v1"},"status":{"type":"string","enum":["OPENED","REOPENED","REFUSED"]},"project":{"type":["string","null"],"minLength":1},"opens":{"enum":["build","transform","debugger",null]},"code":{"type":["string","null"],"minLength":1},"noted":{"enum":["YES","NO",null]}}}
+    #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","project","opens","code","noted"],"properties":{"contractId":{"const":"project-start-result.v1"},"status":{"type":"string","enum":["OPENED","REOPENED","REFUSED"]},"project":{"type":["string","null"],"minLength":1},"opens":{"enum":["build","transform","debugger","code",null]},"code":{"type":["string","null"],"minLength":1},"noted":{"enum":["YES","NO",null]}}}
     #@case {"label":"A run that isn’t there","given":{"name":"Start check","start":"run","capabilities":[],"interface":null,"repository":null,"run":"00000000-0000-4000-8000-000000000000"},"answers":{"form":{"says":null},"tests":null,"reached":{"code":"HTTP_404"},"choose":null,"convert":null,"index":null,"read":null,"file":null,"make":null,"keep":null,"saved":null,"listed":null,"opened":null,"noted":null},"outcome":"REFUSED","check":{"code":"HTTP_404","noted":null,"opens":null,"project":null,"status":"REFUSED"}}
     #@case {"label":"An address with no repository","given":{"name":"Start check","start":"repository","capabilities":[],"interface":null,"repository":"https://github.com/jonschlinkert","run":null},"answers":{"form":{"says":null},"tests":null,"reached":null,"choose":null,"convert":null,"index":{"code":null,"unpublished":[]},"read":{"code":"GITHUB_URL"},"file":null,"make":null,"keep":null,"saved":null,"listed":null,"opened":null,"noted":null},"outcome":"REFUSED","check":{"code":"GITHUB_URL","noted":null,"opens":null,"project":null,"status":"REFUSED"}}
     #@case {"label":"New software opens in Build","given":{"name":"Start check · software","start":"software","capabilities":[],"interface":"cli","repository":null,"run":null},"answers":{"form":{"says":null},"tests":null,"reached":null,"choose":null,"convert":null,"index":null,"read":null,"file":null,"make":{"code":null,"project":"e063014f-bb62-de44-bd85-c2d8a8a81b8b","status":"KEPT","command":"arrange-agent-conversation","named":"Start check · software","is":null},"keep":null,"saved":null,"listed":null,"opened":null,"noted":{"status":"KEPT","code":null}},"outcome":"OPENED","check":{"code":null,"noted":"YES","opens":"build","project":"e063014f-bb62-de44-bd85-c2d8a8a81b8b","status":"OPENED"}}

@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-start-request.v1.json",
  "title": "Start a project: what Create asks",
- "description": "What New project asks once Create is lit: exactly start-project.v1’s input fields, the last three when they are said. Create stays unlit while any part of it is unsaid.",
+ "description": "What New project asks once Create is lit: exactly start-project.v1’s input fields, the last four when they are said. Create stays unlit while any part of it is unsaid.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -80,6 +80,20 @@
    ],
    "pattern": "^[A-Za-z0-9-]{8,80}$",
    "description": "The run ID entered or read from an Explorer link, or null for any other start."
+  },
+  "language": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "java",
+    "csharp",
+    "node",
+    "python",
+    null
+   ],
+   "description": "The language its first files are written in, or null for a project that starts with none."
   },
   "source": {
    "type": [

@@ -32,7 +32,8 @@ const kindsOf = (experience) => new Map(experience.consumers.map((/** @type {any
 /**
  * Whether one consumer is served. @param {string | undefined} kind @param {string} id @param {Set<string> | null} active the ids the active
  * catalogue lists, or null while it is unread @param {Set<string>} runs the platform's consumers the page really runs: each one's SEJ run on
- * node-page, a real execution with only its data mocked. They serve nothing but the platform's own consumers.
+ * node-page, a real execution with only its data mocked. They serve nothing but the platform's own consumers. A module is the page's own,
+ * and serves its need unless the need says the page doesn't hold it yet (unbuilt).
  */
 function servedBy(kind, id, active, runs) {
   if (kind === 'module') return true;
@@ -48,7 +49,7 @@ function servedBy(kind, id, active, runs) {
 export function servedOf({ needs, experience, active, runs = new Set() }) {
   const kinds = kindsOf(experience), served = /** @type {string[]} */ ([]), missing = /** @type {Record<string, string[]>} */ ({});
   for (const n of needs) {
-    const lacks = n.by.filter((/** @type {string} */ id) => !servedBy(kinds.get(id), id, active, runs));
+    const lacks = n.by.filter((/** @type {string} */ id) => n.unbuilt?.includes(id) || !servedBy(kinds.get(id), id, active, runs));
     if (n.by.length && !lacks.length) served.push(n.id); else missing[n.id] = lacks;
   }
   return { served, missing };

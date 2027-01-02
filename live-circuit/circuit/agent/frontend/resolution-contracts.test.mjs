@@ -50,8 +50,9 @@ const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feat
 const filesOf = (dir) => readdirSync(new URL(dir, AGENT), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => dir + e.name).sort();
 
 test('Project code serves each resolution document, feature, contract and module once, and keeps the design evidence and its qualification out', () => {
-  // Every document of the folder, and every language profile Edit writes a circuit in (languages/), each once.
-  assert.deepEqual(documents.map((/** @type {any} */ d) => d.file).sort(), [...filesOf(DATA), ...filesOf(DATA + 'languages/')].sort());
+  // Every document of the folder, every language profile Edit writes a circuit in (languages/), and what a project in each language is
+  // started from and bound by (native/templates/, native/bindings/), each once.
+  assert.deepEqual(documents.map((/** @type {any} */ d) => d.file).sort(), ['', 'languages/', 'native/templates/', 'native/bindings/'].flatMap((d) => filesOf(DATA + d)).sort());
   // Each scene's canonical feature, as the file it is: Gherkin, read as text and parsed by the one engine.
   assert.deepEqual([...registry.features].sort(), filesOf(FEATURES));
   for (const file of registry.features) assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8'], file);
@@ -68,7 +69,7 @@ test('Project code serves each resolution document, feature, contract and module
     assert.equal(CIRCUIT_FILES.get('/circuit/agent/' + file), undefined, file);
   }
   for (const file of own) assert.deepEqual(unknown(json(file)), [], file);
-  for (const name of ['resolution', 'resolution-view', 'resolution-camera', 'resolution-trials', 'project-files', 'editor', 'language', 'prove']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${name}.js`)?.[0], `agent/js/${name}.js`, name);
+  for (const name of ['resolution', 'resolution-view', 'resolution-camera', 'resolution-trials', 'project-files', 'editor', 'language', 'prove', 'native', 'native-walk', 'native-draw']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${name}.js`)?.[0], `agent/js/${name}.js`, name);
   assert.equal(CIRCUIT_FILES.get('/circuit/sej/js/experience.js')?.[0], 'sej/js/experience.js', 'the engine\'s experience reader');
   assert.equal(CIRCUIT_FILES.get('/circuit/sej/js/visual.js')?.[0], 'sej/js/visual.js', 'the engine\'s step evidence');
   for (const [file] of CIRCUIT_FILES.values()) {

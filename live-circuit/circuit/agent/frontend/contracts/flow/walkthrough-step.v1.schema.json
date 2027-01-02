@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/walkthrough-step.v1.json",
+ "title": "The next step of a walkthrough",
+ "description": "One step as the walkthrough agent hands it to the page walker: the workspace’s own hooks it presses and types into, in order, and the one fact the screen must show after. It names no control the engineer can’t press too.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "walkthrough",
+  "step",
+  "hooks",
+  "expects"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walkthrough-step.v1"
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough, by its id."
+  },
+  "step": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The step, by its id."
+  },
+  "hooks": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "The action hooks it uses, in order: a press or a field."
+  },
+  "expects": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fact",
+    "value"
+   ],
+   "properties": {
+    "fact": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "description": "The fact read from the screen."
+    },
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "The value it must hold."
+    }
+   },
+   "description": "What the screen must show once it lands."
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "$schema": "frontend/contracts/resolution-native-binding.schema.json",
+ "about": "How the binding generator writes a capability into a Node project: one module for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "language": "node",
+ "revision": "node-binding-r1",
+ "file": {
+  "path": "src/capabilities/{kebab}.js",
+  "lines": [
+   {
+    "rule": "client",
+    "text": "import { runs } from '@sidefx/client';"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "identity",
+    "text": "export const CAPABILITY = '{identity}@{version}';"
+   },
+   {
+    "rule": "identity",
+    "text": "export const REVISION ="
+   },
+   {
+    "rule": "identity",
+    "text": "  '{revision}';"
+   },
+   {
+    "rule": "identity",
+    "text": ""
+   },
+   {
+    "rule": "identity",
+    "text": "/**"
+   },
+   {
+    "rule": "identity",
+    "text": " * {intent}"
+   },
+   {
+    "rule": "input",
+    "text": " * @param {{ {fields} }} request",
+    "each": "field",
+    "item": "{name}: {type}",
+    "join": ", "
+   },
+   {
+    "rule": "outcomes",
+    "text": " * @returns {Promise<{ outcome: {outcomes} }>}",
+    "each": "outcome",
+    "item": "'{id}'",
+    "join": " | "
+   },
+   {
+    "rule": "identity",
+    "text": " */"
+   },
+   {
+    "rule": "run",
+    "text": "export const {var} = (request) => runs.run(CAPABILITY, REVISION, request);"
+   }
+  ]
+ },
+ "dependency": {
+  "rule": "dependency",
+  "name": "@sidefx/client",
+  "unless": "\"@sidefx/client\"",
+  "after": "^  \"dependencies\": \\{",
+  "lines": [
+   "    \"@sidefx/client\": \"^1.0.0\"{comma}"
+  ]
+ },
+ "edits": [
+  {
+   "rule": "import",
+   "unless": "from './capabilities/{kebab}.js'",
+   "before": "^",
+   "lines": [
+    "import { {var} } from './capabilities/{kebab}.js';"
+   ]
+  },
+  {
+   "rule": "call",
+   "unless": "await {var}(",
+   "replace": "Call a capability here",
+   "through": "^\\s*return ",
+   "lines": [
+    "  const result = await {var}({ {args} });",
+    "  switch (result.outcome) {",
+    "{arms}",
+    "    default: throw new Error(result.outcome);",
+    "  }"
+   ]
+  }
+ ],
+ "argument": "{name}: {scope}.{name}",
+ "arm": "    case '{id}': return '{id}';",
+ "armed": "case\\s+'([A-Z_]+)':\\s*return\\s+(.+);",
+ "unarmed": "default: throw",
+ "raises": "Error: {id}",
+ "call": "await {var}(",
+ "follows": "@returns"
+}

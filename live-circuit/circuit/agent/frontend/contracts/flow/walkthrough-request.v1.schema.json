@@ -1,0 +1,67 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/walkthrough-request.v1.json",
+ "title": "Walk through the work",
+ "description": "The walkthrough, how much the agent does, and what it may and never does. Nothing is pressed until it is approved.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "walkthrough",
+  "mode",
+  "approved",
+  "allows",
+  "never"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walkthrough-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project the walkthrough works in, by its id."
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough to follow, by its id."
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "show",
+    "teach",
+    "assist",
+    "do"
+   ],
+   "description": "How much the agent does."
+  },
+  "approved": {
+   "type": "boolean",
+   "description": "Whether the engineer approved what it may press."
+  },
+  "allows": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   },
+   "description": "What it may do, each in the engineer’s words."
+  },
+  "never": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   },
+   "description": "What it never does."
+  }
+ }
+}

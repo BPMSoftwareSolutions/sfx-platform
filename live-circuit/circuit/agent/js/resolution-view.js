@@ -58,6 +58,8 @@ import { formInput } from './page-provider.js';
 import { buildStart, buildPress, buildType, buildFiles, buildEditorFiles, buildCircuitPath, buildData, buildPreview, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf, buildRequest, projectData, workOf, worldOf, buildKernels } from './build.js';
 import { langStart, langPress, langType, langData, langCounts, langActs, langWindows, langEvidence, langPresent, langActive, langWorks, langNeedOf, langDocs } from './language.js';
 import { proveStart, provePress, proveType, proveData, proveCounts, proveWindows, proveEvidence, provePresent, proveActive, proveOpened, proveWorks } from './prove.js';
+import { natStart, natFrames, natPress, natType, natField, natData, natCounts, natPresent, natActive, natPath, natResult, natWorks, natNeedOf, natDocs, natKey } from './native.js';
+import { natWindows, natEvidence, natExplorer } from './native-draw.js';
 import { layStart, settled, pressWindows, windowsHtml, menuButton, placedOf, dragPresses, keyPress, rectsOf, underOf, slidOf, windowOf } from '../../sej/js/windows.js';
 import { draftNote, draftTools } from './project-draft.js';
 import { versionNote, versionTools } from './project-versions.js';
@@ -107,6 +109,8 @@ export function initial(D, id) {
     if (!m.has(st0.from)) m.set(st0.from, seek(D, st0.from, beatsOf(D.scenes[st0.from]).length));
     const x = m.get(st0.from);
     return { ...x, scene: id, at: 0, showing: false, said: [], focus: null, quiet: false, dock: st0.dock ?? x.dock, lay: { ...x.lay, peek: null }, build: x.build && { ...x.build, sel: null, focus: null },
+      // The native workspace goes on as it stands, its tool windows and its record closed (agent/js/native.js).
+      ...(x.nat ? { nat: { ...x.nat, focus: null, part: null, run: null, into: false, change: null, tool: null, tools: [] }, quiet: false } : {}),
       // A scene that edits the circuit in its languages opens with none open yet (agent/js/language.js).
       ...(st0.lang ? { lang: langStart() } : {}),
       // A scene that starts where the proof ends keeps the proof beside it, nothing selected and its window behind (agent/js/prove.js).
@@ -128,6 +132,8 @@ export function initial(D, id) {
     ...(st0.build ? { build: buildStart(typeof st0.build === 'string' ? st0.build : null), ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
     // A scene that proves its project on every kernel keeps the proof beside it (agent/js/prove.js), where the bundle carries one.
     ...(st0.prove && D.prove?.proof ? { prove: proveStart() } : {}),
+    // A scene in the engineer's own language starts with their projects and nothing open (agent/js/native.js).
+    ...(st0.native ? { nat: natStart(), dock: true, ide: { ...openWorkspace(D, ''), enabled: true, expanded: [] } } : {}),
   };
 }
 
@@ -334,9 +340,9 @@ function applyTarget(D, s, t) {
   return x;
 }
 /** The subject the dock shows a record of: whatever is pressed open. @param {any} x */
-const subjectOf = (x) => [x.focus, x.sel, x.run, x.fixture, x.trigger, x.tie, x.review?.component, x.build?.sel, x.build?.focus, x.lang?.focus, x.prove?.sel, x.prove?.focus];
+const subjectOf = (x) => [x.focus, x.sel, x.run, x.fixture, x.trigger, x.tie, x.review?.component, x.build?.sel, x.build?.focus, x.lang?.focus, x.prove?.sel, x.prove?.focus, x.nat?.focus, x.nat?.part];
 /** The window the dock stands in: Build's inspector, or the agent. @param {any} D @param {any} s */
-const dockWindow = (D, s) => (modeOf(D, s) === 'build' ? 'inspector' : 'agent');
+const dockWindow = (D, s) => (['build', 'native'].includes(modeOf(D, s)) ? 'inspector' : 'agent');
 /**
  * What was last said, brought into view once: the agent, or Build's Inspector, slides out from its edge, or comes forward where it is hidden
  * or behind another window. After that it stands as the engineer leaves it. The page also adds to what was said without a press of the view's
@@ -458,10 +464,15 @@ function press(D, s, t) {
     const need = D.needs.find((/** @type {any} */ n) => n.id === key) ?? D.turn;
     return waitedOn(D, s, need, need.title, D.missing?.[need.id] ?? []);
   }
-  if (WORK.has(kind) || (kind === 'build' && buildWorks(id)) || (kind === 'lang' && langWorks(id)) || (kind === 'prove' && proveWorks(id))) s = { ...s, presses: s.presses + 1 };
+  if (WORK.has(kind) || (kind === 'build' && buildWorks(id)) || (kind === 'lang' && langWorks(id)) || (kind === 'prove' && proveWorks(id)) || (kind === 'nat' && natWorks(id))) s = { ...s, presses: s.presses + 1 };
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
   switch (kind) {
+    case 'nat': {
+      // A tool window the press opens stands in front of the ones beside it.
+      const y = natPress(D, s, id), tool = y.nat.tool;
+      return tool && y !== s && y.nat.tools.includes(tool) ? { ...y, lay: pressWindows(D.windows, y.lay, modeOf(D, y), `lay:tab:${tool}`, { present: presentOf(D, y), active: activeWindowOf(D, y) }) ?? y.lay } : y;
+    }
     case 'explorer': return workspaceAction(D,{...s,ide:{...s.ide,tracked:explorerPath(D,s)}},workspaceApi(D,s),'explorer');
     case 'build': {
       // A converted project's two faces, swapped in place: Build, and the estate workspace (run-page.v1 build-beside-estate).
@@ -627,12 +638,12 @@ function press(D, s, t) {
     case 'tie': return s.tie === id ? { ...s, tie: null } : { ...s, tie: id, sel: null, facet: null };
     case 'part': return s.sel === t ? { ...s, sel: null } : open({ ...s, sel: t, focus: null, facet: null, tie: null });
     case 'tile': case 'wire': case 'kind': case 'decl': return s.focus === t ? { ...s, focus: null } : open({ ...s, focus: t, sel: null });
-    case 'gain': if (!s.build) s={...s,ide:{...s.ide,enabled:false}}; return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain', sel: null });
+    case 'gain': if (!s.build && !s.nat) s={...s,ide:{...s.ide,enabled:false}}; return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain', sel: null });
     case 'worded': return { ...s, worded: !s.worded };
     case 'cases': { const sc = chipSc(D, s); if (!sc) return s; return { ...s, runs: [...s.runs, ...declOf(D, sc.obligation).evidence.cases.map((/** @type {any} */ k) => `case|${s.rev}|${sc.obligation}|${k.case}`)] }; }
     case 'fixtures': return { ...s, ranFixtures: true, runs: [...s.runs, ...D.fixtures.fixtures.map((/** @type {any} */ f) => `fixture|${f.id}`)] };
     case 'fixture': return s.fixture === id ? { ...s, fixture: null } : open({ ...s, fixture: id, sel: null, focus: null });
-    case 'close': return (s.prove?.sel || s.prove?.focus) && !s.focus ? provePress(D, s, 'close') : s.lang?.focus && !s.focus ? { ...s, lang: { ...s.lang, focus: null } } : s.build && !s.focus && (s.build.sel || s.build.focus) ? buildPress(D, s, 'close') : s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
+    case 'close': return s.nat && !s.focus && (s.nat.focus || s.nat.part) ? { ...s, nat: { ...s.nat, focus: null, part: null } } : (s.prove?.sel || s.prove?.focus) && !s.focus ? provePress(D, s, 'close') : s.lang?.focus && !s.focus ? { ...s, lang: { ...s.lang, focus: null } } : s.build && !s.focus && (s.build.sel || s.build.focus) ? buildPress(D, s, 'close') : s.focus ? { ...s, focus: null, facet: null } : s.sel ? { ...s, sel: null } : s.fixture ? { ...s, fixture: null } : { ...s, quiet: true };
     case 'cam': case 'theme': return s;
     default: throw new Error(`no target ${t}`);
   }
@@ -644,8 +655,15 @@ function press(D, s, t) {
 export function needOfPress(D, s, t) {
   if (D.takes && t === 'build:run' && s.build?.iface !== 'ui') return null;
   const [kind, ...rest] = pressedAs(D, s, t).split(':'), id = rest.join(':');
-  const key = kind === 'build' ? buildNeedOf(D, id) : kind === 'lang' ? langNeedOf(D, id) : kind === 'lay' ? LAY_NEEDS[rest[0]] ?? null : null;
+  const key = kind === 'build' ? buildNeedOf(D, id) : kind === 'lang' ? langNeedOf(D, id) : kind === 'nat' ? natNeedOf(D, id) : kind === 'lay' ? LAY_NEEDS[rest[0]] ?? null : null;
   return key && D.needs.some((/** @type {any} */ n) => n.id === key) ? key : null;
+}
+/** The press a key makes in the code workspace, or null where it makes none there. @param {any} D @param {any} s
+ * @param {{ key: string, ctrlKey: boolean, metaKey: boolean, altKey: boolean, shiftKey: boolean }} e @param {string} [field] the field it is pressed in */
+export function nativeKey(D, s, e, field = '') {
+  if (!s.nat) return null;
+  const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  return natKey(D, s, [...(e.ctrlKey || e.metaKey ? ['Ctrl'] : []), ...(e.altKey ? ['Alt'] : []), ...(e.shiftKey ? ['Shift'] : []), key].join('+'), targets(D, s), field);
 }
 /** Whether Build's project holds a circuit yet. @param {any} D @param {any} s */
 const circuitIn = (D, s) => Object.keys(buildFiles(D, s)).some((f) => f.startsWith(`${D.surface.workspace.paths.circuits}/`));
@@ -654,6 +672,7 @@ const circuitIn = (D, s) => Object.keys(buildFiles(D, s)).some((f) => f.startsWi
  * request and each file it keeps, and each document the edit answers. @param {any} D @param {any} s @returns {any[]}
  */
 export function heldDocs(D, s) {
+  if (s.nat) return Object.values(natDocs(D, s)).filter((/** @type {any} */ v) => v?.contractId);
   if (!s.build?.created) return [];
   const l = s.lang ? langDocs(D, s) : null;
   return [buildRequest(D, s), ...Object.values(buildFiles(D, s)).map((/** @type {any} */ f) => f.value),
@@ -674,6 +693,8 @@ const BUILD_NAME = 'build-name';
 /** The resolver's runs a change brings, once the revision is resolved. @param {any} D @param {any} s */
 const rerun = (D, s) => (s.resolved.includes(s.rev) ? ctx(D).resolution(s).map((/** @type {any} */ r) => `${s.rev}|${r.trigger.action}|${r.disposition}|${s.inScope.length}|${s.supplied.length}|${Object.keys(s.accepted).length}`) : []);
 
+/** Typing that leaves the Inspector nothing to show folds it again. @param {any} D @param {any} s */
+const emptied = (D, s) => (s.lay.peek === 'inspector' && !evidenceHtml(D, s) && !sourceHtml(D, s) ? { ...s, lay: { ...s.lay, peek: null } } : s);
 /** @param {any} s @param {string} t @param {string} text */
 export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
   if (t === 'input:sej') return editBuffer(s,text);
@@ -681,7 +702,7 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
     // The beat's visual shows once what its last action types has landed: all of it, where it goes.
     const x = buildType(D, s, t, text), a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
     const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
-    return checkedSession(D, { ...x, showing: !!landed }, t);
+    return emptied(D, checkedSession(D, { ...x, showing: !!landed }, t));
   }
   if (t === 'input:prove-feature' && s.prove) {
     // As Build's fields: the beat's visual shows once what its last action types has landed.
@@ -695,6 +716,13 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
     const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.append ? text.endsWith(a.text) : text === a.text);
     return { ...x, showing: !!landed };
   }
+  if (t.startsWith('input:nat-') && s.nat) {
+    // As Build's fields: the beat's visual shows once what its last action types has landed.
+    const y = natType(D, s, t, text), tool = y.nat.tool, a = beatsOf(D.scenes[s.scene])[s.at - 1]?.do.at(-1);
+    const x = tool && !s.nat.tools.includes(tool) && y.nat.tools.includes(tool) ? { ...y, lay: pressWindows(D.windows, y.lay, modeOf(D, y), `lay:tab:${tool}`, { present: presentOf(D, y), active: activeWindowOf(D, y) }) ?? y.lay } : y;
+    const landed = a?.type === t && (a.after != null ? text.includes(a.after + a.text) : a.over != null ? text.includes(a.text) && !text.includes(a.over) : a.append ? text.endsWith(a.text) : text === a.text);
+    return emptied(D, { ...x, showing: !!landed });
+  }
   if (t === 'input:condition' && s.ide.editing) return { ...s, ide: { ...s.ide, editing: { ...s.ide.editing, text } } };
   // The name a layout is kept under, typed in the Window menu.
   if (t === 'input:lay-name' && s.lay.naming != null) return { ...s, lay: { ...s.lay, naming: text } };
@@ -707,7 +735,9 @@ export const typeIn = (s, t, text, D = /** @type {any} */ (null)) => {
 };
 /** What a beat types leaves in its field. @param {any} D @param {any} s @param {any} a */
 export function typedOf(D, s, a) {
-  const was = String((a.type === 'input:lay-name' ? s.lay.naming : s.form[String(a.type).replace(/^input:/, '')]) ?? '');
+  const was = String((a.type === 'input:lay-name' ? s.lay.naming : a.type.startsWith('input:nat-') ? natField(D, s, a.type) : s.form[String(a.type).replace(/^input:/, '')]) ?? '');
+  // Typed over a selection the field holds exactly once, or in after an anchor it holds exactly once.
+  if (a.over != null) { if (was.split(a.over).length !== 2) throw new Error(`${a.type}: what it types over is not in the field exactly once`); return was.replace(a.over, () => a.text); }
   if (a.after == null) return a.append ? was + a.text : a.text;
   const at = was.indexOf(a.after);
   if (at < 0 || was.indexOf(a.after, at + 1) >= 0) throw new Error(`${a.type}: what it types after is not in the field exactly once`);
@@ -733,16 +763,27 @@ export function pressesOf(D, s, a) {
   return [];
 }
 /** The last press of an action, as the state before it has it. @param {any} D @param {any} s @param {any} a */
-const lastPress = (D, s, a) => (a ? pressesOf(D, s, a).at(-1) ?? null : null);
+const lastPress = (D, s, a) => (a ? a.stop?.press ?? pressesOf(D, s, a).at(-1) ?? null : null);
 /** One action of a beat played on a state, as the player plays it: what it presses first to bring its target into view, then its presses
  * or what it types. @param {any} D @param {any} s @param {any} a */
 export function act(D, s, a) {
   const t = a.click ?? a.hover ?? a.type;
   if (t && !targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
   if (a.type) return typeIn(s, a.type, typedOf(D, s, a), D);
+  // A press that plays something, stopped while it plays: the state it had come to when the step named was made, then the press that stops it.
+  if (a.stop) { const at = stoppedAt(D, s, a); return at ? apply(D, at, a.stop.press) : s; }
   for (const p of pressesOf(D, s, a)) s = apply(D, s, p);
   return s;
 }
+
+/** The state a played press has come to when the step an action stops it at is made, or null where it never makes it. @param {any} D @param {any} s @param {any} a */
+export const stoppedAt = (D, s, a) => framesOf(D, s, a.click)?.find((/** @type {any} */ f) => f.s.nat.walk.done.some((/** @type {any} */ x) => x.id === a.stop.at) && !f.s.nat.walk.now)?.s ?? null;
+/** The feature a scene plays. @param {any} D @param {any} scene */
+export const featureOf = (D, scene) => D.experience.features.map((/** @type {any} */ f) => f.feature).find((/** @type {any} */ f) => f.scenarios.some((/** @type {any} */ x) => x.id === beatsOf(scene)[0].serves.scenario));
+/** Where a scene in the engineer's own language stands, in its feature's outcome contract, with what it handled. @param {any} D @param {any} s */
+export const nativeEnd = (D, s) => { const g = /** @type {any} */ (gainOf(D, s)); return natResult(D, s, featureOf(D, D.scenes[s.scene]).outcomeContract, { compared: g.compared, placed: g.placed, checked: g.checked, traced: g.traced, proved: g.proved, stored: g.stored }); };
+/** The states a press plays through, for the page to show as they happen, or null where it answers at once. @param {any} D @param {any} s @param {string} t */
+export const framesOf = (D, s, t) => (s.nat && t.startsWith('nat:') ? natFrames(D, s, t.slice(4)) : null);
 
 /** What a person presses first to bring a target into view. @param {any} D @param {any} s @param {string} t */
 export function viaOf(D, s, t) {
@@ -766,6 +807,8 @@ export function viaOf(D, s, t) {
  * selects a tab, moves a paused frame or initiates a run.
  * @param {any} D @param {any} s @param {string} path @param {number} offset @param {string} [part] */
 export function editorShortcuts(D, s, path, offset, part) {
+  // The code workspace answers its own keys (nativeKey), and its files are no project file of these.
+  if (s.nat) return null;
   if (!path && s.build && part) path = buildCircuitPath(D,s);
   const files = projectFiles(D,workspaceApi(D,s)), ide = s.ide, W = D.surface.workspace.words;
   const file = bufferOf(D, files, ide, path);
@@ -1833,6 +1876,11 @@ function viewbar(D, s) {
   const runButton = (/** @type {string} */ action, label = W.runPage) => btn(action, icon(GL.execute) + esc(label), 'tb sr-go');
   const explain = (/** @type {string} */ why) => runButton('project:run-help') +
     (s.runHelp ? `<span class="hint" role="status">${esc(why)}</span>` : '');
+  if (s.nat) {
+    // The engineer's own project: its name and its framework, and what the workspace saves.
+    const at = s.nat.project ? D.native.projects[s.nat.project] ?? s.nat.made[s.nat.project] : null;
+    return `<div class="viewbar">${sidebar}${menuButton(D.windows, s.lay, { icon })}<span class="hint">${esc(at ? `${at.name} / ${at.framework}` : D.native.words.openTitle)}</span>${gainOf(D, s) ? btn('gain', icon(GL.compare) + esc(D.surface.gain.word), 'tb') : ''}</div>`;
+  }
   const source = D.estateProject?.origin && !s.build, entry = source && liveEntry(D.estateProject, D.estateProject.files[s.ide.file]);
   const waiting = source && (!D.estateProject.suite || D.estateProject.replay?.pending || D.verbRun?.pending);
   const runActions = !source ? '' : waiting
@@ -2383,7 +2431,7 @@ export function visualData(D, s) {
     [src, rd.triggers.filter((/** @type {any} */ other) => other.sources.includes(src)).map((/** @type {any} */ other) => other.action)])));
   const review = reviewOf(D, s), spans = review?.spans ?? [];
   return {
-    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), lang: langData(D, s), prove: proveData(D, s), layout: layoutData(D, s), output: runOutputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
+    ...factsOf(D, s), gain: gainOf(D, s), state: s, build: buildData(D, s), lang: langData(D, s), prove: proveData(D, s), nat: natData(D, s), layout: layoutData(D, s), output: runOutputOf(D, s), shared, explorer: explorerState(D,s), workspace: s.ide.enabled && !s.nat ? editorData(D,s,workspaceApi(D,s)) : null, issue: issueOf(D, s), working: s.trial, results: s.batch?.map((/** @type {any} */ b) => [b.label, b.expected, b.observed]),
     suiteVisits: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.trace.visits.length, 0),
     motionFrames: s.batch?.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + eventsOf(D, b).filter((/** @type {any} */ e) => !e.count).length, 0),
     part: s.sel?.startsWith('part:') ? s.sel.slice(5).split(':').slice(1).join(':') : undefined,
@@ -2451,11 +2499,11 @@ function dock(D, s, framed = false) {
   const head = `<header>${icon(GL.agent)}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', D.shell.dock.label)}</header>`;
   const turns = s.said.map((/** @type {any} */ t) => turnHtml(D, t)).join('');
   // Build's next step is on its own page, so the dock suggests Transform only where a project is there to transform.
-  const V = D.surface.verbs, suggest = s.resolved.includes(s.rev) || s.build ? '' : `<p class="ed-note">${icon(GL.agent)}<span>${esc(V.suggest)}</span></p><span class="opts">${btn('transform', `${icon(GL.transform)}<span>${esc(V.transform.asks)}</span>`, 'act', V.transform.about)}</span>`;
+  const V = D.surface.verbs, suggest = s.resolved.includes(s.rev) || s.build || s.nat ? '' : `<p class="ed-note">${icon(GL.agent)}<span>${esc(V.suggest)}</span></p><span class="opts">${btn('transform', `${icon(GL.transform)}<span>${esc(V.transform.asks)}</span>`, 'act', V.transform.about)}</span>`;
   const ask = `${suggest}<textarea class="sr-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
-  const ev = s.quiet || (s.ide.enabled && !s.build) ? '' : evidenceHtml(D, s), src = sourceHtml(D, s);
+  const ev = s.quiet || (s.ide.enabled && !s.build && !s.nat) ? '' : evidenceHtml(D, s), src = sourceHtml(D, s);
   // Build uses no agent, so its dock is an inspector: what the last press said, the record behind what is pressed, and nothing to ask.
-  if (s.build) {
+  if (s.build || s.nat) {
     const BW = D.build.words, last = s.said.at(-1);
     const told = last ? `<div class="sr-talk" role="status"><ol class="rp-list">${turnHtml(D, { ...last, glyph: GL.note })}</ol></div>` : '';
     return `<aside class="ag-dock sr-dock${ev ? ' has-evidence' : ''}${framed ? ' framed' : ''}" aria-label="${esc(BW.dock)}">${framed ? '' : `<header>${icon(GL.process)}<div><b>${esc(BW.dock)}</b><small>${esc(BW.dockLine)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', BW.dockAbout)}</header>`}${told}${src}${ev}${told || src || ev ? '' : `<p class="ed-note">${esc(BW.dockLine)}</p>`}</aside>`;
@@ -2647,6 +2695,8 @@ export function gainOf(D, s) {
     // What editing in a language handled: each range written and mapped, verdict read, step replayed, fixture proved, value compared and document kept.
     // What proving on every kernel handled: each expression admitted, fixture run on a kernel, value compared, range written and read back, port bound.
     if (kind === 'prove') { const c = proveCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
+    // What the engineer's own language handled: each candidate compared, line written, import checked, call traced, case proved and file kept.
+    if (kind === 'nat') { const c = natCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
     if (kind === 'lang') { const c = langCounts(key); compared += c.compared; traced += c.traced; proved += c.proved; stored += c.stored; wrote += c.placed; bound += c.checked; continue; }
     // What the workspace placed: each window it moved or resized, each drawing it fitted again and each layout it kept by digest.
     if (kind === 'layout') { const [n, f, k] = key.split('|').slice(3).map(Number); wrote += n; bound += f; stored += k; continue; }
@@ -2667,7 +2717,7 @@ export function gainOf(D, s) {
   return { compared, placed, checked, traced, proved, stored, before, here, saved: before, records: { runs: fresh.length + (s.batch?.length ?? 0), compared, placed, checked, traced, proved, stored, presses: here } };
 }
 /** What a scene saves, in its own words over the Saves tile's: Build's, and the scene's own. @param {any} D @param {any} s */
-const gainWords = (D, s) => ({ ...D.surface.gain, ...(s.build ? D.build.gain : {}), ...(D.scenes[s.scene].gain ?? {}) });
+const gainWords = (D, s) => ({ ...D.surface.gain, ...(s.build ? D.build.gain : s.nat ? D.native.gain : {}), ...(D.scenes[s.scene].gain ?? {}) });
 /** What the scene saves, as a command in the IDE's toolbar: pressed, the way before beside this way. @param {any} D @param {any} s */
 function gainCmd(D, s) {
   const g = gainOf(D, s), G = gainWords(D, s);
@@ -2690,6 +2740,7 @@ function evidenceHtml(D, s) {
       return wrap(`${head(GL.gain, G.word, G.about)}<div class="sr-gain">${bar(G.before, g.before, fill(G.by, { n: g.before }), 'amber')}${bar(G.here, g.here, fill(g.here === 1 ? G.press : G.presses, { n: g.here }), 'green')}</div><ul class="sr-gainl">${lines.map(([gl, w]) => `<li>${icon(gl)}<span>${esc(w)}</span></li>`).join('')}</ul>${block(G.from, g.records)}${proc(E.processes.gain)}`);
     }
   }
+  if (s.nat) return natEvidence(D, s, { head, block, proc, wrap, paint: paint(D) });
   if (s.build) return proveEvidence(D, s, { head, block, proc, wrap, paint: paint(D) }) || langEvidence(D, s, { head, block, proc, wrap, paint: paint(D) }) || buildEvidence(D, s, { head, block, proc, wrap, paint: paint(D) });
   if (s.focus?.startsWith('tile:')) {
     const t = D.surface.tiles.find((/** @type {any} */ x) => `tile:${x.id}` === s.focus), doc = docOf(D, s), w = R.world(s.rev);
@@ -2761,6 +2812,8 @@ function page(D, s) {
 /** Use the same sources, bindings and fixture kernels as the assembly.
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
+  // The engineer's own files are the native workspace's (agent/js/native.js), never the circuit editor's.
+  if (s.nat) return { files: {}, doc: null, world: { label: '', digest: '' }, issue: null, span: () => null };
   // In a project that also keeps converted estate capabilities, Build's files drive while Build is in front; the estate workspace is the
   // project's other face, one press away (run-page.v1 build-beside-estate).
   if (s.build) {
@@ -2814,6 +2867,7 @@ function matchesRepair(D, s) {
 /** Trace a selection to its project path without changing the open editor.
  * @param {any} D @param {any} s */
 function explorerPath(D,s) {
+  if (s.nat) return natPath(s);
   if (s.ide.enabled) return s.ide.file;
   const P = D.surface.workspace.paths, doc = docOf(D,s);
   if (!doc) return s.ide.file;
@@ -2833,16 +2887,16 @@ function explorerState(D,s) {
 // ------------------------------------------------------------------ the windows, laid out by the workspace
 
 /** The workspace's mode the state is in: building, editing code, or the assembly and rules. Each keeps an arrangement of its own. @param {any} D @param {any} s */
-export function modeOf(D, s) { return s.livePage ? 'preview' : s.build ? 'build' : s.ide.enabled ? 'code' : 'assembly'; }
+export function modeOf(D, s) { return s.livePage ? 'preview' : s.nat ? D.native.window : s.build ? 'build' : s.ide.enabled ? 'code' : 'assembly'; }
 /** Is the application's output beside the editor: the run of the entry file, unedited, on its own fixture. @param {any} D @param {any} s */
-const outputShown = (D, s) => s.ide.enabled && !s.build && s.executed.includes(s.rev) && !!s.run && !Object.keys(s.ide.edits).length &&
+const outputShown = (D, s) => s.ide.enabled && !s.build && !s.nat && s.executed.includes(s.rev) && !!s.run && !Object.keys(s.ide.edits).length &&
   s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture === s.run) && !s.ide.frames.length && !s.ide.message;
 /** A file diagram already supplies the circuit. Keep the running circuit
  * alongside the preview and the proof when either is in use.
  * @param {any} D @param {any} s */
 const showBuildCircuit = (D, s) => !s.ide.diagram || s.ide.diagram !== s.ide.file || !!buildPreview(D, s) || s.lang?.active || !!proveActive(D, s);
 /** The trace owns a document alongside the files and Assembly. @param {any} D @param {any} s */
-const traceDocument = (D, s) => !s.build && !D.bindingEditor && D.verbRun?.trace?.visible;
+const traceDocument = (D, s) => !s.build && !s.nat && !D.bindingEditor && D.verbRun?.trace?.visible;
 /** Every window the state draws, by id: one for each file open. @param {any} D @param {any} s @returns {string[]} */
 export function presentOf(D, s) {
   const mode = modeOf(D, s), out = s.ide.hidden ? [] : ['explorer'];
@@ -2851,6 +2905,7 @@ export function presentOf(D, s) {
   if (liveWindow(D) && mode !== 'preview') out.push(liveWindow(D));
   if (traceDocument(D,s)) out.push('circuit');
   if (mode === 'preview') return [...out, 'application', 'page', ...(s.dock ? ['agent'] : [])];
+  if (s.nat) return [...out, ...natPresent(D, s), ...(s.dock ? ['inspector'] : [])];
   if (mode === 'assembly') return [...out, 'page', 'scenario', ...(s.dock ? ['agent'] : [])];
   const files = projectFiles(D, workspaceApi(D, s));
   const open = s.ide.tabs.filter((/** @type {string} */ p) => files[p]).map((/** @type {string} */ p) => `file:${p}`);
@@ -2916,6 +2971,7 @@ export function drawnOf(D, s, id) {
 /** The window the engineer works in: the language view worked in, else the file open, else the mode's page. @param {any} D @param {any} s */
 export function activeWindowOf(D, s) {
   if (s.windowTab && presentOf(D, s).includes(s.windowTab)) return s.windowTab;
+  if (s.nat) return natActive(D, s);
   const floating = s.lay.modes[modeOf(D, s)]?.floating.some((/** @type {any} */ f) => f.window === 'application');
   return s.livePage ? 'application' : modeOf(D, s) === 'assembly' ? 'page' : buildPreview(D, s)?.front && !floating ? 'application' : langActive(D, s) ?? proveActive(D, s) ?? (s.ide.file && s.ide.tabs.includes(s.ide.file) ? `file:${s.ide.file}` : null);
 }
@@ -3071,6 +3127,17 @@ export function resolutionPage(D, s) {
     add('page', { title: W.liveCircuit, sub: live.page?.profiles.embody.kernel,
       html: `<div class="sr-page-monitor">${pageMonitor(D, s)}</div>` });
     if (s.dock) add('agent', { html: dock(D, s, true) });
+  } else if (s.nat) {
+    // Project code in the engineer's own language: its Explorer, an editor for each file, the circuit in focus, the tool windows a step
+    // opened and the inspector.
+    const ui = { btn, cmd, here, cbar, canvas, json: (/** @type {any} */ v) => json(D, v), paint: paint(D), camBar: camBar(D), gain: gainCmd(D, s),
+      circuit: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ o) => { const { lay } = laid(D, src, K.kernel, K.kernels, o?.driven ? true : null); return { svg: wideChipSvg(lay, { ...o, esc }), w: lay.w, h: lay.h }; },
+      lights: (/** @type {any} */ src, /** @type {any} */ K, /** @type {any} */ run) => lightsFor(D, src, K, run) }, nw = natWindows(D, s, ui);
+    if (!s.ide.hidden) add('explorer', { html: natExplorer(D, s) });
+    const present = natPresent(D, s);
+    for (const id of present) if (nw[id]) add(id, nw[id]);
+    if (present.includes('scenario')) add('scenario', { html: scenarioRun(D, s) });
+    if (s.dock) add('inspector', { html: dock(D, s, true) });
   } else if (s.build) {
     // Build: a new project in the same shell, its Explorer the project's own files, the circuit view, a project editor for each file open,
     // what the last step changed in the SEJ, and the inspector.
@@ -3136,7 +3203,7 @@ export function resolutionPage(D, s) {
   if (liveWindow(D) && mode !== 'preview') add(liveWindow(D), { html: liveHtml(D), close: 'cases:close' });
   // Keep the project's arrangement. The shared run renderer supplies the
   // same circuit as the coding agent, in the active work pane.
-  const host = wins.find(w => w.id === (s.build ? 'circuit' : s.ide.enabled ? 'file:' + s.ide.file : 'page'));
+  const host = wins.find(w => w.id === (s.nat ? natActive(D, s) : s.build ? 'circuit' : s.ide.enabled ? 'file:' + s.ide.file : 'page'));
   const panel = providerPanel(D,esc);
   if (traceDocument(D,s)) add('circuit', { title:'Integrated circuit', sub:D.verbRun.id.slice(0,8), html:panel, close:'trace:hide' });
   else if (host && panel && !D.bindingEditor) host.html = panel;
@@ -3148,7 +3215,7 @@ export function resolutionPage(D, s) {
   const failed = D.keeping?.state === 'failed' ? `<p>${esc(D.keeping.why)} ${btn('keep:again', esc(D.keeping.words), 'tb')}</p>` : '';
   const note = draftNote(D) + versionNote(D), wrong = issues || failed ? `<div class="sr-file-issues" role="alert">${issues}${failed}</div>` : '';
   const bar = wrong || note ? `<div>${viewbar(D,s)}${note}${wrong}</div>` : viewbar(D,s);
-  return `<div id="sr" class="app sr-app${s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${bar}<main class="stage sr-stage sr-arranged">${html}${D.bindingEditor && panel ? `<div class="sr-provider-review">${panel}</div>` : ''}</main></div>`;
+  return `<div id="sr" class="app sr-app${s.nat ? ' sr-editing sr-native' : s.build ? ' sr-building' : s.ide.enabled ? ' sr-editing' : ''}">${bar}<main class="stage sr-stage sr-arranged">${html}${D.bindingEditor && panel ? `<div class="sr-provider-review">${panel}</div>` : ''}</main></div>`;
 }
 
 /** What the shell draws: the page, its dock one of the workspace's windows. @param {any} D @param {any} s */

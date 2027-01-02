@@ -1,0 +1,69 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/native-source-context.v1.json",
+ "title": "What a source file depends on",
+ "description": "The language service’s reading of one file by its language’s rules: its namespace, its imports and what the project declares it depends on, with the whole project’s source by digest. An edited file reads again; nothing else of the project does.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "language",
+  "files",
+  "file",
+  "namespace",
+  "imports",
+  "dependencies"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "native-source-context.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project, by its id."
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "The language its source is written in."
+  },
+  "files": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "Every source file of the project as it stands, by one digest."
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The file read, by its path in the project."
+  },
+  "namespace": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The namespace, package or module the file declares."
+  },
+  "imports": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "What the file imports, as it writes it."
+  },
+  "dependencies": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "What the project’s manifest declares it depends on."
+  }
+ }
+}

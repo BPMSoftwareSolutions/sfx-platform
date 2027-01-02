@@ -7,7 +7,8 @@ outcome contract (decision 23 of the plan). Revised on 2026-12-23 for the design
 decision that a project's documents are kept and read by digest in the identity database: `store` is met by the declared
 catalogue command `project-store`, and nothing of a project is kept in cloud storage. Revised again on 2026-12-23 for the
 design's thirty-five needs: Prove's `admit-program` and `compare-kernels`, and the fixture and adapter generators
-(`generate-fixtures`, `generate-adapters`) of the design's 1e3cfd13. The [product contract](sla/product-contract.md) governs (*Repository transformation*),
+(`generate-fixtures`, `generate-adapters`) of the design's 1e3cfd13. Revised on 2027-01-01 for the thirteen of
+[working in your own language](frontend-kernel/own-language.md). The [product contract](sla/product-contract.md) governs (*Repository transformation*),
 under the [governing principle](scenario-driven-architecture.md). Every need below is met by a capability declared, published
 and activated from the API catalogue page, or by sfx-platform's own agent, models, commands, reader, page kernel, modules or
 contract. Nothing here asks for a change to the API host, the SDA runtime kernel or their images. The
@@ -17,7 +18,8 @@ what has been verified.
 
 An engineer presses six verbs in Project code (`/circuit/agent?frontend=project&project=<id>`): Build, Transform, Verify,
 Publish, Execute and Debug, arranges every window of the workspace, and edits a built circuit in a language. The coding agent
-does the work behind each. The nine scenes (`build`, `arrange`, `language`, `prove`, `transform`, `verify`, `publish`,
+does the work behind each. An engineer who starts in Java, C#, Node or Python works through nine more scenes (`start`, `discover`,
+`integrate`, `run`, `contribute`, `release`, `reuse`, `direct` and `record`). The nine scenes (`build`, `arrange`, `language`, `prove`, `transform`, `verify`, `publish`,
 `execute` and `debug`) are the acceptance, one canonical feature each, and every consumer of the service `repository-transformation`
 holds a consumer contract. The scenes replay against the page from the kept evidence until each need below is served.
 
@@ -67,6 +69,19 @@ to it. A name is no authority to run, publish, activate or change anything.
 | `compare-kernels` | `compare-kernel-runs` | sfx-platform | Every fixture's run compared across every kernel named, and each language's compiled projection beside its kernel: outcome, answer, each step's values and the database rows, the first pointer where one parts named with its value beside the others'. The proof of the revision is PROVEN only when every kernel, every projection and every end-to-end case agrees, counting what it handled. Proven by fixtures |
 | `generate-fixtures` | `generate-fixtures` | API capability catalogue | The fixture generator, by rule: each value a decision reads tried at its boundaries (the coverage verifier's, either side of every value a seed row holds, each key the seed rows hold and the least key its pattern admits that none holds), each input run for real against a fresh database or on the answers its providers recorded, and for each path the run nearest its boundaries kept with every answer recorded, in `fixture-generation.v1` naming the circuit by its digest; a caught run is counted, never kept. Build offers no typed fixture of its own: on a project whose providers have recorded no answers, Generate fixtures waits on this need. Published by digest, proven by fixtures |
 | `generate-adapters` | `generate-adapters` | API capability catalogue | The adapter generator, by rule: a port written in every kernel's language from the engineer's recipe (`adapter-recipe.v1`), the port's contracts, the database's schema and each language's adapter rules by revision, every line credited to its rule, in `adapter-generation.v1`; a finding names its pointer and writes nothing, and a difference the kernels find is mended by a rule revision that writes every port it touches again. Published by digest, proven by fixtures |
+| `native-workspace` | `native-project-js` | sfx-platform | The code workspace in Project code: editors for Java, C#, Node and Python source beside the circuit in focus, with a finder, a binding preview, cases, a walkthrough and a recording as tool windows, each action on a stable hook. It holds every unsaved edit across projects and marks each projection read-only |
+| `native-projects` | `open-native-project` | API capability catalogue | Open a repository’s project by id and language, and write a new one from a template for Java, C#, Node and Python, each template a document under its contract and proven by building what it writes. Answers native-project-result.v1. Published by digest, proven by fixtures |
+| `language-services` | `resolve-language-service` | sfx-platform | A language service for Java, C#, Node and Python, each run where the project’s files are and read through one contract (native-source-context.v1): namespace, imports, dependencies and the definition behind a symbol, over files with unsaved edits |
+| `capability-finder` | `find-capability` | API capability catalogue | Search for a capability by plain words over four sources in one answer: the SEJ of the open projects, the projects the engineer may read, the published catalogue and the estate’s declarations. Each match carries its identity, version, revision by digest, authority, effects and real usages (capability-candidates.v1). A source that can’t be read is named, never dropped |
+| `typed-bindings` | `generate-capability-binding` | API capability catalogue | Write a capability’s typed call into a Java, C#, Node or Python project by rule, each language’s rules a document by revision. It answers every line with its rule, every finding, and nothing on a second run (binding-change.v1). It calls the capability through a client library published for each language, which sends the run through the existing admission |
+| `native-builds` | `build-native-project` | sfx-platform | Build a Java, C#, Node or Python project in isolation on its own toolchain by version and answer native-build.v1 by the digest of its files, each error at its file and line |
+| `live-run-approval` | `admit-capability-run` | sfx-platform | A live run asked for from native code goes through the run admission that exists today (POST /runs), with the engineer’s approval naming its exact revision, input and authority. No new operation is needed: the client library sends the same admission |
+| `rule-reader` | `read-native-rule` | API capability catalogue | Read a method’s branches into SEJ by the language’s profile, the one that reads an edited projection back. It answers each condition at its line and pointer, each range it can’t read and every statement that stays (rule-reading.v1). Published by digest, proven by fixtures |
+| `native-comparison` | `compare-native-results` | API capability catalogue | Run the engineer’s compiled method and its circuit side by side on every case and at every boundary of every condition, and answer native-comparison.v1 naming both by digest and the first condition they part at. Published by digest, proven by fixtures |
+| `walkthrough-agent` | `guide-walkthrough` | sfx-platform | An agent loop that makes or teaches a walkthrough’s steps from its data, inside the approved list, waiting on each observation before the next step (walkthrough-step.v1). Every person’s command reaches it between two steps, and its steps are kept so it resumes where it stopped |
+| `page-walker` | `walk-page` | sfx-platform | The page walker sfx-platform #100 (Walk A Page) builds, driven by this design’s hooks: press, type a key at a time, read a control back before the press that saves, and answer walkthrough-observation.v1. A pause puts a half-made step back |
+| `walkthrough-recording` | `record-walkthrough` | sfx-platform | Record a walkthrough in the browser with the screen capture the browser offers: a refusal and a stopped capture each recovered, every classified field of the page covered before the first frame, and a chapter for each step tied to its run (recording.v1) |
+| `walkthrough-video` | `export-walkthrough-video` | sfx-platform | Write a recording as a video ready for YouTube: 1920 by 1080, its captions and its chapters in files of their own, narration spoken only from captions that hold the narration’s rules, each file by digest (walkthrough-video.v1). Publishing it is the engineer’s own act and no part of this |
 
 The act `choose-obligation`, which settles an `AMBIGUOUS` action on its candidate's chip, is kept through
 `retain-scenario-identity`. It is not a capability of its own, and it is the one decision the engineer makes.
@@ -138,6 +153,19 @@ From the design's needs, beat by beat.
 | `compare-kernels` | 3 | `prove` |
 | `generate-fixtures` | 2 | `build`, `prove` |
 | `generate-adapters` | 2 | `prove` |
+| `native-workspace` | 82 | `start`, `discover`, `integrate`, `run`, `contribute`, `release`, `reuse`, `direct`, `record` |
+| `native-projects` | 2 | `start` |
+| `language-services` | 4 | `start`, `integrate` |
+| `capability-finder` | 7 | `discover`, `contribute`, `reuse` |
+| `typed-bindings` | 7 | `integrate`, `reuse` |
+| `native-builds` | 3 | `run`, `reuse` |
+| `live-run-approval` | 2 | `run` |
+| `rule-reader` | 2 | `contribute` |
+| `native-comparison` | 3 | `release` |
+| `walkthrough-agent` | 3 | `direct` |
+| `page-walker` | 3 | `direct` |
+| `walkthrough-recording` | 5 | `record` |
+| `walkthrough-video` | 1 | `record` |
 
 The live verification is the owner's. Its first step starts as soon as `agent`, `resolver` and `facts` are served, and each
 later step starts when its need is served.
@@ -165,6 +193,12 @@ to check the current selection.
 The names added on 2026-12-23 (`project-store`, `compile-gherkin`, `bind-provider-port`, `verify-circuit-coverage`,
 `assemble-software`, `workspace-layout-js`, `keep-workspace-layout`, `project-sej-expression`, `read-expression-into-sej`,
 `verify-expression-projection` and `apply-circuit-edit`) were not part of this reading.
+
+Of the thirteen added on 2027-01-01, `native-project-js` is served: the page itself is that module. `record-walkthrough` is a
+module the page doesn't hold yet, and [the needs](../live-circuit/circuit/agent/frontend/data/resolution/needs.json) say so
+(`unbuilt`). The other eleven aren't declared or built, and no catalogue reading was made for them. `admit-capability-run` and
+`walk-page` need no new operation: the first sends the `POST /runs` that exists today, and the second is the page walker of
+[issue 100](https://github.com/BPMSoftwareSolutions/sfx-platform/issues/100).
 
 The [work plan of 2026-12-23](frontend-kernel/transform-commands-2026-12-23.md) covers what Transform still needs. It
 declares `transformation-agent` and the three commands it needs that the catalogue lacks, revises

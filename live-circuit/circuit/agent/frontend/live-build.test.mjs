@@ -39,17 +39,20 @@ const sceneTaking = (contract) => XP.features.find((/** @type {any} */ f) => f.f
 const BUILD = sceneTaking(B.contracts.request), EDIT = sceneTaking(A.resolutionLanguage.contracts.request);
 const flow = (/** @type {string} */ id) => inlined(contracts.get(`frontend/contracts/flow/${id}.schema.json`), contracts.values());
 
+/** Whether a need still misses a module the page doesn't hold yet. @param {any} n @param {string} id */
+const unbuilt = (n, id) => !!n.unbuilt?.includes(id);
+
 test('a need is served only when every consumer in its by is served, and an unread catalogue serves none but the page\'s own', () => {
   const unread = servedOf({ needs: NEEDS, experience: XP, active: null });
   for (const n of NEEDS) {
-    const own = n.by.length > 0 && n.by.every((/** @type {string} */ id) => kinds.get(id) === 'module');
+    const own = n.by.length > 0 && n.by.every((/** @type {string} */ id) => kinds.get(id) === 'module' && !unbuilt(n, id));
     assert.equal(unread.served.includes(n.id), own, `${n.id} (${n.by.join(', ')}) unread`);
-    if (!own) assert.deepEqual(unread.missing[n.id], n.by.filter((/** @type {string} */ id) => kinds.get(id) !== 'module'), `${n.id} names what it still misses`);
+    if (!own) assert.deepEqual(unread.missing[n.id], n.by.filter((/** @type {string} */ id) => kinds.get(id) !== 'module' || unbuilt(n, id)), `${n.id} names what it still misses`);
   }
   // Everything the catalogue could list, listed: a need the platform's runtime or a model meets still waits, while the page runs none of them.
   const all = servedOf({ needs: NEEDS, experience: XP, active: listable });
   for (const n of NEEDS) {
-    const lacks = n.by.filter((/** @type {string} */ id) => kinds.get(id) === 'platform' || kinds.get(id) === 'model');
+    const lacks = n.by.filter((/** @type {string} */ id) => kinds.get(id) === 'platform' || kinds.get(id) === 'model' || unbuilt(n, id));
     assert.equal(all.served.includes(n.id), !lacks.length, `${n.id} with all listed`);
     if (lacks.length) assert.deepEqual(all.missing[n.id], lacks);
   }

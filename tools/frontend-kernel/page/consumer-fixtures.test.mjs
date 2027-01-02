@@ -12,7 +12,8 @@ const FS = json('contracts/consumer-fixtures.schema.json'), E = json('../../../l
 const files = readdirSync(new URL('fixtures/consumers/', import.meta.url)).map((n) => ({ name: n, ...json('fixtures/consumers/' + n) }));
 const at = (/** @type {any} */ doc, /** @type {string} */ p) => p.split('/').slice(1).reduce((x, k) => x?.[k.replaceAll('~1', '/').replaceAll('~0', '~')], doc);
 const outcomes = (/** @type {string} */ scene) => E.features.find((/** @type {any} */ x) => x.scene === scene)?.feature.outcomes.map((/** @type {any} */ o) => o.id);
-const every = E.features.flatMap((/** @type {any} */ x) => outcomes(x.scene));
+/** The outcomes of every scene a consumer serves: a provider's own answer may share its word with a scene it has no part in. */
+const served = (/** @type {any} */ c) => E.features.filter((/** @type {any} */ x) => x.feature.scenarios.some((/** @type {any} */ y) => c.serves.includes(y.id))).flatMap((/** @type {any} */ x) => outcomes(x.scene));
 
 test('each fixture holds to its contract, and names a clause, scene and outcome its consumer and the experience declare', () => {
   assert.deepEqual(unknown(FS), []);
@@ -24,8 +25,8 @@ test('each fixture holds to its contract, and names a clause, scene and outcome 
     const consumer = E.consumers.find((/** @type {any} */ c) => c.id === F.consumer);
     for (const f of F.fixtures) {
       assert.ok(consumer && at(consumer, f.clause) !== undefined && outcomes(f.scene), f.id);
-      // The scene's own outcome, or a refusal code: never another scene's outcome.
-      assert.ok(outcomes(f.scene).includes(f.expect) || (/^[A-Z][A-Z_]*$/.test(f.expect) && !every.includes(f.expect)), f.id);
+      // The scene's own outcome, or a refusal code: never the outcome of another scene it serves.
+      assert.ok(outcomes(f.scene).includes(f.expect) || (/^[A-Z][A-Z_]*$/.test(f.expect) && !served(consumer).includes(f.expect)), f.id);
     }
   }
 });

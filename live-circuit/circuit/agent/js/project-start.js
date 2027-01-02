@@ -11,7 +11,8 @@ import { W } from './data.js';
 import { convertEstate, convertedSnapshot, estateChoices } from './estate-project.js';
 import { addressOf } from './frontend.js';
 import { foldEdits, readProjectCode } from './ide.js';
-import { newBuildFiles, runProjectSnapshot } from './project-experience.js';
+import { newBuildFiles, runProjectSnapshot, withoutManifest } from './project-experience.js';
+import { newNativeFiles } from './native-project.js';
 import { finds, found as placed } from './project-list.js';
 import { readApplicationSource } from './run-experience.js';
 
@@ -48,13 +49,16 @@ export function projectStarts(on) {
     one.answered = new Promise((ok) => { one.told = ok; });
     born.set(id, one);
     on.lists([record, ...beside]);
-    if (again) for (const k of ['draft', 'unkept']) {
+    if (again) for (const k of ['draft', 'unkept', 'typed']) {
       const v = localStorage.getItem(`sfx.project.${again}.${k}`);
       if (v !== null) localStorage.setItem(`sfx.project.${id}.${k}`, v);
       localStorage.removeItem(`sfx.project.${again}.${k}`);
     }
     // Build's manifest names the project by the id identity just issued, so one made again names its new one.
     if (asked.interface) unkept.set(id, { ...unkept.of(id), ...newBuildFiles(id, asked.interface) });
+    // @capability:start-project.v1 @scenario:start-language
+    // One made again keeps what was written in it, under the id identity just issued.
+    if (asked.language) unkept.set(id, { ...newNativeFiles(id, asked.language, asked.name), ...withoutManifest(unkept.of(id)) });
     if (on.now() === page) one.opening = on.open(addressOf({ screen: 'ide', ide: { project: id }, conversation: page.S.conversation }), !!again);
   }
 
@@ -113,7 +117,7 @@ export function projectStarts(on) {
     Object.assign(D, { making: false, makingSays: '', github: null });
     say(github ? labels.start : '');
     const { startProject } = await openSej('agent/js/start-project.sej.json');
-    void holder.outcome(await startProject(asked.name, asked.start, asked.capabilities, asked.interface, asked.repository, asked.run, asked.source, asked.purpose, asked.maker, {
+    void holder.outcome(await startProject(asked.name, asked.start, asked.capabilities, asked.interface, asked.repository, asked.run, asked.language, asked.source, asked.purpose, asked.maker, {
       'ide-js': async (/** @type {any} */ step) => {
         if (!step.asked) { await opened(page, asked, step.project, step.stopped); return null; }
         const held = await holder.request(step.asked);

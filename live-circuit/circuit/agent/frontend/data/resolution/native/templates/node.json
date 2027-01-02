@@ -1,0 +1,33 @@
+{
+ "$schema": "frontend/contracts/resolution-native-template.schema.json",
+ "language": "node",
+ "word": "Node · ES modules",
+ "files": [
+  {
+   "path": "package.json",
+   "language": "json",
+   "role": "manifest",
+   "lines": [
+    "{",
+    "  \"name\": \"{name}\",",
+    "  \"version\": \"1.0.0\",",
+    "  \"type\": \"module\",",
+    "  \"dependencies\": {",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "path": "src/{name}.js",
+   "language": "javascript",
+   "role": "entry",
+   "lines": [
+    "/** Handle a message. */",
+    "export async function handle(message) {",
+    "  // Call a capability here.",
+    "  return 'Nothing was done.';",
+    "}"
+   ]
+  }
+ ]
+}

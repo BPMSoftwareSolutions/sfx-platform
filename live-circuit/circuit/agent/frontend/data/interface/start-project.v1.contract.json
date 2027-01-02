@@ -76,6 +76,7 @@
     "name-run-gaps",
     "run-reads-nothing",
     "start-empty",
+    "start-language",
     "create-waits",
     "start-refused",
     "start-departs",
@@ -120,6 +121,7 @@
     "start-run",
     "start-run-ui",
     "start-empty",
+    "start-language",
     "start-refused",
     "record-purpose"
    ],

@@ -180,6 +180,47 @@ function languageOf(languages) {
 }
 
 /**
+ * Project code in the engineer's own language (data/native.json), as the design's nine scenes play it, kept evidence only but for what
+ * Project code serves: each language's template and binding rules, and the workspace's words, each held to what the design took. The
+ * projects with their files, what the finder searches, the rule the engineer writes with its feature, the walkthrough and the recording
+ * are the design's demonstration, never served. Each is held to its contract and to what it names. The design's scripts/bundle.mjs
+ * nativeOf, reading only the kept evidence. @param {Record<string, any>} languages the editor profiles the bundle paints
+ */
+function nativeOf(languages) {
+  const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = keptDoc(file); hold(name, x, file); const { $schema: _s, ...rest } = x; return rest; };
+  // A binding's rules are served as the design took them. What a new project starts from is served in words of its own, held to the same
+  // contract, and the design's are kept evidence: they name its example.
+  const taken = (/** @type {string} */ name, /** @type {string} */ file) => {
+    const mine = doc(name, file), x = read(file), { $schema: _s, ...rest } = x;
+    hold(name, x, `the served ${file}`);
+    if (name === 'native-binding' && canonical(rest) !== canonical(mine)) throw new Error(`the served ${file} is not the ${file} the design took`);
+    return mine;
+  };
+  const painted = (/** @type {any} */ f, /** @type {string} */ where) => { if (!languages[f.language]) throw new Error(`${where} is painted as ${f.language}, which no language profile is`); };
+  const N = doc('native', 'data/native.json');
+  for (const id of N.colours) doc('native-colour', `data/native/${id}.json`);
+  const projects = Object.fromEntries(doc('native-projects', N.projects).projects.map((/** @type {any} */ p) => [p.id, { ...p, files: Object.fromEntries(p.files.map((/** @type {any} */ f) => {
+    const at = `data/native/projects/${p.id}/${f.path}`;
+    painted(f, at);
+    if (!Object.hasOwn(inputs, at)) throw new Error(`no kept ${at}`);
+    return [f.path, { language: f.language, text: inputs[at] }];
+  })) }]));
+  for (const p of Object.values(projects)) for (const k of [p.entry, p.manifest]) if (!p.files[k]) throw new Error(`${N.projects} ${p.id} names ${k}, which it has no file for`);
+  const byLanguage = (/** @type {string} */ name, /** @type {string} */ folder) => Object.fromEntries(N[folder].map((/** @type {string} */ id) => {
+    const file = `data/native/${folder}/${id}.json`, x = taken(name, file);
+    if (x.language !== id) throw new Error(`${file} is for ${x.language}`);
+    for (const f of Array.isArray(x.files) ? x.files : []) painted(f, file);
+    return [id, x];
+  }));
+  const index = doc('native-index', N.index), rule = doc('native-rule', N.rule), walk = doc('native-walk', N.walk), recording = doc('native-recording', N.recording);
+  const { spec } = featureOfGherkin(inputs[rule.feature]);
+  hold('feature-spec', spec, rule.feature);
+  for (const e of index.entries) if (!index.sources.some((/** @type {any} */ x) => x.id === e.source)) throw new Error(`${N.index} ${e.identity} is from ${e.source}, which is no source`);
+  if (!projects[rule.project]?.files[rule.path]?.text.includes(rule.method)) throw new Error(`${N.rule} reads ${rule.method}, which ${rule.project} doesn't hold`);
+  return { ...N, projects, templates: byLanguage('native-template', 'templates'), bindings: byLanguage('native-binding', 'bindings'), index, rule: { ...rule, spec }, walk, recording };
+}
+
+/**
  * The projects Build keeps beside its own, as kept evidence only (data/projects/<project>.json, each held to the build-project contract):
  * the Prove scene's backend and frontend. Each one's canonical features held to the shared feature spec, its steps' SEJ edits held to the
  * SEJ edit contract with every port's contract named by reference resolved (a flow contract is Project code's own; another project's
@@ -407,7 +448,7 @@ export function bundle() {
   const cm = { ...W, kernels: { kernels: K.kernels, profiles: K.profiles }, models: { providers: [] }, sej: J.sej, strip: W.surface.panels.strip, panels: W.surface.panels };
   // Code in colour: the app's language profiles.
   const L = own('data/languages.json').languages;
-  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: L.gherkin, java: L.java, python: L.python, csharp: L.csharp, sql: L.sql };
+  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: L.gherkin, java: L.java, python: L.python, csharp: L.csharp, sql: L.sql, xml: L.xml, toml: L.toml };
   for (const x of project.from.files) if (!(/** @type {any} */ (languages))[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
   const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json');
@@ -415,7 +456,9 @@ export function bundle() {
   const glyphs = doc('glyphs', 'data/glyphs.json');
   // Every window of Project code and each mode's first arrangement, as the shared engine's one layout engine reads them (sej/js/windows.js).
   const windows = doc('windows', 'data/windows.json');
-  const { build, ports: buildPorts } = buildOf(), language = languageOf(languages), { projects, ports: declared } = projectsOf(languages), prove = proveOf();
+  const { build, ports: buildPorts } = buildOf(), language = languageOf(languages), { projects, worlds, ports: declared } = projectsOf(languages), prove = proveOf();
+  // A capability a kept project builds is found with its circuit, as its own edits wrote it.
+  const native = { ...nativeOf(languages), circuits: Object.fromEntries(Object.entries(worlds).map(([id, world]) => [id, Object.values(world)[0]])) };
   // The binder binds a provider by the port its capability declares: Build's own, and each the kept projects' binders declare.
   const ports = [...buildPorts, ...declared.filter((p) => !buildPorts.some((/** @type {any} */ q) => q.id === p.id))];
   /** @type {Record<string, any>} */ const found = {};
@@ -429,7 +472,7 @@ export function bundle() {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
     dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, ports, projects, prove, language,
+    cm, languages, code, output, screens, review: { ...review, origins }, featureFiles: sources, build, ports, projects, prove, language, native,
     surface, look, glyphs, windows, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
   };
 }

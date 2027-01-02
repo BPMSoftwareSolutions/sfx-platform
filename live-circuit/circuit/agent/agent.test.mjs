@@ -27,8 +27,9 @@ test('every document the registry lists holds the contract it names, and every c
     'projectBehavior',
     // Deterministic scenario resolution's documents (agent/frontend/data/resolution/), adopted from its design, with repository
     // transformation's experience contract, the words of its source review, Build's words, the windows every window of the workspace
-    // is laid out from, Edit's words with each language profile a circuit is written in, and Prove's words.
-    'resolutionActs', 'resolutionBuild', 'resolutionDispositions', 'resolutionExperience', 'resolutionFit', 'resolutionGlyphs', 'resolutionLanguage', 'resolutionLanguageCsharp', 'resolutionLanguageJava', 'resolutionLanguageNode', 'resolutionLanguagePython', 'resolutionLook', 'resolutionNeeds', 'resolutionProve', 'resolutionReading', 'resolutionRuleset', 'resolutionSourceReview', 'resolutionSurface', 'resolutionUses', 'resolutionWindows',
+    // is laid out from, Edit's words with each language profile a circuit is written in, Prove's words, and the code workspace's words
+    // with what each language starts from and is bound by.
+    'resolutionActs', 'resolutionBuild', 'resolutionDispositions', 'resolutionExperience', 'resolutionFit', 'resolutionGlyphs', 'resolutionLanguage', 'resolutionLanguageCsharp', 'resolutionLanguageJava', 'resolutionLanguageNode', 'resolutionLanguagePython', 'resolutionLook', 'resolutionNative', 'resolutionNativeBindingCsharp', 'resolutionNativeBindingJava', 'resolutionNativeBindingNode', 'resolutionNativeBindingPython', 'resolutionNativeTemplateCsharp', 'resolutionNativeTemplateJava', 'resolutionNativeTemplateNode', 'resolutionNativeTemplatePython', 'resolutionNeeds', 'resolutionProve', 'resolutionReading', 'resolutionRuleset', 'resolutionSourceReview', 'resolutionSurface', 'resolutionUses', 'resolutionWindows',
     'surface', 'transform']);
 });
 

@@ -1,0 +1,555 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-native-words.json",
+ "title": "The words of Project code in the engineer’s own language (sfx-platform, live-circuit/circuit/agent)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "window",
+  "picker",
+  "templates",
+  "bindings",
+  "colours",
+  "asks",
+  "importRule",
+  "follows",
+  "refs",
+  "tools",
+  "keys",
+  "languages",
+  "taken",
+  "fixture",
+  "live",
+  "modes",
+  "codes",
+  "contracts",
+  "outcomes",
+  "glyphs",
+  "roles",
+  "focus",
+  "evidence",
+  "gain",
+  "words"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "window": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "picker": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "templates": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "enum": [
+     "java",
+     "csharp",
+     "node",
+     "python"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "bindings": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "enum": [
+     "java",
+     "csharp",
+     "node",
+     "python"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "colours": {
+   "type": "array",
+   "minItems": 0,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80,
+    "pattern": "^[a-z][a-z0-9-]*$"
+   }
+  },
+  "asks": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "format": "regex",
+   "description": "A line that holds plain words alone is a question to the finder: its one group is what the finder searches."
+  },
+  "importRule": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "follows": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "refs": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contract",
+    "source",
+    "projection"
+   ],
+   "properties": {
+    "contract": {
+     "type": "string",
+     "minLength": 1
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "projection": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "tools": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "finder",
+    "change",
+    "changes",
+    "cases",
+    "walk",
+    "recording"
+   ],
+   "properties": {
+    "finder": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "change": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "changes": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "cases": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "walk": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "recording": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    }
+   }
+  },
+  "keys": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "save",
+    "build",
+    "definition",
+    "into",
+    "out",
+    "undo",
+    "redo",
+    "close",
+    "enter"
+   ],
+   "properties": {
+    "save": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "build": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "definition": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "into": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "out": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "undo": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "redo": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "close": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "enter": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    }
+   }
+  },
+  "languages": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "java",
+    "csharp",
+    "node",
+    "python"
+   ],
+   "properties": {
+    "java": {
+     "$ref": "#/$defs/language"
+    },
+    "csharp": {
+     "$ref": "#/$defs/language"
+    },
+    "node": {
+     "$ref": "#/$defs/language"
+    },
+    "python": {
+     "$ref": "#/$defs/language"
+    }
+   }
+  },
+  "taken": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "unnamed",
+    "suffix"
+   ],
+   "properties": {
+    "unnamed": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9]*$",
+     "maxLength": 20
+    },
+    "suffix": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9]*$",
+     "maxLength": 20
+    }
+   },
+   "description": "What a new project’s files are named by where the name typed can’t name them: the name used where it has no letter or digit, and what is added to one its language keeps for itself."
+  },
+  "fixture": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "live": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "stock",
+    "takes",
+    "receipt"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "stock": {
+     "type": "string",
+     "minLength": 1
+    },
+    "takes": {
+     "type": "string",
+     "minLength": 1
+    },
+    "receipt": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "modes": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fixture",
+    "live"
+   ],
+   "properties": {
+    "fixture": {
+     "type": "string",
+     "minLength": 1
+    },
+    "live": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "codes": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "What the rule reader’s refusal says, by its code."
+  },
+  "contracts": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80,
+    "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$"
+   }
+  },
+  "outcomes": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 40,
+    "pattern": "^[A-Z][A-Z_]*$"
+   }
+  },
+  "glyphs": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 40,
+    "pattern": "^[a-z][a-z0-9-]*$"
+   }
+  },
+  "roles": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "entry",
+    "manifest"
+   ],
+   "properties": {
+    "entry": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "manifest": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    }
+   },
+   "description": "The role a template gives the file a new project opens on, and the one its dependencies are declared in."
+  },
+  "focus": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80,
+    "pattern": "^[a-z][a-z0-9-]*$"
+   }
+  },
+  "evidence": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "glyph",
+     "title",
+     "word",
+     "process"
+    ],
+    "properties": {
+     "glyph": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "doc": {
+      "type": "string",
+      "minLength": 1
+     },
+     "process": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+     }
+    }
+   }
+  },
+  "gain": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 400
+   }
+  },
+  "words": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "string",
+    "maxLength": 240
+   }
+  }
+ },
+ "$defs": {
+  "language": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "namespace",
+    "imports",
+    "dependencies",
+    "names",
+    "made"
+   ],
+   "properties": {
+    "namespace": {
+     "oneOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400,
+       "format": "regex"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "imports": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400,
+     "format": "regex"
+    },
+    "dependencies": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400,
+     "format": "regex"
+    },
+    "names": {
+     "enum": [
+      "camel",
+      "snake"
+     ]
+    },
+    "made": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "namespace",
+      "dir",
+      "type",
+      "scope"
+     ],
+     "properties": {
+      "namespace": {
+       "type": "string",
+       "minLength": 1
+      },
+      "dir": {
+       "type": "string"
+      },
+      "type": {
+       "type": "string",
+       "minLength": 1
+      },
+      "scope": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "description": "What the workspace draws that no read carries: its words, icons, keys, tool windows and the contracts and outcomes its documents name, with each language’s rules for reading a file. It names no project, capability, run, walkthrough or recording: each is read from the engineer’s own project or answered by the provider a need names, and the design’s demonstration of them is kept evidence, never served."
+}

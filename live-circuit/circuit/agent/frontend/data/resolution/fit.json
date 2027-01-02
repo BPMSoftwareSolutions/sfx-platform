@@ -37,6 +37,16 @@
    "about": "A pressed tie's callout, opened on the drawing over an end: its values laid out inside it, scrolling in its own box should they outgrow it."
   },
   {
+   "box": ".sr-bar > i",
+   "holds": "none",
+   "about": "A bar as long as its count: the words stand over it, never in it."
+  },
+  {
+   "box": ".sr-sep",
+   "holds": "none",
+   "about": "The line between two groups of commands on a flat toolbar: it holds no words."
+  },
+  {
    "box": ".sr-calln",
    "holds": "line",
    "about": "A pressed tie's number on its callout, as on the ends it ties: one line."

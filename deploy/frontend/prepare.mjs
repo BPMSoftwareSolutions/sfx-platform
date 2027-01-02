@@ -12,11 +12,11 @@ export async function prepare(destination) {
   await mkdir(destination);
   const files = new Map();
   for (const [route, [file, type]] of CIRCUIT_FILES) {
-    // Retirement mirrors the original module path, including hyphenated roots. Four folders deep holds Project code's scene features
-    // (agent/frontend/data/resolution/features/<feature>.feature). A name may carry its contract's version before its extensions
+    // Retirement mirrors the original module path, including hyphenated roots. Five folders deep holds what a project in each language
+    // starts from and is bound by (agent/frontend/data/resolution/native/templates/<id>.json, native/bindings/<id>.json). A name may carry its contract's version before its extensions
     // (agent/frontend/contracts/flow/<id>.v1.schema.json), and nothing else.
     const original = file.replace(/^retirement\/(?=.+\.js$)/, '');
-    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue|agent|estate-foundry|verification|run-analysis|sql|sej|kernel|places)\/([a-z]+\/){0,4})?[a-zA-Z0-9_-]+(\.v[0-9]+)?(\.[a-z0-9]+){1,2}$/.test(original))
+    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue|agent|estate-foundry|verification|run-analysis|sql|sej|kernel|places)\/([a-z]+\/){0,5})?[a-zA-Z0-9_-]+(\.v[0-9]+)?(\.[a-z0-9]+){1,2}$/.test(original))
       throw new Error('Invalid frontend asset: ' + route);
     // The gateway authenticates the frame navigation. Its opaque document cannot read sessions.
     const guard = type.startsWith('text/html') && !publicPages.has(route) && file !== 'kernel/project.html';

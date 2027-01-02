@@ -9490,6 +9490,963 @@
      ]
     }
    ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/binding-change.v1.schema.json": {
+   "": [
+    {
+     "contractId": "binding-change.v1",
+     "project": "checkout",
+     "capability": "shop/place-order",
+     "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+     "rules": "java-binding-r1",
+     "files": [
+      {
+       "path": "src/main/java/com/example/checkout/CheckoutService.java",
+       "before": "sha256:e047a491240832458901ac5a62ff356892c348fa68904009b399c74900949ff8",
+       "after": "sha256:2dd529aeed26952eb6592711bc85e3b594553ffc8a0b9b23f489a8bdb0233ec9",
+       "lines": 13
+      },
+      {
+       "path": "src/main/java/com/example/checkout/capabilities/PlaceOrder.java",
+       "before": null,
+       "after": "sha256:a435659c2e9fe5562af60f98caaa259750fca4ff9009531d6578aafdf9315198",
+       "lines": 25
+      }
+     ],
+     "findings": [
+      {
+       "kind": "dependency",
+       "name": "io.sidefx:sidefx-client",
+       "in": "pom.xml"
+      },
+      {
+       "kind": "access",
+       "name": "orders:place",
+       "in": "Checkout"
+      }
+     ]
+    },
+    {
+     "contractId": "binding-change.v1",
+     "project": "counter",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "rules": "node-binding-r1",
+     "files": [
+      {
+       "path": "src/counter.js",
+       "before": "sha256:3fb3d6f8985439d6d31f3de2f7e3dd17fc315598f0cc1c1ea9cb5e910e38f41d",
+       "after": "sha256:b366e4ac4ecbfdd4ecf636493dce5e11806db140f9ac96655772c3a56ff86e62",
+       "lines": 7
+      },
+      {
+       "path": "src/capabilities/choose-packing.js",
+       "before": null,
+       "after": "sha256:0905e6026b1be52eb930a048a40b64cbb3772b5a2047592278ceadd61d39c91e",
+       "lines": 12
+      },
+      {
+       "path": "package.json",
+       "before": "sha256:9638af7ba6cca0250415207ab66d29ac8a46a3190fec425630c884839334afcb",
+       "after": "sha256:330b69f93ba1b52fdd792afcb47135ada4a1bbf38e3766f3e801063d1f22a401",
+       "lines": 1
+      }
+     ],
+     "findings": []
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/capability-binding-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "capability-binding-request.v1",
+     "project": "checkout",
+     "language": "java",
+     "capability": "shop/place-order",
+     "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d"
+    },
+    {
+     "contractId": "capability-binding-request.v1",
+     "project": "counter",
+     "language": "node",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/capability-binding-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "capability-binding-result.v1",
+     "status": "BOUND",
+     "project": "checkout",
+     "capability": "shop/place-order",
+     "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+     "files": 3,
+     "lines": 43,
+     "duplicated": 0,
+     "handled": {
+      "compared": 2,
+      "placed": 83,
+      "checked": 8,
+      "traced": 3,
+      "proved": 0,
+      "stored": 3
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/capability-candidates.v1.schema.json": {
+   "": [
+    {
+     "contractId": "capability-candidates.v1",
+     "words": "place order",
+     "candidates": [
+      {
+       "identity": "shop/place-order",
+       "version": "1.0.0",
+       "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+       "source": "catalogue",
+       "scope": "orders:place",
+       "allowed": false
+      },
+      {
+       "identity": "procurement/place-order",
+       "version": "3.2.0",
+       "revision": "sha256:8449279565a169298e7bf910dbfe7d087d3f8502ecb3785870b5267808796f85",
+       "source": "estate",
+       "scope": "procurement:order",
+       "allowed": false
+      },
+      {
+       "identity": "counter/hold-order",
+       "version": "0.1.0",
+       "revision": "sha256:54f0f223d1b33a9b24ee024b7d2ae6e78540980ec42509c98a3cdde8f7465a4b",
+       "source": "local",
+       "scope": "counter:hold",
+       "allowed": true
+      },
+      {
+       "identity": "shop-web/order-form",
+       "version": "1.0.0",
+       "revision": "sha256:55024940c7b9b6d7c2fc88002a6a0813818b6e9b259fdb1e519f7d77b5680862",
+       "source": "projects",
+       "scope": "orders:place",
+       "allowed": true
+      }
+     ]
+    },
+    {
+     "contractId": "capability-candidates.v1",
+     "words": "choose packing",
+     "candidates": [
+      {
+       "identity": "checkout/choose-packing",
+       "version": "1.0.0",
+       "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+       "source": "catalogue",
+       "scope": "packing:read",
+       "allowed": true
+      },
+      {
+       "identity": "warehouse/choose-carton",
+       "version": "2.1.0",
+       "revision": "sha256:fb3a8395f4ce3ad50d9c08d891a3864c25f26e50817d3fe2fbc299909646f3ca",
+       "source": "catalogue",
+       "scope": "warehouse:read",
+       "allowed": true
+      }
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/capability-reuse-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "capability-reuse-request.v1",
+     "project": "fulfilment",
+     "language": "python",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+    },
+    {
+     "contractId": "capability-reuse-request.v1",
+     "project": "counter",
+     "language": "node",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/capability-reuse-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "capability-reuse-result.v1",
+     "status": "REUSED",
+     "project": "fulfilment",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "runs": [
+      "run-0005",
+      "run-0006"
+     ],
+     "ordered": 0,
+     "handled": {
+      "compared": 3,
+      "placed": 105,
+      "checked": 14,
+      "traced": 4,
+      "proved": 2,
+      "stored": 4
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/capability-search-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "capability-search-request.v1",
+     "words": "place order",
+     "language": "java",
+     "scopes": [
+      "local",
+      "projects",
+      "catalogue",
+      "estate"
+     ]
+    },
+    {
+     "contractId": "capability-search-request.v1",
+     "words": "choose packing",
+     "language": "node",
+     "scopes": [
+      "projects",
+      "catalogue",
+      "estate"
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/capability-selection.v1.schema.json": {
+   "": [
+    {
+     "contractId": "capability-selection.v1",
+     "status": "SELECTED",
+     "capability": "shop/place-order",
+     "version": "1.0.0",
+     "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+     "from": {
+      "contract": "capability-candidates.v1",
+      "digest": "sha256:81d7a5c743c05b8eea7776dd856f6dfb92add22b8984ffa5744e1aacf6cdffa4"
+     },
+     "handled": {
+      "compared": 0,
+      "placed": 0,
+      "checked": 17,
+      "traced": 1,
+      "proved": 0,
+      "stored": 0
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/native-build.v1.schema.json": {
+   "": [
+    {
+     "contractId": "native-build.v1",
+     "project": "checkout",
+     "files": "sha256:ad48f47ba6a164fed3b603b5c4874db26f8e9774dba8e4f9145959b8dfc7b7b1",
+     "compiled": 6,
+     "capability": {
+      "identity": "shop/place-order",
+      "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d"
+     }
+    },
+    {
+     "contractId": "native-build.v1",
+     "project": "counter",
+     "files": "sha256:793a5dbae952c5ac7aad4a8f7de5fe07ddbeba9b98e8a15f487d6425c182339b",
+     "compiled": 3,
+     "capability": {
+      "identity": "checkout/choose-packing",
+      "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/native-comparison.v1.schema.json": {
+   "": [
+    {
+     "contractId": "native-comparison.v1",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+     "native": "sha256:468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+     "cases": [
+      {
+       "label": "One unit",
+       "native": "SINGLE_ITEM",
+       "sej": "SINGLE_ITEM",
+       "agree": true
+      },
+      {
+       "label": "Two units",
+       "native": "MULTI_ITEM",
+       "sej": "MULTI_ITEM",
+       "agree": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "contractId": "native-comparison.v1",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "native": "sha256:468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+     "cases": [
+      {
+       "label": "One unit",
+       "native": "SINGLE_ITEM",
+       "sej": "SINGLE_ITEM",
+       "agree": true
+      },
+      {
+       "label": "Two units",
+       "native": "MULTI_ITEM",
+       "sej": "MULTI_ITEM",
+       "agree": true
+      },
+      {
+       "label": "Boundary, quantity 3",
+       "native": "MULTI_ITEM",
+       "sej": "MULTI_ITEM",
+       "agree": true
+      }
+     ],
+     "holds": true
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "native-project-request.v1",
+     "project": "checkout",
+     "language": "java"
+    },
+    {
+     "contractId": "native-project-request.v1",
+     "project": "counter",
+     "language": "node"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/native-project-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "native-project-result.v1",
+     "status": "OPENED",
+     "project": "checkout",
+     "language": "java",
+     "file": "src/main/java/com/example/checkout/CheckoutService.java",
+     "context": {
+      "contract": "native-source-context.v1",
+      "digest": "sha256:3cbd8e7ff5cbaa93b8bd06be24826b1d75f148b716ea90b5eb7f5c05599872c9"
+     },
+     "unsaved": 0,
+     "handled": {
+      "compared": 0,
+      "placed": 68,
+      "checked": 9,
+      "traced": 0,
+      "proved": 0,
+      "stored": 1
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/native-run-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "native-run-request.v1",
+     "project": "checkout",
+     "capability": "shop/place-order",
+     "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+     "fixture": "One shirt",
+     "mode": "FIXTURE"
+    },
+    {
+     "contractId": "native-run-request.v1",
+     "project": "counter",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "fixture": "Two units",
+     "mode": "FIXTURE"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/native-run-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "native-run-result.v1",
+     "status": "REACHED",
+     "run": "live-0004",
+     "mode": "LIVE",
+     "capability": "shop/place-order",
+     "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+     "outcome": "PLACED",
+     "retained": 3,
+     "executed": 1,
+     "handled": {
+      "compared": 4,
+      "placed": 0,
+      "checked": 13,
+      "traced": 12,
+      "proved": 3,
+      "stored": 1
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json": {
+   "": [
+    {
+     "contractId": "native-source-context.v1",
+     "project": "checkout",
+     "language": "java",
+     "files": "sha256:5274f972b7a555811598b00327376dc106f763245b324a9f90211373d090b47b",
+     "file": "src/main/java/com/example/checkout/CheckoutService.java",
+     "namespace": "com.example.checkout",
+     "imports": [
+      "org.springframework.stereotype.Service"
+     ],
+     "dependencies": [
+      "spring-boot-starter-web"
+     ]
+    },
+    {
+     "contractId": "native-source-context.v1",
+     "project": "counter",
+     "language": "node",
+     "files": "sha256:793a5dbae952c5ac7aad4a8f7de5fe07ddbeba9b98e8a15f487d6425c182339b",
+     "file": "src/counter.js",
+     "namespace": "counter",
+     "imports": [
+      "./capabilities/choose-packing.js",
+      "express"
+     ],
+     "dependencies": [
+      "@sidefx/client",
+      "express"
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/publication-receipt.v1.schema.json": {
+   "": [
+    {
+     "contractId": "publication-receipt.v1",
+     "capability": "checkout/choose-packing",
+     "version": "1.0.0",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "at": "capabilities/checkout/choose-packing/304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc.json",
+     "cases": 3,
+     "simulated": true
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/recording-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "recording-request.v1",
+     "project": "counter",
+     "walkthrough": "use-packing-at-the-counter",
+     "source": "workspace",
+     "masks": [
+      "account",
+      "secret"
+     ],
+     "captions": true,
+     "narration": false
+    },
+    {
+     "contractId": "recording-request.v1",
+     "project": "counter",
+     "walkthrough": "use-packing-at-the-counter",
+     "source": "workspace",
+     "masks": [
+      "account",
+      "branch",
+      "secret"
+     ],
+     "captions": true,
+     "narration": true
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/recording-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "recording-result.v1",
+     "status": "RECORDED",
+     "project": "counter",
+     "recording": {
+      "contract": "recording.v1",
+      "digest": "sha256:d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7"
+     },
+     "video": {
+      "contract": "walkthrough-video.v1",
+      "digest": "sha256:588813692a50fc1a515208c275c1b6e3f8a557cd564ab46b92716762e6f73cdb"
+     },
+     "chapters": 8,
+     "replays": 1,
+     "invoked": 0,
+     "uploaded": false,
+     "handled": {
+      "compared": 1,
+      "placed": 8,
+      "checked": 6,
+      "traced": 9,
+      "proved": 0,
+      "stored": 11
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/recording.v1.schema.json": {
+   "": [
+    {
+     "contractId": "recording.v1",
+     "walkthrough": "use-packing-at-the-counter",
+     "chapters": [
+      {
+       "id": "open",
+       "at": 0,
+       "caption": "Open the Counter project, a Node app."
+      },
+      {
+       "id": "find",
+       "at": 6,
+       "caption": "Type what you need where the call goes."
+      },
+      {
+       "id": "choose",
+       "at": 16,
+       "caption": "Choose Checkout’s published packing rule."
+      },
+      {
+       "id": "pin",
+       "at": 23,
+       "caption": "Pin the version so this project stays on it."
+      },
+      {
+       "id": "insert",
+       "at": 32,
+       "caption": "Preview the binding, add the client library and insert it."
+      }
+     ],
+     "masks": [
+      "account",
+      "branch",
+      "secret"
+     ],
+     "breaks": [
+      44
+     ],
+     "seconds": 44,
+     "simulated": true
+    },
+    {
+     "contractId": "recording.v1",
+     "walkthrough": "use-packing-at-the-counter",
+     "chapters": [
+      {
+       "id": "open",
+       "at": 0,
+       "caption": "Open the Counter project, a Node app."
+      },
+      {
+       "id": "find",
+       "at": 6,
+       "caption": "Type what you need where the call goes."
+      },
+      {
+       "id": "choose",
+       "at": 16,
+       "caption": "Choose Checkout’s published packing rule."
+      },
+      {
+       "id": "pin",
+       "at": 23,
+       "caption": "Pin version 1.0.0, so this project stays on the revision Checkout approved."
+      },
+      {
+       "id": "insert",
+       "at": 32,
+       "caption": "Preview the binding, add the client library and insert it."
+      },
+      {
+       "id": "build",
+       "at": 44,
+       "caption": "Build the project."
+      },
+      {
+       "id": "one",
+       "at": 50,
+       "caption": "One unit goes out on its own."
+      },
+      {
+       "id": "two",
+       "at": 58,
+       "caption": "Two units go out together."
+      }
+     ],
+     "masks": [
+      "account",
+      "branch",
+      "secret"
+     ],
+     "breaks": [
+      44
+     ],
+     "seconds": 66,
+     "simulated": true
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/rule-extraction-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "rule-extraction-request.v1",
+     "project": "checkout",
+     "file": "src/main/java/com/example/checkout/PackingRule.java",
+     "lines": [
+      13,
+      19
+     ],
+     "language": "java"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/rule-extraction-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "rule-extraction-result.v1",
+     "status": "EXTRACTED",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+     "reading": {
+      "contract": "rule-reading.v1",
+      "digest": "sha256:e3fe602bc176fe4a905ab6650f1001cb0af1b953c8c8e5c5a6f23464165c80f2"
+     },
+     "native": 1,
+     "unread": 0,
+     "handled": {
+      "compared": 2,
+      "placed": 4,
+      "checked": 7,
+      "traced": 0,
+      "proved": 0,
+      "stored": 0
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/rule-publication-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "rule-publication-request.v1",
+     "capability": "checkout/choose-packing",
+     "version": "1.0.0",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "scope": "capabilities:publish"
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/rule-publication-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "rule-publication-result.v1",
+     "status": "PUBLISHED",
+     "capability": "checkout/choose-packing",
+     "version": "1.0.0",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "receipt": {
+      "contract": "publication-receipt.v1",
+      "digest": "sha256:22c840b0711a0ff64b07f0bba8013914162a5d7aec878485cccf9042c335e004"
+     },
+     "comparison": {
+      "contract": "native-comparison.v1",
+      "digest": "sha256:1077bbe4da3afbbbd63e20d2d85c658e9a7b7d53c833b8cb3b8b428e07d69f23"
+     },
+     "handled": {
+      "compared": 9,
+      "placed": 0,
+      "checked": 1,
+      "traced": 0,
+      "proved": 7,
+      "stored": 4
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/rule-reading.v1.schema.json": {
+   "": [
+    {
+     "contractId": "rule-reading.v1",
+     "file": "src/main/java/com/example/checkout/PackingRule.java",
+     "native": "sha256:8f97a48afd5862530f3f5068f792ae6fc9b12dc0c6035536e04d5cd9bb7dd5de",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:71e9e9a393b70569615bf31a8cf1940a0437b1fdc95fbc7f99c133bf09f5d128",
+     "read": [
+      {
+       "line": 16,
+       "pointer": "/outcomes/SINGLE_ITEM/when"
+      }
+     ],
+     "unread": [
+      {
+       "line": 17,
+       "from": 32,
+       "to": 33,
+       "code": "unsupported"
+      }
+     ],
+     "stays": [
+      15
+     ]
+    },
+    {
+     "contractId": "rule-reading.v1",
+     "file": "src/main/java/com/example/checkout/PackingRule.java",
+     "native": "sha256:468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+     "capability": "checkout/choose-packing",
+     "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+     "read": [
+      {
+       "line": 16,
+       "pointer": "/outcomes/SINGLE_ITEM/when"
+      },
+      {
+       "line": 17,
+       "pointer": "/outcomes/MULTI_ITEM/when"
+      }
+     ],
+     "unread": [],
+     "stays": [
+      15
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/run-admission.v1.schema.json": {
+   "": [
+    {
+     "contractId": "run-admission.v1",
+     "run": "live-0004",
+     "capability": "shop/place-order",
+     "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+     "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+     "scope": "orders:place",
+     "simulated": true
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-observation.v1.schema.json": {
+   "": [
+    {
+     "contractId": "walkthrough-observation.v1",
+     "walkthrough": "use-packing-at-the-counter",
+     "step": "open",
+     "expected": "Counter",
+     "observed": "Counter",
+     "holds": true
+    },
+    {
+     "contractId": "walkthrough-observation.v1",
+     "walkthrough": "use-packing-at-the-counter",
+     "step": "two",
+     "expected": "MULTI_ITEM",
+     "observed": "MULTI_ITEM",
+     "holds": true
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-request.v1.schema.json": {
+   "": [
+    {
+     "contractId": "walkthrough-request.v1",
+     "project": "counter",
+     "walkthrough": "use-packing-at-the-counter",
+     "mode": "teach",
+     "approved": false,
+     "allows": [
+      "Open Counter",
+      "Search for capabilities",
+      "Edit Counter’s files",
+      "Build Counter",
+      "Run cases on recorded answers"
+     ],
+     "never": [
+      "Run anything live",
+      "Grant authority",
+      "Publish a capability",
+      "Upload a file"
+     ]
+    },
+    {
+     "contractId": "walkthrough-request.v1",
+     "project": "counter",
+     "walkthrough": "use-packing-at-the-counter",
+     "mode": "do",
+     "approved": true,
+     "allows": [
+      "Open Counter",
+      "Search for capabilities",
+      "Edit Counter’s files",
+      "Build Counter",
+      "Run cases on recorded answers"
+     ],
+     "never": [
+      "Run anything live",
+      "Grant authority",
+      "Publish a capability",
+      "Upload a file"
+     ]
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-result.v1.schema.json": {
+   "": [
+    {
+     "contractId": "walkthrough-result.v1",
+     "status": "COMPLETED",
+     "project": "counter",
+     "walkthrough": "use-packing-at-the-counter",
+     "mode": "do",
+     "steps": [
+      {
+       "id": "open",
+       "by": "engineer",
+       "expected": "Counter",
+       "observed": "Counter"
+      },
+      {
+       "id": "find",
+       "by": "agent",
+       "expected": "checkout/choose-packing@1.0.0",
+       "observed": "checkout/choose-packing@1.0.0"
+      },
+      {
+       "id": "choose",
+       "by": "agent",
+       "expected": "checkout/choose-packing@1.0.0",
+       "observed": "checkout/choose-packing@1.0.0"
+      },
+      {
+       "id": "pin",
+       "by": "engineer",
+       "expected": "1.0.0",
+       "observed": "1.0.0"
+      },
+      {
+       "id": "insert",
+       "by": "agent",
+       "expected": "checkout/choose-packing@1.0.0",
+       "observed": "checkout/choose-packing@1.0.0"
+      },
+      {
+       "id": "build",
+       "by": "agent",
+       "expected": "true",
+       "observed": "true"
+      },
+      {
+       "id": "one",
+       "by": "agent",
+       "expected": "SINGLE_ITEM",
+       "observed": "SINGLE_ITEM"
+      },
+      {
+       "id": "two",
+       "by": "agent",
+       "expected": "MULTI_ITEM",
+       "observed": "MULTI_ITEM"
+      }
+     ],
+     "seen": {
+      "contract": "walkthrough-observation.v1",
+      "digest": "sha256:d242a38056d6f89c37f84a592c6a49cc7bcc182ac5f0ababb6f08f3d69dc9dfa"
+     },
+     "runs": [
+      "run-0007",
+      "run-0008"
+     ],
+     "handled": {
+      "compared": 11,
+      "placed": 41,
+      "checked": 21,
+      "traced": 10,
+      "proved": 2,
+      "stored": 15
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-step.v1.schema.json": {
+   "": [
+    {
+     "contractId": "walkthrough-step.v1",
+     "walkthrough": "use-packing-at-the-counter",
+     "step": "open",
+     "hooks": [
+      "nat:open:counter"
+     ],
+     "expects": {
+      "fact": "project",
+      "value": "Counter"
+     }
+    },
+    {
+     "contractId": "walkthrough-step.v1",
+     "walkthrough": "use-packing-at-the-counter",
+     "step": "insert",
+     "hooks": [
+      "nat:bind",
+      "nat:fix:dependency",
+      "nat:insert"
+     ],
+     "expects": {
+      "fact": "bound.key",
+      "value": "checkout/choose-packing@1.0.0"
+     }
+    }
+   ]
+  },
+  "live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-video.v1.schema.json": {
+   "": [
+    {
+     "contractId": "walkthrough-video.v1",
+     "recording": "sha256:d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+     "files": [
+      {
+       "name": "packing-at-the-counter.mp4",
+       "digest": "sha256:94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+      },
+      {
+       "name": "packing-at-the-counter.srt",
+       "digest": "sha256:7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"
+      },
+      {
+       "name": "packing-at-the-counter-chapters.txt",
+       "digest": "sha256:7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+      }
+     ],
+     "width": 1920,
+     "height": 1080,
+     "seconds": 66,
+     "uploaded": false
+    }
+   ]
   }
  }
 }

@@ -1,0 +1,89 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/native-comparison.v1.json",
+ "title": "The method beside its SEJ",
+ "description": "The result comparer’s answer: every case’s outcome from the original method beside its SEJ’s, and where they first part. Besides the engineer’s cases it tries the value on each side of every number a condition compares. It holds only when every case agrees.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "capability",
+  "revision",
+  "native",
+  "cases",
+  "holds"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "native-comparison.v1"
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+   "maxLength": 120,
+   "description": "The capability, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The SEJ compared, by digest."
+  },
+  "native": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The method compared, by digest."
+  },
+  "cases": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "native",
+     "sej",
+     "agree"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The case."
+     },
+     "native": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 80,
+      "description": "What the method answered, or null where none of its branches takes the case."
+     },
+     "sej": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 80,
+      "description": "What the SEJ answered."
+     },
+     "agree": {
+      "type": "boolean",
+      "description": "Whether they are the same."
+     },
+     "pointer": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 200,
+      "description": "Where the SEJ first parts from the method, when it does."
+     }
+    }
+   },
+   "description": "Every case tried."
+  },
+  "holds": {
+   "type": "boolean",
+   "description": "Whether every case agrees."
+  }
+ }
+}

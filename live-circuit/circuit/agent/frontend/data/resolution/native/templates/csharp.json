@@ -1,0 +1,42 @@
+{
+ "$schema": "frontend/contracts/resolution-native-template.schema.json",
+ "language": "csharp",
+ "word": "C# · .NET",
+ "files": [
+  {
+   "path": "{Type}.csproj",
+   "language": "xml",
+   "role": "manifest",
+   "lines": [
+    "<Project Sdk=\"Microsoft.NET.Sdk\">",
+    "  <PropertyGroup>",
+    "    <TargetFramework>net8.0</TargetFramework>",
+    "    <ImplicitUsings>enable</ImplicitUsings>",
+    "    <Nullable>enable</Nullable>",
+    "  </PropertyGroup>",
+    "  <ItemGroup>",
+    "  </ItemGroup>",
+    "</Project>"
+   ]
+  },
+  {
+   "path": "{Type}Service.cs",
+   "language": "csharp",
+   "role": "entry",
+   "lines": [
+    "namespace {Type};",
+    "",
+    "public record Message(string Text);",
+    "",
+    "public sealed class {Type}Service()",
+    "{",
+    "    public string Handle(Message message)",
+    "    {",
+    "        // Call a capability here.",
+    "        return \"Nothing was done.\";",
+    "    }",
+    "}"
+   ]
+  }
+ ]
+}

@@ -81,6 +81,7 @@
      "id": {
       "enum": [
        "software",
+       "language",
        "repository",
        "estate",
        "run",
