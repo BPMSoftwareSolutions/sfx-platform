@@ -356,13 +356,13 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
         await rest(settle);
         // Nothing is pressed before the control that says the screen is up is there, so no press lands on the wrong page.
         const up = await waitFor(() => live()?.querySelector(q.ready), settle * 4);
-        if (!up) return { answered: true, ready: false, at: at(), opened: offering(live() ?? page), steps: [], code: null, ranIn: wants };
-        const opened = offering(live()), steps = [];
+        if (!up) return { answered: true, ready: false, at: at(), opened: walkOffering(live() ?? page), steps: [], code: null, ranIn: wants };
+        const opened = walkOffering(live()), steps = [];
         for (const press of q.presses ?? []) {
           // The same step the desktop makes when it walks a window of its own: one rule, wherever the walk happens.
           const step = { ...walkStep(live() ?? page, press), at: at(), controls: [], words: '' };
           if (step.offered) await rest(settle);
-          Object.assign(step, { at: at() }, offering(live() ?? page));
+          Object.assign(step, { at: at() }, walkOffering(live() ?? page));
           steps.push(step);
           // What the screen does not offer, and a step that did not do what was asked, stop the walk here and are named
           // with the controls the screen did offer. Nothing after it is pressed, so no effect follows a step that failed.

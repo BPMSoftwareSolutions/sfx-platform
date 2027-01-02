@@ -142,7 +142,7 @@
       "path": "retirement/workbench/js/evidence-of.js"
     },
     "kernel": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
-    "hosts": "sha256:951f6601c33e3e7ccd0fbc06ed35cea1aad924ad4c1405c2885d737fe5a30862",
+    "hosts": "sha256:2c85df525337e26be7479e95cd8e310f93e7eb7d5d964016dcc1806e9f60a899",
     "revisions": [
       {
         "n": 22,
